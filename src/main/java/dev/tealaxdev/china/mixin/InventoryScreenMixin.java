@@ -10,7 +10,7 @@
 package dev.tealaxdev.china.mixin;
 
 import dev.tealaxdev.china.client.managers.RotationManager;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.world.entity.LivingEntity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,14 +23,14 @@ public class InventoryScreenMixin {
 
    @Inject(method = "renderEntityInInventoryFollowsMouse", at = @At("HEAD"))
    private static void beginInventoryEntityRender(
-      GuiGraphics graphics, int left, int top, int right, int bottom, int size, float verticalOffset, float mouseX, float mouseY, LivingEntity entity, CallbackInfo callback
+      GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int size, float verticalOffset, float mouseX, float mouseY, LivingEntity entity, CallbackInfo callback
    ) {
       RotationManager.renderingInventory = true;
    }
 
    @Inject(method = "renderEntityInInventoryFollowsMouse", at = @At("RETURN"))
    private static void endInventoryEntityRender(
-      GuiGraphics graphics, int left, int top, int right, int bottom, int size, float verticalOffset, float mouseX, float mouseY, LivingEntity entity, CallbackInfo callback
+      GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int size, float verticalOffset, float mouseX, float mouseY, LivingEntity entity, CallbackInfo callback
    ) {
       RotationManager.renderingInventory = false;
    }

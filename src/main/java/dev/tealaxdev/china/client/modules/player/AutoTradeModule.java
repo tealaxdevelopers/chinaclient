@@ -52,7 +52,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -149,8 +149,7 @@ public class AutoTradeModule extends Module {
          if (InteractPacketUtils.getEntity(interactPacket) instanceof Villager) {
             if (InteractPacketUtils.getAction(interactPacket)
                == InteractPacketUtils.Action.INTERACT) {
-               this.villagerId = ((ServerboundInteractPacketAccessor)interactPacket)
-                  .getEntityId();
+               this.villagerId = interactPacket.entityId();
             }
          }
       }
@@ -306,18 +305,18 @@ public class AutoTradeModule extends Module {
          MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
 
          LocalPlayer dropPlayer = ClientAccess.cnclientMinecraft.player;
-         ClickType dropClick = ClickType.THROW;
+         ContainerInput dropClick = ContainerInput.THROW;
          byte dropButton = 0;
 
-         gameMode.handleInventoryMouseClick(containerId, 2, dropButton, dropClick, dropPlayer);
+         gameMode.handleContainerInput(containerId, 2, dropButton, dropClick, dropPlayer);
       } else {
          MultiPlayerGameMode quickMoveGameMode = ClientAccess.cnclientMinecraft.gameMode;
 
          LocalPlayer movePlayer = ClientAccess.cnclientMinecraft.player;
-         ClickType moveClick = ClickType.QUICK_MOVE;
+         ContainerInput moveClick = ContainerInput.QUICK_MOVE;
          byte moveButton = 0;
 
-         quickMoveGameMode.handleInventoryMouseClick(containerId, 2, moveButton, moveClick, movePlayer);
+         quickMoveGameMode.handleContainerInput(containerId, 2, moveButton, moveClick, movePlayer);
       }
    }
 

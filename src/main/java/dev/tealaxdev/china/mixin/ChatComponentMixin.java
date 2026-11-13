@@ -26,11 +26,11 @@ import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.commands.PanicCommand;
 import java.util.ConcurrentModificationException;
 import java.util.List;
-import net.minecraft.client.GuiMessage;
-import net.minecraft.client.GuiMessage.Line;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.components.ChatComponent.ChatGraphicsAccess;
 import net.minecraft.client.gui.components.ChatComponent.DrawingBackgroundGraphicsAccess;
@@ -72,7 +72,7 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
    protected abstract void addMessageToQueue(GuiMessage message);
 
    @Shadow
-   public abstract void addMessage(Component message, @Nullable MessageSignature messageSignature, @Nullable GuiMessageTag tag);
+   public abstract void addPlayerMessage(Component message, @Nullable MessageSignature messageSignature, @Nullable GuiMessageTag tag);
 
    @Inject(method = "logChatMessage", at = @At("HEAD"), cancellable = true)
    private void cancelTaggedMessageLogging(GuiMessage message, CallbackInfo callback) {
@@ -118,7 +118,7 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
    }
 
    // Mojang leaves the chat background render lambda unnamed.
-   @WrapWithCondition(method = "method_75802(IILnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IFLnet/minecraft/client/GuiMessage$Line;IF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V", ordinal = 0))
+   @WrapWithCondition(method = "lambda$extractRenderState$1(IILnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;IFLnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent$ChatGraphicsAccess;fill(IIIII)V", ordinal = 0))
    private static boolean queueCustomChatBackground(
       ChatGraphicsAccess graphicsAccess, int left, int top, int right, int bottom, int color
    ) {
@@ -143,7 +143,7 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
    }
 
    // Mojang leaves the chat translation lambda unnamed.
-   @Inject(method = "method_75801(FLorg/joml/Matrix3x2f;)V", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2f;translate(FF)Lorg/joml/Matrix3x2f;", remap = false, ordinal = 0))
+   @Inject(method = "lambda$extractRenderState$0(FLorg/joml/Matrix3x2f;)V", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix3x2f;translate(FF)Lorg/joml/Matrix3x2f;", remap = false, ordinal = 0))
    private static void applyChatTranslation(
       float ignoredRenderFloat, Matrix3x2f matrix, CallbackInfo callback
    ) {
@@ -168,8 +168,8 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
    }
 
    @Inject(
-      method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/GuiMessageTag;)V",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;logChatMessage(Lnet/minecraft/client/GuiMessage;)V", shift = Shift.BEFORE),
+      method = "addPlayerMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;logChatMessage(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V", shift = Shift.BEFORE),
       cancellable = true
    )
    private void interceptChatMessage(
@@ -186,7 +186,7 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
          if (!event.isCancelled()) {
             if (!originalMessage.equals(message)) {
                skip = true;
-               this.addMessage(message, messageSignature, tag);
+             this.addPlayerMessage(message, messageSignature, tag);
                skip = false;
                return;
             }
@@ -235,21 +235,20 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
          );
    }
 
-   @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIIZZ)V", at = @At("HEAD"))
+   @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("HEAD"))
    private void enableCustomChatText(
-      GuiGraphics graphics, Font font, int ignoredRenderInt1, int ignoredRenderInt2, int ignoredRenderInt3, boolean ignoredRenderFlag1, boolean ignoredRenderFlag2, CallbackInfo callback
+      GuiGraphicsExtractor graphics, Font font, int ignoredRenderInt1, int ignoredRenderInt2, int ignoredRenderInt3, net.minecraft.client.gui.components.ChatComponent.DisplayMode ignoredDisplayMode, boolean ignoredRenderFlag, CallbackInfo callback
    ) {
       FontActiveTextCollector.customChatTextEnabled = fontsModule.isToggled()
          && fontsModule.chatSetting.getValue();
    }
 
-   @Inject(method = "render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/gui/Font;IIIZZ)V", at = @At("RETURN"))
+   @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("RETURN"))
    private void disableCustomChatText(
-      GuiGraphics graphics, Font font, int ignoredRenderInt1, int ignoredRenderInt2, int ignoredRenderInt3, boolean focused, boolean ignoredRenderFlag2, CallbackInfo callback
+      GuiGraphicsExtractor graphics, Font font, int ignoredRenderInt1, int ignoredRenderInt2, int ignoredRenderInt3, net.minecraft.client.gui.components.ChatComponent.DisplayMode ignoredDisplayMode, boolean focused, CallbackInfo callback
    ) {
       boolean customText = FontActiveTextCollector.customChatTextEnabled;
       FontActiveTextCollector.customChatTextEnabled = false;
-      // Focused chat queues text after the HUD has already flushed.
       if (focused && customText) {
          fontsModule.flushFocusedChat();
       }

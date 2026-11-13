@@ -18,10 +18,12 @@ import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.Share;
 import com.llamalad7.mixinextras.sugar.ref.LocalRef;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.render.GuiDeferredDraws;
 import dev.tealaxdev.china.client.utils.math.Vec3Utils;
 import dev.tealaxdev.china.client.managers.ShaderRegistry;
 import dev.tealaxdev.china.client.render.RenderUtils;
@@ -39,16 +41,18 @@ import dev.tealaxdev.china.client.modules.render.ViewModelModule;
 import dev.tealaxdev.china.client.modules.render.ZoomModule;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.renderer.ItemInHandRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.ScreenEffectRenderer;
 import net.minecraft.client.renderer.SubmitNodeCollector;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.fog.FogRenderer.FogMode;
 import net.minecraft.util.Mth;
@@ -78,20 +82,23 @@ public abstract class GameRendererMixin {
    private static NoBobModule noBob = ClientContext.getModule(NoBobModule.class);
    private static HUDModule hud = ClientContext.getModule(HUDModule.class);
    @Unique
-   private GuiGraphics hudGraphics;
+   private GuiGraphicsExtractor hudGraphics;
    @Final
    @Shadow
    private Minecraft minecraft;
    @Shadow
    @Final
-   public GuiRenderer guiRenderer;
+   private GuiRenderer guiRenderer;
    @Shadow
    @Final
-   public FogRenderer fogRenderer;
+   private FogRenderer fogRenderer;
    private boolean pickingFromFreecam = false;
 
-   @Shadow
-   public abstract void pick(float partialTick);
+   /**
+    * MC 26.1.2: GameRenderer.pick(F) ya no existe; el picking se movio a
+    * Minecraft.pick(F) y el hook (applyCameraPicking, con pickingFromFreecam)
+    * se migro a MinecraftMixin.
+    */
 
    @ModifyExpressionValue(method = "bobView", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;sin(D)F"))
    private float invertViewBobSine(float originalSine) {
@@ -105,14 +112,14 @@ public abstract class GameRendererMixin {
 
    @Inject(method = "<init>", at = @At("RETURN"))
    public void initializeShaderRegistry(
-      Minecraft client, ItemInHandRenderer handRenderer, RenderBuffers renderBuffers, BlockRenderDispatcher blockRenderer, CallbackInfo callback
+      Minecraft client, ItemInHandRenderer handRenderer, RenderBuffers renderBuffers, ModelManager modelManager, CallbackInfo callback
    ) {
       ClientContext.shaderRegistry = new ShaderRegistry();
    }
 
    @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
    private void suppressHurtCamera(
-      PoseStack poses, float partialTick, CallbackInfo callback
+      CameraRenderState ignoredCameraState, PoseStack ignoredPoses, CallbackInfo callback
    ) {
       if (noRenderModule.isToggled() && noRenderModule.hurtCamSetting.getValue()) {
          callback.cancel();
@@ -128,29 +135,33 @@ public abstract class GameRendererMixin {
 
    @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;lerp(FFF)F"), require = 0)
    private float suppressBlindnessInterpolation(
-      float fraction, float start, float end, Operation original
+      float fraction, float start, float end, Operation<Float> original
    ) {
       return noRenderModule.isToggled() && noRenderModule.blindnessSetting.getValue() ? 0.0F : Mth.lerp(fraction, start, end);
    }
 
-   @Inject(
+   // MC 26.1.2: renderLevel ya no tiene la ventana "matrices" con los mismos
+   // locals. La matriz de proyeccion con view rotation aplicada es ahora el
+   // argumento de ProjectionMatrixBuffer.getBuffer(Matrix4f) (unico overload
+   // de ese tipo en renderLevel); capturarla ahi equivale al hook viejo que
+   // tomaba el local 0 en el popPush "level".
+   @WrapOperation(
       method = "renderLevel",
-      at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", args = "ldc=level")
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/renderer/ProjectionMatrixBuffer;getBuffer(Lorg/joml/Matrix4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
+      )
    )
-   private void captureWorldProjectionMatrix(
-      DeltaTracker deltaTracker,
-      CallbackInfo callback,
-      @Local(ordinal = 0) Matrix4f projectionMatrix,
-      @Local(ordinal = 1) Matrix4f unusedSecondMatrix,
-      @Local(ordinal = 1) float unusedRenderFloat,
-      @Local PoseStack poses
+   private GpuBufferSlice captureWorldProjectionMatrix(
+      ProjectionMatrixBuffer buffer, Matrix4f projectionMatrix, Operation<GpuBufferSlice> original
    ) {
       RenderUtils.WORLD_PROJECTION_MATRIX.set(projectionMatrix);
+      return original.call(buffer, projectionMatrix);
    }
 
-   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(FZLorg/joml/Matrix4f;)V"))
+   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/renderer/state/level/CameraRenderState;FLorg/joml/Matrix4fc;)V"))
    private boolean shouldRenderHands(
-      GameRenderer renderer, float partialTick, boolean ignoredHandFlag, Matrix4f projectionMatrix
+      GameRenderer renderer, CameraRenderState ignoredCameraState, float ignoredPartialTick, Matrix4fc ignoredProjectionMatrix
    ) {
       return !shader.isToggled() || !shader.handsSetting.getValue();
    }
@@ -172,24 +183,19 @@ public abstract class GameRendererMixin {
       return false;
    }
 
-   @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
-   private float applyZoomAndViewModelFov(
-      float originalFov, @Local(argsOnly = true) boolean useFovSetting
-   ) {
-      if (useFovSetting) {
-         return originalFov;
-      }
-
-      float zoomScale = 1.0F - zoom.getZoomBlend();
-      return viewmodel.isToggled() && viewmodel.viewModelFovSetting.getValue()
-         ? (viewmodel.fovAmountSetting.getValue()).intValue() * zoomScale
-         : originalFov * zoomScale;
-   }
+   /**
+    * MC 26.1.2: GameRenderer.getFov(Camera, F, Z) ya no existe. El FOV fue
+    * dividido en Camera.fov (mundo) y Camera.hudFov (manos/HUD 3D, calculado
+    * por Camera.calculateHudFov). El antiguo call-site useFovSetting=false
+    * (proyeccion de manos) es ahora Camera.hudFov, asi que el hook se migro
+    * a CameraMixin sobre calculateHudFov.
+    */
 
    @Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
    private void prepareHandRendering(
-      float partialTick, boolean ignoredHandFlag, Matrix4f projectionMatrix, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
+      CameraRenderState ignoredCameraState, float ignoredPartialTick, Matrix4fc projectionMatrixBase, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
    ) {
+      Matrix4f projectionMatrix = (Matrix4f)(Object)projectionMatrixBase;
       backupMatrix.set(new Matrix4f(projectionMatrix));
       RenderUtils.setRenderColor(
          1.0F,
@@ -211,8 +217,9 @@ public abstract class GameRendererMixin {
 
    @Inject(method = "renderItemInHand", at = @At("RETURN"))
    private void restoreHandRendering(
-      float partialTick, boolean ignoredHandFlag, Matrix4f projectionMatrix, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
+      CameraRenderState ignoredCameraState, float ignoredPartialTick, Matrix4fc projectionMatrixBase, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
    ) {
+      Matrix4f projectionMatrix = (Matrix4f)(Object)projectionMatrixBase;
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
       if (viewmodel.isToggled() && viewmodel.lighterSetting.getValue()) {
          projectionMatrix.set((Matrix4fc)backupMatrix.get());
@@ -226,82 +233,54 @@ public abstract class GameRendererMixin {
          : originalLight;
    }
 
-   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderScreenEffect(ZFLnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderScreenEffect(ZZFLnet/minecraft/client/renderer/SubmitNodeCollector;Z)V"))
    private boolean shouldRenderScreenEffects(
-      ScreenEffectRenderer renderer, boolean ignoredEffectFlag, float partialTick, SubmitNodeCollector collector
+      ScreenEffectRenderer renderer, boolean ignoredExtraFlag, boolean ignoredViewFlag, float ignoredPartialTick, SubmitNodeCollector collector, boolean ignoredDepthFlag
    ) {
       return !ClientContext.shaderRegistry.renderingIntoTarget;
    }
 
-   @Inject(method = "pick", at = @At("HEAD"), cancellable = true)
-   private void applyCameraPicking(float partialTick, CallbackInfo callback) {
-      if (freecam.isToggled()
-         && this.minecraft.getCameraEntity() != null
-         && !this.pickingFromFreecam) {
-         callback.cancel();
-         Entity cameraEntity = this.minecraft.getCameraEntity();
-         double savedX = cameraEntity.getX();
-         double savedY = cameraEntity.getY();
-         double savedZ = cameraEntity.getZ();
-         double savedPreviousX = cameraEntity.xo;
-         double savedPreviousY = cameraEntity.yo;
-         double savedPreviousZ = cameraEntity.zo;
-         float savedYaw = cameraEntity.getYRot();
-         float savedPitch = cameraEntity.getXRot();
-         float savedPreviousYaw = cameraEntity.yRotO;
-         float savedPreviousPitch = cameraEntity.xRotO;
-         cameraEntity.xo = freecam.previousCameraPosition.x;
-         cameraEntity.yo = freecam.previousCameraPosition.y
-            - cameraEntity.getEyeHeight(cameraEntity.getPose());
-         cameraEntity.zo = freecam.previousCameraPosition.z;
-         cameraEntity.setYRot(freecam.cameraYaw);
-         cameraEntity.setYHeadRot(freecam.cameraYaw);
-         cameraEntity.setXRot(freecam.cameraPitch);
-         cameraEntity.yRotO = freecam.previousCameraYaw;
-         cameraEntity.xRotO = freecam.previousCameraPitch;
-         this.pickingFromFreecam = true;
-         LockUtils.runWithSharedLock(
-            () -> {
-               Vec3Utils.setComponents(
-                  cameraEntity.position(),
-                  freecam.cameraPosition.x,
-                  freecam.cameraPosition.y
-                     - cameraEntity.getEyeHeight(cameraEntity.getPose()),
-                  freecam.cameraPosition.z
-               );
-               this.pick(partialTick);
-               Vec3Utils.setComponents(
-                  cameraEntity.position(), savedX, savedY, savedZ
-               );
-            });
-         this.pickingFromFreecam = false;
-         cameraEntity.xo = savedPreviousX;
-         cameraEntity.yo = savedPreviousY;
-         cameraEntity.zo = savedPreviousZ;
-         cameraEntity.setYRot(savedYaw);
-         cameraEntity.setXRot(savedPitch);
-         cameraEntity.yRotO = savedPreviousYaw;
-         cameraEntity.xRotO = savedPreviousPitch;
-      }
+   /**
+    * MC 26.1.2: hook de pick migrado a MinecraftMixin (GameRenderer.pick se
+    * convirtio en Minecraft.pick). Bloque historico conservado:
+    *
+    * @Inject(method = "pick", at = @At("HEAD"), cancellable = true)
+    * private void applyCameraPicking(float partialTick, CallbackInfo callback) { ... }
+    */
 
-      if (freelook.isToggled() && !freecam.isToggled()) {
-         callback.cancel();
-      }
+   @Inject(
+      method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+      at = @At("HEAD")
+   )
+   private void beginClientGuiExtraction(
+      DeltaTracker deltaTracker, boolean ignoredWindowFlag, boolean ignoredSecondWindowFlag, CallbackInfo callback
+   ) {
+      GuiDeferredDraws.deferEnabled = true;
    }
 
    @Inject(
-      method = "render",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = Shift.BEFORE)
+      method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+      at = @At("TAIL")
+   )
+   private void endClientGuiExtraction(
+      DeltaTracker deltaTracker, boolean ignoredWindowFlag, boolean ignoredSecondWindowFlag, CallbackInfo callback
+   ) {
+      GuiDeferredDraws.deferEnabled = false;
+   }
+
+   @Inject(
+      method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = Shift.BEFORE)
    )
    private void beforeScreenRendering(
-      DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback, @Local GuiGraphics graphics
+      DeltaTracker deltaTracker, boolean ignoredWindowFlag, boolean ignoredSecondWindowFlag, CallbackInfo callback, @Local GuiGraphicsExtractor graphics
    ) {
       NameProtectModule.replacementBypassed = true;
       boolean manageProjection;
       if (this.minecraft.screen instanceof ClientScreen clientScreen) {
          if (clientScreen.hasMenuParent()) {
             clientScreen.getParentScreen()
-               .renderWithTooltipAndSubtitles(
+               .extractRenderStateWithTooltipAndSubtitles(
                   graphics,
                   -99,
                   -99,
@@ -314,21 +293,19 @@ public abstract class GameRendererMixin {
       } else {
          return;
       }
-      this.guiRenderer.render(this.fogRenderer.getBuffer(FogMode.NONE));
-      this.guiRenderer.incrementFrameNumber();
-      RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
-      if (!manageProjection) {
-         GuiProjectionUtils.beginGuiProjection();
-      }
+      GuiProjectionUtils.beginGuiProjection();
       this.renderClientHud(graphics, manageProjection);
+      if (manageProjection) {
+         GuiProjectionUtils.restoreProjection();
+      }
    }
 
    @Inject(
-      method = "render",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = Shift.AFTER)
+      method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = Shift.AFTER)
    )
    private void afterScreenRendering(
-      DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback
+      DeltaTracker deltaTracker, boolean ignoredWindowFlag, boolean ignoredSecondWindowFlag, CallbackInfo callback
    ) {
       NameProtectModule.replacementBypassed = false;
       if (this.minecraft.screen instanceof ClientScreen) {
@@ -337,11 +314,11 @@ public abstract class GameRendererMixin {
    }
 
    @ModifyExpressionValue(
-      method = "render",
+      method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getOverlay()Lnet/minecraft/client/gui/screens/Overlay;", ordinal = 0)
    )
    private Overlay captureHudGraphics(
-      Overlay overlay, @Local GuiGraphics graphics
+      Overlay overlay, @Local GuiGraphicsExtractor graphics
    ) {
       this.hudGraphics = graphics;
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
@@ -359,16 +336,63 @@ public abstract class GameRendererMixin {
       return overlay;
    }
 
-   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;incrementFrameNumber()V", shift = Shift.AFTER))
+   // MC 26.1.2: el ancla incrementFrameNumber en GameRenderer.render ya no
+   // existe; renderHudWithoutScreen se re-ancla al TAIL de extractGui donde el
+   // estado de gui completo (hud + overlay + screen) ya fue extraido.
+   @Inject(method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V", at = @At("TAIL"))
    private void renderHudWithoutScreen(
-      DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback
+      DeltaTracker deltaTracker, boolean ignoredWindowFlag, boolean ignoredSecondWindowFlag, CallbackInfo callback
    ) {
       if (this.minecraft.screen == null) {
-         RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
-         this.renderClientHud(
-            this.hudGraphics, true
-         );
+         // 26.1.2: este TAIL corre DESPUES de endClientGuiExtraction, que ya
+         // cerro deferEnabled; sin ventana abierta todo el flush del HUD
+         // (texto/quads/tasks de HudRenderEvent.Unconditional, ChatInput,
+         // Blur, flushEntities...) dibujaba inmediato en la fase extract,
+         // que GameRenderer.render borra con el clear inicial del main
+         // target (verificado por javap del oraculo: CO26/GR26 993-1004).
+         // Forzar la ventana igual que la ruta con pantalla
+         // (beforeScreenRendering corre a mitad de extract con defer on y
+         // por eso el HUD si se ve en pausa/inventario/clickgui). El dren
+         // en el ancla GuiRenderer.endFrame ejecuta la cola mas tarde,
+         // despues del pase gui, y sobrevive al clear.
+         GuiDeferredDraws.deferEnabled = true;
+         try {
+            this.renderClientHud(
+               this.hudGraphics, true
+            );
+         } finally {
+            GuiDeferredDraws.deferEnabled = false;
+         }
       }
+   }
+
+   /**
+    * MC 26.1.2: extractGui solo construye estado; los submits diferidos de
+    * cnclient (GuiDeferredDraws, alimentados por MeshDrawContext durante la fase
+    * extract) se someten aqui, dentro de GameRenderer.render justo despues
+    * del pase vanilla GuiRenderer.render y antes de endFrame. Equivalente
+    * del hook 1.21.11 anclado a GuiRenderer.render TAIL: clearDepth del
+    * main target + proyeccion gui propia (ortho 1000..11000 + translate
+    * -11000) y submit de quads/lineas/glyphs/z-buffers acumulados.
+    */
+   @Inject(
+      method = "render",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;endFrame()V", shift = Shift.BEFORE)
+   )
+   private void drawDeferredClientGraphics(
+      DeltaTracker deltaTracker, boolean ignoredRenderLevel, CallbackInfo callback
+   ) {
+      boolean anythingPending = GuiDeferredDraws.hasPending();
+      boolean shouldManageProjection = this.minecraft.screen instanceof ClientScreen;
+      if (!anythingPending && !shouldManageProjection) {
+         return;
+      }
+      RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
+      GuiProjectionUtils.beginGuiProjection();
+      if (anythingPending) {
+         GuiDeferredDraws.drawAll();
+      }
+      GuiProjectionUtils.restoreProjection();
    }
 
    @Inject(method = "render", at = @At("HEAD"))
@@ -384,7 +408,7 @@ public abstract class GameRendererMixin {
    }
 
    @Unique
-   public void renderClientHud(GuiGraphics graphics, boolean manageProjection) {
+   public void renderClientHud(GuiGraphicsExtractor graphics, boolean manageProjection) {
       if (ClientAccess.cnclientMinecraft.level == null) {
          return;
       }

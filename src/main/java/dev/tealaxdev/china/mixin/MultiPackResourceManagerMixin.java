@@ -10,7 +10,7 @@ import net.minecraft.server.packs.resources.Resource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(MultiPackResourceManager.class)
+@Mixin(net.minecraft.server.packs.resources.MultiPackResourceManager.class)
 public class MultiPackResourceManagerMixin {
    @ModifyReturnValue(method = "getResource", at = @At("RETURN"))
    private Optional<Resource> resolveClientResource(

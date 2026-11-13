@@ -70,7 +70,7 @@ public class AmbienceModule extends Module {
       this.savedGamma = gammaOption.get();
       if (ClientAccess.cnclientMinecraft.level != null) {
          this.serverTimeSnapshot = new ServerTimeSnapshot(
-            ClientAccess.cnclientMinecraft.level.getGameTime(), ClientAccess.cnclientMinecraft.level.getDayTime()
+            ClientAccess.cnclientMinecraft.level.getGameTime(), ClientAccess.cnclientMinecraft.level.getOverworldClockTime()
          );
       } else {
          this.serverTimeSnapshot = null;
@@ -100,9 +100,7 @@ public class AmbienceModule extends Module {
       }
 
       if (this.serverTimeSnapshot != null && ClientAccess.cnclientMinecraft.level != null) {
-         ClientAccess.cnclientMinecraft.level.setTimeFromServer(
-            this.serverTimeSnapshot.gameTime(), this.serverTimeSnapshot.dayTime(), true
-         );
+         ClientAccess.cnclientMinecraft.level.setTimeFromServer(this.serverTimeSnapshot.dayTime());
       }
 
       Options options = ClientAccess.cnclientMinecraft.options;
@@ -156,7 +154,7 @@ public class AmbienceModule extends Module {
 
          long worldTime = this.getWorldTime();
          DimensionTypeAccessor dimensionType = (DimensionTypeAccessor)(Object)ClientAccess.cnclientMinecraft.level.dimensionType();
-         ClientAccess.cnclientMinecraft.level.setTimeFromServer(worldTime, worldTime, false);
+         ClientAccess.cnclientMinecraft.level.setTimeFromServer(worldTime);
          if (dimensionType != null) {
             dimensionType.cnclient$setFixedTime(false);
          }
@@ -277,9 +275,7 @@ public class AmbienceModule extends Module {
             return;
          }
          if (this.serverTimeSnapshot != null && ClientAccess.cnclientMinecraft.level != null) {
-            ClientAccess.cnclientMinecraft.level.setTimeFromServer(
-               this.serverTimeSnapshot.gameTime(), this.serverTimeSnapshot.dayTime(), false
-            );
+            ClientAccess.cnclientMinecraft.level.setTimeFromServer(this.serverTimeSnapshot.dayTime());
             this.serverTimeSnapshot = null;
          }
       };

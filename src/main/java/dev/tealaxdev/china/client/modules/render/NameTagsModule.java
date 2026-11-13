@@ -21,6 +21,7 @@ import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.math.Vec3Utils;
 import dev.tealaxdev.china.client.utils.combat.TotemPopTracker;
+import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.render.MeshBuffer;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
@@ -37,6 +38,7 @@ import dev.tealaxdev.china.client.utils.entity.EntityUtils;
 import dev.tealaxdev.china.client.utils.inventory.EnchantmentUtils;
 import dev.tealaxdev.china.client.utils.inventory.EquipmentUtils;
 import dev.tealaxdev.china.client.render.ClientRenderTypes;
+import dev.tealaxdev.china.mixin.GameRendererAccessor;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
@@ -53,7 +55,9 @@ import dev.tealaxdev.china.client.settings.options.ColorsSchemeChoice;
 import dev.tealaxdev.china.client.utils.math.MathUtils;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -79,6 +83,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.fog.FogRenderer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -115,6 +120,7 @@ import net.minecraft.world.phys.Vec3;
 public class NameTagsModule extends Module {
    public static final Supplier NAME_TAG_RENDER_TARGET;
    private static final Identifier ICON_TEXTURE;
+   private static final StringBuilder textScratch;
    private static AnimationsModule animationsModule;
    private static FreecamModule freecamModule;
    private static FontsModule fontsModule;
@@ -218,6 +224,7 @@ public class NameTagsModule extends Module {
    static {
       NAME_TAG_RENDER_TARGET = RenderTargetRegistry.createLazyRenderTarget("nametags_temp");
       ICON_TEXTURE = Identifier.fromNamespaceAndPath("cnclient", "textures/cnclient.png");
+      textScratch = new StringBuilder();
       animationsModule = (AnimationsModule)ClientContext.getModule(AnimationsModule.class);
       freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
       fontsModule = (FontsModule)ClientContext.getModule(FontsModule.class);
@@ -484,17 +491,40 @@ public class NameTagsModule extends Module {
                }
             }
          }
-         if (stack.isDamageableItem() && this.durabilitySetting.getValue() != DurabilityChoice.HIDE) {
-            float durabilityY = (showItemDetails ? y * scale - 4.0F : y) - FontRenderer.INSTANCE.getHeight();
-            Color durabilityColor = colorsModule.schemeSetting.getValue().transform(new Color(stack.getBarColor(), false));
-            this.hasDurabilityText = true;
-            this.drawText(
-               poses, durabilityPercent + "%", x * scale, durabilityY, scale * 1.5F, durabilityColor, false, TextAlignment.CENTER
-            );
+         if (stack.isDamageableItem()) {
+            Setting<DurabilityChoice> durability2Option = this.durabilitySetting;
+            if (durability2Option.getValue() != NameTagsModule.DurabilityChoice.HIDE) {
+               float durabilityBaseY = y * scale;
+               float durabilityPaddedY = durabilityBaseY - 4.0F;
+               float durabilityY = durabilityPaddedY - (float)FontRenderer.INSTANCE.getHeight();
+               if (!showItemDetails) {
+                  durabilityY = y - (float)FontRenderer.INSTANCE.getHeight();
+               }
+               byte emptyTextLength = 0;
+               StringBuilder clearTextBuilder = textScratch;
+               clearTextBuilder.setLength(emptyTextLength);
+               StringBuilder percentValueBuilder = textScratch;
+               percentValueBuilder.append(durabilityPercent);
+               StringBuilder percentSuffixBuilder = textScratch;
+               percentSuffixBuilder.append("%");
+               ColorsSchemeChoice durabilityColorScheme = colorsModule.schemeSetting.getValue();
+               Color vanillaDurabilityColor = new Color(stack.getBarColor(), false);
+               Color durabilityColor = durabilityColorScheme.transform(vanillaDurabilityColor);
+               this.hasDurabilityText = true;
+               StringBuilder durabilityTextBuilder = textScratch;
+               String durabilityText = durabilityTextBuilder.toString();
+               float durabilityBaseX = x * scale;
+               float durabilityX = durabilityBaseX;
+               double durabilityTextScale = scale * 1.5F;
+               NameTagsModule.TextAlignment durabilityAlignment = NameTagsModule.TextAlignment.CENTER;
+               this.drawText(
+                  poses, durabilityText, durabilityX, durabilityY, durabilityTextScale, durabilityColor, false, durabilityAlignment
+               );
+               return;
+            }
          }
       }
    }
-
    private void renderEquipment(PoseStack poses, Player player) {
       int maximumEnchantRows = -3;
       for (ItemStack stack : this.equipmentItems) {
@@ -562,7 +592,7 @@ public class NameTagsModule extends Module {
             }
             if (this.hasDurabilityText) {
                float durabilityFontHeight = (float)FontRenderer.INSTANCE.getHeight();
-               itemNameY -= durabilityFontHeight * 0.5F;
+               itemNameY -= durabilityFontHeight * 0.625F;
                if (!hasItemRow) {
                   itemNameY -= 1.0F;
                }
@@ -647,6 +677,12 @@ public class NameTagsModule extends Module {
       com.mojang.blaze3d.platform.Lighting.Entry flatLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT;
       lightingSnapshot.setupFor(flatLightingEntry);
       ShaderModule shaderSnapshot = shader;
+      GpuBufferSlice fogSliceSnapshot = RenderSystem.getShaderFog();
+      RenderSystem.setShaderFog(
+         ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
+            .getFogRenderer()
+            .getBuffer(FogRenderer.FogMode.NONE)
+      );
       if (shaderSnapshot.includesNameTags()) {
          RenderTargetUtils.overrideRenderTargets(renderTarget);
          RenderUtils.clearColor(renderTarget);
@@ -656,6 +692,7 @@ public class NameTagsModule extends Module {
       } else {
          NameTagItemRenderer.flush();
       }
+      RenderSystem.setShaderFog(fogSliceSnapshot);
       lightingSnapshot = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry levelLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.LEVEL;
       lightingSnapshot.setupFor(levelLightingEntry);

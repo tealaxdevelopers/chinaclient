@@ -463,8 +463,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       MultiPlayerGameMode gameModeSnapshot = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
       EntityHitResult hitResultSnapshot = new EntityHitResult(entity);
-      gameModeSnapshot.interactAt(playerSnapshot, entity, hitResultSnapshot, hand);
-      ClientAccess.cnclientMinecraft.gameMode.interact(ClientAccess.cnclientMinecraft.player, entity, hand);
+      gameModeSnapshot.interact(playerSnapshot, entity, hitResultSnapshot, hand);
       ClientAccess.cnclientMinecraft.player.swing(hand);
    }
 

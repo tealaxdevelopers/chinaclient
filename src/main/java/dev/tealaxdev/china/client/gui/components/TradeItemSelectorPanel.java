@@ -13,13 +13,14 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.render.TextUtils;
 
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class TradeItemSelectorPanel extends TradeSelectorPanel<Item> implements ClientAccess {
    private final ItemListComponent itemList = new ItemListComponent(
       this,
       item -> TextUtils.containsIgnoreCase(
-         item.getName().getString(),
+         item.getName(new ItemStack(item)).getString(),
          this.searchInput
             .getText()
       )

@@ -75,11 +75,10 @@ import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -546,7 +545,7 @@ public class ESPModule extends Module {
       (event.getPoseStack()).pushPose();
 
       this.renderingBlockEntities = true;
-      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
       ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
       EntityCullingOverrides.disableCulling();
@@ -593,12 +592,6 @@ public class ESPModule extends Module {
                   break blockRender;
                }
             }
-            BlockState fallbackState = blockEntity.getBlockState();
-            this.currentlyRenderingBlock = fallbackState.getBlock();
-            BlockRenderDispatcher fallbackRenderer = ClientAccess.cnclientMinecraft.getBlockRenderer();
-            BlockState fallbackDrawState = blockEntity.getBlockState();
-            PoseStack fallbackPoses = event.getPoseStack();
-            fallbackRenderer.renderSingleBlock(fallbackDrawState, fallbackPoses, renderTarget, 16711935, 0);
             this.currentlyRenderingBlock = null;
          }
          (event.getPoseStack()).popPose();

@@ -35,7 +35,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -158,20 +158,23 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
          : originalType;
    }
 
-   @Inject(method = "submitNameTag(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
-   private void onAvatarNameTag(
-      AvatarRenderState renderState, PoseStack poses, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback
+
+   @Inject(
+      method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
+      at = @At("TAIL")
+   )
+   private void suppressAvatarVanillaNameTag(
+      Entity entity, EntityRenderState renderState, float partialTick, CallbackInfo callback
    ) {
-      if (ClientContext.shaderRegistry.renderingIntoTarget) {
-         callback.cancel();
-         return;
+      boolean hide = ClientContext.shaderRegistry.renderingIntoTarget;
+      if (!hide) {
+         NameTagRenderEvent event = new NameTagRenderEvent(null, entity);
+         ClientAccess.eventBus.post(event);
+         hide = event.isCancelled();
       }
 
-      Entity entity = EntityRenderStateAccess.getEntity(renderState);
-      NameTagRenderEvent event = new NameTagRenderEvent(poses, entity);
-      ClientAccess.eventBus.post(event);
-      if (event.isCancelled()) {
-         callback.cancel();
+      if (hide) {
+         renderState.nameTag = null;
       }
    }
 

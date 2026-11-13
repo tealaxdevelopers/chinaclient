@@ -65,7 +65,7 @@ import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.lwjgl.glfw.GLFW;
@@ -287,9 +287,9 @@ public class NoSlowModule extends Module {
       int tickThreshold = (int)(Math.ceil(latencyTicks / ClientContext.serverStateManager.getTickRateScale()) + 2.0D);
       int useTicks = ClientAccess.cnclientMinecraft.player.getTicksUsingItem();
       if (useTicks == tickThreshold) {
-         InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ClickType.SWAP);
+         InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ContainerInput.SWAP);
          PacketSender.sendPlayerAction(ServerboundPlayerActionPacket.Action.RELEASE_USE_ITEM, BlockPos.ZERO, Direction.DOWN);
-         InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ClickType.SWAP);
+         InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ContainerInput.SWAP);
       }
       return useTicks > tickThreshold;
    }
@@ -325,9 +325,9 @@ public class NoSlowModule extends Module {
          Predicate<ItemStack> inventoryPredicate = stack -> !this.isFoodBowShieldOrPearl(stack);
          int inventorySlot = InventoryUtils.findInventorySlot(inventoryPredicate, true);
          int containerSlot = InventoryUtils.toMenuSlot(inventorySlot);
-         ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.cnclientMinecraft.gameMode.handleContainerInput(0, containerSlot, 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
          PacketSender.sendUseItem(otherHand);
-         ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.cnclientMinecraft.gameMode.handleContainerInput(0, containerSlot, 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
       } else {
          PacketSender.sendUseItem(otherHand);
       }

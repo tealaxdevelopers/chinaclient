@@ -32,7 +32,7 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectSets;
 import java.util.List;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
@@ -139,7 +139,7 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
          Gui gui = ClientAccess.cnclientMinecraft.gui;
          ChatComponent chat = gui.getChat();
          GuiMessageTag tag = ChatUtils.MESSAGE_TAG;
-         chat.addMessage(copiedMessage, null, tag);
+         chat.addPlayerMessage(copiedMessage, null, tag);
       };
    }
 

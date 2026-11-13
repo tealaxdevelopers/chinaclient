@@ -33,7 +33,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
@@ -47,12 +47,13 @@ public final class EntityChamsRenderer implements ClientAccess {
    private static final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
       submitNodes,
-      ClientAccess.cnclientMinecraft.getBlockRenderer(),
+      ClientAccess.cnclientMinecraft.getModelManager(),
       ChamsBufferSource.INSTANCE,
       ClientAccess.cnclientMinecraft.getAtlasManager(),
       NoOpOutlineBufferSource.INSTANCE,
       DiscardingBufferSource.INSTANCE,
-      ClientAccess.cnclientMinecraft.font
+      ClientAccess.cnclientMinecraft.font,
+      ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState()
    );
    static Color fillColor;
    static Color outlineColor;
@@ -135,7 +136,7 @@ public final class EntityChamsRenderer implements ClientAccess {
 
    public static void renderEntity(PoseStack poses, Entity entity) {
       renderingEntity = true;
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer
          .getMainCamera()
          .position();

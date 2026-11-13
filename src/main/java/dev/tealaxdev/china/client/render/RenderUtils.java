@@ -15,6 +15,7 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -32,7 +33,7 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -44,7 +45,13 @@ import org.lwjgl.opengl.GL32C;
 public final class RenderUtils implements ClientAccess {
    public static final RenderUtils INSTANCE = new RenderUtils();
    public static final Matrix4f WORLD_PROJECTION_MATRIX = new Matrix4f();
-   private static final int[] renderColor = new int[4];
+   // MC 26.1.2: renderColor DEBE iniciarse en blanco opaco. El estado zeros
+   // (arranque sin setear) hacia que RenderTypeColorMixin multiplicara el
+   // color de TODO RenderType.draw por alpha 0: el bake de los slots del
+   // GuiItemAtlas (iconos de listas fakeItem) quedaba 100% transparente y
+   // cacheado para siempre. Los paths que setean/restauran el color no
+   // cambian su semantica con este default.
+   private static final int[] renderColor = {255, 255, 255, 255};
    private static float partialTick;
    private static boolean inverseViewBobbing;
 
@@ -95,7 +102,7 @@ public final class RenderUtils implements ClientAccess {
       double entityY = Mth.lerp(partialTick, entity.yOld, entity.getY());
       double entityZ = Mth.lerp(partialTick, entity.zOld, entity.getZ());
       EntityRenderState renderState = dispatcher.extractEntity(entity, partialTick);
-      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
       dispatcher.submit(
          renderState,
          cameraRenderState,
@@ -164,8 +171,13 @@ public final class RenderUtils implements ClientAccess {
    public static void applyInverseViewBobbing(PoseStack poses, float partialTick) {
       inverseViewBobbing = true;
       if (ClientAccess.cnclientMinecraft.options.bobView().get()) {
+         // MC 26.1.2: bobView consume CameraRenderState (interpolacion y
+         // walk distance viven en el estado extraido); el partialTick del
+         // argumento persiste por paridad de API pero ya no se reubica.
+         CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer
+            .getGameRenderState().levelRenderState.cameraRenderState;
          ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
-            .cnclient$bobView(poses, partialTick);
+            .cnclient$bobView(cameraState, poses);
       }
 
       inverseViewBobbing = false;
@@ -344,6 +356,19 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public void flushEntities() {
+      // 26.1.2: durante extractGui el pintado real ocurre en el dren; si hay
+      // deferral activo, el flush se rejugua como TaskAction para conservar el
+      // orden frente a quads/texto del dren (los items quedaban bajo el fondo
+      // translucido/blur de los paneles del ClickGUI y se veian "sombreados").
+      // Fuera del extract (mundo, ej. ChamsModule) sigue inmediato.
+      if (GuiDeferredDraws.deferEnabled) {
+         GuiDeferredDraws.submitTask(this::doFlushEntities);
+      } else {
+         doFlushEntities();
+      }
+   }
+
+   private void doFlushEntities() {
       ClientAccess.cnclientMinecraft.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
       ClientAccess.cnclientMinecraft.renderBuffers().bufferSource().endBatch();
    }

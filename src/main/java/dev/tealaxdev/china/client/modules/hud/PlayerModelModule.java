@@ -27,7 +27,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -94,7 +94,7 @@ public class PlayerModelModule extends HudWidgetModule {
       Entry entityLightingEntry = Entry.ENTITY_IN_UI;
       lighting.setupFor(entityLightingEntry);
       SubmitNodeStorage submitNodes = ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage();
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
       Minecraft clientForEntityRenderer = Minecraft.getInstance();
       EntityRenderDispatcher entityRenderer = clientForEntityRenderer.getEntityRenderDispatcher();
       float partialTick = RenderUtils.getPartialTick();

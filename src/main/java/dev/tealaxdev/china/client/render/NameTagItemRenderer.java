@@ -23,12 +23,13 @@ public final class NameTagItemRenderer {
    private static final NameTagBufferSource buffers = new NameTagBufferSource();
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
       submitNodes,
-      ClientAccess.cnclientMinecraft.getBlockRenderer(),
+      ClientAccess.cnclientMinecraft.getModelManager(),
       buffers,
       ClientAccess.cnclientMinecraft.getAtlasManager(),
       NoOpOutlineBufferSource.INSTANCE,
       DiscardingBufferSource.INSTANCE,
-      ClientAccess.cnclientMinecraft.font
+      ClientAccess.cnclientMinecraft.font,
+      ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState()
    );
 
    private NameTagItemRenderer() {

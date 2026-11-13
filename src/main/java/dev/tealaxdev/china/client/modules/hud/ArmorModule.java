@@ -17,6 +17,7 @@ import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.render.GuiDeferredDraws;
 import dev.tealaxdev.china.client.utils.combat.DamageUtils;
 import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
@@ -32,9 +33,18 @@ import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.ColorsSchemeChoice;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.platform.Lighting.Entry;
+import com.mojang.blaze3d.platform.Lighting;
+import net.minecraft.client.renderer.item.ItemStackRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.world.item.ItemDisplayContext;
+import net.minecraft.CrashReport;
+import net.minecraft.ReportedException;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
 import java.awt.Color;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -126,9 +136,9 @@ public class ArmorModule extends HudWidgetModule {
       }
       HUDModule hudForEnabledCheck = hudModule;
       if (hudForEnabledCheck.isToggled() || this.isInHudEditor()) {
-         GuiGraphics graphicsForWidth = event.getGuiGraphics();
+         GuiGraphicsExtractor graphicsForWidth = event.getGuiGraphics();
          int screenWidth = graphicsForWidth.guiWidth();
-         GuiGraphics graphicsForHeight = event.getGuiGraphics();
+         GuiGraphicsExtractor graphicsForHeight = event.getGuiGraphics();
          int screenHeight = graphicsForHeight.guiHeight();
 
          int xOffset = 15;
@@ -212,11 +222,19 @@ public class ArmorModule extends HudWidgetModule {
 
                      float centeredItemX = screenWidthForText / 2.0F + xOffset;
 
-                     float textCenterX = centeredItemX + 9.0F;
                      float textWidth = FontRenderer.INSTANCE
                         .getWidth(durabilityText);
 
-                     float textX = textCenterX - textWidth * 0.5F * textScale - textScale;
+                     // 26.1.2: alineacion pedida por el usuario (%/icono/barra
+                     // en la misma columna). El baseline centraba con
+                     // +9 - textWidth*0.5*scale - scale; el termino -scale
+                     // (offset de sombra del font vanilla) desplazaba el
+                     // centro a itemX+9-scale, no al centro real del icono
+                     // (itemX+8). Centrar exacto sobre la columna del icono
+                     // de 16px; la barra durability (x+2..x+15) ya queda
+                     // centrada por diseno, asi que los tres elementos
+                     // comparten eje vertical.
+                     float textX = itemX + 8.0F - textWidth * 0.5F * textScale;
                      Setting<Boolean> barColorOption = this.barColorSetting;
                      Boolean useBarColor = barColorOption.getValue();
                      textRenderer.drawWithShadow(
@@ -251,11 +269,17 @@ public class ArmorModule extends HudWidgetModule {
    private void renderArmorItem(
       PoseStack poses, ItemStack stack, int x, int y
    ) {
+      // 26.1.2: icono via ruta vanilla GuiItemRenderState (GuiDrawUtils.drawItem:
+      // bake en GuiItemAtlas + blit exacto (x, y, x+16, y+16) en el endFrame) y
+      // barra via ColoredRectangleRenderState (GuiDrawUtils.drawDurabilityBar):
+      // los estratos de GuiRenderState pintan la barra DESPUES del icono.
+      // El estado capturado previo (pose translate(x+8,y+8,150)+scale(16,-16)
+      // congelada + submit en task del dren) dejaba la tinta del icono corrida
+      // ~+4px dentro de la celda y el shade oscuro: la matematica del bake de
+      // items cambio en 26.1.2. El historial git conserva ese bloque.
       GuiDrawUtils.drawItem(poses, stack, x, y, 0.0F, false);
-      Setting<Boolean> barOption = this.barSetting;
-      Boolean showBar = barOption.getValue();
-      if (showBar) {
-         GuiDrawUtils.drawDurabilityBar(poses, stack, x, y);
+      if (this.barSetting.getValue() && stack.isBarVisible()) {
+         GuiDrawUtils.drawDurabilityBar(new PoseStack(), stack, x, y);
       }
    }
 

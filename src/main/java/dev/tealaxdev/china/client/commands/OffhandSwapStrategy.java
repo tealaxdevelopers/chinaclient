@@ -13,7 +13,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 
 public class OffhandSwapStrategy implements ActionSwapStrategy {
@@ -28,14 +28,14 @@ public class OffhandSwapStrategy implements ActionSwapStrategy {
    public void apply(SwapSlots slots) {
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
-      gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.cnclientMinecraft.player);
+      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
    }
 
    @Override
    public void undo(SwapSlots slots) {
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
-      gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.cnclientMinecraft.player);
+      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
    }
 
 }

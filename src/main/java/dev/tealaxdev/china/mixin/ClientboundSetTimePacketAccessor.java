@@ -20,7 +20,4 @@ public interface ClientboundSetTimePacketAccessor {
    @Accessor("gameTime")
    void setTime(long gameTime);
 
-   @Mutable
-   @Accessor("dayTime")
-   void setTimeOfDay(long dayTime);
 }

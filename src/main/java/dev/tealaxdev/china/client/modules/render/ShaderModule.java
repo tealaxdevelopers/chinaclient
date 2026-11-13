@@ -50,13 +50,14 @@ import java.util.function.Supplier;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.CachedPerspectiveProjectionMatrixBuffer;
+import net.minecraft.client.renderer.Projection;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -159,12 +160,15 @@ public class ShaderModule extends Module {
       DeltaTracker deltaTracker = ClientAccess.cnclientMinecraft.getDeltaTracker();
       float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      CachedPerspectiveProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
+      ProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
       int width = (ClientAccess.cnclientMinecraft.getWindow()).getWidth();
       int height = (ClientAccess.cnclientMinecraft.getWindow()).getHeight();
-      float fov = ClientAccess.cnclientMinecraft.gameRenderer
-         .getFov(camera, partialTick, false);
-      return projectionBuffer.getBuffer(width, height, fov);
+      CameraRenderState cameraState =
+         ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+      Projection projection = new Projection();
+      // 26.1.2: same values the vanilla 3D-HUD path feeds into Projection.setupPerspective
+      projection.setupPerspective(0.05F, 100.0F, cameraState.hudFov, width, height);
+      return projectionBuffer.getBuffer(projection);
    }
 
    @Override
@@ -182,7 +186,7 @@ public class ShaderModule extends Module {
       }
 
       PoseStack poseStack = event.getPoseStack();
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
       Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
       float partialTick = event.getPartialTick();
       double xPartialTick = partialTick;
@@ -456,7 +460,10 @@ public class ShaderModule extends Module {
       Quaternionf inverseCameraRotation = cameraRotation.conjugate(inverseRotationDestination);
       Matrix4f viewMatrix = new Matrix4f();
       viewMatrix.rotation(inverseCameraRotation);
-      ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(event.getPartialTick(), cameraSleeping, viewMatrix);
+      CameraRenderState cameraRenderState =
+         ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+      // 26.1.2: no sleeping flag in renderItemInHand anymore; the camera render state
+      ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(cameraRenderState, event.getPartialTick(), viewMatrix);
       RenderSystem.restoreProjectionMatrix();
    }
 

@@ -32,14 +32,22 @@ import net.minecraft.client.gui.screens.inventory.SmithingScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Repairable;
 
 
 public final class AutoTemplateModule extends Module {
-   private static final ItemStack DIAMOND_REPAIR_ITEM = new ItemStack(Items.DIAMOND);
+   // MC 26.1.2: ItemStack en un inicializador estatico crashea al cargar el entrypoint
+   // ("Components not bound yet", los data components se bindean despues del freeze de
+   // registros). Inicializacion perezosa en el primer uso (runtime, post-builder).
+   private static ItemStack diamondRepairProbe;
+
+   private static ItemStack diamondRepairProbe() {
+      if (diamondRepairProbe == null) diamondRepairProbe = new ItemStack(Items.DIAMOND);
+      return diamondRepairProbe;
+   }
    private static final Comparator<ItemStack> MATERIAL_ORDER = Comparator.comparing(stack -> stack.is(Items.NETHERITE_INGOT));
    private final Setting<Set<Item>> templatesSetting;
    private final Setting<Set<Item>> materialsSetting;
@@ -143,13 +151,13 @@ public final class AutoTemplateModule extends Module {
    }
 
    private void quickMove(AbstractContainerMenu menu, int slot) {
-      InventoryUtils.clickSlot(menu.containerId, slot, 0, ClickType.QUICK_MOVE);
+      InventoryUtils.clickSlot(menu.containerId, slot, 0, ContainerInput.QUICK_MOVE);
       this.actionTimer.reset();
    }
 
    private boolean isEligibleItem(ItemStack stack) {
       if (!(stack.get(DataComponents.REPAIRABLE) instanceof Repairable repairable)
-         || !repairable.isValidRepairItem(DIAMOND_REPAIR_ITEM)) return false;
+         || !repairable.isValidRepairItem(diamondRepairProbe())) return false;
       ItemsChoice choice = this.itemsSetting.getValue();
       return choice != ItemsChoice.TOOLS && stack.has(DataComponents.EQUIPPABLE)
          || choice != ItemsChoice.ARMOR && stack.has(DataComponents.TOOL);

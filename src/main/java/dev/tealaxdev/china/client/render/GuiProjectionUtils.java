@@ -16,42 +16,57 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import dev.tealaxdev.china.client.ClientAccess;
-import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import org.joml.Matrix3x2fStack;
 import org.joml.Matrix4f;
 
 public final class GuiProjectionUtils implements ClientAccess {
-   public static final CachedOrthoProjectionMatrixBuffer GUI_PROJECTION_CACHE =
-      new CachedOrthoProjectionMatrixBuffer("gui_mio", 1000.0F, 11000.0F, true);
-   private static GpuBufferSlice savedProjectionBuffer;
-   private static ProjectionType savedProjectionType;
-   private static Matrix4f savedModelView;
+   public static final ProjectionMatrixBuffer GUI_PROJECTION_CACHE =
+      new ProjectionMatrixBuffer("gui_mio");
+
+   private record SavedGuiProjection(GpuBufferSlice buffer, ProjectionType type, Matrix4f modelView) {
+   }
+
+   private static final java.util.ArrayDeque<SavedGuiProjection> PROJECTION_STACK =
+      new java.util.ArrayDeque<>();
 
    public static void restoreProjection() {
-      if (savedModelView == null) {
+      SavedGuiProjection saved = PROJECTION_STACK.pollLast();
+      if (saved == null) {
          return;
       }
-      RenderSystem.setProjectionMatrix(savedProjectionBuffer, savedProjectionType);
-      RenderSystem.getModelViewMatrix().set(savedModelView);
-      savedProjectionBuffer = null;
-      savedProjectionType = null;
-      savedModelView = null;
+      RenderSystem.setProjectionMatrix(saved.buffer(), saved.type());
+      RenderSystem.getModelViewMatrix().set(saved.modelView());
+   }
+
+   /**
+    * Drena la pila completa. Se llama al cierre de cada fase de extraccion
+    * GUI para que una fuga en un frame no envenene el estado global siguiente
+    * (el bake del GuiItemAtlas reusa el modelView vigente).
+    */
+   public static void forceRestoreAll() {
+      while (!PROJECTION_STACK.isEmpty()) {
+         restoreProjection();
+      }
    }
 
    public static void beginGuiProjection() {
-      if (savedModelView != null) {
+      if (!PROJECTION_STACK.isEmpty()) {
          return;
       }
       Window window = cnclientMinecraft.getWindow();
       float guiWidth = (float)window.getWidth() / (float)window.getGuiScale();
       float guiHeight = (float)window.getHeight() / (float)window.getGuiScale();
-      savedProjectionBuffer = RenderSystem.getProjectionMatrixBuffer();
-      savedProjectionType = RenderSystem.getProjectionType();
       Matrix4f modelView = RenderSystem.getModelViewMatrix();
-      savedModelView = new Matrix4f(modelView);
+      PROJECTION_STACK.push(new SavedGuiProjection(
+         RenderSystem.getProjectionMatrixBuffer(),
+         RenderSystem.getProjectionType(),
+         new Matrix4f(modelView)
+      ));
+      Matrix4f projection = new Matrix4f().setOrtho(0.0F, guiWidth, guiHeight, 0.0F, 1000.0F, 11000.0F);
       RenderSystem.setProjectionMatrix(
-         GUI_PROJECTION_CACHE.getBuffer(guiWidth, guiHeight), ProjectionType.ORTHOGRAPHIC
+         GUI_PROJECTION_CACHE.getBuffer(projection), ProjectionType.ORTHOGRAPHIC
       );
       modelView.identity().translate(0.0F, 0.0F, -11000.0F);
    }
@@ -69,7 +84,7 @@ public final class GuiProjectionUtils implements ClientAccess {
       return poseStack;
    }
 
-   public static PoseStack toPoseStack(GuiGraphics graphics) {
+   public static PoseStack toPoseStack(GuiGraphicsExtractor graphics) {
       return toPoseStack(graphics.pose());
    }
 

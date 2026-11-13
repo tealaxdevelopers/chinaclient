@@ -18,7 +18,7 @@ import dev.tealaxdev.china.client.modules.render.NameTagsModule;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -31,20 +31,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class EntityRendererMixin {
    private static final NameTagsModule nameTagsModule = ClientContext.getModule(NameTagsModule.class);
 
-   @Inject(method = "submitNameTag", at = @At("HEAD"), cancellable = true)
-   private void postNameTagRenderCheck(
-      EntityRenderState renderState, PoseStack poses, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback
+
+   @Inject(method = "extractRenderState", at = @At("TAIL"))
+   private void suppressVanillaNameTagInRenderState(
+      Entity entity, EntityRenderState renderState, float partialTick, CallbackInfo callback
    ) {
-      if (ClientContext.shaderRegistry.renderingIntoTarget) {
-         callback.cancel();
-         return;
+      boolean hide = ClientContext.shaderRegistry.renderingIntoTarget;
+      if (!hide) {
+         // repite el NameTagRenderEvent que antes se disparaba en submitNameTag
+         // (consumers: NameTagsModule.onNameTagCheck y NoRenderModule.onNameTagRender;
+         // ambos solo leen getEntity, el pose puede ir nulo).
+         NameTagRenderEvent event = new NameTagRenderEvent(null, entity);
+         ClientAccess.eventBus.post(event);
+         hide = event.isCancelled();
       }
 
-      Entity entity = EntityRenderStateAccess.getEntity(renderState);
-      NameTagRenderEvent event = new NameTagRenderEvent(poses, entity);
-      ClientAccess.eventBus.post(event);
-      if (event.isCancelled()) {
-         callback.cancel();
+      if (hide) {
+         renderState.nameTag = null;
       }
    }
 

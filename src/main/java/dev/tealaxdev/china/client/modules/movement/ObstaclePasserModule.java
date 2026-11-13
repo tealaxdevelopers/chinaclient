@@ -139,8 +139,8 @@ public final class ObstaclePasserModule extends Module {
       ChunkPos capturedChunk = ClientAccess.cnclientMinecraft.player.chunkPosition();
 
       if (!ChunkPos.rangeClosed(capturedChunk, 2).allMatch(chunk -> {
-         int chunkZ = chunk.z;
-         int chunkX = chunk.x;
+         int chunkZ = chunk.z();
+         int chunkX = chunk.x();
          return chunkSource.hasChunk(chunkX, chunkZ);
       })) {
          if (this.onlyLoadedSetting.getValue()) {

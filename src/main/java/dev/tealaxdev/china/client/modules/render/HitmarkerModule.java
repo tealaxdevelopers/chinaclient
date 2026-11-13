@@ -39,6 +39,7 @@ import java.util.function.Predicate;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -249,14 +250,13 @@ public class HitmarkerModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
-         return;
-      }
-      if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
+      // 26.1.2: el ATTACK viaja en ServerboundAttackPacket dedicado (el record
+      // interact solo cubre interact/interact-at).
+      if (!(event.getPacket() instanceof ServerboundAttackPacket packet)) {
          return;
       }
       ClientLevel levelCapture = ClientAccess.cnclientMinecraft.level;
-      int entityId = ((ServerboundInteractPacketAccessor)packet).getEntityId();
+      int entityId = packet.entityId();
       Entity target = levelCapture.getEntity(entityId);
       long elapsedMillis = System.currentTimeMillis()
          - this.lastHitTime;
@@ -265,7 +265,7 @@ public class HitmarkerModule extends Module {
          return;
       }
 
-      boolean simulatedPlayer = InteractPacketUtils.getEntity(packet) instanceof FakeplayerCommand.SimulatedPlayer;
+      boolean simulatedPlayer = InteractPacketUtils.getEntity(packet.entityId()) instanceof FakeplayerCommand.SimulatedPlayer;
       if (event.isCancelled() && !simulatedPlayer) {
          return;
       }

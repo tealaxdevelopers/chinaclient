@@ -25,11 +25,13 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At.Shift;
@@ -37,6 +39,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerMixin {
+   @Unique
+   private static boolean cnclient$rewritingMotion;
    private static final FastLatencyModule vanillaPingModule = ClientContext.getModule(FastLatencyModule.class);
    private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
@@ -76,20 +80,33 @@ public class ClientPacketListenerMixin {
       cancellable = true
    )
    private void handleEntityMotion(ClientboundSetEntityMotionPacket packet, CallbackInfo callback) {
+      if (cnclient$rewritingMotion) {
+         return;
+      }
+
       ClientPacketListenerHandleSetEntityMotionEvent event = new ClientPacketListenerHandleSetEntityMotionEvent(packet);
       ClientAccess.eventBus
          .post(event);
       if (event.isCancelled()) {
          callback.cancel();
       } else if (event.isVelocityModified()) {
-         ClientboundSetEntityMotionPacketAccessor packetAccess = (ClientboundSetEntityMotionPacketAccessor)packet;
-         packetAccess.setVelocity(
+         // 26.1.2 made the packet an immutable record; replay the handler with the
+         // rewritten velocity instead of mutating the original packet instance.
+         callback.cancel();
+         ClientboundSetEntityMotionPacket rewritten = new ClientboundSetEntityMotionPacket(
+            packet.id(),
             new Vec3(
                event.getVelocityX(),
                event.getVelocityY(),
                event.getVelocityZ()
             )
          );
+         cnclient$rewritingMotion = true;
+         try {
+            rewritten.handle((ClientGamePacketListener)this);
+         } finally {
+            cnclient$rewritingMotion = false;
+         }
       }
    }
 

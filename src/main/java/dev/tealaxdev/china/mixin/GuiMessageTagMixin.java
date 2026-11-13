@@ -12,7 +12,7 @@ package dev.tealaxdev.china.mixin;
 import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import java.awt.Color;
-import net.minecraft.client.GuiMessageTag;
+import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;

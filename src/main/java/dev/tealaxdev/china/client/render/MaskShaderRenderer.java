@@ -21,13 +21,13 @@ import net.minecraft.client.Minecraft;
 
 public final class MaskShaderRenderer implements ClientAccess {
    public static final RenderTarget MASK_TARGET = RenderTargetRegistry.createRenderTarget(
-      "cnclient_blur"
+      "zio_blur"
    );
    public static final RenderTarget HORIZONTAL_TARGET = RenderTargetRegistry.createRenderTarget(
-      "cnclient_blur_horizontal"
+      "zio_blur_horizontal"
    );
    public static final RenderTarget VERTICAL_TARGET = RenderTargetRegistry.createRenderTarget(
-      "cnclient_blur_vertical"
+      "zio_blur_vertical"
    );
    private static float blurWidth;
    private static float bloom;
@@ -61,8 +61,47 @@ public final class MaskShaderRenderer implements ClientAccess {
 
    public static void renderBlur(Runnable drawMask, float width) {
       blurWidth = width;
+      if (GuiDeferredDraws.deferEnabled) {
+         // MC 26.1.2: mientras la fase extract no pinta al main target, la
+         // secuencia mascarar->efecto se graba en la cola diferida (quads de
+         // la mascara capturados en una sublista) y GameRendererMixin la
+         // ejecuta tras el pase vanilla GuiRenderer.render, con el mismo
+         // orden del contrato 1.21.11 (clear mask -> swap -> draw -> restore
+         // -> composite).
+         GuiDeferredDraws.beginMaskCapture();
+         try {
+            if (drawMask != null) {
+               drawMask.run();
+            }
+         } finally {
+            GuiDeferredDraws.endMaskCapture(
+               () -> executeMaskCaptureSetup(null, Color.WHITE),
+               MaskShaderRenderer::renderBlurEffect
+            );
+         }
+         return;
+      }
+
       captureMask(drawMask);
       renderEffect("blur_mask");
+   }
+
+   private static void executeMaskCaptureSetup(Color clearColor, Color fallback) {
+      RenderUtils.clearColor(
+         MASK_TARGET,
+         clearColor == null ? fallback : clearColor
+      );
+      RenderUtils.clearDepth(
+         MASK_TARGET
+      );
+      RenderTargetUtils.setMainRenderTarget(
+         MASK_TARGET
+      );
+   }
+
+   private static void renderBlurEffect() {
+      ClientContext.shaderRegistry
+         .render("blur_mask", () -> {});
    }
 
    public static void captureMask(Runnable drawMask) {
@@ -71,6 +110,23 @@ public final class MaskShaderRenderer implements ClientAccess {
 
    public static void captureMask(Runnable drawMask, Color clearColor) {
       RenderSystem.assertOnRenderThread();
+      if (GuiDeferredDraws.deferEnabled) {
+         // grabar: los quads de la mascara van a una sublista y el setup
+         // (clear + swap) se ejecuta cuando el drenaje alcanza la tarea.
+         GuiDeferredDraws.beginMaskCapture();
+         try {
+            if (drawMask != null) {
+               drawMask.run();
+            }
+         } finally {
+            GuiDeferredDraws.endMaskCapture(
+               () -> executeMaskCaptureSetup(clearColor, null),
+               null
+            );
+         }
+         return;
+      }
+
       RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
       if (drawMask != null) {
          RenderUtils.clearColor(
@@ -88,6 +144,13 @@ public final class MaskShaderRenderer implements ClientAccess {
    }
 
    public static void renderEffect(String effectId) {
+      // MC 26.1.2: en fase extract el composite difiere con la cola (ver
+      // GuiDeferredDraws); fuera de esa fase queda inmediato como en
+      // 1.21.11 (rutas de mundo como ChamsModule).
+      GuiDeferredDraws.submitTask(() -> renderEffectImmediate(effectId));
+   }
+
+   private static void renderEffectImmediate(String effectId) {
       ClientContext.shaderRegistry
          .render(effectId, () -> {});
    }

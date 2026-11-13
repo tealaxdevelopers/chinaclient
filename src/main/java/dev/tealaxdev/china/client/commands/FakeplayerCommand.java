@@ -52,6 +52,7 @@ import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
+import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -231,13 +232,13 @@ public final class FakeplayerCommand extends Command {
             this.fakePlayer = null;
          }
 
-         if (event.getPacket() instanceof ServerboundInteractPacket interactionPacket) {
-            if (InteractPacketUtils.getAction(interactionPacket)
-               == InteractPacketUtils.Action.ATTACK) {
-               Entity target = InteractPacketUtils.getEntity(interactionPacket);
-               int attackedEntityId = target.getId();
-               FakeplayerCommand.SimulatedPlayer targetPlayer = this.fakePlayer;
-               if (attackedEntityId == targetPlayer.getId()) {
+         if (event.getPacket() instanceof ServerboundAttackPacket attackPacket) {
+            // el ATTACK 26.1.2 solo lleva entityId (la accion ya no viaja en el
+            // record interact; el backend server-side la procesa como packet
+            // dedicado al igual que el 1.21.11).
+            FakeplayerCommand.SimulatedPlayer targetPlayer = this.fakePlayer;
+            if (targetPlayer != null && targetPlayer.getId() == attackPacket.entityId()) {
+               {
                   if (this.fakePlayer.hurtTime == 0) {
                      ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
                            FakeplayerCommand.SimulatedPlayer hurtPlayer;

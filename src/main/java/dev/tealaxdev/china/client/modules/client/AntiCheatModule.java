@@ -55,6 +55,7 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 
@@ -199,19 +200,22 @@ public class AntiCheatModule extends PermanentModule {
             DataComponentType<ItemContainerContents> containerType = DataComponents.CONTAINER;
             ItemContainerContents containerContents = stack.get(containerType);
             if (bundleContents != null) {
-               List<ItemStack> items = bundleContents.items;
+               // 26.1.2: BundleContents stores ItemStackTemplates; reverse via live copies
+               // (same visible behavior: bundles inside are flipped, then order reversed).
+               List<ItemStack> copiedItems = bundleContents.itemCopyStream().toList();
                Consumer<ItemStack> action = this::reverseBundleContents;
-               items.forEach(action);
-               Stream<ItemStack> itemCopies = bundleContents.itemCopyStream();
-               List<ItemStack> copiedItems = itemCopies.toList();
+               copiedItems.forEach(action);
                List<ItemStack> reversedItems = copiedItems.reversed();
                DataComponentType<BundleContents> replacementType = DataComponents.BUNDLE_CONTENTS;
-               BundleContents replacement = new BundleContents(reversedItems);
+               BundleContents replacement = new BundleContents(
+                  reversedItems.stream().map(ItemStackTemplate::fromNonEmptyStack).toList()
+               );
                stack.set(replacementType, replacement);
             } else if (containerContents != null) {
-               net.minecraft.core.NonNullList<ItemStack> items = containerContents.items;
+               List<ItemStack> copiedItems = containerContents.allItemsCopyStream().toList();
                Consumer<ItemStack> action = this::reverseBundleContents;
-               items.forEach(action);
+               copiedItems.forEach(action);
+               stack.set(containerType, ItemContainerContents.fromItems(copiedItems));
             }
 
             return;

@@ -18,9 +18,21 @@ public final class CNClient implements ModInitializer, ClientModInitializer {
    public static final Logger LOGGER = LoggerFactory.getLogger(NAME);
 
    private static final ClientInitializer INITIALIZER = new ClientInitializer();
+   public static ClientInitializer getInitializer() {
+      return INITIALIZER;
+   }
 
    @Override
    public void onInitialize() {
+      // MC 26.1.2 (boot guard): el modulo Fonts usa AWT (BufferedImage/Font
+      // metrics) para construir su atlas de texto; AWT en Linux intenta abrir
+      // el X server al primer getLocalGraphicsEnvironment y si una hebra
+      // worker tropieza antes de que exista display accesible, la clase
+      // GraphicsEnvironment queda inutilizable para todo el proceso. cnclient solo
+      // dibuja en buffers offscreen (una app de juego nunca crea ventanas
+      // AWT), asi que forzamos modo headless desde el entrypoint para que el
+      // AWT inicialice sin X11.
+      System.setProperty("java.awt.headless", "true");
       INITIALIZER.initialize();
       try {
          Class.forName("dev.tealaxdev.china.pb.PbBootstrap")

@@ -119,7 +119,7 @@ public final class PbJoinWorld {
       session.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
       session.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
       session.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
-      session.send(new ClientboundSetTimePacket(level.getGameTime(), level.getDayTime(), true));
+      session.send(new ClientboundSetTimePacket(level.getGameTime(), java.util.Map.of()));
       session.send(new ClientboundSetHealthPacket(
          player.getHealth(),
          player.getFoodData().getFoodLevel(),

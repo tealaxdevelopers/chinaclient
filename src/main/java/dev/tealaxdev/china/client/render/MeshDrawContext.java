@@ -24,7 +24,8 @@ public final class MeshDrawContext {
 
    public static void draw(MeshData mesh) {
       RenderSystem.assertOnRenderThread();
-      getRenderType().draw(mesh);
+      // MC 26.1.2: acumular; GameRendererMixin drena despues del pase gui.
+      GuiDeferredDraws.submit(getRenderType(), mesh);
    }
 
    public static void setRenderType(RenderType renderType) {

@@ -49,13 +49,14 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.WeatherEffectRenderer;
+import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.fog.FogRenderer.FogMode;
-import net.minecraft.client.renderer.state.CameraRenderState;
-import net.minecraft.client.renderer.state.LevelRenderState;
-import net.minecraft.client.renderer.state.WeatherRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.client.renderer.state.level.WeatherRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.profiling.ProfilerFiller;
@@ -63,7 +64,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
 import org.joml.Vector4f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -103,16 +104,16 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
    @Unique
    private Stack<ResourceHandle<RenderTarget>> entityOutlineHandleStack;
 
-   // Mojang leaves the weather render pass lambda unnamed.
+   // The weather render pass executor is the lambda body registered on addWeatherPass.
    @WrapWithCondition(
-      method = "method_62216(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;IF)V",
+      method = "lambda$addWeatherPass$0(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;I)V",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/renderer/WeatherEffectRenderer;render(Lnet/minecraft/client/renderer/MultiBufferSource;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/state/WeatherRenderState;)V"
+         target = "Lnet/minecraft/client/renderer/WeatherEffectRenderer;render(Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/client/renderer/state/level/WeatherRenderState;)V"
       )
    )
    private boolean shouldRenderWeather(
-      WeatherEffectRenderer weatherRenderer, MultiBufferSource buffers, Vec3 cameraPosition, WeatherRenderState weatherState
+      WeatherEffectRenderer weatherRenderer, Vec3 cameraPosition, WeatherRenderState weatherState
    ) {
       return !ambienceModule.isToggled()
          || !ambienceModule.worldWeatherSetting.getValue()
@@ -125,13 +126,12 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
       boolean renderFlag1,
-      Camera camera,
-      Matrix4f inputMatrix1,
-      Matrix4f inputMatrix2,
-      Matrix4f inputMatrix3,
+      CameraRenderState cameraState,
+      Matrix4fc inputMatrix,
       GpuBufferSlice inputBuffer,
       Vector4f inputColor,
       boolean renderFlag2,
+      ChunkSectionsToRender chunkSections,
       CallbackInfo callback
    ) {
       PoseStack poses = new PoseStack();
@@ -173,21 +173,23 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       RenderSystem.setShaderFog(previousFog);
    }
 
-   // Mojang leaves the world render pass lambda unnamed.
+   // The world render pass executor is the lambda body registered on addMainPass.
    @Inject(
-      method = "method_62214(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;ZLcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;)V",
+      method = "lambda$addMainPass$0(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;ZLorg/joml/Matrix4fc;)V",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderBuffers;bufferSource()Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;", shift = Shift.BEFORE)
    )
    private void postBeforeBufferSourceEvent(
       GpuBufferSlice inputBuffer,
       LevelRenderState renderState,
       ProfilerFiller profiler,
-      Matrix4f inputMatrix,
+      ChunkSectionsToRender chunkSections,
       ResourceHandle firstTarget,
       ResourceHandle secondTarget,
-      boolean renderFlag,
       ResourceHandle thirdTarget,
       ResourceHandle fourthTarget,
+      ResourceHandle fifthTarget,
+      boolean renderFlag,
+      Matrix4fc inputMatrix,
       CallbackInfo callback,
       @Local PoseStack poses
    ) {
@@ -203,7 +205,7 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       method = "renderLevel",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/culling/Frustum;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;ZLnet/minecraft/client/renderer/state/LevelRenderState;Lnet/minecraft/client/DeltaTracker;Lnet/minecraft/util/profiling/ProfilerFiller;)V",
+         target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/culling/Frustum;Lorg/joml/Matrix4fc;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;ZLnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/client/DeltaTracker;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;)V",
          shift = Shift.BEFORE
       )
    )
@@ -211,19 +213,18 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
       boolean renderFlag1,
-      Camera camera,
-      Matrix4f inputMatrix1,
-      Matrix4f inputMatrix2,
-      Matrix4f inputMatrix3,
+      CameraRenderState cameraState,
+      Matrix4fc inputMatrix,
       GpuBufferSlice inputBuffer,
       Vector4f inputColor,
       boolean renderFlag2,
+      ChunkSectionsToRender chunkSections,
       CallbackInfo callback,
       @Local FrameGraphBuilder frameGraph
    ) {
       if (skyboxModule.isToggled()
          && skyboxModule.shaderSetting.getValue()) {
-         FramePass skyFramePass = frameGraph.addPass("sky_cnclient");
+         FramePass skyFramePass = frameGraph.addPass("sky_zio");
          this.targets.main = skyFramePass.readsAndWrites(this.targets.main);
          skyFramePass.executes(
             () -> {
@@ -237,12 +238,12 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       }
    }
 
-   // Mojang leaves the world render pass lambda unnamed.
+   // The world render pass executor is the lambda body registered on addMainPass.
    @WrapWithCondition(
-      method = "method_62214(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;ZLcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;)V",
+      method = "lambda$addMainPass$0(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;ZLorg/joml/Matrix4fc;)V",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/renderer/LevelRenderer;renderBlockOutline(Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lcom/mojang/blaze3d/vertex/PoseStack;ZLnet/minecraft/client/renderer/state/LevelRenderState;)V"
+         target = "Lnet/minecraft/client/renderer/LevelRenderer;renderBlockOutline(Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;Lcom/mojang/blaze3d/vertex/PoseStack;ZLnet/minecraft/client/renderer/state/level/LevelRenderState;)V"
       )
    )
    private boolean shouldRenderBlockOutline(
@@ -263,17 +264,10 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       return !event.isCancelled();
    }
 
-   @Inject(method = "doesMobEffectBlockSky", at = @At("HEAD"), cancellable = true)
-   private void suppressSkyBlindness(
-      Camera camera, CallbackInfoReturnable<Boolean> callback
-   ) {
-      if (noRenderModule.isToggled()
-         && noRenderModule.blindnessSetting.getValue()) {
-         callback.setReturnValue(null);
-      }
-   }
 
-   @ModifyExpressionValue(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"))
+   // 26.1.2: la instruccion LocalPlayer.isSpectator()Z ya no ocurre en renderLevel;
+   // el cuerpo migro a update(Camera) que decide el culling de terreno.
+   @ModifyExpressionValue(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"))
    private boolean applyCameraSpectatorOverride(boolean originalSpectator) {
       return freecam.isToggled()
          || (viewClip.isToggled() && ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().isDetached())
@@ -285,21 +279,20 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
       boolean renderFlag1,
-      Camera camera,
-      Matrix4f inputMatrix1,
-      Matrix4f inputMatrix2,
-      Matrix4f inputMatrix3,
+      CameraRenderState cameraState,
+      Matrix4fc inputMatrix,
       GpuBufferSlice inputBuffer,
       Vector4f inputColor,
       boolean renderFlag2,
+      ChunkSectionsToRender chunkSections,
       CallbackInfo callback
    ) {
       RenderUtils.setPartialTick(deltaTracker.getGameTimeDeltaPartialTick(false));
       this.worldPoseStack = new PoseStack();
    }
 
-   // Mojang leaves the background color render pass lambda unnamed.
-   @ModifyExpressionValue(method = "method_62218(Lorg/joml/Vector4f;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;colorFromFloat(FFFF)I"))
+   // The clear background render pass executor is the lambda body registered in renderLevel.
+   @ModifyExpressionValue(method = "lambda$renderLevel$0(Lorg/joml/Vector4f;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;colorFromFloat(FFFF)I"))
    private int applySkyboxBackgroundColor(int originalColor) {
       return skyboxModule.isToggled()
             && skyboxModule.isCurrentDimensionEnabled()
@@ -311,9 +304,9 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
          : originalColor;
    }
 
-   // Mojang leaves the sky render pass lambda unnamed.
+   // The sky render pass executor is the lambda body registered on addSkyPass.
    @ModifyArgs(
-      method = "method_62215(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/SkyRenderState;Lnet/minecraft/client/renderer/SkyRenderer;)V",
+      method = "lambda$addSkyPass$0(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/level/SkyRenderState;Lnet/minecraft/client/renderer/SkyRenderer;)V",
       at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFog(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V")
    )
    private static void applySkyFogSlice(Args arguments) {
@@ -331,7 +324,7 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       method = "submitEntities",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"
+         target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lnet/minecraft/client/renderer/state/level/CameraRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;)V"
       )
    )
    private boolean shouldSubmitVisibleEntity(
@@ -372,8 +365,10 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
    }
 
+   // 26.1.2: las lecturas de EnvironmentAttributeProbe.getValue migraron de renderLevel
+   // a extractLevel (CLOUD_COLOR ordinal 0, CLOUD_HEIGHT ordinal 1).
    @ModifyExpressionValue(
-      method = "renderLevel",
+      method = "extractLevel",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;F)Ljava/lang/Object;", ordinal = 1)
    )
    private Object applyCloudHeight(Object originalHeight) {
@@ -381,7 +376,7 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
    }
 
    @ModifyExpressionValue(
-      method = "renderLevel",
+      method = "extractLevel",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;F)Ljava/lang/Object;", ordinal = 0)
    )
    private Object applyCloudColor(Object originalColor) {
@@ -397,13 +392,12 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
       boolean renderFlag1,
-      Camera camera,
-      Matrix4f inputMatrix1,
-      Matrix4f inputMatrix2,
-      Matrix4f inputMatrix3,
+      CameraRenderState cameraState,
+      Matrix4fc inputMatrix,
       GpuBufferSlice inputBuffer,
       Vector4f inputColor,
       boolean renderFlag2,
+      ChunkSectionsToRender chunkSections,
       CallbackInfo callback
    ) {
       if (freecam.shouldHideHands()
@@ -420,13 +414,12 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
       boolean renderFlag1,
-      Camera camera,
-      Matrix4f inputMatrix1,
-      Matrix4f inputMatrix2,
-      Matrix4f inputMatrix3,
+      CameraRenderState cameraState,
+      Matrix4fc inputMatrix,
       GpuBufferSlice inputBuffer,
       Vector4f inputColor,
       boolean renderFlag2,
+      ChunkSectionsToRender chunkSections,
       CallbackInfo callback
    ) {
       if (freecam.shouldHideHands()
@@ -439,26 +432,23 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
 
    @Inject(
       method = "renderLevel",
-      at = @At(
-         value = "INVOKE_ASSIGN",
-         target = "Lnet/minecraft/client/renderer/LevelRenderer;prepareCullFrustum(Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/client/renderer/culling/Frustum;"
-      )
+      at = @At("HEAD")
    )
    private void captureCullFrustum(
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
       boolean renderFlag1,
-      Camera camera,
-      Matrix4f inputMatrix1,
-      Matrix4f inputMatrix2,
-      Matrix4f inputMatrix3,
+      CameraRenderState cameraState,
+      Matrix4fc inputMatrix,
       GpuBufferSlice inputBuffer,
       Vector4f inputColor,
       boolean renderFlag2,
-      CallbackInfo callback,
-      @Local Frustum frustum
+      ChunkSectionsToRender chunkSections,
+      CallbackInfo callback
    ) {
-      RotationManager.setFrustum(frustum);
+      if (cameraState.cullFrustum != null) {
+         RotationManager.setFrustum(cameraState.cullFrustum);
+      }
    }
 
    @Inject(method = "<init>", at = @At("TAIL"))

@@ -9,31 +9,37 @@
 
 package dev.tealaxdev.china.mixin;
 
+import net.minecraft.client.gui.components.ChatComponent;
 import dev.tealaxdev.china.client.utils.math.MathConstants;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
 import dev.tealaxdev.china.client.modules.misc.BetterChatModule;
+import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.access.ChatLineAccess;
 import dev.tealaxdev.china.client.gui.screens.PresetImportScreen;
 import dev.tealaxdev.china.client.render.FontActiveTextCollector;
+import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.managers.CommandRegistry;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.modules.client.HUDModule;
+import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import net.minecraft.client.GuiMessage.Line;
+import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -81,16 +87,41 @@ public abstract class ChatScreenMixin extends Screen {
       }
    }
 
-   @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"))
-   private boolean allowChatInputBackgroundFill(
-      GuiGraphics graphics, int left, int top, int right, int bottom, int color
+   // 26.1.2: el handler viejo suprimia este fill sin condicion y el fondo de cnclient se dibujaba desde
+   // ChatInputOverlay (dren del HUD); como el dren corre DESPUES del pase gui, ese fondo quedaba
+   // ENCIMA del texto del EditBox y toda la barra de input desaparecia. Se reproduce aqui el mismo
+   // fondo animado del baseline (ChatInputOverlay:71-85 decompilado: fillRect(2, h-2-hchat, w-2,
+   // h-2, bg*alpha) con alpha = chatInputHeight/12) dibujado IN-ORDER, antes de que la llamada a
+   // Screen.extractRenderState extraiga el texto del EditBox.
+   @WrapOperation(
+      method = "extractRenderState",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"
+      )
+   )
+   private void chatInputBackgroundFill(
+      GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int color, Operation<Void> operation
    ) {
-      return false;
+      float chatInputHeight = hudModule.getChatInputHeight();
+      float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
+      float screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
+      int backgroundArgb = ClientAccess.cnclientMinecraft.options.getBackgroundColor(-2147483648);
+      Color backgroundColor = ColorUtils.multiplyAlpha(
+         new Color(backgroundArgb, true), chatInputHeight / 12.0F
+      );
+      graphics.fill(
+         2,
+         (int)(screenHeight - 2.0F - chatInputHeight),
+         (int)(screenWidth - 2.0F),
+         (int)screenHeight - 2,
+         ColorUtils.toArgb(backgroundColor, backgroundColor.getAlpha() / 255.0F)
+      );
    }
 
-   @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
+   @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
    private boolean allowChatSuperclassRender(
-      Screen screen, GuiGraphics graphics, int mouseX, int mouseY, float partialTick
+      Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick
    ) {
       return hudModule.getChatInputOffset()
             / 12.0F
@@ -98,11 +129,11 @@ public abstract class ChatScreenMixin extends Screen {
    }
 
    @Inject(
-      method = "render",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/CommandSuggestions;render(Lnet/minecraft/client/gui/GuiGraphics;II)V", shift = Shift.BEFORE)
+      method = "extractRenderState",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/CommandSuggestions;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V", shift = Shift.BEFORE)
    )
    private void updateInlineCommandSuggestion(
-      GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
    ) {
       String commandInput = this.input.getValue();
       if (!commandInput.startsWith(CommandRegistry.getPrefix())) {
@@ -165,7 +196,7 @@ public abstract class ChatScreenMixin extends Screen {
          && fontsModule.chatSetting.getValue()) {
          int screenHeight = this.minecraft.getWindow().getGuiScaledHeight();
          FontActiveTextCollector.ClickableStyleFinder styleFinder = new FontActiveTextCollector.ClickableStyleFinder(mouseEvent.x(), mouseEvent.y(), this.insertionClickMode());
-         this.minecraft.gui.getChat().captureClickableText(styleFinder, screenHeight, this.minecraft.gui.getGuiTicks(), true);
+         this.minecraft.gui.getChat().captureClickableText(styleFinder, screenHeight, this.minecraft.gui.getGuiTicks(), ChatComponent.DisplayMode.FOREGROUND);
          return styleFinder.result();
       } else {
          return originalStyle;

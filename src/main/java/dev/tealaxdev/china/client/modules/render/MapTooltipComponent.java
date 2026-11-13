@@ -12,7 +12,7 @@ package dev.tealaxdev.china.client.modules.render;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.tealaxdev.china.client.ClientAccess;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -44,7 +44,7 @@ public record MapTooltipComponent(int mapId, MapItemSavedData mapData)
    }
 
    @Override
-   public void renderImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphics graphics) {
+   public void extractImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphicsExtractor graphics) {
       Matrix3x2fStack poses = graphics.pose();
       poses.pushMatrix();
       try {
@@ -56,7 +56,7 @@ public record MapTooltipComponent(int mapId, MapItemSavedData mapData)
          poses.scale((float)MAP_SIZE / MAP_TEXTURE_SIZE, (float)MAP_SIZE / MAP_TEXTURE_SIZE);
          MapRenderer renderer = cnclientMinecraft.getMapRenderer();
          renderer.extractRenderState(new MapId(this.mapId), this.mapData, MAP_RENDER_STATE);
-         graphics.submitMapRenderState(MAP_RENDER_STATE);
+         graphics.map(MAP_RENDER_STATE);
          (cnclientMinecraft.renderBuffers().bufferSource()).endBatch();
       } finally {
          poses.popMatrix();

@@ -11,7 +11,7 @@ package dev.tealaxdev.china.mixin;
 
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.toasts.SystemToast.SystemToastId;
 import net.minecraft.client.gui.components.toasts.Toast;
 import net.minecraft.client.gui.components.toasts.TutorialToast;
@@ -30,7 +30,7 @@ public class ToastManagerToastInstanceMixin {
    private Toast toast;
 
    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
-   public void suppressSelectedToast(GuiGraphics graphics, int screenWidth, CallbackInfo callback) {
+   public void suppressSelectedToast(GuiGraphicsExtractor graphics, int screenWidth, CallbackInfo callback) {
       if (noRenderModule.isToggled()
          && (
             this.toast.getToken() == SystemToastId.UNSECURE_SERVER_WARNING && noRenderModule.unsecureServerSetting.getValue()

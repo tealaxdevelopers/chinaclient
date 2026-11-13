@@ -26,7 +26,7 @@ import dev.tealaxdev.china.client.modules.render.TooltipsModule;
 import java.util.List;
 import java.util.Optional;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner;
@@ -98,7 +98,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
 
    @Inject(method = "renderTooltip", at = @At("HEAD"))
    private void cnclient$postContainerScreenEvent(
-      GuiGraphics graphics, int mouseX, int mouseY, CallbackInfo callback
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo callback
    ) {
       this.cnclient$containerScreenEvent
          .setGraphics(graphics);
@@ -113,7 +113,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
 
    @Inject(method = "renderContents", at = @At("HEAD"))
    private void cnclient$captureHoveredSlotAndMouse(
-      GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
    ) {
       if (!KeyUtils.isPhysicalKeyDown(342)) {
          this.cnclient$cachedHoveredSlot = this.hoveredSlot;
@@ -144,7 +144,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
 
    @ModifyArgs(
       method = "mouseClicked",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ClickType;)V", ordinal = 1)
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", ordinal = 1)
    )
    private void cnclient$useBundleInspectButton(Args arguments) {
       int mouseButton = arguments.<Integer>get(2);
@@ -162,7 +162,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
 
    @ModifyArgs(
       method = "mouseReleased",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ClickType;)V", ordinal = 9)
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", ordinal = 9)
    )
    private void cnclient$swapBundleReleaseButton(Args arguments) {
       Slot slot = arguments.get(0);
@@ -182,11 +182,11 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       method = "renderTooltip",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphics;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V"
+         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V"
       )
    )
    private boolean cnclient$renderTooltipWithEvent(
-      GuiGraphics graphics, Font font, List text, Optional image, int tooltipX, int tooltipY, Identifier background
+      GuiGraphicsExtractor graphics, Font font, List text, Optional image, int tooltipX, int tooltipY, Identifier background
    ) {
       if (this.cnclient$cachedHoveredSlot != null
          && cnclient$tooltips.shouldInspectContents(
@@ -227,7 +227,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
 
    @Inject(method = "renderSlot", at = @At("HEAD"))
    private void cnclient$captureSlotMapData(
-      GuiGraphics graphics, Slot slot, int mouseX, int mouseY, CallbackInfo callback
+      GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo callback
    ) {
       this.cnclient$slotMapData = null;
       ItemStack stack = slot.getItem();
@@ -241,9 +241,9 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       }
    }
 
-   @WrapWithCondition(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItem(Lnet/minecraft/world/item/ItemStack;III)V"))
+   @WrapWithCondition(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"))
    private boolean cnclient$shouldRenderSlotItem(
-      GuiGraphics graphics, ItemStack stack, int itemX, int itemY, int seed
+      GuiGraphicsExtractor graphics, ItemStack stack, int itemX, int itemY, int seed
    ) {
       return !cnclient$tooltips.isToggled()
          || !cnclient$tooltips.mapOverlaySetting.getValue()
@@ -252,10 +252,10 @@ public class AbstractContainerScreenMixin implements ClientAccess {
 
    @WrapWithCondition(
       method = "renderSlot",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;renderItemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
    )
    private boolean cnclient$renderMapOverlay(
-      GuiGraphics graphics, Font font, ItemStack stack, int itemX, int itemY, String countText, @Local(argsOnly = true) Slot slot
+      GuiGraphicsExtractor graphics, Font font, ItemStack stack, int itemX, int itemY, String countText, @Local(argsOnly = true) Slot slot
    ) {
       if (!cnclient$tooltips.isToggled() || !cnclient$tooltips.mapOverlaySetting.getValue() || this.cnclient$slotMapData == null) {
          return true;
@@ -268,7 +268,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
          itemY
       );
       if (!KeyUtils.isPhysicalKeyDown(342)) {
-         graphics.renderItemDecorations(font, stack, itemX, itemY);
+         graphics.itemDecorations(font, stack, itemX, itemY);
       }
 
       return false;

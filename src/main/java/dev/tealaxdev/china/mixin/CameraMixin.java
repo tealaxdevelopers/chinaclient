@@ -9,6 +9,7 @@
 
 package dev.tealaxdev.china.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import dev.tealaxdev.china.client.events.CameraSetupEvent;
@@ -21,6 +22,8 @@ import dev.tealaxdev.china.client.modules.render.FreeLookModule;
 import dev.tealaxdev.china.client.modules.player.FreecamModule;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.modules.render.ViewClipModule;
+import dev.tealaxdev.china.client.modules.render.ViewModelModule;
+import dev.tealaxdev.china.client.modules.render.ZoomModule;
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeProbe;
@@ -48,6 +51,14 @@ public abstract class CameraMixin {
    private static ElytraFlyModule elytrafly = ClientContext.getModule(ElytraFlyModule.class);
    private static FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
    private static FreeLookModule freelook = ClientContext.getModule(FreeLookModule.class);
+   private static ZoomModule zoom = ClientContext.getModule(ZoomModule.class);
+   private static ViewModelModule viewmodel = ClientContext.getModule(ViewModelModule.class);
+   private float cnclient$alignPartialTick;
+
+   @Inject(method = "alignWithEntity(F)V", at = @At("HEAD"))
+   private void captureAlignPartialTick(float partialTick, CallbackInfo callback) {
+      this.cnclient$alignPartialTick = partialTick;
+   }
    @Final
    @Shadow
    private Vector3f forwards;
@@ -138,13 +149,17 @@ public abstract class CameraMixin {
       }
    }
 
-   @ModifyArgs(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
+   @ModifyArgs(method = "alignWithEntity(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
    private void modifySetupPosition(
-      Args args, @Local(argsOnly = true) Entity entity, @Local(argsOnly = true) float partialTick
+      Args args
    ) {
+      // MC 26.1.2: Camera.setup(...) se fusiono en alignWithEntity(F); la
+      // entidad es el campo this.entity (ya no es argumento) y el partial tick
+      // es el ARGUMENTO del metodo (capturado en captureAlignPartialTick):
+      // usar RenderUtils.getPartialTick() aca quedaba un frame atras (ver
       CameraSetupEvent event = new CameraSetupEvent(
-         entity,
-         partialTick,
+         this.entity,
+         this.cnclient$alignPartialTick,
          args.<Double>get(0),
          args.<Double>get(1),
          args.<Double>get(2)
@@ -161,7 +176,7 @@ public abstract class CameraMixin {
       }
    }
 
-   @ModifyArgs(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"))
+   @ModifyArgs(method = "alignWithEntity(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"))
    private void applyCameraSetupRotations(Args arguments) {
       if (elytrafly.isToggled()
          && elytrafly.modeSetting.getValue() == ElytraFlyModule.ModeChoice.BOUNCE
@@ -183,12 +198,27 @@ public abstract class CameraMixin {
       }
    }
 
-   @Inject(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 1, shift = Shift.AFTER))
+   @Inject(method = "alignWithEntity(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 1, shift = Shift.AFTER))
    public void applyFreeLookRotation(
-      Level level, Entity cameraEntity, boolean detached, boolean mirrored, float partialTick, CallbackInfo callback
+      float partialTick, CallbackInfo callback
    ) {
-      if (!freecam.isToggled() && freelook.isToggled() && cameraEntity instanceof EntityMotionAccess motionAccess) {
+      if (!freecam.isToggled() && freelook.isToggled() && this.entity instanceof EntityMotionAccess motionAccess) {
          this.setRotation(motionAccess.getCameraYaw(), motionAccess.getCameraPitch());
       }
+   }
+
+   /**
+    * MC 26.1.2: migrado desde GameRendererMixin (applyZoomAndViewModelFov).
+    * El FOV de manos/HUD-3D sigue un call-site useFovSetting=false en 1.21.11
+    * (proyeccion de manos de GameRenderer.render); en 26.1.2 ese valor es
+    * Camera.hudFov, calculado por calculateHudFov y consumido por la
+    * proyeccion de manos de renderLevel y por extractRenderState.
+    */
+   @ModifyReturnValue(method = "calculateHudFov(F)F", at = @At("RETURN"))
+   private float applyHandZoomAndViewModelFov(float originalFov) {
+      float zoomScale = 1.0F - zoom.getZoomBlend();
+      return viewmodel.isToggled() && viewmodel.viewModelFovSetting.getValue()
+         ? (viewmodel.fovAmountSetting.getValue()).intValue() * zoomScale
+         : originalFov * zoomScale;
    }
 }

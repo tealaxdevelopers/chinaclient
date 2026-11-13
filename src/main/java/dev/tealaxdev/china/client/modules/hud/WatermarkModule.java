@@ -60,7 +60,7 @@ public class WatermarkModule extends HudWidgetModule {
       }
 
       // Also normalize at render time: an unmigrated/legacy config must never
-      // paint the old zio/mio brand in-world.
+      // paint the old cnclient/mio brand in-world.
       String configuredText = LegacyBranding.canonicalBrandText(this.textSetting.getValue());
       String trimmedText = configuredText.trim();
       MutableComponent watermark = Component.literal(trimmedText);

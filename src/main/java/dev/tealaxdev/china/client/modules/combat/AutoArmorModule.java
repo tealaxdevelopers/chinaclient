@@ -66,6 +66,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -73,7 +74,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -437,7 +438,7 @@ public class AutoArmorModule extends Module {
       Object equippableComponent = stack.get(equippableType);
       if (equippableComponent instanceof Equippable equippable) {
          EntityType playerType = EntityType.PLAYER;
-         if (equippable.canBeEquippedBy(playerType)) {
+         if (equippable.canBeEquippedBy(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(playerType))) {
             if (!(stack.getItem() instanceof BlockItem)) {
                EquipmentSlot equipmentSlot = equippable.slot();
                int equipmentIndex = equipmentSlot.getIndex();
@@ -556,8 +557,8 @@ public class AutoArmorModule extends Module {
                   }
 
                   ClientContext.taskScheduler.scheduleRotationTask(() -> {
-                     InventoryUtils.clickSlot(0, 0, ClickType.PICKUP);
-                     InventoryUtils.clickSlot(0, 0, ClickType.PICKUP);
+                     InventoryUtils.clickSlot(0, 0, ContainerInput.PICKUP);
+                     InventoryUtils.clickSlot(0, 0, ContainerInput.PICKUP);
                   }, 0);
                }
             }

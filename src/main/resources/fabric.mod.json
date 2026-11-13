@@ -5,13 +5,9 @@
   "name": "cnclient",
   "authors": ["tealaxdev"],
   "icon": "assets/cnclient/textures/cnclient.png",
-  "description": "cnclient: a Fabric client for Minecraft 1.21.11, rebuilt from the Mio recreation lineage.",
+  "description": "cnclient: a Fabric client for Minecraft 26.1.2, rebuilt from the Mio recreation lineage.",
   "environment": "client",
   "accessWidener": "cnclient.accesswidener",
-  "jars": [
-    { "file": "META-INF/jars/ViaFabricPlus-4.4.9.jar" },
-    { "file": "META-INF/jars/baritone-meteor-1.21.11-SNAPSHOT.jar" }
-  ],
   "entrypoints": {
     "main": [
       "dev.tealaxdev.china.client.CNClient"
@@ -21,9 +17,9 @@
     ]
   },
   "depends": {
-    "fabricloader": ">=0.19.5",
-    "minecraft": "1.21.11",
-    "java": ">=21",
+    "fabricloader": ">=0.20.1",
+    "minecraft": "26.1.2",
+    "java": ">=25",
     "fabric-api": "*"
   },
   "suggests": {

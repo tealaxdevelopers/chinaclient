@@ -100,7 +100,11 @@ public class FreeLookModule extends Module {
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       LocalPlayer cameraPlayer = ClientAccess.cnclientMinecraft.player;
-      camera.setup(level, cameraPlayer, false, false, 1.0F);
+      // 26.1.2 removed Camera.setup; the equivalent is entity + update(DeltaTracker).
+      // The player rotation/bob fields were just overwritten above, so the update pass
+      // picks them up exactly like the old setup(..., 1.0F) did.
+      camera.setEntity(cameraPlayer);
+      camera.update(ClientAccess.cnclientMinecraft.getDeltaTracker());
    }
 
    public float getCameraDistanceOffset() {

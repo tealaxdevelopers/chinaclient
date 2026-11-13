@@ -68,7 +68,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
@@ -311,7 +311,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          if (!InventoryUtils.isInventoryFull()) {
             Item emptyItem = Items.AIR;
             int emptyContainerSlot = InventoryUtils.findMenuSlot(emptyItem);
-            ClickType pickupClick = ClickType.PICKUP;
+            ContainerInput pickupClick = ContainerInput.PICKUP;
             InventoryUtils.clickSlot(emptyContainerSlot, 0, pickupClick);
          }
       }
@@ -326,9 +326,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (useDirectSwap) {
          this.previousSwapSlot = chosenContainerSlot;
          MultiPlayerGameMode swapGameMode = ClientAccess.cnclientMinecraft.gameMode;
-         ClickType swapClick = ClickType.SWAP;
+         ContainerInput swapClick = ContainerInput.SWAP;
          LocalPlayer swapPlayer = ClientAccess.cnclientMinecraft.player;
-         swapGameMode.handleInventoryMouseClick(containerId, chosenContainerSlot, 40, swapClick, swapPlayer);
+         swapGameMode.handleContainerInput(containerId, chosenContainerSlot, 40, swapClick, swapPlayer);
 
          this.swapDelayTimer.reset();
          swapApplied = true;
@@ -570,9 +570,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          if (offhandStack.is(totemItem) && this.tickAllowsSwap && player.containerMenu == player.inventoryMenu) {
             int discardContainerId = player.containerMenu.containerId;
             MultiPlayerGameMode discardGameMode = ClientAccess.cnclientMinecraft.gameMode;
-            ClickType discardClickType = ClickType.THROW;
+            ContainerInput discardContainerInput = ContainerInput.THROW;
             LocalPlayer playerForDiscard = player;
-            discardGameMode.handleInventoryMouseClick(discardContainerId, 45, 1, discardClickType, playerForDiscard);
+            discardGameMode.handleContainerInput(discardContainerId, 45, 1, discardContainerInput, playerForDiscard);
          }
          return;
       }

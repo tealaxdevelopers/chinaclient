@@ -213,6 +213,10 @@ public class HUDModule extends Module {
       return this.paddedChatInputHeight.getValue();
    }
 
+   public float getChatInputHeight() {
+      return this.chatInputHeight.getValue();
+   }
+
    public Vec3 getParallaxOffset() {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (!this.parallaxSetting.getValue() || player == null || player.isSpectator()) return Vec3.ZERO;

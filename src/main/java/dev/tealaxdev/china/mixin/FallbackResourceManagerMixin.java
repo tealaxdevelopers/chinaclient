@@ -10,7 +10,7 @@ import net.minecraft.server.packs.resources.Resource;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
-@Mixin(FallbackResourceManager.class)
+@Mixin(net.minecraft.server.packs.resources.FallbackResourceManager.class)
 public class FallbackResourceManagerMixin {
    @ModifyReturnValue(method = "getResource", at = @At("RETURN"))
    private Optional<Resource> resolveClientResource(

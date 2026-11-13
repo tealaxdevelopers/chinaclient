@@ -9,6 +9,9 @@
 
 package dev.tealaxdev.china.mixin;
 
+import java.util.Map;
+import net.minecraft.core.Holder;
+import net.minecraft.world.clock.WorldClocks;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.tealaxdev.china.client.modules.render.AmbienceModule;
 import dev.tealaxdev.china.client.ClientAccess;
@@ -82,8 +85,17 @@ public class ClientPacketListenerChatTimeMixin {
    )
    private void overrideServerTimeForAmbience(ClientboundSetTimePacket packet, CallbackInfo callback) {
       if (ambienceModule.isToggled() && ambienceModule.worldTimeSetting.getValue()) {
-         ambienceModule.updateServerTimeSnapshot(packet.gameTime(), packet.dayTime());
-         this.level.setTimeFromServer(ambienceModule.getWorldTime(), ambienceModule.getWorldTime(), false);
+         long overworldDayTime = packet.gameTime();
+         for (Map.Entry<Holder<net.minecraft.world.clock.WorldClock>, net.minecraft.world.clock.ClockNetworkState> clockEntry
+            : packet.clockUpdates().entrySet()) {
+            if (clockEntry.getKey().is(WorldClocks.OVERWORLD)) {
+               overworldDayTime = clockEntry.getValue().totalTicks();
+               break;
+            }
+         }
+
+         ambienceModule.updateServerTimeSnapshot(packet.gameTime(), overworldDayTime);
+         this.level.setTimeFromServer(ambienceModule.getWorldTime());
          callback.cancel();
       }
    }

@@ -353,7 +353,7 @@ public final class AuraModule extends Module {
          if (attackRange == null) {
             return 3.0F;
          } else {
-            return attackRange.maxRange();
+            return attackRange.effectiveMaxRange(ClientAccess.cnclientMinecraft.player);
          }
       } else {
          return rangeSetting.getValue();

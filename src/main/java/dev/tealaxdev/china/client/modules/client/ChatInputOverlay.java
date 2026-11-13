@@ -23,7 +23,6 @@ import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 
@@ -49,6 +48,17 @@ public final class ChatInputOverlay implements ClientAccess {
 
    @EventHandler
    private void onHudRender(HudRenderEvent.Unconditional event) {
+      // 26.1.2: el texto que se escribe en el chat lo dibuja
+      // EditBox.extractWidgetRenderState via GuiGraphicsExtractor.text(...)
+      // directamente al estado del pase gui (verificado en el oraculo), sin
+      // pasar por el ActiveTextCollector que cnclient reroutea. Cualquier fondo
+      // translucido que este overlay dibuje corre en el dren (despues del
+      // pase gui) y queda ENCIMA de esas letras tintandolas gris; ademas
+      // ChatScreen ya pinta su propio rectangulo de input en extract.
+      // Por eso el fondo custom ya no se dibuja en ninguna configuracion;
+      // el outline de comandos queda porque es un borde de 1px fuera del
+      // area de texto. En 1.21.11 el input pasaba por GuiGraphics.drawString
+      // y el orden fondo->texto era correcto; recuperar el input custom
       FloatAnimation animation = this.commandHighlightAnimation;
 
       boolean commandInput = isCommandInput();
@@ -66,23 +76,7 @@ public final class ChatInputOverlay implements ClientAccess {
       Minecraft heightMinecraft = ClientAccess.cnclientMinecraft;
       Window heightWindow = heightMinecraft.getWindow();
       float screenHeight = heightWindow.getGuiScaledHeight();
-      Options options = ClientAccess.cnclientMinecraft.options;
 
-      int backgroundArgb = options.getBackgroundColor((-2147483648));
-      Color backgroundColor = new Color(backgroundArgb, true);
-
-      backgroundColor = ColorUtils.multiplyAlpha(
-         backgroundColor, chatInputHeight / 12.0F
-      );
-      PoseStack backgroundPose = event.getPoseStack();
-
-      float backgroundTop = screenHeight - 2.0F - chatInputHeight;
-
-      float backgroundRight = screenWidth - 2.0F;
-
-      GuiDrawUtils.fillRect(
-         backgroundPose, 2.0F, backgroundTop, backgroundRight, screenHeight - 2.0F, backgroundColor
-      );
       if (highlightAlpha > 0.0F) {
          Setting<Color> outlineColorSetting = UIModule.INSTANCE.colorSetting;
          Color outlineColor = ColorUtils.multiplyAlpha(

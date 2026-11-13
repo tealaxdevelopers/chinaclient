@@ -6,7 +6,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.prefs.Preferences;
-import net.lenni0451.reflect.Methods;
 
 public class WinRegistry {
    public static final int HKEY_CURRENT_USER = -2147483647;
@@ -76,14 +75,14 @@ public class WinRegistry {
       int[] result;
       if (hkey == -2147483646) {
          result = createKey(systemRoot, hkey, key);
-         Methods.invoke(systemRoot, regCloseKey, result[0]);
+         invoke(systemRoot, regCloseKey, result[0]);
       } else {
          if (hkey != -2147483647) {
             throw new IllegalArgumentException("hkey=" + hkey);
          }
 
          result = createKey(userRoot, hkey, key);
-         Methods.invoke(userRoot, regCloseKey, result[0]);
+         invoke(userRoot, regCloseKey, result[0]);
       }
 
       if (result[1] != 0) {
@@ -95,14 +94,14 @@ public class WinRegistry {
       long[] result;
       if (hkey == -2147483646L) {
          result = createKey(systemRoot, hkey, key);
-         Methods.invoke(systemRoot, regCloseKey, result[0]);
+         invoke(systemRoot, regCloseKey, result[0]);
       } else {
          if (hkey != -2147483647L) {
             throw new IllegalArgumentException("hkey=" + hkey);
          }
 
          result = createKey(userRoot, hkey, key);
-         Methods.invoke(userRoot, regCloseKey, result[0]);
+         invoke(userRoot, regCloseKey, result[0]);
       }
 
       if (result[1] != 0L) {
@@ -161,101 +160,124 @@ public class WinRegistry {
    }
 
    private static int deleteValue(Preferences root, int hkey, String key, String valueName) {
-      int[] openedKey = Methods.invoke(root, regOpenKey, hkey, toCstr(key), 983103);
+      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 983103);
       if (openedKey[1] != 0) {
          return openedKey[1];
       }
 
-      int result = Methods.<Integer>invoke(root, regDeleteValue, openedKey[0], toCstr(valueName));
-      Methods.invoke(root, regCloseKey, openedKey[0]);
+      int result = invoke(root, regDeleteValue, openedKey[0], toCstr(valueName));
+      invoke(root, regCloseKey, openedKey[0]);
       return result;
    }
 
    private static int deleteKey(Preferences root, int hkey, String key) {
-      return Methods.<Integer>invoke(root, regDeleteKey, hkey, toCstr(key));
+      return invoke(root, regDeleteKey, hkey, toCstr(key));
    }
 
    private static String readString(Preferences root, int hkey, String key, String valueName) {
-      int[] openedKey = Methods.invoke(root, regOpenKey, hkey, toCstr(key), 131097);
+      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 131097);
       if (openedKey[1] != 0) {
          return null;
       }
 
-      byte[] value = Methods.invoke(root, regQueryValueEx, openedKey[0], toCstr(valueName));
-      Methods.invoke(root, regCloseKey, openedKey[0]);
+      byte[] value = invoke(root, regQueryValueEx, openedKey[0], toCstr(valueName));
+      invoke(root, regCloseKey, openedKey[0]);
       return value != null ? new String(value).trim() : null;
    }
 
    private static String readString(Preferences root, long hkey, String key, String valueName) {
-      long[] openedKey = Methods.invoke(root, regOpenKey, hkey, toCstr(key), 131097);
+      long[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 131097);
       if (openedKey[1] != 0L) {
          return null;
       }
 
-      byte[] value = Methods.invoke(root, regQueryValueEx, openedKey[0], toCstr(valueName));
-      Methods.invoke(root, regCloseKey, openedKey[0]);
+      byte[] value = invoke(root, regQueryValueEx, openedKey[0], toCstr(valueName));
+      invoke(root, regCloseKey, openedKey[0]);
       return value != null ? new String(value).trim() : null;
    }
 
    private static Map readStringValues(Preferences root, int hkey, String key) {
       HashMap values = new HashMap();
-      int[] openedKey = Methods.invoke(root, regOpenKey, hkey, toCstr(key), 131097);
+      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 131097);
       if (openedKey[1] != 0) {
          return null;
       }
 
-      int[] info = Methods.invoke(root, regQueryInfoKey, openedKey[0]);
+      int[] info = invoke(root, regQueryInfoKey, openedKey[0]);
       int count = info[0];
       int maxNameLength = info[3];
 
       for (int index = 0; index < count; index++) {
-         byte[] name = Methods.invoke(root, regEnumValue, openedKey[0], index, maxNameLength + 1);
+         byte[] name = invoke(root, regEnumValue, openedKey[0], index, maxNameLength + 1);
          String value = readString(hkey, key, new String(name));
          values.put(new String(name).trim(), value);
       }
 
-      Methods.invoke(root, regCloseKey, openedKey[0]);
+      invoke(root, regCloseKey, openedKey[0]);
       return values;
    }
 
    private static List readStringSubKeys(Preferences root, int hkey, String key) {
       ArrayList subkeys = new ArrayList();
-      int[] openedKey = Methods.invoke(root, regOpenKey, hkey, toCstr(key), 131097);
+      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 131097);
       if (openedKey[1] != 0) {
          return null;
       }
 
-      int[] info = Methods.invoke(root, regQueryInfoKey, openedKey[0]);
+      int[] info = invoke(root, regQueryInfoKey, openedKey[0]);
       int count = info[0];
       int maxNameLength = info[3];
 
       for (int index = 0; index < count; index++) {
-         byte[] name = Methods.invoke(root, regEnumKeyEx, openedKey[0], index, maxNameLength + 1);
+         byte[] name = invoke(root, regEnumKeyEx, openedKey[0], index, maxNameLength + 1);
          subkeys.add(new String(name).trim());
       }
 
-      Methods.invoke(root, regCloseKey, openedKey[0]);
+      invoke(root, regCloseKey, openedKey[0]);
       return subkeys;
    }
 
    private static int[] createKey(Preferences root, int hkey, String key) {
-      return Methods.invoke(root, regCreateKeyEx, hkey, toCstr(key));
+      return invoke(root, regCreateKeyEx, hkey, toCstr(key));
    }
 
    private static long[] createKey(Preferences root, long hkey, String key) {
-      return Methods.invoke(root, regCreateKeyEx, hkey, toCstr(key));
+      return invoke(root, regCreateKeyEx, hkey, toCstr(key));
    }
 
    private static void writeStringValue(Preferences root, int hkey, String key, String valueName, String value) {
-      int[] openedKey = Methods.invoke(root, regOpenKey, hkey, toCstr(key), 983103);
-      Methods.invoke(root, regSetValueEx, openedKey[0], toCstr(valueName), toCstr(value));
-      Methods.invoke(root, regCloseKey, openedKey[0]);
+      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 983103);
+      invoke(root, regSetValueEx, openedKey[0], toCstr(valueName), toCstr(value));
+      invoke(root, regCloseKey, openedKey[0]);
    }
 
    private static void writeStringValue(Preferences root, long hkey, String key, String valueName, String value) {
-      long[] openedKey = Methods.invoke(root, regOpenKey, hkey, toCstr(key), 983103);
-      Methods.invoke(root, regSetValueEx, openedKey[0], toCstr(valueName), toCstr(value));
-      Methods.invoke(root, regCloseKey, openedKey[0]);
+      long[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 983103);
+      invoke(root, regSetValueEx, openedKey[0], toCstr(valueName), toCstr(value));
+      invoke(root, regCloseKey, openedKey[0]);
+   }
+
+
+   private static Method getDeclaredMethod(Class<?> type, String name, Class<?>... params) throws Exception {
+      for (Class<?> current = type; current != null; current = current.getSuperclass()) {
+         try {
+            Method found = current.getDeclaredMethod(name, params);
+            found.setAccessible(true);
+            return found;
+         } catch (NoSuchMethodException ignored) {
+         }
+      }
+      throw new NoSuchMethodException(name);
+   }
+
+   private static <T> T invoke(Preferences root, Method method, Object... arguments) {
+      try {
+         @SuppressWarnings("unchecked")
+         T result = (T)method.invoke(root, arguments);
+         return result;
+      } catch (Exception failure) {
+         throw new RuntimeException("Registry invocation failed: " + method.getName(), failure);
+      }
    }
 
    private static byte[] toCstr(String text) {
@@ -272,16 +294,16 @@ public class WinRegistry {
    static {
       try {
          javaSpec = Float.parseFloat(System.getProperty("java.specification.version"));
-         regOpenKey = Methods.getDeclaredMethod(userClass, "WindowsRegOpenKey", javaSpec >= 11.0F ? long.class : int.class, byte[].class, int.class);
-         regCloseKey = Methods.getDeclaredMethod(userClass, "WindowsRegCloseKey", javaSpec >= 11.0F ? long.class : int.class);
-         regQueryValueEx = Methods.getDeclaredMethod(userClass, "WindowsRegQueryValueEx", javaSpec >= 11.0F ? long.class : int.class, byte[].class);
-         regEnumValue = Methods.getDeclaredMethod(userClass, "WindowsRegEnumValue", javaSpec >= 11.0F ? long.class : int.class, int.class, int.class);
-         regQueryInfoKey = Methods.getDeclaredMethod(userClass, "WindowsRegQueryInfoKey1", javaSpec >= 11.0F ? long.class : int.class);
-         regEnumKeyEx = Methods.getDeclaredMethod(userClass, "WindowsRegEnumKeyEx", javaSpec >= 11.0F ? long.class : int.class, int.class, int.class);
-         regCreateKeyEx = Methods.getDeclaredMethod(userClass, "WindowsRegCreateKeyEx", javaSpec >= 11.0F ? long.class : int.class, byte[].class);
-         regSetValueEx = Methods.getDeclaredMethod(userClass, "WindowsRegSetValueEx", javaSpec >= 11.0F ? long.class : int.class, byte[].class, byte[].class);
-         regDeleteValue = Methods.getDeclaredMethod(userClass, "WindowsRegDeleteValue", javaSpec >= 11.0F ? long.class : int.class, byte[].class);
-         regDeleteKey = Methods.getDeclaredMethod(userClass, "WindowsRegDeleteKey", javaSpec >= 11.0F ? long.class : int.class, byte[].class);
+         regOpenKey = getDeclaredMethod(userClass, "WindowsRegOpenKey", javaSpec >= 11.0F ? long.class : int.class, byte[].class, int.class);
+         regCloseKey = getDeclaredMethod(userClass, "WindowsRegCloseKey", javaSpec >= 11.0F ? long.class : int.class);
+         regQueryValueEx = getDeclaredMethod(userClass, "WindowsRegQueryValueEx", javaSpec >= 11.0F ? long.class : int.class, byte[].class);
+         regEnumValue = getDeclaredMethod(userClass, "WindowsRegEnumValue", javaSpec >= 11.0F ? long.class : int.class, int.class, int.class);
+         regQueryInfoKey = getDeclaredMethod(userClass, "WindowsRegQueryInfoKey1", javaSpec >= 11.0F ? long.class : int.class);
+         regEnumKeyEx = getDeclaredMethod(userClass, "WindowsRegEnumKeyEx", javaSpec >= 11.0F ? long.class : int.class, int.class, int.class);
+         regCreateKeyEx = getDeclaredMethod(userClass, "WindowsRegCreateKeyEx", javaSpec >= 11.0F ? long.class : int.class, byte[].class);
+         regSetValueEx = getDeclaredMethod(userClass, "WindowsRegSetValueEx", javaSpec >= 11.0F ? long.class : int.class, byte[].class, byte[].class);
+         regDeleteValue = getDeclaredMethod(userClass, "WindowsRegDeleteValue", javaSpec >= 11.0F ? long.class : int.class, byte[].class);
+         regDeleteKey = getDeclaredMethod(userClass, "WindowsRegDeleteKey", javaSpec >= 11.0F ? long.class : int.class, byte[].class);
       } catch (Exception failure) {
          throw new RuntimeException("Unable to setup registry data", failure);
       }

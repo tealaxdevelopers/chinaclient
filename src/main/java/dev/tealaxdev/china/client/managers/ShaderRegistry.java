@@ -31,9 +31,9 @@ import dev.tealaxdev.china.client.render.SolidShaderPass;
 import dev.tealaxdev.china.client.ClientAccess;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
-import net.minecraft.client.resources.model.AtlasManager;
+import net.minecraft.client.resources.model.sprite.AtlasManager;
 
 public final class ShaderRegistry implements ClientAccess {
    private static final ColorSubmitNodeStorage submitNodes;
@@ -47,20 +47,21 @@ public final class ShaderRegistry implements ClientAccess {
       if (featureDispatcher == null) {
          featureDispatcher = new FeatureRenderDispatcher(
             submitNodes,
-            readBlockRenderer(),
+            readModelManager(),
             new ColorOutlineBufferSource.SuppliedBufferSource(ShaderRegistry::getBufferSource),
             readAtlasManager(),
             NoOpOutlineBufferSource.INSTANCE,
             DiscardingBufferSource.INSTANCE,
-            ClientAccess.cnclientMinecraft.font
+            ClientAccess.cnclientMinecraft.font,
+            ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState()
          );
       }
 
       return featureDispatcher;
    }
 
-   private static BlockRenderDispatcher readBlockRenderer() {
-      return ClientAccess.cnclientMinecraft.getBlockRenderer();
+   private static ModelManager readModelManager() {
+      return ClientAccess.cnclientMinecraft.getModelManager();
    }
 
    private static AtlasManager readAtlasManager() {

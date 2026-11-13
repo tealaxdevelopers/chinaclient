@@ -222,7 +222,12 @@ public final class MarkerTracerRenderer extends TracerRenderer {
 
    private static float[] getCameraAngles() {
       Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
-      if (!cameraEntity.equals(ClientAccess.cnclientMinecraft.player)) {
+      // 26.1.2: durante el teardown del disconnect (clearClientLevel ->
+      // setScreenAndShow -> extractGui) getCameraEntity puede ser null mientras
+      // renderClientHud sigue posteeando HudRenderEvent; antes explotaba
+      // (cameraEntity.equals -> NPE) y arrastraba el NPE de gameMode.tick del
+      // re-join. Sin camara no hay angulos que protegir.
+      if (cameraEntity != null && !cameraEntity.equals(ClientAccess.cnclientMinecraft.player)) {
 
          float[] entityAngles = new float[2];
          float yawTickDelta = RenderUtils.getPartialTick();

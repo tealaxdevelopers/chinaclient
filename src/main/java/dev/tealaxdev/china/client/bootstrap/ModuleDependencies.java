@@ -96,7 +96,7 @@ import dev.tealaxdev.china.mixin.HoneyBlockModuleBindings;
 import dev.tealaxdev.china.mixin.LevelModuleBindings;
 import dev.tealaxdev.china.mixin.LiquidBlockModuleBindings;
 import dev.tealaxdev.china.mixin.LivingEntityModuleBindings;
-import dev.tealaxdev.china.mixin.MaterialModuleBindings;
+import dev.tealaxdev.china.mixin.MaterialInfoModuleBindings;
 import dev.tealaxdev.china.mixin.MinecraftModuleBindings;
 import dev.tealaxdev.china.mixin.MobModuleBindings;
 import dev.tealaxdev.china.mixin.PlayerModuleBindings;
@@ -211,7 +211,9 @@ public final class ModuleDependencies {
       TridentItemModuleBindings.bind(registry);
       TextureTransformModuleBindings.bind(registry);
       RenderTypeColorModuleBindings.bind(registry);
-      MaterialModuleBindings.bind(registry);
+      // MC 26.1.2: el render type de material vive ahora en BakedQuad$MaterialInfo.of
+      // (bake time); el binding se hace en MaterialInfoModuleBindings.
+      MaterialInfoModuleBindings.bind(registry);
       MobModuleBindings.bind(registry);
       PlayerModuleBindings.bind(registry);
    }

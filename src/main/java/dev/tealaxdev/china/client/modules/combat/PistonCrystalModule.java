@@ -134,7 +134,6 @@ public final class PistonCrystalModule extends Module {
 
       PistonCrystalPlan nextPlan = this.planner.findPlan(this.target);
       if (nextPlan == null) {
-         // A piston head can make the original crystal cell invalid for placement after a push.
          if (this.plan != null && this.powerPlaced && this.crystalPlaced
             && this.stageTracker.isPending(PistonCrystalStageTracker.Kind.CRYSTAL, this.plan.crystalPosition())) {
             this.attackCrystals(false);

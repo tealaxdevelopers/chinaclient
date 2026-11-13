@@ -149,7 +149,7 @@ public class MapModule extends HudWidgetModule {
 
          while (chunks.hasNext()) {
             BlockPos dungeonPosition = (BlockPos)chunks.next();
-            ChunkPos dungeonChunk = new ChunkPos(dungeonPosition);
+            ChunkPos dungeonChunk = ChunkPos.containing(dungeonPosition);
             if (this.isChunkWithinRange(dungeonChunk)) {
                Setting<Color> dungeonColorOption = newChunks.dungeonFillSetting;
                Color dungeonFill = dungeonColorOption.getValue();

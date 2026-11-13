@@ -23,6 +23,7 @@ import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiProjectionUtils;
 import dev.tealaxdev.china.client.gui.ScissorStack;
+import net.minecraft.client.renderer.RenderPipelines;
 import dev.tealaxdev.china.client.render.GuiScaleUtils;
 import dev.tealaxdev.china.client.modules.client.UIModule;
 import dev.tealaxdev.china.client.modules.render.BlurModule;
@@ -34,7 +35,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -289,7 +290,7 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
    public void renderContents(
-      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+      GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
    ) {
    }
 
@@ -370,11 +371,11 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
    @Override
-   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       PoseStack poseStack = GuiProjectionUtils.toPoseStack(graphics);
       this.hoverMouseX
          .setTarget(mouseX);
@@ -417,7 +418,7 @@ public class ClientScreen extends Screen implements ClientAccess {
       this.tooltipText = "";
       this.renderBackgroundOverlay(poseStack);
       if (UI.aeroSetting.getValue()) {
-         this.renderAeroPanels(poseStack);
+         this.renderAeroPanels(poseStack, graphics);
       }
 
       float blurStrength = BLUR.getRadius()
@@ -625,10 +626,20 @@ public class ClientScreen extends Screen implements ClientAccess {
       }
    }
 
-   public void renderAeroPanels(PoseStack poseStack) {
+   // 26.1.2: la ruta inmediata (ClientRenderTypes.image + bufferSource + endBatch) ya no pinta en el
+   // pase gui, asi que el quad del aero nunca llegaba a pantalla. Se reescribe con la ruta vanilla
+   // 26.1.2 de GuiGraphicsExtractor: enableScissor + blit(RenderPipelines.GUI_TEXTURED, id, x, y,
+   // u, v, w, h, uSpan, vSpan, texW, texH, color). La textura se muestrea COMPLETA (uSpan=vSpan=1920,
+   // 1440 = dimensiones nativas de aero.png) sobre un rect de 600x450, igual que el drawTexture viejo.
+   // PARIDAD DE COORDENADAS: los fills del clickgui van por poseStack.last() con el multiplicador de
+   // GuiScaleUtils aplicado; el blit y el scissor del extractor se transforman con graphics.pose(),
+   // asi que se replica el mismo scaleMultiplier ahi. NOTA: enableScissor 26.1.2 es (x0, y0, x1, y1)
+   // (bytecode: ScreenRectangle(x, x1-x, y, y1-y)), NO (x, y, w, h).
+   public void renderAeroPanels(PoseStack poseStack, GuiGraphicsExtractor graphics) {
       int textureAlpha = RenderUtils.getRenderColor()[3]
          / (2);
       int textureColor = ARGB.color(textureAlpha, -1);
+      float scaleMultiplier = (float)GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
 
       for (Panel panel : this.getPanels()) {
          int outlinePadding = UI.lineSetting.getValue() ? 2 : 0;
@@ -647,36 +658,35 @@ public class ClientScreen extends Screen implements ClientAccess {
          }
 
          contentHeight *= expansion;
-         poseStack.pushPose();
-         poseStack.translate(panelX, panelY, 0.0F);
-         ScissorStack.push(
+         graphics.pose().pushMatrix();
+         graphics.pose().scale(scaleMultiplier, scaleMultiplier);
+         graphics.enableScissor(
             panelX,
             panelY,
-            (int)panelWidth,
-            (int)Math.floor(
+            panelX + (int)panelWidth,
+            panelY + (int)Math.floor(
                panel.getHeaderHeight()
                   + contentHeight
                   + outlinePadding
             )
          );
-         GuiDrawUtils.drawTexture(
-            poseStack,
+         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
             AERO_TEXTURE,
-            (int)(
-               -300.0F + panelX / 3.0F
-            ),
-            0,
+            panelX + (-300 + (int)((float)panelX / 3.0F)),
+            panelY,
             0.0F,
             0.0F,
             600,
             450,
-            600,
-            450,
+            1920,
+            1440,
+            1920,
+            1440,
             textureColor
          );
-         RenderUtils.getEntityBuffers().endBatch();
-         ScissorStack.pop();
-         poseStack.popPose();
+         graphics.disableScissor();
+         graphics.pose().popMatrix();
       }
    }
 

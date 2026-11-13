@@ -15,10 +15,11 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.modules.render.XrayModule;
-import java.util.List;
+import net.minecraft.client.renderer.block.BlockQuadOutput;
 import net.minecraft.client.renderer.block.ModelBlockRenderer;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.client.renderer.block.BlockAndTintGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -32,9 +33,18 @@ public class ModelBlockRendererMixin {
    private static final XrayModule xrayModule = ClientContext.getModule(XrayModule.class);
    private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
-   @Inject(method = {"tesselateWithAO", "tesselateWithoutAO"}, at = @At("HEAD"), cancellable = true)
+   @Inject(method = "tesselateBlock", at = @At("HEAD"), cancellable = true)
    private void suppressHiddenBlockEntityMesh(
-      BlockAndTintGetter level, List parts, BlockState blockState, BlockPos blockPos, PoseStack poses, VertexConsumer vertices, boolean checkSides, int packedOverlay, CallbackInfo callback
+      BlockQuadOutput output,
+      float quadOriginX,
+      float quadOriginY,
+      float quadOriginZ,
+      BlockAndTintGetter level,
+      BlockPos blockPos,
+      BlockState blockState,
+      BlockStateModel blockStateModel,
+      long seed,
+      CallbackInfo callback
    ) {
       if (XrayModule.getInstance()
             .isToggled()
@@ -53,27 +63,5 @@ public class ModelBlockRendererMixin {
       }
    }
 
-   @ModifyArgs(
-      method = "putQuadData",
-      at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;putBulkData(Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lnet/minecraft/client/renderer/block/model/BakedQuad;[FFFFF[II)V")
-   )
-   private void applyXrayQuadAlpha(
-      Args arguments, @Local(argsOnly = true) BlockPos blockPos, @Local(argsOnly = true) BlockState blockState
-   ) {
-      if (xrayModule.isToggled()
-         && !xrayModule.alphaSetting
-            .isAtMinimum()
-         && !xrayModule.alphaSetting
-            .isAtMaximum()
-         && !xrayModule.shouldRenderBlock(
-            blockPos,
-            blockState.getBlock()
-         )) {
-         arguments.set(
-            6,
-            (xrayModule.alphaSetting.getValue()).intValue()
-               / 100.0F
-         );
-      }
-   }
+
 }

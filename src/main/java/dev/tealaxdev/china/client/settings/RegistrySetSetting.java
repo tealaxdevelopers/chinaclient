@@ -58,6 +58,15 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
             String identifierText = element.getAsString();
             Identifier identifier = Identifier.parse(identifierText);
             E entry = lookupRegistry.getValue(identifier);
+            // MC 26.1.2: si el filtro requiere data components sin bind (se reintenta
+            // al entrar al primer mundo), la registry queda vacia y getValue resuelve
+            // al default ("air"). Descartar el fallback evita destruir los valores
+            // guardados en ese estado temporal; CustomItemRegistries completea el
+            // contenido y Configuration reload los aplica post-bind.
+            if (!identifier.equals(lookupRegistry.getKey(entry))) {
+               continue;
+            }
+
             this.getValue().add(entry);
          }
       }

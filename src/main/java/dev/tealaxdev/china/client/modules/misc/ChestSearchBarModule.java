@@ -21,7 +21,7 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
@@ -67,7 +67,7 @@ public class ChestSearchBarModule extends Module {
    @EventHandler
    private void onRender(AbstractContainerScreenEvent event) {
       ChestSearchController searchControllerSnapshot = ChestSearchController.INSTANCE;
-      GuiGraphics graphicsSnapshot = event.getGraphics();
+      GuiGraphicsExtractor graphicsSnapshot = event.getGraphics();
       Screen screenSnapshot = event.getScreen();
       PoseStack poseSnapshot = event.getPoseStack();
       float mouseXSnapshot = event.getMouseX();

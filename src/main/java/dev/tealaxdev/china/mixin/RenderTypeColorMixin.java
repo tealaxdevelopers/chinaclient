@@ -44,7 +44,7 @@ public class RenderTypeColorMixin {
       index = 1
    )
    private Vector4fc applyRenderColorModifiers(Vector4fc originalColor) {
-      Vector4f mutableColor = (Vector4f)originalColor;
+      Vector4f mutableColor = new Vector4f(originalColor);
       if (ClientRenderPipelines.isGlint(this.state.pipeline)
          && glintModule.isToggled()) {
          mutableColor.mul(glintModule.getGlintColor());

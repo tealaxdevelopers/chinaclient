@@ -10,6 +10,7 @@
 package dev.tealaxdev.china.client.utils.inventory;
 
 import com.mojang.serialization.Lifecycle;
+import dev.tealaxdev.china.client.CNClient;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
@@ -27,6 +28,7 @@ import net.minecraft.world.item.Item;
 public final class CustomItemRegistries {
 
    private static final List<RegistryInstaller> registryInstallers = new ArrayList<>();
+   private static boolean pendingInstall;
    public static final DefaultedRegistry foodItems = createFilteredItemRegistry(
       "food", (Predicate<Item>)ItemUtils::isFood
    );
@@ -41,7 +43,42 @@ public final class CustomItemRegistries {
    }
 
    public static void initialize() {
-      registryInstallers.forEach(RegistryInstaller::installContents);
+      attemptInstall();
+   }
+
+   /**
+    * MC 26.1.2: los filtros que consultan Item.components() solo son
+    * evaluables cuando vanilla bindea los componentes (primer join al mundo,
+    * RegistryDataCollector#updateComponents). La instalacion que falla queda
+    * pendiente y se reintenta desde ahi.
+    */
+   public static void retryPendingInstall() {
+      if (!pendingInstall || registryInstallers.isEmpty()) {
+         return;
+      }
+
+      attemptInstall();
+   }
+
+   public static boolean hasPendingInstall() {
+      return pendingInstall;
+   }
+
+   private static void attemptInstall() {
+      boolean failed = false;
+      for (RegistryInstaller installer : registryInstallers) {
+         if (!installer.tryInstall()) {
+            failed = true;
+         }
+      }
+
+      if (!failed) {
+         pendingInstall = false;
+      }
+   }
+
+   static void markPendingInstall() {
+      pendingInstall = true;
    }
 
    private static DefaultedRegistry createDeferredRegistry(
@@ -62,7 +99,14 @@ public final class CustomItemRegistries {
             .filter((Predicate<Reference>)candidateHolder -> itemFilter.test((Item)candidateHolder.value()))
             .forEach((Consumer<Reference>)matchingHolder -> {
                ResourceKey itemKey = matchingHolder.key();
-               targetRegistry.register(itemKey, (Item)matchingHolder.value(), RegistrationInfo.BUILT_IN);
+               Item item = (Item)matchingHolder.value();
+               // Retry del install tras el bind de componentes: evita re-registrar
+               // lo que ya quedo en una pasada previa (parcial) del install.
+               if (targetRegistry.getResourceKey(item).isPresent()) {
+                  return;
+               }
+
+               targetRegistry.register(itemKey, item, RegistrationInfo.BUILT_IN);
             })
       );
    }
@@ -74,6 +118,20 @@ public final class CustomItemRegistries {
 
       public Consumer getInstaller() {
          return this.installer;
+      }
+
+      public boolean tryInstall() {
+         try {
+            this.installer.accept(this.registry);
+            return true;
+         } catch (Throwable unboundFilter) {
+            CustomItemRegistries.markPendingInstall();
+            CNClient.LOGGER.debug(
+               "Custom registry '{}' deferred until components are bound ({}).",
+               this.registry.key(), unboundFilter.toString()
+            );
+            return false;
+         }
       }
 
       public void installContents() {

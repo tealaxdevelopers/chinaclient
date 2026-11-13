@@ -10,7 +10,7 @@
 package dev.tealaxdev.china.mixin;
 
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
-import net.minecraft.client.resources.model.Material;
+import net.minecraft.client.resources.model.sprite.Material;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 

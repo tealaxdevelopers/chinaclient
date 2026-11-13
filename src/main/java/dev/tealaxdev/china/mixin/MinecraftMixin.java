@@ -30,6 +30,10 @@ import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
 import dev.tealaxdev.china.client.modules.combat.NoHitDelayModule;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.modules.client.UIModule;
+import dev.tealaxdev.china.client.utils.LockUtils;
+import dev.tealaxdev.china.client.utils.math.Vec3Utils;
+import dev.tealaxdev.china.client.modules.player.FreecamModule;
+import dev.tealaxdev.china.client.modules.render.FreeLookModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
@@ -55,8 +59,29 @@ public class MinecraftMixin {
    private static AutoCrystalModule autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
    private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
    private static DiscordModule discordModule = ClientContext.getModule(DiscordModule.class);
+   private static FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
+   private static FreeLookModule freelook = ClientContext.getModule(FreeLookModule.class);
    @Unique
    private Screen previousScreen;
+
+   @Unique
+   private boolean pickingFromFreecam = false;
+
+   /**
+    * MC 26.1.2: GameRenderer.pick(F) se movio a Minecraft.pick(F) (privado).
+    * Migrado desde GameRendererMixin para conservar el comportamiento de
+    * Freecam (raycast desde la posicion de la camara fantasma) y FreeLook.
+    */
+   @Shadow
+   private void pick(float partialTick) {
+      throw new UnsupportedOperationException("Shadow stub (target private method)");
+   }
+
+   @Shadow
+   public Entity getCameraEntity() {
+      throw new UnsupportedOperationException("Shadow stub (target method)");
+   }
+
    @Shadow
    public int missTime;
    @Shadow
@@ -234,5 +259,73 @@ public class MinecraftMixin {
       discordModule = (DiscordModule)moduleRegistry.getModule(
          DiscordModule.class
       );
+      freecam = (FreecamModule)moduleRegistry.getModule(
+         FreecamModule.class
+      );
+      freelook = (FreeLookModule)moduleRegistry.getModule(
+         FreeLookModule.class
+      );
+   }
+
+   /**
+    * MC 26.1.2: migrado desde GameRendererMixin. El picking de crosshair vive
+    * ahora en Minecraft.pick(F); Freecam reubica temporalmente la camara del
+    * jugador para raycastear desde la posicion fantasma, y FreeLook cancela el
+    * picking propio del jugador.
+    */
+   @Inject(method = "pick(F)V", at = @At("HEAD"), cancellable = true)
+   private void applyCameraPicking(float partialTick, CallbackInfo callback) {
+      if (freecam.isToggled()
+         && this.getCameraEntity() != null
+         && !this.pickingFromFreecam) {
+         callback.cancel();
+         Entity cameraEntity = this.getCameraEntity();
+         double savedX = cameraEntity.getX();
+         double savedY = cameraEntity.getY();
+         double savedZ = cameraEntity.getZ();
+         double savedPreviousX = cameraEntity.xo;
+         double savedPreviousY = cameraEntity.yo;
+         double savedPreviousZ = cameraEntity.zo;
+         float savedYaw = cameraEntity.getYRot();
+         float savedPitch = cameraEntity.getXRot();
+         float savedPreviousYaw = cameraEntity.yRotO;
+         float savedPreviousPitch = cameraEntity.xRotO;
+         cameraEntity.xo = freecam.previousCameraPosition.x;
+         cameraEntity.yo = freecam.previousCameraPosition.y
+            - cameraEntity.getEyeHeight(cameraEntity.getPose());
+         cameraEntity.zo = freecam.previousCameraPosition.z;
+         cameraEntity.setYRot(freecam.cameraYaw);
+         cameraEntity.setYHeadRot(freecam.cameraYaw);
+         cameraEntity.setXRot(freecam.cameraPitch);
+         cameraEntity.yRotO = freecam.previousCameraYaw;
+         cameraEntity.xRotO = freecam.previousCameraPitch;
+         this.pickingFromFreecam = true;
+         LockUtils.runWithSharedLock(
+            () -> {
+               Vec3Utils.setComponents(
+                  cameraEntity.position(),
+                  freecam.cameraPosition.x,
+                  freecam.cameraPosition.y
+                     - cameraEntity.getEyeHeight(cameraEntity.getPose()),
+                  freecam.cameraPosition.z
+               );
+               this.pick(partialTick);
+               Vec3Utils.setComponents(
+                  cameraEntity.position(), savedX, savedY, savedZ
+               );
+            });
+         this.pickingFromFreecam = false;
+         cameraEntity.xo = savedPreviousX;
+         cameraEntity.yo = savedPreviousY;
+         cameraEntity.zo = savedPreviousZ;
+         cameraEntity.setYRot(savedYaw);
+         cameraEntity.setXRot(savedPitch);
+         cameraEntity.yRotO = savedPreviousYaw;
+         cameraEntity.xRotO = savedPreviousPitch;
+      }
+
+      if (freelook.isToggled() && !freecam.isToggled()) {
+         callback.cancel();
+      }
    }
 }

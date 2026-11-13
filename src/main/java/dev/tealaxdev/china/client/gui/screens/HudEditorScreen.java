@@ -14,6 +14,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.components.HudModulePanel;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.render.GuiDeferredDraws;
 import dev.tealaxdev.china.client.render.MaskShaderRenderer;
 import dev.tealaxdev.china.client.render.ClientRenderPipelines;
 import dev.tealaxdev.china.client.render.RenderTargetUtils;
@@ -38,7 +39,7 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 
@@ -273,7 +274,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    }
 
    private void snapWidget(
-      GuiGraphics graphics, PoseStack poseStack, HudWidgetRenderer widget, float[] size
+      GuiGraphicsExtractor graphics, PoseStack poseStack, HudWidgetRenderer widget, float[] size
    ) {
       float screenWidth = graphics.guiWidth();
       float screenHeight = graphics.guiHeight();
@@ -387,7 +388,15 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
             GuiDrawUtils.flush();
          }, Color.black);
          MaskShaderRenderer.renderEffect("glowy");
-         RenderUtils.blitToMain(MaskShaderRenderer.MASK_TARGET, ClientRenderPipelines.BLIT_PREMULTIPLIED_ALPHA);
+         // MC 26.1.2: el blit difiere con la cola del drenaje (TaskAction)
+         // para conservar el orden mascara -> glowy -> blit cuando la fase
+         // extract no pinta; con drenaje inactivo corre inmediato.
+         GuiDeferredDraws.submitTask(
+            () -> RenderUtils.blitToMain(
+               MaskShaderRenderer.MASK_TARGET,
+               ClientRenderPipelines.BLIT_PREMULTIPLIED_ALPHA
+            )
+         );
       } finally {
          RenderTargetUtils.setMainRenderTarget(mainTarget);
       }
@@ -499,7 +508,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
-   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+   public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
       PoseStack poseStack = GuiProjectionUtils.toPoseStack(graphics);
       RenderUtils.setRenderColor(
          1.0F,
@@ -618,7 +627,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
             );
       }
 
-      super.render(graphics, mouseX, mouseY, partialTick);
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
       if (this.centerPanelPending) {
          this.centerModulePanel();
          this.centerPanelPending = false;

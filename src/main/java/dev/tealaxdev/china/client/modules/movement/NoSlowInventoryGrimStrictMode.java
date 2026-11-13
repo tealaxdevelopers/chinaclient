@@ -33,7 +33,7 @@ import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.world.entity.player.Input;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 
 public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
@@ -94,9 +94,9 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
       int containerId = event.getContainerId();
       int slotId = event.getSlotId();
       int button = event.getButton();
-      ClickType clickType = event.getClickType();
+      ContainerInput clickType = event.getContainerInput();
       this.queueOrRunAction(() -> {
-         ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(containerId, slotId, button, clickType, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.cnclientMinecraft.gameMode.handleContainerInput(containerId, slotId, button, clickType, ClientAccess.cnclientMinecraft.player);
       });
       event.cancel();
    }

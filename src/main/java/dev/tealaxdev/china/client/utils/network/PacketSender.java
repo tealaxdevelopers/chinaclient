@@ -19,7 +19,8 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot;
@@ -100,14 +101,12 @@ public final class PacketSender implements ClientAccess {
    }
 
    public static void sendAttack(int entityId) {
-      FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-      buffer.writeVarInt(entityId);
-      buffer.writeVarInt(1);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      boolean sneaking = player.isShiftKeyDown();
-      buffer.writeBoolean(sneaking);
-      ServerboundInteractPacket packet = new ServerboundInteractPacket(buffer);
-      send(packet);
+      // 26.1.2: ATTACK es un packet dedicado ServerboundAttackPacket(entityId).
+      // El record interact (hand/location) solo cubre interact/interact-at; su
+      // codec no acepta nulls, asi que el viejo attack "aplanado" con hand=null
+      // lanzaba EncoderException al codificar y el servidor integrado cerraba
+      // la conexion (kick "Internal Exception ... serverbound/minecraft:interact").
+      send(new ServerboundAttackPacket(entityId));
    }
 
    public static void sendPlayerAction(

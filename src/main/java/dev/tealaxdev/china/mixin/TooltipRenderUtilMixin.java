@@ -15,7 +15,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.ClientRenderPipelines;
 import dev.tealaxdev.china.client.modules.render.TooltipsModule;
 import java.awt.Color;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
@@ -29,12 +29,12 @@ public class TooltipRenderUtilMixin {
       method = "renderTooltipBackground",
       at = @At(
          value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
          ordinal = 1
       )
    )
    private static boolean renderColoredTooltipSprite(
-      GuiGraphics graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height
+      GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height
    ) {
       Color tooltipColor = tooltipsModule.getTooltipColor();
       if (tooltipsModule.isToggled() && tooltipColor != null) {

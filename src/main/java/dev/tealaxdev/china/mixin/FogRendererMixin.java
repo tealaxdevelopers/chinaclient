@@ -39,26 +39,27 @@ public abstract class FogRendererMixin {
    @Unique
    private SkyboxModule.FogDistances capturedFogDistances;
 
-   @Inject(method = "updateBuffer", at = @At("HEAD"))
+   @Inject(method = "updateBuffer(Lnet/minecraft/client/renderer/fog/FogData;)V", at = @At("HEAD"))
    private void captureFogDistances(
-      ByteBuffer buffer, int bufferOffset, Vector4f fogColor, float environmentalStart, float environmentalEnd, float renderDistanceStart, float renderDistanceEnd, float skyEnd, float cloudsEnd, CallbackInfo callback
+      FogData fogData, CallbackInfo callback
    ) {
+      // MC 26.1.2: el UBO de fog se serializa desde FogData (updateBuffer de
+      // alto nivel delega en el write de 9 args). Capturar las distancias al
+      // HEAD equivale al hook viejo sobre el write directo.
       this.capturedFogDistances = new SkyboxModule.FogDistances(
-         environmentalStart, environmentalEnd, renderDistanceStart, renderDistanceEnd, skyEnd, cloudsEnd
+         fogData.environmentalStart, fogData.environmentalEnd, fogData.renderDistanceStart, fogData.renderDistanceEnd, fogData.skyEnd, fogData.cloudEnd
       );
    }
 
-   @Inject(
-      method = "setupFog",
-      at = @At(
-         value = "INVOKE",
-         target = "Lcom/mojang/blaze3d/systems/RenderSystem;getDevice()Lcom/mojang/blaze3d/systems/GpuDevice;",
-         shift = Shift.BEFORE,
-         remap = false
-      )
-   )
+   /**
+    * MC 26.1.2: setupFog ya no escribe el UBO ni invoca RenderSystem;
+    * construye y rellena un FogData (que serializa updateBuffer(FogData)).
+    * El override de NoRender/Skybox se aplica al TAIL con las distancias ya
+    * calculadas y el color en FogData.color.
+    */
+   @Inject(method = "setupFog", at = @At("TAIL"))
    private void applyNoRenderFogSettings(
-      Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<Vector4f> callback, @Local Vector4f fogColor, @Local FogData fogData
+      Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<FogData> callback, @Local FogData fogData
    ) {
       if (noRenderModule.isToggled()
          && noRenderModule.fogSetting.getValue()) {
@@ -74,13 +75,13 @@ public abstract class FogRendererMixin {
          float green = configuredColor.getGreen() / 255.0F;
          float blue = configuredColor.getBlue() / 255.0F;
          float alpha = configuredColor.getAlpha() / 255.0F;
-         fogColor.set(red, green, blue, alpha);
+         fogData.color.set(red, green, blue, alpha);
       }
    }
 
    @Inject(method = "setupFog", at = @At("TAIL"))
    private void updateSplitSkyFogBuffer(
-      Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<Vector4f> callback
+      Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<FogData> callback
    ) {
       if (skyboxModule.isToggled()
          && skyboxModule.splitFogSetting.getValue()

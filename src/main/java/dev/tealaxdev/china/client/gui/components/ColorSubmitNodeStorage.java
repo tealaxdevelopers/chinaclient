@@ -17,13 +17,14 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.SubmitNodeCollection;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.block.MovingBlockRenderState;
-import net.minecraft.client.renderer.block.model.BlockStateModel;
+import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState.LeashState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
 import net.minecraft.client.renderer.item.ItemStackRenderState.FoilType;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
@@ -119,23 +120,18 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
       }
 
       @Override
-      public void submitBlock(PoseStack poseStack, BlockState blockState, int packedLight, int packedOverlay, int outlineColor) {
-      }
-
-      @Override
       public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockState) {
       }
 
       @Override
-      public void submitBlockModel(PoseStack poseStack, RenderType renderType, BlockStateModel model, float red, float green, float blue, int packedLight, int packedOverlay, int outlineColor) {
-         red = ARGB.red(ColorSubmitNodeStorage.this.colorArgb) / 255.0F;
-         green = ARGB.green(ColorSubmitNodeStorage.this.colorArgb) / 255.0F;
-         blue = ARGB.blue(ColorSubmitNodeStorage.this.colorArgb) / 255.0F;
-         super.submitBlockModel(poseStack, renderType, model, red, green, blue, packedLight, packedOverlay, outlineColor);
+      public void submitBlockModel(PoseStack poseStack, RenderType renderType, List<BlockStateModelPart> modelParts, int[] tintColors, int packedLight, int packedOverlay, int outlineColor) {
+         int colorArgb = ColorSubmitNodeStorage.this.colorArgb;
+         int[] coloredTints = new int[]{colorArgb, colorArgb, colorArgb, colorArgb};
+         super.submitBlockModel(poseStack, renderType, modelParts, coloredTints, packedLight, packedOverlay, outlineColor);
       }
 
       @Override
-      public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext, int packedLight, int packedOverlay, int outlineColor, int[] tintColors, List quads, RenderType renderType, FoilType foilType) {
+      public void submitItem(PoseStack poseStack, ItemDisplayContext displayContext, int packedLight, int packedOverlay, int outlineColor, int[] tintColors, List<BakedQuad> quads, FoilType foilType) {
          if (ColorSubmitNodeStorage.this.itemTintColors == null
             || ColorSubmitNodeStorage.this.itemTintColors[0]
                != ColorSubmitNodeStorage.this.colorArgb) {
@@ -153,7 +149,6 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
             outlineColor,
             ColorSubmitNodeStorage.this.itemTintColors,
             quads,
-            renderType,
             foilType
          );
       }

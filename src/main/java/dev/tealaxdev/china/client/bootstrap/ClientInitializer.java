@@ -63,6 +63,7 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class ClientInitializer {
    private boolean managersInitialized;
    private boolean clientInitialized;
+   private boolean deferredReloadDone;
 
    public void initialize() {
       System.setProperty("java.awt.headless", "true");
@@ -126,6 +127,7 @@ public final class ClientInitializer {
       }
       ModuleDependencies.bind(ClientContext.moduleRegistry);
       ClientAccess.eventBus.post(new ClientInitializationEvent());
+      ItemComponentsBootstrapper.bindItemComponents();
       ClientContext.soundManager.reload();
       ClientContext.configurationManager = new ConfigurationManager();
       ConfigurationManager configuration = ClientContext.configurationManager;
@@ -135,16 +137,41 @@ public final class ClientInitializer {
       CNClient.LOGGER.info("cnclient client initialization completed.");
    }
 
+   /**
+    * MC 26.1.2: called by RegistryDataCollectorMixin after vanilla binds data
+    * components (first world join). Finishes pending custom-registry installation
+    * and reloads configuration that could not be mapped to empty content at boot.
+    */
+   public static void onGameRegistriesComponentsBound() {
+      if (!CustomItemRegistries.hasPendingInstall()) {
+         return;
+      }
+
+      ClientInitializer initializer = CNClient.getInitializer();
+      CustomItemRegistries.retryPendingInstall();
+      initializer.reloadDeferredConfiguration();
+   }
+
+   private synchronized void reloadDeferredConfiguration() {
+      if (!this.clientInitialized || this.deferredReloadDone) {
+         return;
+      }
+
+      this.deferredReloadDone = true;
+      CNClient.LOGGER.info("Game registries bound; reloading configuration for deferred custom registries.");
+      ClientContext.configurationManager.load();
+   }
+
    private static void requireEnvironment() {
       FabricLoader fabric = FabricLoader.getInstance();
-      if (fabric.getEnvironmentType() != EnvType.CLIENT || Runtime.version().feature() < 21) {
-         throw new IllegalStateException("cnclient requires the Fabric client environment and Java 21 or newer.");
+      if (fabric.getEnvironmentType() != EnvType.CLIENT || Runtime.version().feature() < 25) {
+         throw new IllegalStateException("cnclient requires the Fabric client environment and Java 25 or newer.");
       }
       String minecraft = fabric.getModContainer("minecraft")
          .orElseThrow(() -> new IllegalStateException("Minecraft mod container is missing."))
          .getMetadata().getVersion().getFriendlyString();
-      if (!"1.21.11".equals(minecraft)) {
-         throw new IllegalStateException("cnclient requires Minecraft 1.21.11; found " + minecraft);
+      if (!"26.1.2".equals(minecraft)) {
+         throw new IllegalStateException("cnclient requires Minecraft 26.1.2; found " + minecraft);
       }
    }
 }
