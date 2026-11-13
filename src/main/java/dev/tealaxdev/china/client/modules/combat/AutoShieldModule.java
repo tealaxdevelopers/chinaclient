@@ -12,6 +12,7 @@ import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.KeyUtils;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -53,15 +54,6 @@ public class AutoShieldModule extends Module {
          return;
       }
 
-      if (this.onlyWhenLookingSetting.getValue()) {
-         float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
-         float targetYaw = (float)(Math.toDegrees(Math.atan2(target.getZ() - player.getZ(), target.getX() - player.getX())) - 90.0D);
-         if (Math.abs(net.minecraft.util.Mth.degreesDifferenceAbs(yaw, targetYaw)) > 60.0F) {
-            this.releaseShield();
-            return;
-         }
-      }
-
       this.heldShield = true;
       ClientAccess.cnclientMinecraft.options.keyUse.setDown(true);
    }
@@ -72,13 +64,24 @@ public class AutoShieldModule extends Module {
       return mainHand.is(Items.SHIELD) || offHand.is(Items.SHIELD);
    }
 
+   private boolean isWithinFov(LocalPlayer player, Player target) {
+      float yaw = player.getYRot();
+      float targetYaw = (float)(Math.toDegrees(Math.atan2(target.getZ() - player.getZ(), target.getX() - player.getX())) - 90.0D);
+      float halfFov = this.fovSetting.getValue() / 2.0F;
+      return Mth.degreesDifferenceAbs(yaw, targetYaw) <= halfFov;
+   }
+
    private Player findTarget(LocalPlayer player) {
       Player closest = null;
       double closestDistance = this.rangeSetting.getValue();
+      boolean requireFov = this.onlyWhenLookingSetting.getValue();
       for (Player candidate : ClientAccess.cnclientMinecraft.level.players()) {
          if (candidate == player
             || !candidate.isAlive()
             || ClientContext.socialRegistry.isFriendPlayer(candidate)) {
+            continue;
+         }
+         if (requireFov && !this.isWithinFov(player, candidate)) {
             continue;
          }
          double distance = player.distanceTo(candidate);
@@ -91,9 +94,10 @@ public class AutoShieldModule extends Module {
    }
 
    private void releaseShield() {
-      if (this.heldShield) {
-         this.heldShield = false;
+      if (!this.heldShield) {
+         return;
       }
+      this.heldShield = false;
       ClientAccess.cnclientMinecraft.options.keyUse.setDown(KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse));
    }
 }

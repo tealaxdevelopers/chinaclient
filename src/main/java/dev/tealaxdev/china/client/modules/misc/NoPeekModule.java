@@ -67,7 +67,7 @@ public class NoPeekModule extends Module {
    private boolean shouldObfuscate(String command) {
       return (command.equals("/login") && this.loginSetting.getValue())
          || (command.equals("/l") && this.lSetting.getValue())
-         || (command.equals("/register") && this.registerSetting.getValue());
+         || ((command.equals("/register") || command.equals("/reg")) && this.registerSetting.getValue());
    }
 
    private String obfuscationChar() {

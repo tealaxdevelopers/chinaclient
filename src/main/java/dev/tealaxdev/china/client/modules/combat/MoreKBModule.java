@@ -10,6 +10,7 @@ import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
+import dev.tealaxdev.china.client.utils.KeyUtils;
 import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 
@@ -58,10 +59,20 @@ public class MoreKBModule extends Module {
 
    @EventHandler
    private void onTick(MinecraftTickEvent event) {
-      if (this.restoreSprint) {
-         ClientAccess.cnclientMinecraft.options.keySprint.setDown(true);
-         this.restoreSprint = false;
+      this.restoreSprintKey();
+   }
+
+   @Override
+   public void onDisable() {
+      this.restoreSprintKey();
+   }
+
+   private void restoreSprintKey() {
+      if (!this.restoreSprint) {
+         return;
       }
+      this.restoreSprint = false;
+      ClientAccess.cnclientMinecraft.options.keySprint.setDown(KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keySprint));
    }
 
    private enum ModeChoice implements NamedEntry {

@@ -17,8 +17,6 @@ import dev.tealaxdev.china.client.modules.exploit.XCarryModule;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 
 import java.util.Set;
-import net.minecraft.client.gui.screens.inventory.ContainerScreen;
-import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -65,7 +63,7 @@ public enum OffhandItemChoice implements ClientAccess, NamedEntry {
       if (itemToFind == null) return -1;
 
       if (ClientAccess.cnclientMinecraft.player.getOffhandItem().is(itemToFind)) return -1;
-      if (ClientAccess.cnclientMinecraft.screen instanceof ShulkerBoxScreen || ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen) {
+      if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) {
          NonNullList<Slot> containerSlots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
          for (Slot slot : containerSlots) {
             ItemStack slotStack = slot.getItem();

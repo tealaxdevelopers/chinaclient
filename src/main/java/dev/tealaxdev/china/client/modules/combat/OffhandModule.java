@@ -49,7 +49,6 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.ContainerScreen;
 import net.minecraft.client.gui.screens.inventory.CreativeModeInventoryScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -185,7 +184,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    public static boolean isRecentSwapWindowActive() {
       if (RECENT_SWAP_TIMER.hasElapsed(50L)) return false;
 
-      return offhandModule.isToggled();
+      return offhandModule != null && offhandModule.isToggled();
    }
    public OffhandItemChoice applyGappleBind(OffhandItemChoice incomingChoice) {
       return applyGappleBind(this, incomingChoice);
@@ -227,7 +226,11 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
          if (useKey.isDown() && gappleHealthGate) {
             if (owner.canUseGappleBind(mainhandItem) && ClientAccess.cnclientMinecraft.screen == null) {
-               if (owner.itemSetting.getValue() != OffhandItemChoice.Gapple) return OffhandItemChoice.Gapple;
+               Item gappleItem = OffhandItemChoice.Gapple.getItem(owner.crappleSetting.getValue());
+               if (owner.itemSetting.getValue() != OffhandItemChoice.Gapple
+                  || ClientAccess.cnclientMinecraft.player.getOffhandItem().is(gappleItem)) {
+                  return OffhandItemChoice.Gapple;
+               }
             }
          }
       }
@@ -241,32 +244,60 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       this.updateOffhand();
    }
    void swapToChosenItem() {
+      if (this.isWorldUnavailable()) return;
+      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      if (!localPlayer.isAlive()) return;
+      if (localPlayer.isUsingItem()
+         && localPlayer.getUsedItemHand() == InteractionHand.OFF_HAND
+         && localPlayer.getUseItem().has(DataComponents.FOOD)
+         && !this.lethalDamageTracker.shouldHoldTotem()) {
+         this.swapDelayTimer.reset();
+         return;
+      }
       Class menuClass = ClientAccess.cnclientMinecraft.player.containerMenu.getClass();
       OffhandItemChoice chosenItemChoice = this.selectOffhandChoice();
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
 
       boolean allowCrapple = this.crappleSetting.getValue();
       int chosenContainerSlot = chosenItemChoice.findContainerSlot(allowCrapple);
+      if (chosenContainerSlot == -1) {
+         this.swapDelayTimer.reset();
+         return;
+      }
+      if (chosenContainerSlot >= ClientAccess.cnclientMinecraft.player.containerMenu.slots.size()) {
+         this.swapDelayTimer.reset();
+         return;
+      }
+
       boolean canReusePreviousSlot = !(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)
          || ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen;
-      if (this.previousSwapSlot != -1 && chosenContainerSlot != -1 && canReusePreviousSlot
+      if (this.previousSwapSlot != -1 && canReusePreviousSlot
          && menuClass == this.previousMenuClass) {
          int previousSlot = this.previousSwapSlot;
          AbstractContainerMenu previousMenu = ClientAccess.cnclientMinecraft.player.containerMenu;
-         Slot previousMenuSlot = previousMenu.getSlot(previousSlot);
-         ItemStack previousSlotStack = previousMenuSlot.getItem();
-         AbstractContainerMenu chosenMenu = ClientAccess.cnclientMinecraft.player.containerMenu;
-         Slot chosenMenuSlot = chosenMenu.getSlot(chosenContainerSlot);
-         ItemStack chosenSlotStack = chosenMenuSlot.getItem();
-         Item previousItem = previousSlotStack.getItem();
-         if (chosenSlotStack.is(previousItem)) chosenContainerSlot = this.previousSwapSlot;
+         if (previousSlot >= 0 && previousSlot < previousMenu.slots.size()) {
+            Slot previousMenuSlot = previousMenu.getSlot(previousSlot);
+            ItemStack previousSlotStack = previousMenuSlot.getItem();
+            AbstractContainerMenu chosenMenu = ClientAccess.cnclientMinecraft.player.containerMenu;
+            Slot chosenMenuSlot = chosenMenu.getSlot(chosenContainerSlot);
+            ItemStack chosenSlotStack = chosenMenuSlot.getItem();
+            Item previousItem = previousSlotStack.getItem();
+            if (chosenSlotStack.is(previousItem)) chosenContainerSlot = this.previousSwapSlot;
+         }
       }
       if (chosenContainerSlot == -1) return;
 
-      if (!this.containersSetting.getValue() && (ClientAccess.cnclientMinecraft.screen instanceof ShulkerBoxScreen
-         || ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen)) return;
+      if (!this.containersSetting.getValue()
+         && ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
+         && !(ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
+         this.swapDelayTimer.reset();
+         return;
+      }
       NonNullList menuSlots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
-      if (chosenContainerSlot >= menuSlots.size()) return;
+      if (chosenContainerSlot >= menuSlots.size()) {
+         this.swapDelayTimer.reset();
+         return;
+      }
 
       ItemStack carriedStackBeforeSwap = InventoryUtils.getCarriedStack();
       AbstractContainerMenu targetMenu = ClientAccess.cnclientMinecraft.player.containerMenu;
@@ -291,6 +322,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          ItemStack carriedStackForDirectSwap = InventoryUtils.getCarriedStack();
          useDirectSwap = carriedStackForDirectSwap.isEmpty();
       }
+      boolean swapApplied;
       if (useDirectSwap) {
          this.previousSwapSlot = chosenContainerSlot;
          MultiPlayerGameMode swapGameMode = ClientAccess.cnclientMinecraft.gameMode;
@@ -299,21 +331,26 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          swapGameMode.handleInventoryMouseClick(containerId, chosenContainerSlot, 40, swapClick, swapPlayer);
 
          this.swapDelayTimer.reset();
+         swapApplied = true;
       } else {
-         this.swapSlotToOffhand(chosenContainerSlot);
-         this.previousSwapSlot = chosenContainerSlot;
+         swapApplied = this.swapSlotToOffhand(chosenContainerSlot);
+         if (swapApplied) {
+            this.previousSwapSlot = chosenContainerSlot;
+         }
       }
       this.previousMenuClass = menuClass;
 
-      RECENT_SWAP_TIMER.reset();
+      if (swapApplied) {
+         RECENT_SWAP_TIMER.reset();
+      }
       this.endInventorySwap();
       KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
-      if (KeyUtils.isPhysicallyDown(useKey)) {
+      if (swapApplied && KeyUtils.isPhysicallyDown(useKey)) {
          DataComponentType swapFoodComponent = DataComponents.FOOD;
          if (targetSlotStack.has(swapFoodComponent)) {
             if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
                if (ClientAccess.cnclientMinecraft.player.getUsedItemHand() == InteractionHand.OFF_HAND) {
-                  ClientAccess.cnclientMinecraft.player.releaseUsingItem();
+                  ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(ClientAccess.cnclientMinecraft.player);
                }
             }
             MultiPlayerGameMode gameModeForUse = ClientAccess.cnclientMinecraft.gameMode;
@@ -325,22 +362,24 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
 
    private boolean canUseCurrentMenu() {
+      if (ClientAccess.cnclientMinecraft.screen instanceof CreativeModeInventoryScreen) return false;
       if (this.directSwapSetting.getValue()) return true;
-      return !(ClientAccess.cnclientMinecraft.screen instanceof CreativeModeInventoryScreen)
-         && ClientAccess.cnclientMinecraft.player.inventoryMenu == ClientAccess.cnclientMinecraft.player.containerMenu
+      return ClientAccess.cnclientMinecraft.player.inventoryMenu == ClientAccess.cnclientMinecraft.player.containerMenu
          && !(ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen);
    }
-   private void swapSlotToOffhand(int containerSlot) {
+   private boolean swapSlotToOffhand(int containerSlot) {
+      if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) return false;
       ElapsedTimer delayTimer = this.swapDelayTimer;
 
       long delayMillis = (this.delaySetting.getValue()).intValue();
-      if (!delayTimer.hasElapsed(delayMillis)) return;
+      if (!delayTimer.hasElapsed(delayMillis)) return false;
       NonNullList menuSlots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
       int menuSlotCount = menuSlots.size();
-      if (menuSlotCount <= 45) return;
+      if (menuSlotCount <= 45) return false;
       InventoryUtils.swapSlotsWithPickup(containerSlot, 45);
 
       this.swapDelayTimer.reset();
+      return true;
    }
    private static boolean shouldUseStrictTick() {
       if (RotationManager.isSilentRotationMode()) return false;
@@ -360,8 +399,11 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    @EventHandler
    private void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
       if (event.getHand() != InteractionHand.MAIN_HAND) return;
-      Object noIncomingChoice = null;
-      if (this.applyGappleBind((OffhandItemChoice)noIncomingChoice) == null) return;
+      OffhandItemChoice bindChoice = this.applyGappleBind(null);
+      if (bindChoice == null) return;
+
+      Item gappleItem = OffhandItemChoice.Gapple.getItem(this.crappleSetting.getValue());
+      if (!ClientAccess.cnclientMinecraft.player.getOffhandItem().is(gappleItem)) return;
 
       if (antiCheatModule.is2b2tEnabled()) return;
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
@@ -372,6 +414,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
    @EventHandler
    private void onPacketReceive(PacketEvent.Receive event) {
+      if (this.isWorldUnavailable()) return;
       if (event.getPacket() instanceof ClientboundEntityEventPacket entityEventPacket) {
          if (!this.shouldDiscardTotem()) {
             if (this.canUseCurrentMenu()) {
@@ -514,19 +557,21 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
    private void updateOffhand() {
       if (this.isWorldUnavailable()) return;
-      if (ClientAccess.cnclientMinecraft.player.tickCount <= 1) return;
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (!player.isAlive()) return;
+      if (player.tickCount <= 1) return;
 
-      if (ClientAccess.cnclientMinecraft.player.isAlive()) this.deathReportSent = false;
+      this.deathReportSent = false;
 
       this.lethalDamageTracker.update();
       if (this.shouldDiscardTotem()) {
-         ItemStack offhandStack = ClientAccess.cnclientMinecraft.player.getOffhandItem();
+         ItemStack offhandStack = player.getOffhandItem();
          Item totemItem = Items.TOTEM_OF_UNDYING;
-         if (offhandStack.is(totemItem) && this.tickAllowsSwap) {
-            int discardContainerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+         if (offhandStack.is(totemItem) && this.tickAllowsSwap && player.containerMenu == player.inventoryMenu) {
+            int discardContainerId = player.containerMenu.containerId;
             MultiPlayerGameMode discardGameMode = ClientAccess.cnclientMinecraft.gameMode;
             ClickType discardClickType = ClickType.THROW;
-            LocalPlayer playerForDiscard = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForDiscard = player;
             discardGameMode.handleInventoryMouseClick(discardContainerId, 45, 1, discardClickType, playerForDiscard);
          }
          return;
@@ -553,10 +598,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       Float healthThreshold = this.healthSetting.getValue();
       if (currentHealthWithAbsorption > healthThreshold) {
          if (this.isFallDistanceSafe()) {
-            Predicate configuredItemPredicate = (java.util.function.Predicate<net.minecraft.world.item.ItemStack>)(stack -> {
-               Item configuredItem = (this.itemSetting.getValue()).getItem(useCrapple);
-               return stack.is(configuredItem);
-            });
+            Item configuredItem = this.itemSetting.getValue().getItem(useCrapple);
+            Predicate<ItemStack> configuredItemPredicate = stack -> configuredItem != null && stack.is(configuredItem);
             if (InventoryUtils.countItems(configuredItemPredicate) > 0) {
                selectedChoice = this.itemSetting.getValue();
             }

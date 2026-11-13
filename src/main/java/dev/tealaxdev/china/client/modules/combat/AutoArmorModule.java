@@ -272,11 +272,16 @@ public class AutoArmorModule extends Module {
          this.skipNextArmorUpdate = false;
          return;
       }
-      this.updateNearestAdultPiglinDistance();
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       this.updateArmorSafetyState();
       Screen currentScreen = ClientAccess.cnclientMinecraft.screen;
 
       if (!this.isArmorScreenAllowed(currentScreen)) return;
+      if (this.helmetSetting.getValue().isGold() || isGoldenBootsEnabled(this)) {
+         this.updateNearestAdultPiglinDistance();
+      }
       ElapsedTimer delayTimer = this.swapDelayTimer;
 
       long delayMillis = (this.delaySetting.getValue()).intValue();
@@ -286,7 +291,10 @@ public class AutoArmorModule extends Module {
          if (!this.hasRelevantPlayerInRange()) return;
       }
       List<ArmorSwapAction> armorChanges = this.collectArmorChanges();
-      if (armorChanges.isEmpty()) return;
+      if (armorChanges.isEmpty()) {
+         this.swapDelayTimer.reset();
+         return;
+      }
       int appliedChanges = 0;
 
       noSlowModule.prepareForInventoryAction();

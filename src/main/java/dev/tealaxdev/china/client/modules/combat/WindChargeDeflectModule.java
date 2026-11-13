@@ -14,7 +14,8 @@ import dev.tealaxdev.china.client.utils.ElapsedTimer;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 
 public class WindChargeDeflectModule extends Module {
    private final Setting<Float> rangeSetting;
@@ -57,28 +58,28 @@ public class WindChargeDeflectModule extends Module {
    }
 
    private Entity findWindCharge(LocalPlayer player) {
-      Entity closest = null;
+      WindCharge closest = null;
       double closestDistance = this.rangeSetting.getValue() * this.rangeSetting.getValue();
-      for (Entity entity : ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
-         Entity.class, player.getBoundingBox().inflate(this.rangeSetting.getValue())
+      for (WindCharge charge : ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
+         WindCharge.class, player.getBoundingBox().inflate(this.rangeSetting.getValue())
       )) {
-         if (!entity.isAlive() || entity.getType() != EntityType.WIND_CHARGE) {
+         if (!charge.isAlive() || charge.getOwner() == player) {
             continue;
          }
-         double distance = entity.distanceToSqr(player);
+         double distance = charge.distanceToSqr(player);
          if (distance <= closestDistance) {
             closestDistance = distance;
-            closest = entity;
+            closest = charge;
          }
       }
       return closest;
    }
 
    private boolean hasNearbyPearl(LocalPlayer player) {
-      for (Entity entity : ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
-         Entity.class, player.getBoundingBox().inflate(32.0D)
+      for (ThrownEnderpearl pearl : ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
+         ThrownEnderpearl.class, player.getBoundingBox().inflate(32.0D)
       )) {
-         if (entity.getType() == EntityType.ENDER_PEARL) {
+         if (pearl.isAlive() && pearl.getOwner() != player) {
             return true;
          }
       }

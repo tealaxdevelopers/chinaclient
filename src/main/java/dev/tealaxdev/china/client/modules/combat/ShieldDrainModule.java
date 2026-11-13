@@ -60,6 +60,7 @@ public class ShieldDrainModule extends Module {
          }
          PacketSender.sendAttack(target.getId());
          player.swing(InteractionHand.MAIN_HAND);
+         player.resetAttackStrengthTicker();
       }
 
       this.attackTimer.reset();

@@ -89,7 +89,7 @@ public class ArmorSwapAction implements ClientAccess {
       Stream<Slot> candidates = slots.stream()
          .filter(slot -> {
             int slotIndex = slot.index;
-            return slotIndex > 8;
+            return slotIndex > 8 && slotIndex < 45;
          })
          .filter(slot -> AbstractContainerMenu.canItemQuickReplace(slot, carriedStack, false));
       Comparator<Slot> slotOrder = Comparator.comparingInt(slot -> slot.index);

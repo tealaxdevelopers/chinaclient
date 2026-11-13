@@ -11,6 +11,8 @@ import dev.tealaxdev.china.client.settings.StringSetting;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 
 import java.util.Locale;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.game.ClientboundSetActionBarTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSystemChatPacket;
 
 public class AutoLoginModule extends Module {
@@ -32,7 +34,12 @@ public class AutoLoginModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (!(event.getPacket() instanceof ClientboundSystemChatPacket packet)) {
+      String message;
+      if (event.getPacket() instanceof ClientboundSystemChatPacket packet) {
+         message = packet.content().getString();
+      } else if (event.getPacket() instanceof ClientboundSetActionBarTextPacket packet) {
+         message = packet.text().getString();
+      } else {
          return;
       }
 
@@ -40,26 +47,31 @@ public class AutoLoginModule extends Module {
       if (password == null || password.isEmpty()) {
          return;
       }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || player.connection == null) {
+         return;
+      }
       if (!this.messageTimer.hasElapsed(2000L)) {
          return;
       }
 
-      String text = packet.content().getString().toLowerCase(Locale.ROOT);
+      String text = message.toLowerCase(Locale.ROOT);
       if (this.loginSetting.getValue() && (
          text.contains("/login")
             || text.contains("enter your password")
             || text.contains("type your password")
             || text.contains("use /login")
-            || text.matches(".*please (log in|login).*")
+            || text.contains("please log in")
+            || text.contains("please login")
       )) {
-         ClientAccess.cnclientMinecraft.player.connection.sendCommand("login " + password);
+         player.connection.sendCommand("login " + password);
          this.messageTimer.reset();
       } else if (this.registerSetting.getValue() && (
          text.contains("/register")
             || text.contains("use /register")
             || text.contains("not registered")
       )) {
-         ClientAccess.cnclientMinecraft.player.connection.sendCommand("register " + password + " " + password);
+         player.connection.sendCommand("register " + password + " " + password);
          this.messageTimer.reset();
       }
    }
