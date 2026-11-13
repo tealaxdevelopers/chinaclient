@@ -13,6 +13,9 @@ run/
 *.class
 gradle/wrapper/gradle-wrapper.jar.bak
 
+# Local backup copies of superseded dependency jars
+libs/legacy/
+
 # pb-bootstrap runtime and downloaded files
 tools/pb-bootstrap/skymc-files/
 tools/pb-bootstrap/HeadlessMC/

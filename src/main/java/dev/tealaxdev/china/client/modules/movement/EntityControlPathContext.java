@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.movement;
 
 import baritone.api.event.events.BlockChangeEvent;
@@ -26,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -57,7 +49,16 @@ final class EntityControlPathContext {
       this.minY = level.getMinY();
       long created;
       try {
-         created = NetherPathfinder.newContext(0L);
+         int dimensionId = level.dimension().equals(Level.NETHER)
+            ? NetherPathfinder.DIMENSION_NETHER
+            : level.dimension().equals(Level.END)
+               ? NetherPathfinder.DIMENSION_END
+               : NetherPathfinder.DIMENSION_OVERWORLD;
+         int contextHeight = Math.min(height, 384);
+         if (dimensionId == NetherPathfinder.DIMENSION_NETHER) {
+            contextHeight = Math.min(contextHeight, 128);
+         }
+         created = NetherPathfinder.newContext(0L, null, dimensionId, contextHeight, false);
       } catch (Throwable failure) {
          created = 0L;
       }
@@ -131,7 +132,7 @@ final class EntityControlPathContext {
       return CompletableFuture.supplyAsync(() -> {
          PathSegment path;
          try {
-            path = NetherPathfinder.pathFind(this.pointer, from.getX(), fromY, from.getZ(), to.getX(), toY, to.getZ(), true, false, 10000, true);
+            path = NetherPathfinder.pathFind(this.pointer, from.getX(), fromY, from.getZ(), to.getX(), toY, to.getZ(), true, false, 10000, true, 8.0D);
          } catch (Throwable failure) {
             return null;
          }
@@ -184,7 +185,7 @@ final class EntityControlPathContext {
       int y = position.getY() - this.minY;
       if (y >= 0 && y < 128) {
          try {
-            long chunk = NetherPathfinder.getChunkPointer(this.pointer, position.getX() >> 4, position.getZ() >> 4);
+            long chunk = NetherPathfinder.getChunk(this.pointer, position.getX() >> 4, position.getZ() >> 4);
             if (chunk != 0L) {
                Octree.setBlock(chunk, position.getX() & 15, y, position.getZ() & 15, solid);
             }
@@ -195,7 +196,7 @@ final class EntityControlPathContext {
 
    private void packChunk(LevelChunk chunk) {
       try {
-         long nativeChunk = NetherPathfinder.getOrCreateChunk(this.pointer, chunk.getPos().x(), chunk.getPos().z());
+         long nativeChunk = NetherPathfinder.allocateAndInsertChunk(this.pointer, chunk.getPos().x(), chunk.getPos().z());
          if (nativeChunk == 0L) {
             return;
          }

@@ -31,50 +31,33 @@ repositories {
 configurations {
     baritoneDistribution { transitive = false }
     viaDistribution { transitive = false }
-    remapperTool { transitive = false }
 }
 
 def externalApiDir = layout.buildDirectory.dir('external-api')
-def legacyMappingsFile = layout.projectDirectory.file('gradle/legacy/1.21.11-mappings.tiny')
-def remappedDir = layout.projectDirectory.dir('build/legacy-remap')
+def baritoneNestedDir = layout.buildDirectory.dir('baritone-nested')
 
-// The upstream Baritone 1.21.11 jar is compiled against intermediary vanilla names.
-// This port compiles against the unobfuscated official names of 26.1.2, so the
-// integration jar is remapped intermediary -> named once here with tiny-remapper.
-tasks.register('remapLegacyBaritone') {
-    dependsOn configurations.remapperTool, configurations.baritoneDistribution
-    inputs.file(legacyMappingsFile)
-    def baritoneNamed = remappedDir.file('baritone-named.jar')
-    def netherNamed = remappedDir.file('nether-pathfinder-named.jar')
-    outputs.file(baritoneNamed); outputs.file(netherNamed)
+// Baritone ships its pathfinding native bridge (nether-pathfinder) as a nested
+// jar. Unpack its classes so EntityControlPathContext compiles against
+// dev.babbaj.pathfinder while staying compile-only.
+def extractBaritoneNested = tasks.register('extractBaritoneNested') {
+    inputs.files(configurations.baritoneDistribution)
+    outputs.dir(baritoneNestedDir)
     doLast {
-        def out = remappedDir.asFile
+        def out = baritoneNestedDir.get().asFile
         out.mkdirs()
-        def jar = configurations.baritoneDistribution.singleFile
-        cnExecOps.javaexec {
-            classpath = configurations.remapperTool
-            mainClass = 'net.fabricmc.tinyremapper.Main'
-            args jar.absolutePath,
-                 out.toPath().resolve('baritone-named.jar').toAbsolutePath().toString(),
-                 legacyMappingsFile.asFile.absolutePath,
-                 'intermediary', 'named'
+        def staging = new File(out, 'staging')
+        staging.mkdirs()
+        configurations.baritoneDistribution.files.each { jar ->
+            ant.unzip(src: jar, dest: staging, overwrite: 'true') {
+                patternset { include(name: 'META-INF/jars/*.jar') }
+            }
         }
-        def nested = new File(out, 'nether-pathfinder.jar')
-        copy {
-            from zipTree(jar)
-            include 'META-INF/jars/nether-pathfinder-*.jar'
-            into out
+        fileTree(dir: staging, include: 'META-INF/jars/*.jar').files.each { nested ->
+            ant.unzip(src: nested, dest: out, overwrite: 'true') {
+                patternset { include(name: '**/*.class') }
+            }
         }
-        def nestedJar = fileTree(dir: out, include: 'META-INF/jars/nether-pathfinder-*.jar').singleFile
-        cnExecOps.javaexec {
-            classpath = configurations.remapperTool
-            mainClass = 'net.fabricmc.tinyremapper.Main'
-            args nestedJar.absolutePath,
-                 out.toPath().resolve('nether-pathfinder-named.jar').toAbsolutePath().toString(),
-                 legacyMappingsFile.asFile.absolutePath,
-                 'intermediary', 'named'
-        }
-        fileTree(dir: out, include: 'META-INF/**').each { it.delete() }
+        staging.deleteDir()
     }
 }
 
@@ -121,25 +104,18 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
-    baritoneDistribution files('libs/baritone-meteor-1.21.11-SNAPSHOT.jar')
-    viaDistribution files('libs/ViaFabricPlus-4.4.9.jar')
-    remapperTool 'net.fabricmc:tiny-remapper:0.15.0'
-    remapperTool 'org.ow2.asm:asm:9.10.1'
-    remapperTool 'org.ow2.asm:asm-tree:9.10.1'
-    remapperTool 'org.ow2.asm:asm-commons:9.10.1'
-    remapperTool 'org.ow2.asm:asm-util:9.10.1'
-    remapperTool 'net.fabricmc:mapping-io:0.8.0'
+    baritoneDistribution files('libs/baritone-api-fabric-1.18.0.jar')
+    viaDistribution files('libs/ViaFabricPlus-4.5.6.jar')
 
+    compileOnly files(configurations.baritoneDistribution)
+    compileOnly files(tasks.named('extractBaritoneNested'))
     compileOnly files(tasks.named('extractExternalApi'))
-    compileOnly 'maven.modrinth:xaeros-minimap:62EynHPJ'
+    compileOnly 'maven.modrinth:xaeros-minimap:DVSdniw4'
 
     compileOnly 'maven.modrinth:lithium:mc26.1.2-0.24.7-fabric'
     compileOnly 'maven.modrinth:immediatelyfast:1.15.3+26.1-fabric'
-    compileOnly 'maven.modrinth:entityculling:1.11.3'
+    compileOnly 'maven.modrinth:entityculling:1.12.1'
     compileOnly 'maven.modrinth:sodium:mc26.1.2-0.9.2-fabric'
-
-    compileOnly files(remappedDir.file('baritone-named.jar'))
-    compileOnly files(remappedDir.file('nether-pathfinder-named.jar'))
 }
 
 loom {
@@ -173,7 +149,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 tasks.named('compileJava') {
-    dependsOn tasks.named('remapLegacyBaritone')
+    dependsOn tasks.named('extractBaritoneNested')
     dependsOn tasks.named('extractExternalApi')
 }
 
