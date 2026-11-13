@@ -1,0 +1,49 @@
+id,module,category,original_class,java_file,fields,methods,native_methods,native_eas,unrecovered_bodies
+73,Cape,CLIENT,a.uo,CLIENT/Cape.java,5,9,8,8,0
+78,Resource Pack Bypass,CLIENT,a.xm,CLIENT/ResourcePackBypass.java,4,15,13,13,1
+106,Protect,CLIENT,a.xx,CLIENT/Protect.java,26,40,0,0,0
+107,Middle Click Friend,CLIENT,a.x4,CLIENT/MiddleClickFriend.java,0,2,1,1,0
+109,Transactions,CLIENT,a.xi,CLIENT/Transactions.java,0,2,0,0,1
+146,Spammer,CLIENT,a.ux,CLIENT/Spammer.java,20,18,17,17,0
+160,Anti Packet Kick,CLIENT,a.xB,CLIENT/AntiPacketKick.java,1,3,0,0,0
+166,Teams,CLIENT,a.um,CLIENT/Teams.java,2,12,0,0,3
+170,No Friend Damage,CLIENT,a.xS,CLIENT/NoFriendDamage.java,0,2,1,1,0
+79,Tracers,VISUALS,a.Uu,VISUALS/Tracers.java,9,3,0,0,1
+80,Entity ESP,VISUALS,a.UH,VISUALS/EntityESP.java,9,3,0,0,1
+82,Block ESP,VISUALS,a.Ug,VISUALS/BlockESP.java,6,15,0,0,0
+83,Target ESP,VISUALS,a.Uk,VISUALS/TargetESP.java,21,30,0,0,3
+84,Circle ESP,VISUALS,a.Uc,VISUALS/CircleESP.java,15,7,0,0,3
+85,Sound ESP,VISUALS,a.U8,VISUALS/SoundESP.java,6,5,0,0,2
+86,Glow,VISUALS,a.ud,VISUALS/Glow.java,1,2,0,0,1
+87,Trajectories,VISUALS,a.UM,VISUALS/Trajectories.java,7,15,0,0,6
+88,Arrows,VISUALS,a.us,VISUALS/Arrows.java,11,7,0,0,3
+89,Jump Circle,VISUALS,a.uG,VISUALS/JumpCircle.java,13,9,0,0,3
+91,Health Indicators,VISUALS,a.uQ,VISUALS/HealthIndicators.java,3,2,0,0,1
+92,Aspect Ratio,VISUALS,a.uf,VISUALS/AspectRatio.java,9,8,0,0,1
+93,Predictions,VISUALS,a.Uo,VISUALS/Predictions.java,30,49,0,0,15
+94,Swing Animations,VISUALS,a.UP,VISUALS/SwingAnimations.java,1,6,0,0,4
+95,View Model,VISUALS,a.ui,VISUALS/ViewModel.java,34,12,8,8,2
+96,XRay,VISUALS,a.UZ,VISUALS/XRay.java,4,15,0,0,4
+97,Nametags,VISUALS,a.UE,VISUALS/Nametags.java,37,17,0,0,0
+98,Firework Spots,VISUALS,a.up,VISUALS/FireworkSpots.java,6,5,0,0,2
+99,Logout Spots,VISUALS,a.uO,VISUALS/LogoutSpots.java,14,11,0,0,6
+100,Anti Blind,VISUALS,a.u_,VISUALS/AntiBlind.java,11,13,0,0,1
+101,Chams,VISUALS,a.UD,VISUALS/Chams.java,4,7,0,0,4
+122,China Hat,VISUALS,a.uj,VISUALS/ChinaHat.java,7,12,0,0,1
+123,Ambience,VISUALS,a.u6,VISUALS/Ambience.java,40,56,0,0,11
+124,Trails,VISUALS,a.UW,VISUALS/Trails.java,16,29,0,0,6
+125,Particles,VISUALS,a.UJ,VISUALS/Particles.java,25,11,0,0,0
+126,Skeleton ESP,VISUALS,a.Uy,VISUALS/SkeletonESP.java,3,3,0,0,1
+129,Pop Chams,VISUALS,a.UX,VISUALS/PopChams.java,9,9,0,0,3
+131,Outlines,VISUALS,a.UN,VISUALS/Outlines.java,20,8,0,0,0
+132,Hand Chams,VISUALS,a.Uq,VISUALS/HandChams.java,28,38,0,0,4
+137,Friend Indicator,VISUALS,a.u7,VISUALS/FriendIndicator.java,1,3,0,0,1
+140,Trap ESP,VISUALS,a.Ul,VISUALS/TrapESP.java,17,9,0,0,4
+147,Hole ESP,VISUALS,a.U1,VISUALS/HoleESP.java,23,9,0,0,6
+158,2D ESP,VISUALS,a.Ur,VISUALS/TwoDESP.java,4,11,0,0,4
+159,Shield Status,VISUALS,a.U0,VISUALS/ShieldStatus.java,5,5,0,0,2
+162,Soul Effects,VISUALS,a.UF,VISUALS/SoulEffects.java,12,13,0,0,0
+177,Leak ESP,VISUALS,a.Uv,VISUALS/LeakESP.java,31,24,0,0,11
+178,Base Finder,VISUALS,a.U2,VISUALS/BaseFinder.java,63,30,0,0,15
+179,Activity Radar,VISUALS,a.Ut,VISUALS/ActivityRadar.java,20,16,0,0,5
+180,Tunnel ESP,VISUALS,a.UA,VISUALS/TunnelESP.java,16,12,0,0,3

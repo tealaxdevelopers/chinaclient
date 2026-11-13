@@ -1,0 +1,21 @@
+
+backup/
+HeadlessMC/
+PythonMagic-Solver/
+pingbypass-1.20.4/
+pingbypass-1.20.4.zip
+pingbypass-share.rar
+*.log
+
+# pb-bootstrap runtime and downloaded files
+tools/pb-bootstrap/skymc-files/
+tools/pb-bootstrap/HeadlessMC/
+tools/pb-bootstrap/out/
+tools/pb-bootstrap/headlessmc.jar
+tools/pb-bootstrap/server.jar
+tools/pb-bootstrap/server.zip
+tools/pb-bootstrap/test/
+tools/pb-bootstrap/sftp_upload.py
+tools/pb-bootstrap/deploy/
+
+

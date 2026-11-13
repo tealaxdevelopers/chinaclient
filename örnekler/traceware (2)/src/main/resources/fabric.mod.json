@@ -1,0 +1,25 @@
+{
+	"schemaVersion": 1,
+	"id": "traceware",
+	"version": "${version}",
+	"name": "TraceWare",
+	"description": "the best client for strict servers",
+	"authors": [
+		"itsmahir"
+	],
+	"icon": "assets/traceware/icon.png",
+	"accessWidener" : "traceware.accesswidener",
+	"entrypoints": {
+		"main": [
+			"me.itsmahir.traceware.TraceWare"
+		]
+	},
+	"mixins": [
+		"traceware.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.16.2",
+		"minecraft": "~1.21.4",
+		"java": ">=21"
+	}
+}

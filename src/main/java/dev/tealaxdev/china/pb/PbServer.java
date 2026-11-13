@@ -1,0 +1,92 @@
+package dev.tealaxdev.china.pb;
+
+import io.netty.bootstrap.ServerBootstrap;
+import io.netty.channel.Channel;
+import io.netty.channel.ChannelInitializer;
+import io.netty.channel.ChannelOption;
+import io.netty.channel.EventLoopGroup;
+import io.netty.channel.nio.NioEventLoopGroup;
+import io.netty.channel.socket.SocketChannel;
+import io.netty.channel.socket.nio.NioServerSocketChannel;
+import io.netty.util.concurrent.DefaultThreadFactory;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.PacketFlow;
+
+public final class PbServer {
+   private static volatile PbServer instance;
+   private final PbConfig config = PbConfig.get();
+   private EventLoopGroup bossGroup;
+   private EventLoopGroup workerGroup;
+   private Channel channel;
+
+   private PbServer() {
+   }
+
+   public static synchronized void startIfConfigured() {
+      PbConfig.get().load();
+      if (!PbConfig.get().isServer() || instance != null) {
+         return;
+      }
+      instance = new PbServer();
+      try {
+         instance.start();
+      } catch (Throwable failure) {
+         instance = null;
+         dev.tealaxdev.china.client.CNClient.LOGGER.warn("PingBypass server mode failed to start", failure);
+      }
+   }
+
+   public static boolean isRunning() {
+      return instance != null && instance.channel != null && instance.channel.isActive();
+   }
+
+   public static PbServer get() {
+      return instance;
+   }
+
+   private void start() {
+      this.bossGroup = new NioEventLoopGroup(1, new DefaultThreadFactory("pb-boss"));
+      this.workerGroup = new NioEventLoopGroup(0, new DefaultThreadFactory("pb-worker"));
+      ServerBootstrap bootstrap = new ServerBootstrap();
+      bootstrap
+         .group(this.bossGroup, this.workerGroup)
+         .channel(NioServerSocketChannel.class)
+         .childOption(ChannelOption.TCP_NODELAY, true)
+         .childHandler(new ChannelInitializer<SocketChannel>() {
+            @Override
+            protected void initChannel(SocketChannel socketChannel) {
+               PbSession session = new PbSession(socketChannel);
+               PbSessionManager.add(session);
+               PbBridge.register(session.connection());
+
+               Connection connection = session.connection();
+               Connection.configureSerialization(socketChannel.pipeline(), PacketFlow.SERVERBOUND, false, null);
+               connection.configurePacketHandler(socketChannel.pipeline());
+               connection.setListenerForServerboundHandshake(new PbHandshakeHandler(session));
+
+               socketChannel.closeFuture().addListener(future -> {
+                  PbSessionManager.remove(session);
+                  PbBridge.unregister(connection);
+               });
+            }
+         });
+
+      try {
+         this.channel = bootstrap.bind(this.config.ip(), this.config.port()).sync().channel();
+      } catch (InterruptedException interrupted) {
+         Thread.currentThread().interrupt();
+      }
+   }
+
+   public void stop() {
+      if (this.channel != null) {
+         this.channel.close();
+      }
+      if (this.bossGroup != null) {
+         this.bossGroup.shutdownGracefully();
+      }
+      if (this.workerGroup != null) {
+         this.workerGroup.shutdownGracefully();
+      }
+   }
+}

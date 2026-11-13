@@ -1,0 +1,304 @@
+/*
+ * ─────────────────────────────────────────────
+ * Licensed under the MIT License.
+ *
+ * cnclient is not affiliated with or endorsed by Mio.
+ * Provided "as is", without warranty of any kind.
+ * ─────────────────────────────────────────────
+ */
+
+package dev.tealaxdev.china.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReceiver;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.mojang.authlib.GameProfile;
+import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.managers.SocialRegistry;
+import dev.tealaxdev.china.client.render.ColorUtils;
+import dev.tealaxdev.china.client.modules.misc.ExtraTabModule;
+import dev.tealaxdev.china.client.modules.player.NameProtectModule;
+import dev.tealaxdev.china.client.modules.render.NoRenderModule;
+import java.awt.Color;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Stream;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.components.PlayerTabOverlay;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.scores.Objective;
+import net.minecraft.world.scores.Scoreboard;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+
+@Mixin(PlayerTabOverlay.class)
+public class PlayerTabOverlayMixin {
+   @Shadow
+   @Final
+   private Minecraft minecraft;
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+   private static final ExtraTabModule extraTabModule = ClientContext.getModule(ExtraTabModule.class);
+   private static final NameProtectModule nameProtectModule = ClientContext.getModule(NameProtectModule.class);
+
+   private static boolean extraTabEnabled() {
+      return extraTabModule != null && extraTabModule.isToggled();
+   }
+
+   @ModifyReceiver(
+      method = "getPlayerInfos",
+      at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;sorted(Ljava/util/Comparator;)Ljava/util/stream/Stream;")
+   )
+   private Stream<PlayerInfo> filterTabPlayers(Stream<PlayerInfo> players, Comparator<PlayerInfo> comparator) {
+      if (!extraTabEnabled()
+         || extraTabModule.displaySetting.getValue() != ExtraTabModule.DisplayChoice.SOCIALS) {
+         return players;
+      }
+
+      SocialRegistry socials = ClientContext.socialRegistry;
+      if (socials == null) {
+         return players;
+      }
+
+      String ownName = this.minecraft.getUser().getName();
+      return players.filter(
+         playerInfo -> socials.getRole(playerInfo.getProfile().name()) != null
+            || playerInfo.getProfile().name().equals(ownName)
+      );
+   }
+
+   @ModifyExpressionValue(method = "getPlayerInfos", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;PLAYER_COMPARATOR:Ljava/util/Comparator;"))
+   private Comparator<PlayerInfo> overridePlayerComparator(Comparator<PlayerInfo> originalComparator) {
+      return extraTabEnabled() && extraTabModule.sortSetting.getValue()
+         ? extraTabModule.createPlayerComparator()
+         : originalComparator;
+   }
+
+   @ModifyArg(method = "getPlayerInfos", at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;limit(J)Ljava/util/stream/Stream;"))
+   private long overridePlayerLimit(long originalLimit) {
+      if (!extraTabEnabled()) {
+         return originalLimit;
+      }
+      return extraTabModule.limitSetting.isAtMaximum()
+         ? Long.MAX_VALUE
+         : extraTabModule.limitSetting.getValue().longValue();
+   }
+
+   @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerInfo;showHat()Z"))
+   private boolean enablePlayerHatLayer(boolean originalHatVisible) {
+      return extraTabEnabled() && extraTabModule.betterSkinSetting.getValue()
+         ? true
+         : originalHatVisible;
+   }
+
+   @Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true)
+   private void highlightPlayerName(
+      PlayerInfo playerInfo, CallbackInfoReturnable<Component> callback
+   ) {
+      if (!extraTabEnabled() || !extraTabModule.highlightSetting.getValue()) {
+         return;
+      }
+
+      Component displayName = callback.getReturnValue();
+      if (displayName == null) {
+         return;
+      }
+
+      Integer color = highlightColor(playerInfo.getProfile().name());
+      if (color != null) {
+         callback.setReturnValue(displayName.copy().withStyle(style -> style.withColor(color)));
+      }
+   }
+
+   private Integer highlightColor(String profileName) {
+      if (profileName == null) {
+         return null;
+      }
+
+      if (this.minecraft.getUser().getName().equals(profileName)) {
+         return rgb(extraTabModule.selfSetting.getValue());
+      }
+
+      if (!extraTabModule.socialSetting.getValue()) {
+         return null;
+      }
+      SocialRegistry socials = ClientContext.socialRegistry;
+      return socials == null ? null : rgb(socials.getColor(profileName, null));
+   }
+
+   private static Integer rgb(Color color) {
+      return color == null ? null : color.getRGB() & 0xFFFFFF;
+   }
+
+   private static final int MAX_TAB_ROWS = 40;
+
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
+   private void updateTabLayout(
+      GuiGraphics graphics,
+      int screenWidth,
+      Scoreboard scoreboard,
+      Objective objective,
+      CallbackInfo callback,
+      @Local(index = 10) LocalIntRef playerCountRef,
+      @Local(index = 11) LocalIntRef rowCountRef,
+      @Local(index = 12) LocalIntRef columnCountRef,
+      @Local(index = 5) List<PlayerInfo> players
+   ) {
+      if (!extraTabEnabled()) {
+         return;
+      }
+
+      int playerCount = players.size();
+      int columnCount = Math.max(1, (playerCount + MAX_TAB_ROWS - 1) / MAX_TAB_ROWS);
+      int rowCount = (playerCount + columnCount - 1) / columnCount;
+
+      playerCountRef.set(playerCount);
+      rowCountRef.set(rowCount);
+      columnCountRef.set(columnCount);
+   }
+
+   @Inject(method = "renderPingIcon", at = @At("HEAD"), cancellable = true)
+   private void renderCustomLatency(
+      GuiGraphics graphics, int entryWidth, int entryX, int entryY, PlayerInfo playerInfo, CallbackInfo callback
+   ) {
+      if (!extraTabEnabled()) {
+         return;
+      }
+
+      ExtraTabModule.LatencyChoice choice = extraTabModule.latencySetting.getValue();
+      if (choice == ExtraTabModule.LatencyChoice.NONE) {
+         callback.cancel();
+         return;
+      }
+      if (choice != ExtraTabModule.LatencyChoice.TEXT) {
+         return;
+      }
+
+      int latency = playerInfo.getLatency();
+      int latencyColor = extraTabModule.coloredSetting.getValue()
+         ? rgb(ColorUtils.getLatencyColor(latency))
+         : 0xFFFF55;
+      MutableComponent latencyText = Component.literal(Integer.toString(latency)).withColor(latencyColor);
+      int textLeft = entryX + entryWidth - this.minecraft.font.width(latencyText);
+      graphics.drawString(this.minecraft.font, latencyText, textLeft, entryY, -1);
+      callback.cancel();
+   }
+
+   @ModifyExpressionValue(method = "render", at = @At(value = "CONSTANT", args = "intValue=13"))
+   private int overridePingIconWidth(int originalWidth) {
+      return extraTabEnabled()
+            && extraTabModule.latencySetting.getValue() != ExtraTabModule.LatencyChoice.VANILLA
+         ? 0
+         : originalWidth;
+   }
+
+   @ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I", ordinal = 0))
+   private void includeLatencyTextInEntryWidth(Args arguments, @Local PlayerInfo playerInfo) {
+      if (extraTabEnabled()
+         && extraTabModule.latencySetting.getValue() == ExtraTabModule.LatencyChoice.TEXT) {
+         arguments.set(1, arguments.<Integer>get(1) + this.minecraft.font.width(" " + playerInfo.getLatency()));
+      }
+   }
+
+   @ModifyArg(
+      method = "render",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;renderTablistScore(Lnet/minecraft/world/scores/Objective;ILnet/minecraft/client/gui/components/PlayerTabOverlay$ScoreDisplayEntry;IILjava/util/UUID;Lnet/minecraft/client/gui/GuiGraphics;)V"
+      ),
+      index = 3
+   )
+   private int reserveLatencyTextInLeftScoreBound(int originalBound, @Local PlayerInfo playerInfo) {
+      return originalBound - this.latencyTextReserve(playerInfo);
+   }
+
+   @ModifyArg(
+      method = "render",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;renderTablistScore(Lnet/minecraft/world/scores/Objective;ILnet/minecraft/client/gui/components/PlayerTabOverlay$ScoreDisplayEntry;IILjava/util/UUID;Lnet/minecraft/client/gui/GuiGraphics;)V"
+      ),
+      index = 4
+   )
+   private int reserveLatencyTextInRightScoreBound(int originalBound, @Local PlayerInfo playerInfo) {
+      return originalBound - this.latencyTextReserve(playerInfo);
+   }
+
+   private int latencyTextReserve(PlayerInfo playerInfo) {
+      if (!extraTabEnabled()
+         || extraTabModule.latencySetting.getValue() != ExtraTabModule.LatencyChoice.TEXT) {
+         return 0;
+      }
+      return this.minecraft.font.width(Integer.toString(playerInfo.getLatency())) + 2;
+   }
+
+   @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+   private boolean suppressTabIcons(boolean originalVisible) {
+      return originalVisible
+         && (noRenderModule == null || !noRenderModule.shouldHideTabIcons());
+   }
+
+   @Inject(method = "render", at = @At("HEAD"))
+   private void applyTabScale(
+      GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback
+   ) {
+      float scale = extraTabModule == null ? 1.0F : extraTabModule.getTabScale();
+      if (scale != 1.0F) {
+         graphics.pose().pushMatrix();
+         graphics.pose().scale(scale, scale);
+      }
+   }
+
+   @Inject(method = "render", at = @At("TAIL"))
+   private void restoreTabScale(
+      GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback
+   ) {
+      float scale = extraTabModule == null ? 1.0F : extraTabModule.getTabScale();
+      if (scale != 1.0F) {
+         graphics.pose().popMatrix();
+      }
+   }
+
+   @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true)
+   private int adjustTabWidthForScale(int originalWidth) {
+      float scale = extraTabModule == null ? 1.0F : extraTabModule.getTabScale();
+      return scale == 1.0F ? originalWidth : (int)(originalWidth / scale);
+   }
+
+   // Mojang leaves the player name lookup lambda unnamed.
+   @Inject(method = "method_46511(Lnet/minecraft/client/multiplayer/PlayerInfo;)Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
+   private static void protectPlayerName(
+      PlayerInfo playerInfo, CallbackInfoReturnable<String> callback
+   ) {
+      NameProtectModule nameProtect = nameProtectModule;
+      if (nameProtect == null || !nameProtect.isToggled()) {
+         return;
+      }
+
+      LocalPlayer localPlayer = Minecraft.getInstance().player;
+      if (localPlayer == null) {
+         return;
+      }
+
+      GameProfile localProfile = localPlayer.getGameProfile();
+      GameProfile profile = playerInfo.getProfile();
+      if (profile.id() != null && profile.id().equals(localProfile.id())) {
+         callback.setReturnValue(nameProtect.getProtectedName());
+      } else if (nameProtect.othersSetting.getValue()) {
+         callback.setReturnValue("redacted");
+      }
+   }
+}

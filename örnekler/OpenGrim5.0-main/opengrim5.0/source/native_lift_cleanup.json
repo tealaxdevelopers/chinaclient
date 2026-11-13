@@ -1,0 +1,10 @@
+{
+  "files": 911,
+  "methods_annotated": 20749,
+  "module_files_linked": 120,
+  "self_replaced": 104015,
+  "unused_declarations_removed": 0,
+  "bytes_before": 263805057,
+  "bytes_after": 276687793,
+  "bytes_saved": -12882736
+}

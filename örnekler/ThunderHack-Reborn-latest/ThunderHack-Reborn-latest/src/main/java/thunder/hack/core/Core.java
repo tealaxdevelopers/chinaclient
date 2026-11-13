@@ -1,0 +1,200 @@
+package thunder.hack.core;
+
+import com.mojang.blaze3d.systems.RenderSystem;
+import meteordevelopment.orbit.EventHandler;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.network.packet.Packet;
+import net.minecraft.network.packet.c2s.play.ClientCommandC2SPacket;
+import net.minecraft.network.packet.c2s.play.PlayerMoveC2SPacket;
+import net.minecraft.network.packet.s2c.play.GameJoinS2CPacket;
+import net.minecraft.network.packet.s2c.play.GameMessageS2CPacket;
+import net.minecraft.network.packet.s2c.play.PlayerPositionLookS2CPacket;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.Vec2f;
+import org.jetbrains.annotations.NotNull;
+import thunder.hack.ThunderHack;
+import thunder.hack.features.cmd.Command;
+import thunder.hack.core.manager.client.MacroManager;
+import thunder.hack.core.manager.client.ModuleManager;
+import thunder.hack.core.manager.client.SystemOptimizer;
+import thunder.hack.events.impl.*;
+import thunder.hack.gui.font.FontRenderers;
+import thunder.hack.gui.notification.Notification;
+import thunder.hack.features.modules.client.HudEditor;
+import thunder.hack.features.modules.client.ClientSettings;
+import thunder.hack.utility.Timer;
+import thunder.hack.utility.player.InteractionUtility;
+import thunder.hack.utility.render.Render2DEngine;
+import thunder.hack.utility.render.Render3DEngine;
+import thunder.hack.utility.render.TextureStorage;
+import thunder.hack.utility.render.animation.CaptureMark;
+
+import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
+
+import static thunder.hack.features.modules.Module.fullNullCheck;
+import static thunder.hack.features.modules.Module.mc;
+import static thunder.hack.features.modules.client.ClientSettings.isRu;
+
+public final class Core {
+    public static boolean lockSprint, serverSprint, hold_mouse0, showSkull;
+    public static final Map<String, Identifier> HEADS = new ConcurrentHashMap<>();
+    public ArrayList<Packet<?>> silentPackets = new ArrayList<>();
+    private final Timer skullTimer = new Timer();
+    private final Timer lastPacket = new Timer();
+    private final Timer autoSave = new Timer();
+    private final Timer setBackTimer = new Timer();
+
+    @EventHandler
+    @SuppressWarnings("unused")
+    public void onTick(PlayerUpdateEvent event) {
+        if (fullNullCheck()) return;
+
+        Managers.NOTIFICATION.onUpdate();
+        Managers.MODULE.onUpdate();
+        if (ModuleManager.clickGui.getBind().getKey() == -1) {
+            Command.sendMessage(Formatting.RED + (isRu() ? "Привязка клавиш Clickgui по умолчанию -> P" : "Default clickgui keybind --> P"));
+            Command.sendMessage(Formatting.RED + (isRu() ? "Вы можете получить готовую конфигурацию, выполнив следующую команду -> @cfg cloudlist." : "You can obtain a pre-built configuration by executing the following command -> @cfg cloudlist."));
+            ModuleManager.clickGui.setBind(InputUtil.fromTranslationKey("key.keyboard.p").getCode(), false, false);
+        }
+
+        for (PlayerEntity p : mc.world.getPlayers()) {
+            if (p.isDead() || p.getHealth() == 0)
+                ThunderHack.EVENT_BUS.post(new EventDeath(p));
+        }
+
+        if (!Objects.equals(Managers.COMMAND.getPrefix(), ClientSettings.prefix.getValue()))
+            Managers.COMMAND.setPrefix(ClientSettings.prefix.getValue());
+
+        new HashMap<>(InteractionUtility.awaiting).forEach((bp, time) -> {
+            if (System.currentTimeMillis() - time > Managers.SERVER.getPing() * 2f)
+                InteractionUtility.awaiting.remove(bp);
+        });
+
+        if (autoSave.every(600000)) {
+            Managers.FRIEND.saveFriends();
+            Managers.CONFIG.save(Managers.CONFIG.getCurrentConfig());
+            Managers.WAYPOINT.saveWayPoints();
+            Managers.MACRO.saveMacro();
+            Managers.NOTIFICATION.publicity("AutoSave", isRu() ? "Сохраняю конфиг.." : "Saving config..", 3, Notification.Type.INFO);
+        }
+    }
+
+    @EventHandler
+    public void onPacketSend(PacketEvent.@NotNull Send e) {
+        if (e.getPacket() instanceof PlayerMoveC2SPacket && !(e.getPacket() instanceof PlayerMoveC2SPacket.OnGroundOnly))
+            lastPacket.reset();
+
+        if (e.getPacket() instanceof ClientCommandC2SPacket c) {
+            if (c.getMode() == ClientCommandC2SPacket.Mode.START_SPRINTING || c.getMode() == ClientCommandC2SPacket.Mode.STOP_SPRINTING) {
+                if (lockSprint) {
+                    e.cancel();
+                    return;
+                }
+
+                switch (c.getMode()) {
+                    case START_SPRINTING -> serverSprint = true;
+                    case STOP_SPRINTING -> serverSprint = false;
+                }
+            }
+        }
+    }
+
+    @EventHandler
+    public void onSync(EventSync event) {
+        if (fullNullCheck()) return;
+        ModuleManager.timer.onEntitySync();
+        CaptureMark.tick();
+        Render3DEngine.updateTargetESP();
+    }
+
+    public void onRender2D(DrawContext e) {
+        drawGps(e);
+        drawSkull(e);
+    }
+
+    @EventHandler
+    public void onPacketReceive(PacketEvent.Receive e) {
+        if (fullNullCheck()) return;
+
+        if (e.getPacket() instanceof GameMessageS2CPacket) {
+            final GameMessageS2CPacket packet = e.getPacket();
+            if (packet.content().getString().contains("skull")) {
+                showSkull = true;
+                skullTimer.reset();
+                mc.world.playSound(mc.player, mc.player.getBlockPos(), SoundEvents.ENTITY_SKELETON_DEATH, SoundCategory.BLOCKS, 1f, 1f);
+            }
+        }
+
+        if (e.getPacket() instanceof GameJoinS2CPacket) {
+            Managers.MODULE.onLogin();
+            SystemOptimizer.onWorldLoad();
+        }
+
+        if (e.getPacket() instanceof PlayerPositionLookS2CPacket) {
+            setBackTimer.reset();
+        }
+    }
+
+    /*
+    @EventHandler
+    @SuppressWarnings("unused")
+    public void onEntitySpawn(EventEntitySpawn e) {
+        new ArrayList<>(InteractionUtility.awaiting.keySet()).forEach(bp -> {
+            if (e.getEntity() != null && bp.getSquaredDistance(new Vec3d(e.getEntity().getX(), e.getEntity().getY(), e.getEntity().getZ())) < 4.)
+                InteractionUtility.awaiting.remove(bp);
+        });
+    }*/
+
+    public void drawSkull(DrawContext e) {
+        // stubbed for 1.21.9
+    }
+
+    public void drawGps(DrawContext e) {
+        // stubbed for 1.21.9
+    }
+
+    @EventHandler
+    public void onKeyPress(EventKeyPress event) {
+        if (event.getKey() == -1) return;
+        for (MacroManager.Macro m : Managers.MACRO.getMacros())
+            if (m.getBind() == event.getKey())
+                m.runMacro();
+    }
+
+    @EventHandler
+    public void onMouse(EventMouse event) {
+        if (event.getAction() == 0) hold_mouse0 = false;
+        if (event.getAction() == 1) hold_mouse0 = true;
+    }
+
+    public int getDistance(BlockPos bp) {
+        double d0 = mc.player.getX() - bp.getX();
+        double d2 = mc.player.getZ() - bp.getZ();
+        return (int) (MathHelper.sqrt((float) (d0 * d0 + d2 * d2)));
+    }
+
+    public long getSetBackTime() {
+        return setBackTimer.getPassedTimeMs();
+    }
+
+    public static float getRotations(Vec2f vec) {
+        if (mc.player == null) return 0;
+        double x = vec.x - mc.player.getX();
+        double z = vec.y - mc.player.getZ();
+        return (float) -(Math.atan2(x, z) * (180 / Math.PI));
+    }
+
+    public void bobView(MatrixStack matrices, float tickDelta) {
+        // stubbed for 1.21.9 (prevStrideDistance/strideDistance removed)
+    }
+}

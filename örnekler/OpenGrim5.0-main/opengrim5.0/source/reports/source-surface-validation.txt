@@ -1,0 +1,18 @@
+Grim Client recovered source-surface validation
+================================================
+source root       : C:\Users\dogst\AppData\Local\Temp\opencode\grim_clean\build\source
+modules           : 165 .java files (expected 165)
+HUD widgets       : 21 .java files (expected 21)
+GUI classes       : 46 .java files (expected 46)
+hooks             : 97 .java files (expected 97)
+native classes    : 911 CSV rows (expected 911)
+native methods    : 20749 CSV rows (expected 20749)
+decompiled C files: 912 (expected 912: 911 registrars + initClass)
+indexes           :
+  mapping/modules.csv: 165 rows (expected 165)
+  mapping/hud_widgets.csv: 21 rows (expected 21)
+  modules/index.csv: 165 rows (expected 165)
+  gui/index.csv: 46 rows (expected 46)
+  hooks/index.csv: 97 rows (expected 97)
+summary.json      : classes=911, methods=20749, registered_classes=911
+result            : PASS

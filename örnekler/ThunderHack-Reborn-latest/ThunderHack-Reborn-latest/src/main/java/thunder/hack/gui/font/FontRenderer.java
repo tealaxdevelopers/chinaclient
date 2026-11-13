@@ -1,0 +1,361 @@
+package thunder.hack.gui.font;
+
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.util.Identifier;
+import org.jetbrains.annotations.Contract;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3x2fStack;
+import org.joml.Matrix4f;
+
+import java.awt.*;
+import java.io.Closeable;
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.Objects;
+import java.util.Random;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
+import it.unimi.dsi.fastutil.chars.Char2IntArrayMap;
+import it.unimi.dsi.fastutil.chars.Char2ObjectArrayMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
+import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import it.unimi.dsi.fastutil.objects.ObjectList;
+
+import thunder.hack.utility.render.Render2DEngine;
+
+import static thunder.hack.core.manager.IManager.mc;
+import static thunder.hack.utility.math.MathUtility.roundToDecimal;
+
+public class FontRenderer implements Closeable {
+    private static final Char2IntArrayMap colorCodes = new Char2IntArrayMap() {{
+        put('0', 0x000000);
+        put('1', 0x0000AA);
+        put('2', 0x00AA00);
+        put('3', 0x00AAAA);
+        put('4', 0xAA0000);
+        put('5', 0xAA00AA);
+        put('6', 0xFFAA00);
+        put('7', 0xAAAAAA);
+        put('8', 0x555555);
+        put('9', 0x5555FF);
+        put('A', 0x55FF55);
+        put('B', 0x55FFFF);
+        put('C', 0xFF5555);
+        put('D', 0xFF55FF);
+        put('E', 0xFFFF55);
+        put('F', 0xFFFFFF);
+    }};
+
+    private static final ExecutorService ASYNC_WORKER = Executors.newCachedThreadPool();
+    private final Object2ObjectMap<Identifier, ObjectList<DrawEntry>> GLYPH_PAGE_CACHE = new Object2ObjectOpenHashMap<>();
+    private final float originalSize;
+    private final ObjectList<GlyphMap> maps = new ObjectArrayList<>();
+    private final Char2ObjectArrayMap<Glyph> allGlyphs = new Char2ObjectArrayMap<>();
+    private final Char2ObjectArrayMap<Float> heightCache = new Char2ObjectArrayMap<>();
+    private final int charsPerPage;
+    private final int padding;
+    private final String prebakeGlyphs;
+    private int scaleMul = 0;
+    private Font font;
+    private int previousGameScale = -1;
+    private Future<Void> prebakeGlyphsFuture;
+    private boolean initialized;
+    private float letterSpacing = 0f;
+    private float minAdvanceFraction = 0.30f;
+
+    public FontRenderer(Font font, float sizePx, int charactersPerPage, int paddingBetweenCharacters, @Nullable String prebakeCharacters) {
+        this.originalSize = sizePx;
+        this.charsPerPage = charactersPerPage;
+        this.padding = paddingBetweenCharacters;
+        this.prebakeGlyphs = prebakeCharacters;
+        init(font, sizePx);
+    }
+
+    public FontRenderer(Font font, float sizePx) {
+        this(font, sizePx, 256, 5, null);
+    }
+
+    public FontRenderer setLetterSpacing(float spacing) {
+        this.letterSpacing = spacing;
+        return this;
+    }
+
+    public FontRenderer setMinAdvanceFraction(float fraction) {
+        this.minAdvanceFraction = fraction;
+        return this;
+    }
+
+    private static int floorNearestMulN(int x, int n) {
+        return n * (int) Math.floor((double) x / (double) n);
+    }
+
+    private static final Map<String, String> strippedCache = new ConcurrentHashMap<>();
+
+    public static String stripControlCodes(String text) {
+        String cached = strippedCache.get(text);
+        if (cached != null) return cached;
+        char[] chars = text.toCharArray();
+        StringBuilder f = new StringBuilder(chars.length);
+        for (int i = 0; i < chars.length; i++) {
+            char c = chars[i];
+            if (c == '§') {
+                i++;
+                continue;
+            }
+            f.append(c);
+        }
+        String result = f.toString();
+        if (strippedCache.size() > 2048) strippedCache.clear();
+        strippedCache.put(text, result);
+        return result;
+    }
+
+    private void sizeCheck() {
+        int gs = (int) mc.getWindow().getScaleFactor();
+        if (gs != this.previousGameScale) {
+            close();
+            init(this.font, this.originalSize);
+        }
+    }
+
+    private void init(Font font, float sizePx) {
+        if (initialized) throw new IllegalStateException("Double call to init()");
+        initialized = true;
+        this.previousGameScale = (int) mc.getWindow().getScaleFactor();
+        this.scaleMul = this.previousGameScale;
+        this.font = font.deriveFont(sizePx * this.scaleMul);
+        if (prebakeGlyphs != null && !prebakeGlyphs.isEmpty()) {
+            prebakeGlyphsFuture = this.prebake();
+        }
+    }
+
+    private Future<Void> prebake() {
+        return ASYNC_WORKER.submit(() -> {
+            for (char c : prebakeGlyphs.toCharArray()) {
+                if (Thread.interrupted()) break;
+                locateGlyph1(c);
+            }
+            return null;
+        });
+    }
+
+    private GlyphMap generateMap(char from, char to) {
+        GlyphMap gm = new GlyphMap(from, to, this.font, randomIdentifier(), padding);
+        maps.add(gm);
+        return gm;
+    }
+
+    private Glyph locateGlyph0(char glyph) {
+        for (GlyphMap map : maps) {
+            if (map.contains(glyph)) {
+                return map.getGlyph(glyph);
+            }
+        }
+        int base = floorNearestMulN(glyph, charsPerPage);
+        GlyphMap glyphMap = generateMap((char) base, (char) (base + charsPerPage));
+        return glyphMap.getGlyph(glyph);
+    }
+
+    @Nullable
+    private Glyph locateGlyph1(char glyph) {
+        return allGlyphs.computeIfAbsent(glyph, this::locateGlyph0);
+    }
+
+    public void drawString(Matrix3x2fStack stack, String s, double x, double y, int color) {
+        float r = ((color >> 16) & 0xff) / 255f;
+        float g = ((color >> 8) & 0xff) / 255f;
+        float b = ((color) & 0xff) / 255f;
+        float a = ((color >> 24) & 0xff) / 255f;
+        drawString(stack, s, (float) x, (float) y, r, g, b, a);
+    }
+
+    public void drawString(Matrix3x2fStack stack, String s, double x, double y, Color color) {
+        drawString(stack, s, (float) x, (float) y, color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, color.getAlpha());
+    }
+
+    public void drawString(Matrix3x2fStack stack, String s, float x, float y, float r, float g, float b, float a) {
+        drawString(stack, s, x, y, r, g, b, a, false, 0);
+    }
+
+    public void drawString(Matrix3x2fStack stack, String s, float x, float y, float r, float g, float b, float a, boolean gradient, int offset) {
+        DrawContext context = Render2DEngine.ctx();
+        if (context == null) return;
+
+        int color = ((int) (a * 255) << 24) | ((int) (r * 255) << 16) | ((int) (g * 255) << 8) | (int) (b * 255);
+        String text = stripControlCodes(s);
+        if (text.isEmpty()) return;
+
+        if (s.contains("\n")) {
+            float yOff = 0;
+            for (String line : text.split("\n")) {
+                context.drawText(mc.textRenderer, line, (int) x, (int) (y + yOff), color, false);
+                yOff += getStringHeight(line);
+            }
+            return;
+        }
+
+        float currentX = x;
+        float currentY = y;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if (c == '\n') {
+                currentY += getStringHeight("\n");
+                currentX = x;
+                continue;
+            }
+
+            Glyph glyph = locateGlyph1(c);
+            if (glyph == null) continue;
+
+            GlyphMap map = glyph.owner();
+
+            float destW = Math.max(1, glyph.width() / (float) scaleMul);
+            float destH = Math.max(1, glyph.height() / (float) scaleMul);
+            float baseAdvance = Math.max(1, glyph.advance() / (float) scaleMul);
+            float minAdvance = originalSize * minAdvanceFraction;
+            float advanceW = Math.max(destW, Math.max(minAdvance, baseAdvance)) + letterSpacing;
+
+            context.drawTexture(RenderPipelines.GUI_TEXTURED, map.bindToTexture,
+                    Math.round(currentX), Math.round(currentY),
+                    (float) glyph.u(), (float) glyph.v(),
+                    Math.round(destW), Math.round(destH),
+                    glyph.width(), glyph.height(),
+                    map.width, map.height,
+                    color);
+
+            currentX += advanceW;
+        }
+    }
+
+
+
+    public void drawCenteredString(Matrix3x2fStack stack, String s, double x, double y, int color) {
+        float r = ((color >> 16) & 0xff) / 255f;
+        float g = ((color >> 8) & 0xff) / 255f;
+        float b = ((color) & 0xff) / 255f;
+        float a = ((color >> 24) & 0xff) / 255f;
+        drawString(stack, s, (float) (x - getStringWidth(s) / 2f), (float) y, r, g, b, a);
+    }
+
+    public void drawCenteredString(Matrix3x2fStack stack, String s, double x, double y, Color color) {
+        drawString(stack, s, (float) (x - getStringWidth(s) / 2f), (float) y, color.getRed() / 255f, color.getGreen() / 255f, color.getBlue() / 255f, color.getAlpha() / 255f);
+    }
+
+    public void drawCenteredString(MatrixStack stack, String s, double x, double y, Color color) {
+        Matrix4f m4 = stack.peek().getPositionMatrix();
+        Matrix3x2fStack m3x2 = new Matrix3x2fStack(32);
+        m3x2.set(m4.m00(), m4.m01(), m4.m10(), m4.m11(), m4.m03(), m4.m13());
+        drawCenteredString(m3x2, s, x, y, color);
+    }
+
+    public void drawCenteredString(Matrix3x2fStack stack, String s, float x, float y, float r, float g, float b, float a) {
+        drawString(stack, s, x - getStringWidth(s) / 2f, y, r, g, b, a);
+    }
+
+    public float getStringWidth(String text) {
+        char[] c = stripControlCodes(text).toCharArray();
+        float currentLine = 0;
+        float maxPreviousLines = 0;
+        for (char c1 : c) {
+            if (c1 == '\n') {
+                maxPreviousLines = Math.max(currentLine, maxPreviousLines);
+                currentLine = 0;
+                continue;
+            }
+            Glyph glyph = locateGlyph1(c1);
+            if (glyph != null) {
+                float baseAdvance = Math.max(1, glyph.advance() / (float) this.scaleMul);
+                float destW = Math.max(1, glyph.width() / (float) this.scaleMul);
+                float minAdvance = originalSize * minAdvanceFraction;
+                currentLine += Math.max(destW, Math.max(minAdvance, baseAdvance)) + letterSpacing;
+            }
+        }
+        return Math.max(0, Math.max(currentLine, maxPreviousLines));
+    }
+
+    public float getStringHeight(String text) {
+        char[] c = stripControlCodes(text).toCharArray();
+        if (c.length == 0) {
+            c = new char[]{' '};
+        }
+        float currentLine = 0;
+        float previous = 0;
+        for (char c1 : c) {
+            if (c1 == '\n') {
+                if (currentLine == 0) {
+                    currentLine = (locateGlyph1(' ') == null ? 0 : (float) Math.max(1, Objects.requireNonNull(locateGlyph1(' ')).height() / (float) this.scaleMul));
+                }
+                previous += currentLine;
+                currentLine = 0;
+                continue;
+            }
+            Glyph glyph = locateGlyph1(c1);
+            currentLine = Math.max(
+                    glyph == null ? 0 : (float) Math.max(1, glyph.height() / (float) this.scaleMul),
+                    currentLine);
+        }
+        return currentLine + previous;
+    }
+
+
+    @Override
+    public void close() {
+        try {
+            if (prebakeGlyphsFuture != null && !prebakeGlyphsFuture.isDone() && !prebakeGlyphsFuture.isCancelled()) {
+                prebakeGlyphsFuture.cancel(true);
+                prebakeGlyphsFuture.get();
+                prebakeGlyphsFuture = null;
+            }
+            for (GlyphMap map : maps) {
+                map.destroy();
+            }
+            maps.clear();
+            allGlyphs.clear();
+            heightCache.clear();
+            initialized = false;
+        } catch (Exception ignored) {
+        }
+    }
+
+    @Contract(value = "-> new", pure = true)
+    public static @NotNull Identifier randomIdentifier() {
+        return Identifier.of("thunderhack", "temp/" + randomString());
+    }
+
+    private static String randomString() {
+        return IntStream.range(0, 32).mapToObj(operand -> String.valueOf((char) new Random().nextInt('a', 'z' + 1))).collect(Collectors.joining());
+    }
+
+    @Contract(value = "_ -> new", pure = true)
+    public static int @NotNull [] RGBIntToRGB(int in) {
+        int red = in >> 8 * 2 & 0xFF;
+        int green = in >> 8 & 0xFF;
+        int blue = in & 0xFF;
+        return new int[]{red, green, blue};
+    }
+
+    public float getFontHeight(String str) {
+        return getStringHeight(str);
+    }
+
+    public void drawGradientString(Matrix3x2fStack stack, String s, float x, float y, int offset) {
+        drawString(stack, s, x, y, 255, 255, 255, 255, true, offset);
+    }
+
+    public void drawGradientCenteredString(Matrix3x2fStack matrices, String s, float x, float y, int i) {
+        drawGradientString(matrices, s, x - getStringWidth(s) / 2f, y, i);
+    }
+
+    record DrawEntry(float atX, float atY, float r, float g, float b, Glyph toDraw) {
+    }
+}

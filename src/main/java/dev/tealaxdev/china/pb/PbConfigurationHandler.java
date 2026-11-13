@@ -1,0 +1,107 @@
+package dev.tealaxdev.china.pb;
+
+import net.minecraft.network.DisconnectionDetails;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
+import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
+import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
+import net.minecraft.network.protocol.common.ServerboundPongPacket;
+import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
+import net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket;
+import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
+import net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket;
+import net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket;
+import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
+import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
+import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
+
+public final class PbConfigurationHandler implements ServerConfigurationPacketListener {
+   private final PbSession session;
+
+   public PbConfigurationHandler(PbSession session) {
+      this.session = session;
+   }
+
+   public void start() {
+      for (Packet<?> packet : PbBridge.configurationPackets()) {
+         if (packet instanceof ClientboundFinishConfigurationPacket) {
+            continue;
+         }
+         this.session.send(packet);
+      }
+      if (!PbConfig.get().noPassword()) {
+         this.session.send(new ClientboundCustomPayloadPacket(new PbPayload(PbPayload.Kind.PASSWORD)));
+      }
+      this.session.send(ClientboundFinishConfigurationPacket.INSTANCE);
+   }
+
+   @Override
+   public void handleCustomPayload(ServerboundCustomPayloadPacket packet) {
+      if (packet.payload() instanceof PbPayload payload && payload.kind() == PbPayload.Kind.PASSWORD) {
+         String expected = PbConfig.get().password();
+         if (expected.isBlank() || expected.equals(payload.value())) {
+            this.session.setPasswordAccepted(true);
+         } else {
+            this.session.disconnect(Component.literal("PingBypass: wrong password"));
+         }
+      }
+   }
+
+   @Override
+   public void handleConfigurationFinished(ServerboundFinishConfigurationPacket packet) {
+      if (!this.session.isPasswordAccepted() && !PbConfig.get().noPassword() && !PbConfig.get().password().isBlank()) {
+         this.session.disconnect(Component.literal("PingBypass: password required"));
+         return;
+      }
+      PbBridge.enterPlay(this.session);
+   }
+
+   @Override
+   public void handleSelectKnownPacks(ServerboundSelectKnownPacks packet) {
+   }
+
+   @Override
+   public void handleAcceptCodeOfConduct(ServerboundAcceptCodeOfConductPacket packet) {
+   }
+
+   @Override
+   public void handleKeepAlive(ServerboundKeepAlivePacket packet) {
+   }
+
+   @Override
+   public void handlePong(ServerboundPongPacket packet) {
+   }
+
+   @Override
+   public void handleResourcePackResponse(ServerboundResourcePackPacket packet) {
+   }
+
+   @Override
+   public void handleClientInformation(ServerboundClientInformationPacket packet) {
+   }
+
+   @Override
+   public void handleCustomClickAction(ServerboundCustomClickActionPacket packet) {
+   }
+
+   @Override
+   public void handleCookieResponse(ServerboundCookieResponsePacket packet) {
+   }
+
+   @Override
+   public void onDisconnect(DisconnectionDetails details) {
+      PbSessionManager.remove(this.session);
+   }
+
+   @Override
+   public net.minecraft.network.protocol.PacketFlow flow() {
+      return net.minecraft.network.protocol.PacketFlow.SERVERBOUND;
+   }
+
+   @Override
+   public boolean isAcceptingMessages() {
+      return true;
+   }
+}

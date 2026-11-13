@@ -1,0 +1,166 @@
+class,name,category,id,file
+a.uo,Cape,CLIENT,73,modules\CLIENT\Cape.java
+a.xm,Resource Pack Bypass,CLIENT,78,modules\CLIENT\ResourcePackBypass.java
+a.xx,Protect,CLIENT,106,modules\CLIENT\Protect.java
+a.x4,Middle Click Friend,CLIENT,107,modules\CLIENT\MiddleClickFriend.java
+a.xi,Transactions,CLIENT,109,modules\CLIENT\Transactions.java
+a.ux,Spammer,CLIENT,146,modules\CLIENT\Spammer.java
+a.xB,Anti Packet Kick,CLIENT,160,modules\CLIENT\AntiPacketKick.java
+a.um,Teams,CLIENT,166,modules\CLIENT\Teams.java
+a.xS,No Friend Damage,CLIENT,170,modules\CLIENT\NoFriendDamage.java
+a.hX,Trigger Bot,COMBAT,1,modules\COMBAT\TriggerBot.java
+a.xQ,Auto Logout,COMBAT,2,modules\COMBAT\AutoLogout.java
+a.hE,Auto Shield Break,COMBAT,3,modules\COMBAT\AutoShieldBreak.java
+a.hP,Hitbox,COMBAT,4,modules\COMBAT\Hitbox.java
+a.hu,Kill Aura,COMBAT,5,modules\COMBAT\KillAura.java
+a.hq,Target Margin,COMBAT,6,modules\COMBAT\TargetMargin.java
+a.x6,Aim Assist,COMBAT,8,modules\COMBAT\AimAssist.java
+a.hJ,Backtrack,COMBAT,9,modules\COMBAT\Backtrack.java
+a.hx,Auto Web,COMBAT,10,modules\COMBAT\AutoWeb.java
+a.hi,Auto Trap,COMBAT,11,modules\COMBAT\AutoTrap.java
+a.x_,Anti Bot,COMBAT,12,modules\COMBAT\AntiBot.java
+a.hH,W-Tap,COMBAT,13,modules\COMBAT\WTap.java
+a.xj,Auto Drain,COMBAT,14,modules\COMBAT\AutoDrain.java
+a.xp,Auto Dripstone,COMBAT,15,modules\COMBAT\AutoDripstone.java
+a.hn,Auto Armor,COMBAT,16,modules\COMBAT\AutoArmor.java
+a.hZ,No Miss,COMBAT,17,modules\COMBAT\NoMiss.java
+a.hF,Fake Lag,COMBAT,18,modules\COMBAT\FakeLag.java
+a.hg,Uncharge Block,COMBAT,19,modules\COMBAT\UnchargeBlock.java
+a.hv,Reach,COMBAT,20,modules\COMBAT\Reach.java
+a.xG,Auto MLG,COMBAT,21,modules\COMBAT\AutoMLG.java
+a.hN,Auto Tool,COMBAT,22,modules\COMBAT\AutoTool.java
+a.xd,Auto Jump Reset,COMBAT,23,modules\COMBAT\AutoJumpReset.java
+a.hc,Velocity,COMBAT,24,modules\COMBAT\Velocity.java
+a.hk,Anchor Macro,COMBAT,27,modules\COMBAT\AnchorMacro.java
+a.ho,Auto Crystal,COMBAT,28,modules\COMBAT\AutoCrystal.java
+a.hY,Auto Hit Crystal,COMBAT,29,modules\COMBAT\AutoHitCrystal.java
+a.hW,Auto Double Hand,COMBAT,30,modules\COMBAT\AutoDoubleHand.java
+a.he,Auto Totem,COMBAT,31,modules\COMBAT\AutoTotem.java
+a.hI,Crystal Optimizer,COMBAT,33,modules\COMBAT\CrystalOptimizer.java
+a.hK,Elytra Swapper,COMBAT,67,modules\COMBAT\ElytraSwapper.java
+a.h2,Projectile Aim Bot,COMBAT,111,modules\COMBAT\ProjectileAimBot.java
+a.hr,Air Anchor,COMBAT,114,modules\COMBAT\AirAnchor.java
+a.hL,Mace Swap,COMBAT,115,modules\COMBAT\MaceSwap.java
+a.ha,Auto Stun Slam,COMBAT,117,modules\COMBAT\AutoStunSlam.java
+a.h4,Auto Pearl Catch,COMBAT,118,modules\COMBAT\AutoPearlCatch.java
+a.hC,Wind Hop,COMBAT,119,modules\COMBAT\WindHop.java
+a.hh,Mace Aura,COMBAT,120,modules\COMBAT\MaceAura.java
+a.hz,Double Tap,COMBAT,121,modules\COMBAT\DoubleTap.java
+a.xO,Auto Potion,COMBAT,127,modules\COMBAT\AutoPotion.java
+a.hf,Spear Reach,COMBAT,128,modules\COMBAT\SpearReach.java
+a.h0,Criticals,COMBAT,135,modules\COMBAT\Criticals.java
+a.hD,Target Lock,COMBAT,136,modules\COMBAT\TargetLock.java
+a.xs,Attribute Swap,COMBAT,139,modules\COMBAT\AttributeSwap.java
+a.hR,Hotbar Restorer,COMBAT,141,modules\COMBAT\HotbarRestorer.java
+a.x7,Auto GApple,COMBAT,144,modules\COMBAT\AutoGApple.java
+a.ht,Pearl Chaser,COMBAT,145,modules\COMBAT\PearlChaser.java
+a.hs,Spear Lunge,COMBAT,148,modules\COMBAT\SpearLunge.java
+a.h6,Spear Dash,COMBAT,149,modules\COMBAT\SpearDash.java
+a.h_,Spear Double Tap,COMBAT,150,modules\COMBAT\SpearDoubleTap.java
+a.hM,Knockback Displacement,COMBAT,151,modules\COMBAT\KnockbackDisplacement.java
+a.hb,Mace Elytra Target,COMBAT,152,modules\COMBAT\MaceElytraTarget.java
+a.hA,Shield Block,COMBAT,155,modules\COMBAT\ShieldBlock.java
+a.hT,Shield Drain,COMBAT,156,modules\COMBAT\ShieldDrain.java
+a.xf,Auto Clicker,COMBAT,161,modules\COMBAT\AutoClicker.java
+a.hy,Cart Assist,COMBAT,163,modules\COMBAT\CartAssist.java
+a.h1,Auto X-Bow,COMBAT,164,modules\COMBAT\AutoXBow.java
+a.h9,Refill,COMBAT,168,modules\COMBAT\Refill.java
+a.hU,Totem Hit,COMBAT,171,modules\COMBAT\TotemHit.java
+a.h3,Auto Mace,COMBAT,172,modules\COMBAT\AutoMace.java
+a.hl,Cart Pop,COMBAT,173,modules\COMBAT\CartPop.java
+a.h8,Cart Pearl Catch,COMBAT,174,modules\COMBAT\CartPearlCatch.java
+a.hV,Wind Charge Deflect,COMBAT,175,modules\COMBAT\WindChargeDeflect.java
+a.hm,Stun Web,COMBAT,183,modules\COMBAT\StunWeb.java
+a.uD,Sprint,MOVEMENT,34,modules\MOVEMENT\Sprint.java
+a.uq,Strafe,MOVEMENT,35,modules\MOVEMENT\Strafe.java
+a.uF,No Fall,MOVEMENT,36,modules\MOVEMENT\NoFall.java
+a.uu,No Push,MOVEMENT,37,modules\MOVEMENT\NoPush.java
+a.uv,Scaffold,MOVEMENT,38,modules\MOVEMENT\Scaffold.java
+a.uM,No Slow,MOVEMENT,39,modules\MOVEMENT\NoSlow.java
+a.ug,Trident Boost,MOVEMENT,40,modules\MOVEMENT\TridentBoost.java
+a.uZ,Null Movement,MOVEMENT,41,modules\MOVEMENT\NullMovement.java
+a.hp,Anti Web,MOVEMENT,42,modules\MOVEMENT\AntiWeb.java
+a.hj,Air Stuck,MOVEMENT,43,modules\MOVEMENT\AirStuck.java
+a.uE,Flight,MOVEMENT,44,modules\MOVEMENT\Flight.java
+a.h7,Blink,MOVEMENT,45,modules\MOVEMENT\Blink.java
+a.hd,Bow Boost,MOVEMENT,46,modules\MOVEMENT\BowBoost.java
+a.u0,Inventory Move,MOVEMENT,47,modules\MOVEMENT\InventoryMove.java
+a.uP,No Jump Delay,MOVEMENT,49,modules\MOVEMENT\NoJumpDelay.java
+a.hQ,Bridge Assist,MOVEMENT,50,modules\MOVEMENT\BridgeAssist.java
+a.u2,Safe Walk,MOVEMENT,51,modules\MOVEMENT\SafeWalk.java
+a.ut,Parkour,MOVEMENT,52,modules\MOVEMENT\Parkour.java
+a.uX,Super Firework,MOVEMENT,113,modules\MOVEMENT\SuperFirework.java
+a.uA,Speed,MOVEMENT,133,modules\MOVEMENT\Speed.java
+a.uc,Water Speed,MOVEMENT,134,modules\MOVEMENT\WaterSpeed.java
+a.uN,High Jump,MOVEMENT,167,modules\MOVEMENT\HighJump.java
+a.hG,Clutch,MOVEMENT,169,modules\MOVEMENT\Clutch.java
+a.hO,Fast Accel,MOVEMENT,181,modules\MOVEMENT\FastAccel.java
+a.uJ,Instant Stop,MOVEMENT,182,modules\MOVEMENT\InstantStop.java
+a.uy,Auto Exp,PLAYER,25,modules\PLAYER\AutoExp.java
+a.ur,Auto Market,PLAYER,26,modules\PLAYER\AutoMarket.java
+a.uU,Custom FOV,PLAYER,53,modules\PLAYER\CustomFOV.java
+a.uH,Anti Invisible,PLAYER,54,modules\PLAYER\AntiInvisible.java
+a.uL,No Clip,PLAYER,55,modules\PLAYER\NoClip.java
+a.un,No Break Delay,PLAYER,57,modules\PLAYER\NoBreakDelay.java
+a.u4,Nuker,PLAYER,58,modules\PLAYER\Nuker.java
+a.uw,Elytra Target,PLAYER,59,modules\PLAYER\ElytraTarget.java
+a.uY,Click Actions,PLAYER,60,modules\PLAYER\ClickActions.java
+a.u1,Anti Trap,PLAYER,61,modules\PLAYER\AntiTrap.java
+a.ue,Fast Place,PLAYER,62,modules\PLAYER\FastPlace.java
+a.u3,Hit Sounds,PLAYER,63,modules\PLAYER\HitSounds.java
+a.uB,Slot Lock,PLAYER,64,modules\PLAYER\SlotLock.java
+a.ub,Multi Task,PLAYER,65,modules\PLAYER\MultiTask.java
+a.u8,Auto Fish,PLAYER,66,modules\PLAYER\AutoFish.java
+a.uW,Chest Stealer,PLAYER,68,modules\PLAYER\ChestStealer.java
+a.uT,No Miss Delay,PLAYER,69,modules\PLAYER\NoMissDelay.java
+a.ua,Item Frame Blocker,PLAYER,70,modules\PLAYER\ItemFrameBlocker.java
+a.uK,Full Bright,PLAYER,71,modules\PLAYER\FullBright.java
+a.u5,Fake Player,PLAYER,72,modules\PLAYER\FakePlayer.java
+a.uI,Custom Camera Distance,PLAYER,74,modules\PLAYER\CustomCameraDistance.java
+a.uR,Ghost Hand,PLAYER,75,modules\PLAYER\GhostHand.java
+a.u9,Freecam,PLAYER,76,modules\PLAYER\Freecam.java
+a.uC,No Swing,PLAYER,77,modules\PLAYER\NoSwing.java
+a.uz,Lever Replace,PLAYER,112,modules\PLAYER\LeverReplace.java
+a.ul,Auto Lever Replace,PLAYER,130,modules\PLAYER\AutoLeverReplace.java
+a.uV,No Sign Screen,PLAYER,138,modules\PLAYER\NoSignScreen.java
+a.uk,Block Piercer,PLAYER,143,modules\PLAYER\BlockPiercer.java
+a.uh,Mouse Tweaks,PLAYER,157,modules\PLAYER\MouseTweaks.java
+a.Uu,Tracers,VISUALS,79,modules\VISUALS\Tracers.java
+a.UH,Entity ESP,VISUALS,80,modules\VISUALS\EntityESP.java
+a.Ug,Block ESP,VISUALS,82,modules\VISUALS\BlockESP.java
+a.Uk,Target ESP,VISUALS,83,modules\VISUALS\TargetESP.java
+a.Uc,Circle ESP,VISUALS,84,modules\VISUALS\CircleESP.java
+a.U8,Sound ESP,VISUALS,85,modules\VISUALS\SoundESP.java
+a.ud,Glow,VISUALS,86,modules\VISUALS\Glow.java
+a.UM,Trajectories,VISUALS,87,modules\VISUALS\Trajectories.java
+a.us,Arrows,VISUALS,88,modules\VISUALS\Arrows.java
+a.uG,Jump Circle,VISUALS,89,modules\VISUALS\JumpCircle.java
+a.uQ,Health Indicators,VISUALS,91,modules\VISUALS\HealthIndicators.java
+a.uf,Aspect Ratio,VISUALS,92,modules\VISUALS\AspectRatio.java
+a.Uo,Predictions,VISUALS,93,modules\VISUALS\Predictions.java
+a.UP,Swing Animations,VISUALS,94,modules\VISUALS\SwingAnimations.java
+a.ui,View Model,VISUALS,95,modules\VISUALS\ViewModel.java
+a.UZ,XRay,VISUALS,96,modules\VISUALS\XRay.java
+a.UE,Nametags,VISUALS,97,modules\VISUALS\Nametags.java
+a.up,Firework Spots,VISUALS,98,modules\VISUALS\FireworkSpots.java
+a.uO,Logout Spots,VISUALS,99,modules\VISUALS\LogoutSpots.java
+a.u_,Anti Blind,VISUALS,100,modules\VISUALS\AntiBlind.java
+a.UD,Chams,VISUALS,101,modules\VISUALS\Chams.java
+a.uj,China Hat,VISUALS,122,modules\VISUALS\ChinaHat.java
+a.u6,Ambience,VISUALS,123,modules\VISUALS\Ambience.java
+a.UW,Trails,VISUALS,124,modules\VISUALS\Trails.java
+a.UJ,Particles,VISUALS,125,modules\VISUALS\Particles.java
+a.Uy,Skeleton ESP,VISUALS,126,modules\VISUALS\SkeletonESP.java
+a.UX,Pop Chams,VISUALS,129,modules\VISUALS\PopChams.java
+a.UN,Outlines,VISUALS,131,modules\VISUALS\Outlines.java
+a.Uq,Hand Chams,VISUALS,132,modules\VISUALS\HandChams.java
+a.u7,Friend Indicator,VISUALS,137,modules\VISUALS\FriendIndicator.java
+a.Ul,Trap ESP,VISUALS,140,modules\VISUALS\TrapESP.java
+a.U1,Hole ESP,VISUALS,147,modules\VISUALS\HoleESP.java
+a.Ur,2D ESP,VISUALS,158,modules\VISUALS\TwoDESP.java
+a.U0,Shield Status,VISUALS,159,modules\VISUALS\ShieldStatus.java
+a.UF,Soul Effects,VISUALS,162,modules\VISUALS\SoulEffects.java
+a.Uv,Leak ESP,VISUALS,177,modules\VISUALS\LeakESP.java
+a.U2,Base Finder,VISUALS,178,modules\VISUALS\BaseFinder.java
+a.Ut,Activity Radar,VISUALS,179,modules\VISUALS\ActivityRadar.java
+a.UA,Tunnel ESP,VISUALS,180,modules\VISUALS\TunnelESP.java

@@ -1,0 +1,30 @@
+# mcserverhost / Pterodactyl tarafinda hedef sunucu (zorunlu)
+target=play.example.com:25565
+
+# Panel SERVER_PORT veriyorsa bu deger otomatik kullanilir.
+port=25565
+
+# Panelin status ping'ine cevap ver (sadece client modunda).
+status=false
+# Sadece status listener calistir, headless client'i baslatma (test icin).
+statusOnly=false
+motd=PingBypass relay
+
+# Microsoft hesabi olmadan test (client modu, production'da false).
+offline=false
+
+# Ayni portta HTTP CONNECT proxy ac. Kapali tutmak daha guvenli.
+http=false
+# http=true ise Basic auth: kullanici:sifre
+proxyAuth=
+
+# Headless client JVM bellegi (client modu).
+memory=2G
+
+# Surumler
+minecraft=1.21.11
+fabricLoader=0.20.1
+
+# Dosyalar
+hmcJar=headlessmc.jar
+cnclientJar=cnclient-fabric-2.4.5.jar

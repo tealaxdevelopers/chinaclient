@@ -1,0 +1,63 @@
+package thunder.hack.features.cmd.impl;
+
+import com.mojang.authlib.minecraft.UserApiService;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.client.network.SocialInteractionsManager;
+import net.minecraft.client.session.ProfileKeys;
+import net.minecraft.client.session.Session;
+import net.minecraft.client.session.report.AbuseReportContext;
+import net.minecraft.client.session.report.ReporterEnvironment;
+import net.minecraft.command.CommandSource;
+import org.jetbrains.annotations.NotNull;
+import thunder.hack.features.cmd.Command;
+import thunder.hack.injection.accesors.IMinecraftClient;
+
+import java.nio.charset.StandardCharsets;
+import java.util.Optional;
+import java.util.UUID;
+
+import static com.mojang.brigadier.Command.SINGLE_SUCCESS;
+import static thunder.hack.features.modules.client.ClientSettings.isRu;
+
+public class LoginCommand extends Command {
+    public LoginCommand() {
+        super("login");
+    }
+
+    @Override
+    public void executeBuild(@NotNull LiteralArgumentBuilder<CommandSource> builder) {
+        builder.then(arg("name", StringArgumentType.word()).executes(context -> {
+            login(context.getArgument("name", String.class));
+            sendMessage((isRu() ? "Аккаунт изменен на: " : "Switched account to: ") + mc.getSession().getUsername());
+
+            return SINGLE_SUCCESS;
+        }));
+
+        builder.executes(context -> {
+            sendMessage(isRu() ? "Использование: .login <nickname>" : "Usage: .login <nickname>");
+
+            return SINGLE_SUCCESS;
+        });
+    }
+
+    public void login(String name) {
+        try {
+            setSession(new Session(name, UUID.nameUUIDFromBytes(("OfflinePlayer:" + name).getBytes(StandardCharsets.UTF_8)), "", Optional.empty(), Optional.empty()));
+        } catch (Exception exception) {
+            sendMessage((isRu() ? "Неверное имя! " : "Incorrect username! ") + exception);
+        }
+    }
+
+    public void setSession(Session session) {
+        IMinecraftClient mca = (IMinecraftClient) mc;
+        mca.setSessionT(session);
+        mc.getGameProfile().properties().clear();
+        UserApiService apiService;
+        apiService = UserApiService.OFFLINE;
+        mca.setUserApiService(apiService);
+        mca.setSocialInteractionsManagerT(new SocialInteractionsManager(mc, apiService));
+        mca.setProfileKeys(ProfileKeys.create(apiService, session, mc.runDirectory.toPath()));
+        mca.setAbuseReportContextT(AbuseReportContext.create(ReporterEnvironment.ofIntegratedServer(), apiService));
+    }
+}
