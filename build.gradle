@@ -126,6 +126,11 @@ loom {
             name = 'cnclient-fabric Source'
             runDir = 'run'
             ideConfigGenerated = true
+            // The dev box runs on 10 GB of RAM; keep the client heap and the
+            // Gradle JVM from fighting each other during the first asset pull.
+            vmArg '-Xms512M'
+            vmArg '-Xmx2G'
+            vmArg '-XX:MaxMetaspaceSize=512M'
         }
     }
 }

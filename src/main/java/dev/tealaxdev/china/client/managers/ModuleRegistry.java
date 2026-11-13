@@ -56,12 +56,13 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
 
    private void registerPathfindingModules() {
       BaritoneBridge bridge = ClientContext.baritoneBridge;
+      if (!bridge.isAvailable()) {
+         return;
+      }
       BaritoneModule baritoneModule = new BaritoneModule();
       this.registerModule(baritoneModule);
-      if (bridge.isAvailable()) {
-         ObstaclePasserModule obstaclePasserModule = new ObstaclePasserModule();
-         this.registerModule(obstaclePasserModule);
-      }
+      ObstaclePasserModule obstaclePasserModule = new ObstaclePasserModule();
+      this.registerModule(obstaclePasserModule);
    }
 
    public ModuleRegistry() {

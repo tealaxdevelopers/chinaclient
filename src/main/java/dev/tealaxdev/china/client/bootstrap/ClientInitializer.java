@@ -72,7 +72,8 @@ public final class ClientInitializer {
          return;
       }
       // Constructors publish services in dependency order before modules bind to them.
-      ClientContext.baritoneBridge = FabricLoader.getInstance().isModLoaded("baritone-meteor")
+      ClientContext.baritoneBridge = FabricLoader.getInstance().isModLoaded("baritone")
+         || FabricLoader.getInstance().isModLoaded("baritone-meteor")
          ? new BaritoneAdapter() : new DisabledBaritoneBridge();
       ClientContext.waypointAdapter = new DisabledWaypointAdapter();
       // FontSupport uses AWT font enumeration; the headless client does not need it.

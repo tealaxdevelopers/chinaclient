@@ -23,8 +23,9 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "baritone-meteor": "1.21.11-SNAPSHOT",
-    "viafabricplus": "4.4.9",
+    "baritone": ">=1.18.0",
+    "baritone-meteor": "*",
+    "viafabricplus": "4.5.6",
     "entityculling": "*",
     "sodium": "*",
     "lithium": "*",
