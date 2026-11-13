@@ -118,6 +118,9 @@ public class VisualRangeModule extends Module {
       if (event.getEntity() instanceof Player player) {
          TaskScheduler scheduler = ClientContext.taskScheduler;
          Runnable joinNotificationTask = () -> {
+            if (this.isWorldUnavailable()) {
+               return;
+            }
             Player targetPlayer = player;
             if (!this.shouldNotifyPlayer(targetPlayer)) {
                return;
@@ -319,6 +322,9 @@ public class VisualRangeModule extends Module {
       GameProfile profile = player.getGameProfile();
       String playerName = profile.name();
       LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      if (localPlayer == null) {
+         return false;
+      }
       GameProfile localProfile = localPlayer.getGameProfile();
       if (playerName.equals(localProfile.name())) {
          return false;

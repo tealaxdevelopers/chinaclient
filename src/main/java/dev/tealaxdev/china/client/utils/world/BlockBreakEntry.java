@@ -87,7 +87,9 @@ public final class BlockBreakEntry {
       Vec3 eyePositionSnapshot = entity.getEyePosition();
       Vec3 blockCenter = this.position.getCenter();
       double distanceSquared = eyePositionSnapshot.distanceToSqr(blockCenter);
-      return distanceSquared >= 64.0D;
+      // BreakHighlight range goes up to 25 blocks; a 8-block cutoff expired
+      // entries before the module could draw them.
+      return distanceSquared >= 1024.0D;
    }
 
    public float getProgress() {

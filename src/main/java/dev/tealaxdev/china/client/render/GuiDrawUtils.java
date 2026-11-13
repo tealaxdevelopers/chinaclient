@@ -186,7 +186,7 @@ public final class GuiDrawUtils implements ClientAccess {
                   .getItemModelIdentities()
                   .add(itemState.getModelIdentity());
                submitAtlasBlit(
-                  itemState, matrix, x, y,
+                  view, matrix, x, y,
                   scissorEnabled, scissorX, scissorY, scissorWidth, scissorHeight, scissor
                );
                return;
@@ -206,54 +206,32 @@ public final class GuiDrawUtils implements ClientAccess {
    }
 
    private static void submitAtlasBlit(
-      TrackingItemStackRenderState itemState, Matrix4f matrix, float x, float y,
+      GuiItemAtlas.SlotView view, Matrix4f matrix, float x, float y,
       boolean scissorEnabled, int scissorX, int scissorY, int scissorWidth, int scissorHeight,
       ScissorState scissor
    ) {
       Matrix4f pose = new Matrix4f(matrix);
       GuiDeferredDraws.submitTask(
          () -> drawAtlasBlit(
-            itemState, pose, x, y,
+            view, pose, x, y,
             scissorEnabled, scissorX, scissorY, scissorWidth, scissorHeight, scissor
          )
       );
    }
 
    private static void drawAtlasBlit(
-      TrackingItemStackRenderState itemState, Matrix4f pose, float x, float y,
+      GuiItemAtlas.SlotView view, Matrix4f pose, float x, float y,
       boolean scissorEnabled, int scissorX, int scissorY, int scissorWidth, int scissorHeight,
       ScissorState scissor
    ) {
-      GuiRenderer guiRenderer = ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
-         .getGuiRenderer();
-      if (guiRenderer == null) {
-         return;
-      }
-
-      GuiItemAtlas atlas = ((GuiRendererAccessor)(Object)guiRenderer).getItemAtlas();
-      if (atlas == null) {
-         return;
-      }
-
-      GuiItemAtlasAccessor atlasAccessor = (GuiItemAtlasAccessor)(Object)atlas;
-      DynamicAtlasAllocator allocator = atlasAccessor.getAllocator();
-      if (allocator == null) {
-         return;
-      }
-
-      DynamicAtlasAllocator.Slot slot = (DynamicAtlasAllocator.Slot) ((DynamicAtlasAllocatorAccessor)(Object)allocator)
-         .getUsedSlots()
-         .get(itemState.getModelIdentity());
-      if (slot == null) {
-         return;
-      }
-
-      float slotFraction = atlasAccessor.getSlotTextureSize() / (float)atlasAccessor.getTextureSize();
-      float u0 = slot.x() * slotFraction;
-      float v0 = 1.0F - slot.y() * slotFraction;
-      float u1 = u0 + slotFraction;
-      float v1 = v0 - slotFraction;
-      GuiItemAtlasTexture.INSTANCE.updateFrom(atlasAccessor.getTextureView());
+      // Use the slot view returned by getOrUpdate directly. Re-looking the slot
+      // up by model identity loses armour/trim items whose identity is not
+      // stable between allocation and the deferred blit.
+      float u0 = view.u0();
+      float v0 = view.v0();
+      float u1 = view.u1();
+      float v1 = view.v1();
+      GuiItemAtlasTexture.INSTANCE.updateFrom(view.textureView());
       ClientAccess.cnclientMinecraft.getTextureManager()
          .register(GuiItemAtlasTexture.IDENTIFIER, GuiItemAtlasTexture.INSTANCE);
       itemBlitBuffer.addVertex(pose, x, y + 16.0F, 0.0F).setUv(u0, v1).setColor(-1);
@@ -479,25 +457,9 @@ public final class GuiDrawUtils implements ClientAccess {
    public static void drawText(
       PoseStack poseStack, String text, int x, int y, int color, boolean shadow
    ) {
-      if (shadow) {
-
-         FontRenderer initializedFontRenderer = FontRenderer.INSTANCE;
-      }
-      ClientAccess.cnclientMinecraft.font
-         .drawInBatch(
-            text,
-            x,
-            y,
-            color,
-            shadow,
-            poseStack.last().pose(),
-            FontRenderer.INSTANCE
-               .getRenderer()
-               .getBufferSource(),
-            DisplayMode.NORMAL,
-            0,
-            15728880
-         );
+      FontRenderer.drawVanillaText(
+         poseStack, text, x, y, color, shadow, DisplayMode.NORMAL
+      );
    }
 
    public static void drawLineRect(

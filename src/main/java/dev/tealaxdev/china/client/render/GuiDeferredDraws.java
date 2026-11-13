@@ -60,8 +60,9 @@ public final class GuiDeferredDraws {
    }
 
    private static final List<Object> QUEUE = new ArrayList<>();
+   /** Fullscreen post effects that must sample the world before the GUI pass. */
+   private static final List<Object> PRE_GUI_QUEUE = new ArrayList<>();
    private static List<DrawAction> maskCapture;
-   private static int drainCounter;
    /** Active mientras GameRendererMixin recorre extractGui. */
    public static boolean deferEnabled;
 
@@ -70,6 +71,9 @@ public final class GuiDeferredDraws {
 
    public static void submit(RenderType type, MeshData mesh) {
       if (type == null || mesh == null) {
+         if (mesh != null) {
+            mesh.close();
+         }
          return;
       }
 
@@ -110,13 +114,21 @@ public final class GuiDeferredDraws {
     * + swap de main target), draw de los quads capturados y effecto final.
     */
    public static void endMaskCapture(Runnable setup, Runnable effect) {
+      endMaskCapture(setup, effect, false);
+   }
+
+   public static void endMaskCapture(Runnable setup, Runnable effect, boolean beforeGui) {
       List<DrawAction> captured = maskCapture;
       maskCapture = null;
       if (captured == null || captured.isEmpty()) {
          return;
       }
 
-      QUEUE.add(new MaskAction(captured, setup, effect));
+      (beforeGui ? PRE_GUI_QUEUE : QUEUE).add(new MaskAction(captured, setup, effect));
+   }
+
+   public static boolean hasPreGuiPending() {
+      return !PRE_GUI_QUEUE.isEmpty();
    }
 
    /** Queue-first-thing each frame drain. */
@@ -124,28 +136,19 @@ public final class GuiDeferredDraws {
       return !QUEUE.isEmpty();
    }
 
+   public static void drawPreGui() {
+      List<Object> queue = new ArrayList<>(PRE_GUI_QUEUE);
+      PRE_GUI_QUEUE.clear();
+      drawQueue(queue);
+   }
+
    public static void drawAll() {
       List<Object> queue = new ArrayList<>(QUEUE);
       QUEUE.clear();
-      // diagnostico temporal 26.1.2: cada 300 drenes imprime el tamaño de la
-      // cola (quads/texto/tasks) para confirmar si los meshes de texto
-      // llegan al dren; borrar al cerrar el bug del HUD text.
-      drainCounter++;
-      if (drainCounter % 300 == 0) {
-         int tasks = 0;
-         int masks = 0;
-         for (Object action : queue) {
-            if (action instanceof TaskAction) {
-               tasks++;
-            } else if (action instanceof MaskAction) {
-               masks++;
-            }
-         }
-         System.err.println(
-            "[cnclient-drain] drains=" + drainCounter + " actions=" + queue.size()
-               + " tasks=" + tasks + " masks=" + masks
-         );
-      }
+      drawQueue(queue);
+   }
+
+   private static void drawQueue(List<Object> queue) {
       ScissorState scissor = RenderSystem.getScissorStateForRenderTypeDraws();
       for (int i = 0; i < queue.size(); i++) {
          Object action = queue.get(i);
@@ -185,6 +188,7 @@ public final class GuiDeferredDraws {
 
    public static void clear() {
       QUEUE.clear();
+      PRE_GUI_QUEUE.clear();
       maskCapture = null;
    }
 }

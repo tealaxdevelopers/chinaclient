@@ -189,6 +189,9 @@ public class StashFinderModule extends Module {
       if (findStackedCarts) {
          TaskScheduler deferredExecutor = ClientContext.taskScheduler;
          Runnable scanEntities = () -> {
+            if (this.isWorldUnavailable()) {
+               return;
+            }
             int stackedMinecartCount = this.countStackedMinecarts(chunkPosition);
             Setting<Integer> minimumOption = this.minimumSetting;
             Integer requiredMinecarts = minimumOption.getValue();

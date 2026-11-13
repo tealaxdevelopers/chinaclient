@@ -104,6 +104,17 @@ public class KillEffectsModule extends Module {
       this.killSayMessages.reloadMessages((true));
    }
 
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      synchronized (this.trackedTargets) {
+         this.trackedTargets.clear();
+      }
+      synchronized (this.expiredTargets) {
+         this.expiredTargets.clear();
+      }
+      this.killStreak = 0;
+   }
+
    private void spawnKillLightning(Vec3 position) {
       Setting<Boolean> thunderOption = this.thunderSetting;
       Boolean spawnThunder = thunderOption.getValue();

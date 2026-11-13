@@ -60,6 +60,19 @@ public final class MaskShaderRenderer implements ClientAccess {
    }
 
    public static void renderBlur(Runnable drawMask, float width) {
+      renderBlur(drawMask, width, false);
+   }
+
+   /**
+    * Fullscreen background blur. It must sample the main target before the
+    * vanilla GUI pass, otherwise the hotbar/HUD already drawn by GuiRenderer is
+    * blurred together with the world.
+    */
+   public static void renderBackgroundBlur(Runnable drawMask, float width) {
+      renderBlur(drawMask, width, true);
+   }
+
+   private static void renderBlur(Runnable drawMask, float width, boolean beforeGui) {
       blurWidth = width;
       if (GuiDeferredDraws.deferEnabled) {
          // MC 26.1.2: mientras la fase extract no pinta al main target, la
@@ -76,7 +89,8 @@ public final class MaskShaderRenderer implements ClientAccess {
          } finally {
             GuiDeferredDraws.endMaskCapture(
                () -> executeMaskCaptureSetup(null, Color.WHITE),
-               MaskShaderRenderer::renderBlurEffect
+               MaskShaderRenderer::renderBlurEffect,
+               beforeGui
             );
          }
          return;

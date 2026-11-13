@@ -1,18 +1,7 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.render;
 
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
@@ -24,9 +13,6 @@ import java.util.Collection;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.ChatFormatting;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.util.FormattedCharSequence;
 
 public final class AtlasTextRenderer {
@@ -34,10 +20,6 @@ public final class AtlasTextRenderer {
    private static final Map<Character, ChatFormatting> FORMATTING_CODES = new Char2ObjectOpenHashMap<>();
    private static final FontsModule FONTS = (FontsModule)ClientContext.getModule(FontsModule.class);
    protected static final MeshBuffer glyphMesh = MeshBuffer.create();
-   private static final ByteBufferBuilder byteBuffer = new ByteBufferBuilder(2048);
-   private static final BufferSource immediateBuffers = MultiBufferSource.immediate(byteBuffer);
-   private static final MultiBufferSource bufferSource = AtlasTextRenderer::getBuffer;
-   private static RenderType lastRenderType;
 
    static {
       for (ChatFormatting format : ChatFormatting.values()) {
@@ -60,15 +42,10 @@ public final class AtlasTextRenderer {
          MeshDrawContext.setRenderType(ClientRenderTypes.font(FontAtlas.ATLAS_TEXTURE, antiAlias));
          MeshBuffer.draw(glyphMesh);
       }
-      finishBuffers();
    }
 
    public void release() {
       this.atlas.release();
-   }
-
-   public MultiBufferSource getBufferSource() {
-      return bufferSource;
    }
 
    public AtlasStringSplitter getSplitter() {
@@ -81,11 +58,6 @@ public final class AtlasTextRenderer {
 
    public int getHeight() {
       return (int)(this.atlas.getHeight() * ATLAS_SCALE);
-   }
-
-   public static void finishBuffers() {
-      immediateBuffers.endBatch();
-      lastRenderType = null;
    }
 
    public int draw(PoseStack poses, String text, float x, float y, int argb) {
@@ -225,13 +197,5 @@ public final class AtlasTextRenderer {
 
    public int drawCenteredWithoutShadow(PoseStack poses, String text, double x, double y, int argb) {
       return this.draw(poses, text, (float)x - this.getWidth(text) / 2.0F, (float)y, argb, false);
-   }
-
-   private static VertexConsumer getBuffer(RenderType renderType) {
-      if (lastRenderType != null && lastRenderType != renderType) {
-         GuiDrawUtils.flush();
-      }
-      lastRenderType = renderType;
-      return immediateBuffers.getBuffer(renderType);
    }
 }

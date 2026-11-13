@@ -122,6 +122,19 @@ public class ChestStealerModule extends Module {
       chestSearchBar = (ChestSearchBarModule)ClientContext.getModule(ChestSearchBarModule.class);
    }
 
+   @Override
+   public void onDisable() {
+      this.requestedMode = null;
+      this.trackingQuickMove = false;
+      this.hasTransferred = false;
+      this.transferredThisTick = false;
+      this.quickMoveDestination = null;
+      this.lastInteractedBlock = null;
+      this.slotCooldowns.clear();
+      this.idleCloseTimer.reset();
+      this.refillController.reset();
+   }
+
    public ChestStealerModeChoice getRequestedMode() {
       return this.requestedMode;
    }

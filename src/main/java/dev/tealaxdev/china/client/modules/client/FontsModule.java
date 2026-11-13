@@ -49,7 +49,11 @@ import org.lwjgl.glfw.GLFW;
 public class FontsModule extends Module {
    public static FontsModule INSTANCE;
 
-   private static final Runnable RELOAD_RENDERER = () -> FontRenderer.INSTANCE.reloadRenderer();
+   private static final Runnable RELOAD_RENDERER = () -> {
+      if (INSTANCE != null && INSTANCE.isToggled()) {
+         FontRenderer.INSTANCE.reloadRenderer();
+      }
+   };
    public final Setting<String> fontSetting;
    public final Setting<FontsStyleChoice> styleSetting;
    public final Setting<Integer> sizeSetting;
@@ -95,9 +99,14 @@ public class FontsModule extends Module {
 
    @Override
    public void onToggle() {
-
       reloadCooldownTicks = 3;
       this.validateFont(false);
+      if (this.isToggled()) {
+         // Build the atlas outside the GUI draw call that first asks for it;
+         // otherwise the first frame measures with vanilla metrics and renders
+         // with the custom one.
+         reloadRequested.set(true);
+      }
    }
 
    private void flushQueuedDraws(PoseStack poseStack) {

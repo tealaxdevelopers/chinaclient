@@ -11,6 +11,7 @@ package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.utils.world.HoleInfo;
 
+import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
@@ -21,8 +22,10 @@ import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.world.phys.AABB;
 
 public final class HoleScanTask implements Runnable {
+   private static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
    private static final MutableBlockPos scanCursor;
    private final HoleManager holeManager;
+   private boolean failureLogged;
 
    private void scanNearbyHoles() {
       Minecraft minecraft = Minecraft.getInstance();
@@ -71,7 +74,11 @@ public final class HoleScanTask implements Runnable {
    public void run() {
       try {
          this.scanNearbyHoles();
-      } catch (Throwable ignored) {
+      } catch (Throwable failure) {
+         if (!this.failureLogged) {
+            this.failureLogged = true;
+            LOGGER.warn("Hole scan failed; keeping the previous hole list", failure);
+         }
       }
    }
 

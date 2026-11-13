@@ -48,6 +48,15 @@ public class AutoToolModule extends Module {
    private boolean swapBackPending;
    private boolean inventorySwapActive;
 
+   @Override
+   public void onDisable() {
+      if (this.inventorySwapActive && !this.isWorldUnavailable()) {
+         InventoryUtils.swapIntoSelectedSlot(this.swapBackSlot);
+      }
+      this.inventorySwapActive = false;
+      this.swapBackPending = false;
+   }
+
    public boolean isBlockDamageOverrideActive() {
       if (!this.isToggled()) {
          return false;

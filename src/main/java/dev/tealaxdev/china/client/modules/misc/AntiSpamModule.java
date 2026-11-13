@@ -21,7 +21,7 @@ import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -31,7 +31,12 @@ import net.minecraft.network.chat.Component;
 public class AntiSpamModule extends Module {
     private static final Pattern URL_PATTERN = Pattern.compile("(https?://)?([\\w\\-])+\\.{1}([a-zA-Z]{2,63})([/\\w-]*)*/?\\??([^#\\n\\r]*)?#?([^\\n\\r]*)");
     private static final Pattern INVITE_PATTERN = Pattern.compile("gg/([a-zA-Z0-9]*)");
-    private final Map<String, MessageStack> messageStacks = new HashMap<>();
+    private final Map<String, MessageStack> messageStacks = new LinkedHashMap<>(256, 0.75F, false) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, MessageStack> eldest) {
+            return size() > 512;
+        }
+    };
     public final Setting<Boolean> indicatorSetting;
     private final Setting<Boolean> linksSetting;
     private String pendingMessage;

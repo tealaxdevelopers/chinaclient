@@ -38,6 +38,7 @@ import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -260,6 +261,9 @@ public class NotificationsModule extends Module {
          return;
       }
 
+      List<String> messageSnapshot = List.copyOf(this.totemMessages);
+      LocalPlayer playerAtSubmit = ClientAccess.cnclientMinecraft.player;
+      ClientPacketListener connectionAtSubmit = playerAtSubmit == null ? null : playerAtSubmit.connection;
       ClientAccess.executorService.submit(() -> {
             try {
                Setting<Float> lambdaDelayOption = this.delaySetting;
@@ -275,30 +279,33 @@ public class NotificationsModule extends Module {
                   Thread.sleep(lambdaSleepMillis);
                }
 
-               String lambdaChatMessage = null;
+               if (messageSnapshot.isEmpty()) {
+                  return;
+               }
+               LocalPlayer playerNow = ClientAccess.cnclientMinecraft.player;
+               if (playerNow == null || playerNow.connection != connectionAtSubmit) {
+                  return;
+               }
+
+               String lambdaChatMessage;
                Setting<Boolean> lambdaRandomOption = this.randomSetting;
                Boolean lambdaRandomOrder = lambdaRandomOption.getValue();
                if (lambdaRandomOrder) {
-                  if (this.totemMessages.size()
-                     == 1) {
-                     lambdaChatMessage = this.totemMessages.get(0);
+                  if (messageSnapshot.size() == 1) {
+                     lambdaChatMessage = messageSnapshot.get(0);
                   } else {
-                     while (lambdaChatMessage == null) {
-                        Random lambdaRandomSource = this.totemRandom;
-                        int lambdaMessageCount = this.totemMessages.size();
-                        int lambdaRandomIndex = lambdaRandomSource.nextInt(lambdaMessageCount);
-                        if (this.totemMessageIndex != lambdaRandomIndex) {
-                           this.totemMessageIndex = lambdaRandomIndex;
-                           lambdaChatMessage = this.totemMessages.get(lambdaRandomIndex);
-                        }
-                     }
+                     Random lambdaRandomSource = this.totemRandom;
+                     int lambdaRandomIndex;
+                     do {
+                        lambdaRandomIndex = lambdaRandomSource.nextInt(messageSnapshot.size());
+                     } while (lambdaRandomIndex == this.totemMessageIndex);
+                     this.totemMessageIndex = lambdaRandomIndex;
+                     lambdaChatMessage = messageSnapshot.get(lambdaRandomIndex);
                   }
                } else {
-                  lambdaChatMessage = this.totemMessages.get(this.totemMessageIndex);
-                  this.totemMessageIndex = (
-                        this.totemMessageIndex + 1
-                     )
-                     % this.totemMessages.size();
+                  int lambdaIndex = Math.floorMod(this.totemMessageIndex, messageSnapshot.size());
+                  lambdaChatMessage = messageSnapshot.get(lambdaIndex);
+                  this.totemMessageIndex = (lambdaIndex + 1) % messageSnapshot.size();
                }
 
                lambdaChatMessage = lambdaChatMessage.replace("{name}", playerName);

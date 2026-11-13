@@ -66,7 +66,6 @@ public final class ClientInitializer {
    private boolean deferredReloadDone;
 
    public void initialize() {
-      System.setProperty("java.awt.headless", "true");
       requireEnvironment();
       if (this.managersInitialized) {
          return;

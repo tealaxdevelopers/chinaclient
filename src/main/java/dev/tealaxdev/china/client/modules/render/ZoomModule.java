@@ -61,6 +61,9 @@ public class ZoomModule extends Module {
 
    @Override
    public void onEnable() {
+      // Capture before the world guard: a title-screen toggle calls disable()
+      // and onDisable would otherwise restore the field default into the option.
+      this.savedSmoothCamera = ClientAccess.cnclientMinecraft.options.smoothCamera;
       if (this.isWorldUnavailable()) {
          this.disable();
          return;
@@ -76,7 +79,6 @@ public class ZoomModule extends Module {
       FloatAnimation animation = this.zoomAnimation;
       long duration = this.getSmoothingDuration(200);
       animation.setTarget(1.0F, duration);
-      this.savedSmoothCamera = ClientAccess.cnclientMinecraft.options.smoothCamera;
    }
 
    @Override

@@ -96,6 +96,11 @@ public class EventBus implements EventDispatcher {
          listener.getEventType(), ignored -> new CopyOnWriteArrayList<>()
       );
       synchronized (listeners) {
+         // A module may subscribe in its constructor and again from enable();
+         // the cached listener instances are identical, so keep a single copy.
+         if (listeners.contains(listener)) {
+            return;
+         }
          int insertionIndex = 0;
          while (insertionIndex < listeners.size()
             && listener.getPriority() <= listeners.get(insertionIndex).getPriority()) {

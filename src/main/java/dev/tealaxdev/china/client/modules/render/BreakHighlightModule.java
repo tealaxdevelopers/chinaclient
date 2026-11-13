@@ -42,11 +42,24 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class BreakHighlightModule extends Module {
+   private static final Color DEFAULT_FILL = new Color(140, 100, 255, 70);
+   private static final Color DEFAULT_OUTLINE = new Color(180, 150, 255, 220);
    private final Setting<Double> rangeSetting;
    private final Setting<Boolean> friendsSetting;
    private final Setting<Boolean> enemyColorSetting;
    private final Setting<Color> fillSetting;
    private final Setting<Color> outlineSetting;
+
+   @Override
+   public void onEnable() {
+      // The old defaults were effectively invisible (fill alpha 16, outline
+      // alpha 0); migrate that exact legacy pair once the module is enabled.
+      if (this.fillSetting.getValue().getAlpha() <= 16
+         && this.outlineSetting.getValue().getAlpha() == 0) {
+         this.fillSetting.setValue(DEFAULT_FILL);
+         this.outlineSetting.setValue(DEFAULT_OUTLINE);
+      }
+   }
 
    private AABB scaleBoxFromCenter(AABB box, float progress) {
       float scale = Mth.clamp(progress, 0.0F, 1.0F);
@@ -135,6 +148,10 @@ public class BreakHighlightModule extends Module {
          PoseStack fillPoseStack = event.getPoseStack();
          WorldBoxRenderer.fillBox(fillPoseStack, box, fillColor);
          PoseStack outlinePoseStack = event.getPoseStack();
+         // Keep the full block visible from the first packet; the fill above
+         // still grows with the mining progress.
+         AABB fullBox = localBounds.move(offsetPosition);
+         WorldBoxRenderer.outlineBox(outlinePoseStack, fullBox, outlineColor, 1.0F);
          WorldBoxRenderer.outlineBox(outlinePoseStack, box, outlineColor, 1.0F);
       }
    }
@@ -144,7 +161,7 @@ public class BreakHighlightModule extends Module {
       this.rangeSetting = this.add(new NumberSetting<>("Range", 10.0D, 1.0D, 25.0D).withUnit("m"));
       this.friendsSetting = this.add(new BooleanSetting("Friends", true));
       this.enemyColorSetting = this.add(new BooleanSetting("EnemyColor", true));
-      this.fillSetting = this.add(new ColorSetting("Fill", new Color(279542783, true)));
-      this.outlineSetting = this.add(new ColorSetting("Outline", new Color(12425727, true)));
+      this.fillSetting = this.add(new ColorSetting("Fill", DEFAULT_FILL));
+      this.outlineSetting = this.add(new ColorSetting("Outline", DEFAULT_OUTLINE));
    }
 }

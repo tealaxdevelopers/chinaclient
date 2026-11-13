@@ -166,10 +166,18 @@ public class ExtraScreenshotModule extends Module {
       return !this.isModeNone() && this.deleteFileSetting.getValue();
    }
 
-   private void copyImageToClipboard(ClipboardImage image) {
-      Toolkit toolkit = Toolkit.getDefaultToolkit();
-      Clipboard clipboard = toolkit.getSystemClipboard();
-      clipboard.setContents(image, null);
+   private void copyImageToClipboard(ClipboardImage image) throws Exception {
+      if (GraphicsEnvironment.isHeadless()) {
+         throw new IllegalStateException("Clipboard is unavailable in headless mode");
+      }
+      Clipboard clipboard = Toolkit.getDefaultToolkit().getSystemClipboard();
+      // AWT clipboard ownership is an event-thread operation; calling it from
+      // the screenshot worker can race the toolkit and drop the contents.
+      if (java.awt.EventQueue.isDispatchThread()) {
+         clipboard.setContents(image, null);
+      } else {
+         java.awt.EventQueue.invokeAndWait(() -> clipboard.setContents(image, null));
+      }
    }
 
    public void processScreenshot(NativeImage image) {

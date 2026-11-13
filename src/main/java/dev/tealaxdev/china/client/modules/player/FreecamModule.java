@@ -18,6 +18,7 @@ import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.KeyboardInputTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.events.MouseHandlerOnScrollEvent;
 import dev.tealaxdev.china.client.events.MouseHandlerTurnPlayerEvent;
@@ -125,16 +126,21 @@ public class FreecamModule extends Module {
 
    @Override
    public void onDisable() {
-      if (!this.isWorldUnavailable()) {
-         LocalPlayer playerForYaw = ClientAccess.cnclientMinecraft.player;
-         float savedYaw = this.savedPlayerRotation[0];
-         playerForYaw.setYRot(savedYaw);
-         LocalPlayer playerForPitch = ClientAccess.cnclientMinecraft.player;
-         float savedPitch = this.savedPlayerRotation[1];
-         playerForPitch.setXRot(savedPitch);
-
-         GameOptionsOverrides.unregisterCameraOverride(this);
+      // Always drop the override: a disconnect clears the level before the
+      // module is disabled and a stale owner would force the camera in the
+      // next world.
+      GameOptionsOverrides.unregisterCameraOverride(this);
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
       }
+      player.setYRot(this.savedPlayerRotation[0]);
+      player.setXRot(this.savedPlayerRotation[1]);
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      this.disable();
    }
 
    public boolean shouldHideHands() {

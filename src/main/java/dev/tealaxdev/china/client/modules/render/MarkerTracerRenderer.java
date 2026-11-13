@@ -214,8 +214,8 @@ public final class MarkerTracerRenderer extends TracerRenderer {
          }
 
          GL11C.glEnable(2881);
-         MeshDrawContext.getBuffer().draw(ClientRenderTypes.guiTriangles());
-
+         MeshDrawContext.setRenderType(ClientRenderTypes.guiTriangles());
+         MeshDrawContext.getBuffer().draw();
          GL11C.glDisable(2881);
       }
    }

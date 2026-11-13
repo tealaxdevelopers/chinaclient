@@ -88,7 +88,10 @@ public final class HoleManager implements ClientAccess {
       ScheduledExecutorService executor = scanExecutor;
       HoleScanTask scanTask = new HoleScanTask(this);
       TimeUnit scanTimeUnit = TimeUnit.MILLISECONDS;
-      executor.scheduleAtFixedRate(scanTask, 0L, 50L, scanTimeUnit);
+      // 33^3 block lookups per pass: 50 ms saturated a core and hammered the
+      // chunk cache from a worker thread. Four passes per second is plenty for
+      // hole rendering and combat prediction.
+      executor.scheduleAtFixedRate(scanTask, 0L, 250L, scanTimeUnit);
    }
 
    static {

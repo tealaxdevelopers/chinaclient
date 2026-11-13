@@ -35,6 +35,11 @@ public class ShulkerRefillController extends ChestStealerController {
       super(module);
    }
 
+   public void reset() {
+      this.pendingClose = false;
+      this.savedSelectedSlot = -1;
+   }
+
    private RefillSelection findBestShulker(ChestMenu menu, Kit profile) {
       int bestSlot = -1;
       float bestScore = 0.001F;

@@ -38,9 +38,12 @@ public final class ScissorStack implements ClientAccess {
    }
 
    public static void pop() {
-
-      getScissorState().disable();
+      if (regions.isEmpty()) {
+         getScissorState().disable();
+         return;
+      }
       regions.removeLast();
+      getScissorState().disable();
       if (!regions.isEmpty()) {
          ScissorStack.ScissorRegion previousRegion = regions.getLast();
          Vector4i framebufferBounds = previousRegion.framebufferBounds();
@@ -66,13 +69,13 @@ public final class ScissorStack implements ClientAccess {
    public static void pushIntersection(
       int x, int y, int width, int height
    ) {
-      ScissorStack.ScissorRegion previousRegion = regions.getLast();
+      ScissorStack.ScissorRegion previousRegion = regions.peekLast();
       if (previousRegion != null) {
          Vector4i previousBounds = previousRegion.guiBounds();
          int intersectionX = Math.max(previousBounds.x, x);
          int intersectionY = Math.max(previousBounds.y, y);
-         int intersectionWidth = Math.min(previousBounds.x + previousBounds.z, x + width) - intersectionX;
-         int intersectionHeight = Math.min(previousBounds.y + previousBounds.w, y + height) - intersectionY;
+         int intersectionWidth = Math.max(0, Math.min(previousBounds.x + previousBounds.z, x + width) - intersectionX);
+         int intersectionHeight = Math.max(0, Math.min(previousBounds.y + previousBounds.w, y + height) - intersectionY);
          push(intersectionX, intersectionY, intersectionWidth, intersectionHeight);
       } else {
          push(x, y, width, height);

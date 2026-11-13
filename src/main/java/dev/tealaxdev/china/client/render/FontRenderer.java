@@ -1,29 +1,36 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.modules.player.NameProtectModule;
-import dev.tealaxdev.china.client.settings.options.FontsStyleChoice;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.client.gui.Font.DisplayMode;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.ARGB;
 
 public final class FontRenderer implements ClientAccess {
    private static final NameProtectModule nameProtect = (NameProtectModule)ClientContext.getModule(NameProtectModule.class);
+   // 26.1.2 splits extract/apply for the GUI. Vanilla text meshes must reach the
+   // same deferred drain as the client quads, otherwise they are either drawn
+   // before the quads (hidden under panels) or dropped with the immediate buffer.
+   private static final Map<RenderType, MeshBuffer> VANILLA_TEXT_BUFFERS = new LinkedHashMap<>();
+   private static final MultiBufferSource VANILLA_TEXT_SOURCE = type -> {
+      MeshBuffer buffer = VANILLA_TEXT_BUFFERS.computeIfAbsent(
+         type, ignored -> MeshBuffer.create(1024)
+      );
+      if (!buffer.isBuilding()) {
+         buffer.begin(type.mode(), type.format());
+      }
+      return buffer;
+   };
    public static final FontRenderer INSTANCE = new FontRenderer();
    private AtlasTextRenderer renderer;
 
@@ -51,7 +58,10 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public void flush() {
-      this.getRenderer().flush();
+      if (this.renderer != null) {
+         this.renderer.flush();
+      }
+      flushVanillaText();
    }
 
    public boolean isFontLoading() {
@@ -100,7 +110,11 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public static String capitalize(Object value) {
-      return Character.toUpperCase(value.toString().charAt(0)) + value.toString().toLowerCase().substring(1);
+      String text = String.valueOf(value);
+      if (text.isEmpty()) {
+         return text;
+      }
+      return Character.toUpperCase(text.charAt(0)) + text.toLowerCase().substring(1);
    }
 
    public static String sanitizeFileName(String name) {
@@ -165,20 +179,7 @@ public final class FontRenderer implements ClientAccess {
                poses, text.getVisualOrderText(), x, y, argb, true
             );
       } else {
-         ClientAccess.cnclientMinecraft.font
-            .drawInBatch(
-               text,
-               (int)x,
-               (int)y,
-               argb,
-               true,
-               poses.last().pose(),
-               this.getRenderer()
-                  .getBufferSource(),
-               displayMode,
-               0,
-               15728880
-            );
+         drawVanillaText(poses, text, x, y, argb, true, displayMode);
       }
    }
 
@@ -206,25 +207,53 @@ public final class FontRenderer implements ClientAccess {
                poses, text.getVisualOrderText(), x, y, argb, false
             );
       } else {
-         ClientAccess.cnclientMinecraft.font
-            .drawInBatch(
-               text,
-               (int)x,
-               (int)y,
-               argb,
-               false,
-               poses.last().pose(),
-               this.getRenderer()
-                  .getBufferSource(),
-               displayMode,
-               0,
-               15728880
-            );
+         drawVanillaText(poses, text, x, y, argb, false, displayMode);
       }
    }
 
    public float getWidth(Component component) {
       return this.getWidth(component.getString());
+   }
+
+   public static void drawVanillaText(
+      PoseStack poses, String text, float x, float y, int argb, boolean shadow, DisplayMode displayMode
+   ) {
+      drawVanillaText(poses, Component.nullToEmpty(text), x, y, argb, shadow, displayMode);
+   }
+
+   public static void drawVanillaText(
+      PoseStack poses, Component text, float x, float y, int argb, boolean shadow, DisplayMode displayMode
+   ) {
+      if (ARGB.alpha(argb) == 0) {
+         return;
+      }
+      ClientAccess.cnclientMinecraft.font
+         .drawInBatch(
+            text,
+            (int)x,
+            (int)y,
+            argb,
+            shadow,
+            poses.last().pose(),
+            VANILLA_TEXT_SOURCE,
+            displayMode,
+            0,
+            15728880
+         );
+      // GUI text must wait for the next GuiDrawUtils.flush so it lands after the
+      // quads that share its batch. World text has no such flush point.
+      if (!GuiDeferredDraws.deferEnabled) {
+         flushVanillaText();
+      }
+   }
+
+   private static void flushVanillaText() {
+      for (Map.Entry<RenderType, MeshBuffer> entry : VANILLA_TEXT_BUFFERS.entrySet()) {
+         if (entry.getValue().isBuilding()) {
+            MeshDrawContext.setRenderType(entry.getKey());
+            MeshBuffer.draw(entry.getValue());
+         }
+      }
    }
 
    public void drawWithShadow(
@@ -274,15 +303,16 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public static String capitalizeWords(Object value) {
+      String text = String.valueOf(value);
+      if (text.isEmpty()) {
+         return text;
+      }
       StringBuilder result = new StringBuilder();
-      String text = value.toString();
-
       for (String word : text.split(" ")) {
          result.append(capitalize(word));
          result.append(" ");
       }
-
-      result.deleteCharAt(Math.max(result.length() - 1, 0));
+      result.setLength(result.length() - 1);
       return result.toString();
    }
 }

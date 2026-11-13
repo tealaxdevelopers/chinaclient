@@ -28,8 +28,11 @@ public class HumanoidArmorLayerMixin {
    private void suppressArmorSubmission(
       PoseStack poses, SubmitNodeCollector collector, int packedLight, HumanoidRenderState renderState, float ignoredRenderFloat1, float ignoredRenderFloat2, CallbackInfo callback
    ) {
-      if (noRenderModule.getArmorOpacity()
-         == 0.0F) {
+      // Only the NoRender "Armor = hidden" path may cancel the layer. When the
+      // module is off the layer must stay fully vanilla.
+      if (noRenderModule != null
+         && noRenderModule.isToggled()
+         && noRenderModule.getArmorOpacity() == 0.0F) {
          callback.cancel();
       }
    }

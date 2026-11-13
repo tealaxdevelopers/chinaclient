@@ -97,12 +97,17 @@ public final class TaskScheduler implements ClientAccess {
       }
 
       private boolean runIfReady() {
-         if (this.remainingPasses-- < 0) {
-            this.task.run();
+         if (this.remainingPasses-- <= 0) {
+            try {
+               this.task.run();
+            } catch (Throwable failure) {
+               // A throwing task must still be removed, otherwise removeIf
+               // aborts and every later task in the queue is starved.
+               ClientAccess.logger.error("Scheduled task failed", failure);
+            }
             return true;
-         } else {
-            return false;
          }
+         return false;
       }
    }
 }

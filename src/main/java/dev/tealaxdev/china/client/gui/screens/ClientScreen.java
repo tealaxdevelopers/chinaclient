@@ -505,30 +505,29 @@ public class ClientScreen extends Screen implements ClientAccess {
                )
                * tooltipLines.length;
          MaskShaderRenderer.renderBlur(
-            () -> RenderUtils.INSTANCE
-               .fillRect(
+            () -> {
+               GuiDrawUtils.fillRect(
                   poseStack,
                   blurLeft,
-                  blurY
-                     - 1.0F,
+                  blurY - 1.0F,
                   blurRight,
                   tooltipBottom,
                   ColorUtils.packArgb(10, 10, 10, 140)
-               ),
+               );
+               GuiDrawUtils.flush();
+            },
             6.0F
          );
          poseStack.pushPose();
          poseStack.translate(0.0F, 0.0F, TOOLTIP_BACKGROUND_DEPTH);
-         RenderUtils.INSTANCE
-            .fillRect(
-               poseStack,
-               tooltipLeft,
-               hoverY
-                  - 1.0F,
-               tooltipRight,
-               tooltipBottom,
-               new Color(10, 10, 10, 80)
-            );
+         GuiDrawUtils.fillRect(
+            poseStack,
+            tooltipLeft,
+            hoverY - 1.0F,
+            tooltipRight,
+            tooltipBottom,
+            new Color(10, 10, 10, 80)
+         );
          int lineIndex = 0;
 
          for (String tooltipLine : tooltipLines) {

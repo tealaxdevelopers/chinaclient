@@ -719,20 +719,25 @@ public class ChamsModule extends Module {
             Boolean shineValue = this.shineSetting.getValue();
             if (shineValue) {
                renderingShineModels = true;
-               (event.getPoseStack()).pushPose();
-               RenderUtils.setRenderColor(
-                  1.0F, 1.0F, 1.0F,1.0F);
-               RenderUtils.applyCameraRotation(
-                  event.getPoseStack()
-               );
-               EntityChamsRenderer.setRelation(
-                  this.getEntityRelation(entity)
-               );
-               EntityChamsRenderer.renderEntity(
-                  event.getPoseStack(), entity
-               );
-               (event.getPoseStack()).popPose();
-               renderingShineModels = false;
+               event.getPoseStack().pushPose();
+               try {
+                  RenderUtils.setRenderColor(
+                     1.0F, 1.0F, 1.0F,1.0F);
+                  RenderUtils.applyCameraRotation(
+                     event.getPoseStack()
+                  );
+                  EntityChamsRenderer.setRelation(
+                     this.getEntityRelation(entity)
+                  );
+                  EntityChamsRenderer.renderEntity(
+                     event.getPoseStack(), entity
+                  );
+               } finally {
+                  event.getPoseStack().popPose();
+                  // A leaked flag makes LivingEntityRendererMixin filter every
+                  // render layer, which hides armor and held items globally.
+                  renderingShineModels = false;
+               }
             }
          }
       }
@@ -756,6 +761,12 @@ public class ChamsModule extends Module {
          ColorsModule.class
       );
       ChamsColorProvider.bindModuleRegistry(modules);
+   }
+
+   @Override
+   public void onDisable() {
+      renderingShineModels = false;
+      renderingGlintBatch = false;
    }
 
    public ChamsModule() {

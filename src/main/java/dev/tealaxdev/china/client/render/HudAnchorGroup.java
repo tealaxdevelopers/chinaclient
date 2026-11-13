@@ -105,8 +105,9 @@ public class HudAnchorGroup implements ClientAccess, GuiElement {
             widget.render(poseStack, mouseX, mouseY);
             this.prepareWidgetRender(enabledProgress);
             if (!HudWidgetRenderer.renderingHud) {
-               RenderUtils.getEntityBuffers()
-                  .endBatch(ClientRenderTypes.guiTriangles());
+               GuiDeferredDraws.submitTask(
+                  () -> RenderUtils.getEntityBuffers().endBatch(ClientRenderTypes.guiTriangles())
+               );
             }
 
             RenderUtils.setRenderColor(

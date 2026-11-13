@@ -80,6 +80,9 @@ public class FreeLookModule extends Module {
    public void onDisable() {
       GameOptionsOverrides.unregisterCameraOverride(this);
       LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+      if (yawPlayer == null) {
+         return;
+      }
       Vector2f yawRotation = this.cameraRotation;
       float yaw = yawRotation.x();
       yawPlayer.setYRot(yaw);

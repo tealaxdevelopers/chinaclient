@@ -68,17 +68,20 @@ public class EquipmentLayerRendererMixin {
       )
    )
    private void applyEquipmentSubmissionOpacity(Args arguments) {
-      if (!this.isNonHumanoidEquipmentLayer()) {
-         Color originalColor = new Color(
-            arguments.<Integer>get(6)
-         );
-         float opacity = noRenderModule.getArmorOpacity()
-            * noRenderModule.getEntityAlpha();
-         arguments.set(
-            6,
-            ColorUtils.withAlpha(originalColor, opacity).hashCode()
-         );
+      if (noRenderModule == null
+         || !noRenderModule.isToggled()
+         || this.isNonHumanoidEquipmentLayer()) {
+         return;
       }
+      Color originalColor = new Color(
+         arguments.<Integer>get(6)
+      );
+      float opacity = noRenderModule.getArmorOpacity()
+         * noRenderModule.getEntityAlpha();
+      arguments.set(
+         6,
+         ColorUtils.withAlpha(originalColor, opacity).hashCode()
+      );
    }
 
    @ModifyExpressionValue(
@@ -88,7 +91,9 @@ public class EquipmentLayerRendererMixin {
    private RenderType applyEquipmentColorOpacity(
       RenderType originalType, @Local(ordinal = 1) Identifier texture
    ) {
-      if (this.isNonHumanoidEquipmentLayer()) {
+      if (noRenderModule == null
+         || !noRenderModule.isToggled()
+         || this.isNonHumanoidEquipmentLayer()) {
          return originalType;
       }
 
@@ -102,7 +107,8 @@ public class EquipmentLayerRendererMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;")
    )
    private Object suppressArmorTrim(Object originalTrim) {
-      return noRenderModule.isToggled()
+      return noRenderModule != null
+            && noRenderModule.isToggled()
             && noRenderModule.armorTrimSetting.getValue()
          ? null
          : originalTrim;

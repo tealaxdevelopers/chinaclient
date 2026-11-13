@@ -14,6 +14,7 @@ import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
+import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.render.MaskShaderRenderer;
 import dev.tealaxdev.china.client.utils.FloatAnimation;
 import dev.tealaxdev.china.client.render.RenderUtils;
@@ -96,19 +97,21 @@ public class BlurModule extends Module {
       }
       (RenderUtils.getEntityBuffers()).endBatch();
       Runnable drawFullscreenMask = () -> {
-         RenderUtils renderer = RenderUtils.INSTANCE;
          float width = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledWidth();
          float height = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledHeight();
-
-         renderer.fillRect(
-            poseStack, 0.0F, 0.0F, width, height, 9999, -1
-         );
+         // Must go through the client quad buffer: the mask capture only sees
+         // GuiDeferredDraws submits, and an immediate Tesselator draw during the
+         // extract phase is discarded before the mask is read.
+         GuiDrawUtils.fillRect(poseStack, 0.0F, 0.0F, width, height, -1);
+         GuiDrawUtils.flush();
       };
 
       float radius = this.getRadius();
       FloatAnimation animationCapture = this.openingAnimation;
 
-      MaskShaderRenderer.renderBlur(
+      // Drain anything still buffered so only the mask quad enters the capture.
+      GuiDrawUtils.flush();
+      MaskShaderRenderer.renderBackgroundBlur(
          drawFullscreenMask, radius * animationCapture.getValue()
       );
    }

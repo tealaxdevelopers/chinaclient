@@ -377,6 +377,23 @@ public abstract class GameRendererMixin {
     */
    @Inject(
       method = "render",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = Shift.BEFORE)
+   )
+   private void drawPreGuiClientGraphics(
+      DeltaTracker deltaTracker, boolean ignoredRenderLevel, CallbackInfo callback
+   ) {
+      if (!GuiDeferredDraws.hasPreGuiPending()) {
+         return;
+      }
+      // World-only post effects (background blur) sample the main target here,
+      // before GuiRenderer draws the hotbar and screens on top.
+      GuiProjectionUtils.beginGuiProjection();
+      GuiDeferredDraws.drawPreGui();
+      GuiProjectionUtils.restoreProjection();
+   }
+
+   @Inject(
+      method = "render",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;endFrame()V", shift = Shift.BEFORE)
    )
    private void drawDeferredClientGraphics(

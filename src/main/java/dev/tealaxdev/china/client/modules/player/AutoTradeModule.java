@@ -190,9 +190,13 @@ public class AutoTradeModule extends Module {
          if (!this.canAffordOffer(cachedOffer)) {
             continue;
          }
-         int selectedIndex = offerIndices.get(
+         Integer selectedIndex = offerIndices.get(
             TradeItemKey.fromCachedOffer(cachedOffer)
          );
+         if (selectedIndex == null) {
+            // The cached offer is no longer present in this merchant menu.
+            continue;
+         }
 
          this.selectTrade(selectedIndex);
 
@@ -200,7 +204,7 @@ public class AutoTradeModule extends Module {
 
          ItemStack expectedResult = cachedOffer.result();
 
-         if (ItemStack.isSameItem(outputStack, expectedResult)) {
+         if (ItemStack.matches(outputStack, expectedResult)) {
             int containerId = menu.containerId;
             this.collectTradeResult(containerId);
          }
@@ -261,7 +265,9 @@ public class AutoTradeModule extends Module {
       if (this.closeQuietTimer.hasElapsed(closeDelayMillis)) {
          if (this.closeSetting.getValue()) {
             Screen screen = ClientAccess.cnclientMinecraft.screen;
-            screen.onClose();
+            if (screen != null) {
+               screen.onClose();
+            }
          }
       }
    }
