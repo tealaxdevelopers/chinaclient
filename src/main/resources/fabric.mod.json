@@ -34,5 +34,13 @@
   },
   "mixins": [
     "cnclient.mixins.json"
+  ],
+  "jars": [
+    {
+      "file": "META-INF/jars/baritone-api-fabric-1.18.0.jar"
+    },
+    {
+      "file": "META-INF/jars/ViaFabricPlus-4.5.6.jar"
+    }
   ]
 }

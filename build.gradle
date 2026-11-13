@@ -153,6 +153,13 @@ tasks.withType(JavaCompile).configureEach {
     options.forkOptions.memoryMaximumSize = '4g'
 }
 
+tasks.named('jar') {
+    // Bundle the integration mods inside the shipped jar. Fabric Loader picks
+    // them up from the jars list in fabric.mod.json.
+    from('libs/baritone-api-fabric-1.18.0.jar') { into 'META-INF/jars' }
+    from('libs/ViaFabricPlus-4.5.6.jar') { into 'META-INF/jars' }
+}
+
 tasks.named('compileJava') {
     dependsOn tasks.named('extractBaritoneNested')
     dependsOn tasks.named('extractExternalApi')
