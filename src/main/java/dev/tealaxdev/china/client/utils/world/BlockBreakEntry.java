@@ -81,7 +81,7 @@ public final class BlockBreakEntry {
 
       Entity entity = this.getEntity();
       if (entity == null) {
-         return true;
+          return false; // keep alive for unloaded breakers
       }
 
       Vec3 eyePositionSnapshot = entity.getEyePosition();

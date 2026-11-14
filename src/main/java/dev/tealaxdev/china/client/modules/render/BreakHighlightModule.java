@@ -10,6 +10,7 @@
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.mixin.MultiPlayerGameModeAccessor;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.WorldRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
@@ -32,6 +33,7 @@ import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -154,6 +156,20 @@ public class BreakHighlightModule extends Module {
          WorldBoxRenderer.outlineBox(outlinePoseStack, fullBox, outlineColor, 1.0F);
          WorldBoxRenderer.outlineBox(outlinePoseStack, box, outlineColor, 1.0F);
       }
+
+       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+       if (gameMode != null) {
+          MultiPlayerGameModeAccessor accessor = (MultiPlayerGameModeAccessor) gameMode;
+           BlockPos miningPos = accessor.cnclient$getDestroyBlockPos();
+           float miningProgress = accessor.cnclient$getDestroyProgress();
+          if (miningPos != null && miningProgress > 0.0F) {
+             Color fillColor = this.fillSetting.getValue();
+             Color outlineColor = this.outlineSetting.getValue();
+             AABB miningBox = new AABB(miningPos);
+             WorldBoxRenderer.fillBox(event.getPoseStack(), miningBox, fillColor);
+             WorldBoxRenderer.outlineBox(event.getPoseStack(), miningBox, outlineColor, 1.0F);
+          }
+       }
    }
 
    public BreakHighlightModule() {
