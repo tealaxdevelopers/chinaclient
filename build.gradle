@@ -165,8 +165,125 @@ tasks.named('compileJava') {
     dependsOn tasks.named('extractExternalApi')
 }
 
+def prismMinecraftDir = file(
+    project.findProperty('prismMinecraftDir')
+        ?: 'F:/ENVER/Appdata/PrismLauncher/instances/26.1.2/minecraft'
+)
+
+tasks.register('preparePrismRun') {
+    doLast {
+        if (!prismMinecraftDir.isDirectory()) {
+            logger.warn("Prism instance not found: ${prismMinecraftDir}")
+            return
+        }
+
+        def runDir = file('run')
+        runDir.mkdirs()
+        def modsDir = new File(runDir, 'mods')
+        modsDir.mkdirs()
+        modsDir.listFiles()?.findAll { it.isFile() && it.name.endsWith('.jar') }?.each { it.delete() }
+
+        project.copy {
+            from(new File(prismMinecraftDir, 'mods')) {
+                include '*.jar'
+                exclude 'cnclient*.jar'
+                exclude 'fabric-api*.jar'
+            }
+            into modsDir
+        }
+        project.copy {
+            from(file('libs')) {
+                include 'baritone-api-fabric-1.18.0.jar'
+                include 'ViaFabricPlus-4.5.6.jar'
+            }
+            into modsDir
+        }
+
+        ['options.txt', 'servers.dat', 'usercache.json', 'realms_persistence.json'].each { name ->
+            def source = new File(prismMinecraftDir, name)
+            if (source.isFile()) {
+                project.copy { from source; into runDir }
+            }
+        }
+
+        // config/resourcepacks/cnclient-fabric stay live through directory
+        // junctions; only the mods folder is filtered (dev has its own client
+        // classes and Fabric API on the classpath).
+        ['config', 'resourcepacks', 'cnclient-fabric'].each { name ->
+            def target = new File(prismMinecraftDir, name)
+            if (!target.isDirectory()) {
+                return
+            }
+            def link = new File(runDir, name)
+            if (link.exists() && link.canonicalFile == target.canonicalFile) {
+                return
+            }
+            if (link.exists()) {
+                def backup = new File(runDir, name + '.dev-backup-' + System.currentTimeMillis())
+                if (!link.renameTo(backup)) {
+                    logger.warn("Could not move ${link} aside; leaving the dev copy.")
+                    return
+                }
+            }
+            def result = cnExecOps.exec {
+                commandLine 'cmd', '/c', 'mklink', '/J', link.absolutePath, target.absolutePath
+                ignoreExitValue = true
+            }
+            if (result.exitValue != 0) {
+                logger.warn("Could not create junction for ${name}; copying instead.")
+                project.copy { from target; into link }
+            }
+        }
+    }
+}
+
 tasks.named('runClient') {
+    dependsOn tasks.named('preparePrismRun')
     javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+
+    // Use the active PrismLauncher account for the dev client. The token is
+    // read at execution time and only lands in Gradle's process arguments, so
+    // it is never written to the build script or committed. Override the path
+    // with -PprismAccountsPath=... when Prism lives elsewhere.
+    doFirst {
+        def prismFile = file(
+            project.findProperty('prismAccountsPath')
+                ?: 'F:/ENVER/Appdata/PrismLauncher/accounts.json'
+        )
+        if (!prismFile.isFile()) {
+            logger.warn("Prism accounts file not found: ${prismFile}")
+            return
+        }
+
+        try {
+            def root = new groovy.json.JsonSlurper().parse(prismFile)
+            def accounts = root.accounts
+            def account = accounts?.find { it.active } ?: accounts?.getAt(0)
+            def profile = account?.profile
+            if (profile?.name == null || profile?.id == null) {
+                logger.warn('Prism account has no profile; starting the dev client offline.')
+                return
+            }
+
+            args '--username', profile.name.toString()
+            args '--uuid', profile.id.toString()
+            args '--userType', 'msa'
+            if (profile.xuid) {
+                args '--xuid', profile.xuid.toString()
+            }
+
+            def ygg = account.ygg
+            long expiresAtMillis = ((ygg?.exp ?: 0L) as long) * 1000L
+            if (ygg?.token && expiresAtMillis > System.currentTimeMillis()) {
+                args '--accessToken', ygg.token.toString()
+                logger.lifecycle("runClient auth: ${profile.name} (Prism token valid)")
+            } else {
+                logger.warn('Prism Minecraft token is missing/expired; runClient starts offline. Open Prism once to refresh the account.')
+            }
+        } catch (Exception failure) {
+            logger.warn("Could not read Prism account: ${failure.message}")
+        }
+    }
 }
 
 idea.module {
