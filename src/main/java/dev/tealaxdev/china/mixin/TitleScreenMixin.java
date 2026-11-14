@@ -9,7 +9,6 @@
 
 package dev.tealaxdev.china.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.HudColorMode;
@@ -40,9 +39,9 @@ public class TitleScreenMixin extends Screen {
       super(title);
    }
 
-   @Inject(method = "render", at = @At("TAIL"))
+   @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
    private void renderTitleWatermark(
-      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback, @Local(ordinal = 1) float opacity
+      GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
    ) {
       if (!PanicCommand.unloaded) {
          Minecraft client = ClientAccess.cnclientMinecraft;
@@ -53,7 +52,7 @@ public class TitleScreenMixin extends Screen {
             "cnclient " + versionText,
             2,
             2,
-            ARGB.color(opacity, hudColor)
+            ARGB.color(1.0F, hudColor)
          );
       }
    }

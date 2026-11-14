@@ -46,7 +46,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatComponent.class)
@@ -169,33 +168,38 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
 
    @Inject(
       method = "addPlayerMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;logChatMessage(Lnet/minecraft/client/multiplayer/chat/GuiMessage;)V", shift = Shift.BEFORE),
+      at = @At("HEAD"),
       cancellable = true
    )
    private void interceptChatMessage(
-      Component message, MessageSignature messageSignature, GuiMessageTag tag, CallbackInfo callback, @Local GuiMessage queuedMessage
+      Component message, MessageSignature messageSignature, GuiMessageTag tag, CallbackInfo callback
    ) {
-      if (!skip) {
-         Component originalMessage = message;
-         ChatMessageEvent event = new ChatMessageEvent(tag, messageSignature, message);
-         ClientAccess.eventBus
-            .post(event);
-         message = event.getMessage();
-         messageSignature = event.getSignature();
-         callback.cancel();
-         if (!event.isCancelled()) {
-            if (!originalMessage.equals(message)) {
-               skip = true;
-             this.addPlayerMessage(message, messageSignature, tag);
-               skip = false;
-               return;
-            }
-
-            this.logChatMessage(queuedMessage);
-            this.addMessageToDisplayQueue(queuedMessage);
-            this.addMessageToQueue(queuedMessage);
-         }
+      if (skip) {
+         return;
       }
+
+      ChatMessageEvent event = new ChatMessageEvent(tag, messageSignature, message);
+      ClientAccess.eventBus
+         .post(event);
+      if (event.isCancelled()) {
+         callback.cancel();
+         return;
+      }
+
+      Component replacedMessage = event.getMessage();
+      MessageSignature replacedSignature = event.getSignature();
+      if (replacedMessage == null
+         || replacedMessage.equals(message) && replacedSignature == messageSignature) {
+         return;
+      }
+
+      skip = true;
+      try {
+         this.addPlayerMessage(replacedMessage, replacedSignature, tag);
+      } finally {
+         skip = false;
+      }
+      callback.cancel();
    }
 
    @ModifyExpressionValue(method = "addMessageToDisplayQueue", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", ordinal = 2))
