@@ -96,7 +96,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
          .runTickCallback();
    }
 
-   @Inject(method = "renderTooltip", at = @At("HEAD"))
+   @Inject(method = "extractTooltip", at = @At("HEAD"))
    private void cnclient$postContainerScreenEvent(
       GuiGraphicsExtractor graphics, int mouseX, int mouseY, CallbackInfo callback
    ) {
@@ -111,7 +111,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       );
    }
 
-   @Inject(method = "renderContents", at = @At("HEAD"))
+   @Inject(method = "extractContents", at = @At("HEAD"))
    private void cnclient$captureHoveredSlotAndMouse(
       GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
    ) {
@@ -179,7 +179,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    }
 
    @WrapWithCondition(
-      method = "renderTooltip",
+      method = "extractTooltip",
       at = @At(
          value = "INVOKE",
          target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;IILnet/minecraft/resources/Identifier;)V"
@@ -225,7 +225,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       return false;
    }
 
-   @Inject(method = "renderSlot", at = @At("HEAD"))
+   @Inject(method = "extractSlot", at = @At("HEAD"))
    private void cnclient$captureSlotMapData(
       GuiGraphicsExtractor graphics, Slot slot, int mouseX, int mouseY, CallbackInfo callback
    ) {
@@ -241,7 +241,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       }
    }
 
-   @WrapWithCondition(method = "renderSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"))
+   @WrapWithCondition(method = "extractSlot", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"))
    private boolean cnclient$shouldRenderSlotItem(
       GuiGraphicsExtractor graphics, ItemStack stack, int itemX, int itemY, int seed
    ) {
@@ -251,7 +251,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    }
 
    @WrapWithCondition(
-      method = "renderSlot",
+      method = "extractSlot",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;itemDecorations(Lnet/minecraft/client/gui/Font;Lnet/minecraft/world/item/ItemStack;IILjava/lang/String;)V")
    )
    private boolean cnclient$renderMapOverlay(

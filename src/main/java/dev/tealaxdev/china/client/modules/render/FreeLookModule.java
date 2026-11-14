@@ -14,6 +14,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.events.MouseHandlerOnScrollEvent;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
@@ -79,6 +80,9 @@ public class FreeLookModule extends Module {
    @Override
    public void onDisable() {
       GameOptionsOverrides.unregisterCameraOverride(this);
+      // Do not restore a stale third-person type: it leaves the local body
+      // visible right after FreeLook is disabled.
+      ClientAccess.cnclientMinecraft.options.setCameraType(CameraType.FIRST_PERSON);
       LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
       if (yawPlayer == null) {
          return;
@@ -146,6 +150,11 @@ public class FreeLookModule extends Module {
          this.cameraDistance = Mth.clamp(distance, 1.0F, 2e+02F);
          event.cancel();
       }
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      this.disable();
    }
 
    @EventHandler

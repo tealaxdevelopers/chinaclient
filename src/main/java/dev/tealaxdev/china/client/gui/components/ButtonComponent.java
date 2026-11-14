@@ -104,7 +104,7 @@ public class ButtonComponent extends AbstractComponent {
             ColorUtils.toArgb(buttonColor, 0)
          );
       } else {
-         RenderUtils.INSTANCE
+         GuiDrawUtils
             .fillRect(
                poseStack,
                this.panel

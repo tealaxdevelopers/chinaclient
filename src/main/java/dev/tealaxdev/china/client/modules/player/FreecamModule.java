@@ -130,6 +130,9 @@ public class FreecamModule extends Module {
       // module is disabled and a stale owner would force the camera in the
       // next world.
       GameOptionsOverrides.unregisterCameraOverride(this);
+      // Freecam always returns to the eye camera. Restoring a previously saved
+      // third-person type left the local body visible right after disabling.
+      ClientAccess.cnclientMinecraft.options.setCameraType(CameraType.FIRST_PERSON);
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return;

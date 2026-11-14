@@ -443,8 +443,9 @@ public class TextRadarModule extends HudWidgetModule {
          rowY += (FontRenderer.INSTANCE.getHeight() + 1) * this.renderer.getVerticalDirection();
       }
 
-      BufferSource bufferSource = RenderUtils.getEntityBuffers();
-      bufferSource.endBatch();
+      // Deferred flush: during the GUI extract phase an immediate endBatch is
+      // discarded before the GUI pass.
+      RenderUtils.INSTANCE.flushEntities();
    }
 
    private void renderPlayerHead(

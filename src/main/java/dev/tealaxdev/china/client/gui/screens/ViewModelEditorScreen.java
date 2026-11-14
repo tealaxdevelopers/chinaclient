@@ -369,7 +369,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
    public void renderBackgroundOverlay(PoseStack poseStack) {
       float screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
       float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getScreenHeight();
-      RenderUtils.INSTANCE
+      dev.tealaxdev.china.client.render.GuiDrawUtils
          .fillRect(
             poseStack,
             screenWidth
@@ -416,7 +416,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
             + 1;
       }
 
-      RenderUtils.INSTANCE
+      dev.tealaxdev.china.client.render.GuiDrawUtils
          .fillRect(
             poseStack,
             screenWidth

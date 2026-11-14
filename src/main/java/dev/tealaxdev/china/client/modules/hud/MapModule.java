@@ -112,7 +112,7 @@ public class MapModule extends HudWidgetModule {
          Float backgroundHeight = backgroundHeightOption.getValue();
          float rectangleHeight = backgroundHeight;
          Setting<Color> backgroundColorOption = this.backgroundSetting;
-         backgroundRenderer.fillRect(
+         GuiDrawUtils.fillRect(
             poses, 0.0F, 0.0F, rectangleWidth, rectangleHeight, backgroundColorOption.getValue()
          );
          RenderUtils outlineRenderer = RenderUtils.INSTANCE;
@@ -127,7 +127,7 @@ public class MapModule extends HudWidgetModule {
          Float outlineHeight = outlineHeightOption.getValue();
          rectangleHeight = outlineHeight;
          Setting<Color> outlineColorOption = this.outlineSetting;
-         outlineRenderer.drawRectOutline(
+         GuiDrawUtils.drawRectOutline(
             poses, outlineX, outlineY, rectangleWidth, rectangleHeight, outlineColorOption.getValue()
          );
          Setting<Float> centerWidthOption = this.widthSetting;
@@ -250,7 +250,7 @@ public class MapModule extends HudWidgetModule {
 
          float dotHeight = 1.0F;
          Setting<Color> dotColorOption = this.pointerColorSetting;
-         dotRenderer.fillRect(
+         GuiDrawUtils.fillRect(
             poses, dotX, dotY, dotWidth, dotHeight, dotColorOption.getValue()
          );
       } else {
@@ -293,9 +293,7 @@ public class MapModule extends HudWidgetModule {
                256,
                pointerArgb
             );
-            RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
-            BufferSource bufferSource = renderBuffers.bufferSource();
-            bufferSource.endBatch();
+            RenderUtils.INSTANCE.flushEntities();
          }
       }
       poses.popPose();

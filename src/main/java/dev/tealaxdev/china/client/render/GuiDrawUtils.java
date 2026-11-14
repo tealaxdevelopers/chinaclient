@@ -18,6 +18,8 @@ import dev.tealaxdev.china.mixin.GuiRenderStateAccessor;
 import dev.tealaxdev.china.mixin.GuiRendererAccessor;
 
 import com.mojang.blaze3d.platform.Lighting.Entry;
+import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -180,7 +182,7 @@ public final class GuiDrawUtils implements ClientAccess {
             .getGuiRenderer();
          atlas = guiRenderer == null ? null : ((GuiRendererAccessor)(Object)guiRenderer).getItemAtlas();
          if (atlas != null) {
-            view = atlas.getOrUpdate(itemState);
+            view = bakeItemAtlas(atlas, itemState);
             if (view != null) {
                ((GuiRenderStateAccessor)guiState)
                   .getItemModelIdentities()
@@ -203,6 +205,27 @@ public final class GuiDrawUtils implements ClientAccess {
             scissorArea
          )
       );
+   }
+
+   /**
+    * The item atlas bakes with the current model-view/projection. During the
+    * GUI extract phase those are still the world/HUD matrices, which renders
+    * the slot off-screen (a transparent icon). Bake with identity model-view
+    * and restore both matrices afterwards.
+    */
+   private static GuiItemAtlas.SlotView bakeItemAtlas(
+      GuiItemAtlas atlas, TrackingItemStackRenderState itemState
+   ) {
+      Matrix4f savedModelView = new Matrix4f(RenderSystem.getModelViewMatrix());
+      GpuBufferSlice savedProjection = RenderSystem.getProjectionMatrixBuffer();
+      ProjectionType savedProjectionType = RenderSystem.getProjectionType();
+      RenderSystem.getModelViewMatrix().identity();
+      try {
+         return atlas.getOrUpdate(itemState);
+      } finally {
+         RenderSystem.getModelViewMatrix().set(savedModelView);
+         RenderSystem.setProjectionMatrix(savedProjection, savedProjectionType);
+      }
    }
 
    private static void submitAtlasBlit(

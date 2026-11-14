@@ -25,7 +25,7 @@ public class EditBoxMixin {
    }
 
    @ModifyExpressionValue(
-      method = "renderWidget",
+      method = "extractWidgetRenderState",
       at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/EditBox;value:Ljava/lang/String;")
    )
    public String cnclient$obfuscateChatPassword(String original) {
@@ -33,7 +33,7 @@ public class EditBoxMixin {
    }
 
    @ModifyExpressionValue(
-      method = "renderWidget",
+      method = "extractWidgetRenderState",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/EditBox;getValue()Ljava/lang/String;")
    )
    public String cnclient$obfuscateChatPasswordGetValue(String original) {

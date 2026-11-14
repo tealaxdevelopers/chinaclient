@@ -70,7 +70,8 @@ public class GraphModule extends HudWidgetModule {
             1.0F, this.getSampleColor(previousY, sampleIndex - 1), this.getSampleColor(currentY, sampleIndex)
          );
       }
-      buffer.draw(ClientRenderTypes.worldLines());
+      MeshDrawContext.setRenderType(ClientRenderTypes.worldLines());
+      buffer.draw();
    }
 
    private float getSampleY(double sample) {

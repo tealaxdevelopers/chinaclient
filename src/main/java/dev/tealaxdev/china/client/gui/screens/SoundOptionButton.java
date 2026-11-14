@@ -37,7 +37,7 @@ class SoundOptionButton extends ButtonComponent {
             .getSelectedSetting()
             .getValue())
          .equals(this.soundId)) {
-         RenderUtils.INSTANCE
+         dev.tealaxdev.china.client.render.GuiDrawUtils
             .fillRect(
                poseStack,
                this.panel

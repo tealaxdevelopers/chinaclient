@@ -20,9 +20,9 @@ import org.spongepowered.asm.mixin.injection.At;
 public class Options2Mixin {
    private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
 
-   // Mojang leaves the option parse error lambda unnamed.
+   // 26.1.2 names the option parse error lambda$process$0.
    @WrapWithCondition(
-      method = "method_42571(Ljava/lang/String;Lnet/minecraft/client/OptionInstance;Lcom/mojang/serialization/DataResult$Error;)V",
+      method = "lambda$process$0(Ljava/lang/String;Lnet/minecraft/client/OptionInstance;Lcom/mojang/serialization/DataResult$Error;)V",
       at = @At(value = "INVOKE", target = "Lorg/slf4j/Logger;error(Ljava/lang/String;[Ljava/lang/Object;)V", remap = false)
    )
    private static boolean shouldLogOptionParseError(
