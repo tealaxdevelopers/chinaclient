@@ -42,7 +42,6 @@ import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
-import dev.tealaxdev.china.client.modules.player.AutoEatModule;
 import dev.tealaxdev.china.client.modules.combat.OffhandModule;
 import dev.tealaxdev.china.client.modules.exploit.ChorusControlModule;
 import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
@@ -67,7 +66,6 @@ import java.util.stream.Stream;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -99,7 +97,6 @@ public abstract class PlacementModule extends Module {
    private static AntiCheatModule antiCheatModule;
    private static ChorusControlModule chorusControlModule;
    protected static MultiTaskModule multiTaskModule;
-   private static AutoEatModule autoEatModule;
    protected final Setting<Integer> placementDelaySetting;
    protected final Setting<Integer> placementBptSetting;
    protected final Setting<Boolean> placementAirPlaceSetting;
@@ -300,7 +297,6 @@ public abstract class PlacementModule extends Module {
       antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
       chorusControlModule = (ChorusControlModule)ClientContext.getModule(ChorusControlModule.class);
       multiTaskModule = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-      autoEatModule = (AutoEatModule)ClientContext.getModule(AutoEatModule.class);
    }
 
    @Override
@@ -656,16 +652,6 @@ public abstract class PlacementModule extends Module {
       if (positions.isEmpty()) {
          return;
       }
-      if (autoEatModule != null
-         && autoEatModule.isToggled()
-         && ClientAccess.cnclientMinecraft.player != null
-         && ClientAccess.cnclientMinecraft.player.isUsingItem()
-         && ClientAccess.cnclientMinecraft.player.getUseItem().has(DataComponents.FOOD)) {
-         // Eating owns the selected slot. Placing a block would swap the food
-         // out of the hand and cancel the consume, which re-triggers the swap
-         // loop on the next tick.
-         return;
-      }
 
       int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
       InventoryUtils.SwapSlot blockSlot = this.findPlacementSwapSlot();
@@ -1003,9 +989,6 @@ public abstract class PlacementModule extends Module {
       multiTaskModule = (MultiTaskModule)modules.getModule(
          MultiTaskModule.class
       );
-      autoEatModule = (AutoEatModule)modules.getModule(
-         AutoEatModule.class
-      );
    }
 
    public record PlacementAngles(
@@ -1052,3 +1035,4 @@ public abstract class PlacementModule extends Module {
       public static final PlacementModule.PlacementResult FAILED = new PlacementModule.PlacementResult(false, null);
    }
 }
+
