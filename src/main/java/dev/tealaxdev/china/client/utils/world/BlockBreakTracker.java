@@ -117,7 +117,7 @@ public final class BlockBreakTracker implements ClientAccess {
 
          float progressDelta = baseProgress * serverStateSnapshot.getTickRateScale();
          SpeedMineModule speedMineSnapshot = speedMine;
-         if (speedMineSnapshot.isToggled() && !entry.isExtraBreak()) {
+         if (speedMineSnapshot != null && speedMineSnapshot.isToggled() && !entry.isExtraBreak()) {
             Setting<Float> damageSetting = speedMine.damageSetting;
             Float damageScale = damageSetting.getValue();
             progressDelta /= damageScale;
@@ -191,7 +191,7 @@ public final class BlockBreakTracker implements ClientAccess {
          return;
       }
       boolean extraBreak = false;
-      if (!hasExtraBreak) {
+      if (!hasExtraBreak && speedMine != null) {
          Setting<Boolean> extraBreakSetting = speedMine.extraBreakSetting;
          Boolean extraBreakEnabled = extraBreakSetting.getValue();
          extraBreak = extraBreakEnabled;
