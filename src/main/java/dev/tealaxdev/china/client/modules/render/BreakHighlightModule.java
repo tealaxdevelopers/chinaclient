@@ -15,6 +15,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.WorldRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.utils.world.BlockBreakTracker;
+import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.WorldBoxRenderer;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
@@ -32,6 +33,7 @@ import dev.tealaxdev.china.client.utils.math.MathUtils;
 import com.mojang.authlib.GameProfile;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
+import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.core.BlockPos;
@@ -155,6 +157,27 @@ public class BreakHighlightModule extends Module {
          AABB fullBox = localBounds.move(offsetPosition);
          WorldBoxRenderer.outlineBox(outlinePoseStack, fullBox, outlineColor, 1.0F);
          WorldBoxRenderer.outlineBox(outlinePoseStack, box, outlineColor, 1.0F);
+
+          String breakerName = null;
+          Entity breakerEntity = entry.getEntity();
+          if (breakerEntity instanceof Player breakerPlayer) {
+             breakerName = breakerPlayer.getGameProfile().name();
+          } else if (breakerEntity != null) {
+             breakerName = breakerEntity.getName().getString();
+          }
+          if (breakerName != null && !breakerName.isEmpty()) {
+             Camera camera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+             Vec3 cameraPosition = camera.position();
+             Vec3 blockCenter = entry.getPosition().getCenter();
+             PoseStack namePose = event.getPoseStack();
+             namePose.pushPose();
+             namePose.translate(blockCenter.x - cameraPosition.x, blockCenter.y - cameraPosition.y + 0.5D, blockCenter.z - cameraPosition.z);
+             namePose.scale(-0.025F, -0.025F, 0.025F);
+             namePose.mulPose(camera.rotation());
+             float nameWidth = FontRenderer.INSTANCE.getWidth(breakerName);
+             FontRenderer.INSTANCE.drawWithShadow(namePose, net.minecraft.network.chat.Component.literal(breakerName), -nameWidth / 2.0F, 0.0F, Color.WHITE.getRGB());
+             namePose.popPose();
+          }
       }
 
        MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
@@ -168,6 +191,18 @@ public class BreakHighlightModule extends Module {
              AABB miningBox = new AABB(miningPos);
              WorldBoxRenderer.fillBox(event.getPoseStack(), miningBox, fillColor);
              WorldBoxRenderer.outlineBox(event.getPoseStack(), miningBox, outlineColor, 1.0F);
+             String localName = ClientAccess.cnclientMinecraft.player.getName().getString();
+             Camera localCamera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+             Vec3 localCamPos = localCamera.position();
+             Vec3 localBlockCenter = miningPos.getCenter();
+             PoseStack localPose = event.getPoseStack();
+             localPose.pushPose();
+             localPose.translate(localBlockCenter.x - localCamPos.x, localBlockCenter.y - localCamPos.y + 0.5D, localBlockCenter.z - localCamPos.z);
+             localPose.scale(-0.025F, -0.025F, 0.025F);
+             localPose.mulPose(localCamera.rotation());
+             float localNameWidth = FontRenderer.INSTANCE.getWidth(localName);
+             FontRenderer.INSTANCE.drawWithShadow(localPose, net.minecraft.network.chat.Component.literal(localName), -localNameWidth / 2.0F, 0.0F, Color.WHITE.getRGB());
+             localPose.popPose();
           }
        }
    }
