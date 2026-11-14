@@ -81,8 +81,6 @@ public class AutoEatModule extends Module {
 
    private int previousSelectedSlot = -1;
    private int eatingHotbarSlot = -1;
-   private int swappedContainerSlot = -1;
-   private int swappedHotbarSlot = -1;
    private boolean eating;
    private boolean continueUntilFull;
    private boolean gapOverrideEating;
@@ -99,8 +97,6 @@ public class AutoEatModule extends Module {
       this.continueUntilFull = false;
       this.previousSelectedSlot = -1;
       this.eatingHotbarSlot = -1;
-      this.swappedContainerSlot = -1;
-      this.swappedHotbarSlot = -1;
       this.gapOverrideEating = false;
       this.wasUsingChorus = false;
       this.disableAfterEscape = false;
@@ -292,7 +288,7 @@ public class AutoEatModule extends Module {
          }
       }
 
-      if (this.autoSwapSetting.getValue()) {
+      if (this.autoSwapSetting.getValue() && this.findFreeHotbarSlot(selected) != -1) {
          for (int slot = 9; slot < 36; slot++) {
             FoodCandidate candidate = this.evaluateFood(inventory, slot, goal, selected);
             if (candidate != null && this.isBetter(candidate, best)) {
@@ -410,23 +406,25 @@ public class AutoEatModule extends Module {
       int selected = player.getInventory().getSelectedSlot();
       int containerSlot = InventoryUtils.toMenuSlot(candidate.slot());
       int freeHotbarSlot = this.findFreeHotbarSlot(selected);
-      if (freeHotbarSlot != -1) {
-         this.swapContainerSlotWithHotbar(containerSlot, freeHotbarSlot);
-         this.selectHotbar(freeHotbarSlot);
+      if (freeHotbarSlot == -1) {
+         // Match the old swap behaviour: never replace the held item just to
+         // eat. With no free hotbar slot the inventory item is skipped, which
+         // also prevents the constant swap-back-and-forth loop.
+         if (!this.shouldEscape()) {
+            return false;
+         }
+         this.swapContainerSlotWithHotbar(containerSlot, selected);
          this.swapTimer.reset();
-         // Container clicks are applied to the local menu immediately, so the
-         // food is already in the hotbar. Use it in the same tick; otherwise
-         // the module idles with eating=false and other modules can steal the
-         // slot, which turns into an endless swap fight.
          return this.startUsing(InteractionHand.MAIN_HAND);
       }
 
-      this.swapContainerSlotWithHotbar(containerSlot, selected);
-      if (this.swappedContainerSlot == -1) {
-         this.swappedContainerSlot = containerSlot;
-         this.swappedHotbarSlot = selected;
-      }
+      this.swapContainerSlotWithHotbar(containerSlot, freeHotbarSlot);
+      this.selectHotbar(freeHotbarSlot);
       this.swapTimer.reset();
+      // Container clicks are applied to the local menu immediately, so the
+      // food is already in the hotbar. Use it in the same tick; otherwise
+      // the module idles with eating=false and other modules can steal the
+      // slot, which turns into an endless swap fight.
       return this.startUsing(InteractionHand.MAIN_HAND);
    }
 
@@ -515,17 +513,12 @@ public class AutoEatModule extends Module {
          && this.previousSelectedSlot != -1) {
          InventoryUtils.selectHotbarSlotForPlacement(this.previousSelectedSlot);
       }
-      if (this.swappedContainerSlot != -1 && this.swappedHotbarSlot != -1) {
-         this.swapContainerSlotWithHotbar(this.swappedContainerSlot, this.swappedHotbarSlot);
-      }
       this.clearSwapState();
    }
 
    private void clearSwapState() {
       this.previousSelectedSlot = -1;
       this.eatingHotbarSlot = -1;
-      this.swappedContainerSlot = -1;
-      this.swappedHotbarSlot = -1;
    }
 
    private void swapContainerSlotWithHotbar(int containerSlot, int hotbarSlot) {
