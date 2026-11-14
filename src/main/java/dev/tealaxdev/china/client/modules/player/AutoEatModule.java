@@ -179,15 +179,12 @@ public class AutoEatModule extends Module {
          return;
       }
 
-      if (player.isUsingItem()) {
-         if (this.isFood(player.getUseItem())) {
-            // Already consuming something edible (possibly started manually);
-            // let the consume animation finish instead of restarting it.
-            this.eating = true;
-            this.pauseBaritone(player);
-            return;
-         }
-         ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(player);
+      if (player.isUsingItem() && this.isFood(player.getUseItem())) {
+         // Already consuming something edible (possibly started manually);
+         // let the consume animation finish instead of restarting it.
+         this.eating = true;
+         this.pauseBaritone(player);
+         return;
       }
 
       if (!this.useTimer.hasElapsed(USE_RETRY_MILLIS)) {
@@ -199,6 +196,14 @@ public class AutoEatModule extends Module {
          this.stopEating();
          return;
       }
+
+      if (player.isUsingItem()) {
+         // Only release the current use once a replacement food is ready.
+         // Releasing before that made AutoEat cancel the held right-click
+         // action every tick without ever eating.
+         ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(player);
+      }
+
       if (this.tryUseCandidate(candidate)) {
          if (goal == FoodGoal.HUNGER) {
             this.continueUntilFull = this.isUntilFullEnabled() && player.getFoodData().needsFood();
