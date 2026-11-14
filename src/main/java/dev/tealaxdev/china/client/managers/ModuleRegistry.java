@@ -85,6 +85,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AntiWeaknessModule())) throw new IllegalStateException("Registration rejected AntiWeaknessModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.ArmorAlertModule())) throw new IllegalStateException("Registration rejected ArmorAlertModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AntiSpamModule())) throw new IllegalStateException("Registration rejected AntiSpamModule");
+   if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.IgnoreModule())) throw new IllegalStateException("Registration rejected IgnoreModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.AntiVanishModule())) throw new IllegalStateException("Registration rejected AntiVanishModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.AvoidModule())) throw new IllegalStateException("Registration rejected AvoidModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.ArrowsModule())) throw new IllegalStateException("Registration rejected ArrowsModule");
