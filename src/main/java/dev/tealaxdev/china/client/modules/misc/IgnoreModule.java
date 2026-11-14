@@ -12,6 +12,7 @@ import dev.tealaxdev.china.client.events.ChatMessageEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
+import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
@@ -20,6 +21,9 @@ import dev.tealaxdev.china.client.settings.StringSetSetting;
 
 import java.util.Locale;
 import java.util.Set;
+import java.util.UUID;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.network.protocol.game.ClientboundPlayerChatPacket;
 
 public class IgnoreModule extends Module {
     public final BooleanSetting messagesSetting;
@@ -42,6 +46,35 @@ public class IgnoreModule extends Module {
     @EventHandler
     private void onDisconnect(MinecraftDisconnectEvent event) {
         // keep the list; only clear transient state if any
+    }
+
+    @EventHandler
+    private void onPacketReceive(PacketEvent.Receive event) {
+        if (!(event.getPacket() instanceof ClientboundPlayerChatPacket packet)) {
+            return;
+        }
+        if (!messagesSetting.getValue()) {
+            return;
+        }
+        Set<String> ignored = ignoredSetting.getValue();
+        if (ignored == null || ignored.isEmpty()) {
+            return;
+        }
+        UUID senderUuid = packet.sender();
+        String senderName = null;
+        ClientPacketListener connection = ClientAccess.cnclientMinecraft.getConnection();
+        if (connection != null && senderUuid != null) {
+            var info = connection.getPlayerInfo(senderUuid);
+            if (info != null && info.getProfile() != null) {
+                senderName = info.getProfile().name();
+            }
+        }
+        if (senderName == null) {
+            return;
+        }
+        if (ignored.contains(senderName.toLowerCase(Locale.ROOT))) {
+            event.cancel();
+        }
     }
 
     @EventHandler(priority = 200)
