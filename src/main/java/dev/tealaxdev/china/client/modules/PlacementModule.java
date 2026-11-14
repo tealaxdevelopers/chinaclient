@@ -134,7 +134,7 @@ public abstract class PlacementModule extends Module {
    private volatile boolean tickPlacementActive;
 
    protected boolean disableForHeightChange() {
-      if (!this.placementHeightSetting.getValue()) {
+      if (!this.placementAutoDisableSetting.getValue() || !this.placementHeightSetting.getValue()) {
          return false;
       }
 
@@ -172,7 +172,9 @@ public abstract class PlacementModule extends Module {
          jumpOrSleepingResult = ClientAccess.cnclientMinecraft.player.isSleeping();
       }
 
-      if (this.placementJumpSetting.getValue() && jumpOrSleepingResult) {
+      if (this.placementAutoDisableSetting.getValue()
+         && this.placementJumpSetting.getValue()
+         && jumpOrSleepingResult) {
          this.setToggled(false);
          return true;
       }
@@ -419,7 +421,7 @@ public abstract class PlacementModule extends Module {
          return;
       }
 
-      if (this.placementChorusSetting.getValue()) {
+      if (this.placementAutoDisableSetting.getValue() && this.placementChorusSetting.getValue()) {
          this.disable();
       } else {
          this.skipNextCycle = true;
@@ -485,7 +487,8 @@ public abstract class PlacementModule extends Module {
          double correctionDistanceSquared = playerPositionSnapshot.distanceToSqr(correctedPosition);
 
          if (correctionDistanceSquared >= 1.0D) {
-            if (this.placementRubberBandSetting.getValue()) {
+            if (this.placementAutoDisableSetting.getValue()
+               && this.placementRubberBandSetting.getValue()) {
                this.disable();
                return;
             }
@@ -595,10 +598,11 @@ public abstract class PlacementModule extends Module {
 
    @EventHandler
    private void onStepHeight(StepHeightEvent event) {
-      if (event.getStage() == EventStage.Post && event.getHeight() > MathConstants.ONE_HALF) {
-         if (this.placementJumpSetting.getValue()) {
-            this.disable();
-         }
+      if (event.getStage() == EventStage.Post
+         && event.getHeight() > MathConstants.ONE_HALF
+         && this.placementAutoDisableSetting.getValue()
+         && this.placementJumpSetting.getValue()) {
+         this.disable();
       }
    }
 
