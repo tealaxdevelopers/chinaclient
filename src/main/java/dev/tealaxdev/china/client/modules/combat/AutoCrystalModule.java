@@ -761,24 +761,22 @@ public class AutoCrystalModule extends Module {
          return;
       }
 
-      Iterator<Entity> entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
-      while (entities.hasNext()) {
-         Entity entity = entities.next();
-         if (entity instanceof LivingEntity && entity.isRemoved()) {
-            return;
-         }
-         if (!entity.isAlive()) {
-            return;
-         }
-      }
+      Integer factor = this.attackFactorSetting.getValue();
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
       int attackIndex = 1;
       while (true) {
-         Integer factor = this.attackFactorSetting.getValue();
          if (attackIndex >= factor) {
             return;
          }
          int nextCrystalId = crystalId + attackIndex;
          int predictedCrystalId = nextCrystalId - (RotationManager.isMovementSyncEnabled() ? 1 : 0);
+         // Only predict IDs that are not mapped to an entity yet. The old
+         // global pass aborted on any dead/removed entity in the level, which
+         // disabled Factor almost permanently; a stale prediction has to be
+         // rejected per ID instead.
+         if (level.getEntity(predictedCrystalId) != null) {
+            return;
+         }
          PacketSender.sendAttack(predictedCrystalId);
          InteractionHand hand = InteractionHand.MAIN_HAND;
          PacketSender.sendSwing(hand);
