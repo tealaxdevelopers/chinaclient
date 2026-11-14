@@ -15,6 +15,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.KeyUtils;
@@ -59,6 +60,8 @@ import net.minecraft.world.item.consume_effects.ConsumeEffect;
 public class AutoEatModule extends Module {
    private static final long USE_RETRY_MILLIS = 100L;
    private static final long SWAP_RETRY_MILLIS = 500L;
+   private static final long ESCAPE_COOLDOWN_MILLIS = 1000L;
+   private static final double ESCAPE_RADIUS_SQUARED = 12.0D * 12.0D;
    private static final double AVAILABLE_SCORE_RATIO = 0.75D;
    private static final int OFFHAND_SLOT = 40;
 
@@ -93,6 +96,22 @@ public class AutoEatModule extends Module {
          this.releaseOwnedUse();
          this.restoreSelectionAndSwap();
       }
+      this.clearState();
+   }
+
+   @Override
+   public void onDisable() {
+      this.releaseOffhandFood();
+      ClientContext.baritoneBridge.releasePause(this);
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      this.clearState();
+      ClientContext.baritoneBridge.releasePause(this);
+   }
+
+   private void clearState() {
       this.eating = false;
       this.continueUntilFull = false;
       this.previousSelectedSlot = -1;
@@ -103,12 +122,6 @@ public class AutoEatModule extends Module {
       this.escapeTimer.clear();
       this.useTimer.clear();
       this.swapTimer.clear();
-   }
-
-   @Override
-   public void onDisable() {
-      this.releaseOffhandFood();
-      ClientContext.baritoneBridge.releasePause(this);
    }
 
    public boolean isEating() {
@@ -197,15 +210,8 @@ public class AutoEatModule extends Module {
          return;
       }
 
-      if (player.isUsingItem()) {
-         // Only release the current use once a replacement food is ready.
-         // Releasing before that made AutoEat cancel the held right-click
-         // action every tick without ever eating.
-         ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(player);
-      }
-
       if (this.tryUseCandidate(candidate)) {
-         if (goal == FoodGoal.HUNGER) {
+         if (goal.hungry()) {
             this.continueUntilFull = this.isUntilFullEnabled() && player.getFoodData().needsFood();
          }
          this.pauseBaritone(player);
@@ -215,14 +221,14 @@ public class AutoEatModule extends Module {
    private FoodGoal determineGoal(LocalPlayer player) {
       int foodLevel = player.getFoodData().getFoodLevel();
       Integer hungerThreshold = this.hungerSetting.getValue();
-      if (this.continueUntilFull || (hungerThreshold >= 0 && foodLevel <= hungerThreshold)) {
-         return FoodGoal.HUNGER;
-      }
+      boolean hungry = this.continueUntilFull || (hungerThreshold >= 0 && foodLevel <= hungerThreshold);
       Integer healthThreshold = this.healthSetting.getValue();
-      if (healthThreshold > 0 && EntityUtils.getPlayerHealthWithAbsorption() < healthThreshold) {
-         return FoodGoal.HEALTH;
+      boolean lowHealth = healthThreshold > 0
+         && EntityUtils.getPlayerHealthWithAbsorption() < healthThreshold;
+      if (!hungry && !lowHealth) {
+         return null;
       }
-      return null;
+      return new FoodGoal(hungry, lowHealth);
    }
 
    private void handleGapOverride(LocalPlayer player) {
@@ -344,15 +350,16 @@ public class AutoEatModule extends Module {
       }
 
       double priority;
-      if (goal == FoodGoal.HEALTH) {
-         if (!this.isHealthFood(stack)) {
-            return null;
-         }
-         priority = 1.0D;
-      } else {
+      if (goal.lowHealth() && this.isHealthFood(stack)) {
+         // A health emergency outranks hunger: eat the gap before the steak
+         // even while both thresholds are crossed.
+         priority = 2.0D;
+      } else if (goal.hungry()) {
          // When hungry, real food beats always-edible items such as gapples;
          // otherwise hunger never fills and gapples are burned for nothing.
          priority = foodProperties.canAlwaysEat() ? 0.0D : 1.0D;
+      } else {
+         return null;
       }
 
       double score = this.sortSetting.getValue().score(stack, foodProperties);
@@ -386,16 +393,19 @@ public class AutoEatModule extends Module {
       Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
       int selected = inventory.getSelectedSlot();
       for (int slot = 0; slot < 9; slot++) {
-         if (inventory.getItem(slot).is(Items.CHORUS_FRUIT)) {
+         ItemStack stack = inventory.getItem(slot);
+         if (stack.is(Items.CHORUS_FRUIT) && this.canConsume(stack)) {
             return new FoodCandidate(slot, false, 1.0D, 0.0D, 0, slot == selected);
          }
       }
-      if (inventory.getItem(OFFHAND_SLOT).is(Items.CHORUS_FRUIT)) {
+      ItemStack offhandStack = inventory.getItem(OFFHAND_SLOT);
+      if (offhandStack.is(Items.CHORUS_FRUIT) && this.canConsume(offhandStack)) {
          return new FoodCandidate(OFFHAND_SLOT, false, 1.0D, 0.0D, 0, false);
       }
       if (this.autoSwapSetting.getValue()) {
          for (int slot = 9; slot < 36; slot++) {
-            if (inventory.getItem(slot).is(Items.CHORUS_FRUIT)) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack.is(Items.CHORUS_FRUIT) && this.canConsume(stack)) {
                return new FoodCandidate(slot, true, 1.0D, 0.0D, 0, false);
             }
          }
@@ -405,18 +415,27 @@ public class AutoEatModule extends Module {
 
    private boolean tryUseCandidate(FoodCandidate candidate) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      Inventory inventory = player.getInventory();
       if (candidate.slot() == OFFHAND_SLOT) {
+         if (!this.canConsume(player.getOffhandItem())) {
+            return false;
+         }
+         this.releaseActiveUse(player);
          return this.startUsing(InteractionHand.OFF_HAND);
       }
       if (!candidate.fromInventory()) {
+         if (!this.canConsume(inventory.getItem(candidate.slot()))) {
+            return false;
+         }
          this.selectHotbar(candidate.slot());
+         this.releaseActiveUse(player);
          return this.startUsing(InteractionHand.MAIN_HAND);
       }
       if (!this.autoSwapSetting.getValue() || !this.swapTimer.hasElapsed(SWAP_RETRY_MILLIS)) {
          return false;
       }
 
-      int selected = player.getInventory().getSelectedSlot();
+      int selected = inventory.getSelectedSlot();
       int containerSlot = InventoryUtils.toMenuSlot(candidate.slot());
       int freeHotbarSlot = this.findFreeHotbarSlot(selected);
       if (freeHotbarSlot == -1) {
@@ -428,6 +447,7 @@ public class AutoEatModule extends Module {
          }
          this.swapContainerSlotWithHotbar(containerSlot, selected);
          this.swapTimer.reset();
+         this.releaseActiveUse(player);
          return this.startUsing(InteractionHand.MAIN_HAND);
       }
 
@@ -438,7 +458,18 @@ public class AutoEatModule extends Module {
       // food is already in the hotbar. Use it in the same tick; otherwise
       // the module idles with eating=false and other modules can steal the
       // slot, which turns into an endless swap fight.
+      this.releaseActiveUse(player);
       return this.startUsing(InteractionHand.MAIN_HAND);
+   }
+
+   private void releaseActiveUse(LocalPlayer player) {
+      // Only drop the current use when the bite is actually starting. The old
+      // call site released the held shield/bow/block before the swap timer
+      // check, so a cooling-down swap cancelled the use every tick without
+      // ever producing a bite.
+      if (player.isUsingItem()) {
+         ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(player);
+      }
    }
 
    private int findFreeHotbarSlot(int selected) {
@@ -460,7 +491,9 @@ public class AutoEatModule extends Module {
       if (selected == slot) {
          return;
       }
-      if (this.eatingHotbarSlot == -1) {
+      if (this.eatingHotbarSlot == -1 || selected != this.eatingHotbarSlot) {
+         // A manual slot change between two bites becomes the new restore
+         // target; otherwise SwapBack would jump to a slot the player left.
          this.previousSelectedSlot = selected;
       }
       this.eatingHotbarSlot = slot;
@@ -547,24 +580,59 @@ public class AutoEatModule extends Module {
          return false;
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (!foodProperties.canAlwaysEat() && player.getFoodData().getFoodLevel() >= 20) {
+      // Use the vanilla gate so creative mode behaves like a real bite.
+      if (!player.canEat(foodProperties.canAlwaysEat())) {
          return false;
+      }
+      if (stack.is(Items.CHORUS_FRUIT)) {
+         // Chorus is the escape item, not a meal: it is never gated by the
+         // food whitelist, but an explicit blacklist still vetoes it.
+         return this.shouldEscape() && !this.isBlacklisted(stack);
       }
       if (!ListFilterMode.matches(this.modeSetting.getValue(), stack.getItem(), this.itemsSetting.getValue())) {
          return false;
       }
-      if (stack.is(Items.CHORUS_FRUIT) && !this.shouldEscape()) {
+      // Rotten flesh, spider eyes, pufferfish, chicken and poisonous potatoes
+      // all hide a debuff in their consume effects. With Mode=Any the old
+      // check ate them; an explicit whitelist is the only opt-in.
+      if (this.hasHarmfulConsumeEffect(stack) && !this.isExplicitlyWhitelisted(stack)) {
          return false;
+      }
+      return true;
+   }
+
+   private boolean isBlacklisted(ItemStack stack) {
+      return this.modeSetting.getValue() == ListFilterMode.BLACKLIST
+         && this.itemsSetting.getValue().contains(stack.getItem());
+   }
+
+   private boolean isExplicitlyWhitelisted(ItemStack stack) {
+      return this.modeSetting.getValue() == ListFilterMode.WHITELIST
+         && this.itemsSetting.getValue().contains(stack.getItem());
+   }
+
+   private boolean hasHarmfulConsumeEffect(ItemStack stack) {
+      Consumable consumable = stack.get(DataComponents.CONSUMABLE);
+      if (consumable != null) {
+         for (ConsumeEffect consumeEffect : consumable.onConsumeEffects()) {
+            if (consumeEffect instanceof ApplyStatusEffectsConsumeEffect statusEffects) {
+               for (MobEffectInstance effect : statusEffects.effects()) {
+                  if (!effect.getEffect().value().isBeneficial()) {
+                     return true;
+                  }
+               }
+            }
+         }
       }
       SuspiciousStewEffects stewEffects = stack.get(DataComponents.SUSPICIOUS_STEW_EFFECTS);
       if (stewEffects != null) {
          for (Entry stewEffect : stewEffects.effects()) {
             if (!stewEffect.effect().value().isBeneficial()) {
-               return false;
+               return true;
             }
          }
       }
-      return true;
+      return false;
    }
 
    private boolean isFood(ItemStack stack) {
@@ -592,24 +660,29 @@ public class AutoEatModule extends Module {
    }
 
    private boolean shouldEscape() {
-      if (!this.autoEscapeSetting.getValue() || !this.escapeTimer.hasElapsed(1000L)) {
+      if (!this.autoEscapeSetting.getValue() || !this.escapeTimer.hasElapsed(ESCAPE_COOLDOWN_MILLIS)) {
          return false;
       }
       int healthThreshold = this.healthSetting.getValue();
       if (healthThreshold <= 0 || EntityUtils.getPlayerHealthWithAbsorption() > healthThreshold) {
          return false;
       }
+      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      if (!localPlayer.isAlive() || localPlayer.isSpectator()) {
+         return false;
+      }
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      SocialRegistry socialRegistry = ClientContext.socialRegistry;
       for (Player candidatePlayer : level.players()) {
-         LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
-         float distanceToLocalPlayer = candidatePlayer.distanceTo(localPlayer);
-         float escapeRadius = 12.0F;
-         if (distanceToLocalPlayer <= escapeRadius) {
-            SocialRegistry playerExclusionFilter = ClientContext.socialRegistry;
-            if (!playerExclusionFilter.isFriendPlayer(candidatePlayer)
-               && candidatePlayer != ClientAccess.cnclientMinecraft.player) {
-               return true;
-            }
+         if (candidatePlayer == localPlayer
+            || candidatePlayer.isSpectator()
+            || !candidatePlayer.isAlive()
+            || localPlayer.isAlliedTo(candidatePlayer)
+            || socialRegistry.isFriendPlayer(candidatePlayer)) {
+            continue;
+         }
+         if (candidatePlayer.distanceToSqr(localPlayer) <= ESCAPE_RADIUS_SQUARED) {
+            return true;
          }
       }
       return false;
@@ -644,9 +717,7 @@ public class AutoEatModule extends Module {
       this.pauseBaritoneSetting.hideWithoutBaritone();
    }
 
-   private enum FoodGoal {
-      HUNGER,
-      HEALTH
+   private record FoodGoal(boolean hungry, boolean lowHealth) {
    }
 
    private record FoodCandidate(
