@@ -211,7 +211,7 @@ public class MiddleClickModule extends Module {
    }
 
    public MiddleClickModule() {
-      super("MiddleClick", "Middle click actions.", ModuleCategory.MISC, new String[0]);
+      super("MiddleClick", "Middle click actions.", ModuleCategory.PLAYER, new String[0]);
       this.friendsSetting = this.add(new BooleanSetting("Friends", true));
       BooleanSetting fireworks = new BooleanSetting("Fireworks", true);
       fireworks.markVisibilityDependency();

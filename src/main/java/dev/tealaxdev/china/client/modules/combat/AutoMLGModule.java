@@ -31,7 +31,7 @@ public class AutoMLGModule extends Module {
    private BlockPos placedPosition;
 
    public AutoMLGModule() {
-      super("AutoMLG", "Places blocks below you to prevent fall damage.", ModuleCategory.COMBAT, new String[0]);
+      super("AutoMLG", "Places blocks below you to prevent fall damage.", ModuleCategory.MOVEMENT, new String[0]);
       this.modeSetting = this.add(new EnumSetting<>("Mode", ModeChoice.WATER));
       this.thresholdSetting = this.add(new NumberSetting<>("Threshold", 4.0F, 3.0F, 15.0F));
       this.anchorSetting = this.add(new BooleanSetting("AnchorPlayer", false));

@@ -67,7 +67,7 @@ public class AutoRespawnModule extends Module {
    }
 
    public AutoRespawnModule() {
-      super("AutoRespawn", "Respawns automatically.", ModuleCategory.MISC, new String[0]);
+      super("AutoRespawn", "Respawns automatically.", ModuleCategory.PLAYER, new String[0]);
       Boolean sayDefault = false;
       BooleanSetting say = new BooleanSetting("Say", sayDefault);
       say.markVisibilityDependency();

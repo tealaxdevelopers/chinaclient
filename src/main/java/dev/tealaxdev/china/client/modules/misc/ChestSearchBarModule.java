@@ -94,7 +94,7 @@ public class ChestSearchBarModule extends Module {
    }
 
    public ChestSearchBarModule() {
-      super("ChestSearchBar", "Highlights items in chests and shulker boxes.", ModuleCategory.MISC, new String[0]);
+      super("ChestSearchBar", "Highlights items in chests and shulker boxes.", ModuleCategory.RENDER, new String[0]);
       Boolean highlightFullDefault = false;
       this.highlightFullSetting = this.add(new BooleanSetting(("HighlightFull"), highlightFullDefault));
       Boolean chestStealerDefault = false;

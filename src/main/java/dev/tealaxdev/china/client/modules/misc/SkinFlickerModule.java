@@ -160,7 +160,7 @@ public class SkinFlickerModule extends Module {
    }
 
    public SkinFlickerModule() {
-      super("SkinFlicker", "Flicks your skin parts.", ModuleCategory.MISC, new String[]{"skinblinker"});
+      super("SkinFlicker", "Flicks your skin parts.", ModuleCategory.RENDER, new String[]{"skinblinker"});
       this.modeSetting = this.add(new EnumSetting<>("Mode", ModeChoice.FULL));
       this.capeSetting = this.add(new BooleanSetting("Cape", false));
       this.delaySetting = this.add(new NumberSetting<>("Delay", 1.0F, 0.0F, 10.0F).withUnit("s"));

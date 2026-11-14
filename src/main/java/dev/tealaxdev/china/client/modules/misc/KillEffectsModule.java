@@ -343,7 +343,7 @@ public class KillEffectsModule extends Module {
    }
 
    public KillEffectsModule() {
-      super("KillEffects", "Does various things when someone dies.", ModuleCategory.MISC, new String[0]);
+      super("KillEffects", "Does various things when someone dies.", ModuleCategory.RENDER, new String[0]);
       Boolean killSoundDefault = false;
       BooleanSetting killSoundDefinition = new BooleanSetting(("KillSound"), killSoundDefault);
       killSoundDefinition.markVisibilityDependency();

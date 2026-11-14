@@ -56,7 +56,7 @@ public class HeavenModule extends Module {
    }
 
    public HeavenModule() {
-      super("Heaven", "Brings you to heaven after you die.", ModuleCategory.MISC, new String[0]);
+      super("Heaven", "Brings you to heaven after you die.", ModuleCategory.RENDER, new String[0]);
    }
 
 }

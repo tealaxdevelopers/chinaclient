@@ -63,7 +63,7 @@ public class SwingModule extends Module {
    }
 
    public SwingModule() {
-      super("Swing", "Changes your swinging hand.", ModuleCategory.MISC, new String[0]);
+      super("Swing", "Changes your swinging hand.", ModuleCategory.RENDER, new String[0]);
       SwingModule.HandChoice defaultHand = SwingModule.HandChoice.MAINHAND;
       this.handSetting = this.add(new EnumSetting<>(("Hand"), defaultHand));
       SwingModule.TypeChoice defaultType = SwingModule.TypeChoice.VANILLA;

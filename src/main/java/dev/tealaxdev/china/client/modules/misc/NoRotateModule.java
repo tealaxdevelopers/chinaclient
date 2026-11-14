@@ -164,7 +164,7 @@ public class NoRotateModule extends Module {
    }
 
    public NoRotateModule() {
-      super("NoRotate", "Cancels the rotations server sets for you.", ModuleCategory.MISC, new String[0]);
+      super("NoRotate", "Cancels the rotations server sets for you.", ModuleCategory.PLAYER, new String[0]);
       NoRotateModule.InBlocksChoice inBlocksDefault = NoRotateModule.InBlocksChoice.OFF;
       this.inBlocksSetting = this.add(new EnumSetting<>("InBlocks", inBlocksDefault));
    }

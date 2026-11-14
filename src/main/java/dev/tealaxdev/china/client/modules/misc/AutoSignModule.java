@@ -277,7 +277,7 @@ public class AutoSignModule extends Module {
    }
 
    public AutoSignModule() {
-      super("AutoSign", ModuleCategory.MISC, new String[0]);
+      super("AutoSign", ModuleCategory.PLAYER, new String[0]);
       this.fancyDateSetting = this.add(new BooleanSetting("FancyDate", true));
       this.onlyEmptySetting = this.add(new BooleanSetting("OnlyEmpty", false));
       this.delaySetting = this.add(new NumberSetting<>("Delay", 0.0F, 0.0F, 5.0F).withUnit("s"));

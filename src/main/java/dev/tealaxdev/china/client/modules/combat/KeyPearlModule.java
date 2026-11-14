@@ -193,7 +193,7 @@ public class KeyPearlModule extends Module {
    }
 
    public KeyPearlModule() {
-      super("KeyPearl", "Throws an ender pearl.", ModuleCategory.COMBAT, new String[0]);
+      super("KeyPearl", "Throws an ender pearl.", ModuleCategory.MOVEMENT, new String[0]);
 
       this.noEntityTraceSetting = this.add(new BooleanSetting("NoEntityTrace", true));
       this.solidSetting = this.add(new BooleanSetting("Solid", true));

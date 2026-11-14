@@ -244,7 +244,7 @@ public class AntiAimModule extends Module {
    }
 
    public AntiAimModule() {
-      super("AntiAim", "Sets your rotations server-side.", ModuleCategory.MISC, new String[0]);
+      super("AntiAim", "Sets your rotations server-side.", ModuleCategory.COMBAT, new String[0]);
       this.yawEnabledSetting = this.add(new BooleanSetting("Yaw", false).markVisibilityDependency());
       this.yawModeSetting = this.add(new EnumSetting<>("Yaw", AntiAimModule.YawChoice.JITTER).dependsOn(this.yawEnabledSetting));
       Predicate<Object> showSpinSpeed = ignored -> this.yawModeSetting.getValue() == AntiAimModule.YawChoice.SPIN;
