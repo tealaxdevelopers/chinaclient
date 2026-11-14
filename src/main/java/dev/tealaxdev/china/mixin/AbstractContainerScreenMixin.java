@@ -188,16 +188,12 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    private boolean cnclient$renderTooltipWithEvent(
       GuiGraphicsExtractor graphics, Font font, List text, Optional image, int tooltipX, int tooltipY, Identifier background
    ) {
-      if (this.cnclient$cachedHoveredSlot != null
-         && cnclient$tooltips.shouldInspectContents(
-            this.cnclient$cachedHoveredSlot.getItem()
-         )) {
-         tooltipX = this.cnclient$tooltipX;
-         tooltipY = this.cnclient$tooltipY;
-      } else {
-         this.cnclient$tooltipX = tooltipX;
-         this.cnclient$tooltipY = tooltipY;
-      }
+      // Keep the cached tooltip coordinates in sync with the current mouse
+      // every frame so an inspected container does not freeze its preview on
+      // the first hovered position (which could sit at the screen edge and
+      // make the wide preview overflow off-screen).
+      this.cnclient$tooltipX = tooltipX;
+      this.cnclient$tooltipY = tooltipY;
 
       List components = TooltipComponentCapture.captureComponents(graphics, text, image);
       AbstractContainerScreenRenderTooltipEvent event = new AbstractContainerScreenRenderTooltipEvent(

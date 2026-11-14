@@ -105,9 +105,13 @@ public class MeshBuffer implements VertexConsumer {
 
    public static void draw(BufferBuilder builder) {
       if (builder != null) {
-         MeshData mesh = builder.build();
-         if (mesh != null) {
-            MeshDrawContext.draw(mesh);
+         try {
+            MeshData mesh = builder.build();
+            if (mesh != null) {
+               MeshDrawContext.draw(mesh);
+            }
+         } catch (IllegalStateException ignored) {
+            // Buffer was never begun or already flushed; nothing to draw.
          }
       }
    }
@@ -130,10 +134,14 @@ public class MeshBuffer implements VertexConsumer {
 
    public void draw(RenderType renderType) {
       if (this.builder != null) {
-         MeshData mesh = this.builder.build();
-         this.builder = null;
-         if (mesh != null) {
-            renderType.draw(mesh);
+         try {
+            MeshData mesh = this.builder.build();
+            this.builder = null;
+            if (mesh != null) {
+               renderType.draw(mesh);
+            }
+         } catch (IllegalStateException ignored) {
+            this.builder = null;
          }
       }
    }
