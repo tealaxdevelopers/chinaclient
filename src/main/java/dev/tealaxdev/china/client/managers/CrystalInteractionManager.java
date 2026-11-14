@@ -68,7 +68,11 @@ public class CrystalInteractionManager implements ClientAccess {
 
    private boolean selectWeaknessWeapon() {
       AutoEatModule autoEat = ClientContext.getModule(AutoEatModule.class);
-      if (autoEat != null && autoEat.isEating()) {
+      if (autoEat != null
+         && autoEat.isToggled()
+         && ClientAccess.cnclientMinecraft.player != null
+         && ClientAccess.cnclientMinecraft.player.isUsingItem()
+         && ClientAccess.cnclientMinecraft.player.getUseItem().has(DataComponents.FOOD)) {
          // Do not steal the hand while AutoEat is consuming; changing the
          // selected slot cancels the food use and restarts the swap loop.
          return false;

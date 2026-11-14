@@ -67,6 +67,7 @@ import java.util.stream.Stream;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -655,7 +656,11 @@ public abstract class PlacementModule extends Module {
       if (positions.isEmpty()) {
          return;
       }
-      if (autoEatModule != null && autoEatModule.isEating()) {
+      if (autoEatModule != null
+         && autoEatModule.isToggled()
+         && ClientAccess.cnclientMinecraft.player != null
+         && ClientAccess.cnclientMinecraft.player.isUsingItem()
+         && ClientAccess.cnclientMinecraft.player.getUseItem().has(DataComponents.FOOD)) {
          // Eating owns the selected slot. Placing a block would swap the food
          // out of the hand and cancel the consume, which re-triggers the swap
          // loop on the next tick.
