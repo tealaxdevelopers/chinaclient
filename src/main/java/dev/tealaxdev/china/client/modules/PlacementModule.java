@@ -243,7 +243,7 @@ public abstract class PlacementModule extends Module {
       this.placementRaytraceSetting = this.add(new BooleanSetting("Raytrace", false));
       this.placementRotateSetting = this.add(new BooleanSetting("Rotate", false));
       this.placementAttackSetting = this.add(new BooleanSetting("Attack", true));
-      this.placementAutoDisableSetting = this.add(new BooleanSetting("AutoDisable", false).markAsGroup());
+      this.placementAutoDisableSetting = this.add(new BooleanSetting("AutoDisable", false));
       BooleanSetting jump = new BooleanSetting("Jump", true);
       Setting<?>[] autoDisableDependency = new Setting<?>[]{this.placementAutoDisableSetting};
       this.placementJumpSetting = this.add(jump.dependsOn(autoDisableDependency));

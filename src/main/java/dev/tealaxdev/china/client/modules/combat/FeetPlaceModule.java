@@ -114,9 +114,12 @@ public class FeetPlaceModule extends PlacementModule {
 
    @Override
    protected boolean disableForJumpOrSleep() {
-      return this.recentPositionCorrection
-         ? false
-         : super.disableForJumpOrSleep();
+      // Do not trust the cached flag: it is only refreshed inside the
+      // placement cycle and can stay stale after a teleport correction.
+      if (!ClientContext.serverStateManager.getTeleportAckTimer().hasElapsed(100L)) {
+         return false;
+      }
+      return super.disableForJumpOrSleep();
    }
 
    @Override

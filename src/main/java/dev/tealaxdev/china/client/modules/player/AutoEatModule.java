@@ -186,6 +186,10 @@ public class AutoEatModule extends Module {
          ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(player);
       }
 
+      if (!this.useTimer.hasElapsed(USE_RETRY_MILLIS)) {
+         return;
+      }
+
       FoodCandidate candidate = this.findFood(goal);
       if (candidate == null) {
          this.stopEating();
@@ -409,16 +413,21 @@ public class AutoEatModule extends Module {
       if (freeHotbarSlot != -1) {
          this.swapContainerSlotWithHotbar(containerSlot, freeHotbarSlot);
          this.selectHotbar(freeHotbarSlot);
-      } else {
-         this.swapContainerSlotWithHotbar(containerSlot, selected);
-         if (this.swappedContainerSlot == -1) {
-            this.swappedContainerSlot = containerSlot;
-            this.swappedHotbarSlot = selected;
-         }
+         this.swapTimer.reset();
+         // Container clicks are applied to the local menu immediately, so the
+         // food is already in the hotbar. Use it in the same tick; otherwise
+         // the module idles with eating=false and other modules can steal the
+         // slot, which turns into an endless swap fight.
+         return this.startUsing(InteractionHand.MAIN_HAND);
       }
-      // The food lands in the hand after the server acknowledges the click.
+
+      this.swapContainerSlotWithHotbar(containerSlot, selected);
+      if (this.swappedContainerSlot == -1) {
+         this.swappedContainerSlot = containerSlot;
+         this.swappedHotbarSlot = selected;
+      }
       this.swapTimer.reset();
-      return false;
+      return this.startUsing(InteractionHand.MAIN_HAND);
    }
 
    private int findFreeHotbarSlot(int selected) {
