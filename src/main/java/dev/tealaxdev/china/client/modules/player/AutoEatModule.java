@@ -167,6 +167,14 @@ public class AutoEatModule extends Module {
 
       FoodGoal goal = this.determineGoal(player);
       if (goal == null) {
+         if (this.eating && player.isUsingItem() && this.isFood(player.getUseItem())) {
+            // Never cancel a bite halfway through. Health regen, absorption
+            // or a threshold tick can make the goal vanish mid-use; releasing
+            // here re-selects the same food on the next tick and looks like a
+            // swap loop that never eats.
+            this.pauseBaritone(player);
+            return;
+         }
          this.stopEating();
          return;
       }
