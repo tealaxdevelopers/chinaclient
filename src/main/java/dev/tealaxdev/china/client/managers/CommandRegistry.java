@@ -94,6 +94,8 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
       this.registerCommand(new dev.tealaxdev.china.client.commands.GlobalCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.HelpCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.HighlightCommand());
+this.registerCommand(new dev.tealaxdev.china.client.commands.IgnoreCommand());
+this.registerCommand(new dev.tealaxdev.china.client.commands.IgnoresCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.KitCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.MacroCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.NamehistoryCommand());
