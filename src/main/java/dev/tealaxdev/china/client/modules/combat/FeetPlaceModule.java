@@ -88,6 +88,7 @@ public class FeetPlaceModule extends PlacementModule {
    private final Setting<BlockIgnoreMode> blockIgnoreSetting;
    private final Setting<Boolean> onlyObbySetting;
    private final Setting<Boolean> instantSetting;
+private final Setting<Boolean> phasedSetting;
    private final FeetPlaceFireworkSupport fireworkSupport;
    private final ElapsedTimer crystalCountTimer;
    private boolean recentPositionCorrection;
@@ -229,7 +230,7 @@ public class FeetPlaceModule extends PlacementModule {
       BlockPos placementPosition = ClientContext.worldStateManager.getUnconfirmedBreak();
 
       if (ClientContext.holeManager.intersectsHole(position)) {
-         if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (!this.phasedSetting.getValue() && !ClientAccess.cnclientMinecraft.player.onGround()) {
             return true;
          }
       }
@@ -293,7 +294,7 @@ public class FeetPlaceModule extends PlacementModule {
    }
 
    public static boolean centerPlayer() {
-      if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+       if (!ClientAccess.cnclientMinecraft.player.onGround()) {
          return false;
       }
 
@@ -737,6 +738,7 @@ public class FeetPlaceModule extends PlacementModule {
       this.blockIgnoreSetting = this.add(new EnumSetting<>("BlockIgnore", BlockIgnoreMode.NONE));
       this.onlyObbySetting = this.add(new BooleanSetting("OnlyObby", false));
       this.instantSetting = this.add(new BooleanSetting("Instant", false));
+this.phasedSetting = this.add(new BooleanSetting("Phased", false));
       this.fireworkSupport = new FeetPlaceFireworkSupport();
       this.crystalCountTimer = new ElapsedTimer();
 

@@ -36,6 +36,7 @@ public class SelfTrapModule extends AutoTrapModule {
    private Setting<Boolean> onlyHoleSetting;
    private Setting<Boolean> onlyStandingSetting;
    private Setting<Boolean> smartSetting;
+protected Setting<Boolean> phasedSetting;
    protected Setting<Float> enemyRangeSetting;
 
    @Override
@@ -51,6 +52,8 @@ public class SelfTrapModule extends AutoTrapModule {
       this.onlyStandingSetting = this.add(onlyStandingEditor);
 
       BooleanSetting smartEditor = new BooleanSetting("Smart", false);
+BooleanSetting phasedEditor = new BooleanSetting("Phased", false);
+this.phasedSetting = this.add(phasedEditor);
       Setting<Boolean> smartDependency = smartEditor.markVisibilityDependency();
       this.smartSetting = this.add(smartDependency);
 
@@ -123,7 +126,7 @@ public class SelfTrapModule extends AutoTrapModule {
       List placements = super.getPlacementPositions();
       placements.removeIf((java.util.function.Predicate<net.minecraft.core.BlockPos>)this::shouldSkipUnsupportedPlacement);
 
-      if (this.onlyStandingSetting.getValue() && PlayerStateUtils.isLocalHeightBelowOne()) {
+      if (this.onlyStandingSetting.getValue() && !this.phasedSetting.getValue() && PlayerStateUtils.isLocalHeightBelowOne()) {
          return Collections.emptyList();
       }
       if (this.smartSetting.getValue()) {
