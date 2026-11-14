@@ -294,7 +294,11 @@ public abstract class GameRendererMixin {
          return;
       }
       GuiProjectionUtils.beginGuiProjection();
-      this.renderClientHud(graphics, manageProjection);
+      // Always lay the HUD out from the vanilla HUD extractor. Using the
+      // screen's extractor made the HUD inherit the ClickGUI/GUI-scale pose
+      // and the watermark jumped when the screen closed.
+      GuiGraphicsExtractor hudSource = this.hudGraphics != null ? this.hudGraphics : graphics;
+      this.renderClientHud(hudSource, manageProjection);
       if (manageProjection) {
          GuiProjectionUtils.restoreProjection();
       }
@@ -324,7 +328,8 @@ public abstract class GameRendererMixin {
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
       if (ClientAccess.cnclientMinecraft.level != null
          && !ClientAccess.cnclientMinecraft.options.hideGui
-         && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()) {
+         && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()
+         && !(this.minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen)) {
          GuiProjectionUtils.beginGuiProjection();
          HudRenderEvent.Before event = HudRenderEvent.Before.create(
             poses, graphics, RenderUtils.getPartialTick()
@@ -439,7 +444,10 @@ public abstract class GameRendererMixin {
       }
 
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
-      if (!ClientAccess.cnclientMinecraft.options.hideGui
+      boolean containerScreen = ClientAccess.cnclientMinecraft.screen
+         instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+      if (!containerScreen
+         && !ClientAccess.cnclientMinecraft.options.hideGui
          && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()) {
          HudRenderEvent hudEvent = HudRenderEvent.create(
             poses, graphics, RenderUtils.getPartialTick()
@@ -448,6 +456,9 @@ public abstract class GameRendererMixin {
             .post(hudEvent);
       }
 
+      // Unconditional stays active so GUI background blur and chat input
+      // overlays keep working; only the widget/HUD layer is hidden in
+      // container screens.
       HudRenderEvent.Unconditional unconditionalEvent = HudRenderEvent.Unconditional.create(
          poses, graphics, RenderUtils.getPartialTick()
       );

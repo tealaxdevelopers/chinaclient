@@ -10,6 +10,7 @@
 package dev.tealaxdev.china.client.modules.hud;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.render.GuiDeferredDraws;
 import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.PostProcessShaderPass;
@@ -64,7 +65,17 @@ public class PlayerModelModule extends HudWidgetModule {
          float x = 25.0F;
          float y = 40.0F;
          float scaleArgument = 35.0F;
-         renderEntityPreview(poses, x, y, scaleArgument, modelTranslation, rotation, player);
+         // The player preview renders into POST_TARGET and is blitted later;
+         // in the GUI extract phase the submit/blit order is reversed, so
+         // queue the whole sequence for the deferred drain.
+         PoseStack deferredPose = new PoseStack();
+         deferredPose.last().pose().set(poses.last().pose());
+         deferredPose.last().normal().set(poses.last().normal());
+         GuiDeferredDraws.submitTask(
+            () -> renderEntityPreview(
+               deferredPose, x, y, scaleArgument, modelTranslation, rotation, player
+            )
+         );
       }
    }
 
