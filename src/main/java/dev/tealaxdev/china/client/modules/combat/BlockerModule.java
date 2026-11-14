@@ -94,25 +94,32 @@ public class BlockerModule extends PlacementModule {
       return occupiedColumns == 1;
    }
 
+   private List<BlockPos> getCevPositions() {
+      ArrayList<BlockPos> positions = new ArrayList<>();
+
+      for (BlockPos occupiedPosition : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.cnclientMinecraft.player)) {
+         positions.add(occupiedPosition.above(2));
+         positions.add(occupiedPosition.above(3));
+      }
+
+      if (this.extendedSetting.getValue()) {
+         for (BlockPos surroundPosition : PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player)) {
+            positions.add(surroundPosition.above());
+         }
+      }
+
+      return positions;
+   }
+
    private List<BlockPos> getTargetOffsets() {
       ArrayList<BlockPos> offsets = new ArrayList<>();
-      Collection<BlockPos> surroundPositions = PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player);
 
       if (this.surroundSetting.getValue()) {
-         offsets.addAll(surroundPositions);
+         offsets.addAll(PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player));
       }
 
       if (this.cevSetting.getValue()) {
-         for (BlockPos position : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.cnclientMinecraft.player)) {
-            offsets.add(position.above(2));
-            offsets.add(position.above(3));
-         }
-
-         if (this.extendedSetting.getValue()) {
-            for (BlockPos position : surroundPositions) {
-               offsets.add(position.above());
-            }
-         }
+         offsets.addAll(this.getCevPositions());
       }
 
       return offsets;
@@ -196,20 +203,25 @@ public class BlockerModule extends PlacementModule {
          }
       }
 
-      // A crystal sitting on one of the protected offsets must be destroyed,
-      // not covered with obsidian. Add those offsets to the candidate list so
-      // PlacementModule.attackCrystalsAtPositions() can pop them even when no
-      // block-damage trigger fired for the position.
+      // Only crystals sitting on the Cev offsets are popped proactively.
+      // The surround blocks stay untouched unless they are a real placement
+      // target (the base PlacementModule attack pass handles those), so the
+      // Blocker does not detonate random crystals next to the player.
       if (this.placementAttackSetting.getValue()) {
-         for (BlockPos protectedPosition : this.getTargetOffsets()) {
-            if (!placements.contains(protectedPosition)
-               && BlockInteractionUtils.findCrystalAt(protectedPosition) != null) {
-               placements.add(protectedPosition);
+         for (BlockPos cevPosition : this.getCevPositions()) {
+            if (!placements.contains(cevPosition)
+               && BlockInteractionUtils.findCrystalAt(cevPosition) != null) {
+               placements.add(cevPosition);
             }
          }
       }
 
       return placements;
+   }
+
+   @Override
+   protected boolean shouldAttackCrystalAt(BlockPos position) {
+      return this.cevSetting.getValue() && this.getCevPositions().contains(position);
    }
 
    private boolean isTargetTriggered(BlockPos position) {

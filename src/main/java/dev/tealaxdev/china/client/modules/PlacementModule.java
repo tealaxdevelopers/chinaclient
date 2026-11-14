@@ -871,6 +871,10 @@ public abstract class PlacementModule extends Module {
       return slotUsable;
    }
 
+   protected boolean shouldAttackCrystalAt(BlockPos position) {
+      return true;
+   }
+
    protected void attackCrystalsAtPositions(List positions) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
@@ -894,6 +898,10 @@ public abstract class PlacementModule extends Module {
          }
 
          crystalPositions.add(blockPos);
+         if (!this.shouldAttackCrystalAt(blockPos)) {
+            continue;
+         }
+
          double distance = eyePosition.distanceToSqr(crystal.position());
          if (distance < nearestDistance) {
             nearestDistance = distance;
