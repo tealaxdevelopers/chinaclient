@@ -15,6 +15,7 @@ import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.utils.world.BlockBreakTracker;
+import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
 import dev.tealaxdev.china.client.utils.world.BlockStateUtils;
 import dev.tealaxdev.china.client.modules.PlacementModule;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
@@ -191,6 +192,19 @@ public class BlockerModule extends PlacementModule {
          } else {
             if (this.faceSetting.getValue()) {
                placements.add(triggeredTarget.above());
+            }
+         }
+      }
+
+      // A crystal sitting on one of the protected offsets must be destroyed,
+      // not covered with obsidian. Add those offsets to the candidate list so
+      // PlacementModule.attackCrystalsAtPositions() can pop them even when no
+      // block-damage trigger fired for the position.
+      if (this.placementAttackSetting.getValue()) {
+         for (BlockPos protectedPosition : this.getTargetOffsets()) {
+            if (!placements.contains(protectedPosition)
+               && BlockInteractionUtils.findCrystalAt(protectedPosition) != null) {
+               placements.add(protectedPosition);
             }
          }
       }

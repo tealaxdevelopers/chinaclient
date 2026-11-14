@@ -19,6 +19,7 @@ import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.utils.combat.BlockRaycastClassifier;
 import dev.tealaxdev.china.client.utils.combat.BlockRaycastContext;
 import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
+import dev.tealaxdev.china.client.utils.combat.EndCrystalState;
 import dev.tealaxdev.china.client.utils.combat.RaycastUtils;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
@@ -78,6 +79,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -115,6 +117,8 @@ public abstract class PlacementModule extends Module {
    protected final Setting<Float> placementFadeTimeSetting;
    private final ElapsedTimer placementTimer;
    private final ElapsedTimer attackTimer;
+   private final ElapsedTimer crystalAttackRetryTimer;
+   private int lastCrystalAttackEntityId;
    private Vec3 lastPlacementHitPosition;
    private Direction placementDirection;
    private Entity pendingAttackEntity;
@@ -272,6 +276,8 @@ public abstract class PlacementModule extends Module {
       this.placementFadeTimeSetting = this.add(fadeTime.dependsOn(fadeDependencies));
       this.placementTimer = new ElapsedTimer();
       this.attackTimer = new ElapsedTimer();
+      this.crystalAttackRetryTimer = new ElapsedTimer();
+      this.lastCrystalAttackEntityId = -1;
       FeatureBoxRenderer renderer = ClientContext.featureBoxRenderer;
       FeatureBoxRenderer.RenderConfiguration renderConfiguration = new FeatureBoxRenderer.RenderConfiguration(
          this, this.placementFillSetting, this.placementOutlineSetting, this.placementLineWidthSetting, this.placementFadeTimeSetting,
@@ -456,6 +462,8 @@ public abstract class PlacementModule extends Module {
                   if (!attackManagerSnapshot.attackEntity(packetEntityId, true)) {
                      return;
                   }
+                  this.lastCrystalAttackEntityId = packetEntityId;
+                  this.crystalAttackRetryTimer.reset();
                   break;
                }
             }
@@ -633,11 +641,14 @@ public abstract class PlacementModule extends Module {
    }
 
    protected void placePositions(List positions) {
+      // Crystals blocking a target position must be destroyed first; the
+      // attack pass also removes those positions so no block is placed into
+      // the crystal.
+      this.attackCrystalsAtPositions(positions);
       if (positions.isEmpty()) {
          return;
       }
 
-      this.attackCrystalsAtPositions(positions);
       int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
       InventoryUtils.SwapSlot blockSlot = this.findPlacementSwapSlot();
       PlacementModule.PlacementAngles previousAngles = null;
@@ -861,57 +872,87 @@ public abstract class PlacementModule extends Module {
    }
 
    protected void attackCrystalsAtPositions(List positions) {
-      Iterator positionIterator = positions.iterator();
-
-      while (positionIterator.hasNext()) {
-         BlockPos blockPos = (BlockPos)positionIterator.next();
-
-         if (!this.placementAttackSetting.getValue()) {
-            continue;
-         }
-         ElapsedTimer attackTimerSnapshot = this.attackTimer;
-
-         long attackDelayMillis = ClientContext.crystalInteractionManager.getAttackDelayMillis();
-         if (!attackTimerSnapshot.hasElapsed(attackDelayMillis)) {
-            continue;
-         }
-
-         int attackRange = ClientContext.crystalInteractionManager.getMinimumCrystalAge();
-
-         this.pendingAttackEntity = BlockInteractionUtils.attackCrystalAt(
-            blockPos, attackRange
-         );
-         if (this.pendingAttackEntity == null) {
-            // Attack missed (ghost/already dead crystal): reset timer to throttle packet spam
-            this.attackTimer.reset();
-            continue;
-         }
-
-         if (RotationManager.isMovementSyncEnabled()) {
-            float[] targetAngles = RotationManager.getRotationsToEntity(
-               this.pendingAttackEntity
-            );
-            RotationManager rotationManagerSnapshot = ClientContext.rotationManager;
-            int rotationPriority = this.getPlacementRotationPriority() + 1;
-            rotationManagerSnapshot.requestRotation(targetAngles, rotationPriority);
-         }
-
-         if (this.shouldDiscardAttackedCrystal() && this.pendingAttackEntity != null && this.pendingAttackEntity.isAlive()) {
-            ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
-                  Entity toDiscard = this.pendingAttackEntity;
-                  if (toDiscard != null) {
-                     toDiscard.discard();
-                  }
-               });
-         } else if (this.pendingAttackEntity == null || !this.pendingAttackEntity.isAlive()) {
-            this.pendingAttackEntity = null;
-         }
-
-         attackTimerSnapshot = this.attackTimer;
-
-         attackTimerSnapshot.reset();
-         break;
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
       }
+
+      // Find every target position that currently contains an end crystal.
+      // Those positions are removed from the placement list even while the
+      // attack timer is cooling down: a block can never be placed inside a
+      // crystal, and the crystal has to be destroyed instead.
+      ArrayList<BlockPos> crystalPositions = new ArrayList<>();
+      EndCrystal nearestCrystal = null;
+      double nearestDistance = Double.MAX_VALUE;
+      Vec3 eyePosition = player.getEyePosition();
+
+      for (Object rawPosition : positions) {
+         BlockPos blockPos = (BlockPos)rawPosition;
+         EndCrystal crystal = BlockInteractionUtils.findCrystalAt(blockPos);
+         if (crystal == null) {
+            continue;
+         }
+
+         crystalPositions.add(blockPos);
+         double distance = eyePosition.distanceToSqr(crystal.position());
+         if (distance < nearestDistance) {
+            nearestDistance = distance;
+            nearestCrystal = crystal;
+         }
+      }
+
+      if (!crystalPositions.isEmpty()) {
+         positions.removeAll(crystalPositions);
+      }
+
+      if (nearestCrystal == null || !this.placementAttackSetting.getValue()) {
+         return;
+      }
+
+      // Do not re-attack the same crystal before the previous attack packet
+      // has had a chance to remove it server-side.
+      if (nearestCrystal.getId() == this.lastCrystalAttackEntityId
+         && !this.crystalAttackRetryTimer.hasElapsed(150L)) {
+         return;
+      }
+
+      long attackDelayMillis = ClientContext.crystalInteractionManager.getAttackDelayMillis();
+      if (!this.attackTimer.hasElapsed(attackDelayMillis)) {
+         return;
+      }
+
+      int minimumAge = ClientContext.crystalInteractionManager.getMinimumCrystalAge();
+      if (nearestCrystal.tickCount < minimumAge) {
+         return;
+      }
+
+      if (!ClientContext.crystalInteractionManager.attackEntity(nearestCrystal.getId())) {
+         return;
+      }
+
+      this.pendingAttackEntity = nearestCrystal;
+      this.lastCrystalAttackEntityId = nearestCrystal.getId();
+      this.crystalAttackRetryTimer.reset();
+      ((EndCrystalState)nearestCrystal).setClientAttacked(true);
+      player.resetOnlyAttackStrengthTicker();
+
+      if (RotationManager.isMovementSyncEnabled()) {
+         float[] targetAngles = RotationManager.getRotationsToEntity(nearestCrystal);
+         ClientContext.rotationManager.requestRotation(
+            targetAngles, this.getPlacementRotationPriority() + 1
+         );
+      }
+
+      EndCrystal attackedCrystal = nearestCrystal;
+      if (this.shouldDiscardAttackedCrystal() && attackedCrystal.isAlive()) {
+         ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+            if (attackedCrystal.isAlive()) {
+               attackedCrystal.discard();
+            }
+         });
+      }
+
+      this.attackTimer.reset();
    }
 
    protected void ignoreMissingPlacementBlocks() {

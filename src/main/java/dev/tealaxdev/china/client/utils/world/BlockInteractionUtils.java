@@ -351,20 +351,34 @@ public final class BlockInteractionUtils implements ClientAccess {
       return null;
    }
 
-   public static Entity attackCrystalAt(BlockPos position, int minimumAge) {
+   public static EndCrystal findCrystalAt(BlockPos position) {
+      return findCrystalAt(position, Integer.MIN_VALUE);
+   }
+
+   public static EndCrystal findCrystalAt(BlockPos position, int minimumAge) {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return null;
+      }
+      AABB blockBounds = new AABB(position);
       for (Entity entity : level.entitiesForRendering()) {
-         if (entity instanceof EndCrystal) {
-            AABB entityBounds = entity.getBoundingBox();
-            AABB blockBounds = new AABB(position);
-            if (entityBounds.intersects(blockBounds) && entity.tickCount >= minimumAge) {
-               attackEntity(entity);
-               return entity;
-            }
+         if (entity instanceof EndCrystal crystal
+            && crystal.tickCount >= minimumAge
+            && crystal.getBoundingBox().intersects(blockBounds)) {
+            return crystal;
          }
       }
 
       return null;
+   }
+
+   public static Entity attackCrystalAt(BlockPos position, int minimumAge) {
+      EndCrystal crystal = findCrystalAt(position, minimumAge);
+      if (crystal == null) {
+         return null;
+      }
+      attackEntity(crystal);
+      return crystal;
    }
 
    public static boolean canPlaceBlock(
