@@ -16,7 +16,6 @@ import dev.tealaxdev.china.client.modules.misc.AntiQuitModule;
 import dev.tealaxdev.china.client.modules.combat.ArrowsModule;
 import dev.tealaxdev.china.client.modules.combat.AutoClickerModule;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
-import dev.tealaxdev.china.client.modules.player.AutoEatModule;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.screens.ConfirmGameCloseScreen;
@@ -51,7 +50,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class MinecraftMixin {
    private static UIModule uiModule = ClientContext.getModule(UIModule.class);
    private static MultiTaskModule multiTaskModule = ClientContext.getModule(MultiTaskModule.class);
-   private static AutoEatModule autoEatModule = ClientContext.getModule(AutoEatModule.class);
    private static AntiQuitModule antiQuitModule = ClientContext.getModule(AntiQuitModule.class);
    private static NoHitDelayModule noHitDelayModule = ClientContext.getModule(NoHitDelayModule.class);
    private static AutoClickerModule autoClickerModule = ClientContext.getModule(AutoClickerModule.class);
@@ -160,14 +158,6 @@ public class MinecraftMixin {
          );
    }
 
-   @ModifyExpressionValue(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
-   private boolean bypassUsingItemForAutoEat(boolean originalUsingItem) {
-      return autoEatModule.isEating()
-            && autoEatModule.isToggled()
-         ? false
-         : originalUsingItem;
-   }
-
    @WrapWithCondition(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;stop()V"))
    private boolean confirmGameClose(Minecraft client) {
       if (antiQuitModule.isToggled()
@@ -234,9 +224,6 @@ public class MinecraftMixin {
       );
       multiTaskModule = (MultiTaskModule)moduleRegistry.getModule(
          MultiTaskModule.class
-      );
-      autoEatModule = (AutoEatModule)moduleRegistry.getModule(
-         AutoEatModule.class
       );
       antiQuitModule = (AntiQuitModule)moduleRegistry.getModule(
          AntiQuitModule.class
