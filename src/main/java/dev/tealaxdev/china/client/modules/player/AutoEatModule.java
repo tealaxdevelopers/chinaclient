@@ -102,12 +102,14 @@ public class AutoEatModule extends Module {
    @Override
    public void onDisable() {
       this.releaseOffhandFood();
+      this.restoreUseKey();
       ClientContext.baritoneBridge.releasePause(this);
    }
 
    @EventHandler
    private void onDisconnect(MinecraftDisconnectEvent event) {
       this.clearState();
+      this.restoreUseKey();
       ClientContext.baritoneBridge.releasePause(this);
    }
 
@@ -137,6 +139,15 @@ public class AutoEatModule extends Module {
 
       if (this.eating && !player.isUsingItem()) {
          this.eating = false;
+         this.restoreUseKey();
+      }
+      if (this.eating
+         && player.isUsingItem()
+         && this.isFood(player.getUseItem())
+         && player.getUseItemRemainingTicks() <= 1) {
+         // The bite ends this tick. Drop the synthetic key now so vanilla's
+         // next keybind pass cannot chain a fresh bite from the held key.
+         this.restoreUseKey();
       }
       if (this.continueUntilFull && (!this.isUntilFullEnabled() || !player.getFoodData().needsFood())) {
          this.continueUntilFull = false;
@@ -509,9 +520,26 @@ public class AutoEatModule extends Module {
       this.useTimer.reset();
       if (result.consumesAction() && player.isUsingItem()) {
          this.eating = true;
+         this.holdUseKey();
          return true;
       }
       return false;
+   }
+
+   private void holdUseKey() {
+      // Vanilla's handleKeybinds releases the bite on the next tick when the
+      // use key is up. A module-started bite must therefore hold the key, or
+      // the use restarts every tick and the food is never consumed.
+      ClientAccess.cnclientMinecraft.options.keyUse.setDown(true);
+      // Drop the synthetic click so restoring the key never starts a stray
+      // use of whatever happens to be in the hand.
+      ClientAccess.cnclientMinecraft.options.keyUse.consumeClick();
+   }
+
+   private void restoreUseKey() {
+      ClientAccess.cnclientMinecraft.options.keyUse.setDown(
+         KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse)
+      );
    }
 
    private void stopEating() {
@@ -522,6 +550,7 @@ public class AutoEatModule extends Module {
    }
 
    private void releaseOwnedUse() {
+      this.restoreUseKey();
       if (this.isWorldUnavailable()) {
          return;
       }
