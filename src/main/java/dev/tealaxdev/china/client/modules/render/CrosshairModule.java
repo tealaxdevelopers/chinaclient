@@ -55,6 +55,8 @@ public class CrosshairModule extends Module {
    @EventHandler(priority = -200)
    private void onRenderHud(HudRenderEvent.Unconditional event) {
       if (this.modeSetting.getValue() != CrosshairMode.CUSTOM) return;
+      // Vanilla hides the crosshair in screens; the custom one should follow.
+      if (ClientAccess.cnclientMinecraft.screen != null) return;
       Identifier debugCrosshair = DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR;
       DebugScreenEntryList debugEntries = ClientAccess.cnclientMinecraft.debugEntries;
       boolean debugCrosshairEnabled = debugEntries.isCurrentlyEnabled(debugCrosshair);

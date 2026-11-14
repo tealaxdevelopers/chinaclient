@@ -77,6 +77,9 @@ public class ArmorAlertModule extends Module {
 
    @EventHandler
    private void onHudRender(HudRenderEvent.Unconditional event) {
+      if (ClientAccess.cnclientMinecraft.screen != null) {
+         return;
+      }
       if (!this.hudSetting.getValue() || this.lowestPercent >= this.percentSetting.getValue()) {
          return;
       }

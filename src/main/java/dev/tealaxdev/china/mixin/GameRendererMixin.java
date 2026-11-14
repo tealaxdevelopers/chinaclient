@@ -329,7 +329,8 @@ public abstract class GameRendererMixin {
       if (ClientAccess.cnclientMinecraft.level != null
          && !ClientAccess.cnclientMinecraft.options.hideGui
          && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()
-         && !(this.minecraft.screen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen)) {
+         && !(this.minecraft.screen != null
+            && !(this.minecraft.screen instanceof ClientScreen))) {
          GuiProjectionUtils.beginGuiProjection();
          HudRenderEvent.Before event = HudRenderEvent.Before.create(
             poses, graphics, RenderUtils.getPartialTick()
@@ -444,9 +445,9 @@ public abstract class GameRendererMixin {
       }
 
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
-      boolean containerScreen = ClientAccess.cnclientMinecraft.screen
-         instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-      if (!containerScreen
+      boolean hudHiddenByScreen = ClientAccess.cnclientMinecraft.screen != null
+         && !(ClientAccess.cnclientMinecraft.screen instanceof ClientScreen);
+      if (!hudHiddenByScreen
          && !ClientAccess.cnclientMinecraft.options.hideGui
          && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()) {
          HudRenderEvent hudEvent = HudRenderEvent.create(
