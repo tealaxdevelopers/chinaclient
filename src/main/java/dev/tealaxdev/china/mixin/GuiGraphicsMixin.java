@@ -9,15 +9,11 @@
 
 package dev.tealaxdev.china.mixin;
 
-import com.llamalad7.mixinextras.sugar.Local;
 import dev.tealaxdev.china.client.ClientContext;
-import dev.tealaxdev.china.client.access.TooltipComponentCapture;
 import dev.tealaxdev.china.client.render.FontActiveTextCollector;
 import dev.tealaxdev.china.client.utils.inventory.ShulkerBoxItemPreview;
 import dev.tealaxdev.china.client.gui.screens.ShulkerPreviewScreen;
 import dev.tealaxdev.china.client.modules.render.TooltipsModule;
-import java.util.List;
-import java.util.Optional;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.ActiveTextCollector;
@@ -25,7 +21,6 @@ import net.minecraft.client.gui.ActiveTextCollector.Parameters;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiGraphicsExtractor.HoveredTextEffects;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -33,7 +28,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -79,24 +73,6 @@ public abstract class GuiGraphicsMixin {
       this.itemCount(font, stack, x, y, ChatFormatting.RED + "0");
       callback.cancel();
       this.renderingPreviewItemCount = false;
-   }
-
-   @Inject(
-      method = "setTooltipForNextFrame(Lnet/minecraft/client/gui/Font;Ljava/util/List;Ljava/util/Optional;II)V",
-      at = @At(
-         value = "INVOKE",
-         target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;setTooltipForNextFrameInternal(Lnet/minecraft/client/gui/Font;Ljava/util/List;IILnet/minecraft/client/gui/screens/inventory/tooltip/ClientTooltipPositioner;Lnet/minecraft/resources/Identifier;Z)V",
-         shift = Shift.BEFORE
-      ),
-      cancellable = true
-   )
-   private void captureTooltipComponents(
-      Font font, List text, Optional image, int tooltipX, int tooltipY, CallbackInfo callback, @Local(ordinal = 1) List components
-   ) {
-      if (TooltipComponentCapture.isCaptureEnabled()) {
-         TooltipComponentCapture.setCapturedComponents(components);
-         callback.cancel();
-      }
    }
 
    @Inject(method = "textRenderer(Lnet/minecraft/client/gui/GuiGraphicsExtractor$HoveredTextEffects;Ljava/util/function/Consumer;)Lnet/minecraft/client/gui/ActiveTextCollector;", at = @At("HEAD"), cancellable = true)

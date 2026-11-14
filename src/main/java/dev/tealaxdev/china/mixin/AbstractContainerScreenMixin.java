@@ -195,7 +195,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       this.cnclient$tooltipX = tooltipX;
       this.cnclient$tooltipY = tooltipY;
 
-      List components = TooltipComponentCapture.captureComponents(graphics, text, image);
+      List components = TooltipComponentCapture.captureComponents(text, image);
       AbstractContainerScreenRenderTooltipEvent event = new AbstractContainerScreenRenderTooltipEvent(
          (Screen)(Object)this,
          components,
