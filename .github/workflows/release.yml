@@ -55,18 +55,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          JAR=$(find build/libs -maxdepth 1 -name 'cnclient-fabric-*.jar' ! -name '*-sources.jar' | head -n1)
-          SOURCES=$(find build/libs -maxdepth 1 -name '*-sources.jar' | head -n1)
-          if [ -z "$JAR" ]; then
+          if ! ls build/libs/cnclient-fabric-*.jar >/dev/null 2>&1; then
             echo "Client jar was not produced"
             exit 1
           fi
-          cp "$JAR" gradlebot-output/server.jar
-          cp "$JAR" "gradlebot-output/$(basename "$JAR")"
-          if [ -n "$SOURCES" ]; then
-            cp "$SOURCES" gradlebot-output/server-sources.jar
-          fi
-          sha256sum gradlebot-output/server.jar > gradlebot-output/server.jar.sha256
+          cp build/libs/cnclient-fabric-*.jar gradlebot-output/
+          ls -l gradlebot-output
 
       - name: Build release notes
         id: notes
@@ -100,10 +94,7 @@ jobs:
           overwrite_files: true
           make_latest: true
           files: |
-            gradlebot-output/server.jar
             gradlebot-output/cnclient-fabric-*.jar
-            gradlebot-output/server-sources.jar
-            gradlebot-output/server.jar.sha256
             gradlebot-output/build.log
 
       - name: Fail job when build failed

@@ -10,14 +10,11 @@ eklenecek yardımcı scriptler için.
 
 1. `main`'e push gelince Ubuntu runner üzerinde JDK 25 kurulur.
 2. `./gradlew build` çalışır; tüm çıktı `build.log` dosyasına yazılır.
-3. Build başarılıysa:
-   - ana jar `server.jar` olarak kopyalanır,
-   - `-sources.jar` `server-sources.jar` olarak kopyalanır,
-   - `server.jar.sha256` üretilir.
+3. Build başarılıysa `build/libs/` içindeki `cnclient-fabric-*.jar` ve
+   `-sources.jar` dosyaları `gradlebot-output/` klasörüne kopyalanır.
 4. Release tag'i ve başlığı **kısa commit SHA'sıdır** (ilk 7 hane).
 5. Release notu, o commit'in mesajıdır; altına commit SHA, branch, build durumu ve Java sürümü eklenir.
-6. Release'e `server.jar`, `cnclient-fabric-*.jar`, `server-sources.jar`,
-   `server.jar.sha256` ve `build.log` yüklenir.
+6. Release'e `cnclient-fabric-*.jar`, `-sources.jar` ve `build.log` yüklenir.
 7. Build başarısız olursa `build.log` sonuna `BUILD FAILED` yazılır, release yine açılır
    (sadece log ile) ve workflow kırmızı biter.
 
@@ -45,12 +42,6 @@ GitHub → **Actions** → **gradlebot release** → **Run workflow** (`main` se
 
 ## SkyMC notu
 
-SkyMC/Pterodactyl paneli `server.jar` dosyasını `java -jar` ile başlatır. Bu projenin
-Gradle çıktısı bir **Fabric client modudur** (`"environment": "client"`, jar'da
-`Main-Class` yok); panelde tek başına çalışmaz.
-
-- Panelin `server.jar`'ı `tools/pb-bootstrap` ile üretilen bootstrap olmalıdır.
-- Release'teki `cnclient-fabric-*.jar` client modudur; sunucudaki `~/.minecraft/mods`
-  klasörüne konur.
-- Release'e ayrıca isteğe göre `server.jar` adlı bir kopya da eklenir; bu kopya panel
-  jar'ı değildir, yalnızca indirme/dağıtım kolaylığı içindir.
+Release'teki `cnclient-fabric-*.jar` bir **Fabric client modudur**; SkyMC/Pterodactyl
+panelinde `server.jar` olarak çalışmaz. Panelde `tools/pb-bootstrap` ile üretilen
+bootstrap kullanılıyorsa client modu `~/.minecraft/mods` klasörüne konur.
