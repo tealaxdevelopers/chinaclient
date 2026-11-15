@@ -74,13 +74,10 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                   Setting<?> setting = (Setting<?>)settings.next();
                   if (!(setting instanceof ColorSetting)) {
 
-                     if (!setting.isGroupOnly()) {
-
-                        if (!setting.isExcludedFromConfig()) {
-                           String settingName = setting.getConfigName();
-                           JsonElement settingJson = setting.toJson();
-                           settingsJson.add(settingName, settingJson);
-                        }
+                     if (!setting.isExcludedFromConfig()) {
+                        String settingName = setting.getConfigName();
+                        JsonElement settingJson = setting.toJson();
+                        settingsJson.add(settingName, settingJson);
                      }
                   }
                }

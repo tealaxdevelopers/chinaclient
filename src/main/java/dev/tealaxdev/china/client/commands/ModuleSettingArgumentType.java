@@ -64,9 +64,7 @@ public class ModuleSettingArgumentType implements ArgumentType, ClientAccess {
    public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
       Module module = this.module;
       Stream<Setting<?>> settings = module.getSettings().stream().map(setting -> (Setting<?>)setting);
-      Stream<String> settingNames = settings.filter(setting -> {
-         return !setting.isGroupOnly();
-      }).map(JsonConfigurable::getConfigName);
+      Stream<String> settingNames = settings.map(JsonConfigurable::getConfigName);
       return SharedSuggestionProvider.suggest(settingNames, builder);
    }
 

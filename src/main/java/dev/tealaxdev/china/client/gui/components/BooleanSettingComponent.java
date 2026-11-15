@@ -44,7 +44,7 @@ public class BooleanSettingComponent extends SettingComponent<Boolean> {
       float enabledProgress = this.enabledAnimation
          .updateAndGet();
       super.render(poseStack, mouseX, mouseY);
-      if ((this.setting.getValue() || enabledProgress > 0.01D) && !this.setting.groupOnly) {
+      if (this.setting.getValue() || enabledProgress > 0.01D) {
          GuiDrawUtils.fillRect(
             poseStack,
             this.panel
@@ -96,7 +96,7 @@ public class BooleanSettingComponent extends SettingComponent<Boolean> {
          );
       }
 
-      if (this.setting.visibilityDependency && !this.setting.groupOnly) {
+      if (this.setting.visibilityDependency) {
          String expansionIndicator = this.setting.expanded
             ? "-"
             : "+";
@@ -121,39 +121,11 @@ public class BooleanSettingComponent extends SettingComponent<Boolean> {
                   .getValue()
             );
       }
-
-      if (this.setting.groupOnly) {
-         String groupIndicator = "...";
-         FontRenderer.INSTANCE
-            .drawWithShadow(
-               poseStack,
-               groupIndicator,
-               this.panel
-                        .getX()
-                     + this.panel
-                        .getWidth()
-                     - (4)
-                  - FontRenderer.INSTANCE
-                     .getWidth(groupIndicator),
-               this.panel
-                     .getY()
-                  + this.getTextYOffset()
-                  - this.getHoverAnimationValue()
-                  + this.yOffset,
-               this.getUiModule()
-                  .textColorSetting
-                  .getValue()
-            );
-      }
    }
 
    @Override
    public void mouseClicked(double mouseX, double mouseY, int button) {
       if (this.isUnavailable()) {
-         return;
-      }
-
-      if (this.setting.groupOnly && button == 0) {
          return;
       }
 

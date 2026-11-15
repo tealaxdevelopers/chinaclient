@@ -203,7 +203,7 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       Iterator<Setting<?>> settingsIterator = this.getSettings().iterator();
       while (settingsIterator.hasNext()) {
          Setting<?> setting = settingsIterator.next();
-         if (!setting.isGroupOnly() && !setting.isExcludedFromConfig()) {
+         if (!setting.isExcludedFromConfig()) {
             String configName = setting.getConfigName();
             JsonElement settingJson = setting.toJson();
             settingsJson.add(configName, settingJson);
