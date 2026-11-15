@@ -51,8 +51,6 @@ import java.awt.Color;
 import java.util.function.Predicate;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
-import net.minecraft.core.component.DataComponentType;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.resources.ResourceKey;
@@ -70,7 +68,6 @@ import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TridentItem;
-import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
@@ -338,26 +335,7 @@ public final class AuraModule extends Module {
    }
 
    public float getEffectiveRange(Setting<Float> rangeSetting) {
-      if (rangeSetting.isAtMaximum()) {
-         InventoryUtils.SwapSlot weaponSlot = this.findWeaponSlot();
-         ItemStack capturedWeaponStack;
-         if (!weaponSlot.isFound()) {
-            capturedWeaponStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
-         } else {
-            capturedWeaponStack = weaponSlot.getStack();
-         }
-
-         ItemStack weaponStack = capturedWeaponStack;
-         DataComponentType<AttackRange> attackRangeComponent = DataComponents.ATTACK_RANGE;
-         AttackRange attackRange = weaponStack.get(attackRangeComponent);
-         if (attackRange == null) {
-            return 3.0F;
-         } else {
-            return attackRange.effectiveMaxRange(ClientAccess.cnclientMinecraft.player);
-         }
-      } else {
-         return rangeSetting.getValue();
-      }
+      return rangeSetting.getValue();
    }
 
    private boolean shouldAttackDuringRotationCollection() {
@@ -624,8 +602,6 @@ public final class AuraModule extends Module {
       this.attackReadiness = new AuraAttackReadiness(this);
       this.targetRenderer = new AuraTargetRenderer(this);
       this.restoreSlot = -1;
-      this.rangeSetting.setBoundaryLabel("Vanilla", SettingLabelCondition.MAX);
-      this.wallRangeSetting.setBoundaryLabel("Vanilla", SettingLabelCondition.MAX);
       this.fovSetting.setBoundaryLabel("OnSight", SettingLabelCondition.MIN);
       this.limitSetting.setBoundaryLabel("None", SettingLabelCondition.MIN);
       this.pauseBaritoneSetting.hideWithoutBaritone();
