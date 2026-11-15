@@ -583,8 +583,8 @@ public final class AuraModule extends Module {
       this.sortingSetting = this.add(new EnumSetting<>("Sorting", EntitySortChoice.DISTANCE));
       this.fovSetting = this.add(new NumberSetting<>("Fov", 180.0F, 0.0F, 180.0F).withUnit("°"));
       this.delaySetting = this.add(new NumberSetting<>("Delay", 1.0F, 0.0F, 1.0F));
-      this.rangeSetting = this.add(new NumberSetting<>("Range", 6.5F, 1.0F, 6.5F).withUnit("m"));
-      this.wallRangeSetting = this.add(new NumberSetting<>("WallRange", 6.5F, 0.0F, 6.5F).withUnit("m"));
+      this.rangeSetting = this.add(new NumberSetting<>("Range", 10.0F, 1.0F, 10.0F).withUnit("m"));
+      this.wallRangeSetting = this.add(new NumberSetting<>("WallRange", 10.0F, 0.0F, 10.0F).withUnit("m"));
       this.extraRangeSetting = this.add(new BooleanSetting("ExtraRange", false));
       this.tPSSyncSetting = this.add(new BooleanSetting("TPSSync", false));
       Predicate<Object> pauseBaritoneVisibility = unused -> ClientContext.baritoneBridge.isAvailable();
