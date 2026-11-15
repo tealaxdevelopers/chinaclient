@@ -4,6 +4,14 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "src/**"
+      - "build.gradle"
+      - "settings.gradle"
+      - "gradle.properties"
+      - "gradle/**"
+      - "libs/**"
+      - ".github/workflows/release.yml"
   workflow_dispatch:
 
 permissions:

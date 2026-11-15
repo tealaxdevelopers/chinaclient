@@ -6,6 +6,30 @@ Workflow dosyası GitHub tarafından yalnızca `.github/workflows/` altından ok
 `.github/workflows/release.yml`. Bu klasör (`gradlebot/`) dokümantasyon ve ileride
 eklenecek yardımcı scriptler için.
 
+## Ne zaman çalışır?
+
+Yalnızca jar'ı etkileyen değişikliklerde:
+
+- `src/**`
+- `build.gradle`, `settings.gradle`, `gradle.properties`
+- `gradle/**`
+- `libs/**`
+- `.github/workflows/release.yml`
+
+README, AGENTS.md, `gradlebot/` dokümanları gibi değişiklikler release tetiklemez.
+Manuel çalıştırma her zaman mümkündür.
+
+## Auto-merge
+
+`.github/workflows/auto-merge.yml`, bir PR'a `automerge` etiketi eklendiğinde çalışır:
+
+- PR `main` dışındaysa, fork'tan geliyorsa veya draft'sa atlar.
+- Çakışma (`CONFLICTING`) varsa atlar.
+- CI kontrollerini bekler (en fazla 10 dakika); fail varsa merge etmez.
+- Başarılıysa squash merge yapar ve branch'i siler.
+
+Manuel: Actions → **Auto-merge approved-label pull requests** → Run workflow → PR numarası.
+
 ## Ne yapıyor?
 
 1. `main`'e push gelince Ubuntu runner üzerinde JDK 25 kurulur.
