@@ -25,7 +25,6 @@ import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.bus.EventBus;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
 import dev.tealaxdev.china.client.modules.misc.SwingModule;
-import dev.tealaxdev.china.client.modules.player.AutoEatModule;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.AutoCrystalInstantChoice;
 import dev.tealaxdev.china.client.settings.options.AutoCrystalWeaknessChoice;
@@ -67,12 +66,6 @@ public class CrystalInteractionManager implements ClientAccess {
    }
 
    private boolean selectWeaknessWeapon() {
-      AutoEatModule autoEat = ClientContext.getModule(AutoEatModule.class);
-      if (autoEat != null && autoEat.isEating()) {
-         // Do not steal the hand while AutoEat is consuming; changing the
-         // selected slot cancels the food use and restarts the swap loop.
-         return false;
-      }
       ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
       DataComponentType<?> toolComponent = DataComponents.TOOL;
 

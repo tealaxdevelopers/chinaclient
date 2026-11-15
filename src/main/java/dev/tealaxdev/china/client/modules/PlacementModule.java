@@ -42,7 +42,6 @@ import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
-import dev.tealaxdev.china.client.modules.player.AutoEatModule;
 import dev.tealaxdev.china.client.modules.combat.OffhandModule;
 import dev.tealaxdev.china.client.modules.exploit.ChorusControlModule;
 import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
@@ -98,7 +97,6 @@ public abstract class PlacementModule extends Module {
    private static AntiCheatModule antiCheatModule;
    private static ChorusControlModule chorusControlModule;
    protected static MultiTaskModule multiTaskModule;
-   private static AutoEatModule autoEatModule;
    protected final Setting<Integer> placementDelaySetting;
    protected final Setting<Integer> placementBptSetting;
    protected final Setting<Boolean> placementAirPlaceSetting;
@@ -245,7 +243,7 @@ public abstract class PlacementModule extends Module {
       this.placementRaytraceSetting = this.add(new BooleanSetting("Raytrace", false));
       this.placementRotateSetting = this.add(new BooleanSetting("Rotate", false));
       this.placementAttackSetting = this.add(new BooleanSetting("Attack", true));
-      this.placementAutoDisableSetting = this.add(new BooleanSetting("AutoDisable", false));
+      this.placementAutoDisableSetting = this.add(new BooleanSetting("AutoDisable", false).markAsGroup());
       BooleanSetting jump = new BooleanSetting("Jump", true);
       Setting<?>[] autoDisableDependency = new Setting<?>[]{this.placementAutoDisableSetting};
       this.placementJumpSetting = this.add(jump.dependsOn(autoDisableDependency));
@@ -299,7 +297,6 @@ public abstract class PlacementModule extends Module {
       antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
       chorusControlModule = (ChorusControlModule)ClientContext.getModule(ChorusControlModule.class);
       multiTaskModule = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-      autoEatModule = (AutoEatModule)ClientContext.getModule(AutoEatModule.class);
    }
 
    @Override
@@ -655,12 +652,6 @@ public abstract class PlacementModule extends Module {
       if (positions.isEmpty()) {
          return;
       }
-      if (autoEatModule != null && autoEatModule.isEating()) {
-         // Eating owns the selected slot. Placing a block would swap the food
-         // out of the hand and cancel the consume, which re-triggers the swap
-         // loop on the next tick.
-         return;
-      }
 
       int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
       InventoryUtils.SwapSlot blockSlot = this.findPlacementSwapSlot();
@@ -997,9 +988,6 @@ public abstract class PlacementModule extends Module {
       );
       multiTaskModule = (MultiTaskModule)modules.getModule(
          MultiTaskModule.class
-      );
-      autoEatModule = (AutoEatModule)modules.getModule(
-         AutoEatModule.class
       );
    }
 
