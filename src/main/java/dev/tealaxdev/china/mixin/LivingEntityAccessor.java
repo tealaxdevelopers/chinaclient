@@ -11,6 +11,7 @@ package dev.tealaxdev.china.mixin;
 
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 import org.spongepowered.asm.mixin.gen.Invoker;
@@ -37,6 +38,9 @@ public interface LivingEntityAccessor {
 
    @Invoker("getCurrentSwingDuration")
    int getSwingDuration();
+
+   @Invoker("updateFallFlyingMovement")
+   Vec3 cnclient$updateFallFlyingMovement(Vec3 movement);
 
    @Accessor("DATA_EFFECT_PARTICLES")
    static EntityDataAccessor cnclient$potion_swirls() {

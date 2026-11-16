@@ -11,10 +11,25 @@ package dev.tealaxdev.china.client.integrations.baritone;
 
 import dev.tealaxdev.china.client.NamedFeature;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
 
 public interface BaritoneBridge {
-   void pathElytraTo(BlockPos position);
+   boolean pathElytraTo(BlockPos position);
+
+   void cancelElytraProcess();
+
+   boolean isElytraActive();
+
+   boolean isElytraReady();
+
+   BlockPos getElytraDestination();
+
+   List<? extends BlockPos> getElytraPath();
+
+   boolean getElytraTightSpaces();
+
+   void setElytraTightSpaces(boolean allowed);
 
    void setGoal(BlockPos position);
 

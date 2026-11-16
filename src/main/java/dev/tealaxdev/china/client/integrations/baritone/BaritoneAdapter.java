@@ -37,8 +37,12 @@ import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.NonNullList;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -46,9 +50,80 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
    private final ObjectSet<NamedFeature> pauseRequests = ObjectSets.synchronize(new ObjectOpenHashSet<>());
 
    @Override
-   public void pathElytraTo(BlockPos position) {
+   public boolean pathElytraTo(BlockPos position) {
       IElytraProcess process = BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess();
-      process.pathTo(position);
+      try {
+         process.pathTo(position);
+         return process.isActive();
+      } catch (RuntimeException failure) {
+         return false;
+      }
+   }
+
+   @Override
+   public void cancelElytraProcess() {
+      IElytraProcess process = BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess();
+      if (process.isActive()) {
+         // resetState() in Baritone restarts the previous elytra goal instead of
+         // stopping it, so cancel through the process lifecycle hook.
+         process.onLostControl();
+      }
+   }
+
+   @Override
+   public boolean isElytraActive() {
+      return BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess().isActive();
+   }
+
+   /**
+    * Mirrors Baritone's own emergency-landing checks so the follower never
+    * starts an elytra path that Baritone would immediately abort with an
+    * "almost out of elytra durability or fireworks" message.
+    */
+   @Override
+   public boolean isElytraReady() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
+      ItemStack chest = player.getItemBySlot(EquipmentSlot.CHEST);
+      if (!chest.is(Items.ELYTRA)) {
+         return false;
+      }
+      int minimumDurability = BaritoneAPI.getSettings().elytraMinimumDurability.value;
+      if (chest.getMaxDamage() - chest.getDamageValue() < minimumDurability) {
+         return false;
+      }
+      int minimumFireworks = BaritoneAPI.getSettings().elytraMinFireworksBeforeLanding.value;
+      NonNullList<ItemStack> items = player.getInventory().getNonEquipmentItems();
+      int fireworks = 0;
+      for (int slot = 0; slot < Math.min(items.size(), 36); slot++) {
+         ItemStack stack = items.get(slot);
+         if (stack.is(Items.FIREWORK_ROCKET)) {
+            fireworks += stack.getCount();
+         }
+      }
+      return fireworks > minimumFireworks;
+   }
+
+   @Override
+   public BlockPos getElytraDestination() {
+      return BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess().currentDestination();
+   }
+
+   @Override
+   public List<? extends BlockPos> getElytraPath() {
+      return BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess().getPath();
+   }
+
+   @Override
+   public boolean getElytraTightSpaces() {
+      return BaritoneAPI.getSettings().elytraAllowTightSpaces.value;
+   }
+
+   @Override
+   public void setElytraTightSpaces(boolean allowed) {
+      BaritoneAPI.getSettings().elytraAllowTightSpaces.value = allowed;
    }
 
    @Override
@@ -60,7 +135,8 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
    @Override
    public boolean isPathingOrCalculating() {
       IPathingBehavior pathing = BaritoneAPI.getProvider().getPrimaryBaritone().getPathingBehavior();
-      return pathing.isPathing() || pathing.getInProgress().isPresent();
+      return pathing.isPathing() || pathing.getInProgress().isPresent()
+         || BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess().isActive();
    }
 
    @Override

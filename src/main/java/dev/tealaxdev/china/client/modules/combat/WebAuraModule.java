@@ -20,6 +20,7 @@ import dev.tealaxdev.china.client.managers.HoleManager;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.managers.MovementPredictionManager;
+import dev.tealaxdev.china.client.utils.movement.LandingPredictor;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
@@ -59,6 +60,7 @@ public class WebAuraModule extends PlacementModule {
    private final Setting<Boolean> selfSafetySetting;
    private final Setting<Boolean> extrapolationSetting;
    private final Setting<Integer> ticksSetting;
+   private final Setting<Boolean> landingSetting;
    private final Setting<Boolean> positionsSetting;
    private final Setting<Boolean> headSetting;
    private final Setting<Boolean> legsSetting;
@@ -224,16 +226,23 @@ public class WebAuraModule extends PlacementModule {
                bounds = extrapolatorSnapshot.getPredictedBoundingBox(targetSnapshot, extrapolationTicks);
             }
 
-            BlockPos basePosition = BlockPos.containing(
-               BoundingBoxUtils.getBottomCenter(bounds)
-            );
+            BlockPos landingPosition = null;
+            if (this.landingSetting.getValue() && (!this.target.onGround() || this.target.isFallFlying())) {
+               landingPosition = LandingPredictor.predictFeetBlock(this.target);
+            }
+            BlockPos basePosition = landingPosition != null
+               ? landingPosition
+               : BlockPos.containing(BoundingBoxUtils.getBottomCenter(bounds));
 
             if (this.legsSetting.getValue()) {
-               double minimumY = bounds.minY;
-               if (minimumY - basePosition.getY()
-                  <= MathConstants.ONE_HALF) {
-                  positions.add(basePosition.below());
+               if (landingPosition != null) {
                   positions.add(basePosition);
+               } else {
+                  double minimumY = bounds.minY;
+                  if (minimumY - basePosition.getY() <= MathConstants.ONE_HALF) {
+                     positions.add(basePosition.below());
+                     positions.add(basePosition);
+                  }
                }
             }
 
@@ -280,6 +289,7 @@ public class WebAuraModule extends PlacementModule {
       this.extrapolationSetting = this.add(new BooleanSetting("Extrapolation", true).markVisibilityDependency());
       this.ticksSetting = this.add(new NumberSetting<>("Ticks", 4, 0, 8)
          .setBoundaryLabel("Auto", SettingLabelCondition.MIN).dependsOn(this.extrapolationSetting));
+      this.landingSetting = this.add(new BooleanSetting("Landing", true));
       this.positionsSetting = this.add(new BooleanSetting("Positions", false).markAsGroup());
       this.headSetting = this.add(new BooleanSetting("Head", false).dependsOn(this.positionsSetting));
       this.legsSetting = this.add(new BooleanSetting("Legs", true).dependsOn(this.positionsSetting));

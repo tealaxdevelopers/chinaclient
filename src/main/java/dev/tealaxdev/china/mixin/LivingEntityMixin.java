@@ -67,6 +67,10 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
    private float travelYaw;
    @Unique
    private float travelPitch;
+   @Unique
+   private float travelYawO;
+   @Unique
+   private float travelPitchO;
    private static ElytraFlyModule efly = ClientContext.getModule(ElytraFlyModule.class);
    private static NoJumpDelayModule noJumpDelayModule = ClientContext.getModule(NoJumpDelayModule.class);
    private static JesusModule jesusModule = ClientContext.getModule(JesusModule.class);
@@ -139,6 +143,8 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
          ElytraFlyModule.hook = true;
          this.travelYaw = this.getViewYRot(1.0F);
          this.travelPitch = this.getXRot();
+         this.travelYawO = this.yRotO;
+         this.travelPitchO = this.xRotO;
          this.rotationEvent = new LivingEntityRotationEvent(
             this.travelYaw,
             this.travelPitch,
@@ -157,6 +163,11 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
                this.rotationEvent
                   .getPitch()
             );
+            // Keep the interpolated view in sync for this travel pass so
+            // movement helpers that read the partial-tick rotation still use
+            // the silent rotation instead of the camera rotation.
+            this.yRotO = this.rotationEvent.getYaw();
+            this.xRotO = this.rotationEvent.getPitch();
          }
       }
    }
@@ -168,6 +179,8 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
          if (this.rotationEvent.isCancelled()) {
             this.setYRot(this.travelYaw);
             this.setXRot(this.travelPitch);
+            this.yRotO = this.travelYawO;
+            this.xRotO = this.travelPitchO;
          }
       }
    }

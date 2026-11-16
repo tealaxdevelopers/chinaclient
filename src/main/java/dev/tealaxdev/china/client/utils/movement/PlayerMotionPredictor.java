@@ -11,6 +11,7 @@ package dev.tealaxdev.china.client.utils.movement;
 
 import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
+import dev.tealaxdev.china.mixin.LivingEntityAccessor;
 
 import dev.tealaxdev.china.client.ClientAccess;
 
@@ -22,6 +23,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.joml.Vector3d;
@@ -50,30 +52,47 @@ public final class PlayerMotionPredictor implements ClientAccess {
          double accelerationX = previous == null ? 0.0 : this.motion.x - previous.motionX();
          double accelerationZ = previous == null ? 0.0 : this.motion.z - previous.motionZ();
          double verticalMotion = this.motion.y;
+         boolean fallFlying = this.player.isFallFlying();
          this.motionHistory.append(new MotionSample(
             this.motion.x, this.motion.y, this.motion.z, accelerationX, accelerationZ,
-            EntityUtils.hasCollisionBelow(this.player), this.player.isShiftKeyDown(), this.player.isFallFlying()
+            EntityUtils.hasCollisionBelow(this.player), this.player.isShiftKeyDown(), fallFlying
          ));
-         this.motion.set(
-            this.motionHistory.weightedAverage(MotionSample::motionX), verticalMotion,
-            this.motionHistory.weightedAverage(MotionSample::motionZ)
-         );
-         double speedLimit = this.player.isFallFlying() ? (double)1.8F : MAXIMUM_HORIZONTAL_SPEED;
-         double minimumSpeed = this.player.isShiftKeyDown() ? SNEAKING_MINIMUM_SPEED : BASE_MOVEMENT_SPEED;
-         double horizontalSpeed = Math.hypot(this.motion.x, this.motion.z);
-         if (horizontalSpeed > 0.0001D) {
-            double speed = Mth.clamp(horizontalSpeed, minimumSpeed, speedLimit);
-            this.motion.set(this.motion.x / horizontalSpeed * speed, this.motion.y, this.motion.z / horizontalSpeed * speed);
-         } else {
-            this.motion.set(0.0, this.motion.y, 0.0);
-         }
-         if (EntityUtils.hasCollisionBelow(this.player) && this.motion.y > 0.0) {
-            this.motion.y = (double)-0.0784F;
+         if (!fallFlying) {
+            this.motion.set(
+               this.motionHistory.weightedAverage(MotionSample::motionX), verticalMotion,
+               this.motionHistory.weightedAverage(MotionSample::motionZ)
+            );
+            double speedLimit = MAXIMUM_HORIZONTAL_SPEED;
+            double minimumSpeed = this.player.isShiftKeyDown() ? SNEAKING_MINIMUM_SPEED : BASE_MOVEMENT_SPEED;
+            double horizontalSpeed = Math.hypot(this.motion.x, this.motion.z);
+            if (horizontalSpeed > 0.0001D) {
+               double speed = Mth.clamp(horizontalSpeed, minimumSpeed, speedLimit);
+               this.motion.set(this.motion.x / horizontalSpeed * speed, this.motion.y, this.motion.z / horizontalSpeed * speed);
+            } else {
+               this.motion.set(0.0, this.motion.y, 0.0);
+            }
+            if (EntityUtils.hasCollisionBelow(this.player) && this.motion.y > 0.0) {
+               this.motion.y = (double)-0.0784F;
+            }
          }
 
          AABB bounds = BoundingBoxUtils.getInterpolationBounds(this.player);
+         double horizontalSpeed = Math.hypot(this.motion.x, this.motion.z);
          if (horizontalSpeed < 0.0001D && Math.abs(this.motion.y) < 0.01D) {
             this.predictedBoxes.addAll(Collections.nCopies(PREDICTION_TICKS, bounds));
+            return;
+         }
+         if (fallFlying) {
+            // Elytra flight has its own lift, drag and pitch handling; replay the
+            // target's real fall-flying physics instead of a linear guess so
+            // placement modules aim at where the target will actually be.
+            Vec3 velocity = new Vec3(this.motion.x, this.motion.y, this.motion.z);
+            LivingEntityAccessor accessor = (LivingEntityAccessor)this.player;
+            for (int tick = 0; tick < PREDICTION_TICKS; tick++) {
+               velocity = accessor.cnclient$updateFallFlyingMovement(velocity);
+               bounds = this.moveWithCollisions(bounds, velocity.x, velocity.y, velocity.z);
+               this.predictedBoxes.add(bounds);
+            }
             return;
          }
          double averageAccelerationX = this.motionHistory.average(MotionSample::accelerationX);
@@ -88,8 +107,8 @@ public final class PlayerMotionPredictor implements ClientAccess {
                (this.motion.z + averageAccelerationZ * accelerationWeight) * drag
             );
             double predictedSpeed = Math.hypot(this.motion.x, this.motion.z);
-            if (predictedSpeed > speedLimit) {
-               this.motion.set(this.motion.x / predictedSpeed * speedLimit, this.motion.y, this.motion.z / predictedSpeed * speedLimit);
+            if (predictedSpeed > MAXIMUM_HORIZONTAL_SPEED) {
+               this.motion.set(this.motion.x / predictedSpeed * MAXIMUM_HORIZONTAL_SPEED, this.motion.y, this.motion.z / predictedSpeed * MAXIMUM_HORIZONTAL_SPEED);
             }
             this.motion.y = grounded ? (double)-0.0784F : this.applyGravityAndDrag(this.motion.y);
             bounds = this.moveWithCollisions(bounds, this.motion.x, this.motion.y, this.motion.z);

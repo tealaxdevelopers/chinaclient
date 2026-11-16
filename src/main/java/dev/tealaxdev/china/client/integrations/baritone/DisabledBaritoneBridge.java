@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.integrations.baritone;
 
 import dev.tealaxdev.china.client.NamedFeature;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 
 /**
@@ -8,7 +9,41 @@ import net.minecraft.core.BlockPos;
  */
 public final class DisabledBaritoneBridge implements BaritoneBridge {
    @Override
-   public void pathElytraTo(BlockPos position) {
+   public boolean pathElytraTo(BlockPos position) {
+      return false;
+   }
+
+   @Override
+   public void cancelElytraProcess() {
+   }
+
+   @Override
+   public boolean isElytraActive() {
+      return false;
+   }
+
+   @Override
+   public boolean isElytraReady() {
+      return false;
+   }
+
+   @Override
+   public BlockPos getElytraDestination() {
+      return null;
+   }
+
+   @Override
+   public List<? extends BlockPos> getElytraPath() {
+      return List.of();
+   }
+
+   @Override
+   public boolean getElytraTightSpaces() {
+      return false;
+   }
+
+   @Override
+   public void setElytraTightSpaces(boolean allowed) {
    }
 
    @Override
