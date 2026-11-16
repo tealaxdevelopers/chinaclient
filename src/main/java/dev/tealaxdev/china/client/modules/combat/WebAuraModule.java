@@ -262,6 +262,10 @@ public class WebAuraModule extends PlacementModule {
 
                return true;
             });
+            Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+            positions.removeIf((Predicate<BlockPos>)candidatePosition ->
+               !WorldUtils.canSee(eyePosition, candidatePosition.getCenter())
+            );
             return positions;
          }
       }

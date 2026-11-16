@@ -22,10 +22,10 @@ import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
+import dev.tealaxdev.china.client.utils.combat.RaycastUtils;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
-import dev.tealaxdev.china.client.utils.inventory.ArmorSlot;
-import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
+import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.mixin.LivingEntityAccessor;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
@@ -35,14 +35,20 @@ import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
-import net.minecraft.world.inventory.AbstractContainerMenu;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
@@ -55,15 +61,6 @@ import net.minecraft.world.phys.Vec3;
  * and steers vertically on its own.
  */
 public class ElytraFollowerModule extends Module {
-   private static final List<Item> CHESTPLATE_PRIORITY = List.of(
-      Items.NETHERITE_CHESTPLATE,
-      Items.DIAMOND_CHESTPLATE,
-      Items.IRON_CHESTPLATE,
-      Items.CHAINMAIL_CHESTPLATE,
-      Items.GOLDEN_CHESTPLATE,
-      Items.COPPER_CHESTPLATE,
-      Items.LEATHER_CHESTPLATE
-   );
    private static final int TRAIL_LENGTH = 40;
    private final Setting<Float> rangeSetting;
    private final Setting<Float> stopRangeSetting;
@@ -72,7 +69,15 @@ public class ElytraFollowerModule extends Module {
    private final Setting<Integer> predictTicksSetting;
    private final Setting<Boolean> takeOffSetting;
    private final Setting<Boolean> landSwapSetting;
+   private final Setting<Boolean> tempGlideSetting;
+   private final Setting<Boolean> tempVerticalSetting;
+   private final Setting<Boolean> groundFollowSetting;
    private final Setting<Boolean> avoidSetting;
+   private final Setting<Boolean> spearSetting;
+   private final Setting<Boolean> spearChargeSetting;
+   private final Setting<Boolean> playersSetting;
+   private final Setting<Boolean> hostilesSetting;
+   private final Setting<Boolean> passivesSetting;
    private final Setting<Boolean> baritoneSetting;
    private final Setting<Integer> repathSetting;
    private final Setting<Boolean> tightSpacesSetting;
@@ -86,13 +91,27 @@ public class ElytraFollowerModule extends Module {
    private final Setting<Color> colorSetting;
    private final Setting<Float> lineWidthSetting;
    private final ElapsedTimer repathTimer = new ElapsedTimer();
-   private final ElapsedTimer swapTimer = new ElapsedTimer();
+   private final ElapsedTimer walkRepathTimer = new ElapsedTimer();
+   private final ElapsedTimer walkStartTimer = new ElapsedTimer();
+   private final ElapsedTimer groundStuckTimer = new ElapsedTimer();
+   private final ElapsedTimer ignoredTimer = new ElapsedTimer();
    private final Deque<Vec3> targetTrail = new ArrayDeque<>();
    private AutoArmorModule autoArmorModule;
-   private Entity target;
+   private ElytraFlyModule elytraFlyModule;
+   private LivingEntity target;
+   private LivingEntity ignoredTarget;
    private Vec3 followPoint;
    private Vec3 aimPoint;
-   private int savedElytraSlot = -1;
+   private Vec3 smoothedAim;
+   private Vec3 lastGroundPosition;
+   private Float savedGlide;
+   private ElytraFlyModule.VerticalChoice savedVertical;
+   private BlockPos lastWalkGoal;
+   private boolean walkPathStarted;
+   private boolean spearCharging;
+   private boolean forwardRequested;
+   private boolean jumpRequested;
+   private boolean sneakRequested;
    private boolean flownWhileActive;
    private boolean baritonePathStarted;
    private boolean baritoneOwned;
@@ -116,7 +135,15 @@ public class ElytraFollowerModule extends Module {
       this.predictTicksSetting = this.add(new NumberSetting<>("PredictTicks", 2, 0, 10));
       this.takeOffSetting = this.add(new BooleanSetting("TakeOff", true));
       this.landSwapSetting = this.add(new BooleanSetting("LandSwap", true));
+      this.tempGlideSetting = this.add(new BooleanSetting("TempGlide", true));
+      this.tempVerticalSetting = this.add(new BooleanSetting("TempVertical", true));
+      this.groundFollowSetting = this.add(new BooleanSetting("GroundFollow", true));
       this.avoidSetting = this.add(new BooleanSetting("Avoid", true));
+      this.spearSetting = this.add(new BooleanSetting("Spear", true));
+      this.spearChargeSetting = this.add(new BooleanSetting("SpearCharge", true).dependsOn(this.spearSetting));
+      this.playersSetting = this.add(new BooleanSetting("Players", true));
+      this.hostilesSetting = this.add(new BooleanSetting("Hostiles", false));
+      this.passivesSetting = this.add(new BooleanSetting("Passives", false));
       this.baritoneSetting = this.add(new BooleanSetting("Baritone", true));
       this.baritoneSetting.hideWithoutBaritone();
       this.repathSetting = this.add(new NumberSetting<>("Repath", 500, 100, 2000).withUnit("ms").dependsOn(this.baritoneSetting));
@@ -148,18 +175,25 @@ public class ElytraFollowerModule extends Module {
       }
       ClientContext.baritoneBridge.setElytraTightSpaces(this.tightSpacesSetting.getValue());
       this.flownWhileActive = false;
+      this.ignoredTarget = null;
    }
 
    @Override
    public void onDisable() {
       this.resetFollow();
-      this.restoreElytra(true);
+      AutoArmorModule autoArmor = this.autoArmor();
+      if (autoArmor != null) {
+         autoArmor.setFollowFlightActive(false);
+         autoArmor.requestElytra(false);
+      }
       if (this.savedTightSpaces != null) {
          ClientContext.baritoneBridge.setElytraTightSpaces(this.savedTightSpaces);
          this.savedTightSpaces = null;
       }
       this.baritoneBlocked = false;
       this.flownWhileActive = false;
+      this.ignoredTarget = null;
+      this.lastGroundPosition = null;
    }
 
    @EventHandler
@@ -178,7 +212,11 @@ public class ElytraFollowerModule extends Module {
       }
 
       if (this.target == null || !this.isValidTarget(this.target)) {
+         LivingEntity previousTarget = this.target;
          this.target = this.findTarget();
+         if (this.target != previousTarget) {
+            this.smoothedAim = null;
+         }
       }
       if (this.target == null) {
          this.resetFollow();
@@ -186,7 +224,7 @@ public class ElytraFollowerModule extends Module {
       }
       this.recordTrail(this.target);
 
-      Vec3 pearlPoint = this.pearlFollowPoint(this.target);
+      Vec3 pearlPoint = this.target instanceof Player ? this.pearlFollowPoint(this.target) : null;
       Vec3 followPoint;
       if (pearlPoint != null) {
          followPoint = pearlPoint.add(0.0D, this.verticalOffset(), 0.0D);
@@ -199,29 +237,40 @@ public class ElytraFollowerModule extends Module {
          );
       }
       this.followPoint = followPoint;
-      this.updateLandSwap(player, followPoint, pearlPoint != null);
+      this.updateArmorState(player, followPoint, pearlPoint != null);
 
       if (!player.isFallFlying()) {
          this.aimActive = false;
-         if (!this.takeOffSetting.getValue() || !this.shouldTakeOff(player, followPoint, pearlPoint != null)) {
-            this.resetFollow();
+         this.cancelBaritonePath();
+         this.restoreAdaptiveSettings();
+         boolean wantsTakeOff = this.takeOffSetting.getValue()
+            && this.shouldTakeOff(player, followPoint, pearlPoint != null);
+         if (wantsTakeOff && this.ensureElytraEquipped()) {
+            this.cancelGroundPath();
+            this.stopSpearCharge(player);
+            this.attemptTakeOff(player);
             return;
          }
-         if (!this.ensureElytraEquipped()) {
+         if (this.groundFollowSetting.getValue() && this.updateGroundFollow(player, followPoint)) {
             return;
          }
-         this.attemptTakeOff(player);
+         this.resetFollow();
          return;
       }
 
+      this.cancelGroundPath();
       if (this.useBaritone(followPoint)) {
          this.aimActive = false;
          this.aimPoint = null;
+         this.restoreAdaptiveSettings();
+         this.stopSpearCharge(player);
          return;
       }
 
+      this.updateAdaptiveSettings(player, followPoint);
       this.updateAim(player, followPoint);
       this.updateMovement(player, followPoint);
+      this.updateSpearAttack(player);
    }
 
    /**
@@ -234,7 +283,9 @@ public class ElytraFollowerModule extends Module {
          return;
       }
       event.setYaw(this.aimYaw);
-      event.setPitch(this.aimPitch);
+      if (this.elytraFlyMode() != ElytraFlyModule.ModeChoice.BOUNCE) {
+         event.setPitch(this.aimPitch);
+      }
       event.cancel();
    }
 
@@ -244,7 +295,9 @@ public class ElytraFollowerModule extends Module {
          return;
       }
       event.setYaw(this.aimYaw);
-      event.setPitch(this.aimPitch);
+      if (this.elytraFlyMode() != ElytraFlyModule.ModeChoice.BOUNCE) {
+         event.setPitch(this.aimPitch);
+      }
    }
 
    @EventHandler
@@ -362,9 +415,9 @@ public class ElytraFollowerModule extends Module {
       if (chasingPearl) {
          return true;
       }
-      Entity current = this.target;
-      return current instanceof LivingEntity living
-         && (living.isFallFlying()
+      LivingEntity current = this.target;
+      return current != null
+         && (current.isFallFlying()
             || followPoint.y > player.getY() + 1.5D
             || player.position().distanceTo(followPoint) > this.stopRangeSetting.getValue() + 6.0D);
    }
@@ -382,148 +435,84 @@ public class ElytraFollowerModule extends Module {
    }
 
    /**
-    * Keeps a chestplate equipped while the module is on the ground so incoming
-    * damage is reduced, and swaps the elytra back before the next takeoff.
+    * Hands the elytra/chestplate decision to AutoArmor so the module never
+    * clicks inventory slots itself and follows the user's armor settings.
     */
-   private void updateLandSwap(LocalPlayer player, Vec3 followPoint, boolean chasingPearl) {
-      if (this.savedElytraSlot != -1) {
-         this.skipAutoArmor();
-      }
-      if (!this.landSwapSetting.getValue()) {
-         this.restoreElytra(true);
+   private void updateArmorState(LocalPlayer player, Vec3 followPoint, boolean chasingPearl) {
+      AutoArmorModule autoArmor = this.autoArmor();
+      if (autoArmor == null) {
          return;
       }
+      boolean playerTarget = this.target instanceof Player;
+      autoArmor.setFollowFlightActive(
+         this.landSwapSetting.getValue() && this.flownWhileActive && playerTarget
+      );
       if (player.isFallFlying()) {
-         if (this.savedElytraSlot != -1) {
-            this.ensureElytraEquipped();
-         }
-         return;
+         autoArmor.requestElytra(false);
+      } else if (this.takeOffSetting.getValue() && this.shouldTakeOff(player, followPoint, chasingPearl)) {
+         autoArmor.requestElytra(true);
+      } else {
+         autoArmor.requestElytra(false);
       }
-      if (!this.flownWhileActive) {
-         return;
-      }
-      if (this.takeOffSetting.getValue() && this.shouldTakeOff(player, followPoint, chasingPearl)) {
-         if (this.savedElytraSlot != -1) {
-            this.ensureElytraEquipped();
-         }
-         return;
-      }
-      if (!this.swapTimer.hasElapsed(250L)
-         || !player.onGround() && player.getDeltaMovement().y > -0.1D
-         || !PlayerStateUtils.isLocalWearingElytra()) {
-         return;
-      }
-      this.equipLandingChestplate();
-   }
-
-   private void equipLandingChestplate() {
-      if (!this.canSwapEquipment() || ClientAccess.cnclientMinecraft.screen != null) {
-         return;
-      }
-      int inventorySlot = this.findLandingChestplate();
-      if (inventorySlot == -1) {
-         return;
-      }
-      int menuSlot = InventoryUtils.toMenuSlot(inventorySlot);
-      if (menuSlot == -1) {
-         return;
-      }
-      InventoryUtils.swapMenuSlots(menuSlot, ArmorSlot.CHESTPLATE.getContainerSlot());
-      this.savedElytraSlot = menuSlot;
-      this.swapTimer.reset();
-      this.skipAutoArmor();
-   }
-
-   private int findLandingChestplate() {
-      for (Item chestplate : CHESTPLATE_PRIORITY) {
-         int slot = InventoryUtils.findInventorySlot(chestplate);
-         if (slot != -1) {
-            return slot;
-         }
-      }
-      return -1;
    }
 
    private boolean ensureElytraEquipped() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player == null) {
-         return false;
-      }
       if (PlayerStateUtils.isLocalWearingElytra()) {
-         this.savedElytraSlot = -1;
          return true;
       }
-      if (!this.canSwapEquipment() || !this.swapTimer.hasElapsed(250L)) {
-         return false;
+      AutoArmorModule autoArmor = this.autoArmor();
+      if (autoArmor != null) {
+         autoArmor.requestElytra(true);
       }
-      int menuSlot = -1;
-      if (this.savedElytraSlot >= 0 && this.isElytraInSlot(player, this.savedElytraSlot)) {
-         menuSlot = this.savedElytraSlot;
-      } else {
-         int inventorySlot = InventoryUtils.findInventorySlot(Items.ELYTRA);
-         if (inventorySlot != -1) {
-            menuSlot = InventoryUtils.toMenuSlot(inventorySlot);
-         }
-      }
-      if (menuSlot == -1) {
-         this.savedElytraSlot = -1;
-         return false;
-      }
-      InventoryUtils.swapMenuSlots(menuSlot, ArmorSlot.CHESTPLATE.getContainerSlot());
-      this.savedElytraSlot = -1;
-      this.swapTimer.reset();
-      this.skipAutoArmor();
       return false;
    }
 
-   private void restoreElytra(boolean force) {
-      if (this.savedElytraSlot == -1) {
-         return;
-      }
-      if (PlayerStateUtils.isLocalWearingElytra()) {
-         this.savedElytraSlot = -1;
-         return;
-      }
-      if (force) {
-         this.swapTimer.clear();
-      }
-      this.ensureElytraEquipped();
-   }
-
-   private boolean isElytraInSlot(LocalPlayer player, int menuSlot) {
-      AbstractContainerMenu menu = player.containerMenu;
-      return menuSlot >= 0
-         && menuSlot < menu.slots.size()
-         && menu.getSlot(menuSlot).getItem().is(Items.ELYTRA);
-   }
-
-   private boolean canSwapEquipment() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      return player != null && player.containerMenu == player.inventoryMenu;
-   }
-
-   private void skipAutoArmor() {
+   private AutoArmorModule autoArmor() {
       if (this.autoArmorModule == null) {
          this.autoArmorModule = ClientContext.getModule(AutoArmorModule.class);
       }
-      if (this.autoArmorModule != null && this.autoArmorModule.isToggled()) {
-         this.autoArmorModule.skipNextArmorUpdate();
-      }
+      return this.autoArmorModule;
    }
 
    private void updateAim(LocalPlayer player, Vec3 followPoint) {
-      Vec3 resolvedAim = this.resolveAimPoint(player, followPoint);
+      LivingEntity current = this.target;
+      ElytraFlyModule.ModeChoice mode = this.elytraFlyMode();
+      boolean spearClose = this.spearSetting.getValue()
+         && current != null
+         && this.isSpearHeld(player)
+         && WorldUtils.distanceToBounds(player.getEyePosition(), current.getBoundingBox()) <= 6.0D;
+      Vec3 aimFollow = spearClose ? current.getBoundingBox().getCenter() : followPoint;
+      Vec3 resolvedAim = this.resolveAimPoint(player, aimFollow);
       this.aimPoint = resolvedAim;
-      float[] desired = RotationManager.getRotationsToPosition(resolvedAim);
+      if (this.smoothedAim == null || this.smoothedAim.distanceToSqr(resolvedAim) > 64.0D) {
+         this.smoothedAim = resolvedAim;
+      } else {
+         this.smoothedAim = this.smoothedAim.add(resolvedAim.subtract(this.smoothedAim).scale(0.45D));
+      }
+      Vec3 rotationAim = spearClose ? resolvedAim : this.smoothedAim;
+      float[] desired = RotationManager.getRotationsToPosition(rotationAim);
       if (!this.aimInitialized) {
          this.aimYaw = player.getYRot();
          this.aimPitch = player.getXRot();
          this.aimInitialized = true;
       }
-      float yawDelta = Mth.wrapDegrees(desired[0] - this.aimYaw);
-      float pitchDelta = desired[1] - this.aimPitch;
-      this.aimYaw = Mth.wrapDegrees(this.aimYaw + Mth.clamp(yawDelta, -35.0F, 35.0F));
-      this.aimPitch = Mth.clamp(this.aimPitch + Mth.clamp(pitchDelta, -25.0F, 25.0F), -90.0F, 90.0F);
+      float desiredPitch = desired[1];
+      if (mode == ElytraFlyModule.ModeChoice.CONTROL) {
+         desiredPitch = Mth.clamp(desiredPitch, -18.0F, 18.0F);
+      } else if (mode == ElytraFlyModule.ModeChoice.PACKET) {
+         desiredPitch = Mth.clamp(desiredPitch, -10.0F, 10.0F);
+      }
+      if (spearClose) {
+         this.aimYaw = Mth.wrapDegrees(desired[0]);
+         this.aimPitch = Mth.clamp(desiredPitch, -90.0F, 90.0F);
+      } else {
+         float yawError = Mth.wrapDegrees(desired[0] - this.aimYaw);
+         float yawStep = Mth.clamp(yawError * 0.35F, -20.0F, 20.0F);
+         this.aimYaw = Mth.wrapDegrees(this.aimYaw + yawStep);
+         float pitchError = desiredPitch - this.aimPitch;
+         float pitchStep = Mth.clamp(pitchError * 0.25F, -10.0F, 10.0F);
+         this.aimPitch = Mth.clamp(this.aimPitch + pitchStep, -90.0F, 90.0F);
+      }
       this.aimActive = true;
    }
 
@@ -626,7 +615,14 @@ public class ElytraFollowerModule extends Module {
 
    private void updateMovement(LocalPlayer player, Vec3 followPoint) {
       this.inputOverridden = true;
-      if (player.position().distanceTo(followPoint) > this.stopRangeSetting.getValue()) {
+      double distance = player.position().distanceTo(followPoint);
+      double stopRange = this.stopRangeSetting.getValue();
+      if (distance > stopRange + 1.0D) {
+         this.forwardRequested = true;
+      } else if (distance < stopRange - 0.5D) {
+         this.forwardRequested = false;
+      }
+      if (this.forwardRequested) {
          ClientContext.inputOverrides.requestMovement(1.0F, 0.0F);
          ClientContext.inputOverrides.requestForward(true);
       } else {
@@ -635,16 +631,228 @@ public class ElytraFollowerModule extends Module {
       }
 
       double heightDifference = followPoint.y - player.getY();
-      if (heightDifference > 2.0D) {
-         ClientContext.inputOverrides.requestJump(true);
+      if (!player.isFallFlying()) {
+         this.jumpRequested = heightDifference > 0.5D || player.horizontalCollision;
+         this.sneakRequested = false;
+         ClientContext.inputOverrides.requestJump(this.jumpRequested);
          ClientContext.inputOverrides.requestSneak(false);
-      } else if (heightDifference < -2.0D) {
-         ClientContext.inputOverrides.requestSneak(true);
-         ClientContext.inputOverrides.requestJump(false);
-      } else {
-         ClientContext.inputOverrides.requestJump(false);
-         ClientContext.inputOverrides.requestSneak(false);
+         return;
       }
+      if (heightDifference > 2.5D) {
+         this.jumpRequested = true;
+         this.sneakRequested = false;
+      } else if (heightDifference < -2.5D) {
+         this.sneakRequested = true;
+         this.jumpRequested = false;
+      } else if (heightDifference > -1.5D && heightDifference < 1.5D) {
+         this.jumpRequested = false;
+         this.sneakRequested = false;
+      }
+      ClientContext.inputOverrides.requestJump(this.jumpRequested);
+      ClientContext.inputOverrides.requestSneak(this.sneakRequested);
+   }
+
+   private void updateSpearAttack(LocalPlayer player) {
+      if (!this.spearSetting.getValue() || !this.aimActive || this.target == null) {
+         this.stopSpearCharge(player);
+         return;
+      }
+      if (player.isUsingItem() && !player.getUseItem().has(DataComponents.PIERCING_WEAPON)) {
+         return;
+      }
+      ItemStack mainHand = player.getMainHandItem();
+      if (!mainHand.has(DataComponents.PIERCING_WEAPON)) {
+         this.stopSpearCharge(player);
+         return;
+      }
+      LivingEntity current = this.target;
+      double distance = WorldUtils.distanceToBounds(player.getEyePosition(), current.getBoundingBox());
+      if (this.spearCharging && !player.isUsingItem()) {
+         this.spearCharging = false;
+      }
+      if (distance >= 1.7D && distance <= 4.4D && !player.cannotAttackWithItem(mainHand, 0)) {
+         PiercingWeapon piercing = mainHand.get(DataComponents.PIERCING_WEAPON);
+         if (piercing != null) {
+            ClientAccess.cnclientMinecraft.gameMode.piercingAttack(piercing);
+            player.swing(InteractionHand.MAIN_HAND);
+         }
+      }
+      if (this.spearChargeSetting.getValue() && distance <= 6.0D) {
+         if (!player.isUsingItem() && !this.spearCharging) {
+            ClientAccess.cnclientMinecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+            this.spearCharging = true;
+         }
+      } else {
+         this.stopSpearCharge(player);
+      }
+   }
+
+   private void stopSpearCharge(LocalPlayer player) {
+      if (!this.spearCharging) {
+         return;
+      }
+      this.spearCharging = false;
+      if (player != null
+         && player.isUsingItem()
+         && player.getUseItem().has(DataComponents.PIERCING_WEAPON)) {
+         ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(player);
+      }
+   }
+
+   private boolean isSpearHeld(LocalPlayer player) {
+      return player.getMainHandItem().has(DataComponents.PIERCING_WEAPON);
+   }
+
+   private boolean updateGroundFollow(LocalPlayer player, Vec3 followPoint) {
+      if (this.useWalkBaritone()) {
+         this.stopSpearCharge(player);
+         return true;
+      }
+      boolean moving = player.position().distanceTo(followPoint) > this.stopRangeSetting.getValue();
+      if (moving && player.onGround()) {
+         if (this.lastGroundPosition == null
+            || this.lastGroundPosition.distanceToSqr(player.position()) > 0.09D) {
+            this.lastGroundPosition = player.position();
+            this.groundStuckTimer.reset();
+         } else if (this.groundStuckTimer.hasElapsed(2500L)) {
+            this.lastGroundPosition = null;
+            this.ignoreCurrentTarget();
+            this.resetFollow();
+            return false;
+         }
+      } else {
+         this.lastGroundPosition = null;
+         this.groundStuckTimer.reset();
+      }
+      this.updateAim(player, followPoint);
+      this.updateMovement(player, followPoint);
+      this.updateSpearAttack(player);
+      return true;
+   }
+
+   private boolean useWalkBaritone() {
+      if (!this.baritoneSetting.getValue() || !ClientContext.baritoneBridge.isAvailable()) {
+         this.cancelGroundPath();
+         return false;
+      }
+      LivingEntity current = this.target;
+      if (current == null) {
+         this.cancelGroundPath();
+         return false;
+      }
+      BlockPos goal = current.blockPosition();
+      boolean goalChanged = this.lastWalkGoal == null || this.lastWalkGoal.distSqr(goal) > 4.0D;
+      if (goalChanged && this.walkRepathTimer.hasElapsed(this.repathSetting.getValue())) {
+         this.walkRepathTimer.reset();
+         this.walkStartTimer.reset();
+         ClientContext.baritoneBridge.pathTo(goal);
+         this.lastWalkGoal = goal;
+         this.walkPathStarted = true;
+         this.releaseMovement();
+      }
+      if (!this.walkPathStarted) {
+         return false;
+      }
+      if (ClientContext.baritoneBridge.hasGroundPath()) {
+         return true;
+      }
+      if (ClientContext.baritoneBridge.isGroundPathCalculating() && !this.walkStartTimer.hasElapsed(4000L)) {
+         return true;
+      }
+      boolean reached = this.lastWalkGoal != null
+         && ClientAccess.cnclientMinecraft.player.blockPosition().distSqr(this.lastWalkGoal) <= 9.0D;
+      this.walkPathStarted = false;
+      this.lastWalkGoal = null;
+      if (!reached) {
+         this.ignoreCurrentTarget();
+         this.resetFollow();
+      }
+      return reached;
+   }
+
+   private void cancelGroundPath() {
+      if (this.walkPathStarted) {
+         ClientContext.baritoneBridge.cancelPathing();
+         this.walkPathStarted = false;
+      }
+      this.lastWalkGoal = null;
+   }
+
+   private void ignoreCurrentTarget() {
+      LivingEntity current = this.target;
+      if (current != null) {
+         this.ignoredTarget = current;
+         this.ignoredTimer.reset();
+      }
+   }
+
+   private boolean isIgnoredTarget(LivingEntity entity) {
+      if (entity != this.ignoredTarget) {
+         return false;
+      }
+      if (this.ignoredTimer.hasElapsed(5000L)) {
+         this.ignoredTarget = null;
+         return false;
+      }
+      return true;
+   }
+
+   private void updateAdaptiveSettings(LocalPlayer player, Vec3 followPoint) {
+      boolean glideWanted = this.tempGlideSetting.getValue();
+      boolean verticalWanted = this.tempVerticalSetting.getValue();
+      ElytraFlyModule elytraFly = this.elytraFly();
+      if (elytraFly == null || !elytraFly.isToggled() || !player.isFallFlying()) {
+         this.restoreAdaptiveSettings();
+         return;
+      }
+      if (glideWanted) {
+         if (this.savedGlide == null) {
+            this.savedGlide = elytraFly.glideSetting.getValue();
+         }
+         double heightError = player.getY() - followPoint.y;
+         float glide = (float)Mth.clamp(heightError * 0.015D, 0.0D, 0.12D);
+         elytraFly.glideSetting.setValue(glide);
+      } else if (this.savedGlide != null) {
+         elytraFly.glideSetting.setValue(this.savedGlide);
+         this.savedGlide = null;
+      }
+      if (verticalWanted) {
+         if (elytraFly.verticalSetting.getValue() == ElytraFlyModule.VerticalChoice.NONE) {
+            if (this.savedVertical == null) {
+               this.savedVertical = ElytraFlyModule.VerticalChoice.NONE;
+            }
+            elytraFly.verticalSetting.setValue(ElytraFlyModule.VerticalChoice.PLAIN);
+         }
+      } else if (this.savedVertical != null) {
+         elytraFly.verticalSetting.setValue(this.savedVertical);
+         this.savedVertical = null;
+      }
+   }
+
+   private void restoreAdaptiveSettings() {
+      ElytraFlyModule elytraFly = this.elytraFly();
+      if (elytraFly != null) {
+         if (this.savedGlide != null) {
+            elytraFly.glideSetting.setValue(this.savedGlide);
+         }
+         if (this.savedVertical != null) {
+            elytraFly.verticalSetting.setValue(this.savedVertical);
+         }
+      }
+      this.savedGlide = null;
+      this.savedVertical = null;
+   }
+
+   private ElytraFlyModule elytraFly() {
+      if (this.elytraFlyModule == null) {
+         this.elytraFlyModule = ClientContext.getModule(ElytraFlyModule.class);
+      }
+      return this.elytraFlyModule;
+   }
+
+   private ElytraFlyModule.ModeChoice elytraFlyMode() {
+      ElytraFlyModule elytraFly = this.elytraFly();
+      return elytraFly != null && elytraFly.isToggled() ? elytraFly.modeSetting.getValue() : null;
    }
 
    private boolean useBaritone(Vec3 followPoint) {
@@ -726,10 +934,19 @@ public class ElytraFollowerModule extends Module {
       this.target = null;
       this.followPoint = null;
       this.aimPoint = null;
+      this.smoothedAim = null;
+      this.forwardRequested = false;
+      this.jumpRequested = false;
+      this.sneakRequested = false;
       this.targetTrail.clear();
       this.cancelBaritonePath();
+      this.cancelGroundPath();
+      this.restoreAdaptiveSettings();
       this.aimActive = false;
       this.aimInitialized = false;
+      this.stopSpearCharge(ClientAccess.cnclientMinecraft.player);
+      this.lastGroundPosition = null;
+      this.groundStuckTimer.reset();
       this.releaseMovement();
    }
 
@@ -752,17 +969,17 @@ public class ElytraFollowerModule extends Module {
       };
    }
 
-   private Entity findTarget() {
-      Entity best = null;
+   private LivingEntity findTarget() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      List<LivingEntity> candidates = ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
+         LivingEntity.class,
+         player.getBoundingBox().inflate(this.rangeSetting.getValue()),
+         this::isValidTarget
+      );
+      LivingEntity best = null;
       double bestDistance = Double.MAX_VALUE;
-      for (Player candidate : ClientAccess.cnclientMinecraft.level.players()) {
-         if (candidate == ClientAccess.cnclientMinecraft.player || !this.isValidTarget(candidate)) {
-            continue;
-         }
-         if (this.ignoreNakedsSetting.getValue() && !PlayerStateUtils.hasArmor(candidate)) {
-            continue;
-         }
-         double distance = ClientAccess.cnclientMinecraft.player.distanceToSqr(candidate);
+      for (LivingEntity candidate : candidates) {
+         double distance = player.distanceToSqr(candidate);
          if (distance < bestDistance) {
             bestDistance = distance;
             best = candidate;
@@ -779,15 +996,41 @@ public class ElytraFollowerModule extends Module {
       return friend == this.friendSetting.getValue();
    }
 
-   private boolean isValidTarget(Entity entity) {
-      if (!(entity instanceof Player player) || entity == ClientAccess.cnclientMinecraft.player) {
+   private boolean isAllowedTargetType(LivingEntity entity) {
+      if (entity instanceof Player) {
+         return this.playersSetting.getValue();
+      }
+      if (entity instanceof Enemy) {
+         return this.hostilesSetting.getValue();
+      }
+      if (entity instanceof Animal
+         || entity instanceof WaterAnimal
+         || entity instanceof AmbientCreature
+         || entity instanceof AbstractVillager) {
+         return this.passivesSetting.getValue();
+      }
+      return false;
+   }
+
+   private boolean isValidTarget(LivingEntity entity) {
+      if (entity == ClientAccess.cnclientMinecraft.player
+         || !entity.isAlive()
+         || entity.isSpectator()
+         || this.isIgnoredTarget(entity)
+         || !this.isAllowedTargetType(entity)
+         || ClientAccess.cnclientMinecraft.player.distanceTo(entity) > this.rangeSetting.getValue()) {
          return false;
       }
-      return player.isAlive()
-         && !player.isCreative()
-         && !player.isSpectator()
-         && ClientAccess.cnclientMinecraft.player.distanceTo(player) <= this.rangeSetting.getValue()
-         && this.matchesFriendFilter(player);
+      if (entity instanceof Player player) {
+         if (player.isCreative() || player.isSpectator()) {
+            return false;
+         }
+         if (this.ignoreNakedsSetting.getValue() && !PlayerStateUtils.hasArmor(player)) {
+            return false;
+         }
+         return this.matchesFriendFilter(player);
+      }
+      return RaycastUtils.hasVisibleEntitySample(entity);
    }
 
    @Override

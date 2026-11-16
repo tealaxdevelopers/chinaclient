@@ -56,6 +56,16 @@ public final class DisabledBaritoneBridge implements BaritoneBridge {
    }
 
    @Override
+   public boolean hasGroundPath() {
+      return false;
+   }
+
+   @Override
+   public boolean isGroundPathCalculating() {
+      return false;
+   }
+
+   @Override
    public boolean isInSelection(BlockPos position) {
       return false;
    }

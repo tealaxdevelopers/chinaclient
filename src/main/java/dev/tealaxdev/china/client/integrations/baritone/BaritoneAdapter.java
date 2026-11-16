@@ -140,6 +140,17 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
    }
 
    @Override
+   public boolean hasGroundPath() {
+      IPathingBehavior pathing = BaritoneAPI.getProvider().getPrimaryBaritone().getPathingBehavior();
+      return pathing.hasPath() || pathing.isPathing();
+   }
+
+   @Override
+   public boolean isGroundPathCalculating() {
+      return BaritoneAPI.getProvider().getPrimaryBaritone().getPathingBehavior().getInProgress().isPresent();
+   }
+
+   @Override
    public boolean isInSelection(BlockPos position) {
       IBaritone baritone = BaritoneAPI.getProvider().getPrimaryBaritone();
       if (baritone.getSelectionManager().getLastSelection() == null) {

@@ -118,13 +118,30 @@ public class AutoArmorModule extends Module {
    private boolean previousSafetyPredicate;
    private boolean previousHeightPredicate;
    private boolean skipNextArmorUpdate;
+   private boolean followFlightActive;
+   private boolean followElytraRequested;
    private double nearestAdultPiglinDistance;
+
+   /**
+    * While ElytraFollower is active it lets AutoArmor decide between elytra and
+    * chestplate instead of clicking slots itself.
+    */
+   public void setFollowFlightActive(boolean active) {
+      this.followFlightActive = active;
+   }
+
+   public void requestElytra(boolean requested) {
+      this.followElytraRequested = requested;
+   }
 
    private boolean shouldPreferGoldenHelmet() {
       return (this.helmetSetting.getValue()).isGold() && this.isPiglinWithinRange();
    }
 
    private boolean shouldPreferElytraForCurrentFlight() {
+      if (this.followElytraRequested) {
+         return true;
+      }
       if (elytraFlyModule.isToggled()) {
          Setting<ModeChoice> modeOption = elytraFlyModule.modeSetting;
          if (modeOption.getValue() == ElytraFlyModule.ModeChoice.BOUNCE) {
@@ -148,6 +165,10 @@ public class AutoArmorModule extends Module {
 
             return false;
          }
+      }
+
+      if (this.followFlightActive) {
+         return true;
       }
 
       return this.jumpToggleActive;
@@ -407,7 +428,7 @@ public class AutoArmorModule extends Module {
       if (stack.is(elytraItem) && armorKind == ArmorSlot.CHESTPLATE) {
          // Elytra modülü kapalıyken elytra asla giyilmemeli; aksi hâlde
          // AutoArmor boş göğüslüğe bile elytra takıyordu.
-         if (!this.elytraSetting.getValue()) {
+         if (!this.elytraSetting.getValue() && !this.followFlightActive && !this.followElytraRequested) {
             return -1.0D;
          }
          if (DamageUtils.getDurabilityPercent(stack) <= 1) {
@@ -416,7 +437,7 @@ public class AutoArmorModule extends Module {
          double elytraScore = 1.0D;
 
          elytraPreference:
-         if (this.onlyAirSetting.getValue()) {
+         if (this.onlyAirSetting.getValue() || this.followFlightActive) {
             if (!this.shouldPreferElytraForCurrentFlight()) break elytraPreference;
          }
          elytraScore *= 9999.0D;

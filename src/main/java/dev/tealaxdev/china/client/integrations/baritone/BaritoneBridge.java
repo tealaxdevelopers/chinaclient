@@ -35,6 +35,10 @@ public interface BaritoneBridge {
 
    boolean isPathingOrCalculating();
 
+   boolean hasGroundPath();
+
+   boolean isGroundPathCalculating();
+
    boolean isInSelection(BlockPos position);
 
    boolean isPauseRequested();
