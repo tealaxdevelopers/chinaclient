@@ -26,7 +26,7 @@ public class AutoLoginModule extends Module {
       this.loginSetting = this.add(new BooleanSetting("Login", true));
       this.registerSetting = this.add(new BooleanSetting("Register", true));
       this.passwordSetting = this.add(new StringSetting("Password", ""));
-      this.passwordSetting.setExcludedFromConfig(true);
+      this.passwordSetting.setExcludedFromPresets(true);
       this.messageTimer = new ElapsedTimer();
    }
 

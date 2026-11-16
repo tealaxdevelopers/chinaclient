@@ -116,18 +116,38 @@ public class SelfFillModule extends Module {
    }
 
    private InventoryUtils.SwapSlot findFillBlockSlot() {
+      ListFilterMode selection = this.selectionSetting.getValue();
+      if (selection == ListFilterMode.WHITELIST) {
+         for (Block preferred : new Block[]{Blocks.OBSIDIAN, Blocks.ENDER_CHEST}) {
+            if (!this.blocksSetting.getValue().contains(preferred)) {
+               continue;
+            }
+            Predicate<ItemStack> preferredFilter = stack ->
+               stack.getItem() instanceof BlockItem blockItem && blockItem.getBlock() == preferred;
+            InventoryUtils.SwapSlot preferredSlot = InventoryUtils.findSwapSlot(
+               preferredFilter, this.alternativeSetting.getValue()
+            );
+            if (preferredSlot.isFound()) {
+               return preferredSlot;
+            }
+         }
+      }
       Predicate<ItemStack> blockFilter = stack -> {
          if (stack.getItem() instanceof BlockItem blockItem) {
-            ListFilterMode selection = this.selectionSetting.getValue();
+            ListFilterMode mode = this.selectionSetting.getValue();
 
             Block block = blockItem.getBlock();
-            return ListFilterMode.matches(selection, block, this.blocksSetting);
+            return ListFilterMode.matches(mode, block, this.blocksSetting);
          }
 
          return false;
       };
 
-      return InventoryUtils.findSwapSlot(blockFilter, this.alternativeSetting.getValue());
+      InventoryUtils.SwapSlot resolved = InventoryUtils.findSwapSlot(blockFilter, this.alternativeSetting.getValue());
+      if (!resolved.isFound() && !this.alternativeSetting.getValue()) {
+         resolved = InventoryUtils.findSwapSlot(blockFilter, true);
+      }
+      return resolved;
    }
 
    private void executeFill(

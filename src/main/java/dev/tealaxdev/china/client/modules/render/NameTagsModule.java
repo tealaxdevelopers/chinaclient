@@ -648,6 +648,7 @@ public class NameTagsModule extends Module {
          EntityRenderDispatcher entityDispatcherSnapshot = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
          EntityRenderer entityRenderer = entityDispatcherSnapshot.getRenderer(entity);
          EntityRenderState renderState = entityRenderer.createRenderState(entity, partialTick);
+         renderState.isInvisible = false;
          Vec3 renderOffset = entityRenderer.getRenderOffset(renderState);
          (event.getPoseStack()).pushPose();
          PoseStack translatePosesSnapshot = event.getPoseStack();
@@ -725,7 +726,7 @@ public class NameTagsModule extends Module {
             continue;
          }
          AABB boundsSnapshot = entity.getBoundingBox();
-         if (RotationManager.isVisible(boundsSnapshot)) {
+         if (entity.isInvisible() || RotationManager.isVisible(boundsSnapshot)) {
             this.visibleEntities.add(entity);
          }
       }
@@ -832,7 +833,8 @@ public class NameTagsModule extends Module {
          textColor = this.sneakSetting.getValue();
       }
       if (entity.isInvisible()) {
-         textColor = this.invisiblesSetting.getValue();
+         Color invisibleColor = this.invisiblesSetting.getValue();
+         textColor = invisibleColor.getAlpha() > 0 ? invisibleColor : this.textSetting.getValue();
       }
       SocialRegistry friendCheckManager = ClientContext.socialRegistry;
       if (friendCheckManager.isFriendEntity(entity)) {

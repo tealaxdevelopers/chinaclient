@@ -35,6 +35,7 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
    private T previousValue;
    private boolean numericBoundsEnabled;
    private boolean excludedFromConfig;
+   private boolean excludedFromPresets;
    private SettingLabelCondition boundaryLabelCondition;
 
    public boolean isAtMaximum() {
@@ -215,6 +216,10 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
       this.excludedFromConfig = excluded;
    }
 
+   public void setExcludedFromPresets(boolean excluded) {
+      this.excludedFromPresets = excluded;
+   }
+
    public Setting<T> forceOpaqueColor() {
       this.opaqueColor = true;
       return this;
@@ -261,6 +266,10 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
 
    public boolean isExcludedFromConfig() {
       return this.excludedFromConfig;
+   }
+
+   public boolean isExcludedFromPresets() {
+      return this.excludedFromPresets || this.excludedFromConfig;
    }
 
    public boolean hasNumericValue() {

@@ -368,8 +368,11 @@ public class AutoTrapModule extends PlacementModule {
 
    protected List collectTargetOffsets(BlockPos targetPos, int baseYOffset, float targetHeight) {
       ArrayList<Vec3> offsets = new ArrayList<>();
-      offsets.add(Vec3.atLowerCornerOf(targetPos));
-      if (this.isHeadOnly()) {
+      boolean headOnly = this.isHeadOnly();
+      if (!headOnly) {
+         offsets.add(Vec3.atLowerCornerOf(targetPos));
+      }
+      if (headOnly) {
          offsets.add(new Vec3(0.0, getHeadOnlyOffsetY(baseYOffset, targetHeight), 0.0));
          Iterator headOffsetIterator = this.collectBaseOffsets(baseYOffset, targetHeight).iterator();
          if (headOffsetIterator.hasNext()) {
@@ -395,10 +398,10 @@ public class AutoTrapModule extends PlacementModule {
                }
             }
          }
-      } else {
-         if (this.headSetting.getValue()) {
-            offsets.add(new Vec3(0.0, getHeadOffsetY(baseYOffset, targetHeight), 0.0));
-         }
+         return offsets;
+      }
+      if (this.headSetting.getValue()) {
+         offsets.add(new Vec3(0.0, getHeadOffsetY(baseYOffset, targetHeight), 0.0));
       }
 
       Iterator sideOffsets = this.collectBaseOffsets(baseYOffset, targetHeight).iterator();
@@ -510,7 +513,7 @@ public class AutoTrapModule extends PlacementModule {
 
             if (!collisionLevel.getEntitiesOfClass(collisionEntityType, collisionBounds, anyPlayer).isEmpty()) {
                int candidateHash = candidatePos.hashCode();
-               if (!visitedHashes.contains(candidateHash) && offset.y == 0.0) {
+               if (!visitedHashes.contains(candidateHash) && offset.y == 0.0 && !this.isHeadOnly()) {
                   positions.addAll(this.collectTrapPositions(visitedHashes, candidatePos, baseYOffset));
                   continue;
                }

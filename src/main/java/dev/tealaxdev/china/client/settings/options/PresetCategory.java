@@ -74,7 +74,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                   Setting<?> setting = (Setting<?>)settings.next();
                   if (!(setting instanceof ColorSetting)) {
 
-                     if (!setting.isExcludedFromConfig()) {
+                     if (!setting.isExcludedFromPresets()) {
                         String settingName = setting.getConfigName();
                         JsonElement settingJson = setting.toJson();
                         settingsJson.add(settingName, settingJson);
@@ -221,7 +221,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                while (settings.hasNext()) {
                   Setting<?> setting = (Setting<?>)settings.next();
                   if (setting instanceof ColorSetting) {
-                     if (!setting.isExcludedFromConfig()) {
+                     if (!setting.isExcludedFromPresets()) {
                         String settingName = setting.getConfigName();
                         JsonElement settingJson = setting.toJson();
                         settingsJson.add(settingName, settingJson);
@@ -291,7 +291,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                while (settings.hasNext()) {
                   Setting<?> setting = (Setting<?>)settings.next();
 
-                  if (!setting.isExcludedFromConfig()) {
+                  if (!setting.isExcludedFromPresets()) {
                      if (this.isVisualSetting(setting) || visualModule) {
                         String settingName = setting.getConfigName();
                         JsonElement settingJson = setting.toJson();
