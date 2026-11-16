@@ -31,6 +31,7 @@ import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemOnEvent;
 import dev.tealaxdev.china.client.modules.player.NoInteractModule;
 import dev.tealaxdev.china.client.modules.player.SpeedMineModule;
+import dev.tealaxdev.china.client.modules.exploit.XCarryModule;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -70,6 +71,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    private static final AutoClickerModule autoClickerModule = ClientContext.getModule(AutoClickerModule.class);
    private static final NoInteractModule noInteractModule = ClientContext.getModule(NoInteractModule.class);
    private static final InventoryTweaksModule inventoryTweaksModule = ClientContext.getModule(InventoryTweaksModule.class);
+   private static final XCarryModule xCarryModule = ClientContext.getModule(XCarryModule.class);
    private static final AntiCheatModule antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
    private static SpeedMineModule speedmine = ClientContext.getModule(SpeedMineModule.class);
    @Shadow
@@ -137,40 +139,42 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
                return;
             }
          }
+      }
 
-         if (inventoryTweaksModule.xCarryTweaksSetting.getValue()
-            && mouseButton == 1
-            && clickType == ContainerInput.QUICK_MOVE
-            && slotId > 4
-            && menu instanceof InventoryMenu) {
-            for (int craftingSlotIndex = 0;
-               craftingSlotIndex
-                  < 4;
-               craftingSlotIndex++
-            ) {
-               ItemStack craftingStack = ClientAccess.cnclientMinecraft.player
-                  .inventoryMenu
-                  .getCraftSlots()
-                  .getItems()
-                  .get(craftingSlotIndex);
-               if (craftingStack.isEmpty()) {
-                  this.handleContainerInput(
-                     containerId,
-                     slotId,
-                     0,
-                     ContainerInput.PICKUP,
-                     ClientAccess.cnclientMinecraft.player
-                  );
-                  this.handleContainerInput(
-                     containerId,
-                     craftingSlotIndex + 1,
-                     0,
-                     ContainerInput.PICKUP,
-                     ClientAccess.cnclientMinecraft.player
-                  );
-                  callback.cancel();
-                  return;
-               }
+      boolean xCarryQuickMove = xCarryModule.isToggled()
+         || inventoryTweaksModule.isToggled() && inventoryTweaksModule.xCarryTweaksSetting.getValue();
+      if (xCarryQuickMove
+         && mouseButton == 1
+         && clickType == ContainerInput.QUICK_MOVE
+         && slotId > 4
+         && actingPlayer.containerMenu instanceof InventoryMenu) {
+         for (int craftingSlotIndex = 0;
+            craftingSlotIndex
+               < 4;
+            craftingSlotIndex++
+         ) {
+            ItemStack craftingStack = ClientAccess.cnclientMinecraft.player
+               .inventoryMenu
+               .getCraftSlots()
+               .getItems()
+               .get(craftingSlotIndex);
+            if (craftingStack.isEmpty()) {
+               this.handleContainerInput(
+                  containerId,
+                  slotId,
+                  0,
+                  ContainerInput.PICKUP,
+                  ClientAccess.cnclientMinecraft.player
+               );
+               this.handleContainerInput(
+                  containerId,
+                  craftingSlotIndex + 1,
+                  0,
+                  ContainerInput.PICKUP,
+                  ClientAccess.cnclientMinecraft.player
+               );
+               callback.cancel();
+               return;
             }
          }
       }

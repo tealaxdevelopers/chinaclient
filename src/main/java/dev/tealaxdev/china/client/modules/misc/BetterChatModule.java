@@ -46,7 +46,9 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
@@ -64,6 +66,8 @@ import net.minecraft.util.thread.BlockableEventLoop;
 
 public class BetterChatModule extends Module {
    private static final Pattern NUMERIC_MESSAGE_PATTERN;
+   private static final Set<String> PRIVATE_MESSAGE_COMMANDS;
+   private static final Set<String> REPLY_COMMANDS;
    public static boolean addingMessageToDisplayQueue;
    public static boolean clearingChatFromDebugKey;
    private static BetterChatModule instance;
@@ -82,6 +86,7 @@ public class BetterChatModule extends Module {
    private final Setting<Boolean> privateMessageSoundSetting;
    private final Setting<NamedIdentifier> privateMessageSoundModeSetting;
    private final Setting<Float> privateMessageVolumeSetting;
+   private final Setting<Boolean> replySetting;
    final Setting<Boolean> animationSetting;
    public final Setting<TypeChoice> typeSetting;
    public final Setting<Float> speedSetting;
@@ -99,6 +104,8 @@ public class BetterChatModule extends Module {
    public final Setting<Boolean> noResetSetting;
    public final ClampedInterpolatedFloat bounceAnimation;
    private boolean outgoingMessagePending;
+   private String replyTarget;
+   private String replyCommand = "msg";
 
    private void restartBounceAnimation() {
       if (this.isAnimationEnabled()) {
@@ -112,6 +119,11 @@ public class BetterChatModule extends Module {
 
    public static BetterChatModule getInstance() {
       return instance;
+   }
+
+   @Override
+   public void onDisable() {
+      this.replyTarget = null;
    }
 
    public FormattedText highlightNames(FormattedText text) {
@@ -182,6 +194,8 @@ public class BetterChatModule extends Module {
 
    static {
       NUMERIC_MESSAGE_PATTERN = Pattern.compile(("^\\d+$"));
+      PRIVATE_MESSAGE_COMMANDS = Set.of("msg", "m", "w", "tell", "whisper", "pm", "message");
+      REPLY_COMMANDS = Set.of("r", "reply");
       addingMessageToDisplayQueue = false;
       clearingChatFromDebugKey = false;
    }
@@ -238,6 +252,25 @@ public class BetterChatModule extends Module {
          return;
       }
       this.outgoingMessagePending = true;
+   }
+
+   public String rewriteOutgoingCommand(String command) {
+      if (command == null || command.isEmpty()) {
+         return command;
+      }
+      String[] parts = command.split("\\s+", 3);
+      String commandName = parts[0].toLowerCase(Locale.ROOT);
+      if (this.replySetting.getValue() && parts.length >= 2 && PRIVATE_MESSAGE_COMMANDS.contains(commandName)) {
+         this.replyTarget = parts[1];
+         this.replyCommand = commandName;
+         return command;
+      }
+      if (!this.replySetting.getValue() || this.replyTarget == null || !REPLY_COMMANDS.contains(commandName)) {
+         return command;
+      }
+
+      String message = command.substring(parts[0].length()).trim();
+      return this.replyCommand + " " + this.replyTarget + (message.isEmpty() ? "" : " " + message);
    }
 
    private void playPrivateMessageSound(ChatMessageEvent event) {
@@ -414,6 +447,13 @@ public class BetterChatModule extends Module {
       this.privateMessageSoundSetting = this.add(privateMessageSoundToggle);
       this.privateMessageSoundModeSetting = this.add(new IdentifierSetting("SoundMode", BuiltinSound.VK.getIdentifier()).dependsOn(this.privateMessageSoundSetting));
       this.privateMessageVolumeSetting = this.add(new NumberSetting<>("Volume", 0.5F, 0.0F, 1.0F).dependsOn(this.privateMessageSoundSetting));
+      BooleanSetting reply = new BooleanSetting("Reply", true);
+      this.replySetting = this.add(reply);
+      reply.setChangeCallback(() -> {
+         if (!reply.getValue()) {
+            this.replyTarget = null;
+         }
+      });
       BooleanSetting animation = new BooleanSetting("Animation", false);
       animation.markVisibilityDependency();
       this.animationSetting = this.add(animation);

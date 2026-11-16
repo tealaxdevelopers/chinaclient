@@ -20,6 +20,7 @@ import dev.tealaxdev.china.client.events.ClientPacketListenerHandleMoveVehicleEv
 import dev.tealaxdev.china.client.events.ClientPacketListenerSendChatEvent;
 import dev.tealaxdev.china.client.managers.CommandRegistry;
 import dev.tealaxdev.china.client.modules.exploit.FastLatencyModule;
+import dev.tealaxdev.china.client.modules.misc.BetterChatModule;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -50,6 +51,15 @@ public class ClientPacketListenerChatTimeMixin {
          CommandRegistry.executeCommand(command.substring(CommandRegistry.getPrefix().length()));
          callback.cancel();
       }
+   }
+
+   @ModifyVariable(method = "sendCommand", at = @At("HEAD"), argsOnly = true)
+   private String rewriteReplyCommand(String command) {
+      BetterChatModule betterChat = BetterChatModule.getInstance();
+      if (betterChat == null || !betterChat.isToggled()) {
+         return command;
+      }
+      return betterChat.rewriteOutgoingCommand(command);
    }
 
    @ModifyVariable(

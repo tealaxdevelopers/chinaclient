@@ -142,6 +142,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.WebhookNotifsModule())) throw new IllegalStateException("Registration rejected WebhookNotifsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.ESPModule())) throw new IllegalStateException("Registration rejected ESPModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraFlyModule())) throw new IllegalStateException("Registration rejected ElytraFlyModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraFollowerModule())) throw new IllegalStateException("Registration rejected ElytraFollowerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.EntityControlModule())) throw new IllegalStateException("Registration rejected EntityControlModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.ExtraScreenshotModule())) throw new IllegalStateException("Registration rejected ExtraScreenshotModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.ExtraTabModule())) throw new IllegalStateException("Registration rejected ExtraTabModule");

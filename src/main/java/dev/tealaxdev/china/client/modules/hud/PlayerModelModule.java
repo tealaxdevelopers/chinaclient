@@ -111,6 +111,10 @@ public class PlayerModelModule extends HudWidgetModule {
       float partialTick = RenderUtils.getPartialTick();
       EntityRenderState entityState = entityRenderer.extractEntity(entity, partialTick);
       entityState.shadowPieces.clear();
+      // The preview must not draw the name tag or the scoreboard line ("----")
+      // that servers put under the player's name; they end up above the model.
+      entityState.nameTag = null;
+      entityState.scoreText = null;
       entityRenderer.submit(entityState, cameraState, 0.0, 0.0, 0.0, poses, submitNodes);
       RenderUtils.INSTANCE
          .flushEntities();

@@ -45,7 +45,17 @@ public class InventoryTweaksModule extends Module {
    public final Setting<Boolean> fastArmorSetting;
    public final Setting<Boolean> bundleTweaksSetting;
    public final Setting<Boolean> xCarryTweaksSetting;
+   private final Setting<Boolean> noOffhandSwapSetting;
    private int lastQuickMovedSlotId;
+
+   @EventHandler
+   private void onSwapOffhandKey(InputPressEvent event) {
+      if (!this.noOffhandSwapSetting.getValue() || this.isWorldUnavailable() || event.isMouse()) return;
+      if (ClientAccess.cnclientMinecraft.screen != null) return;
+      var swapKey = ((KeyMappingAccessor)ClientAccess.cnclientMinecraft.options.keySwapOffhand).getKey();
+      if (swapKey.getValue() != event.getCode()) return;
+      event.cancel();
+   }
 
    @EventHandler
    private void onDropKey(InputPressEvent event) {
@@ -144,6 +154,7 @@ public class InventoryTweaksModule extends Module {
       this.fastArmorSetting = this.add(new BooleanSetting("FastArmor", false));
       this.bundleTweaksSetting = this.add(new BooleanSetting("BundleTweaks", false));
       this.xCarryTweaksSetting = this.add(new BooleanSetting("XCarryTweaks", true));
+      this.noOffhandSwapSetting = this.add(new BooleanSetting("NoOffhandSwap", false));
    }
 
 }
