@@ -235,24 +235,19 @@ public final class AuraModule extends Module {
    }
 
    private void attackCurrentTarget() {
-      if (this.target == null) {
+      Entity targetSnapshot = this.target;
+      if (targetSnapshot == null) {
          return;
       }
-      Entity capturedVisibilityTarget = this.target;
-      float attackRange;
-      if (RaycastUtils.hasVisibleEntitySample(capturedVisibilityTarget)) {
-         Setting<Float> capturedRange = this.rangeSetting;
-
-         attackRange = this.getEffectiveRange(capturedRange);
-      } else {
-         Setting<Float> capturedWallRange = this.wallRangeSetting;
-         attackRange = this.getEffectiveRange(capturedWallRange);
+      if (!targetSnapshot.isAlive()
+         || ClientAccess.cnclientMinecraft.level.getEntity(targetSnapshot.getId()) != targetSnapshot) {
+         this.target = null;
+         return;
       }
-
-      Entity capturedDistanceTarget = this.target;
-
+      boolean visible = RaycastUtils.hasVisibleEntitySample(targetSnapshot);
+      float attackRange = this.getEffectiveRange(visible ? this.rangeSetting : this.wallRangeSetting);
       boolean useExtraRange = this.extraRangeSetting.getValue();
-      if (WorldUtils.getEntityDistance(capturedDistanceTarget, useExtraRange) > attackRange) {
+      if (WorldUtils.getEntityDistance(targetSnapshot, useExtraRange) > attackRange) {
          return;
       }
       int originalSlot = InventoryUtils.getSelectedSlot();
@@ -424,6 +419,9 @@ public final class AuraModule extends Module {
       Vec3 aimOrigin = this.adjustAimOrigin(rawAimOrigin);
 
       AABB targetBounds = this.target.getBoundingBox();
+      if (this.target instanceof Player flyingTarget && flyingTarget.isFallFlying()) {
+         targetBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(flyingTarget, 1);
+      }
       Vec3 aimPoint = BoundingBoxUtils.clampToBounds(
          aimOrigin, targetBounds
       );
@@ -450,8 +448,17 @@ public final class AuraModule extends Module {
          .ignoreNakeds(this.ignoreNakedsSetting.getValue())
          .ignoreInvisibles(!this.invisibleSetting.getValue());
 
-      filter.sortBy((this.sortingSetting.getValue()).getComparator()).filter(this::isWithinFov);
+      filter.sortBy((this.sortingSetting.getValue()).getComparator()).filter(entity ->
+         this.isWithinFov(entity) && this.isAttackablePlayer(entity)
+      );
       return filter.useExtraRange(this.extraRangeSetting.getValue());
+   }
+
+   private boolean isAttackablePlayer(Entity entity) {
+      if (entity instanceof Player player) {
+         return !player.isSpectator() && !player.isCreative();
+      }
+      return true;
    }
 
    private InventoryUtils.SwapSlot findMaceSlot(Entity candidate) {
