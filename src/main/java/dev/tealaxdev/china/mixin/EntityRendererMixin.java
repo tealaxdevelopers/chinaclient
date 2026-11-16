@@ -14,11 +14,13 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.EntityRenderStateAccess;
 import dev.tealaxdev.china.client.events.NameTagRenderEvent;
+import dev.tealaxdev.china.client.modules.player.NameProtectModule;
 import dev.tealaxdev.china.client.modules.render.NameTagsModule;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import org.spongepowered.asm.mixin.Mixin;
@@ -44,6 +46,16 @@ public abstract class EntityRendererMixin {
          NameTagRenderEvent event = new NameTagRenderEvent(null, entity);
          ClientAccess.eventBus.post(event);
          hide = event.isCancelled();
+         if (!hide && renderState.nameTag != null) {
+            NameProtectModule nameProtect = ClientContext.getModule(NameProtectModule.class);
+            if (nameProtect != null && nameProtect.isToggled()) {
+               String original = renderState.nameTag.getString();
+               String protectedName = nameProtect.protectNames(original);
+               if (!original.equals(protectedName)) {
+                  renderState.nameTag = Component.literal(protectedName);
+               }
+            }
+         }
       }
 
       if (hide) {

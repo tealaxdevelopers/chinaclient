@@ -439,10 +439,10 @@ public abstract class GameRendererMixin {
       if (nameReplacementWasBypassed) {
          NameProtectModule.replacementBypassed = false;
       }
-
-      if (manageProjection) {
-         GuiProjectionUtils.beginGuiProjection();
-      }
+      try {
+         if (manageProjection) {
+            GuiProjectionUtils.beginGuiProjection();
+         }
 
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
       boolean hudHiddenByScreen = ClientAccess.cnclientMinecraft.screen != null
@@ -469,9 +469,10 @@ public abstract class GameRendererMixin {
       if (manageProjection) {
          GuiProjectionUtils.restoreProjection();
       }
-
-      if (nameReplacementWasBypassed) {
-         NameProtectModule.replacementBypassed = true;
+      } finally {
+         if (nameReplacementWasBypassed) {
+            NameProtectModule.replacementBypassed = true;
+         }
       }
    }
 }

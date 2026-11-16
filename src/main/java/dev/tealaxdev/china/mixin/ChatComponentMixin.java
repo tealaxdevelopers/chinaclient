@@ -11,8 +11,10 @@ package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.tealaxdev.china.client.modules.misc.BetterChatModule;
+import dev.tealaxdev.china.client.modules.player.NameProtectModule;
 import dev.tealaxdev.china.client.modules.hud.ChatModule;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
@@ -72,6 +74,25 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
 
    @Shadow
    public abstract void addPlayerMessage(Component message, @Nullable MessageSignature messageSignature, @Nullable GuiMessageTag tag);
+
+   @ModifyVariable(
+      method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
+      at = @At("HEAD"),
+      argsOnly = true,
+      index = 0
+   )
+   private static Component protectChatName(Component original) {
+      NameProtectModule nameProtect = ClientContext.getModule(NameProtectModule.class);
+      if (nameProtect == null || !nameProtect.isToggled() || original == null) {
+         return original;
+      }
+      String originalText = original.getString();
+      String protectedText = nameProtect.protectNames(originalText);
+      if (originalText.equals(protectedText)) {
+         return original;
+      }
+      return Component.literal(protectedText).setStyle(original.getStyle());
+   }
 
    @Inject(method = "logChatMessage", at = @At("HEAD"), cancellable = true)
    private void cancelTaggedMessageLogging(GuiMessage message, CallbackInfo callback) {

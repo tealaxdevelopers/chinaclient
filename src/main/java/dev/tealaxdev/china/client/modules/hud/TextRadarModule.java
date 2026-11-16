@@ -125,11 +125,13 @@ public class TextRadarModule extends HudWidgetModule {
       NameProtectModule nameProtectForToggle = nameProtect;
       if (nameProtectForToggle.isToggled()) {
          boolean previousNameProtectState = NameProtectModule.replacementBypassed;
-         NameProtectModule.replacementBypassed = !previousNameProtectState;
-         NameProtectModule nameProtectForName = nameProtect;
-
-         playerName = nameProtectForName.protectNames(playerName);
-         NameProtectModule.replacementBypassed = previousNameProtectState;
+         NameProtectModule.replacementBypassed = false;
+         try {
+            NameProtectModule nameProtectForName = nameProtect;
+            playerName = nameProtectForName.protectNames(playerName);
+         } finally {
+            NameProtectModule.replacementBypassed = previousNameProtectState;
+         }
       }
 
       String displayName = ClientContext.aliasRegistry.getPlayerAlias(playerName);

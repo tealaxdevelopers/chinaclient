@@ -37,6 +37,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 public final class EntityChamsRenderer implements ClientAccess {
@@ -150,6 +151,9 @@ public final class EntityChamsRenderer implements ClientAccess {
       double z = Mth.lerp(partialTick, entity.zOld, entity.getZ()) - cameraPosition.z;
       EntityRenderer renderer = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().getRenderer(entity);
       EntityRenderState renderState = renderer.createRenderState(entity, partialTick);
+      if (entity instanceof SidePlayer) {
+         renderState.isInvisible = false;
+      }
       prepareRenderState(renderState);
       Vec3 renderOffset = renderer.getRenderOffset(renderState);
       double renderX = x + renderOffset.x();
@@ -195,9 +199,15 @@ public final class EntityChamsRenderer implements ClientAccess {
       renderState.displayFireAnimation = false;
       renderState.nameTag = null;
       renderState.leashStates = null;
+      boolean elytraEquipped = false;
       if (renderState instanceof HumanoidRenderState humanoidState) {
+         // WingsLayer uses the chest equipment item in 26.1.2; clearing it here
+         // silently removed the elytra from chams models.
+         elytraEquipped = humanoidState.chestEquipment.is(Items.ELYTRA);
+         if (!elytraEquipped) {
+            humanoidState.chestEquipment = ItemStack.EMPTY;
+         }
          humanoidState.headEquipment = ItemStack.EMPTY;
-         humanoidState.chestEquipment = ItemStack.EMPTY;
          humanoidState.legsEquipment = ItemStack.EMPTY;
          humanoidState.feetEquipment = ItemStack.EMPTY;
       }
@@ -207,7 +217,7 @@ public final class EntityChamsRenderer implements ClientAccess {
             EntityRenderStateAccess.getEntity(avatarState) instanceof ForcedEntityLayers forcedLayers
                && forcedLayers.cnclient$areLayersForced()
          );
-         avatarState.showCape = false;
+         avatarState.showCape = elytraEquipped && avatarState.showCape;
          avatarState.showHat = showOuterLayers;
          avatarState.showJacket = showOuterLayers;
          avatarState.showLeftPants = showOuterLayers;
