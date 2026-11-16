@@ -203,20 +203,10 @@ public class ArmorModule extends HudWidgetModule {
                      Color itemBarColor = new Color(stack.getBarColor(), false);
                      Color durabilityColor = colorScheme.transform(itemBarColor);
                      float itemTop = screenHeight - bottomOffset;
-
-                     float textYBeforePercentageOffset = itemTop - 3.8F;
-                     Setting<Boolean> percentageOptionForPosition = this.percentageSetting;
-                     Boolean showPercentageForPosition = percentageOptionForPosition.getValue();
-                     int plainTextYOffset;
-                     if (showPercentageForPosition) {
-                        plainTextYOffset = 0;
-                     } else {
-
-                        plainTextYOffset = 2;
-                     }
-
-                     float textY = textYBeforePercentageOffset - plainTextYOffset;
                      FontRenderer textRenderer = FontRenderer.INSTANCE;
+                     // Keep the durability text fully above the armor icon; the old
+                     // fixed -3.8/-5.8 offsets let it overlap the icon's top edge.
+                     float textY = itemTop - textRenderer.getHeight() * textScale - 1.0F;
                      PoseStack textPoses = event.getPoseStack();
                      float screenWidthForText = screenWidth;
 
