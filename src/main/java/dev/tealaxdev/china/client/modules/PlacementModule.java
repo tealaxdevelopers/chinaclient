@@ -38,6 +38,7 @@ import dev.tealaxdev.china.client.events.ItemUseEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.RotationRequestEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.InputPressEvent;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
@@ -52,6 +53,8 @@ import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.AntiCheatRotationsChoice;
 import dev.tealaxdev.china.client.settings.options.BlockSampleMode;
+
+import dev.tealaxdev.china.mixin.KeyMappingAccessor;
 
 import java.awt.Color;
 import java.util.ArrayList;
@@ -158,18 +161,26 @@ public abstract class PlacementModule extends Module {
    }
 
    protected boolean disableForJumpOrSleep() {
-      double heightSinceBaseline = ClientAccess.cnclientMinecraft.player.getY() - this.placementBaselineY;
-
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
-         LocalPlayer playerForBaseline = ClientAccess.cnclientMinecraft.player;
-         this.placementBaselineY = playerForBaseline.getY();
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
       }
 
-      double currentY = ClientAccess.cnclientMinecraft.player.getY();
+      double heightSinceBaseline = player.getY() - this.placementBaselineY;
+
+      if (player.onGround()) {
+         this.placementBaselineY = player.getY();
+      }
+
+      double currentY = player.getY();
       double baselineY = this.placementBaselineY;
-      boolean jumpOrSleepingResult = currentY > baselineY + 0.1D && heightSinceBaseline >= 0.4D;
+      boolean movingUp = !player.onGround() && player.getDeltaMovement().y > 0.05D;
+      boolean jumpPressed = player.input != null && player.input.keyPresses.jump();
+      boolean jumpOrSleepingResult = currentY > baselineY + 0.1D && heightSinceBaseline >= 0.4D
+         || (jumpPressed && !player.onGround())
+         || movingUp;
       if (!jumpOrSleepingResult) {
-         jumpOrSleepingResult = ClientAccess.cnclientMinecraft.player.isSleeping();
+         jumpOrSleepingResult = player.isSleeping();
       }
 
       if (this.placementAutoDisableSetting.getValue()
@@ -594,6 +605,25 @@ public abstract class PlacementModule extends Module {
       this.disableForJumpOrSleep();
 
       this.disableForHeightChange();
+   }
+
+   @EventHandler
+   private void onJumpKeyPress(InputPressEvent event) {
+      if (!this.placementAutoDisableSetting.getValue()
+         || !this.placementJumpSetting.getValue()
+         || event.isMouse()
+         || ClientAccess.cnclientMinecraft.screen != null) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || !player.onGround()) {
+         return;
+      }
+      var jumpKey = ((KeyMappingAccessor)ClientAccess.cnclientMinecraft.options.keyJump).getKey();
+      if (jumpKey.getValue() != event.getCode()) {
+         return;
+      }
+      this.setToggled(false);
    }
 
    @EventHandler
