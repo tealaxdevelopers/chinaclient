@@ -120,7 +120,7 @@ public abstract class LoadingOverlayMixin extends Overlay {
 
    @ModifyExpressionValue(
       method = "extractRenderState",
-      at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/gui/GuiRenderState;clearColorOverride:I")
+      at = @At(value = "INVOKE", target = "Ljava/util/function/IntSupplier;getAsInt()I", ordinal = 2)
    )
    private int replaceDefaultThemeClear(int originalColor) {
       return this.loadingTheme == LoadingOverlayTheme.DEFAULT ? 1644825 : originalColor;
