@@ -31,6 +31,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.concurrent.TimeUnit;
@@ -46,6 +47,7 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExper
 import net.minecraft.world.phys.Vec3;
 
 public class TrailsModule extends Module {
+   private static final int MAX_TRAIL_POINTS = 600;
    private final HashMap<Integer, List<TrailPoint>> trailsByEntityId = new HashMap<>();
    private final Setting<Boolean> renderSetting;
    private final Setting<Boolean> bloomSetting;
@@ -96,35 +98,18 @@ public class TrailsModule extends Module {
             int playerTick = ClientAccess.cnclientMinecraft.player.tickCount;
 
             if (playerTick % 4 == 0) {
-               int emptyEntityId = 0;
-               for (Integer entityId : this.trailsByEntityId.keySet()) {
-                  List<TrailPoint> points = this.trailsByEntityId.get(entityId);
-                  points.removeIf(
-                     expiringPoint -> {
-                        Boolean fadeEnabled = this.fadeSetting.getValue();
-                        if (fadeEnabled) {
-                           long pointAgeMillis = System.currentTimeMillis()
-                              - expiringPoint.createdAtMillis;
-
-                           long fadeDelayMillis = this.getFadeDelayMillis();
-
-                           if (pointAgeMillis
-                              > fadeDelayMillis + this.getFadeDurationMillis()) {
-                              return true;
-                           }
-                        }
-
-                        return false;
-                     }
-                  );
-                  if (points.isEmpty()) {
-                     emptyEntityId = entityId;
-                     break;
+               boolean fadeEnabled = this.fadeSetting.getValue();
+               long maxAge = this.getFadeDelayMillis() + this.getFadeDurationMillis();
+               Iterator<Entry<Integer, List<TrailPoint>>> trailIterator = this.trailsByEntityId.entrySet().iterator();
+               while (trailIterator.hasNext()) {
+                  List<TrailPoint> points = trailIterator.next().getValue();
+                  if (fadeEnabled) {
+                     long now = System.currentTimeMillis();
+                     points.removeIf(point -> now - point.createdAtMillis > maxAge);
                   }
-               }
-
-               if (emptyEntityId != 0) {
-                  this.trailsByEntityId.remove(emptyEntityId);
+                  if (points.isEmpty()) {
+                     trailIterator.remove();
+                  }
                }
             }
 
@@ -137,6 +122,9 @@ public class TrailsModule extends Module {
                   int newEntityId = entity.getId();
                   List<TrailPoint> entityTrail = trailMap.computeIfAbsent(newEntityId, entityId -> new ArrayList<>());
                   entityTrail.add(point);
+                  while (entityTrail.size() > MAX_TRAIL_POINTS) {
+                     entityTrail.remove(0);
+                  }
                }
             }
          }
@@ -302,7 +290,7 @@ public class TrailsModule extends Module {
    private long getFadeDurationMillis() {
       float durationValue = (this.fadeDurationSetting.getValue());
 
-      return (long)(durationValue * 1e+03F);
+      return Math.max(1L, (long)(durationValue * 1e+03F));
    }
 
    public TrailsModule() {

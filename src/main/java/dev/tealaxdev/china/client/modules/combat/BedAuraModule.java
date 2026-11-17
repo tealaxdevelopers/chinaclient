@@ -205,10 +205,7 @@ public final class BedAuraModule extends Module {
 
       while (players.hasNext()) {
          Player candidate = players.next();
-         if (candidate != ClientAccess.cnclientMinecraft.player
-            && candidate.isAlive()
-            && !candidate.isDeadOrDying()
-            && !candidate.isSpectator()) {
+         if (candidate != ClientAccess.cnclientMinecraft.player) {
             if (!ClientContext.socialRegistry.isFriendPlayer(candidate)) {
                double distanceLimit = closestDistance;
                Vec3 comparisonEyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();

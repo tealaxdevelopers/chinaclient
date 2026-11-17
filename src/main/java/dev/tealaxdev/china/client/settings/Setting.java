@@ -229,10 +229,7 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
       if (this.changeCallback != null) {
          try {
             this.changeCallback.run();
-         } catch (Throwable failure) {
-            dev.tealaxdev.china.client.CNClient.LOGGER.error(
-               "Change callback failed for setting {}", this.getName(), failure
-            );
+         } catch (Throwable ignoredFailure) {
          }
       }
    }

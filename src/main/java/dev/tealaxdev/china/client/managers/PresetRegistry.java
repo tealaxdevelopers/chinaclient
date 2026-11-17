@@ -132,7 +132,26 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
       }
    }
 
+   public static boolean isValidPresetName(String name) {
+      if (name == null) {
+         return false;
+      }
+      String trimmed = name.trim();
+      if (trimmed.isEmpty() || !trimmed.equals(name) || name.length() > 64) {
+         return false;
+      }
+      for (char invalid : new char[]{'/', '\\', ':', '*', '?', '"', '<', '>', '|'}) {
+         if (name.indexOf(invalid) >= 0) {
+            return false;
+         }
+      }
+      return !name.contains("..");
+   }
+
    public void savePreset(String name) throws IOException {
+      if (!isValidPresetName(name)) {
+         throw new IOException("Invalid preset name");
+      }
       this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
       PresetData preset = new PresetData(name, this.category.toJson().getAsJsonObject());
       preset.saveToDirectory(this.directory);
@@ -140,13 +159,16 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
    }
 
    public boolean deletePreset(String name) {
+      if (!isValidPresetName(name)) {
+         return false;
+      }
       File file = this.directory.resolve(name + ".json").toFile();
       file.delete();
       return this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
    }
 
    public boolean renamePreset(String oldName, String newName) {
-      if (oldName.equalsIgnoreCase(newName) || this.getPreset(newName) != null) {
+      if (!isValidPresetName(newName) || oldName.equalsIgnoreCase(newName) || this.getPreset(newName) != null) {
          return false;
       }
 

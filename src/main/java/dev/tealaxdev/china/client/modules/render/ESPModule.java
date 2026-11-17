@@ -630,6 +630,12 @@ public class ESPModule extends Module {
          && this.entitiesSetting.isExpanded() && this.itemsSetting.isExpanded();
    }
 
+   @Override
+   public void onDisable() {
+      this.renderEntities.clear();
+      this.visibleBlockEntities.clear();
+   }
+
    public ESPModule() {
       super("ESP", "Highlights entities through walls.", ModuleCategory.RENDER, new String[0]);
       this.entitiesSetting = this.add(new BooleanSetting("Entities", true).markAsGroup().markVisibilityDependency());

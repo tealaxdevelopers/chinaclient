@@ -176,7 +176,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
          while (modules.hasNext()) {
             Module module = (Module)modules.next();
             if (this.isHudModule(module)) {
-               JsonElement moduleElement = module.toJson(true);
+               JsonElement moduleElement = module.toPresetJson();
                JsonObject moduleJson = moduleElement.getAsJsonObject();
                String[] bindingKeys = {"key", "state", "mouse"};
                JsonUtils.removeProperties(moduleJson, bindingKeys);

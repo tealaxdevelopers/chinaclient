@@ -60,6 +60,9 @@ public final class RenderStateManager {
    private static boolean active;
 
    public static void reset() {
+      if (active) {
+         applyRegistered(false);
+      }
       registeredStates.clear();
       active = false;
    }
@@ -68,12 +71,19 @@ public final class RenderStateManager {
       Runnable draw, RenderState... states
    ) {
       addStates(states);
-      draw.run();
-      reset();
+      try {
+         draw.run();
+      } finally {
+         reset();
+      }
    }
 
    public static void addStates(RenderState... states) {
-      registeredStates.addAll(Arrays.asList(states));
+      for (RenderState state : states) {
+         if (!registeredStates.contains(state)) {
+            registeredStates.add(state);
+         }
+      }
       active = true;
    }
 

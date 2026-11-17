@@ -70,7 +70,6 @@ public class VelocityModule extends Module {
 
    @Override
    public void onDisable() {
-      this.lungeMotionPending = false;
       this.modeHandlers.getSelected().onDisable();
    }
 

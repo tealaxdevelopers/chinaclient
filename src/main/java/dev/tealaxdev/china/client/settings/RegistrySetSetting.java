@@ -69,7 +69,6 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
 
             this.getValue().add(entry);
          }
-         this.runChangeCallback();
       }
    }
 

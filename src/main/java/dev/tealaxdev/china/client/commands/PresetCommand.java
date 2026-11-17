@@ -198,6 +198,10 @@ public final class PresetCommand extends Command {
 
    private static int savePreset(CommandContext context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
       String presetName = (String)(context.getArgument("preset", String.class));
+      if (!PresetRegistry.isValidPresetName(presetName)) {
+         ChatUtils.printChat(Component.literal("Invalid preset name."), ChatUtils.createSignature(-1));
+         return 0;
+      }
 
       PresetRegistry presetManager = PresetCategoryArgument.getManager(context, "category");
       PresetUndoAction undoAction = PresetUndoAction.beforeSave(presetManager, presetName);
@@ -244,11 +248,17 @@ public final class PresetCommand extends Command {
       String oldName = preset.getName();
 
       String newName = (String)(context.getArgument("name", String.class));
+      if (!PresetRegistry.isValidPresetName(newName)) {
+         ChatUtils.printChat(Component.literal("Invalid preset name."), ChatUtils.createSignature(-1));
+         return 0;
+      }
 
       PresetUndoAction undoAction = PresetUndoAction.beforeRename(presetManager, oldName, newName);
-      if (presetManager.renamePreset(oldName, newName)) {
-         ClientContext.configurationManager.getPresetUndoState().push(undoAction);
+      if (!presetManager.renamePreset(oldName, newName)) {
+         ChatUtils.printChat(Component.literal("Preset could not be renamed."), ChatUtils.createSignature(-1));
+         return 0;
       }
+      ClientContext.configurationManager.getPresetUndoState().push(undoAction);
 
       String reportedOldName = preset.getName();
 

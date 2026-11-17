@@ -307,10 +307,11 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (targetSlotStack.has(targetFoodComponent) && !this.tickAllowsSwap) return;
 
       this.beginInventorySwap();
-      if (!carriedStackBeforeSwap.isEmpty()) {
-         if (!InventoryUtils.isInventoryFull()) {
-            Item emptyItem = Items.AIR;
-            int emptyContainerSlot = InventoryUtils.findMenuSlot(emptyItem);
+      if (!carriedStackBeforeSwap.isEmpty()
+         && !InventoryUtils.isInventoryFull()
+         && localPlayer.containerMenu == localPlayer.inventoryMenu) {
+         int emptyContainerSlot = this.findEmptyInventoryMenuSlot(localPlayer);
+         if (emptyContainerSlot != -1) {
             ContainerInput pickupClick = ContainerInput.PICKUP;
             InventoryUtils.clickSlot(emptyContainerSlot, 0, pickupClick);
          }
@@ -366,6 +367,16 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (this.directSwapSetting.getValue()) return true;
       return ClientAccess.cnclientMinecraft.player.inventoryMenu == ClientAccess.cnclientMinecraft.player.containerMenu
          && !(ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen);
+   }
+
+   private int findEmptyInventoryMenuSlot(LocalPlayer player) {
+      AbstractContainerMenu menu = player.inventoryMenu;
+      for (int slot = 9; slot <= 44 && slot < menu.slots.size(); slot++) {
+         if (menu.getSlot(slot).getItem().isEmpty()) {
+            return slot;
+         }
+      }
+      return -1;
    }
    private boolean swapSlotToOffhand(int containerSlot) {
       if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) return false;
@@ -533,7 +544,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       long latencyForComparison = latencyMillis;
       if (timeSinceAnyPacket > latencyForComparison * 2L) return true;
 
-      return ClientContext.serverStateManager.hasStablePacketFlowFor(500L);
+      return !ClientContext.serverStateManager.hasStablePacketFlowFor(500L);
    }
    boolean isFallDistanceSafe() {
       if (!this.lethalSetting.getValue()) return true;

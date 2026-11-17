@@ -9,37 +9,33 @@
 
 package dev.tealaxdev.china.client.commands;
 
+import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
-import dev.tealaxdev.china.client.utils.network.PacketSender;
 
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
+import net.minecraft.client.multiplayer.MultiPlayerGameMode;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 
 public class OffhandSwapStrategy implements ActionSwapStrategy {
 
    @Override
    public SwapSlots findSlots(Item[] items) {
-      return new SwapSlots(InventoryUtils.findHotbarSlot(items), 0);
-   }
 
-   private void swapWithOffhand(SwapSlots slots) {
-      if (slots.sourceSlot() < 0 || slots.sourceSlot() > 8) {
-         return;
-      }
-      InventoryUtils.selectHotbarSlot(slots.sourceSlot());
-      PacketSender.sendPlayerAction(Action.SWAP_ITEM_WITH_OFFHAND, BlockPos.ZERO, Direction.DOWN);
+      return new SwapSlots(InventoryUtils.toMenuSlot(InventoryUtils.findInventorySlot(items)), 40);
    }
 
    @Override
    public void apply(SwapSlots slots) {
-      this.swapWithOffhand(slots);
+      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+      int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
    }
 
    @Override
    public void undo(SwapSlots slots) {
-      this.swapWithOffhand(slots);
+      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+      int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
    }
 
 }

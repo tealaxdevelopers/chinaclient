@@ -47,12 +47,9 @@ public final class StringSetSetting extends SetSetting<String> {
          Iterator entries = array.iterator();
          while (entries.hasNext()) {
             JsonElement entry = (JsonElement)entries.next();
-            String text = this.parseEntry(entry.getAsString());
-            if (text != null) {
-               values.add(text);
-            }
+            String text = entry.getAsString();
+            values.add(text);
          }
-         this.runChangeCallback();
       }
    }
 

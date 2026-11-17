@@ -191,10 +191,6 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
 
    @Override
    public JsonElement toJson() {
-      return this.toJson(false);
-   }
-
-   public JsonElement toJson(boolean forPreset) {
       JsonObject moduleJson = new JsonObject();
       if (!this.ignoreEnabledState) {
          moduleJson.addProperty("enabled", this.enabled);
@@ -207,16 +203,29 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       Iterator<Setting<?>> settingsIterator = this.getSettings().iterator();
       while (settingsIterator.hasNext()) {
          Setting<?> setting = settingsIterator.next();
-         boolean excluded = forPreset
-            ? setting.isExcludedFromPresets()
-            : setting.isExcludedFromConfig();
-         if (!excluded) {
+         if (!setting.isExcludedFromConfig()) {
             String configName = setting.getConfigName();
             JsonElement settingJson = setting.toJson();
             settingsJson.add(configName, settingJson);
          }
       }
       moduleJson.add("settings", settingsJson);
+      return moduleJson;
+   }
+
+   public JsonElement toPresetJson() {
+      JsonElement base = this.toJson();
+      if (!(base instanceof JsonObject moduleJson)) {
+         return base;
+      }
+      JsonElement settingsElement = moduleJson.get("settings");
+      if (settingsElement instanceof JsonObject settingsJson) {
+         for (Setting<?> setting : this.getSettings()) {
+            if (setting.isExcludedFromPresets()) {
+               settingsJson.remove(setting.getConfigName());
+            }
+         }
+      }
       return moduleJson;
    }
 

@@ -317,24 +317,6 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       }
    }
 
-   public JsonElement toPresetJson() {
-      JsonObject config = new JsonObject();
-      config.addProperty("client", "cnclient-fabric");
-      config.addProperty("category", "all");
-      List<Module> registeredModules = (List<Module>)this.getRegistry();
-      Iterator<Module> modulesIterator = registeredModules.iterator();
-      while (modulesIterator.hasNext()) {
-         Module module = modulesIterator.next();
-         if (!(module instanceof HudWidgetModule)) {
-            try {
-               config.add(module.getConfigName(), module.toJson(true));
-            } catch (Exception ignoredFailure) {
-            }
-         }
-      }
-      return config;
-   }
-
    @Override
    public JsonElement toJson() {
       JsonObject config = new JsonObject();
@@ -357,6 +339,21 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
          }
       }
 
+      return config;
+   }
+
+   public JsonElement toPresetJson() {
+      JsonObject config = new JsonObject();
+      config.addProperty("client", "cnclient-fabric");
+      config.addProperty("category", "all");
+      for (Module module : (List<Module>)this.getRegistry()) {
+         if (!(module instanceof HudWidgetModule)) {
+            try {
+               config.add(module.getConfigName(), module.toPresetJson());
+            } catch (Exception ignoredFailure) {
+            }
+         }
+      }
       return config;
    }
 

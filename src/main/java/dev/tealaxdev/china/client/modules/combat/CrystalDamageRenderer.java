@@ -36,7 +36,7 @@ public final class CrystalDamageRenderer {
 
    @EventHandler(priority = Integer.MIN_VALUE)
    public void onRenderDamage(WorldRenderEvent.Main event) {
-      if (!this.autoCrystal.renderDamageSetting.getValue()) {
+      if (!this.autoCrystal.renderDamageSetting.getValue() || !this.autoCrystal.isToggled()) {
          return;
       }
 

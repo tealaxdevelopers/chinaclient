@@ -43,13 +43,20 @@ public class AutoWalkModule extends Module {
    private int stuckTicks;
 
    private boolean isMining() {
-      if (!speedMineModule.isToggled()) {
-         return ClientAccess.cnclientMinecraft.gameMode.isDestroying();
+      if (speedMineModule == null || !speedMineModule.isToggled()) {
+         return ClientAccess.cnclientMinecraft.gameMode != null
+            && ClientAccess.cnclientMinecraft.gameMode.isDestroying();
       }
       BlockPos miningPosition = speedMineModule.getMiningPos();
       ExtraBreakTarget extraTarget = speedMineModule.getExtraBreakTarget();
       return WorldUtils.canMineBlock(miningPosition)
          || extraTarget != null && WorldUtils.canMineBlock(extraTarget.getPosition());
+   }
+
+   @Override
+   public void onDisable() {
+      this.stuckTicks = 0;
+      ClientContext.inputOverrides.requestReset();
    }
 
    static {

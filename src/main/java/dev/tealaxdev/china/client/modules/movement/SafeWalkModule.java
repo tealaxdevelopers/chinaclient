@@ -44,7 +44,7 @@ public class SafeWalkModule extends Module {
 
     @Override
     public void onDisable() {
-        if (sneakSetting.getValue()) ClientAccess.cnclientMinecraft.options.keyShift.setDown(false);
+        if (sneakSetting.getValue()) ClientContext.inputOverrides.requestSneak(false);
     }
 
     @EventHandler
@@ -54,7 +54,7 @@ public class SafeWalkModule extends Module {
 
         BlockPos below = BlockPos.containing(ClientAccess.cnclientMinecraft.player.position().add(0.0, -0.1F, 0.0));
         BlockState block = ClientAccess.cnclientMinecraft.level.getBlockState(below);
-        if (shouldSneakAtEdge(block)) {
+        if (shouldSneakAtEdge(block, below)) {
             edgeDelayTimer.reset();
             ClientContext.inputOverrides.requestSneak(true);
         } else if (!edgeDelayTimer.hasElapsed((delaySetting.getValue()).longValue())) {
@@ -70,15 +70,15 @@ public class SafeWalkModule extends Module {
                 && !sneakSetting.getValue()) event.cancel();
     }
 
-    private boolean shouldSneakAtEdge(BlockState block) {
+    private boolean shouldSneakAtEdge(BlockState block, BlockPos below) {
         return EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)
                 && !ClientAccess.cnclientMinecraft.player.isInWater()
                 && !ClientAccess.cnclientMinecraft.player.isInLava()
-                && isUnsupportedBlock(block);
+                && isUnsupportedBlock(block, below);
     }
 
-    private boolean isUnsupportedBlock(BlockState block) {
+    private boolean isUnsupportedBlock(BlockState block, BlockPos below) {
 
-        return block.is(Blocks.AIR) || block.getCollisionShape(ClientAccess.cnclientMinecraft.level, BlockPos.ZERO).isEmpty();
+        return block.is(Blocks.AIR) || block.getCollisionShape(ClientAccess.cnclientMinecraft.level, below).isEmpty();
     }
 }

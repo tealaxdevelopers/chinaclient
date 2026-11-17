@@ -31,6 +31,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin {
+   private static final NameTagsModule nameTagsModule = ClientContext.getModule(NameTagsModule.class);
+
 
    @Inject(method = "extractRenderState", at = @At("TAIL"))
    private void suppressVanillaNameTagInRenderState(
@@ -65,8 +67,7 @@ public abstract class EntityRendererMixin {
    private void suppressVanillaPlayerNameTag(
       Entity entity, double distanceSquared, CallbackInfoReturnable<Boolean> callback
    ) {
-      NameTagsModule nameTagsModule = ClientContext.getModule(NameTagsModule.class);
-      if (entity instanceof Player && nameTagsModule != null && nameTagsModule.isToggled()) {
+      if (entity instanceof Player && nameTagsModule.isToggled()) {
          callback.cancel();
          callback.setReturnValue(entity.hasCustomName());
       }

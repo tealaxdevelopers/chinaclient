@@ -180,10 +180,11 @@ public class ReplenishModule extends Module {
 
             return false;
          };
-         sourceSlot = InventoryUtils.findInventorySlot(fallbackPredicate, true);
+         int fallbackInventorySlot = InventoryUtils.findInventorySlot(fallbackPredicate, true);
+         sourceSlot = fallbackInventorySlot == -1 ? -1 : InventoryUtils.toMenuSlot(fallbackInventorySlot);
       }
 
-      if (sourceSlot < 36 && sourceSlot != -1) {
+      if (sourceSlot >= 0) {
          if (this.areOtherScannedSlotsOccupied(hotbarSlot)) {
             MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
             int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;

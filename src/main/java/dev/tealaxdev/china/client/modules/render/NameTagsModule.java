@@ -941,6 +941,12 @@ public class NameTagsModule extends Module {
          ColorsModule.class
       );
    }
+   @Override
+   public void onDisable() {
+      this.visibleEntities.clear();
+      this.equipmentItems.clear();
+   }
+
    public NameTagsModule() {
       super("NameTags", "Draws advanced nametags for living entities.", ModuleCategory.RENDER, new String[0]);
       this.rangeSetting = this.add(new NumberSetting<>("Range", 300, 1, 300).withUnit("m"));

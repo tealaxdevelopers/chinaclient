@@ -35,6 +35,7 @@ public class ChunkScanner implements ClientAccess {
    private ExecutorService executor;
 
    public void start() {
+      this.stop();
       int requestedWorkers = this.workerCount;
 
       this.executor = createExecutor(requestedWorkers);
@@ -56,7 +57,9 @@ public class ChunkScanner implements ClientAccess {
    }
 
    public void restartExecutor() {
-      this.executor.shutdownNow();
+      if (this.executor != null) {
+         this.executor.shutdownNow();
+      }
       int requestedWorkers = this.workerCount;
 
       this.executor = createExecutor(requestedWorkers);
@@ -146,7 +149,7 @@ public class ChunkScanner implements ClientAccess {
    }
 
    private void dispatch(Runnable action) {
-      if (this.workerCount == 0) {
+      if (this.workerCount == 0 || this.executor == null) {
          action.run();
       } else {
          this.executor.execute(action);
@@ -155,8 +158,10 @@ public class ChunkScanner implements ClientAccess {
 
    public void stop() {
       ClientAccess.eventBus.unsubscribe(this);
-      this.executor.shutdownNow();
-      this.executor = null;
+      if (this.executor != null) {
+         this.executor.shutdownNow();
+         this.executor = null;
+      }
    }
 
    private static ExecutorService createExecutor(int requestedWorkers) {

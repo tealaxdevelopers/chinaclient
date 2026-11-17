@@ -44,7 +44,11 @@ public final class FakeLagRenderer implements ClientAccess {
          return;
       }
       this.fadeProgress.setTarget(!this.module.isToggled());
-      this.fadeProgress.updateAndGet();
+      float fade = this.fadeProgress.updateAndGet();
+      if (fade >= 1.0F) {
+         this.module.bufferedPlayerSnapshot = null;
+         return;
+      }
       Color configuredFill = this.module.fillSetting.getValue();
       Color fill = ColorUtils.withAlpha(configuredFill, this.fadeAlpha(configuredFill.getAlpha()));
       Color configuredOutline = this.module.outlineSetting.getValue();

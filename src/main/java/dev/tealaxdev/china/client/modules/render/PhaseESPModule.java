@@ -204,10 +204,8 @@ public class PhaseESPModule extends Module {
 
          AABB blockBounds = this.getBlockBounds(position);
          PoseStack fillPoses = event.getPoseStack();
-         BlockPos fillPosition = position;
-         double fillMaxY = fillPosition.getY();
          WorldBoxRenderer.fillBox(
-            fillPoses, blockBounds.setMaxY(fillMaxY), fillColor
+            fillPoses, blockBounds, fillColor
          );
          Boolean drawOutline = this.outlineSetting.getValue();
          if (drawOutline) {
@@ -215,13 +213,10 @@ public class PhaseESPModule extends Module {
             Float configuredAlpha = this.alphaSetting.getValue();
             float outlineAlpha = animationAlpha * configuredAlpha;
             PoseStack outlinePoses = event.getPoseStack();
-            BlockPos outlinePosition = position;
-            double outlineMaxY = outlinePosition.getY();
-            AABB outlineBounds = blockBounds.setMaxY(outlineMaxY);
             Color outlineColor = ColorUtils.withAlpha(fillColor, outlineAlpha);
 
             WorldBoxRenderer.outlineBox(
-               outlinePoses, outlineBounds, outlineColor, 1.0F);
+               outlinePoses, blockBounds, outlineColor, 1.0F);
          }
       }
    }

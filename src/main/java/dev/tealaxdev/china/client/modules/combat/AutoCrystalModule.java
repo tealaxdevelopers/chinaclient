@@ -281,6 +281,7 @@ public class AutoCrystalModule extends Module {
    public void onEnable() {
       this.updateEyePosition();
       this.lastAttackedCrystalId = -1;
+      this.previousPlacement = null;
       this.previousTarget = this.target;
       this.target = null;
       this.lastPlacedBase = null;
@@ -1317,6 +1318,10 @@ public class AutoCrystalModule extends Module {
    }
 
    private void throwUnboundArmor() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || player.containerMenu != player.inventoryMenu) {
+         return;
+      }
       for (ArmorSlot armorSlot : ArmorSlot.values()) {
          Inventory inventorySnapshot = ClientAccess.cnclientMinecraft.player.getInventory();
 
@@ -1343,10 +1348,6 @@ public class AutoCrystalModule extends Module {
    }
 
    private boolean isQuiverThreatPresent() {
-      if (this.quiverThreatActive) {
-         return false;
-      }
-
       if (this.antiQuiverSetting.getValue() && this.target instanceof Player) {
          if (!this.target.isAlive()) {
             return false;
@@ -1586,7 +1587,7 @@ public class AutoCrystalModule extends Module {
       BlockPos crystalPosition = BlockPos.containing(spawnPosition);
 
       if (this.instantSetting.getValue() == AutoCrystalInstantChoice.STRICT
-         && this.previousPlacement.equals(crystalPosition)) {
+         && crystalPosition.equals(this.previousPlacement)) {
          return;
       }
 

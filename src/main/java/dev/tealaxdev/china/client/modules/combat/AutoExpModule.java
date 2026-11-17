@@ -154,6 +154,10 @@ public class AutoExpModule extends Module {
    }
 
    private static void performMending(AutoExpModule owner) {
+      LocalPlayer mendPlayer = ClientAccess.cnclientMinecraft.player;
+      if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {
+         return;
+      }
       if (!owner.shouldPauseMending()) {
          float[] targetRotation = owner.calculateThrowRotations();
          Item bottleToFind = Items.EXPERIENCE_BOTTLE;

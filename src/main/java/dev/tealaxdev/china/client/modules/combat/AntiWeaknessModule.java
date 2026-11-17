@@ -10,10 +10,11 @@ import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.utils.inventory.ItemUtils;
+import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -34,7 +35,10 @@ public class AntiWeaknessModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (!(event.getPacket() instanceof ServerboundAttackPacket)) {
+      if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
+         return;
+      }
+      if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
          return;
       }
       if (!this.swapTimer.hasElapsed(this.delaySetting.getValue().longValue())) {

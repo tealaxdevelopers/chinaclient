@@ -11,10 +11,11 @@ import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.KeyUtils;
+import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 
 public class MoreKBModule extends Module {
@@ -33,7 +34,10 @@ public class MoreKBModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (!(event.getPacket() instanceof ServerboundAttackPacket)) {
+      if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
+         return;
+      }
+      if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
          return;
       }
       if (Math.random() * 100.0D >= this.chanceSetting.getValue()) {

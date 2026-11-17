@@ -131,11 +131,11 @@ public class AutoTradeModule extends Module {
    private boolean isTradeExperienceOrb(Entity entity) {
       if (entity.getType() == EntityType.EXPERIENCE_ORB
          && this.villagerId != -1) {
-         AABB orbBounds = entity.getBoundingBox();
-
-         Vec3 position = entity.position();
-
-         return orbBounds.contains(position);
+         AbstractVillager villager = this.getCurrentVillager();
+         Vec3 anchor = villager != null
+            ? villager.position()
+            : ClientAccess.cnclientMinecraft.player.position();
+         return entity.position().distanceToSqr(anchor) <= 64.0D;
       } else {
          return false;
       }

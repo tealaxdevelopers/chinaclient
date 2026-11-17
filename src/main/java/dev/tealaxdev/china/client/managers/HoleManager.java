@@ -103,15 +103,14 @@ public final class HoleManager implements ClientAccess {
 
    static HoleInfo classifyHole(
       BlockPos position, Direction fromDirection) {
-      classificationCursor.set(position);
-      MutableBlockPos cursorSnapshot = classificationCursor;
-      if (BlockStateUtils.isBlockingExceptCarpet(cursorSnapshot)) {
+      BlockPos origin = position.immutable();
+      classificationCursor.set(origin);
+      if (BlockStateUtils.isBlockingExceptCarpet(classificationCursor)) {
          return null;
       }
       Direction down = Direction.DOWN;
-      classificationCursor.move(down);
-      MutableBlockPos floorPosition = classificationCursor;
-      BlockState floorState = ClientAccess.cnclientMinecraft.level.getBlockState(floorPosition);
+      classificationCursor.set(origin.relative(down));
+      BlockState floorState = ClientAccess.cnclientMinecraft.level.getBlockState(classificationCursor);
       if (!BlockStateUtils.isBlocking(floorState)) {
          return null;
       }
@@ -121,17 +120,13 @@ public final class HoleManager implements ClientAccess {
       if (floorState.getBlock() instanceof LiquidBlock) {
          return null;
       }
-      cursorSnapshot = classificationCursor;
       Direction up = Direction.UP;
-      cursorSnapshot.move(up, 2);
-      cursorSnapshot = classificationCursor;
-      if (BlockStateUtils.isBlocking(cursorSnapshot)) {
+      classificationCursor.set(origin.relative(up));
+      if (BlockStateUtils.isBlocking(classificationCursor)) {
          return null;
       }
-      Direction roofDirection = Direction.UP;
-      MutableBlockPos roofCursor = classificationCursor;
-      cursorSnapshot = roofCursor.move(roofDirection);
-      boolean trapped = BlockStateUtils.isBlocking(cursorSnapshot);
+      classificationCursor.set(origin.relative(up, 2));
+      boolean trapped = BlockStateUtils.isBlocking(classificationCursor);
       HoleInfo.Safety safety = BlockStateUtils.isBlastResistantUnbreakable(
             floorState)
          ? HoleInfo.Safety.SAFE
@@ -141,17 +136,13 @@ public final class HoleManager implements ClientAccess {
          if (fromDirection == direction.getOpposite()) {
             continue;
          }
-         MutableBlockPos sideResetCursor = classificationCursor;
-         cursorSnapshot = sideResetCursor.set(position);
-         cursorSnapshot.move(direction);
-         MutableBlockPos sidePosition = classificationCursor;
-         BlockState sideState = ClientAccess.cnclientMinecraft.level.getBlockState(sidePosition);
-         cursorSnapshot = classificationCursor;
-         if (!BlockStateUtils.isBlocking(cursorSnapshot)) {
+         classificationCursor.set(origin.relative(direction));
+         BlockState sideState = ClientAccess.cnclientMinecraft.level.getBlockState(classificationCursor);
+         if (!BlockStateUtils.isBlocking(classificationCursor)) {
             if (doubleDirection != null || fromDirection != null) {
                return null;
             }
-            BlockPos adjacentBlock = position.relative(direction);
+            BlockPos adjacentBlock = origin.relative(direction);
             HoleInfo adjacentHole = classifyHole(adjacentBlock, direction);
             if (adjacentHole == null) {
                return null;
@@ -179,7 +170,7 @@ public final class HoleManager implements ClientAccess {
             safety = HoleInfo.Safety.UNSAFE;
          }
       }
-      return new HoleInfo(safety, position.immutable(), createHoleBounds(position, doubleDirection), trapped);
+      return new HoleInfo(safety, origin, createHoleBounds(origin, doubleDirection), trapped);
    }
 
    @EventHandler

@@ -250,7 +250,6 @@ public class AntiPearlModule extends PlacementModule {
       int entityId = event.getId();
       Integer removedPearlId = entityId;
       playerMap.remove(removedPearlId);
-      this.pendingPlacementByPearlId.remove(removedPearlId);
    }
 
    @Override
