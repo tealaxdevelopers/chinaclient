@@ -11,7 +11,9 @@ package dev.tealaxdev.china.client.utils;
 
 import dev.tealaxdev.china.client.ClientAccess;
 import java.net.SocketAddress;
+import java.util.Locale;
 import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.Connection;
 
 public final class ServerAddressUtils {
@@ -44,5 +46,17 @@ public final class ServerAddressUtils {
       }
 
       return address != null && !address.isEmpty() ? address : fallbackServerAddress;
+   }
+
+   public static String getCurrentServerHost() {
+      ServerData server = ClientAccess.cnclientMinecraft.getCurrentServer();
+      if (server != null && server.ip != null) {
+         return server.ip.toLowerCase(Locale.ROOT);
+      }
+      return getCurrentServerAddress().toLowerCase(Locale.ROOT);
+   }
+
+   public static boolean isCrystalPvpCC() {
+      return getCurrentServerHost().contains("crystalpvp.cc");
    }
 }

@@ -48,6 +48,7 @@ import dev.tealaxdev.china.client.utils.LockUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.managers.MovementPredictionManager;
 import dev.tealaxdev.china.client.managers.WorldStateManager;
+import dev.tealaxdev.china.client.utils.ServerAddressUtils;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.access.PlayerInfoJoinTime;
 import dev.tealaxdev.china.client.events.EventStage;
@@ -356,13 +357,15 @@ public class AutoCrystalModule extends Module {
       CrystalPlacementResult currentPlacement = (CrystalPlacementResult)this.placementData.get();
       CrystalTargetDamage currentTargetDamage = null;
       CrystalPlacementResult bestPlacement = null;
+      boolean crystalPvpCC = ServerAddressUtils.isCrystalPvpCC();
       CrystalPlacementValidator configuredValidator = new CrystalPlacementValidator()
          .requireUpperAir(this.requireUpperAirSetting.getValue())
-         .lowerHitbox(this.lowerHitBoxSetting.getValue())
+         .lowerHitbox(this.lowerHitBoxSetting.getValue() || crystalPvpCC)
          .expandMovingPlayers(!RotationManager.isMovementSyncEnabled() && !this.shouldIgnoreMiningBlock())
          .ignoreBaseBlock(this.basePlaceSetting.getValue() && this.canRetryBasePlacement())
          .ignoreYoungItems(ignoreMiningBlock)
-         .ignorePlayers(this.serverBlockPosSetting.getValue())
+         .ignorePlayers(this.serverBlockPosSetting.getValue() && !crystalPvpCC)
+         .exactServerHitbox(crystalPvpCC)
          .useServerBlocks(this.serverBlockPosSetting.getValue());
 
       Boolean extrapolate = this.predictionSetting.getValue();
@@ -1140,10 +1143,12 @@ public class AutoCrystalModule extends Module {
 
          boolean requireUpperAir = this.requireUpperAirSetting.getValue();
 
-         boolean lowerHitboxEnabled = this.lowerHitBoxSetting.getValue();
+         boolean crystalPvpCC = ServerAddressUtils.isCrystalPvpCC();
+         boolean lowerHitboxEnabled = this.lowerHitBoxSetting.getValue() || crystalPvpCC;
          if (!BlockInteractionUtils.canPlaceCrystal(
                forcedBaseSnapshot, requireUpperAir, true, false, true, lowerHitboxEnabled, true,
-               this.serverBlockPosSetting.getValue(), this.serverBlockPosSetting.getValue()
+               this.serverBlockPosSetting.getValue(),
+               this.serverBlockPosSetting.getValue() && !crystalPvpCC
             )) {
             return true;
          }

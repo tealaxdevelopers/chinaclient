@@ -18,6 +18,7 @@ import java.util.Iterator;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -38,6 +39,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
    private boolean ignoreBaseBlock;
    private boolean ignoreYoungItems;
    private boolean ignorePlayers;
+   private boolean exactServerHitbox;
    private boolean useServerBlocks;
    private int predictionTicks;
    private float ignoredCrystalRangeSquared;
@@ -104,7 +106,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
       AABB spaceBounds = new AABB(crystalSpace);
       int spaceY = crystalSpace.getY();
       int hitboxHeight;
-      if (this.lowerHitbox) {
+      if (this.lowerHitbox || this.exactServerHitbox) {
          hitboxHeight = 1;
       } else {
          hitboxHeight = 2;
@@ -129,7 +131,21 @@ public final class CrystalPlacementValidator implements ClientAccess {
          if (this.ignorePlayers && entity instanceof Player) {
             continue;
          }
-         if (entity instanceof Player && entity != ClientAccess.cnclientMinecraft.player) {
+         if (this.exactServerHitbox) {
+            // Match the target server's own entity check: current bounds only,
+            // no interpolation, inflation or movement prediction.
+            if (entity instanceof ExperienceOrb) {
+               continue;
+            }
+            if (entity instanceof EndCrystal && !this.blockNearbyCrystals) {
+               if (ClientAccess.cnclientMinecraft.player.getEyePosition().distanceToSqr(entity.position()) <= this.ignoredCrystalRangeSquared) {
+                  continue;
+               }
+            }
+            if (entity instanceof ItemEntity && this.ignoreYoungItems && entity.tickCount < 3) {
+               continue;
+            }
+         } else if (entity instanceof Player && entity != ClientAccess.cnclientMinecraft.player) {
             entityBounds = BoundingBoxUtils.getInterpolationBounds(((LivingEntity)entity));
             if (this.expandMovingPlayers) {
                if (!((PlayerState)entity).cnclient$isNextToWall()) {
@@ -215,6 +231,11 @@ public final class CrystalPlacementValidator implements ClientAccess {
 
    public CrystalPlacementValidator ignorePlayers(boolean enabled) {
       this.ignorePlayers = enabled;
+      return this;
+   }
+
+   public CrystalPlacementValidator exactServerHitbox(boolean enabled) {
+      this.exactServerHitbox = enabled;
       return this;
    }
 

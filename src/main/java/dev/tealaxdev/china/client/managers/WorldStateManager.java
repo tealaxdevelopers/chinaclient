@@ -27,6 +27,7 @@ import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
 import dev.tealaxdev.china.client.settings.options.DimensionType;
+import dev.tealaxdev.china.client.utils.ServerAddressUtils;
 import dev.tealaxdev.china.client.utils.entity.SwingAction;
 import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
@@ -52,6 +53,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
@@ -71,6 +73,7 @@ import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExper
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -477,24 +480,56 @@ public final class WorldStateManager implements ClientAccess {
       if (ClientContext.socialRegistry.isFriendPlayer(target)) {
          return false;
       }
-      BlockPos feet = target.blockPosition();
-      BlockPos base = feet.below();
-      if (!level.isLoaded(feet) || !level.isLoaded(base)) {
+      BlockPos base = this.findEntityCrystalBase(target);
+      if (base == null) {
          return false;
       }
-      if (!this.isServerAir(feet) || !this.isServerBedrockOrObsidian(base)) {
-         return false;
-      }
-      double range = player.blockInteractionRange() + 1.0D;
-      if (new AABB(base).distanceToSqr(player.getEyePosition()) >= range * range) {
-         return false;
-      }
-      Vec3 hitLocation = Vec3.atBottomCenterOf(feet);
+      BlockPos space = base.above();
+      Vec3 hitLocation = Vec3.atBottomCenterOf(space);
       BlockHitResult hit = new BlockHitResult(hitLocation, Direction.UP, base, false);
       event.cancel();
       PacketSender.sendUseItemOn(hand, hit);
       ClientContext.swingManager.swing(hand, SwingAction.INTERACT);
       return true;
+   }
+
+   private BlockPos findEntityCrystalBase(Player target) {
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (level == null || player == null) {
+         return null;
+      }
+      double hitboxHeight = ServerAddressUtils.isCrystalPvpCC() ? 1.0D : 2.0D;
+      BlockPos feet = target.blockPosition();
+      BlockPos floorBase = feet.below();
+      if (this.isUsableEntityCrystalBase(floorBase, target, hitboxHeight, level, player)) {
+         return floorBase;
+      }
+      for (Direction direction : Direction.Plane.HORIZONTAL) {
+         BlockPos headBase = feet.above().relative(direction);
+         if (this.isUsableEntityCrystalBase(headBase, target, hitboxHeight, level, player)) {
+            return headBase;
+         }
+      }
+      return null;
+   }
+
+   private boolean isUsableEntityCrystalBase(
+      BlockPos base, Player target, double hitboxHeight, ClientLevel level, LocalPlayer player
+   ) {
+      BlockPos space = base.above();
+      if (!level.isLoaded(base) || !level.isLoaded(space)) {
+         return false;
+      }
+      if (!this.isServerBedrockOrObsidian(base) || !this.isServerAir(space)) {
+         return false;
+      }
+      AABB crystalBox = new AABB(space).setMaxY(space.getY() + hitboxHeight);
+      if (target.getBoundingBox().intersects(crystalBox)) {
+         return false;
+      }
+      double range = player.blockInteractionRange() + 1.0D;
+      return new AABB(base).distanceToSqr(player.getEyePosition()) < range * range;
    }
 
    /**
@@ -643,8 +678,16 @@ public final class WorldStateManager implements ClientAccess {
          positions = new ArrayList<>(this.ghostBlocks.keySet());
       }
       for (BlockPos position : positions) {
-         if (level.isLoaded(position) && !level.getBlockState(position).isAir()) {
+         BlockState ghostState = this.ghostBlocks.get(position);
+         if (ghostState == null || !level.isLoaded(position)) {
+            continue;
+         }
+         BlockState clientState = level.getBlockState(position);
+         if (clientState.equals(ghostState)) {
             level.setBlockAndUpdate(position, Blocks.AIR.defaultBlockState());
+         } else if (!clientState.isAir()) {
+            // The server changed the block to something else; stop hiding it.
+            this.ghostBlocks.remove(position);
          }
       }
    }
@@ -738,6 +781,21 @@ public final class WorldStateManager implements ClientAccess {
                }
             };
             sectionUpdate.runUpdates(sectionUpdates);
+         }
+      }
+      if (event.getPacket() instanceof ClientboundForgetLevelChunkPacket forgetPacket) {
+         ChunkPos chunk = forgetPacket.pos();
+         int chunkX = chunk.x();
+         int chunkZ = chunk.z();
+         synchronized (this.ghostBlocks) {
+            this.ghostBlocks.keySet().removeIf(position ->
+               (position.getX() >> 4) == chunkX && (position.getZ() >> 4) == chunkZ
+            );
+         }
+         synchronized (this.pendingGhostPlacements) {
+            this.pendingGhostPlacements.keySet().removeIf(position ->
+               (position.getX() >> 4) == chunkX && (position.getZ() >> 4) == chunkZ
+            );
          }
       }
       if (event.getPacket() instanceof ClientboundLoginPacket login) {
