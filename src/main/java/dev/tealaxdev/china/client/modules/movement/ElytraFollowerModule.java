@@ -48,6 +48,7 @@ import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.AttackRange;
 import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.AABB;
@@ -75,6 +76,7 @@ public class ElytraFollowerModule extends Module {
    private final Setting<Boolean> avoidSetting;
    private final Setting<Boolean> spearSetting;
    private final Setting<Boolean> spearChargeSetting;
+   private final Setting<Boolean> spearLowHitBoxSetting;
    private final Setting<Boolean> playersSetting;
    private final Setting<Boolean> hostilesSetting;
    private final Setting<Boolean> passivesSetting;
@@ -95,6 +97,7 @@ public class ElytraFollowerModule extends Module {
    private final ElapsedTimer walkStartTimer = new ElapsedTimer();
    private final ElapsedTimer groundStuckTimer = new ElapsedTimer();
    private final ElapsedTimer ignoredTimer = new ElapsedTimer();
+   private final ElapsedTimer spearAttackTimer = new ElapsedTimer();
    private final Deque<Vec3> targetTrail = new ArrayDeque<>();
    private AutoArmorModule autoArmorModule;
    private ElytraFlyModule elytraFlyModule;
@@ -141,6 +144,7 @@ public class ElytraFollowerModule extends Module {
       this.avoidSetting = this.add(new BooleanSetting("Avoid", true));
       this.spearSetting = this.add(new BooleanSetting("Spear", true));
       this.spearChargeSetting = this.add(new BooleanSetting("SpearCharge", true).dependsOn(this.spearSetting));
+      this.spearLowHitBoxSetting = this.add(new BooleanSetting("LowHitBox", false).dependsOn(this.spearSetting));
       this.playersSetting = this.add(new BooleanSetting("Players", true));
       this.hostilesSetting = this.add(new BooleanSetting("Hostiles", false));
       this.passivesSetting = this.add(new BooleanSetting("Passives", false));
@@ -247,6 +251,7 @@ public class ElytraFollowerModule extends Module {
             && this.shouldTakeOff(player, followPoint, pearlPoint != null);
          if (wantsTakeOff && this.ensureElytraEquipped()) {
             this.cancelGroundPath();
+            this.releaseMovement();
             this.stopSpearCharge(player);
             this.attemptTakeOff(player);
             return;
@@ -263,7 +268,9 @@ public class ElytraFollowerModule extends Module {
          this.aimActive = false;
          this.aimPoint = null;
          this.restoreAdaptiveSettings();
+         this.releaseMovement();
          this.stopSpearCharge(player);
+         this.updateSpearAttack(player, false);
          return;
       }
 
@@ -481,7 +488,7 @@ public class ElytraFollowerModule extends Module {
          && current != null
          && this.isSpearHeld(player)
          && WorldUtils.distanceToBounds(player.getEyePosition(), current.getBoundingBox()) <= 6.0D;
-      Vec3 aimFollow = spearClose ? current.getBoundingBox().getCenter() : followPoint;
+      Vec3 aimFollow = spearClose ? this.spearAimPoint(current) : followPoint;
       Vec3 resolvedAim = this.resolveAimPoint(player, aimFollow);
       this.aimPoint = resolvedAim;
       if (this.smoothedAim == null || this.smoothedAim.distanceToSqr(resolvedAim) > 64.0D) {
@@ -652,8 +659,27 @@ public class ElytraFollowerModule extends Module {
       ClientContext.inputOverrides.requestSneak(this.sneakRequested);
    }
 
+   /**
+    * LowHitBox aims at the centre of the bottom one block slice of the target
+    * instead of the geometric box centre, so the spear ray is sent through the
+    * body/feet rather than grazing the head when attacking from above.
+    */
+   private Vec3 spearAimPoint(LivingEntity target) {
+      AABB bounds = target.getBoundingBox();
+      Vec3 center = bounds.getCenter();
+      if (!this.spearLowHitBoxSetting.getValue()) {
+         return center;
+      }
+      double lowSlice = Math.min(1.0D, Math.max(0.2D, bounds.getYsize()));
+      return new Vec3(center.x, bounds.minY + lowSlice * 0.5D, center.z);
+   }
+
    private void updateSpearAttack(LocalPlayer player) {
-      if (!this.spearSetting.getValue() || !this.aimActive || this.target == null) {
+      this.updateSpearAttack(player, true);
+   }
+
+   private void updateSpearAttack(LocalPlayer player, boolean allowCharge) {
+      if (!this.spearSetting.getValue() || this.target == null) {
          this.stopSpearCharge(player);
          return;
       }
@@ -666,18 +692,39 @@ public class ElytraFollowerModule extends Module {
          return;
       }
       LivingEntity current = this.target;
+      Vec3 spearAim = this.spearAimPoint(current);
       double distance = WorldUtils.distanceToBounds(player.getEyePosition(), current.getBoundingBox());
+      boolean visible = WorldUtils.canSee(player.getEyePosition(), spearAim);
+      AttackRange attackRange = player.getAttackRangeWith(mainHand);
+      double maxReach = attackRange.effectiveMaxRange(player);
       if (this.spearCharging && !player.isUsingItem()) {
          this.spearCharging = false;
       }
-      if (distance >= 1.7D && distance <= 4.4D && !player.cannotAttackWithItem(mainHand, 0)) {
+
+      // The STAB packet carries no rotation. Send a direct rotation to the
+      // target first, otherwise the server raycasts the stab with the old look
+      // vector (Baritone also owns the travel rotation in some modes).
+      boolean canStab = visible
+         && distance >= 1.7D
+         && distance <= maxReach
+         && player.getAttackStrengthScale(1.0F) >= 1.0F
+         && !player.cannotAttackWithItem(mainHand, 5)
+         && this.spearAttackTimer.hasElapsed(250L);
+      if (canStab) {
+         float[] rotations = RotationManager.getRotationsToPosition(spearAim);
+         PacketSender.sendRotation(rotations[0], rotations[1], player.onGround());
          PiercingWeapon piercing = mainHand.get(DataComponents.PIERCING_WEAPON);
          if (piercing != null) {
             ClientAccess.cnclientMinecraft.gameMode.piercingAttack(piercing);
             player.swing(InteractionHand.MAIN_HAND);
+            player.resetOnlyAttackStrengthTicker();
+            this.spearAttackTimer.reset();
          }
       }
-      if (this.spearChargeSetting.getValue() && distance <= 6.0D) {
+
+      // Do not start the kinetic lunge while Baritone owns the flight: its
+      // forward movement would fight the path. The stab above still works.
+      if (allowCharge && visible && this.spearChargeSetting.getValue() && distance <= 6.0D) {
          if (!player.isUsingItem() && !this.spearCharging) {
             ClientAccess.cnclientMinecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
             this.spearCharging = true;
@@ -705,7 +752,11 @@ public class ElytraFollowerModule extends Module {
 
    private boolean updateGroundFollow(LocalPlayer player, Vec3 followPoint) {
       if (this.useWalkBaritone()) {
+         this.aimActive = false;
+         this.aimPoint = null;
+         this.releaseMovement();
          this.stopSpearCharge(player);
+         this.updateSpearAttack(player, false);
          return true;
       }
       boolean moving = player.position().distanceTo(followPoint) > this.stopRangeSetting.getValue();
