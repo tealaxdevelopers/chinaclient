@@ -267,6 +267,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.XCarryModule())) throw new IllegalStateException("Registration rejected XCarryModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.XrayModule())) throw new IllegalStateException("Registration rejected XrayModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.ZoomModule())) throw new IllegalStateException("Registration rejected ZoomModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.GhostBlockModule())) throw new IllegalStateException("Registration rejected GhostBlockModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.GrimDisablerModule())) throw new IllegalStateException("Registration rejected GrimDisablerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AimAssistModule())) throw new IllegalStateException("Registration rejected AimAssistModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.TriggerModule())) throw new IllegalStateException("Registration rejected TriggerModule");

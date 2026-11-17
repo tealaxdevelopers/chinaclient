@@ -47,6 +47,7 @@ import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.LockUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.managers.MovementPredictionManager;
+import dev.tealaxdev.china.client.managers.WorldStateManager;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.access.PlayerInfoJoinTime;
 import dev.tealaxdev.china.client.events.EventStage;
@@ -167,6 +168,8 @@ public class AutoCrystalModule extends Module {
    private final Setting<Boolean> basePlaceSetting;
    private final Setting<Integer> basePlaceDelaySetting;
    private final Setting<Boolean> basePlaceAirSetting;
+   public final Setting<Boolean> ghostBaseSetting;
+   private final Set<BlockPos> ghostBases = new HashSet<>();
    public final Setting<Boolean> rotateSetting;
    private final Setting<Boolean> rotatePlaceSetting;
    private final Setting<Boolean> rotateBreakSetting;
@@ -303,7 +306,26 @@ public class AutoCrystalModule extends Module {
 
    @Override
    public void onDisable() {
+      this.revealGhostBases();
       this.restoreSelectedSlot();
+   }
+
+   private void revealGhostBases() {
+      if (this.ghostBases.isEmpty()) {
+         return;
+      }
+      WorldStateManager worldState = ClientContext.worldStateManager;
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      for (BlockPos position : this.ghostBases) {
+         BlockPos key = position.immutable();
+         worldState.cancelGhostPlacement(key);
+         BlockState state = worldState.getGhostBlockState(key);
+         worldState.removeGhostBlock(key);
+         if (state != null && level != null && level.isLoaded(key)) {
+            level.setBlockAndUpdate(key, state);
+         }
+      }
+      this.ghostBases.clear();
    }
 
    public void setRotationTarget(Vec3 point) {
@@ -1289,6 +1311,10 @@ public class AutoCrystalModule extends Module {
                }
             }
 
+            if (this.ghostBaseSetting.getValue()) {
+               ClientContext.worldStateManager.markGhostPlacement(base);
+               this.ghostBases.add(base.immutable());
+            }
             boolean interactionAirEnabled = this.basePlaceAirSetting.getValue();
             BlockInteractionUtils.placeBlockIgnoringCrystals(
                base, hitPoint, direction, interactionAirEnabled, hand
@@ -2235,6 +2261,7 @@ public class AutoCrystalModule extends Module {
       this.basePlaceSetting = this.add(new BooleanSetting("BasePlace", false).markVisibilityDependency());
       this.basePlaceDelaySetting = this.add(new NumberSetting<>("Delay", 500, 0, 1000).withUnit("ms").dependsOn(this.basePlaceSetting));
       this.basePlaceAirSetting = this.add(new BooleanSetting("Air", false).dependsOn(this.basePlaceSetting));
+      this.ghostBaseSetting = this.add(new BooleanSetting("GhostBase", true).dependsOn(this.basePlaceSetting, this.serverBlockPosSetting));
       this.rotateSetting = this.add(new BooleanSetting("Rotate", false).markVisibilityDependency());
       this.rotatePlaceSetting = this.add(new BooleanSetting("Place", true).dependsOn(this.rotateSetting));
       this.rotateBreakSetting = this.add(new BooleanSetting("Break", true).dependsOn(this.rotateSetting));
