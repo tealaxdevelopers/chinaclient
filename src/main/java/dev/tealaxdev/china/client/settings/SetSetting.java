@@ -56,6 +56,7 @@ public abstract class SetSetting<E> extends Setting<Set<E>> {
       values.clear();
       Collection<E> defaults = this.getDefaultValue();
       values.addAll(defaults);
+      this.runChangeCallback();
    }
 
    public abstract E parseEntry(String text);

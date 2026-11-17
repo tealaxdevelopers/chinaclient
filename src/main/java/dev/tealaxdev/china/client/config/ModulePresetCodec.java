@@ -26,7 +26,7 @@ import java.util.function.Predicate;
 public final class ModulePresetCodec {
    public ModulePresetCodec.DecodedPreset decode(String encodedPreset) {
       encodedPreset = encodedPreset.trim().replace("\n", "");
-      String jsonText = new String(Base64.getDecoder().decode(encodedPreset));
+      String jsonText = new String(Base64.getDecoder().decode(encodedPreset), StandardCharsets.UTF_8);
       JsonElement parsedJson = JsonParser.parseString(jsonText);
       if (!parsedJson.isJsonObject()) {
          throw new IllegalArgumentException();
@@ -57,7 +57,7 @@ public final class ModulePresetCodec {
    }
 
    public String encode(Module module) {
-      JsonElement moduleJson = module.toJson();
+      JsonElement moduleJson = module.toJson(true);
       JsonObject presetJson = moduleJson.getAsJsonObject();
       presetJson.remove("key");
       presetJson.remove("state");

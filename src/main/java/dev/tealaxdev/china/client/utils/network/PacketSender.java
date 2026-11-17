@@ -20,7 +20,6 @@ import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
-import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot;
@@ -112,14 +111,11 @@ public final class PacketSender implements ClientAccess {
    public static void sendPlayerAction(
       Action action, BlockPos position, Direction direction
    ) {
-      int sequenceSnapshot;
-      if (action == Action.ABORT_DESTROY_BLOCK) {
-         sequenceSnapshot = 0;
+      if (action == Action.START_DESTROY_BLOCK || action == Action.STOP_DESTROY_BLOCK) {
+         send(new ServerboundPlayerActionPacket(action, position, direction, nextPredictionSequence()));
       } else {
-         sequenceSnapshot = nextPredictionSequence();
+         send(new ServerboundPlayerActionPacket(action, position, direction));
       }
-
-      send(new ServerboundPlayerActionPacket(action, position, direction, sequenceSnapshot));
    }
 
    public static void markImportant(Packet packet) {

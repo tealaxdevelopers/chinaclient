@@ -166,9 +166,6 @@ public class CriticalsModule extends Module {
    private void onConnectionSendPacketEvent(PacketEvent.Send event) {
       if (event.getPacket() instanceof ServerboundAttackPacket attackPacket) {
          this.handleAttackForCritical(InteractPacketUtils.getEntity(attackPacket.entityId()), event);
-      } else if (event.getPacket() instanceof ServerboundInteractPacket packet
-         && InteractPacketUtils.getAction(packet) == InteractPacketUtils.Action.ATTACK) {
-         this.handleAttackForCritical(InteractPacketUtils.getEntity(packet), event);
       }
    }
 
@@ -276,12 +273,6 @@ public class CriticalsModule extends Module {
 
    private boolean shouldApplyCritical(Entity target) {
       if (!this.canPerformCritical()) {
-         return false;
-      }
-      if (auraModule != null
-         && auraModule.isToggled()
-         && auraModule.criticalAttackFlag
-         && this.modeSetting.getValue() != CriticalsModule.ModeChoice.GRIM) {
          return false;
       }
       return target != null && target.isAlive() && !(target instanceof EndCrystal);

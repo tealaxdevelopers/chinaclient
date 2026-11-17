@@ -44,6 +44,7 @@ public class StepModule extends Module {
    private final Setting<Float> timerSpeedSetting;
    private boolean usingStepTimer;
    private int stepCount;
+   private long lastStepTime;
 
    @Override
    public String getInfo() {
@@ -54,6 +55,7 @@ public class StepModule extends Module {
    public void onDisable() {
       this.usingStepTimer = false;
       this.stepCount = 0;
+      ClientContext.tickRateController.releaseMultiplier(this);
    }
 
    @EventHandler(priority = -100)
@@ -109,8 +111,10 @@ public class StepModule extends Module {
          if (!PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
             TickRateController timer = ClientContext.tickRateController;
             float requestedSpeed = this.timerSpeedSetting.getValue();
+            timer.releaseMultiplier(this);
             timer.requestMultiplier(this, requestedSpeed);
             this.usingStepTimer = true;
+            this.lastStepTime = System.currentTimeMillis();
          }
       }
 
@@ -139,7 +143,10 @@ public class StepModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      this.usingStepTimer = false;
+      if (this.usingStepTimer && System.currentTimeMillis() - this.lastStepTime > 300L) {
+         ClientContext.tickRateController.releaseMultiplier(this);
+         this.usingStepTimer = false;
+      }
    }
 
    public boolean isUsingTimer() {

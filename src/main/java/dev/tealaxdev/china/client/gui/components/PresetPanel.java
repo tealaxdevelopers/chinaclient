@@ -48,14 +48,20 @@ public class PresetPanel extends Panel {
       this.saveNameSetting
          .setChangeCallback(
             () -> {
+               String presetName = this.saveNameSetting.getValue().trim();
+               if (presetName.isEmpty()
+                  || presetName.contains("/")
+                  || presetName.contains("\\")
+                  || presetName.contains("..")) {
+                  this.saveNameSetting.setValue("");
+                  return;
+               }
                try {
                   PresetUndoAction action = PresetUndoAction.beforeSave(
-                     this.getSelectedCategoryPresets(), this.saveNameSetting.getValue()
+                     this.getSelectedCategoryPresets(), presetName
                   );
                   this.getSelectedCategoryPresets()
-                     .savePreset(
-                        this.saveNameSetting.getValue()
-                     );
+                     .savePreset(presetName);
                   ClientContext.configurationManager.getPresetUndoState().push(action);
                   this.requestListRefresh();
                } catch (IOException saveFailure) {

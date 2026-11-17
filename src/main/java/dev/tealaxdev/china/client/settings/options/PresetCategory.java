@@ -176,7 +176,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
          while (modules.hasNext()) {
             Module module = (Module)modules.next();
             if (this.isHudModule(module)) {
-               JsonElement moduleElement = module.toJson();
+               JsonElement moduleElement = module.toJson(true);
                JsonObject moduleJson = moduleElement.getAsJsonObject();
                String[] bindingKeys = {"key", "state", "mouse"};
                JsonUtils.removeProperties(moduleJson, bindingKeys);
@@ -381,7 +381,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
       @Override
       public JsonElement toJson() {
          ModuleRegistry moduleRegistry = ClientContext.moduleRegistry;
-         JsonElement modulesJson = moduleRegistry.toJson();
+         JsonElement modulesJson = moduleRegistry.toPresetJson();
          return modulesJson.getAsJsonObject();
       }
    };
