@@ -79,7 +79,7 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
       method = "addMessage(Lnet/minecraft/network/chat/Component;Lnet/minecraft/network/chat/MessageSignature;Lnet/minecraft/client/multiplayer/chat/GuiMessageSource;Lnet/minecraft/client/multiplayer/chat/GuiMessageTag;)V",
       at = @At("HEAD"),
       argsOnly = true,
-      index = 0
+      index = 1
    )
    private static Component protectChatName(Component original) {
       NameProtectModule nameProtect = ClientContext.getModule(NameProtectModule.class);
