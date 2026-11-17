@@ -149,6 +149,7 @@ public class AutoCrystalModule extends Module {
    private final Setting<Boolean> strictDirectionSetting;
    public final Setting<Boolean> lowerHitBoxSetting;
    private final Setting<Boolean> mineIgnoreSetting;
+   public final Setting<Boolean> serverBlockPosSetting;
    protected final Setting<Boolean> alwaysIgnoreMiningSetting;
    private final Setting<Integer> miningIgnoreThresholdSetting;
    private final Setting<Boolean> breakSetting;
@@ -338,7 +339,9 @@ public class AutoCrystalModule extends Module {
          .lowerHitbox(this.lowerHitBoxSetting.getValue())
          .expandMovingPlayers(!RotationManager.isMovementSyncEnabled() && !this.shouldIgnoreMiningBlock())
          .ignoreBaseBlock(this.basePlaceSetting.getValue() && this.canRetryBasePlacement())
-         .ignoreYoungItems(ignoreMiningBlock);
+         .ignoreYoungItems(ignoreMiningBlock)
+         .ignorePlayers(this.serverBlockPosSetting.getValue())
+         .useServerBlocks(this.serverBlockPosSetting.getValue());
 
       Boolean extrapolate = this.predictionSetting.getValue();
       int selectedPredictionTicks;
@@ -357,7 +360,7 @@ public class AutoCrystalModule extends Module {
          if (placementValidator.canPlace(storedBaseSnapshot)) {
             BlockPos damageBaseSnapshot = currentPlacement.base();
             BlockPos checkBaseSnapshot = currentPlacement.base();
-            boolean currentHasBase = WorldUtils.isBedrockOrObsidian(checkBaseSnapshot);
+            boolean currentHasBase = this.hasCrystalBase(checkBaseSnapshot);
             currentTargetDamage = CrystalTargetDamage.calculateForBase(this, damageBaseSnapshot, currentHasBase, targets);
          }
       }
@@ -377,7 +380,7 @@ public class AutoCrystalModule extends Module {
 
                this.scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
 
-               boolean hasCrystalBase = WorldUtils.isBedrockOrObsidian(this.scanPosition);
+               boolean hasCrystalBase = this.hasCrystalBase(this.scanPosition);
                if (bestPlacement != null) {
                   if (bestPlacement.kind()
                         != CrystalPlacementKind.OBSIDIAN
@@ -638,7 +641,7 @@ public class AutoCrystalModule extends Module {
             return;
          }
 
-         if (!WorldUtils.isBedrockOrObsidian(base)) {
+         if (!this.hasCrystalBase(base)) {
             if (selectedPlacement.kind()
                == CrystalPlacementKind.OBSIDIAN) {
                if (this.basePlaceSetting.getValue()) {
@@ -1102,6 +1105,12 @@ public class AutoCrystalModule extends Module {
       return false;
    }
 
+   private boolean hasCrystalBase(BlockPos base) {
+      return this.serverBlockPosSetting.getValue()
+         ? ClientContext.worldStateManager.isServerBedrockOrObsidian(base)
+         : WorldUtils.isBedrockOrObsidian(base);
+   }
+
    private boolean canRetryBasePlacement() {
       if (this.lastForcedBase != null
          && this.target != null) {
@@ -1110,7 +1119,10 @@ public class AutoCrystalModule extends Module {
          boolean requireUpperAir = this.requireUpperAirSetting.getValue();
 
          boolean lowerHitboxEnabled = this.lowerHitBoxSetting.getValue();
-         if (!BlockInteractionUtils.canPlaceCrystal(forcedBaseSnapshot, requireUpperAir, true, false, true, lowerHitboxEnabled, true)) {
+         if (!BlockInteractionUtils.canPlaceCrystal(
+               forcedBaseSnapshot, requireUpperAir, true, false, true, lowerHitboxEnabled, true,
+               this.serverBlockPosSetting.getValue(), this.serverBlockPosSetting.getValue()
+            )) {
             return true;
          }
 
@@ -2205,6 +2217,7 @@ public class AutoCrystalModule extends Module {
       this.strictDirectionSetting = this.add(new BooleanSetting("StrictDirection", false).dependsOn(this.placeSetting));
       this.lowerHitBoxSetting = this.add(new BooleanSetting("LowerHitBox", false).dependsOn(this.placeSetting));
       this.mineIgnoreSetting = this.add(new BooleanSetting("MineIgnore", true).dependsOn(this.placeSetting));
+      this.serverBlockPosSetting = this.add(new BooleanSetting("ServerBlockPos", true).dependsOn(this.placeSetting));
       this.alwaysIgnoreMiningSetting = this.add(new BooleanSetting("Always", false).dependsOn(this.placeSetting, this.mineIgnoreSetting));
       this.miningIgnoreThresholdSetting = this.add(new NumberSetting<>("Threshold", 1, 1, 5).dependsOn(this.placeSetting, this.mineIgnoreSetting));
       this.breakSetting = this.add(new BooleanSetting("Break", true).markVisibilityDependency());

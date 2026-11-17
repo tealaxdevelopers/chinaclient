@@ -37,6 +37,8 @@ public final class CrystalPlacementValidator implements ClientAccess {
    private boolean expandMovingPlayers;
    private boolean ignoreBaseBlock;
    private boolean ignoreYoungItems;
+   private boolean ignorePlayers;
+   private boolean useServerBlocks;
    private int predictionTicks;
    private float ignoredCrystalRangeSquared;
    public CrystalPlacementValidator() {
@@ -44,8 +46,15 @@ public final class CrystalPlacementValidator implements ClientAccess {
    }
 
    public boolean canPlace(BlockPos base) {
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {
+         return false;
+      }
       if (!this.ignoreBaseBlock) {
-         if (!WorldUtils.isBedrockOrObsidian(base)) {
+         boolean hasBase = this.useServerBlocks
+            ? ClientContext.worldStateManager.isServerBedrockOrObsidian(base)
+            : WorldUtils.isBedrockOrObsidian(base);
+         if (!hasBase) {
             return false;
          }
       }
@@ -55,7 +64,10 @@ public final class CrystalPlacementValidator implements ClientAccess {
       BlockState spaceState = ClientAccess.cnclientMinecraft.level.getBlockState(crystalSpace);
       Block spaceBlock = spaceState.getBlock();
       boolean clearSpace;
-      if (spaceBlock instanceof AirBlock) {
+      if (this.useServerBlocks) {
+         clearSpace = ClientContext.worldStateManager.isServerAir(crystalSpace)
+            || crystalSpace.equals(ClientContext.worldStateManager.getUnconfirmedBreak());
+      } else if (spaceBlock instanceof AirBlock) {
          clearSpace = true;
       } else {
          clearSpace = crystalSpace.equals(ClientContext.worldStateManager.getUnconfirmedBreak());
@@ -77,8 +89,14 @@ public final class CrystalPlacementValidator implements ClientAccess {
       if (this.requireUpperAir) {
          ClientLevel upperLevel = ClientAccess.cnclientMinecraft.level;
          BlockPos upperSpace = base.offset(0, 2, 0);
-         BlockState upperState = upperLevel.getBlockState(upperSpace);
-         if (!(upperState.getBlock() instanceof AirBlock)) {
+         boolean upperClear;
+         if (this.useServerBlocks) {
+            upperClear = ClientContext.worldStateManager.isServerAir(upperSpace);
+         } else {
+            BlockState upperState = upperLevel.getBlockState(upperSpace);
+            upperClear = upperState.getBlock() instanceof AirBlock;
+         }
+         if (!upperClear) {
             return false;
          }
       }
@@ -108,6 +126,9 @@ public final class CrystalPlacementValidator implements ClientAccess {
          }
 
          AABB entityBounds = entity.getBoundingBox();
+         if (this.ignorePlayers && entity instanceof Player) {
+            continue;
+         }
          if (entity instanceof Player && entity != ClientAccess.cnclientMinecraft.player) {
             entityBounds = BoundingBoxUtils.getInterpolationBounds(((LivingEntity)entity));
             if (this.expandMovingPlayers) {
@@ -189,6 +210,16 @@ public final class CrystalPlacementValidator implements ClientAccess {
 
    public CrystalPlacementValidator ignoreYoungItems(boolean enabled) {
       this.ignoreYoungItems = enabled;
+      return this;
+   }
+
+   public CrystalPlacementValidator ignorePlayers(boolean enabled) {
+      this.ignorePlayers = enabled;
+      return this;
+   }
+
+   public CrystalPlacementValidator useServerBlocks(boolean enabled) {
+      this.useServerBlocks = enabled;
       return this;
    }
 

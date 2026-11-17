@@ -25,7 +25,11 @@ import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
+import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
 import dev.tealaxdev.china.client.settings.options.DimensionType;
+import dev.tealaxdev.china.client.utils.entity.SwingAction;
+import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
+import dev.tealaxdev.china.client.utils.network.PacketSender;
 import dev.tealaxdev.china.mixin.BlockBehaviourAccessor;
 import dev.tealaxdev.china.mixin.ClientLevelAccessor;
 import java.util.ArrayList;
@@ -51,21 +55,28 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -75,6 +86,8 @@ public final class WorldStateManager implements ClientAccess {
    private final List<BlockEntity> blockEntities = Collections.synchronizedList(new ArrayList<>());
 
    private final Map<BlockPos, PendingPlacement> pendingPlacements = Collections.synchronizedMap(new HashMap<>());
+
+   private final Map<BlockPos, Long> serverAirPositions = Collections.synchronizedMap(new HashMap<>());
 
    private final Set<BlockPos> confirmedPlacements = Collections.synchronizedSet(new HashSet<>());
 
@@ -155,6 +168,53 @@ public final class WorldStateManager implements ClientAccess {
       antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
    }
 
+   /**
+    * Returns whether the server should currently see this position as air.
+    * Pending placements and breaks are compared by their timestamps so a
+    * break after a placement (and vice versa) resolves to the newest action.
+    */
+   public boolean isServerAir(BlockPos position) {
+      BlockPos key = position.immutable();
+      PendingPlacement placement = this.pendingPlacements.get(key);
+      long placementTime = placement != null ? placement.createdAtMillis() : Long.MIN_VALUE;
+      Long breakTimestamp = this.serverAirPositions.get(key);
+      long breakTime = breakTimestamp != null ? breakTimestamp : Long.MIN_VALUE;
+      if (placementTime > breakTime) {
+         Block block = placement.block();
+         return block != null && block.defaultBlockState().isAir();
+      }
+      if (breakTime != Long.MIN_VALUE) {
+         return true;
+      }
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      return level != null && level.getBlockState(key).isAir();
+   }
+
+   /**
+    * Server-side variant of {@link WorldUtils#isBedrockOrObsidian(BlockPos)}
+    * that also understands blocks this client placed but has not seen yet.
+    */
+   public boolean isServerBedrockOrObsidian(BlockPos position) {
+      BlockPos key = position.immutable();
+      PendingPlacement placement = this.pendingPlacements.get(key);
+      long placementTime = placement != null ? placement.createdAtMillis() : Long.MIN_VALUE;
+      Long breakTimestamp = this.serverAirPositions.get(key);
+      long breakTime = breakTimestamp != null ? breakTimestamp : Long.MIN_VALUE;
+      if (placementTime > breakTime) {
+         Block block = placement.block();
+         return block == Blocks.OBSIDIAN || block == Blocks.BEDROCK;
+      }
+      if (breakTime != Long.MIN_VALUE) {
+         return false;
+      }
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return false;
+      }
+      Block block = level.getBlockState(key).getBlock();
+      return block == Blocks.OBSIDIAN || block == Blocks.BEDROCK;
+   }
+
    public boolean isPlacementOccupied(BlockPos position) {
       if (this.hasActiveGlassUpdate(position) && RotationManager.isMovementSyncEnabled()) {
          return false;
@@ -213,6 +273,10 @@ public final class WorldStateManager implements ClientAccess {
             this.pendingPlacements.remove(expiredPosition);
          }
       }
+      synchronized (this.serverAirPositions) {
+         long now = System.currentTimeMillis();
+         this.serverAirPositions.entrySet().removeIf(entry -> now - entry.getValue() > 1000L);
+      }
       synchronized (this.getBlockEntities()) {
          this.blockEntities.clear();
          this.blockEntities.addAll(WorldUtils.getLoadedBlockEntities());
@@ -239,6 +303,23 @@ public final class WorldStateManager implements ClientAccess {
    private void onConnectionSendPacketEvent(
       PacketEvent.Send event
    ) {
+      if (event.getPacket() instanceof ServerboundPlayerActionPacket actionPacket) {
+         // A STOP means the client finished breaking the block. The server will
+         // remove it before it sends the block update back, so keep the position
+         // as server-side air until the confirmation arrives.
+         if (actionPacket.getAction() == Action.STOP_DESTROY_BLOCK) {
+            this.serverAirPositions.put(actionPacket.getPos().immutable(), System.currentTimeMillis());
+         }
+         return;
+      }
+      if (event.getPacket() instanceof ServerboundInteractPacket interactPacket
+         && this.retargetCrystalInteraction(event, interactPacket)) {
+         return;
+      }
+      if (event.getPacket() instanceof ServerboundUseItemOnPacket crystalPacket
+         && this.retargetCrystalPlacement(event, crystalPacket)) {
+         return;
+      }
       if (!(event.getPacket() instanceof ServerboundUseItemOnPacket packet)) {
          return;
       }
@@ -269,10 +350,105 @@ public final class WorldStateManager implements ClientAccess {
             return;
          }
       }
+      this.serverAirPositions.remove(placementPosition);
       this.pendingPlacements.put(placementPosition, new PendingPlacement(System.currentTimeMillis(), block));
       if (!replacesClickedBlock) {
          this.currentTickPlacements.add(placementPosition);
       }
+   }
+
+   /**
+    * When a manual crystal click lands on a block that only exists on the
+    * client (it was just broken), the server sees air there and rejects the
+    * interaction. Re-target the packet to the support block below so the
+    * crystal spawns in the freed space. The hit location stays inside the
+    * clicked block, which is what the server validates.
+    */
+   private boolean retargetCrystalPlacement(
+      PacketEvent.Send event,
+      ServerboundUseItemOnPacket packet
+   ) {
+      AutoCrystalModule autoCrystal = ClientContext.getModule(AutoCrystalModule.class);
+      if (autoCrystal == null || !autoCrystal.serverBlockPosSetting.getValue()) {
+         return false;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (player == null || level == null) {
+         return false;
+      }
+      InteractionHand hand = packet.getHand();
+      ItemStack heldStack = hand == InteractionHand.MAIN_HAND ? player.getMainHandItem() : player.getOffhandItem();
+      if (!heldStack.is(Items.END_CRYSTAL)) {
+         return false;
+      }
+      BlockPos clicked = packet.getHitResult().getBlockPos();
+      if (!level.isLoaded(clicked) || !level.isLoaded(clicked.below())) {
+         return false;
+      }
+      if (!this.isServerAir(clicked) || !this.isServerBedrockOrObsidian(clicked.below())) {
+         return false;
+      }
+      BlockPos base = clicked.below();
+      double range = player.blockInteractionRange() + 1.0D;
+      if (new AABB(base).distanceToSqr(player.getEyePosition()) >= range * range) {
+         return false;
+      }
+      Vec3 hitLocation = Vec3.atBottomCenterOf(clicked);
+      BlockHitResult retargetedHit = new BlockHitResult(hitLocation, Direction.UP, base, false);
+      event.cancel();
+      PacketSender.send(new ServerboundUseItemOnPacket(hand, retargetedHit, packet.getSequence()));
+      return true;
+   }
+
+   /**
+    * Manual right-click on a player with an end crystal: send a block
+    * interaction at the block under the target instead of the entity
+    * interaction. The server does not check entity collisions when spawning
+    * the crystal, so it appears inside the target's hole.
+    */
+   private boolean retargetCrystalInteraction(
+      PacketEvent.Send event,
+      ServerboundInteractPacket packet
+   ) {
+      AutoCrystalModule autoCrystal = ClientContext.getModule(AutoCrystalModule.class);
+      if (autoCrystal == null || !autoCrystal.serverBlockPosSetting.getValue()) {
+         return false;
+      }
+      InteractionHand hand = packet.hand();
+      if (hand == null || InteractPacketUtils.getAction(packet) == InteractPacketUtils.Action.ATTACK) {
+         return false;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (player == null || level == null || !player.getItemInHand(hand).is(Items.END_CRYSTAL)) {
+         return false;
+      }
+      Entity entity = InteractPacketUtils.getEntity(packet);
+      if (!(entity instanceof Player target) || target == player || !target.isAlive() || target.isRemoved()) {
+         return false;
+      }
+      if (ClientContext.socialRegistry.isFriendPlayer(target)) {
+         return false;
+      }
+      BlockPos feet = target.blockPosition();
+      BlockPos base = feet.below();
+      if (!level.isLoaded(feet) || !level.isLoaded(base)) {
+         return false;
+      }
+      if (!this.isServerAir(feet) || !this.isServerBedrockOrObsidian(base)) {
+         return false;
+      }
+      double range = player.blockInteractionRange() + 1.0D;
+      if (new AABB(base).distanceToSqr(player.getEyePosition()) >= range * range) {
+         return false;
+      }
+      Vec3 hitLocation = Vec3.atBottomCenterOf(feet);
+      BlockHitResult hit = new BlockHitResult(hitLocation, Direction.UP, base, false);
+      event.cancel();
+      PacketSender.sendUseItemOn(hand, hit);
+      ClientContext.swingManager.swing(hand, SwingAction.INTERACT);
+      return true;
    }
 
    @EventHandler
@@ -334,6 +510,7 @@ public final class WorldStateManager implements ClientAccess {
    @EventHandler
    private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
       this.pendingPlacements.clear();
+      this.serverAirPositions.clear();
       this.confirmedPlacements.clear();
       this.blockEntities.clear();
       this.rollbackBlocks.clear();
@@ -377,6 +554,7 @@ public final class WorldStateManager implements ClientAccess {
    ) {
       if (event.getPacket() instanceof ClientboundBlockUpdatePacket blockUpdate) {
          this.rollbackBlocks.remove(blockUpdate.getPos());
+         this.serverAirPositions.remove(blockUpdate.getPos());
          BlockState state = blockUpdate.getBlockState();
          if (state.isAir()) {
             this.confirmedPlacements.remove(blockUpdate.getPos());
@@ -398,6 +576,7 @@ public final class WorldStateManager implements ClientAccess {
          synchronized (this.rollbackBlocks) {
             BiConsumer<BlockPos, BlockState> sectionUpdates = (position, state) -> {
                this.rollbackBlocks.remove(position);
+               this.serverAirPositions.remove(position);
                if (state.isAir()) {
                   Map<BlockPos, GlassUpdateWindow> windows = this.glassUpdateWindows;
                   windows.remove(position.immutable());

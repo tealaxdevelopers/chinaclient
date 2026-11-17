@@ -217,25 +217,54 @@ public final class BlockInteractionUtils implements ClientAccess {
    public static boolean canPlaceCrystal(
       BlockPos basePosition, boolean requireTwoAirBlocks, boolean checkEntities, boolean checkCrystals, boolean allowFire, boolean shortHeight, boolean expandPlayers
    ) {
-      if (!WorldUtils.isBedrockOrObsidian(basePosition)) {
+      return canPlaceCrystal(
+         basePosition, requireTwoAirBlocks, checkEntities, checkCrystals, allowFire, shortHeight, expandPlayers, false
+      );
+   }
+
+   public static boolean canPlaceCrystal(
+      BlockPos basePosition, boolean requireTwoAirBlocks, boolean checkEntities, boolean checkCrystals, boolean allowFire, boolean shortHeight, boolean expandPlayers, boolean useServerBlocks
+   ) {
+      return canPlaceCrystal(
+         basePosition, requireTwoAirBlocks, checkEntities, checkCrystals, allowFire, shortHeight, expandPlayers, useServerBlocks, false
+      );
+   }
+
+   public static boolean canPlaceCrystal(
+      BlockPos basePosition, boolean requireTwoAirBlocks, boolean checkEntities, boolean checkCrystals, boolean allowFire, boolean shortHeight, boolean expandPlayers, boolean useServerBlocks, boolean ignorePlayers
+   ) {
+      boolean hasBase = useServerBlocks
+         ? ClientContext.worldStateManager.isServerBedrockOrObsidian(basePosition)
+         : WorldUtils.isBedrockOrObsidian(basePosition);
+      if (!hasBase) {
          return false;
       }
 
       BlockPos crystalPosition = basePosition.offset(0, 1, 0);
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null || !level.isLoaded(basePosition) || !level.isLoaded(crystalPosition)) {
+         return false;
+      }
       Block crystalBlock = level.getBlockState(crystalPosition).getBlock();
+      boolean crystalSpaceClear = useServerBlocks
+         ? ClientContext.worldStateManager.isServerAir(crystalPosition)
+            || crystalPosition.equals(ClientContext.worldStateManager.getUnconfirmedBreak())
+         : crystalBlock == Blocks.AIR;
       if (allowFire) {
-         if (crystalBlock != Blocks.AIR && crystalBlock != Blocks.FIRE) {
+         if (!crystalSpaceClear && crystalBlock != Blocks.FIRE) {
             return false;
          }
-      } else if (crystalBlock != Blocks.AIR) {
+      } else if (!crystalSpaceClear) {
          return false;
       }
 
       if (requireTwoAirBlocks) {
          ClientLevel upperLevel = ClientAccess.cnclientMinecraft.level;
          BlockPos upperPosition = basePosition.offset(0, 2, 0);
-         if (upperLevel.getBlockState(upperPosition).getBlock() != Blocks.AIR) {
+         boolean upperClear = useServerBlocks
+            ? ClientContext.worldStateManager.isServerAir(upperPosition)
+            : upperLevel.getBlockState(upperPosition).getBlock() == Blocks.AIR;
+         if (!upperClear) {
             return false;
          }
       }
@@ -251,6 +280,9 @@ public final class BlockInteractionUtils implements ClientAccess {
             continue;
          }
          if (!entity.isAlive()) {
+            continue;
+         }
+         if (ignorePlayers && entity instanceof Player) {
             continue;
          }
          AABB entityBounds = entity.getBoundingBox();
