@@ -9,6 +9,7 @@
 
 package dev.tealaxdev.china.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.CommandEncoder;
@@ -117,22 +118,12 @@ public abstract class LoadingOverlayMixin extends Overlay {
       loadingRenderStarted = true;
    }
 
-   @WrapWithCondition(
+   @ModifyExpressionValue(
       method = "extractRenderState",
-      at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearColorTexture(Lcom/mojang/blaze3d/textures/GpuTexture;I)V")
+      at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/state/gui/GuiRenderState;clearColorOverride:I")
    )
-   private boolean replaceDefaultThemeClear(
-      CommandEncoder encoder, GpuTexture texture, int originalColor
-   ) {
-      if (this.loadingTheme == LoadingOverlayTheme.DEFAULT) {
-         encoder.clearColorTexture(
-            texture,
-            1644825
-         );
-         return false;
-      } else {
-         return true;
-      }
+   private int replaceDefaultThemeClear(int originalColor) {
+      return this.loadingTheme == LoadingOverlayTheme.DEFAULT ? 1644825 : originalColor;
    }
 
    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"))

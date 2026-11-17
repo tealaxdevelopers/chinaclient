@@ -130,6 +130,7 @@ public class EndCrystalRendererMixin {
             && (autoCrystalModule.instantSetting
                   .getValue())
                .isEnabled()
+            && renderedCrystal != null
             && ((EndCrystalState)renderedCrystal).isClientAttacked()) {
             floatFactor *= ((EndCrystalState)renderedCrystal).getSpawnTime() % 2L
                   == 0L

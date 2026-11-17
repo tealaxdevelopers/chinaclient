@@ -300,6 +300,7 @@ public class MinecraftMixin {
          cameraEntity.yRotO = freecam.previousCameraYaw;
          cameraEntity.xRotO = freecam.previousCameraPitch;
          this.pickingFromFreecam = true;
+         try {
          LockUtils.runWithSharedLock(
             () -> {
                Vec3Utils.setComponents(
@@ -314,14 +315,17 @@ public class MinecraftMixin {
                   cameraEntity.position(), savedX, savedY, savedZ
                );
             });
-         this.pickingFromFreecam = false;
-         cameraEntity.xo = savedPreviousX;
-         cameraEntity.yo = savedPreviousY;
-         cameraEntity.zo = savedPreviousZ;
-         cameraEntity.setYRot(savedYaw);
-         cameraEntity.setXRot(savedPitch);
-         cameraEntity.yRotO = savedPreviousYaw;
-         cameraEntity.xRotO = savedPreviousPitch;
+         } finally {
+            this.pickingFromFreecam = false;
+            Vec3Utils.setComponents(cameraEntity.position(), savedX, savedY, savedZ);
+            cameraEntity.xo = savedPreviousX;
+            cameraEntity.yo = savedPreviousY;
+            cameraEntity.zo = savedPreviousZ;
+            cameraEntity.setYRot(savedYaw);
+            cameraEntity.setXRot(savedPitch);
+            cameraEntity.yRotO = savedPreviousYaw;
+            cameraEntity.xRotO = savedPreviousPitch;
+         }
       }
 
       if (freelook.isToggled() && !freecam.isToggled()) {

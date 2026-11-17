@@ -140,9 +140,12 @@ public class SkyRendererMixin {
          MaskShaderRenderer.MASK_TARGET
       );
       hook = true;
-      this.renderStars(brightness, poses);
-      hook = false;
-      RenderTargetUtils.setMainRenderTarget(previousTarget);
+      try {
+         this.renderStars(brightness, poses);
+      } finally {
+         hook = false;
+         RenderTargetUtils.setMainRenderTarget(previousTarget);
+      }
       MaskShaderRenderer.setParameters(4.0F, 1.5F, 1.0F, 2.0F);
       MaskShaderRenderer.renderEffect("bloom_mask");
    }

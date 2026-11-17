@@ -22,13 +22,12 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(IdDispatchCodec.class)
 public class IdDispatchCodecMixin {
-   private static final NoPacketKickModule noPacketKickModule = ClientContext.getModule(NoPacketKickModule.class);
-
    @WrapOperation(method = "decode", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/codec/StreamCodec;decode(Ljava/lang/Object;)Ljava/lang/Object;"))
    private Object decodeWithPacketKickHandling(
       StreamCodec codec, Object input, Operation original
    ) {
-      if (!noPacketKickModule.isToggled()) {
+      NoPacketKickModule noPacketKickModule = ClientContext.getModule(NoPacketKickModule.class);
+      if (noPacketKickModule == null || !noPacketKickModule.isToggled()) {
          return original.call(codec, input);
       }
 

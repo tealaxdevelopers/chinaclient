@@ -70,9 +70,12 @@ public abstract class GuiGraphicsMixin {
          return;
       }
       this.renderingPreviewItemCount = true;
-      this.itemCount(font, stack, x, y, ChatFormatting.RED + "0");
+      try {
+         this.itemCount(font, stack, x, y, ChatFormatting.RED + "0");
+      } finally {
+         this.renderingPreviewItemCount = false;
+      }
       callback.cancel();
-      this.renderingPreviewItemCount = false;
    }
 
    @Inject(method = "textRenderer(Lnet/minecraft/client/gui/GuiGraphicsExtractor$HoveredTextEffects;Ljava/util/function/Consumer;)Lnet/minecraft/client/gui/ActiveTextCollector;", at = @At("HEAD"), cancellable = true)
