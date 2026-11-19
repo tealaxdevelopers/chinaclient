@@ -173,7 +173,6 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.HoleSnapModule())) throw new IllegalStateException("Registration rejected HoleSnapModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.IllegalDisconnectModule())) throw new IllegalStateException("Registration rejected IllegalDisconnectModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.ItemFrameDupeModule())) throw new IllegalStateException("Registration rejected ItemFrameDupeModule");
-      if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.ItemFrameReplaceModule())) throw new IllegalStateException("Registration rejected ItemFrameReplaceModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventoryCleanerModule())) throw new IllegalStateException("Registration rejected InventoryCleanerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventorySorterModule())) throw new IllegalStateException("Registration rejected InventorySorterModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventoryTweaksModule())) throw new IllegalStateException("Registration rejected InventoryTweaksModule");
