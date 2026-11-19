@@ -28,6 +28,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.RotationRequestEvent;
 import dev.tealaxdev.china.client.events.FireworkRocketEntityTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerMoveEvent;
+import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
@@ -42,7 +43,9 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Input;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 
 public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
@@ -95,6 +98,51 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    @Override
+   public void handlePrePlayerTick(LocalPlayerPreTickEvent event) {
+      if (!this.module.jumpSetting.getValue() || this.isWorldUnavailable()) {
+         return;
+      }
+      this.handleGrimJump();
+   }
+
+   private void handleGrimJump() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || player.isSpectator() || player.isPassenger() || !player.isAlive()) {
+         return;
+      }
+      if (!player.getItemBySlot(EquipmentSlot.CHEST).is(Items.ELYTRA)) {
+         return;
+      }
+      if (player.getAbilities().flying || player.isInWater() || player.isInLava()) {
+         return;
+      }
+
+      if (player.onGround()) {
+         if (!player.input.keyPresses.jump()) {
+            ClientContext.inputOverrides.requestJump(true);
+         }
+      } else if (!player.isFallFlying()) {
+         // Mirror the ElytraJump bypass: jump, deploy the elytra and send the
+         // START_FALL_FLYING action in the same update.
+         player.startFallFlying();
+         PacketSender.sendStartFallFlying();
+      }
+
+      double verticalMotion = player.isFallFlying() ? 0.02658D : 0.0D;
+      // The original ElytraJump module zeroes the whole motion vector and
+      // re-applies only the small vertical boost while gliding.
+      player.setDeltaMovement(0.0D, verticalMotion, 0.0D);
+      ClientContext.inputOverrides.requestJump(true);
+   }
+
+   @Override
+   public void onDisable() {
+      if (this.module.jumpSetting.getValue()) {
+         ClientContext.inputOverrides.requestJump(false);
+      }
+   }
+
+   @Override
    public void handleClientTick(MinecraftRunTickEvent event) {
       ElytraFlyModule moduleForTimerRelease = this.module;
       TickRateController timerControllerForRelease = ClientContext.tickRateController;
@@ -127,6 +175,16 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
    @Override
    public void handleRotationManagerEvent(RotationRequestEvent event) {
       if (!EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)) {
+         if (this.module.jumpSetting.getValue() && PlayerStateUtils.isFallFlying()) {
+            // The original ElytraJump module keeps the visual/packet pitch at 0
+            // while the vertical motion boost does the climbing.
+            float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
+            this.serverYaw = yaw;
+            this.serverPitch = 0.0F;
+            ClientContext.rotationManager.requestRotation(new float[]{yaw, 0.0F}, 999999, true);
+            ClientContext.rotationManager.forceRotationOverride();
+            return;
+         }
          if (autoMaceModule.isToggled()) {
             if (autoMaceModule.isFlightControlActive()) {
                return;
