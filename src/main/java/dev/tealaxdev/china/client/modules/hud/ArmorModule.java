@@ -269,9 +269,10 @@ public class ArmorModule extends HudWidgetModule {
       // items cambio en 26.1.2. El historial git conserva ese bloque.
       GuiDrawUtils.drawItem(poses, stack, x, y, 0.0F, false);
       if (this.barSetting.getValue() && stack.isBarVisible()) {
-         // Keep the durability bar just below the armor icon. The elytra icon is
-         // chestplate-shaped, so the vanilla in-icon bar looked embedded in it.
-         GuiDrawUtils.drawDurabilityBar(poses, stack, x, y + 4.0F);
+         // Keep the durability bar exactly at the armor icon's bottom edge
+         // (no gap, no overlap). The elytra icon is chestplate-shaped, so the
+         // vanilla in-icon bar looked embedded inside it.
+         GuiDrawUtils.drawDurabilityBar(poses, stack, x, y + 3.0F);
       }
    }
 
