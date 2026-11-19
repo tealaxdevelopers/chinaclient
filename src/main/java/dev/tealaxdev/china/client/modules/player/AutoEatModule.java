@@ -14,6 +14,7 @@ import java.util.Set;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
@@ -143,6 +144,31 @@ public class AutoEatModule extends Module {
    }
 
    @EventHandler
+   private void onLocalPlayerPreTickGapOverride(LocalPlayerPreTickEvent event) {
+      if (this.isWorldUnavailable() || !this.gapOverrideSetting.getValue()
+         || ClientAccess.cnclientMinecraft.screen != null) {
+         return;
+      }
+      if (!this.updateGapOverrideState()) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      if (player.isUsingItem()) {
+         if (player.getUsedItemHand() == InteractionHand.OFF_HAND && this.canGapOverrideEat(player.getUseItem())) {
+            this.eating = true;
+         }
+         return;
+      }
+      if (this.canGapOverrideEat(player.getOffhandItem())) {
+         ClientAccess.cnclientMinecraft.gameMode.useItem(player, InteractionHand.OFF_HAND);
+         this.eating = true;
+      }
+   }
+
+   @EventHandler
    private void onLocalPlayerSendPositionEvent(LocalPlayerSendPositionEvent event) {
       EventStage postStage = EventStage.Post;
       if (event.getStage() == postStage) {
@@ -170,7 +196,7 @@ public class AutoEatModule extends Module {
       }
       this.wasUsingChorus = usingChorus;
       Boolean initialAutoSwapEnabled = this.autoSwapSetting.getValue();
-      if (!initialAutoSwapEnabled && this.eating) {
+      if (!initialAutoSwapEnabled && this.eating && !this.gapOverrideEating) {
          LocalPlayer heldPlayer = ClientAccess.cnclientMinecraft.player;
          if (!this.canEat(heldPlayer.getMainHandItem()) && !this.canEat(heldPlayer.getOffhandItem())) {
             MultiPlayerGameMode invalidStackGameMode = ClientAccess.cnclientMinecraft.gameMode;
@@ -285,7 +311,7 @@ public class AutoEatModule extends Module {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       boolean usingOffhandFood = player.isUsingItem()
          && player.getUsedItemHand() == InteractionHand.OFF_HAND
-         && this.canEat(player.getUseItem());
+         && this.canGapOverrideEat(player.getUseItem());
 
       if (usingOffhandFood) {
          this.gapOverrideEating = true;
@@ -306,7 +332,7 @@ public class AutoEatModule extends Module {
       // so it cannot fight the manual offhand gap.
       this.gapOverrideEating = true;
       this.continueUntilFull = false;
-      this.eating = this.canEat(player.getOffhandItem());
+      this.eating = this.canGapOverrideEat(player.getOffhandItem());
       return true;
    }
 
@@ -314,11 +340,22 @@ public class AutoEatModule extends Module {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player.isUsingItem()) {
          return player.getUsedItemHand() == InteractionHand.OFF_HAND
-            && this.canEat(player.getUseItem())
+            && this.canGapOverrideEat(player.getUseItem())
             ? 40
             : -1;
       }
-      return this.canEat(player.getOffhandItem()) ? 40 : -1;
+      return this.canGapOverrideEat(player.getOffhandItem()) ? 40 : -1;
+   }
+
+   /**
+    * Manual use-key override: the offhand item is eaten regardless of the normal
+    * AutoEat item filter. This is what makes GapOverride work when the user only
+    * has an offhand gapple and the whitelist/blacklist doesn't mention it.
+    */
+   private boolean canGapOverrideEat(ItemStack stack) {
+      // GapOverride is specifically the manual offhand gapple path, so it must
+      // not depend on the AutoEat whitelist/blacklist or eat a chorus fruit.
+      return stack.is(Items.GOLDEN_APPLE) || stack.is(Items.ENCHANTED_GOLDEN_APPLE);
    }
 
    private void finishGapOverride() {
