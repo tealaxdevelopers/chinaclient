@@ -403,8 +403,19 @@ public final class GuiDrawUtils implements ClientAccess {
       }
 
       GuiRenderState guiState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().guiRenderState;
-      int barX = Math.round(x) + 2;
-      int barY = Math.round(y) + 13;
+      // The HUD widgets scale/translate their PoseStack (ResizableHudWidgetRenderer).
+      // The item blit is transformed by that pose, so the bar has to use the same
+      // transform instead of raw local coordinates; otherwise an inventory slot bar
+      // lands at the top-left of the screen, on top of the player model widget.
+      Matrix4f matrix = poseStack.last().pose();
+      float screenX = matrix.m00() * x + matrix.m10() * y + matrix.m30();
+      float screenY = matrix.m01() * x + matrix.m11() * y + matrix.m31();
+      float scaleX = (float)Math.hypot(matrix.m00(), matrix.m01());
+      float scaleY = (float)Math.hypot(matrix.m10(), matrix.m11());
+      int barX = Math.round(screenX) + Math.round(2.0F * scaleX);
+      int barY = Math.round(screenY) + Math.round(13.0F * scaleY);
+      int barWidth = Math.max(1, Math.round(13.0F * scaleX));
+      int barHeight = Math.max(1, Math.round(2.0F * scaleY));
       guiState.addGuiElement(
          new ColoredRectangleRenderState(
             RenderPipelines.GUI,
@@ -412,14 +423,15 @@ public final class GuiDrawUtils implements ClientAccess {
             new Matrix3x2f(),
             barX,
             barY,
-            barX + 13,
-            barY + 2,
+            barX + barWidth,
+            barY + barHeight,
             0xFF000000,
             0xFF000000,
             null
          )
       );
       int barColor = ARGB.opaque(stack.getBarColor());
+      int filledWidth = Math.max(1, Math.round(stack.getBarWidth() * scaleX));
       guiState.addGuiElement(
          new ColoredRectangleRenderState(
             RenderPipelines.GUI,
@@ -427,7 +439,7 @@ public final class GuiDrawUtils implements ClientAccess {
             new Matrix3x2f(),
             barX,
             barY,
-            barX + stack.getBarWidth(),
+            barX + filledWidth,
             barY + 1,
             barColor,
             barColor,
