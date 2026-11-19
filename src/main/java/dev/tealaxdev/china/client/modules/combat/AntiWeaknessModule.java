@@ -23,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 public class AntiWeaknessModule extends Module {
    private final Setting<Integer> delaySetting;
    private final ElapsedTimer swapTimer;
+   private boolean reentrant;
 
    public AntiWeaknessModule() {
       super("AntiWeakness", "Swaps to a weapon when weakness would reduce your damage.", ModuleCategory.COMBAT, new String[0]);
@@ -32,7 +33,7 @@ public class AntiWeaknessModule extends Module {
 
    @EventHandler
    private void onAttack(PacketEvent.Send event) {
-      if (this.isWorldUnavailable()) {
+      if (this.isWorldUnavailable() || this.reentrant) {
          return;
       }
       if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
@@ -61,16 +62,24 @@ public class AntiWeaknessModule extends Module {
       }
 
       InventoryUtils.SwapSlot weaponSlot = InventoryUtils.findSwapSlot(this::isWeapon, false);
-      if (!weaponSlot.isFound()) {
+      if (!weaponSlot.isFound() || weaponSlot.hand() == net.minecraft.world.InteractionHand.OFF_HAND) {
          return;
       }
 
       int previousSlot = player.getInventory().getSelectedSlot();
-      InventoryUtils.swapTo(weaponSlot);
-      PacketSender.send(event.getPacket());
-      InventoryUtils.swapBack(previousSlot, weaponSlot);
-      this.swapTimer.reset();
-      event.cancel();
+      this.reentrant = true;
+      try {
+         InventoryUtils.swapTo(weaponSlot);
+         // Reset before re-sending: the outgoing packet re-enters this handler
+         // through PacketEvent.Send, and a hotbar swap would otherwise keep the
+         // guard open long enough to recurse.
+         this.swapTimer.reset();
+         PacketSender.send(event.getPacket());
+         event.cancel();
+      } finally {
+         InventoryUtils.swapBack(previousSlot, weaponSlot);
+         this.reentrant = false;
+      }
    }
 
    private boolean isWeapon(ItemStack stack) {

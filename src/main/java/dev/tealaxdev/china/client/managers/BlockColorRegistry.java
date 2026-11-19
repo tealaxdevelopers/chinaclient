@@ -24,6 +24,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 
 public final class BlockColorRegistry implements JsonConfigurable {
    private static final ColorJsonConverter COLOR_CODEC;
@@ -45,6 +46,9 @@ public final class BlockColorRegistry implements JsonConfigurable {
    public void fromJson(JsonElement json) {
       if (json instanceof JsonObject root) {
          JsonObject blocksJson = root.getAsJsonObject("blocks");
+         if (blocksJson == null) {
+            return;
+         }
          blocksJson.asMap().forEach((blockId, colorJson) -> {
             try {
                ColorJsonConverter codec = COLOR_CODEC;
@@ -52,6 +56,9 @@ public final class BlockColorRegistry implements JsonConfigurable {
                DefaultedRegistry<Block> blockRegistry = BuiltInRegistries.BLOCK;
                Identifier identifier = Identifier.parse(blockId);
                Block block = blockRegistry.getValue(identifier);
+               if (block == Blocks.AIR || blockRegistry.getResourceKey(block).isEmpty()) {
+                  return;
+               }
                this.colors.put(block, color);
             } catch (Exception exception) {
                exception.printStackTrace();

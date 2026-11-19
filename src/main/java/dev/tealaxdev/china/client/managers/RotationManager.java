@@ -116,7 +116,6 @@ public final class RotationManager implements ClientAccess {
             this.executeAction(action);
          }
       }
-      this.deferredActions.clear();
    }
 
    public float getPreviousBodyYaw() {
@@ -404,7 +403,8 @@ public final class RotationManager implements ClientAccess {
    }
 
    public void requestRotation(float[] angles, int priority, boolean force) {
-      if (antiCheat.is2b2tEnabled()
+      if (antiCheat != null
+         && antiCheat.is2b2tEnabled()
          && ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
          && !force) {
          return;
@@ -583,7 +583,11 @@ public final class RotationManager implements ClientAccess {
    }
 
    public static float[] addYawJitter(float[] angles) {
-      float offset = AntiCheatModule.ROTATION_JITTER_STEP * (ClientAccess.cnclientMinecraft.player.tickCount % 6);
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return angles;
+      }
+      float offset = AntiCheatModule.ROTATION_JITTER_STEP * (player.tickCount % 6);
       return new float[]{Mth.wrapDegrees(angles[0] + offset), angles[1]};
    }
 
@@ -595,6 +599,9 @@ public final class RotationManager implements ClientAccess {
 
    public static float[] getRotationsToPosition(Vec3 position) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return new float[]{0.0F, 0.0F};
+      }
       float partialTick = RenderUtils.getPartialTick();
 
       return calculateRotations(player.getEyePosition(partialTick), position);
@@ -608,8 +615,11 @@ public final class RotationManager implements ClientAccess {
    }
 
    public void setRenderRotations(float[] angles, int holdTicks) {
-      this.lastRotationTick = ClientAccess.cnclientMinecraft.player
-         .tickCount;
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      this.lastRotationTick = player.tickCount;
       this.previousPitch = this.pitch;
       this.previousBodyYaw = this.bodyYaw;
       float requestedYaw = angles[0];
@@ -648,18 +658,18 @@ public final class RotationManager implements ClientAccess {
 
    @EventHandler
    private void onLocalPlayerSendPositionEvent(LocalPlayerSendPositionEvent event) {
-      if (this.rotationHoldTicks > 0
-         && this.lastRotations != null) {
-         float[] angles = this.lastRotations;
-         this.updateRenderRotations(angles);
-         this.rotationHoldTicks--;
-      }
-
       if (event.getStage() == EventStage.Post) {
          if (!isMovementSyncEnabled()) {
             this.runDeferredActions();
          }
       } else {
+         if (this.rotationHoldTicks > 0
+            && this.lastRotations != null) {
+            float[] angles = this.lastRotations;
+            this.updateRenderRotations(angles);
+            this.rotationHoldTicks--;
+         }
+
          if (!isMovementSyncEnabled()) {
             this.collectRotationRequests();
          }

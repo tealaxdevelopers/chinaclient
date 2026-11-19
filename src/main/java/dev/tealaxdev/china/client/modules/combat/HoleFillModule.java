@@ -130,7 +130,7 @@ public class HoleFillModule extends PlacementModule {
             continue;
          }
 
-         if (!this.selfSetting.getValue() || !this.selfSetting.isVisible()) {
+         if (!this.selfSetting.getValue()) {
             BlockPos localCheckPosition = hole.pos();
             if (localCheckPosition.equals(PlayerStateUtils.getLocalRoundedBlockPosition())) {
                continue;

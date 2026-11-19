@@ -66,6 +66,7 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -141,13 +142,17 @@ public abstract class PlacementModule extends Module {
          return false;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
+
+      if (player.onGround()) {
          return false;
       }
 
       double trackedHeight = ClientContext.playerStateTracker.getLastGroundedY();
-      LocalPlayer playerForHeight = ClientAccess.cnclientMinecraft.player;
-      double heightDifference = trackedHeight - playerForHeight.getY();
+      double heightDifference = trackedHeight - player.getY();
       double absoluteHeightDifference = Math.abs(heightDifference);
       if (absoluteHeightDifference >= 2.0D) {
          this.setToggled(false);
@@ -439,60 +444,81 @@ public abstract class PlacementModule extends Module {
       }
    }
 
+   private void handleCrystalSpawn(ClientboundAddEntityPacket spawnPacket) {
+      if (this.isWorldUnavailable() || !this.isToggled() || !this.placementAttackSetting.getValue() || !this.shouldHandleCrystalSpawn()) {
+         return;
+      }
+      if (OffhandModule.isRecentSwapWindowActive()) {
+         return;
+      }
+
+      if (multiTaskModule.shouldPauseModule(this)) {
+         return;
+      }
+
+      if (RotationManager.isMovementSyncEnabled()) {
+         return;
+      }
+
+      Vec3 spawnPositionSnapshot = new Vec3(spawnPacket.getX(), spawnPacket.getY(), spawnPacket.getZ());
+
+      AABB spawnBounds = AABB.ofSize(spawnPositionSnapshot, 2.0D, 2.0D, 2.0D);
+      AABB crystalBounds = spawnBounds.move(0.0D, 1.0D, 0.0D);
+      List candidates = this.getPlacementPositions();
+      this.filterPlacementPositions(this.findPlacementSwapSlot(), candidates);
+      Iterator candidateIterator = candidates.iterator();
+
+      while (candidateIterator.hasNext()) {
+         BlockPos candidatePos = (BlockPos)candidateIterator.next();
+
+         if (BoundingBoxUtils.intersectsBlock(crystalBounds, candidatePos)) {
+            CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
+            int packetEntityId = spawnPacket.getId();
+
+            if (!attackManagerSnapshot.attackEntity(packetEntityId, true)) {
+               return;
+            }
+            this.lastCrystalAttackEntityId = packetEntityId;
+            this.crystalAttackRetryTimer.reset();
+            break;
+         }
+      }
+
+      Runnable placementTask = () -> this.placePositions(candidates);
+
+      LockUtils.runWithSharedLock(placementTask);
+   }
+
    @EventHandler
    private void onInboundPacket(
       PacketEvent.Receive event
    ) {
       if (this.placementAttackSetting.getValue() && event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
          if (spawnPacket.getType() == EntityType.END_CRYSTAL && this.shouldHandleCrystalSpawn()) {
-            if (OffhandModule.isRecentSwapWindowActive()) {
+            // PacketEvent.Receive is dispatched from the Netty channel thread.
+            // Placement reads chunks, entities, inventory and render state, so
+            // it has to run on the client thread or it can corrupt those
+            // structures while the main thread is using them.
+            Minecraft minecraft = ClientAccess.cnclientMinecraft;
+            if (!minecraft.isSameThread()) {
+               minecraft.execute(() -> this.handleCrystalSpawn(spawnPacket));
                return;
             }
 
-            if (multiTaskModule.shouldPauseModule(this)) {
-               return;
-            }
-
-            if (RotationManager.isMovementSyncEnabled()) {
-               return;
-            }
-
-            Vec3 spawnPositionSnapshot = new Vec3(spawnPacket.getX(), spawnPacket.getY(), spawnPacket.getZ());
-
-            AABB spawnBounds = AABB.ofSize(spawnPositionSnapshot, 2.0D, 2.0D, 2.0D);
-            AABB crystalBounds = spawnBounds.move(0.0D, 1.0D, 0.0D);
-            List candidates = this.getPlacementPositions();
-            this.filterPlacementPositions(this.findPlacementSwapSlot(), candidates);
-            Iterator candidateIterator = candidates.iterator();
-
-            while (candidateIterator.hasNext()) {
-               BlockPos candidatePos = (BlockPos)candidateIterator.next();
-
-               if (BoundingBoxUtils.intersectsBlock(crystalBounds, candidatePos)) {
-                  CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
-                  int packetEntityId = spawnPacket.getId();
-
-                  if (!attackManagerSnapshot.attackEntity(packetEntityId, true)) {
-                     return;
-                  }
-                  this.lastCrystalAttackEntityId = packetEntityId;
-                  this.crystalAttackRetryTimer.reset();
-                  break;
-               }
-            }
-
-            Runnable placementTask = () -> this.placePositions(candidates);
-
-            LockUtils.runWithSharedLock(placementTask);
+            this.handleCrystalSpawn(spawnPacket);
          }
       }
 
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket correctionPacket) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return;
+         }
          PositionMoveRotation positionChange = correctionPacket.change();
          Vec3 serverPosition = positionChange.position();
          this.placementBaselineY = serverPosition.y();
 
-         Vec3 playerPositionSnapshot = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 playerPositionSnapshot = player.position();
          PositionMoveRotation distanceChange = correctionPacket.change();
          Vec3 correctedPosition = distanceChange.position();
          double correctionDistanceSquared = playerPositionSnapshot.distanceToSqr(correctedPosition);
@@ -553,11 +579,10 @@ public abstract class PlacementModule extends Module {
    }
 
 
-   private boolean tryPlaceAtHit(BlockPos blockPos, Vec3 hitPosition, ItemStack stack) {
+   private boolean tryPlaceAtHit(BlockPos blockPos, Vec3 hitPosition, ItemStack stack, InteractionHand hand) {
       Direction directionSnapshot = this.placementDirection;
 
       boolean airPlaceFlag = this.placementAirPlaceSetting.getValue();
-      InteractionHand hand = InteractionHand.MAIN_HAND;
 
       return BlockInteractionUtils.placeBlockIgnoringCrystals(blockPos, hitPosition, directionSnapshot, airPlaceFlag, hand, stack);
    }
@@ -689,52 +714,62 @@ public abstract class PlacementModule extends Module {
       boolean retryPlacement = true;
       HashSet placedPositions = new HashSet();
 
-      while (retryPlacement) {
-         retryPlacement = false;
-         Iterator positionIterator = positions.iterator();
+      try {
+         while (retryPlacement) {
+            retryPlacement = false;
+            Iterator positionIterator = positions.iterator();
 
-         while (positionIterator.hasNext()) {
-            BlockPos blockPos = (BlockPos)positionIterator.next();
+            while (positionIterator.hasNext()) {
+               BlockPos blockPos = (BlockPos)positionIterator.next();
 
-            if (ClientContext.swingManager.isCrystalPlacementLimited()) {
-               break;
-            }
+               if (ClientContext.swingManager.isCrystalPlacementLimited()) {
+                  break;
+               }
 
-            if (!this.checkPlacementSwapSlot(blockSlot)) {
-               break;
-            }
+               if (!this.checkPlacementSwapSlot(blockSlot)) {
+                  break;
+               }
 
-            if (this.placementsThisCycle >= this.getPlacementBatchLimit()) {
-               break;
-            }
+               if (this.placementsThisCycle >= this.getPlacementBatchLimit()) {
+                  break;
+               }
 
-            if (placedPositions.contains(blockPos)) {
-               continue;
-            }
+               if (placedPositions.contains(blockPos)) {
+                  continue;
+               }
 
-            PlacementModule.PlacementResult placementResult = this.placeBlock(
-               blockSlot, blockPos
-            );
-            if (!placementResult.success()) {
-               continue;
-            }
-            ClientContext.swingManager.tryTrackCrystalPlacement(blockPos);
-            placedPositions.add(blockPos);
-            this.missingBlockAttempts = 0;
+               PlacementModule.PlacementResult placementResult = this.placeBlock(
+                  blockSlot, blockPos
+               );
+               if (!placementResult.success()) {
+                  continue;
+               }
+               ClientContext.swingManager.tryTrackCrystalPlacement(blockPos);
+               placedPositions.add(blockPos);
+               this.missingBlockAttempts = 0;
 
-            retryPlacement = antiCheatModule.isPaperPlacement();
-            int currentIndex = positions.indexOf(blockPos);
-            boolean hasNextPosition = currentIndex >= 0 && currentIndex + 1 < positions.size();
-            if (hasNextPosition && this.shouldSendBatchRotation()) {
-               BlockPos nextBlockPos = (BlockPos)positions.get(currentIndex + 1);
-               PlacementModule.PlacementAngles currentAnglesSnapshot = placementResult.angles();
+               retryPlacement = antiCheatModule.isPaperPlacement();
+               int currentIndex = positions.indexOf(blockPos);
+               boolean hasNextPosition = currentIndex >= 0 && currentIndex + 1 < positions.size();
+               if (hasNextPosition && this.shouldSendBatchRotation()) {
+                  BlockPos nextBlockPos = (BlockPos)positions.get(currentIndex + 1);
+                  PlacementModule.PlacementAngles currentAnglesSnapshot = placementResult.angles();
 
-               if (this.sendBatchRotation(
-                  blockPos, nextBlockPos, currentAnglesSnapshot, previousAngles
-               )) {
-                  previousAngles = placementResult.angles();
+                  if (this.sendBatchRotation(
+                     blockPos, nextBlockPos, currentAnglesSnapshot, previousAngles
+                  )) {
+                     previousAngles = placementResult.angles();
+                  }
                }
             }
+         }
+      } finally {
+         // Never leave the obsidian selected if a placement throws. A stale
+         // inventoryPrepared flag would make every later cycle place with
+         // whatever item the player happens to hold.
+         if (this.inventoryPrepared) {
+            InventoryUtils.swapBack(previousSlot, blockSlot);
+            this.inventoryPrepared = false;
          }
       }
 
@@ -744,11 +779,6 @@ public abstract class PlacementModule extends Module {
          Runnable clearBatchCooldown = () -> this.batchCooldownActive = false;
 
          cooldownScheduler.scheduleRotationTask(clearBatchCooldown, 1);
-      }
-
-      if (this.inventoryPrepared) {
-         InventoryUtils.swapBack(previousSlot, blockSlot);
-         this.inventoryPrepared = false;
       }
    }
 
@@ -815,7 +845,7 @@ public abstract class PlacementModule extends Module {
          this.inventoryPrepared = true;
       }
 
-      if (!raytraceRequired && this.tryPlaceAtHit(blockPos, hitPosition, blockSlot.getStack())) {
+      if (!raytraceRequired && this.tryPlaceAtHit(blockPos, hitPosition, blockSlot.getStack(), blockSlot.hand())) {
          if (RotationManager.isMovementSyncEnabled()) {
             if (antiCheatModule.is2b2tEnabled()) {
                double yawBeforeJitter = rotations[0];

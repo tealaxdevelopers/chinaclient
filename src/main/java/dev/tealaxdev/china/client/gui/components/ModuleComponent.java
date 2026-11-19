@@ -523,11 +523,10 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    @Override
    public void mouseClicked(double mouseX, double mouseY, int button) {
       super.mouseClicked(mouseX, mouseY, button);
+      net.minecraft.client.gui.components.EditBox searchBox = ClientContext.getClickGui().getSearchBox();
       if (this.isMouseOver(mouseX, mouseY)
-         && !ClientContext.getClickGui()
-            .getSearchBox()
-            .getValue()
-            .isEmpty()) {
+         && searchBox != null
+         && !searchBox.getValue().isEmpty()) {
          this.startSearchHighlight();
       }
 

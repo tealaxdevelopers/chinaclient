@@ -131,9 +131,12 @@ public class CrystalInteractionManager implements ClientAccess {
 
    private void resetAttackCooldown(InteractionHand hand) {
       ((PlayerState)ClientAccess.cnclientMinecraft.player).cnclient$resetLastAttackedServer();
+      if (hand != InteractionHand.MAIN_HAND) {
+         return;
+      }
       ElapsedTimer cooldownTimerRef = this.attackCooldownTimer;
       long elapsedThreshold = 200L + this.additionalCooldownMillis;
-      if (!cooldownTimerRef.hasElapsedAndReset(elapsedThreshold) || hand != InteractionHand.MAIN_HAND) {
+      if (!cooldownTimerRef.hasElapsedAndReset(elapsedThreshold)) {
          return;
       }
       Setting<HandChoice> handSetting = swing.handSetting;

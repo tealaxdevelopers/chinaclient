@@ -37,7 +37,7 @@ public abstract class PreprocessedShaderPass extends PostProcessShaderPass {
    public void updateUniforms() {
       super.updateUniforms();
       if (this.prePass != null) {
-         this.uniforms.set(this.prePass.samplerName, 16, PRE_TARGET);
+         this.uniforms.set(this.prePass.samplerName, 1, PRE_TARGET);
       }
    }
 

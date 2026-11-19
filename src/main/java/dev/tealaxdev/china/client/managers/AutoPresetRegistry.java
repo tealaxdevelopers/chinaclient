@@ -149,8 +149,12 @@ public final class AutoPresetRegistry implements ClientAccess, JsonConfigurable 
       String serverAddress = event.getServerAddress();
       String previousServer = this.lastServer;
       if (!serverAddress.equalsIgnoreCase(previousServer)) {
-         this.lastServer = event.getServerAddress();
-         AutoPresetServerEntry settings = (AutoPresetServerEntry)this.serverSettings.get(this.lastServer);
+         this.lastServer = serverAddress;
+         String normalizedServer = serverAddress.toLowerCase(Locale.ROOT);
+         AutoPresetServerEntry settings = (AutoPresetServerEntry)this.serverSettings.get(normalizedServer);
+         if (settings == null) {
+            settings = (AutoPresetServerEntry)this.serverSettings.get(serverAddress);
+         }
          if (settings != null) {
 
             AtomicInteger messageCounter = new AtomicInteger(-2);

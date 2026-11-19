@@ -47,13 +47,16 @@ public class PresetArgumentType implements ArgumentType {
          PresetCategory category = (PresetCategory)context.getArgument("category", PresetCategory.class);
          PresetRegistry presetRegistry = configurationManager.getPresetRegistry(category);
 
-         try {
-
-            presetRegistry.loadPresets();
-         } catch (Throwable ignoredReloadFailure) {
+         // Suggestions must not reload the registry off-thread: loadPresets()
+         // clears and repopulates the live list while save/rename/delete can
+         // mutate it on the client thread. Snapshot the current names instead.
+         List<String> presetNameSnapshot;
+         synchronized (presetRegistry.getRegistry()) {
+            presetNameSnapshot = ((List<PresetData>)presetRegistry.getRegistry()).stream()
+               .map(PresetData::getName)
+               .toList();
          }
-
-         Stream<String> presetNames = ((List<PresetData>)presetRegistry.getRegistry()).stream().map(PresetData::getName);
+         Stream<String> presetNames = presetNameSnapshot.stream();
 
          try {
             CompletableFuture suggestionsFuture = SharedSuggestionProvider.suggest(presetNames, builder);

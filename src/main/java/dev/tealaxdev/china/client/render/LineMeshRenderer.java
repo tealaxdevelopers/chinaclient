@@ -169,6 +169,9 @@ public final class LineMeshRenderer implements ClientAccess {
             positionVector, 1.0F
          )
       );
+      if (clipPosition.w == 0.0F) {
+         return positionVector;
+      }
       float inverseW = 1.0F / clipPosition.w;
       float projectedX = clipPosition.x * inverseW;
       float projectedY = clipPosition.y * inverseW;
@@ -182,11 +185,15 @@ public final class LineMeshRenderer implements ClientAccess {
       }
 
       projectedPosition.set(projectedX, projectedY);
-      float edgeScale = Math.min(
-         1.0F / Math.abs(projectedPosition.x),
-         1.0F / Math.abs(projectedPosition.y)
-      );
-      projectedPosition.mul(edgeScale);
+      if (Math.abs(projectedPosition.x) < 1.0E-6F && Math.abs(projectedPosition.y) < 1.0E-6F) {
+         projectedPosition.set(0.0F, -1.0F);
+      } else {
+         float edgeScale = Math.min(
+            1.0F / Math.abs(projectedPosition.x),
+            1.0F / Math.abs(projectedPosition.y)
+         );
+         projectedPosition.mul(edgeScale);
+      }
       clipPosition.set(
          projectedPosition.x,
          projectedPosition.y,
@@ -209,6 +216,9 @@ public final class LineMeshRenderer implements ClientAccess {
    private static Vector3f unproject(float x, float y) {
       clipPosition.set(x, y, 0.0F, 1.0F);
       inverseProjectionMatrix.transform(clipPosition);
+      if (Math.abs(clipPosition.w) < 1.0E-6F) {
+         return new Vector3f(clipPosition.x, clipPosition.y, clipPosition.z);
+      }
       return new Vector3f(clipPosition.x, clipPosition.y, clipPosition.z).div(clipPosition.w);
    }
 

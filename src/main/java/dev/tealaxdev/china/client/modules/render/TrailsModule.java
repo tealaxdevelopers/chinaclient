@@ -49,6 +49,7 @@ import net.minecraft.world.phys.Vec3;
 public class TrailsModule extends Module {
    private static final int MAX_TRAIL_POINTS = 600;
    private final HashMap<Integer, List<TrailPoint>> trailsByEntityId = new HashMap<>();
+   private ClientLevel trailLevel;
    private final Setting<Boolean> renderSetting;
    private final Setting<Boolean> bloomSetting;
    private final Setting<Float> delaySetting;
@@ -114,6 +115,10 @@ public class TrailsModule extends Module {
             }
 
             ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            if (this.trailLevel != level) {
+               this.trailsByEntityId.clear();
+               this.trailLevel = level;
+            }
             for (Entity entity : level.entitiesForRendering()) {
 
                if (this.shouldTrackEntity(entity)) {
@@ -127,6 +132,12 @@ public class TrailsModule extends Module {
                   }
                }
             }
+
+            boolean fadeEnabled = this.fadeSetting.getValue();
+            this.trailsByEntityId.entrySet().removeIf(entry -> {
+               Entity entity = level.getEntity(entry.getKey());
+               return entity == null || !fadeEnabled && !entity.isAlive();
+            });
          }
       }
    }

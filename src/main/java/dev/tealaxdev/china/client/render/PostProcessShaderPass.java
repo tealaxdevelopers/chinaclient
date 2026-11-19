@@ -84,19 +84,22 @@ public class PostProcessShaderPass extends BaseShaderPass {
 
       this.renderToTarget(draw);
       if (buffers.hasColor()) {
-         buffers.reset();
-         this.prepareOutput();
-         GlTexture postGlTexture = (GlTexture)POST_TARGET.getColorTexture();
-         int postTextureId = postGlTexture.glId();
-         ShaderPassRenderState renderState = ShaderPassRenderState.INSTANCE;
-         renderState.configure(this, postTextureId);
-         RenderStateManager.addStates(
-            ShaderPassRenderState.INSTANCE
-         );
+         try {
+            buffers.reset();
+            this.prepareOutput();
+            GlTexture postGlTexture = (GlTexture)POST_TARGET.getColorTexture();
+            int postTextureId = postGlTexture.glId();
+            ShaderPassRenderState renderState = ShaderPassRenderState.INSTANCE;
+            renderState.configure(this, postTextureId);
+            RenderStateManager.addStates(
+               ShaderPassRenderState.INSTANCE
+            );
 
-         PostProcessShaderPass passForQuad = this;
-         passForQuad.drawFullscreenQuad();
-         RenderStateManager.reset();
+            PostProcessShaderPass passForQuad = this;
+            passForQuad.drawFullscreenQuad();
+         } finally {
+            RenderStateManager.reset();
+         }
       }
    }
 
@@ -109,10 +112,16 @@ public class PostProcessShaderPass extends BaseShaderPass {
          POST_TARGET
       );
       ClientContext.shaderRegistry.renderingIntoTarget = true;
-      draw.run();
-      buffers.endBatchAndClean();
-      ClientContext.shaderRegistry.renderingIntoTarget = false;
-      RenderTargetUtils.restoreRenderTargets();
+      try {
+         draw.run();
+      } finally {
+         try {
+            buffers.endBatchAndClean();
+         } finally {
+            ClientContext.shaderRegistry.renderingIntoTarget = false;
+            RenderTargetUtils.restoreRenderTargets();
+         }
+      }
    }
 
    private void drawFullscreenQuad() {

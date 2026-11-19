@@ -31,4 +31,8 @@ public final class ChamsBufferSource extends BufferSource {
          ? NoOpVertexConsumer.INSTANCE
          : this.consumersByRenderType.computeIfAbsent(renderType, ignored -> new ChamsVertexConsumer());
    }
+
+   public void clear() {
+      this.consumersByRenderType.clear();
+   }
 }

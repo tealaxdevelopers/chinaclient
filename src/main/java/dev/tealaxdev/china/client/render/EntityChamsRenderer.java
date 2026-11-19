@@ -237,6 +237,7 @@ public final class EntityChamsRenderer implements ClientAccess {
          ClientRenderTypes.worldFill(),
          ClientRenderTypes.worldLines()
       );
+      ChamsBufferSource.INSTANCE.clear();
    }
 
 }

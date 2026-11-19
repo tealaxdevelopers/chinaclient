@@ -372,8 +372,12 @@ public final class InventoryStateManager implements ClientAccess {
 
       if (event.getPacket() instanceof ClientboundContainerSetSlotPacket slotPacket) {
          if (RotationManager.isMovementSyncEnabled()) {
+            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            if (player == null) {
+               return;
+            }
             int slotWord = slotPacket.getSlot();
-            Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+            Inventory inventory = player.getInventory();
             if (slotWord == (36) + inventory.getSelectedSlot()) {
                return;
             }

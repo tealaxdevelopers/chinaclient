@@ -28,6 +28,7 @@ import com.google.gson.JsonObject;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.Iterator;
+import net.minecraft.util.Mth;
 
 public abstract class HudWidgetModule extends Module {
 
@@ -72,16 +73,30 @@ public abstract class HudWidgetModule extends Module {
       super.fromJson(json);
       JsonObject config = json.getAsJsonObject();
       if (config.has("hud")) {
-         config = config.getAsJsonObject("hud");
+         JsonElement hudElement = config.get("hud");
+         if (!(hudElement instanceof JsonObject hudConfig)) {
+            return;
+         }
+         config = hudConfig;
          EnumJsonConverter<HudAnchor> codec = anchorCodec;
-         this.setAnchor((HudAnchor)codec.fromJson(config.get("anchor")));
+         if (config.has("anchor")) {
+            this.setAnchor((HudAnchor)codec.fromJson(config.get("anchor")));
+         }
          if (this.renderer.getAnchor() == HudAnchor.NONE) {
+            HudHorizontalAlignment[] horizontalValues = HudHorizontalAlignment.values();
+            HudVerticalAlignment[] verticalValues = HudVerticalAlignment.values();
             int horizontalOrdinal = config.has("h") ? config.get("h").getAsInt() : 0;
             int verticalOrdinal = config.has("v") ? config.get("v").getAsInt() : 0;
-            this.renderer.setHorizontalAlignment(HudHorizontalAlignment.values()[horizontalOrdinal]);
-            this.renderer.setVerticalAlignment(HudVerticalAlignment.values()[verticalOrdinal]);
-            this.renderer.setX(config.get("x").getAsFloat(), false);
-            this.renderer.setY(config.get("y").getAsFloat(), false);
+            horizontalOrdinal = Mth.clamp(horizontalOrdinal, 0, horizontalValues.length - 1);
+            verticalOrdinal = Mth.clamp(verticalOrdinal, 0, verticalValues.length - 1);
+            this.renderer.setHorizontalAlignment(horizontalValues[horizontalOrdinal]);
+            this.renderer.setVerticalAlignment(verticalValues[verticalOrdinal]);
+            if (config.has("x")) {
+               this.renderer.setX(config.get("x").getAsFloat(), false);
+            }
+            if (config.has("y")) {
+               this.renderer.setY(config.get("y").getAsFloat(), false);
+            }
          }
          ClientContext.getHudEditor().requestDirectionRefresh();
       }

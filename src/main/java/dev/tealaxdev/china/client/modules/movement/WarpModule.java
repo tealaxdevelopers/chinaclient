@@ -45,8 +45,9 @@ public class WarpModule extends Module {
    protected final Setting<Boolean> disableGroundSetting;
    protected final Setting<Boolean> autoDisableSetting;
    protected final WarpRechargeController rechargeController;
-   protected boolean receivedCorrection;
+   protected volatile boolean receivedCorrection;
    protected volatile int plainCharge;
+   private boolean fakeLagOwned;
 
    public int getCharge() {
       return this.modeSetting.getValue() == WarpModule.ModeChoice.ALTERNATIVE
@@ -55,6 +56,9 @@ public class WarpModule extends Module {
    }
 
    private void updatePlainWarp() {
+      if (!this.fakeLagSetting.getValue()) {
+         this.setFakeLagEnabled(false);
+      }
       if (!this.hasDisplacement()) {
          ClientContext.tickRateController.releaseMultiplier(this);
          this.setFakeLagEnabled(false);
@@ -158,8 +162,17 @@ public class WarpModule extends Module {
    }
 
    private void setFakeLagEnabled(boolean enabled) {
-      if (this.fakeLagSetting.getValue() && ClientAccess.cnclientMinecraft.player != null) {
-         fakeLag.setToggled(enabled);
+      if (enabled) {
+         if (this.fakeLagSetting.getValue() && ClientAccess.cnclientMinecraft.player != null) {
+            boolean alreadyEnabled = fakeLag.isToggled();
+            fakeLag.setToggled(true);
+            if (!alreadyEnabled) {
+               this.fakeLagOwned = true;
+            }
+         }
+      } else if (this.fakeLagOwned) {
+         fakeLag.setToggled(false);
+         this.fakeLagOwned = false;
       }
    }
 

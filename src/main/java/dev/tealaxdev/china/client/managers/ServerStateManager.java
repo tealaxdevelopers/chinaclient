@@ -266,7 +266,9 @@ public final class ServerStateManager implements ClientAccess {
          }
 
          LocalPlayer sprintPlayer = ClientAccess.cnclientMinecraft.player;
-         this.serverSprinting = sprintPlayer.isSprinting();
+         if (sprintPlayer != null) {
+            this.serverSprinting = sprintPlayer.isSprinting();
+         }
       }
 
       if (event.getPacket() instanceof ClientboundSetTimePacket) {

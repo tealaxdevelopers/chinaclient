@@ -236,7 +236,9 @@ public class ESPModule extends Module {
 
    @EventHandler
    private void expireChorusPositions(LocalPlayerTickEvent event) {
-      this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
+      synchronized (this.chorusPositions) {
+         this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
+      }
    }
 
    private void renderGroupedItemLabels(WorldRenderEvent event, List<ESPItemGroup> groups) {
@@ -508,10 +510,11 @@ public class ESPModule extends Module {
    ) {
       if (event.getPacket() instanceof ClientboundSoundPacket soundPacket) {
          if (((SoundEvent)soundPacket.getSound().value()).equals(SoundEvents.CHORUS_FRUIT_TELEPORT)) {
-            Map<Vec3, Long> chorusPositionMap = this.chorusPositions;
             Vec3 teleportPosition = new Vec3(soundPacket.getX(), soundPacket.getY(), soundPacket.getZ());
             long receivedAtMillis = System.currentTimeMillis();
-            chorusPositionMap.put(teleportPosition, receivedAtMillis);
+            synchronized (this.chorusPositions) {
+               this.chorusPositions.put(teleportPosition, receivedAtMillis);
+            }
          }
       }
 

@@ -21,6 +21,9 @@ public class ShaderStageRenderState implements RenderState {
    private int savedProgram;
    private int savedMinFilter;
    private int savedMagFilter;
+   private int savedWrapS;
+   private int savedWrapT;
+   private boolean savedBlend;
 
    private ShaderStageRenderState() {
    }
@@ -37,6 +40,11 @@ public class ShaderStageRenderState implements RenderState {
    @Override
    public void apply(boolean entering) {
       if (entering) {
+         CompiledShaderProgram capturedProgram = this.stage == null ? null : this.stage.getProgram();
+         if (capturedProgram == null) {
+            return;
+         }
+
 
          this.savedProgram = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
 
@@ -49,6 +57,8 @@ public class ShaderStageRenderState implements RenderState {
          GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, textureIdToBind);
          this.savedMinFilter = GL11C.glGetTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER);
          this.savedMagFilter = GL11C.glGetTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER);
+         this.savedWrapS = GL11C.glGetTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S);
+         this.savedWrapT = GL11C.glGetTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T);
          GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_LINEAR);
          GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_LINEAR);
 
@@ -56,11 +66,10 @@ public class ShaderStageRenderState implements RenderState {
 
          GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, GL13C.GL_CLAMP_TO_EDGE);
          ShaderStage stageForProgram = this.stage;
-         CompiledShaderProgram capturedProgram = stageForProgram.getProgram();
-
          int programId = capturedProgram.programId();
          GL20C.glUseProgram(programId);
 
+         this.savedBlend = GL11C.glIsEnabled(GL11C.GL_BLEND);
          GL11C.glDisable(GL11C.GL_BLEND);
          ShaderStage stageForUniforms = this.stage;
          stageForUniforms.updateUniforms();
@@ -71,6 +80,8 @@ public class ShaderStageRenderState implements RenderState {
          GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, this.inputTextureId);
          GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, this.savedMinFilter);
          GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, this.savedMagFilter);
+         GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S, this.savedWrapS);
+         GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, this.savedWrapT);
          int textureBindingToRestore = this.savedTextureBinding;
          GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, textureBindingToRestore);
          int programToRestore = this.savedProgram;
@@ -78,7 +89,11 @@ public class ShaderStageRenderState implements RenderState {
 
          GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
 
-         GL11C.glEnable(GL11C.GL_BLEND);
+         if (this.savedBlend) {
+            GL11C.glEnable(GL11C.GL_BLEND);
+         } else {
+            GL11C.glDisable(GL11C.GL_BLEND);
+         }
       }
    }
 

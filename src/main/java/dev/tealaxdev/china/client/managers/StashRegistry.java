@@ -13,10 +13,8 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.bus.EventBus;
 import dev.tealaxdev.china.client.managers.Registry;
-import dev.tealaxdev.china.client.modules.misc.StashFinderModule;
 import dev.tealaxdev.china.client.modules.misc.StashEntry;
 import dev.tealaxdev.china.client.settings.JsonConfigurable;
-import dev.tealaxdev.china.client.settings.Setting;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -26,15 +24,9 @@ import java.util.Iterator;
 import java.util.Collection;
 
 public final class StashRegistry extends Registry<StashEntry> implements ClientAccess, JsonConfigurable {
-   private static StashFinderModule stashFinderModule;
-
    public StashRegistry() {
       EventBus eventBus = ClientAccess.eventBus;
       eventBus.subscribe(this);
-   }
-
-   static {
-      stashFinderModule = ClientContext.getModule(StashFinderModule.class);
    }
 
    @Override
@@ -48,13 +40,17 @@ public final class StashRegistry extends Registry<StashEntry> implements ClientA
       }
       object = element.getAsJsonObject();
       JsonArray stashes = object.getAsJsonArray("stashes");
+      this.entries.clear();
       Iterator<JsonElement> iterator = stashes.iterator();
       while (iterator.hasNext()) {
          JsonElement stashElement = iterator.next();
          try {
             Collection<StashEntry> stashEntries = this.entries;
             Gson gson = ClientAccess.gson;
-            stashEntries.add((StashEntry)gson.fromJson(stashElement, StashEntry.class));
+            StashEntry stash = (StashEntry)gson.fromJson(stashElement, StashEntry.class);
+            if (stash != null) {
+               stashEntries.add(stash);
+            }
          } catch (Exception ignored) {
          }
       }
@@ -62,12 +58,6 @@ public final class StashRegistry extends Registry<StashEntry> implements ClientA
 
    @Override
    public JsonElement toJson() {
-      Setting<Boolean> logSetting = stashFinderModule.logSetting;
-      Boolean loggingEnabled = logSetting.getValue();
-      if (!loggingEnabled) {
-         return new JsonObject();
-      }
-
       JsonArray stashes = new JsonArray();
       JsonObject object = new JsonObject();
       Iterator<StashEntry> iterator = ClientContext.stashRegistry.getRegistry().iterator();

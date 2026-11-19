@@ -127,8 +127,14 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    public int nextPredictionSequence() {
-      BlockStatePredictionHandler handler = ((ClientLevelAccessor)ClientAccess.cnclientMinecraft.level)
-         .getPendingUpdateManager();
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return 0;
+      }
+      BlockStatePredictionHandler handler = ((ClientLevelAccessor)level).getPendingUpdateManager();
+      if (handler == null) {
+         return 0;
+      }
       BlockStatePredictionHandler prediction = handler.startPredicting();
       prediction.close();
       return prediction.currentSequence();

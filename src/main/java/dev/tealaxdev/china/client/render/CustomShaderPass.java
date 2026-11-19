@@ -149,7 +149,10 @@ public class CustomShaderPass extends PreprocessedShaderPass implements Reloadab
          throw UncheckedExceptions.rethrow(failure);
       }
       String templateFragmentSource = fragmentSource;
-      fragmentSource = templateFragmentSource.replaceFirst("vec4\\s+mainImage\\s*\\(\\s*bool\\s+outline\\s*\\)\\s*\\{[\\s\\S]*?\\}", customMainImage);
+      fragmentSource = templateFragmentSource.replaceFirst(
+         "vec4\\s+mainImage\\s*\\(\\s*bool\\s+outline\\s*\\)\\s*\\{[\\s\\S]*?\\}",
+         java.util.regex.Matcher.quoteReplacement(customMainImage)
+      );
 
       return CompiledShaderProgram.compile(vertexSource, fragmentSource);
    }

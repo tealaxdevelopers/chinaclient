@@ -12,7 +12,6 @@ package dev.tealaxdev.china.client.utils.combat;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.PlayerTotemEvent;
 import dev.tealaxdev.china.client.events.ConnectScreenConnectEvent;
@@ -91,14 +90,10 @@ public final class TotemPopTracker implements ClientAccess {
 
    @EventHandler
    private void onConnectScreenConnectEvent(ConnectScreenConnectEvent event) {
-      if (ClientContext.serverStateManager.getServerData() != null) {
-         String address = event.getServerAddress();
-
-         if (!address.equals(ClientContext.serverStateManager.getServerData().ip)) {
-            return;
-         }
-      }
-
+      // The connect event is posted before ServerStateManager receives the new
+      // ServerData, so comparing against the previous server only preserved
+      // stale pop counts when joining a different server. A new connection
+      // always invalidates the previous session's counts.
       this.popCounts.clear();
    }
 

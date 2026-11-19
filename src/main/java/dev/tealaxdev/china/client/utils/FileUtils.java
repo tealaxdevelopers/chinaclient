@@ -17,7 +17,10 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 
 public final class FileUtils {
    private static final String suffixPathPattern;
@@ -68,8 +71,20 @@ public final class FileUtils {
    }
 
    public static void writeBytes(Path path, byte[] bytes) throws IOException {
-      try (FileOutputStream output = new FileOutputStream(path.toFile())) {
-         output.write(bytes);
+      synchronized (FileUtils.class) {
+         Path parent = path.getParent();
+         if (parent != null) {
+            Files.createDirectories(parent);
+         }
+         Path temporaryPath = path.resolveSibling(path.getFileName() + ".tmp");
+         try (FileOutputStream output = new FileOutputStream(temporaryPath.toFile())) {
+            output.write(bytes);
+         }
+         try {
+            Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+         } catch (AtomicMoveNotSupportedException fallback) {
+            Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING);
+         }
       }
    }
 

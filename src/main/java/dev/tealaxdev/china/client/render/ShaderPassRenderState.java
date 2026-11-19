@@ -38,6 +38,11 @@ public class ShaderPassRenderState implements RenderState {
    @Override
    public void apply(boolean entering) {
       if (entering) {
+         CompiledShaderProgram capturedProgram = this.pass == null ? null : this.pass.getProgram();
+         if (capturedProgram == null) {
+            return;
+         }
+
 
          this.savedProgram = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
 
@@ -58,7 +63,6 @@ public class ShaderPassRenderState implements RenderState {
 
          GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, GL13C.GL_CLAMP_TO_EDGE);
          ShaderPass passForProgram = this.pass;
-         CompiledShaderProgram capturedProgram = passForProgram.getProgram();
          int programId = capturedProgram.programId();
          GL20C.glUseProgram(programId);
          ShaderPass passForUniforms = this.pass;

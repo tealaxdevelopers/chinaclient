@@ -195,6 +195,11 @@ public abstract class GameRendererMixin {
    private void prepareHandRendering(
       CameraRenderState ignoredCameraState, float ignoredPartialTick, Matrix4fc projectionMatrixBase, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
    ) {
+      if (freecam.shouldHideHands()) {
+         callback.cancel();
+         return;
+      }
+
       Matrix4f projectionMatrix = (Matrix4f)(Object)projectionMatrixBase;
       backupMatrix.set(new Matrix4f(projectionMatrix));
       RenderUtils.setRenderColor(
@@ -208,10 +213,6 @@ public abstract class GameRendererMixin {
          float handPitch = 45.0F;
          Quaternionf handRotation = new Quaternionf().rotationYXZ((float)Math.toRadians(180.0F - handYaw), (float)Math.toRadians(-handPitch), 0.0F).conjugate();
          projectionMatrix.set(new Matrix4f().rotation(handRotation));
-      }
-
-      if (freecam.shouldHideHands()) {
-         callback.cancel();
       }
    }
 

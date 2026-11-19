@@ -244,6 +244,9 @@ public class StashFinderModule extends Module {
    }
 
    protected boolean registerStash(StashEntry stash, String description) {
+      if (!this.logSetting.getValue()) {
+         return false;
+      }
       Optional existingStash = ClientContext.stashRegistry.findFirst(
          (Predicate<StashEntry>)candidate -> {
 

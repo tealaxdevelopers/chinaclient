@@ -28,9 +28,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
 import java.io.DataOutputStream;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.concurrent.CompletableFuture;
@@ -131,18 +132,21 @@ public final class MapDataCache implements ClientAccess {
 
       ByteArrayOutputStream byteOutput = new ByteArrayOutputStream();
       try (DataOutputStream output = new DataOutputStream(byteOutput)) {
-         HashSet<Entry<String, MapItemSavedData>> entrySnapshot;
+         ArrayList<MapSnapshot> entrySnapshot = new ArrayList<>();
          synchronized (this.mapDataByName) {
-            entrySnapshot = new HashSet<>(this.mapDataByName.entrySet());
+            for (Entry<String, MapItemSavedData> entry : this.mapDataByName.entrySet()) {
+               MapItemSavedData data = entry.getValue();
+               if (data != null) {
+                  entrySnapshot.add(new MapSnapshot(entry.getKey(), data.scale, data.colors.clone()));
+               }
+            }
          }
          int entryCount = entrySnapshot.size();
          output.writeInt(entryCount);
-         for (Entry<String, MapItemSavedData> entry : entrySnapshot) {
-            String name = entry.getKey();
-            output.writeUTF(name);
-            byte scale = entry.getValue().scale;
-            output.writeByte(scale);
-            for (byte color : entry.getValue().colors) {
+         for (MapSnapshot entry : entrySnapshot) {
+            output.writeUTF(entry.name());
+            output.writeByte(entry.scale());
+            for (byte color : entry.colors()) {
                output.writeByte(color);
             }
          }
@@ -177,6 +181,9 @@ public final class MapDataCache implements ClientAccess {
          TaskScheduler scheduler = ClientContext.taskScheduler;
          Runnable updateMaps = () -> {
             LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            if (player == null) {
+               return;
+            }
             Inventory inventory = player.getInventory();
             for (Object item : inventory.getNonEquipmentItems()) {
                ItemStack stack = (ItemStack)item;
@@ -186,5 +193,8 @@ public final class MapDataCache implements ClientAccess {
          };
          scheduler.scheduleRotationTask(updateMaps, 1);
       }
+   }
+
+   private record MapSnapshot(String name, byte scale, byte[] colors) {
    }
 }

@@ -167,13 +167,12 @@ public class BlockerModule extends PlacementModule {
 
       Iterator<BlockPos> targetIterator = triggeredTargets.iterator();
       BlockPos localBlockPosition = BlockPos.containing((Position)ClientAccess.cnclientMinecraft.player.position());
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
 
       while (targetIterator.hasNext()) {
          BlockPos triggeredTarget = targetIterator.next();
          BlockerTargetOffsets surroundPattern = BlockerTargetOffsets.SURROUND;
 
-         if (triggeredTarget.getY() == (int)playerY) {
+         if (triggeredTarget.getY() == localBlockPosition.getY()) {
             Iterator<Vec3i> surroundIterator = surroundPattern.getOffsets().iterator();
 
             while (surroundIterator.hasNext()) {
@@ -194,7 +193,7 @@ public class BlockerModule extends PlacementModule {
 
          double targetY = triggeredTarget.getY();
 
-         if (targetY == playerY + 3.0D) {
+         if (targetY == localBlockPosition.getY() + 3.0D) {
             placements.add(triggeredTarget.below());
          } else {
             if (this.faceSetting.getValue()) {

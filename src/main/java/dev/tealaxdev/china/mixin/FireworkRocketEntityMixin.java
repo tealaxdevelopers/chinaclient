@@ -62,7 +62,7 @@ public abstract class FireworkRocketEntityMixin extends Entity {
       cancellable = true
    )
    private void cancelGrimRocketMovement(CallbackInfo callback) {
-      if (fireworksModule.isGrimBoostEnabled()) {
+      if (fireworksModule.isGrimBoostEnabled() && this.attachedToEntity == Minecraft.getInstance().player) {
          callback.cancel();
       }
    }
@@ -75,16 +75,20 @@ public abstract class FireworkRocketEntityMixin extends Entity {
    private void applyAdditionalBoost(
       CallbackInfo callback, @Local(ordinal = 0) Vec3 lookDirection
    ) {
-      if (fireworksModule.resetRocketAge) {
+      boolean localRocket = this.attachedToEntity == Minecraft.getInstance().player;
+      if (localRocket && fireworksModule.resetRocketAge) {
          this.tickCount = 1;
          fireworksModule.resetRocketAge = false;
       }
-      if (fireworksModule.isGrimBoostEnabled()) {
+      if (localRocket && fireworksModule.isGrimBoostEnabled()) {
          callback.cancel();
          return;
       }
+      if (!localRocket) {
+         return;
+      }
       float additionalBoost = fireworksModule.getAdditionalBoost(true);
-      if (this.attachedToEntity != Minecraft.getInstance().player || additionalBoost == 0.0F) {
+      if (additionalBoost == 0.0F) {
          return;
       }
       float yawRadians = MathUtils.toRadians(this.attachedToEntity.getYRot());

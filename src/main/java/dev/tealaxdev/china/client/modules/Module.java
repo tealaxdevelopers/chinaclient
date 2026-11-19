@@ -66,7 +66,8 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
    }
 
    public <S extends Setting<?>> S add(S setting, Setting<?> precedingSetting) {
-      int insertionIndex = this.settings.indexOf(precedingSetting) + 1;
+      int precedingIndex = this.settings.indexOf(precedingSetting);
+      int insertionIndex = precedingIndex < 0 ? this.settings.size() : precedingIndex + 1;
       this.settings.add(insertionIndex, setting);
       return setting;
    }

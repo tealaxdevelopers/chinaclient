@@ -252,13 +252,11 @@ public class HoleSnapModule extends Module {
       if (hole == null) {
          return null;
       }
-      double holeSize = hole.bounds().getSize();
-      if (holeSize == 1.0D) {
-         if (this.onlyWideSetting.getValue()) {
-            return null;
-         }
-      }
       AABB holeBounds = hole.bounds();
+      boolean singleHole = holeBounds.getXsize() <= 1.0D && holeBounds.getZsize() <= 1.0D;
+      if (singleHole && this.onlyWideSetting.getValue()) {
+         return null;
+      }
       Vec3 holeCenter = BoundingBoxUtils.getBottomCenter(holeBounds);
       double distance = ClientAccess.cnclientMinecraft.player.position().distanceTo(holeCenter);
       double minimumDistance = RotationManager.isMovementSyncEnabled() ? 0.1D : 0.0;
@@ -296,7 +294,7 @@ public class HoleSnapModule extends Module {
 
       for (Object holeEntry : ClientContext.holeManager.getHoles()) {
          HoleInfo hole = (HoleInfo)holeEntry;
-         Vec3 candidatePosition = hole.bounds().getCenter();
+         Vec3 candidatePosition = BoundingBoxUtils.getBottomCenter(hole.bounds()).add(0.0D, 0.5D, 0.0D);
          double candidateDistance = footPosition.distanceTo(candidatePosition);
          if (this.softSetting.getValue() && this.directionalSetting.getValue()) {
             Axis yAxis = Axis.Y;

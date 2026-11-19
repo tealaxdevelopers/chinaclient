@@ -93,6 +93,7 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
       }
       configObject = json.getAsJsonObject();
       JsonArray waypointArray = configObject.getAsJsonArray("waypoints");
+      this.entries.clear();
       Iterator<JsonElement> iterator = waypointArray.iterator();
       while (iterator.hasNext()) {
          JsonElement element = iterator.next();
@@ -100,7 +101,10 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
             Collection destination = this.entries;
             Gson gson = ClientAccess.gson;
             Class<Waypoint> waypointClass = Waypoint.class;
-            destination.add((Waypoint)gson.fromJson(element, waypointClass));
+            Waypoint waypoint = (Waypoint)gson.fromJson(element, waypointClass);
+            if (waypoint != null) {
+               destination.add(waypoint);
+            }
          } catch (Exception loadFailure) {
             loadFailure.printStackTrace();
          }
@@ -133,10 +137,10 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
          Waypoint existingWaypoint = iterator.next();
          String existingName = existingWaypoint.getName();
          String requestedName = waypoint.getName();
-         if (existingName.equalsIgnoreCase(requestedName)) {
+         if (existingName != null && requestedName != null && existingName.equalsIgnoreCase(requestedName)) {
             String existingServer = existingWaypoint.getServer();
             String requestedServer = waypoint.getServer();
-            if (existingServer.equalsIgnoreCase(requestedServer)) {
+            if (existingServer == null ? requestedServer == null : existingServer.equalsIgnoreCase(requestedServer)) {
                return false;
             }
          }
@@ -146,18 +150,17 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
 
    public boolean unregisterWaypoint(Waypoint waypoint) {
       return this.getRegistry().removeIf((java.util.function.Predicate<Waypoint>)candidate -> {
-         if (candidate != null && waypoint != null) {
-            String candidateName = candidate.getName();
-            String requestedName = waypoint.getName();
-            if (candidateName.equalsIgnoreCase(requestedName)) {
-               String candidateServer = candidate.getServer();
-               String requestedNameComparison = waypoint.getName();
-               if (candidateServer.equalsIgnoreCase(requestedNameComparison)) {
-                  return true;
-               }
-            }
+         if (candidate == null || waypoint == null) {
+            return false;
          }
-         return false;
+         String candidateName = candidate.getName();
+         String requestedName = waypoint.getName();
+         if (candidateName == null || requestedName == null || !candidateName.equalsIgnoreCase(requestedName)) {
+            return false;
+         }
+         String candidateServer = candidate.getServer();
+         String requestedServer = waypoint.getServer();
+         return candidateServer == null ? requestedServer == null : candidateServer.equalsIgnoreCase(requestedServer);
       });
    }
 }

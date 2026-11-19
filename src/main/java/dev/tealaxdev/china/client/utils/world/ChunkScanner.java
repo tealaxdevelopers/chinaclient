@@ -141,7 +141,13 @@ public class ChunkScanner implements ClientAccess {
                int chunkZ = copiedChunkPosition.z();
                int chunkX = copiedChunkPosition.x();
                ClientLevel level = ClientAccess.cnclientMinecraft.level;
-               LevelChunk chunk = level.getChunk(chunkX, chunkZ);
+               if (level == null) {
+                  return;
+               }
+               LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+               if (chunk == null) {
+                  return;
+               }
                this.dispatch(() -> this.chunkUnloadCallback.accept(copiedChunkPosition, chunk));
             }
          }

@@ -270,6 +270,9 @@ public final class UIModule extends Module {
       Setting<Boolean> gamesCallbackSetting = this.gamesSetting;
       Runnable gamesChangeCallback = () -> {
          ClickGuiScreen screen = ClientContext.clickGui;
+         if (screen == null) {
+            return;
+         }
 
          if (!screen.isGamePanelUnlocked()) {
             screen = ClientContext.clickGui;

@@ -175,6 +175,7 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
             .isOnGround()
       );
       if (this.sendPositionEvent.isCancelled()) {
+         this.restorePreSendPositionState(callback);
          callback.cancel();
       }
 
@@ -188,6 +189,9 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
       at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;ambientSoundHandlers:Ljava/util/List;")
    )
    private void restorePreSendPositionState(CallbackInfo callback) {
+      if (this.sendPositionEvent == null) {
+         return;
+      }
       if (this.sendPositionEvent
                .getX()
             != this.sendPositionEvent
@@ -225,6 +229,9 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
 
    @Inject(method = "sendPosition", at = @At("RETURN"))
    private void postSendPositionReturnEvent(CallbackInfo callback) {
+      if (this.sendPositionEvent == null) {
+         return;
+      }
       LocalPlayerSendPositionEvent event = new LocalPlayerSendPositionEvent(
          EventStage.Post, this.sendPositionEvent
       );

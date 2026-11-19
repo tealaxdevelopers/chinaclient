@@ -342,7 +342,7 @@ public class AutoTrapModule extends PlacementModule {
       return false;
    }
 
-   private BlockPos findSupportNeighbor(BlockPos blockPos, List<BlockPos> plannedPositions) {
+   protected BlockPos findSupportNeighbor(BlockPos blockPos, List<BlockPos> plannedPositions) {
       Direction[] directions = Direction.values();
       Stream<Direction> directionStream = Arrays.stream(directions);
       Optional<BlockPos> supportCandidate = directionStream
@@ -536,16 +536,12 @@ public class AutoTrapModule extends PlacementModule {
 
       if (!this.isHeadOnly()) {
          if (!this.legsSetting.getValue()) {
-            float heightValue = this.targetPlayer.getBbHeight();
+            Player targetSnapshot = this.targetPlayer;
+            float heightValue = targetSnapshot.getBbHeight();
 
             if (heightValue > 1.0F) {
-               positions.removeIf((Predicate<BlockPos>)plannedPos -> {
-                  BlockPos positionForHeight = plannedPos;
-                  double plannedY = positionForHeight.getY();
-                  Player targetForY = this.targetPlayer;
-
-                  return plannedY == targetForY.getY();
-               });
+               int targetBlockY = BlockPos.containing(targetSnapshot.position()).getY();
+               positions.removeIf((Predicate<BlockPos>)plannedPos -> plannedPos.getY() == targetBlockY);
             }
          }
       }
@@ -554,7 +550,7 @@ public class AutoTrapModule extends PlacementModule {
       return positions;
    }
 
-   private Direction findSupportDirection(
+   protected Direction findSupportDirection(
       BlockPos blockPos, boolean strictDirection, List<BlockPos> plannedPositions
    ) {
       for (Direction direction : Direction.values()) {

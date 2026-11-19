@@ -154,7 +154,11 @@ public final class PacketSender implements ClientAccess {
    }
 
    public static void send(Packet packet) {
-      ClientAccess.cnclientMinecraft.player.connection.send(packet);
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (packet == null || player == null || player.connection == null) {
+         return;
+      }
+      player.connection.send(packet);
    }
 
    public static int nextPredictionSequence() {

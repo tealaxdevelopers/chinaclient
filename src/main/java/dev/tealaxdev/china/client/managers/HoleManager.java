@@ -184,12 +184,14 @@ public final class HoleManager implements ClientAccess {
    }
 
    private static AABB createHoleBounds(BlockPos position, Direction face) {
-      if (face == null) return new AABB(position);
-      AABB box = new AABB(position);
+      AABB box = new AABB(position).expandTowards(0.0D, 1.0D, 0.0D);
+      if (face == null) {
+         return box;
+      }
       Vec3i xVector = face.getUnitVec3i();
       double x = xVector.getX();
       Vec3i zVector = face.getUnitVec3i();
       double z = zVector.getZ();
-      return box.expandTowards(x, 0.0, z);
+      return box.expandTowards(x, 0.0D, z);
    }
 }

@@ -22,14 +22,11 @@ public interface ReloadableShaderPass {
    CompiledShaderProgram compileProgram();
 
    default void reload(BaseShaderPass pass) {
-      if (pass.program != null) {
-         CompiledShaderProgram oldProgram = pass.program;
-
-         oldProgram.delete();
-      }
+      CompiledShaderProgram previousProgram = pass.program;
+      CompiledShaderProgram compiledProgram;
 
       try {
-         pass.program = this.compileProgram();
+         compiledProgram = this.compileProgram();
       } catch (Throwable failure) {
          String errorMessage = RELOAD_FAILURE_MESSAGE;
          String failureMessage = failure.getMessage();
@@ -46,10 +43,21 @@ public interface ReloadableShaderPass {
          String fallbackFragmentRead = RenderTargetUtils.readShaderSource(
             pass.fragmentResource
          );
-         pass.program = CompiledShaderProgram.compile(fallbackVertexRead, fallbackFragmentRead);
+         try {
+            compiledProgram = CompiledShaderProgram.compile(fallbackVertexRead, fallbackFragmentRead);
+         } catch (Throwable fallbackFailure) {
+            ShaderDiagnostics.logError(fallbackFailure.getMessage());
+            // Keep the last working program instead of installing a deleted
+            // program id with stale uniform locations.
+            return;
+         }
       }
 
-      pass.uniforms = new ShaderUniforms(pass.program.programId());
+      if (previousProgram != null) {
+         previousProgram.delete();
+      }
+      pass.program = compiledProgram;
+      pass.uniforms = new ShaderUniforms(compiledProgram.programId());
    }
 
 }
