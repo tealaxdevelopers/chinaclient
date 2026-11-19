@@ -669,7 +669,7 @@ public class ElytraFlyModule extends Module {
       PACKET("Packet"),
       STRICT("Strict"),
       BOUNCE("Bounce"),
-      NEWGRIM("Grim"),
+      NEWGRIM("2b2t"),
       VANILLA("Vanilla");
 
       private final String displayName;
