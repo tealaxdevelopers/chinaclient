@@ -83,7 +83,7 @@ public class ArmorModule extends HudWidgetModule {
             LocalPlayer playerForUnderwaterCreative = ClientAccess.cnclientMinecraft.player;
             if (!playerForUnderwaterCreative.isCreative()) {
 
-               bottomOffset = 65;
+               bottomOffset = 68;
                break offsetSelection;
             }
          }
@@ -100,7 +100,7 @@ public class ArmorModule extends HudWidgetModule {
                double healthRows = adjustedMaximumHealth / 20.0F;
                double mountHealthRows = Math.ceil(healthRows);
 
-               bottomOffset = (int)(mountOffsetBase + mountHealthRows * 10.0D);
+               bottomOffset = (int)(mountOffsetBase + mountHealthRows * 10.0D) + 3;
                break offsetSelection;
             }
          }
@@ -114,7 +114,7 @@ public class ArmorModule extends HudWidgetModule {
             creativeOffset = 0;
          }
 
-         bottomOffset = 55 - creativeOffset;
+         bottomOffset = 58 - creativeOffset;
       }
 
       return bottomOffset;
