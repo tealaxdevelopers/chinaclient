@@ -14,7 +14,6 @@ import java.util.Set;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
-import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
@@ -141,31 +140,6 @@ public class AutoEatModule extends Module {
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
       LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
       gameMode.handleContainerInput(containerId, containerSlot, hotbarSlot, ContainerInput.SWAP, clickPlayer);
-   }
-
-   @EventHandler
-   private void onLocalPlayerPreTickGapOverride(LocalPlayerPreTickEvent event) {
-      if (this.isWorldUnavailable() || !this.gapOverrideSetting.getValue()
-         || ClientAccess.cnclientMinecraft.screen != null) {
-         return;
-      }
-      if (!this.updateGapOverrideState()) {
-         return;
-      }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player == null) {
-         return;
-      }
-      if (player.isUsingItem()) {
-         if (player.getUsedItemHand() == InteractionHand.OFF_HAND && this.canGapOverrideEat(player.getUseItem())) {
-            this.eating = true;
-         }
-         return;
-      }
-      if (this.canGapOverrideEat(player.getOffhandItem())) {
-         ClientAccess.cnclientMinecraft.gameMode.useItem(player, InteractionHand.OFF_HAND);
-         this.eating = true;
-      }
    }
 
    @EventHandler
@@ -309,31 +283,60 @@ public class AutoEatModule extends Module {
       }
 
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      boolean usingOffhandFood = player.isUsingItem()
-         && player.getUsedItemHand() == InteractionHand.OFF_HAND
-         && this.canGapOverrideEat(player.getUseItem());
-
-      if (usingOffhandFood) {
-         this.gapOverrideEating = true;
-         this.continueUntilFull = false;
-         this.eating = true;
-         return true;
+      if (player == null) {
+         return false;
       }
 
-      boolean useDown = KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse);
-      if (!useDown) {
+      if (player.isUsingItem()) {
+         // Only the offhand gap keeps the override alive. Never interrupt a
+         // block placement, a bow or a main-hand bite.
+         if (player.getUsedItemHand() == InteractionHand.OFF_HAND
+            && this.canGapOverrideEat(player.getUseItem())) {
+            this.gapOverrideEating = true;
+            this.continueUntilFull = false;
+            this.eating = true;
+            return true;
+         }
          if (this.gapOverrideEating) {
             this.finishGapOverride();
          }
          return false;
       }
 
-      // The use key is held: keep the regular AutoEat flow away from hotbar food
-      // so it cannot fight the manual offhand gap.
+      if (!this.canGapOverrideEat(player.getOffhandItem()) || !this.shouldEatGapOverride()) {
+         if (this.gapOverrideEating) {
+            this.finishGapOverride();
+         }
+         return false;
+      }
+
+      // GapOverride starts on its own: no use key is needed. An active
+      // right-click defers to vanilla for that tick so the two never start the
+      // same bite and produce a double use packet.
       this.gapOverrideEating = true;
       this.continueUntilFull = false;
-      this.eating = this.canGapOverrideEat(player.getOffhandItem());
+      this.eating = true;
       return true;
+   }
+
+   private boolean shouldEatGapOverride() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
+      // Do not start an offhand bite while the player is actively using the
+      // right mouse button (placing, interacting, eating); vanilla owns that
+      // input and AutoEat must not send a second use packet.
+      if (KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse)) {
+         return false;
+      }
+      int hungerThreshold = this.hungerSetting.getValue();
+      if (hungerThreshold != -1 && player.getFoodData().getFoodLevel() <= hungerThreshold) {
+         return true;
+      }
+      int healthThreshold = this.healthSetting.getValue();
+      return healthThreshold > 0
+         && EntityUtils.getPlayerHealthWithAbsorption() <= healthThreshold;
    }
 
    private int findGapOverrideFoodSlot() {
@@ -348,13 +351,10 @@ public class AutoEatModule extends Module {
    }
 
    /**
-    * Manual use-key override: the offhand item is eaten regardless of the normal
-    * AutoEat item filter. This is what makes GapOverride work when the user only
-    * has an offhand gapple and the whitelist/blacklist doesn't mention it.
+    * Automatic offhand gap path: it bypasses the normal AutoEat item filter and
+    * only ever consumes real golden apples, never chorus fruit or other food.
     */
    private boolean canGapOverrideEat(ItemStack stack) {
-      // GapOverride is specifically the manual offhand gapple path, so it must
-      // not depend on the AutoEat whitelist/blacklist or eat a chorus fruit.
       return stack.is(Items.GOLDEN_APPLE) || stack.is(Items.ENCHANTED_GOLDEN_APPLE);
    }
 

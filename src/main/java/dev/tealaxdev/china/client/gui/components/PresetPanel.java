@@ -66,6 +66,8 @@ public class PresetPanel extends Panel {
                   this.requestListRefresh();
                } catch (IOException saveFailure) {
                   saveFailure.printStackTrace();
+               } finally {
+                  this.requestListRefresh();
                }
 
                this.saveNameSetting
@@ -174,8 +176,13 @@ public class PresetPanel extends Panel {
                               this.selectedPreset.getName()
                            );
                         ClientContext.configurationManager.getPresetUndoState().push(action);
-                        this.requestListRefresh();
-                     } catch (IOException ignoredSaveFailure) {
+                        this.selectedPreset = this.getSelectedCategoryPresets()
+                           .getPreset(this.selectedPreset.getName());
+                         this.requestListRefresh();
+                      } catch (IOException saveFailure) {
+                         saveFailure.printStackTrace();
+                      } finally {
+                         this.requestListRefresh();
                      }
                   }
                )

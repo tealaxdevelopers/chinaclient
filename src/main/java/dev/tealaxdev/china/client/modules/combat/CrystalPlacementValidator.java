@@ -63,7 +63,9 @@ public final class CrystalPlacementValidator implements ClientAccess {
 
       BlockPos crystalSpace = base.offset(0, 1, 0);
 
-      BlockState spaceState = ClientAccess.cnclientMinecraft.level.getBlockState(crystalSpace);
+      BlockState spaceState = this.useServerBlocks
+         ? ClientContext.worldStateManager.getServerBlockState(crystalSpace)
+         : ClientAccess.cnclientMinecraft.level.getBlockState(crystalSpace);
       Block spaceBlock = spaceState.getBlock();
       boolean clearSpace;
       if (this.useServerBlocks) {
@@ -128,7 +130,9 @@ public final class CrystalPlacementValidator implements ClientAccess {
          }
 
          AABB entityBounds = entity.getBoundingBox();
-         if (this.ignorePlayers && entity instanceof Player) {
+         if (this.ignorePlayers
+            && entity instanceof Player
+            && entity != ClientAccess.cnclientMinecraft.player) {
             continue;
          }
          if (this.exactServerHitbox) {

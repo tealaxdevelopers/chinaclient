@@ -44,6 +44,15 @@ public final class PresetScreen extends ClientScreen {
    }
 
    @Override
+   public void init() {
+      super.init();
+      // Preset list her ekran açılışında canlı dosyalardan yenilenir; bu sayede
+      // Minecraft'ı yeniden açmaya gerek kalmadan yeni kaydedilen presetler
+      // listede görünür olur.
+      this.listPanel.refreshPresets();
+   }
+
+   @Override
    public void renderContents(
       GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
    ) {

@@ -152,9 +152,12 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
       if (!isValidPresetName(name)) {
          throw new IOException("Invalid preset name");
       }
-      this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
       PresetData preset = new PresetData(name, this.category.toJson().getAsJsonObject());
       preset.saveToDirectory(this.directory);
+      // Dosyaya başarılı yazıldıktan sonra bellekteki listeyi güncelle; disk
+      // yazısı başarısız olursa eski preset kaybolmasın ve eşiz tutarsızlık
+      // oluşmasın.
+      this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
       this.entries.add(preset);
    }
 

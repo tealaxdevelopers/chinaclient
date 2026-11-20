@@ -245,7 +245,9 @@ public final class BlockInteractionUtils implements ClientAccess {
       if (level == null || !level.isLoaded(basePosition) || !level.isLoaded(crystalPosition)) {
          return false;
       }
-      Block crystalBlock = level.getBlockState(crystalPosition).getBlock();
+      Block crystalBlock = useServerBlocks
+         ? ClientContext.worldStateManager.getServerBlockState(crystalPosition).getBlock()
+         : level.getBlockState(crystalPosition).getBlock();
       boolean crystalSpaceClear = useServerBlocks
          ? ClientContext.worldStateManager.isServerAir(crystalPosition)
             || crystalPosition.equals(ClientContext.worldStateManager.getUnconfirmedBreak())
@@ -282,7 +284,9 @@ public final class BlockInteractionUtils implements ClientAccess {
          if (!entity.isAlive()) {
             continue;
          }
-         if (ignorePlayers && entity instanceof Player) {
+         if (ignorePlayers
+            && entity instanceof Player
+            && entity != ClientAccess.cnclientMinecraft.player) {
             continue;
          }
          AABB entityBounds = entity.getBoundingBox();

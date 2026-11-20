@@ -19,6 +19,8 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.BlockCollisionShapeEvent;
+import dev.tealaxdev.china.client.events.BlockUpdateAppliedEvent;
+import dev.tealaxdev.china.client.events.ClientChunkCacheReplaceWithPacketDataEvent;
 import dev.tealaxdev.china.client.events.SelectedSlotChangeEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
@@ -27,7 +29,6 @@ import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
 import dev.tealaxdev.china.client.settings.options.DimensionType;
-import dev.tealaxdev.china.client.utils.ServerAddressUtils;
 import dev.tealaxdev.china.client.utils.entity.SwingAction;
 import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
@@ -37,7 +38,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -78,6 +78,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
@@ -95,7 +96,7 @@ public final class WorldStateManager implements ClientAccess {
 
    private final Map<BlockPos, BlockState> ghostBlocks = Collections.synchronizedMap(new HashMap<>());
 
-   private final Map<BlockPos, Long> pendingGhostPlacements = Collections.synchronizedMap(new HashMap<>());
+   private final Map<BlockPos, GhostPlacement> pendingGhostPlacements = Collections.synchronizedMap(new HashMap<>());
 
    private final Set<BlockPos> confirmedPlacements = Collections.synchronizedSet(new HashSet<>());
 
@@ -161,8 +162,12 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    private void refreshHandSnapshots() {
-      this.mainHandSnapshot = ClientAccess.cnclientMinecraft.player.getMainHandItem().copy();
-      this.offHandSnapshot = ClientAccess.cnclientMinecraft.player.getOffhandItem().copy();
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      this.mainHandSnapshot = player.getMainHandItem().copy();
+      this.offHandSnapshot = player.getOffhandItem().copy();
    }
 
    public boolean hasActiveGlassUpdate(BlockPos position) {
@@ -237,6 +242,32 @@ public final class WorldStateManager implements ClientAccess {
       return block == Blocks.OBSIDIAN || block == Blocks.BEDROCK;
    }
 
+   /**
+    * Server-side view of a position. Ghost blocks keep the state the server
+    * still has, pending placements expose the block that was just placed and a
+    * confirmed break exposes air until the server update arrives.
+    */
+   public BlockState getServerBlockState(BlockPos position) {
+      BlockPos key = position.immutable();
+      BlockState ghostState = this.ghostBlocks.get(key);
+      if (ghostState != null) {
+         return ghostState;
+      }
+      PendingPlacement placement = this.pendingPlacements.get(key);
+      long placementTime = placement != null ? placement.createdAtMillis() : Long.MIN_VALUE;
+      Long breakTimestamp = this.serverAirPositions.get(key);
+      long breakTime = breakTimestamp != null ? breakTimestamp : Long.MIN_VALUE;
+      if (placementTime > breakTime) {
+         Block block = placement.block();
+         return block != null ? block.defaultBlockState() : Blocks.AIR.defaultBlockState();
+      }
+      if (breakTime != Long.MIN_VALUE) {
+         return Blocks.AIR.defaultBlockState();
+      }
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      return level != null ? level.getBlockState(key) : Blocks.AIR.defaultBlockState();
+   }
+
    public void addGhostBlock(BlockPos position, BlockState state) {
       this.ghostBlocks.put(position.immutable(), state);
    }
@@ -253,8 +284,10 @@ public final class WorldStateManager implements ClientAccess {
       return this.ghostBlocks.containsKey(position.immutable());
    }
 
-   public void markGhostPlacement(BlockPos position) {
-      this.pendingGhostPlacements.put(position.immutable(), System.currentTimeMillis());
+   public void markGhostPlacement(BlockPos position, Block block) {
+      this.pendingGhostPlacements.put(
+         position.immutable(), new GhostPlacement(System.currentTimeMillis(), block)
+      );
    }
 
    public void cancelGhostPlacement(BlockPos position) {
@@ -269,6 +302,9 @@ public final class WorldStateManager implements ClientAccess {
          return false;
       }
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return false;
+      }
       BlockState state = level.getBlockState(position);
       return !state.canBeReplaced()
          || this.currentTickPlacements.contains(position);
@@ -302,23 +338,17 @@ public final class WorldStateManager implements ClientAccess {
       }
       this.confirmedPlacements.removeIf(position -> {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-         BlockPos playerPosition = player.blockPosition();
-         return !position.closerThan(playerPosition, 128.0D);
+         return player == null || !position.closerThan(player.blockPosition(), 128.0D);
       });
+      int latencyMillis = ClientContext.serverStateManager != null
+         ? ClientContext.serverStateManager.getLatencyMillis()
+         : 0;
+      long placementLifetimeMillis = Math.min(2000L, Math.max(300L, latencyMillis + 150L));
       synchronized (this.pendingPlacements) {
-         List<BlockPos> expiredPlacements = new ArrayList<>();
-         Iterator<Entry<BlockPos, PendingPlacement>> placementsIterator = this.pendingPlacements.entrySet().iterator();
-         while (placementsIterator.hasNext()) {
-            Entry<BlockPos, PendingPlacement> placementEntry = placementsIterator.next();
-            long now = System.currentTimeMillis();
-            long createdAtMillis = placementEntry.getValue().createdAtMillis();
-            if (now > createdAtMillis + 250L) {
-               expiredPlacements.add(placementEntry.getKey());
-            }
-         }
-         for (BlockPos expiredPosition : expiredPlacements) {
-            this.pendingPlacements.remove(expiredPosition);
-         }
+         long now = System.currentTimeMillis();
+         this.pendingPlacements.entrySet().removeIf(
+            entry -> now > entry.getValue().createdAtMillis() + placementLifetimeMillis
+         );
       }
       synchronized (this.serverAirPositions) {
          long now = System.currentTimeMillis();
@@ -326,7 +356,9 @@ public final class WorldStateManager implements ClientAccess {
       }
       synchronized (this.pendingGhostPlacements) {
          long now = System.currentTimeMillis();
-         this.pendingGhostPlacements.entrySet().removeIf(entry -> now - entry.getValue() > 5000L);
+         this.pendingGhostPlacements.entrySet().removeIf(
+            entry -> now - entry.getValue().createdAtMillis() > 5000L
+         );
       }
       synchronized (this.getBlockEntities()) {
          this.blockEntities.clear();
@@ -348,6 +380,47 @@ public final class WorldStateManager implements ClientAccess {
          });
       }
       this.glassUpdateWindows.values().removeIf(GlassUpdateWindow::hasExpired);
+   }
+
+   /**
+    * Vanilla applies block updates at the tail of handleBlockUpdate and
+    * handleChunkBlocksUpdate, so re-hiding here removes the one-tick flicker
+    * that a section update would otherwise cause.
+    */
+   @EventHandler
+   private void onBlockUpdateApplied(BlockUpdateAppliedEvent event) {
+      this.enforceGhostBlocks();
+   }
+
+   /**
+    * A chunk reload carries the real server states. Drop ghost entries whose
+    * server block changed while the chunk was unloaded; the remaining ones stay
+    * hidden and are re-applied once the chunk is in the level again.
+    */
+   @EventHandler
+   private void onChunkDataReplaced(ClientChunkCacheReplaceWithPacketDataEvent event) {
+      if (this.ghostBlocks.isEmpty()) {
+         return;
+      }
+      LevelChunk chunk = event.getChunk();
+      ChunkPos chunkPos = chunk.getPos();
+      List<BlockPos> invalid = new ArrayList<>();
+      synchronized (this.ghostBlocks) {
+         for (Entry<BlockPos, BlockState> entry : this.ghostBlocks.entrySet()) {
+            BlockPos position = entry.getKey();
+            if ((position.getX() >> 4) != chunkPos.x()
+               || (position.getZ() >> 4) != chunkPos.z()) {
+               continue;
+            }
+            BlockState loadedState = chunk.getBlockState(position);
+            if (!loadedState.equals(entry.getValue())) {
+               invalid.add(position);
+            }
+         }
+         for (BlockPos position : invalid) {
+            this.ghostBlocks.remove(position);
+         }
+      }
    }
 
    @EventHandler
@@ -505,15 +578,14 @@ public final class WorldStateManager implements ClientAccess {
       if (level == null || player == null) {
          return null;
       }
-      double hitboxHeight = ServerAddressUtils.isCrystalPvpCC() ? 1.0D : 2.0D;
       BlockPos feet = target.blockPosition();
       BlockPos floorBase = feet.below();
-      if (this.isUsableEntityCrystalBase(floorBase, target, hitboxHeight, level, player)) {
+      if (this.isUsableEntityCrystalBase(floorBase, level, player)) {
          return floorBase;
       }
       for (Direction direction : Direction.Plane.HORIZONTAL) {
          BlockPos headBase = feet.above().relative(direction);
-         if (this.isUsableEntityCrystalBase(headBase, target, hitboxHeight, level, player)) {
+         if (this.isUsableEntityCrystalBase(headBase, level, player)) {
             return headBase;
          }
       }
@@ -521,17 +593,16 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    private boolean isUsableEntityCrystalBase(
-      BlockPos base, Player target, double hitboxHeight, ClientLevel level, LocalPlayer player
+      BlockPos base, ClientLevel level, LocalPlayer player
    ) {
       BlockPos space = base.above();
       if (!level.isLoaded(base) || !level.isLoaded(space)) {
          return false;
       }
+      // Deliberately do not test the target's hitbox here: the whole point of
+      // ServerBlockPos is to spawn the crystal inside a player standing in the
+      // hole. The server does not run that entity collision check.
       if (!this.isServerBedrockOrObsidian(base) || !this.isServerAir(space)) {
-         return false;
-      }
-      AABB crystalBox = new AABB(space).setMaxY(space.getY() + hitboxHeight);
-      if (target.getBoundingBox().intersects(crystalBox)) {
          return false;
       }
       double range = player.blockInteractionRange() + 1.0D;
@@ -650,13 +721,7 @@ public final class WorldStateManager implements ClientAccess {
 
    @EventHandler
    private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
-      this.pendingPlacements.clear();
-      this.serverAirPositions.clear();
-      this.ghostBlocks.clear();
-      this.pendingGhostPlacements.clear();
-      this.confirmedPlacements.clear();
-      this.blockEntities.clear();
-      this.rollbackBlocks.clear();
+      this.clearWorldState();
    }
 
    @EventHandler(priority = 200)
@@ -664,11 +729,24 @@ public final class WorldStateManager implements ClientAccess {
       this.currentTickPlacements.clear();
       DimensionType currentDimension = WorldUtils.getDimension();
       if (currentDimension != this.dimension) {
-         this.ghostBlocks.clear();
-         this.pendingGhostPlacements.clear();
+         this.clearWorldState();
       }
       this.dimension = currentDimension;
       this.refreshHandSnapshots();
+   }
+
+   private void clearWorldState() {
+      this.pendingPlacements.clear();
+      this.serverAirPositions.clear();
+      this.ghostBlocks.clear();
+      this.pendingGhostPlacements.clear();
+      this.confirmedPlacements.clear();
+      this.currentTickPlacements.clear();
+      this.rollbackBlocks.clear();
+      this.glassUpdateWindows.clear();
+      this.blockEntities.clear();
+      this.unconfirmedBreak = null;
+      this.extraBreak = null;
    }
 
    private void enforceGhostBlocks() {
@@ -684,16 +762,13 @@ public final class WorldStateManager implements ClientAccess {
          positions = new ArrayList<>(this.ghostBlocks.keySet());
       }
       for (BlockPos position : positions) {
-         BlockState ghostState = this.ghostBlocks.get(position);
-         if (ghostState == null || !level.isLoaded(position)) {
+         if (!level.isLoaded(position)) {
             continue;
          }
-         BlockState clientState = level.getBlockState(position);
-         if (clientState.equals(ghostState)) {
+         // Only the server update path removes a ghost entry. Anything else
+         // (predictions, other client-side edits) must stay hidden.
+         if (!level.getBlockState(position).isAir()) {
             level.setBlockAndUpdate(position, Blocks.AIR.defaultBlockState());
-         } else if (!clientState.isAir()) {
-            // The server changed the block to something else; stop hiding it.
-            this.ghostBlocks.remove(position);
          }
       }
    }
@@ -730,20 +805,16 @@ public final class WorldStateManager implements ClientAccess {
       if (event.getPacket() instanceof ClientboundBlockUpdatePacket blockUpdate) {
          BlockPos updatePosition = blockUpdate.getPos();
          BlockState updateState = blockUpdate.getBlockState();
-         Long ghostPlacement = this.pendingGhostPlacements.remove(updatePosition);
+         GhostPlacement ghostPlacement = this.pendingGhostPlacements.remove(updatePosition);
          if (ghostPlacement != null) {
-            if (!updateState.isAir()) {
+            if (!updateState.isAir() && updateState.getBlock() == ghostPlacement.block()) {
                this.ghostBlocks.put(updatePosition.immutable(), updateState);
-               event.cancel();
             }
          } else {
             BlockState ghostState = this.ghostBlocks.get(updatePosition);
-            if (ghostState != null) {
-               if (updateState.isAir() || !updateState.equals(ghostState)) {
-                  this.ghostBlocks.remove(updatePosition);
-               } else {
-                  event.cancel();
-               }
+            if (ghostState != null
+               && (updateState.isAir() || !updateState.equals(ghostState))) {
+               this.ghostBlocks.remove(updatePosition);
             }
          }
          this.rollbackBlocks.remove(updatePosition);
@@ -768,9 +839,9 @@ public final class WorldStateManager implements ClientAccess {
             BiConsumer<BlockPos, BlockState> sectionUpdates = (position, state) -> {
                this.rollbackBlocks.remove(position);
                this.serverAirPositions.remove(position);
-               Long ghostPlacement = this.pendingGhostPlacements.remove(position);
+               GhostPlacement ghostPlacement = this.pendingGhostPlacements.remove(position);
                if (ghostPlacement != null) {
-                  if (!state.isAir()) {
+                  if (!state.isAir() && state.getBlock() == ghostPlacement.block()) {
                      this.ghostBlocks.put(position.immutable(), state);
                   }
                } else {
@@ -793,11 +864,8 @@ public final class WorldStateManager implements ClientAccess {
          ChunkPos chunk = forgetPacket.pos();
          int chunkX = chunk.x();
          int chunkZ = chunk.z();
-         synchronized (this.ghostBlocks) {
-            this.ghostBlocks.keySet().removeIf(position ->
-               (position.getX() >> 4) == chunkX && (position.getZ() >> 4) == chunkZ
-            );
-         }
+         // Ghost blocks survive chunk unloads: the server still has the block
+         // and enforceGhostBlocks re-hides it when the chunk is loaded again.
          synchronized (this.pendingGhostPlacements) {
             this.pendingGhostPlacements.keySet().removeIf(position ->
                (position.getX() >> 4) == chunkX && (position.getZ() >> 4) == chunkZ
@@ -818,6 +886,9 @@ public final class WorldStateManager implements ClientAccess {
             BlockStateSnapshot.captureState(position), position, System.currentTimeMillis()
          ));
       }
+   }
+
+   private record GhostPlacement(long createdAtMillis, Block block) {
    }
 
    private record GlassUpdateWindow(

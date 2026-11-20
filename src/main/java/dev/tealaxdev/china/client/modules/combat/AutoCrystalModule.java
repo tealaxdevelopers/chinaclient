@@ -323,7 +323,10 @@ public class AutoCrystalModule extends Module {
          BlockState state = worldState.getGhostBlockState(key);
          worldState.removeGhostBlock(key);
          if (state != null && level != null && level.isLoaded(key)) {
-            level.setBlockAndUpdate(key, state);
+            BlockState clientState = level.getBlockState(key);
+            if (clientState.isAir() || clientState.equals(state)) {
+               level.setBlockAndUpdate(key, state);
+            }
          }
       }
       this.ghostBases.clear();
@@ -684,7 +687,9 @@ public class AutoCrystalModule extends Module {
          if (ClientAccess.cnclientMinecraft.isSameThread()) {
             ClientLevel fireLevelSnapshot = ClientAccess.cnclientMinecraft.level;
             BlockPos firePosition = base.above();
-            BlockState fireState = fireLevelSnapshot.getBlockState(firePosition);
+            BlockState fireState = this.serverBlockPosSetting.getValue()
+               ? ClientContext.worldStateManager.getServerBlockState(firePosition)
+               : fireLevelSnapshot.getBlockState(firePosition);
             if (fireState.getBlock() == Blocks.FIRE) {
                var fireStartPacket = new ServerboundPlayerActionPacket(Action.START_DESTROY_BLOCK, base.above(), Direction.DOWN);
                PacketSender.send(fireStartPacket);
@@ -1316,14 +1321,23 @@ public class AutoCrystalModule extends Module {
                }
             }
 
-            if (this.ghostBaseSetting.getValue()) {
-               ClientContext.worldStateManager.markGhostPlacement(base);
-               this.ghostBases.add(base.immutable());
+            boolean ghostBase = this.ghostBaseSetting.getValue()
+               && this.serverBlockPosSetting.getValue();
+            if (ghostBase) {
+               ClientContext.worldStateManager.markGhostPlacement(base, Blocks.OBSIDIAN);
             }
             boolean interactionAirEnabled = this.basePlaceAirSetting.getValue();
             BlockInteractionUtils.placeBlockIgnoringCrystals(
                base, hitPoint, direction, interactionAirEnabled, hand
             );
+            if (ghostBase) {
+               BlockState placedState = ClientAccess.cnclientMinecraft.level.getBlockState(base);
+               if (!placedState.isAir() && placedState.getBlock() == Blocks.OBSIDIAN) {
+                  this.ghostBases.add(base.immutable());
+               } else {
+                  ClientContext.worldStateManager.cancelGhostPlacement(base);
+               }
+            }
 
             this.basePlaceTimer.reset();
 
