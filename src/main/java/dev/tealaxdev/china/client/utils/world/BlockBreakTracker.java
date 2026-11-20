@@ -262,6 +262,17 @@ public final class BlockBreakTracker implements ClientAccess {
          .findAny().orElse(0.0F);
    }
 
+   /**
+    * True while a tracked breaker is still working on this position. Unlike
+    * getBreakProgress this does not require the block to still be minable, so
+    * the very first destroy packet already counts as an active break.
+    */
+   public boolean isBreaking(BlockPos position) {
+      return this.entries.stream().anyMatch(entry ->
+         entry.getPosition().equals(position) && !entry.isBroken()
+      );
+   }
+
    public static void bindModules(ModuleRegistry modules) {
       speedMine = (SpeedMineModule)modules.getModule(
          SpeedMineModule.class

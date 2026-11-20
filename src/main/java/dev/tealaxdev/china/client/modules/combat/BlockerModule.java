@@ -16,7 +16,6 @@ import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.utils.world.BlockBreakTracker;
 import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
-import dev.tealaxdev.china.client.utils.world.BlockStateUtils;
 import dev.tealaxdev.china.client.modules.PlacementModule;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
@@ -232,7 +231,11 @@ public class BlockerModule extends PlacementModule {
             Float minimumDamage = this.blockDamageSetting.getValue();
             return blockDamage >= minimumDamage;
          case INSTANT:
-            return !BlockStateUtils.isBlastResistantUnbreakable(ClientAccess.cnclientMinecraft.level.getBlockState(position));
+            // Instant reacts to the first break packet instead of waiting for
+            // the Damage threshold. It must not trigger on the block state:
+            // air and every breakable block would always "trigger" and the
+            // module would place blocks around the player non-stop.
+            return ClientContext.blockBreakTracker.isBreaking(position);
          case DESTROY:
             synchronized (this.destroyedPositionExpiries) {
                return this.destroyedPositionExpiries.containsKey(position);
