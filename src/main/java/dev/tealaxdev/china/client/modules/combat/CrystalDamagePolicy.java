@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -26,17 +17,23 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
    PLACE("Place"),
    HIT("Hit");
    private final String displayName;
-   private static final AutoCrystalModule autoCrystal = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+   private static AutoCrystalModule autoCrystal;
+   private static AutoCrystalModule getAutoCrystal() {
+      if (autoCrystal == null) autoCrystal = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+      return autoCrystal;
+   }
    CrystalDamagePolicy(String displayName) {
       this.displayName = displayName;
    }
 
    public double getMinimumDamage(LivingEntity target) {
-      if (!autoCrystal.obsidianDropNearTarget && !autoCrystal.quiverThreatActive) {
-         if (autoCrystal.isFacePlaceEnabled()) {
+      AutoCrystalModule ac = getAutoCrystal();
+      if (ac == null) return 0.0;
+      if (!ac.obsidianDropNearTarget && !ac.quiverThreatActive) {
+         if (ac.isFacePlaceEnabled()) {
             float health = EntityUtils.getHealthWithAbsorption(target);
 
-            Float healthLimit = autoCrystal.facePlaceHealthSetting.getValue();
+            Float healthLimit = ac.facePlaceHealthSetting.getValue();
             if (health <= healthLimit) {
                return 0.6;
             }
@@ -44,7 +41,7 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
             if (target instanceof Player player) {
                float armor = InventoryUtils.getLowestArmorDurabilityPercent(player);
 
-               Integer armorLimit = autoCrystal.facePlaceArmorThresholdSetting.getValue();
+               Integer armorLimit = ac.facePlaceArmorThresholdSetting.getValue();
                if (armor <= armorLimit.intValue()) {
                   return 0.6;
                }
@@ -54,7 +51,7 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
                ItemStack activeStack = target.getUseItem();
                Item shield = Items.SHIELD;
                if (activeStack.is(shield)) {
-                  if (autoCrystal.facePlaceShieldBreakerSetting.getValue()) {
+                  if (ac.facePlaceShieldBreakerSetting.getValue()) {
                      return 0.6;
                   }
                }
@@ -67,16 +64,16 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
             return 0.6;
          }
 
-         double placeMinimum = (autoCrystal.minPlaceDamageSetting.getValue()).floatValue();
+         double placeMinimum = (ac.minPlaceDamageSetting.getValue()).floatValue();
 
-         double hitMinimum = (autoCrystal.minBreakDamageSetting.getValue()).floatValue();
+         double hitMinimum = (ac.minBreakDamageSetting.getValue()).floatValue();
 
-         if (autoCrystal.minPlaceDamageSetting.shouldDisplayBoundaryLabel()) {
+         if (ac.minPlaceDamageSetting.shouldDisplayBoundaryLabel()) {
             placeMinimum = EntityUtils.getHealthWithAbsorption(target);
          }
 
-         if (autoCrystal.shouldIgnoreMiningBlock()) {
-            double miningMinimum = autoCrystal.alwaysIgnoreMiningSetting.getValue() ? 0.6 : 5.0;
+         if (ac.shouldIgnoreMiningBlock()) {
+            double miningMinimum = ac.alwaysIgnoreMiningSetting.getValue() ? 0.6 : 5.0;
 
             placeMinimum = Math.min(placeMinimum, miningMinimum);
             hitMinimum = 3.0;
@@ -90,15 +87,17 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
       }
    }
    public double getMaximumSelfDamage() {
-      if (autoCrystal.isSelfInvulnerable()) {
+      AutoCrystalModule ac = getAutoCrystal();
+      if (ac == null) return 999.0;
+      if (ac.isSelfInvulnerable()) {
          return 999.0;
       }
 
       Float selectedMaximum;
       if (this == HIT) {
-         selectedMaximum = autoCrystal.maxBreakSelfDamageSetting.getValue();
+         selectedMaximum = ac.maxBreakSelfDamageSetting.getValue();
       } else {
-         selectedMaximum = autoCrystal.maxPlaceSelfDamageSetting.getValue();
+         selectedMaximum = ac.maxPlaceSelfDamageSetting.getValue();
       }
 
       return selectedMaximum.floatValue();
@@ -107,20 +106,22 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
    public boolean shouldRejectDamage(
       LivingEntity target, double selfDamage, double targetDamage, CrystalLethality lethality
    ) {
+      AutoCrystalModule ac = getAutoCrystal();
+      if (ac == null) return false;
       Item totem = Items.TOTEM_OF_UNDYING;
 
       boolean holdingTotem = ClientAccess.cnclientMinecraft.player.isHolding(totem);
 
-      if (autoCrystal.isSelfInvulnerable()) {
+      if (ac.isSelfInvulnerable()) {
          selfDamage = 0.0;
       }
 
-      if (autoCrystal.forceSuicideSetting.getValue()) {
+      if (ac.forceSuicideSetting.getValue()) {
          return false;
       }
 
       if (selfDamage >= EntityUtils.getPlayerHealthWithAbsorption()) {
-         if (autoCrystal.antiSuicideSetting.getValue()) {
+         if (ac.antiSuicideSetting.getValue()) {
             if (!lethality.isKill() || !holdingTotem) {
                return true;
             }
@@ -140,7 +141,7 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
       if (this == PLACE && selfDamage > 0.0) {
          double damageRatio = targetDamage / selfDamage;
 
-         Float minimumRatio = autoCrystal.placeDamageRatioSetting.getValue();
+         Float minimumRatio = ac.placeDamageRatioSetting.getValue();
          if (damageRatio < minimumRatio.floatValue()) {
             return true;
          }
@@ -164,3 +165,4 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
       return this.displayName;
    }
 }
+

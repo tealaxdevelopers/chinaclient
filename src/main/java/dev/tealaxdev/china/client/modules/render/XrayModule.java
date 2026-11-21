@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import java.util.Set;
@@ -77,7 +68,7 @@ public class XrayModule extends Module {
       }
       ListFilterMode selectionMode = this.selectionSetting.getValue();
       if (selectionMode.isAny()) {
-         return false;
+         return true;
       }
 
       ListFilterMode mode = this.selectionSetting.getValue();

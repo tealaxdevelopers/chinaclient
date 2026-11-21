@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules;
 
 import dev.tealaxdev.china.client.events.EventStage;
@@ -67,7 +58,9 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -96,6 +89,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 
 public abstract class PlacementModule extends Module {
    private static AntiCheatModule antiCheatModule;
@@ -113,6 +107,7 @@ public abstract class PlacementModule extends Module {
    public final Setting<Boolean> placementPearlSetting;
    public final Setting<Boolean> placementRubberBandSetting;
    public final Setting<Boolean> placementHeightSetting;
+   public final Setting<Boolean> placementPhaseSetting;
    protected final Setting<Boolean> placementRenderSetting;
    protected final Setting<Color> placementFillSetting;
    protected final Setting<Color> placementOutlineSetting;
@@ -131,6 +126,7 @@ public abstract class PlacementModule extends Module {
    public double placementBaselineY;
    private boolean disableOnRespawn;
    private boolean ignoreMissingBlocks;
+   private boolean phasedInBedrockOnEnable;
    private boolean inventoryPrepared;
    private boolean batchCooldownActive;
    private boolean placedThisCycle;
@@ -195,6 +191,49 @@ public abstract class PlacementModule extends Module {
          return true;
       }
       return false;
+   }
+
+   protected boolean isPhasedInBedrock(Player player) {
+      if (player == null) {
+         return false;
+      }
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return false;
+      }
+
+      AABB bounds = player.getBoundingBox().deflate(0.05D);
+      return BlockPos.betweenClosedStream(bounds).anyMatch(pos -> {
+         BlockState state = level.getBlockState(pos);
+         if (!state.is(Blocks.BEDROCK)) {
+            return false;
+         }
+         VoxelShape shape = state.getCollisionShape(level, pos);
+         return !shape.isEmpty() && bounds.intersects(shape.bounds().move(pos));
+      });
+   }
+
+   protected boolean disableForBedrockPhase() {
+      if (!this.placementAutoDisableSetting.getValue() || !this.placementPhaseSetting.getValue()) {
+         return false;
+      }
+
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
+
+      boolean currentlyPhased = this.isPhasedInBedrock(player);
+      if (currentlyPhased) {
+         if (this.phasedInBedrockOnEnable) {
+            return false;
+         }
+         this.disable();
+         return true;
+      } else {
+         this.phasedInBedrockOnEnable = false;
+         return false;
+      }
    }
 
    protected boolean shouldDiscardAttackedCrystal() {
@@ -267,6 +306,7 @@ public abstract class PlacementModule extends Module {
       this.placementPearlSetting = this.add(new BooleanSetting("Pearl", false).dependsOn(this.placementAutoDisableSetting));
       this.placementRubberBandSetting = this.add(new BooleanSetting("RubberBand", false).dependsOn(this.placementAutoDisableSetting));
       this.placementHeightSetting = this.add(new BooleanSetting("Height", false).dependsOn(this.placementAutoDisableSetting));
+      this.placementPhaseSetting = this.add(new BooleanSetting("Phase", false).dependsOn(this.placementAutoDisableSetting));
       this.placementRenderSetting = this.add(new BooleanSetting("Render", false).markVisibilityDependency());
       this.placementFillSetting = this.add(new ColorSetting("Fill", new Color(
          189, 153, 255, 8
@@ -309,12 +349,6 @@ public abstract class PlacementModule extends Module {
       this(name, "", category, aliases);
    }
 
-   static {
-      antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      chorusControlModule = (ChorusControlModule)ClientContext.getModule(ChorusControlModule.class);
-      multiTaskModule = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-   }
-
    @Override
    public <S extends Setting<?>> S add(S setting) {
       if (!this.getSettings().contains(this.placementFadeTimeSetting)) {
@@ -331,11 +365,19 @@ public abstract class PlacementModule extends Module {
          LocalPlayer playerForHeight = ClientAccess.cnclientMinecraft.player;
 
          this.placementBaselineY = playerForHeight.getY();
+         this.phasedInBedrockOnEnable = this.isPhasedInBedrock(playerForHeight);
+      } else {
+         this.phasedInBedrockOnEnable = false;
       }
 
       this.placementsThisCycle = 0;
       this.missingBlockAttempts = 0;
       this.skipNextCycle = false;
+   }
+
+   @Override
+   public void onDisable() {
+      this.phasedInBedrockOnEnable = false;
    }
 
    private int getPlacementBatchLimit() {
@@ -364,6 +406,9 @@ public abstract class PlacementModule extends Module {
    }
 
    protected void runPlacementCycle() {
+      if (this.disableForBedrockPhase()) {
+         return;
+      }
       this.placedThisCycle = false;
       if (this.skipNextCycle) {
          this.skipNextCycle = false;
@@ -630,6 +675,8 @@ public abstract class PlacementModule extends Module {
       this.disableForJumpOrSleep();
 
       this.disableForHeightChange();
+
+      this.disableForBedrockPhase();
    }
 
    @EventHandler

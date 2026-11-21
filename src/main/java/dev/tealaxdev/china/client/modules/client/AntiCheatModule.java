@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.client;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -60,8 +51,8 @@ import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 
 public class AntiCheatModule extends PermanentModule {
-   public static SpeedMineModule speedMineModule;
-   public static VelocityModule velocityModule;
+   public static volatile SpeedMineModule speedMineModule;
+   public static volatile VelocityModule velocityModule;
    public static final float ROTATION_JITTER_STEP;
    public final Setting<Boolean> value2b2tSetting;
    private final Setting<Boolean> limiterSetting;
@@ -130,6 +121,9 @@ public class AntiCheatModule extends PermanentModule {
          return false;
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
       if (player.isShiftKeyDown()) {
          return false;
       }
@@ -164,19 +158,29 @@ public class AntiCheatModule extends PermanentModule {
       if (ProtocolCompatibility.getTargetVersion().olderEq_1_20_6() || this.silentRotationWarningShown) {
          return;
       }
-      String message = ClientContext.languageTable.getTranslationOrDefault(
-         "anticheat.SilentRotationsWarning",
-         "Rotations mode \"Silent\" works only when you have ViaFabric(Plus) set to version 1.17 - 1.20.6."
-      );
+      String fallbackMessage = "Rotations mode \"Silent\" works only when you have ViaFabric(Plus) set to version 1.17 - 1.20.6.";
+      String message = ClientContext.languageTable != null
+         ? ClientContext.languageTable.getTranslationOrDefault("anticheat.SilentRotationsWarning", fallbackMessage)
+         : fallbackMessage;
       ChatUtils.printChat(Component.literal(message), ChatUtils.DEFAULT_SIGNATURE, ChatUtils.MessagePriority.HIGH);
       this.silentRotationWarningShown = true;
    }
 
+   public static SpeedMineModule getSpeedMineModule() {
+      if (speedMineModule == null) {
+         speedMineModule = ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMineModule;
+   }
+
+   public static VelocityModule getVelocityModule() {
+      if (velocityModule == null) {
+         velocityModule = ClientContext.getModule(VelocityModule.class);
+      }
+      return velocityModule;
+   }
+
    static {
-
-      speedMineModule = ClientContext.getModule(SpeedMineModule.class);
-      velocityModule = ClientContext.getModule(VelocityModule.class);
-
       double exponent = 3.0D;
       double base = 0.20000000298023224D;
       double basePower = Math.pow(base, exponent);
@@ -215,7 +219,8 @@ public class AntiCheatModule extends PermanentModule {
                List<ItemStack> copiedItems = containerContents.allItemsCopyStream().toList();
                Consumer<ItemStack> action = this::reverseBundleContents;
                copiedItems.forEach(action);
-               stack.set(containerType, ItemContainerContents.fromItems(copiedItems));
+               List<ItemStack> reversedItems = copiedItems.reversed();
+               stack.set(containerType, ItemContainerContents.fromItems(reversedItems));
             }
 
             return;
@@ -235,11 +240,13 @@ public class AntiCheatModule extends PermanentModule {
          this.sneakResyncTicks--;
          if (this.sneakResyncTicks == 0) {
             PlayerStateTracker playerStateSnapshot = ClientContext.playerStateTracker;
-
-            playerStateSnapshot.setSneaking(true);
+            if (playerStateSnapshot != null) {
+               playerStateSnapshot.setSneaking(true);
+            }
             playerStateSnapshot = ClientContext.playerStateTracker;
-
-            playerStateSnapshot.setSneaking(false);
+            if (playerStateSnapshot != null) {
+               playerStateSnapshot.setSneaking(false);
+            }
          }
       }
 
@@ -384,12 +391,10 @@ public class AntiCheatModule extends PermanentModule {
    }
 
    public static void bindReferencedModules(ModuleRegistry modules) {
-      speedMineModule = (SpeedMineModule)modules.getModule(
-         SpeedMineModule.class
-      );
-      velocityModule = (VelocityModule)modules.getModule(
-         VelocityModule.class
-      );
+      if (modules != null) {
+         speedMineModule = (SpeedMineModule)modules.getModule(SpeedMineModule.class);
+         velocityModule = (VelocityModule)modules.getModule(VelocityModule.class);
+      }
    }
 
    public AntiCheatModule() {

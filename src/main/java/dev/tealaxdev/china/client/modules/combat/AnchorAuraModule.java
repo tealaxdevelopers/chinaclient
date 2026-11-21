@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -77,10 +68,38 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 public class AnchorAuraModule extends Module {
-   private static AntiCheatModule antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-   private static OffhandModule offhand = (OffhandModule)ClientContext.getModule(OffhandModule.class);
-   private static AutoCrystalModule autoCrystal = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
-   private static SpeedMineModule speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+   private static AntiCheatModule antiCheat;
+   private static OffhandModule offhand;
+   private static AutoCrystalModule autoCrystal;
+   private static SpeedMineModule speedMine;
+
+   private static AntiCheatModule getAntiCheat() {
+      if (antiCheat == null) {
+         antiCheat = ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheat;
+   }
+
+   private static OffhandModule getOffhand() {
+      if (offhand == null) {
+         offhand = ClientContext.getModule(OffhandModule.class);
+      }
+      return offhand;
+   }
+
+   private static AutoCrystalModule getAutoCrystal() {
+      if (autoCrystal == null) {
+         autoCrystal = ClientContext.getModule(AutoCrystalModule.class);
+      }
+      return autoCrystal;
+   }
+
+   private static SpeedMineModule getSpeedMine() {
+      if (speedMine == null) {
+         speedMine = ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMine;
+   }
    private final Setting<Integer> delaySetting;
    private final Setting<Float> rangeSetting;
    private final Setting<Float> wallRangeSetting;
@@ -112,8 +131,9 @@ public class AnchorAuraModule extends Module {
    private InteractionHand selectAnchorHand() {
       boolean offhandFlag = false;
 
-      if (offhand.isToggled()) {
-         offhandFlag = (offhand.itemSetting.getValue()).getItem(false) == Items.RESPAWN_ANCHOR;
+      OffhandModule off = getOffhand();
+      if (off != null && off.isToggled()) {
+         offhandFlag = (off.itemSetting.getValue()).getItem(false) == Items.RESPAWN_ANCHOR;
       }
 
       Item anchorItemSnapshot = Items.RESPAWN_ANCHOR;
@@ -177,9 +197,10 @@ public class AnchorAuraModule extends Module {
          }
       }
 
-      if (autoCrystal.isToggled()) {
-         if (autoCrystal.placementData.get() != null && this.targetDamage != null) {
-            double crystalDamage = ((CrystalPlacementResult)autoCrystal.placementData.get()).damage();
+      AutoCrystalModule ac = getAutoCrystal();
+      if (ac != null && ac.isToggled()) {
+         if (ac.placementData.get() != null && this.targetDamage != null) {
+            double crystalDamage = ((CrystalPlacementResult)ac.placementData.get()).damage();
             AnchorTargetDamage anchorDamageSnapshot = this.targetDamage;
 
             if (crystalDamage > anchorDamageSnapshot.damage()) {
@@ -195,17 +216,19 @@ public class AnchorAuraModule extends Module {
    }
 
    boolean shouldIgnoreMiningBlock() {
+      SpeedMineModule sm = getSpeedMine();
+      if (sm == null) {
+         return false;
+      }
+
       boolean miningThresholdReached = false;
-
-      double miningDamage = speedMine.getMiningProgress();
-      SpeedMineModule progressSnapshot = speedMine;
-
-      double projectedDamage = miningDamage + progressSnapshot.getTickBreakProgress() * 2.0F;
-      Setting<Float> thresholdSetting = speedMine.damageSetting;
-      Float threshold = thresholdSetting.getValue();
+      double miningDamage = sm.getMiningProgress();
+      double projectedDamage = miningDamage + sm.getTickBreakProgress() * 2.0F;
+      Setting<Float> thresholdSetting = sm.damageSetting;
+      Float threshold = thresholdSetting != null ? thresholdSetting.getValue() : 1.0F;
       if (projectedDamage >= threshold.floatValue()) {
-         if (speedMine.getMiningOrNearlyBrokenPos() != null) {
-            BlockPos miningPositionSnapshot = speedMine.getMiningOrNearlyBrokenPos();
+         if (sm.getMiningOrNearlyBrokenPos() != null) {
+            BlockPos miningPositionSnapshot = sm.getMiningOrNearlyBrokenPos();
 
             if (WorldUtils.canMineBlock(miningPositionSnapshot)) {
                miningThresholdReached = true;
@@ -218,7 +241,7 @@ public class AnchorAuraModule extends Module {
             return true;
          }
 
-         if (!(speedMine.hasCrystalDelayElapsed(100L))) {
+         if (!(sm.hasCrystalDelayElapsed(100L))) {
             return true;
          }
       }
@@ -278,7 +301,8 @@ public class AnchorAuraModule extends Module {
 
       BlockPos miningBlockSnapshot;
       if (this.shouldIgnoreMiningBlock()) {
-         miningBlockSnapshot = speedMine.getMiningPos();
+         SpeedMineModule sm = getSpeedMine();
+         miningBlockSnapshot = sm != null ? sm.getMiningPos() : null;
       } else {
          miningBlockSnapshot = null;
       }
@@ -436,8 +460,9 @@ public class AnchorAuraModule extends Module {
          int originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
          Item anchorItemSnapshot = Items.RESPAWN_ANCHOR;
          int anchorSlot = InventoryUtils.findHotbarSlot(anchorItemSnapshot);
+         AntiCheatModule ac = getAntiCheat();
          boolean offhandSwap = BlockInteractionUtils.findSupportDirection(position) == null
-            && antiCheat.is2b2tEnabled() && this.airPlaceSetting.getValue();
+            && ac != null && ac.is2b2tEnabled() && this.airPlaceSetting.getValue();
 
          if (anchorSlot != -1 || hand != InteractionHand.MAIN_HAND) {
             if (this.rotateSetting.getValue()) {
@@ -509,8 +534,9 @@ public class AnchorAuraModule extends Module {
                boolean miningBlockIgnored = false;
                if (this.shouldIgnoreMiningBlock()) {
                   scanPositionSnapshot = this.scanPosition;
+                  SpeedMineModule sm = getSpeedMine();
 
-                  if (scanPositionSnapshot.equals(speedMine.getMiningPos())) {
+                  if (sm != null && scanPositionSnapshot.equals(sm.getMiningPos())) {
                      miningBlockIgnored = true;
                   }
                }

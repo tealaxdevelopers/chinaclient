@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.client;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -44,9 +35,9 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 
 public class BaritoneModule extends PermanentModule {
-   private static StepModule step;
-   private static AutoToolModule autoTool;
-   private static SafeWalkModule safeWalk;
+   private static volatile StepModule step;
+   private static volatile AutoToolModule autoTool;
+   private static volatile SafeWalkModule safeWalk;
    private final Setting<Boolean> freeLookSetting;
    private final Setting<Boolean> backFillSetting;
    private final Setting<Boolean> logOnArrivalSetting;
@@ -56,15 +47,8 @@ public class BaritoneModule extends PermanentModule {
    private final Setting<Color> colorSetting;
    private final Setting<Color> goalSetting;
    private final Setting<Boolean> deathWaypointsSetting;
-   private BlockPos pendingDeathPosition;
-   private List<AssumedSetting> assumedSettings;
-
-   static {
-
-      step = ClientContext.getModule(StepModule.class);
-      autoTool = ClientContext.getModule(AutoToolModule.class);
-      safeWalk = ClientContext.getModule(SafeWalkModule.class);
-   }
+   private volatile BlockPos pendingDeathPosition;
+   private static List<AssumedSetting> assumedSettings;
 
    private List<AssumedSetting> getAssumedSettings() {
       if (this.assumedSettings == null) {
@@ -77,6 +61,7 @@ public class BaritoneModule extends PermanentModule {
    @EventHandler
    private void onMinecraftTick(MinecraftTickEvent event) {
       if (!ClientContext.baritoneBridge.isAvailable()) {
+         this.pendingDeathPosition = null;
          return;
       }
       Settings settings = BaritoneAPI.getSettings();
@@ -142,6 +127,9 @@ public class BaritoneModule extends PermanentModule {
       if (!(event.getPacket() instanceof ClientboundPlayerCombatKillPacket packet)) {
          return;
       }
+      if (ClientAccess.cnclientMinecraft == null) {
+         return;
+      }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null || packet.playerId() != player.getId()) {
          return;
@@ -163,7 +151,18 @@ public class BaritoneModule extends PermanentModule {
       }
 
       try {
-         IBaritone baritone = BaritoneAPI.getProvider().getPrimaryBaritone();
+         if (!ClientContext.baritoneBridge.isAvailable()) {
+            this.pendingDeathPosition = null;
+            return;
+         }
+         var provider = BaritoneAPI.getProvider();
+         if (provider == null) {
+            return;
+         }
+         IBaritone baritone = provider.getPrimaryBaritone();
+         if (baritone == null || baritone.getWorldProvider() == null) {
+            return;
+         }
          IWorldData world = baritone.getWorldProvider().getCurrentWorld();
          if (world == null || world.getWaypoints() == null) {
             return;
@@ -172,10 +171,13 @@ public class BaritoneModule extends PermanentModule {
          BetterBlockPos death = new BetterBlockPos(deathPosition);
          long now = System.currentTimeMillis();
          for (IWaypoint waypoint : world.getWaypoints().getByTag(IWaypoint.Tag.DEATH)) {
+            if (waypoint == null || waypoint.getLocation() == null) {
+               continue;
+            }
             // Baritone saves during packet handling; a fresh DEATH waypoint is
             // that save, even if its rounded position differs by one block.
             if (waypoint.getLocation().equals(death)
-               || now - waypoint.getCreationTimestamp() < 5000L) {
+               || now - waypoint.getCreationTimestamp() <= 5000L) {
                return;
             }
          }
@@ -191,16 +193,21 @@ public class BaritoneModule extends PermanentModule {
       }
    }
 
+   @SuppressWarnings("unchecked")
    public static void bindModuleDependencies(ModuleRegistry registry) {
-      step = (StepModule)registry.getModule(
-         StepModule.class
-      );
-      autoTool = (AutoToolModule)registry.getModule(
-         AutoToolModule.class
-      );
-      safeWalk = (SafeWalkModule)registry.getModule(
-         SafeWalkModule.class
-      );
+      if (registry == null) {
+         throw new IllegalArgumentException("registry must not be null");
+      }
+      StepModule stepModule = (StepModule) registry.getModule(StepModule.class);
+      AutoToolModule autoToolModule = (AutoToolModule) registry.getModule(AutoToolModule.class);
+      SafeWalkModule safeWalkModule = (SafeWalkModule) registry.getModule(SafeWalkModule.class);
+      if (stepModule == null || autoToolModule == null || safeWalkModule == null) {
+         throw new IllegalStateException("Required module dependencies are not registered");
+      }
+      step = stepModule;
+      autoTool = autoToolModule;
+      safeWalk = safeWalkModule;
+      assumedSettings = null;
    }
 
    public BaritoneModule() {
@@ -230,6 +237,9 @@ public class BaritoneModule extends PermanentModule {
       private boolean lastEnabledValue;
 
       private static List<AssumedSetting> create(StepModule step, AutoToolModule autoTool, SafeWalkModule safeWalk) {
+         if (step == null || autoTool == null || safeWalk == null) {
+            throw new IllegalArgumentException("module dependencies must not be null");
+         }
          return List.of(
             new AssumedSetting(settings -> settings.assumeStep, step::isToggled),
             new AssumedSetting(settings -> settings.assumeExternalAutoTool, autoTool::isToggled),
@@ -238,24 +248,43 @@ public class BaritoneModule extends PermanentModule {
       }
 
       private AssumedSetting(Function<Settings, Settings.Setting<Boolean>> settingSelector, Supplier<Boolean> moduleEnabled) {
+         if (settingSelector == null || moduleEnabled == null) {
+            throw new IllegalArgumentException("settingSelector and moduleEnabled must not be null");
+         }
          this.settingSelector = settingSelector;
          this.moduleEnabled = moduleEnabled;
-         this.lastEnabledValue = this.getSetting().value;
+         Settings.Setting<Boolean> setting = this.getSetting();
+         this.lastEnabledValue = setting != null && Boolean.TRUE.equals(setting.value);
       }
 
       public void sync() {
          boolean enabled = this.moduleEnabled.get();
+         Settings.Setting<Boolean> setting = this.getSetting();
+         if (setting == null) {
+            return;
+         }
          if (enabled) {
-            this.getSetting().value = true;
-            this.lastEnabledValue = true;
+            setting.value = enabled;
+            this.lastEnabledValue = enabled;
          } else if (this.lastEnabledValue) {
-            this.getSetting().value = false;
-            this.lastEnabledValue = false;
+            setting.value = enabled;
+            this.lastEnabledValue = enabled;
          }
       }
 
       private Settings.Setting<Boolean> getSetting() {
-         return this.settingSelector.apply(BaritoneAPI.getSettings());
+         if (!ClientContext.baritoneBridge.isAvailable()) {
+            return null;
+         }
+         Settings settings = BaritoneAPI.getSettings();
+         if (settings == null || this.settingSelector == null) {
+            return null;
+         }
+         try {
+            return this.settingSelector.apply(settings);
+         } catch (Throwable failure) {
+            return null;
+         }
       }
 
    }

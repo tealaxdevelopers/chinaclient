@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -143,14 +134,8 @@ public class ChamsModule extends Module {
    private boolean renderingBaseModel;
 
    static {
-
       SHINE_TEXTURE = Identifier.fromNamespaceAndPath("cnclient-mount", "textures/shine.png");
       GLINT_COLOR_VECTOR = new Vector3f(1.0F, 1.0F, 1.0F);
-      autoCrystalModule = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
-      noRenderModule = (NoRenderModule)ClientContext.getModule(NoRenderModule.class);
-      animationsModule = (AnimationsModule)ClientContext.getModule(AnimationsModule.class);
-      freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
-      colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
       renderingShineModels = false;
       renderingGlintBatch = false;
    }
@@ -216,6 +201,9 @@ public class ChamsModule extends Module {
 
    @EventHandler(priority = -1000)
    private void onWorldRenderFinished(WorldRenderEvent.Main event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+         return;
+      }
       Boolean bloomValue = this.bloomSetting.getValue();
       if (bloomValue || this.blendSetting.getValue()) {
          EntityChamsRenderer.flush();
@@ -350,6 +338,9 @@ public class ChamsModule extends Module {
    }
 
    public boolean shouldRenderEntity(Entity entity, boolean checkRange) {
+      if (entity == null) {
+         return false;
+      }
       if (LogoutSpotsModule.isRenderingTexturedModel()) {
          return false;
       }
@@ -424,6 +415,9 @@ public class ChamsModule extends Module {
    }
 
    public boolean shouldRenderThroughWalls(Entity entity) {
+      if (entity == null) {
+         return false;
+      }
       if (this.isToggled()) {
          Boolean xQZValue = this.xQZSetting.getValue();
          if (xQZValue) {
@@ -434,6 +428,9 @@ public class ChamsModule extends Module {
    }
 
    public float getDistanceFade(Entity entity) {
+      if (entity == null) {
+         return 1.0F;
+      }
       float fadePercent = (this.fadeRadiusSetting.getValue()).intValue();
       float fadeStart = fadePercent / 1e+02F;
       Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
@@ -624,7 +621,7 @@ public class ChamsModule extends Module {
             relationColorSetting = colorsModule.enemyColorSetting;
             break;
          default:
-            throw new MatchException(null, null);
+            throw new IllegalStateException("unexpected");
       }
       Setting<Color> colorSetting = relationColorSetting;
       Boolean friendsValue = this.friendsSetting.getValue();
@@ -711,6 +708,9 @@ public class ChamsModule extends Module {
 
    @EventHandler(priority = 200)
    private void onWorldRenderStarted(WorldRenderEvent.BeforeBufferSource event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+         return;
+      }
       EntityCullingOverrides.disableCulling();
       Iterator<Entity> entityIterator = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
       while (entityIterator.hasNext()) {

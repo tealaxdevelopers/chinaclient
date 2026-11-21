@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -30,6 +21,7 @@ import dev.tealaxdev.china.client.settings.options.BlockerTargetOffsets;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -48,6 +40,14 @@ import net.minecraft.world.phys.Vec3;
 
 public class BlockerModule extends PlacementModule {
    private static SpeedMineModule speedMineModule;
+
+   private static SpeedMineModule getSpeedMineModule() {
+      if (speedMineModule == null) {
+         speedMineModule = ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMineModule;
+   }
+
    private final Setting<BlockerModeChoice> modeSetting;
    private final Setting<Float> blockDamageSetting;
    private final Setting<Boolean> targetsSetting;
@@ -59,10 +59,6 @@ public class BlockerModule extends PlacementModule {
    private final Setting<Boolean> extendedSetting;
    private final Map<BlockPos, Long> destroyedPositionExpiries;
 
-   static {
-      speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-   }
-
    @Override
    public String getInfo() {
       if (this.modeSetting.getValue() == BlockerModeChoice.DAMAGE) {
@@ -73,7 +69,7 @@ public class BlockerModule extends PlacementModule {
    }
 
    private boolean shouldProtectBelow() {
-      if (!this.fishSetting.getValue()) {
+      if (!this.fishSetting.getValue() || ClientAccess.cnclientMinecraft.player == null) {
          return false;
       }
 
@@ -95,6 +91,9 @@ public class BlockerModule extends PlacementModule {
 
    private List<BlockPos> getCevPositions() {
       ArrayList<BlockPos> positions = new ArrayList<>();
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return positions;
+      }
 
       for (BlockPos occupiedPosition : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.cnclientMinecraft.player)) {
          positions.add(occupiedPosition.above(2));
@@ -112,6 +111,9 @@ public class BlockerModule extends PlacementModule {
 
    private List<BlockPos> getTargetOffsets() {
       ArrayList<BlockPos> offsets = new ArrayList<>();
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return offsets;
+      }
 
       if (this.surroundSetting.getValue()) {
          offsets.addAll(PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player));
@@ -135,6 +137,10 @@ public class BlockerModule extends PlacementModule {
 
    @Override
    public List<BlockPos> getPlacementPositions() {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return Collections.emptyList();
+      }
+
       BlockPos playerBlockPosition = PlayerStateUtils.getLocalRoundedBlockPosition();
       ArrayList<BlockPos> triggeredTargets = new ArrayList<>();
 
@@ -159,7 +165,9 @@ public class BlockerModule extends PlacementModule {
             while (belowSurroundIterator.hasNext()) {
                BlockPos belowSurroundPosition = belowSurroundIterator.next();
                BlockPos belowSidePosition = belowSurroundPosition.below();
-               placements.add(belowSidePosition);
+               if (!placements.contains(belowSidePosition)) {
+                  placements.add(belowSidePosition);
+               }
             }
          }
       }
@@ -169,6 +177,15 @@ public class BlockerModule extends PlacementModule {
 
       while (targetIterator.hasNext()) {
          BlockPos triggeredTarget = targetIterator.next();
+
+         // In DESTROY mode the broken block is already gone; replacing it directly
+         // takes highest priority.
+         if (this.modeSetting.getValue() == BlockerModeChoice.DESTROY) {
+            if (!placements.contains(triggeredTarget)) {
+               placements.add(triggeredTarget);
+            }
+         }
+
          BlockerTargetOffsets surroundPattern = BlockerTargetOffsets.SURROUND;
 
          if (triggeredTarget.getY() == localBlockPosition.getY()) {
@@ -178,12 +195,16 @@ public class BlockerModule extends PlacementModule {
                Vec3i surroundOffset = surroundIterator.next();
 
                if (this.cornersSetting.getValue()) {
-                  if (!triggeredTarget.offset(surroundOffset).equals(localBlockPosition)) {
-                     placements.add(triggeredTarget.offset(surroundOffset));
+                  BlockPos cornerPos = triggeredTarget.offset(surroundOffset);
+                  if (!cornerPos.equals(localBlockPosition) && !placements.contains(cornerPos)) {
+                     placements.add(cornerPos);
                   }
                } else {
                   if (triggeredTarget.subtract(localBlockPosition).equals(surroundOffset)) {
-                     placements.add(triggeredTarget.offset(surroundOffset));
+                     BlockPos backPos = triggeredTarget.offset(surroundOffset);
+                     if (!placements.contains(backPos)) {
+                        placements.add(backPos);
+                     }
                      break;
                   }
                }
@@ -193,10 +214,21 @@ public class BlockerModule extends PlacementModule {
          double targetY = triggeredTarget.getY();
 
          if (targetY == localBlockPosition.getY() + 3.0D) {
-            placements.add(triggeredTarget.below());
+            BlockPos below = triggeredTarget.below();
+            if (!placements.contains(below)) {
+               placements.add(below);
+            }
+         } else if (targetY == localBlockPosition.getY() + 2.0D) {
+            BlockPos above = triggeredTarget.above();
+            if (!placements.contains(above)) {
+               placements.add(above);
+            }
          } else {
             if (this.faceSetting.getValue()) {
-               placements.add(triggeredTarget.above());
+               BlockPos above = triggeredTarget.above();
+               if (!placements.contains(above)) {
+                  placements.add(above);
+               }
             }
          }
       }
@@ -223,25 +255,29 @@ public class BlockerModule extends PlacementModule {
    }
 
    private boolean isTargetTriggered(BlockPos position) {
+      if (position == null) {
+         return false;
+      }
       switch (this.modeSetting.getValue()) {
          case DAMAGE:
             BlockBreakTracker breakManagerSnapshot = ClientContext.blockBreakTracker;
-
+            if (breakManagerSnapshot == null) {
+               return false;
+            }
             float blockDamage = breakManagerSnapshot.getBreakProgress(position);
             Float minimumDamage = this.blockDamageSetting.getValue();
             return blockDamage >= minimumDamage;
          case INSTANT:
-            // Instant reacts to the first break packet instead of waiting for
-            // the Damage threshold. It must not trigger on the block state:
-            // air and every breakable block would always "trigger" and the
-            // module would place blocks around the player non-stop.
+            if (ClientContext.blockBreakTracker == null) {
+               return false;
+            }
             return ClientContext.blockBreakTracker.isBreaking(position);
          case DESTROY:
             synchronized (this.destroyedPositionExpiries) {
                return this.destroyedPositionExpiries.containsKey(position);
             }
          default:
-            throw new MatchException(null, null);
+            throw new IllegalStateException("unexpected");
       }
    }
 
@@ -254,14 +290,14 @@ public class BlockerModule extends PlacementModule {
       if (BlockUpdateBatch.isSupportedPacket(packet)) {
          BlockUpdateBatch blockUpdates = new BlockUpdateBatch(event.getPacket());
          Iterator<BlockUpdateBatch.Update> updatesIterator = blockUpdates.iterator();
-         BlockPos miningPosition = speedMineModule == null ? null : speedMineModule.getMiningPos();
+         SpeedMineModule sm = getSpeedMineModule();
+         BlockPos miningPosition = sm == null ? null : sm.getMiningPos();
 
          while (updatesIterator.hasNext()) {
             BlockUpdateBatch.Update update = updatesIterator.next();
 
             BlockState updatedStateSnapshot = update.state();
-            TagKey airTag = BlockTags.AIR;
-            if (!updatedStateSnapshot.is(airTag)) {
+            if (!updatedStateSnapshot.isAir()) {
                continue;
             }
 
@@ -276,7 +312,7 @@ public class BlockerModule extends PlacementModule {
                BlockPos updatedPosition = update.position();
                long now = System.currentTimeMillis();
 
-               long expiry = now + 150L;
+               long expiry = now + 350L;
                expiryMap.put(updatedPosition, expiry);
             }
          }

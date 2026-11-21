@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -52,6 +43,20 @@ import net.minecraft.world.phys.Vec3;
 public class WebAuraModule extends PlacementModule {
    private static MultiTaskModule multiTask;
    private static SpeedMineModule speedMine;
+
+   private static MultiTaskModule getMultiTask() {
+      if (multiTask == null) {
+         multiTask = ClientContext.getModule(MultiTaskModule.class);
+      }
+      return multiTask;
+   }
+
+   private static SpeedMineModule getSpeedMine() {
+      if (speedMine == null) {
+         speedMine = ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMine;
+   }
    private final Setting<Float> rangeSetting;
    private final Setting<Boolean> alternativeSetting;
    private final Setting<Boolean> ignoreNakedsSetting;
@@ -91,11 +96,6 @@ public class WebAuraModule extends PlacementModule {
       return InventoryUtils.findSwapSlot(Items.COBWEB, this.alternativeSetting.getValue());
    }
 
-   static {
-      multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-      speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-   }
-
    @Override
    public String getInfo() {
       if (this.target != null) {
@@ -133,10 +133,10 @@ public class WebAuraModule extends PlacementModule {
    }
 
    @Override
-
    protected void onPlacementAttempt(BlockPos position, boolean ignoredResult) {
-      if (position.equals(speedMine.getRebreakPos())) {
-         SpeedMineModule.clearRebreakAndReset(speedMine);
+      SpeedMineModule sm = getSpeedMine();
+      if (sm != null && position != null && position.equals(sm.getRebreakPos())) {
+         SpeedMineModule.clearRebreakAndReset(sm);
       }
    }
 
@@ -207,12 +207,17 @@ public class WebAuraModule extends PlacementModule {
    }
 
    @Override
-
    public List getPlacementPositions() {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return Collections.emptyList();
+      }
       this.target = this.findNearestTarget();
       if (this.target != null) {
-         if (!multiTask.shouldPauseModule(this)) {
-            ArrayList positions = new ArrayList();
+         MultiTaskModule mt = getMultiTask();
+         if (mt != null && mt.shouldPauseModule(this)) {
+            return Collections.emptyList();
+         }
+         ArrayList positions = new ArrayList();
 
             AABB bounds = this.target.getBoundingBox();
 
@@ -268,10 +273,9 @@ public class WebAuraModule extends PlacementModule {
             );
             return positions;
          }
-      }
 
-      return Collections.emptyList();
-   }
+         return Collections.emptyList();
+      }
 
    public static void bindModules(ModuleRegistry modules) {
       multiTask = (MultiTaskModule)modules.getModule(

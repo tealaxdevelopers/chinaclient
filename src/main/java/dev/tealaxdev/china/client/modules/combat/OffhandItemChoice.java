@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -35,12 +26,31 @@ public enum OffhandItemChoice implements ClientAccess, NamedEntry {
    Custom("Custom", Items.SHIELD) {
       @Override
       public Item getItem(boolean useCrapple) {
-         return (OffhandItemChoice.offhandModule.customSetting.getValue()).stream().findAny().orElse(null);
+         OffhandModule off = OffhandItemChoice.getOffhand();
+         if (off == null || off.customSetting == null || off.customSetting.getValue() == null) {
+            return null;
+         }
+         return off.customSetting.getValue().stream().findAny().orElse(null);
       }
    };
 
-   private static XCarryModule xCarryModule = (XCarryModule)ClientContext.getModule(XCarryModule.class);
-   private static OffhandModule offhandModule = (OffhandModule)ClientContext.getModule(OffhandModule.class);
+   private static XCarryModule xCarryModule;
+   private static OffhandModule offhandModule;
+
+   private static XCarryModule getXCarry() {
+      if (xCarryModule == null) {
+         xCarryModule = ClientContext.getModule(XCarryModule.class);
+      }
+      return xCarryModule;
+   }
+
+   private static OffhandModule getOffhand() {
+      if (offhandModule == null) {
+         offhandModule = ClientContext.getModule(OffhandModule.class);
+      }
+      return offhandModule;
+   }
+
    private final String displayName;
    private final Item defaultItem;
 
@@ -60,7 +70,7 @@ public enum OffhandItemChoice implements ClientAccess, NamedEntry {
 
    public int findContainerSlot(boolean useCrapple) {
       Item itemToFind = this.getItem(useCrapple);
-      if (itemToFind == null) return -1;
+      if (itemToFind == null || ClientAccess.cnclientMinecraft.player == null) return -1;
 
       if (ClientAccess.cnclientMinecraft.player.getOffhandItem().is(itemToFind)) return -1;
       if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) {
@@ -70,7 +80,8 @@ public enum OffhandItemChoice implements ClientAccess, NamedEntry {
             if (slotStack.is(itemToFind)) return slot.index;
          }
       }
-      boolean includeXCarry = xCarryModule.isToggled();
+      XCarryModule xc = getXCarry();
+      boolean includeXCarry = xc != null && xc.isToggled();
       return InventoryUtils.findMenuSlot(itemToFind, includeXCarry);
    }
 

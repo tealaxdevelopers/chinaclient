@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import java.util.Set;
@@ -167,6 +158,7 @@ public class NoRenderModule extends Module {
    }
 
    public boolean shouldHideEntity(Entity entity) {
+      if (entity == null) return false;
       EntityType type = entity.getType();
       return this.shouldHideEntityType(type);
    }
@@ -377,6 +369,7 @@ public class NoRenderModule extends Module {
    }
 
    public boolean shouldHideEntityType(EntityType type) {
+      if (type == null) return false;
       if (!this.isToggled()) return false;
       if (!(this.entitiesSetting.getValue())) return false;
       Setting<ListFilterMode> entitySelectionSetting = this.entitySelectionSetting;

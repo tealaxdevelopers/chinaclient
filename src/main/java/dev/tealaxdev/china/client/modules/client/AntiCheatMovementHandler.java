@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.client;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -39,8 +30,12 @@ public final class AntiCheatMovementHandler implements ClientAccess {
 
       if (!MovementPhysics.isLocalPlayerMoving()) {
          MovementSpeedTracker speedTracker = ClientContext.movementSpeedTracker;
-         double averageSpeed = speedTracker.getAverageSpeed();
-         if (averageSpeed < 5.0D) {
+         if (speedTracker != null) {
+            double averageSpeed = speedTracker.getAverageSpeed();
+            if (averageSpeed < 5.0D) {
+               return false;
+            }
+         } else {
             return false;
          }
       }
@@ -56,9 +51,12 @@ public final class AntiCheatMovementHandler implements ClientAccess {
       }
 
       if (packet != null) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return false;
+         }
          boolean inventoryScreenWithPlayerMenu = ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
-            && ClientAccess.cnclientMinecraft.player.containerMenu
-               == ClientAccess.cnclientMinecraft.player.inventoryMenu;
+            && player.containerMenu == player.inventoryMenu;
          if (!packet.hasRotation() && !inventoryScreenWithPlayerMenu) {
             return false;
          }
@@ -75,24 +73,15 @@ public final class AntiCheatMovementHandler implements ClientAccess {
    }
 
    public void prepareMovement() {
-
       if (this.shouldPrepareMovement()) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return;
+         }
          Setting<AntiCheatRotationsChoice> rotationModeSetting = this.module.rotationsSetting;
          if (rotationModeSetting.getValue() == AntiCheatRotationsChoice.SILENT) {
-            LocalPlayer playerForX = ClientAccess.cnclientMinecraft.player;
-            double playerX = playerForX.getX();
-            LocalPlayer playerForY = ClientAccess.cnclientMinecraft.player;
-            double playerY = playerForY.getY();
-            LocalPlayer playerForZ = ClientAccess.cnclientMinecraft.player;
-            double playerZ = playerForZ.getZ();
-            LocalPlayer playerForYaw = ClientAccess.cnclientMinecraft.player;
-            float playerYaw = playerForYaw.getYRot();
-            LocalPlayer playerForPitch = ClientAccess.cnclientMinecraft.player;
-            float playerPitch = playerForPitch.getXRot();
-            LocalPlayer playerForGround = ClientAccess.cnclientMinecraft.player;
-            boolean capturedOnGround = playerForGround.onGround();
             PacketSender.sendPositionRotation(
-               playerX, playerY, playerZ, playerYaw, playerPitch, capturedOnGround
+               player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot(), player.onGround()
             );
          }
       }

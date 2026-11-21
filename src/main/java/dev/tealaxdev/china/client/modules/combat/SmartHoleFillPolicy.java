@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -35,55 +26,64 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
    @Override
    public boolean shouldFill(HoleInfo hole) {
       ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
+      if (levelSnapshot == null || ClientAccess.cnclientMinecraft.player == null) {
+         return false;
+      }
+
+      Setting<Boolean> selfSafetySettingRef = this.holeFillModule.selfSafetySetting;
+      if (selfSafetySettingRef.getValue() && !this.isSelfSafetySatisfied(hole)) {
+         return false;
+      }
+
+      if (!super.shouldFill(hole)) {
+         return false;
+      }
 
       for (AbstractClientPlayer player : levelSnapshot.players()) {
-         Setting<Boolean> selfSafetySettingRef = this.holeFillModule.selfSafetySetting;
-
-         if (selfSafetySettingRef.getValue() && !this.isSelfSafetySatisfied(hole)) {
+         if (player == null || player.isDeadOrDying() || ClientAccess.cnclientMinecraft.player == player) {
             continue;
          }
 
          Setting<Boolean> ignoreNakedsSettingRef = this.holeFillModule.ignoreNakedsSetting;
-
-         if (ignoreNakedsSettingRef.getValue()) {
-            if (!PlayerStateUtils.hasArmor(player)) {
-               continue;
-            }
-         }
-
-         if (player.isDeadOrDying() || ClientAccess.cnclientMinecraft.player == player) {
+         if (ignoreNakedsSettingRef.getValue() && !PlayerStateUtils.hasArmor(player)) {
             continue;
          }
 
-         if (ClientContext.socialRegistry.isFriendPlayer(player)) {
+         if (ClientContext.socialRegistry != null && ClientContext.socialRegistry.isFriendPlayer(player)) {
             continue;
          }
+
          HoleManager holeManagerSnapshot = ClientContext.holeManager;
          Vec3 playerPositionForBlockPos = player.position();
          BlockPos playerBlockPosSnapshot = BlockPos.containing((Position)playerPositionForBlockPos);
 
-         if (holeManagerSnapshot.intersectsHole(playerBlockPosSnapshot) || !super.shouldFill(hole)) {
+         if (holeManagerSnapshot != null && holeManagerSnapshot.intersectsHole(playerBlockPosSnapshot)) {
             continue;
          }
-         Setting<Boolean> extrapolationSettingRef = this.holeFillModule.extrapolationSetting;
 
+         Setting<Boolean> extrapolationSettingRef = this.holeFillModule.extrapolationSetting;
          if (!extrapolationSettingRef.getValue()) {
             AABB currentBounds = BoundingBoxUtils.getInterpolationBounds(player);
-            if (!this.shouldIgnorePlayerBounds(hole, player, currentBounds)) {
+            if (currentBounds != null && !this.shouldIgnorePlayerBounds(hole, player, currentBounds)) {
                return true;
             }
             continue;
          }
 
          Setting<Integer> ticksSettingRef = this.holeFillModule.ticksSetting;
-         for (int predictionTicks = BoundingBoxUtils.getPredictionTicks(ticksSettingRef);
-            predictionTicks > 1;
-            predictionTicks--
-         ) {
-            AABB predictedBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(player, predictionTicks);
-            if (!this.shouldIgnorePlayerBounds(hole, player, predictedBounds)) {
+         int predictionTicks = BoundingBoxUtils.getPredictionTicks(ticksSettingRef);
+         for (int t = predictionTicks; t >= 1; t--) {
+            AABB predictedBounds = ClientContext.movementPredictionManager != null
+               ? ClientContext.movementPredictionManager.getPredictedBoundingBox(player, t)
+               : null;
+            if (predictedBounds != null && !this.shouldIgnorePlayerBounds(hole, player, predictedBounds)) {
                return true;
             }
+         }
+
+         AABB fallbackBounds = BoundingBoxUtils.getInterpolationBounds(player);
+         if (fallbackBounds != null && !this.shouldIgnorePlayerBounds(hole, player, fallbackBounds)) {
+            return true;
          }
       }
       return false;
@@ -92,6 +92,10 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
    private boolean shouldIgnorePlayerBounds(
       HoleInfo hole, Player player, AABB bounds
    ) {
+      if (hole == null || player == null || bounds == null) {
+         return true;
+      }
+
       boolean playerConditionResult = true;
 
       if (MovementPhysics.isMoving(player)) {
@@ -101,26 +105,21 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
       }
 
       Vec3 boundsCenter = BoundingBoxUtils.getBottomCenter(bounds);
-
       BlockPos rangeHolePos = hole.pos();
       Vec3 holeCenterSnapshot = rangeHolePos.getCenter();
-      Vec3 boundsCenterSnapshot = BoundingBoxUtils.getBottomCenter(bounds);
 
-      float smartDistance = Vec3Utils.horizontalDistance(holeCenterSnapshot, boundsCenterSnapshot);
+      float smartDistance = Vec3Utils.horizontalDistance(holeCenterSnapshot, boundsCenter);
       Setting<Float> smartRangeSettingRef = this.holeFillModule.smartRangeSetting;
 
       Float smartRange = smartRangeSettingRef.getValue();
-      if (!(smartDistance > smartRange)) {
-         double centerY = boundsCenter.y();
+      if (smartDistance <= smartRange) {
+         double boundsMinY = bounds.minY;
+         int holeY = hole.pos().getY();
 
-         BlockPos heightHolePos = hole.pos();
-         if (!(centerY <= heightHolePos.getY())) {
-            double boundsMinY = bounds.minY;
+         if (boundsMinY >= (double) holeY - 0.5D) {
+            double heightDifference = boundsMinY - (double) holeY;
 
-            BlockPos differenceHolePos = hole.pos();
-            double heightDifference = boundsMinY - differenceHolePos.getY();
-
-            if (!(heightDifference > 4.0D) && playerConditionResult) {
+            if (heightDifference <= 4.0D && playerConditionResult) {
                return false;
             }
          }
@@ -130,7 +129,14 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
    }
 
    private boolean isSelfSafetySatisfied(HoleInfo hole) {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return true;
+      }
+
       HoleManager holeManagerSnapshot = ClientContext.holeManager;
+      if (holeManagerSnapshot == null) {
+         return true;
+      }
 
       BlockPos playerBlockPosSnapshot = BlockPos.containing((Position)ClientAccess.cnclientMinecraft.player.position());
 
@@ -141,7 +147,7 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
          Vec3 holeCenter = holePos.getCenter();
          double distance = playerPositionSnapshot.distanceTo(holeCenter);
 
-         if (!(distance >= 2.0D)) {
+         if (distance < 2.0D) {
             return false;
          }
       }

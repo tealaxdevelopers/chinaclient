@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 
@@ -45,6 +36,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class HoleFillModule extends PlacementModule {
@@ -99,7 +91,11 @@ public class HoleFillModule extends PlacementModule {
 
    @Override
    protected void runPlacementCycle() {
-      if (!ClientContext.holeManager.isInHole()) {
+      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+         return;
+      }
+
+      if (ClientContext.holeManager != null && !ClientContext.holeManager.isInHole()) {
          if (this.onlySafeSetting.getValue()) {
             return;
          }
@@ -118,11 +114,24 @@ public class HoleFillModule extends PlacementModule {
    @Override
    public List<BlockPos> getPlacementPositions() {
       ArrayList<BlockPos> positions = new ArrayList<>();
+      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+         this.candidateCount = 0;
+         return positions;
+      }
+
+      if (ClientContext.holeManager == null) {
+         this.candidateCount = 0;
+         return positions;
+      }
+
+      BlockPos localPlayerPos = PlayerStateUtils.getLocalRoundedBlockPosition();
+      boolean fillSelf = this.selfSetting.getValue();
+      boolean allowDoubles = this.doublesSetting.getValue();
 
       Iterator<HoleInfo> holes = ClientContext.holeManager.getHoles().iterator();
       while (holes.hasNext()) {
          HoleInfo hole = holes.next();
-         if (hole.trapped()) {
+         if (hole == null || hole.trapped()) {
             continue;
          }
 
@@ -130,58 +139,57 @@ public class HoleFillModule extends PlacementModule {
             continue;
          }
 
-         if (!this.selfSetting.getValue()) {
-            BlockPos localCheckPosition = hole.pos();
-            if (localCheckPosition.equals(PlayerStateUtils.getLocalRoundedBlockPosition())) {
-               continue;
-            }
+         AABB bounds = hole.bounds();
+         int minX = (int) Math.floor(bounds.minX);
+         int maxX = (int) Math.ceil(bounds.maxX);
+         int minZ = (int) Math.floor(bounds.minZ);
+         int maxZ = (int) Math.ceil(bounds.maxZ);
+         int holeY = hole.pos().getY();
+
+         if (!allowDoubles && (maxX - minX > 1 || maxZ - minZ > 1)) {
+            continue;
          }
 
-         boolean useAbovePosition = true;
+         for (int x = minX; x < maxX; x++) {
+            for (int z = minZ; z < maxZ; z++) {
+               BlockPos checkPos = new BlockPos(x, holeY, z);
 
-         BlockPos holeOrigin = hole.pos();
-         BlockPos aboveHole = holeOrigin.above();
-
-         for (Direction direction : Direction.values()) {
-            Axis axis = direction.getAxis();
-            if (!axis.isVertical()) {
-               ClientLevel sideLevelSnapshot = ClientAccess.cnclientMinecraft.level;
-               BlockPos sidePos = aboveHole.relative(direction);
-
-               BlockState sideState = sideLevelSnapshot.getBlockState(sidePos);
-               boolean resistantSide = BlockStateUtils.isBlastResistantBreakable(sideState);
-               if (!resistantSide) {
-                  ClientLevel secondSideLevelSnapshot = ClientAccess.cnclientMinecraft.level;
-                  BlockPos secondSidePos = aboveHole.relative(direction);
-                  BlockState sideStateSnapshot = secondSideLevelSnapshot.getBlockState(secondSidePos);
-
-                  resistantSide = BlockStateUtils.isBlastResistantUnbreakable(sideStateSnapshot);
+               if (!fillSelf && checkPos.equals(localPlayerPos)) {
+                  continue;
                }
 
-               BlockState aboveStateSnapshot = ClientAccess.cnclientMinecraft.level.getBlockState(aboveHole);
+               BlockPos aboveHole = checkPos.above();
+               boolean useAbovePosition = true;
 
-               if (BlockStateUtils.isBlocking(aboveStateSnapshot) || !resistantSide) {
-                  useAbovePosition = false;
-                  break;
+               for (Direction direction : Direction.Plane.HORIZONTAL) {
+                  ClientLevel sideLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+                  BlockPos sidePos = aboveHole.relative(direction);
+                  BlockState sideState = sideLevelSnapshot.getBlockState(sidePos);
+
+                  boolean resistantSide = BlockStateUtils.isBlastResistantBreakable(sideState)
+                     || BlockStateUtils.isBlastResistantUnbreakable(sideState);
+
+                  BlockState aboveStateSnapshot = sideLevelSnapshot.getBlockState(aboveHole);
+                  if (BlockStateUtils.isBlocking(aboveStateSnapshot) || !resistantSide) {
+                     useAbovePosition = false;
+                     break;
+                  }
+               }
+
+               if (useAbovePosition) {
+                  positions.add(aboveHole);
+               } else {
+                  positions.add(checkPos);
                }
             }
-         }
-
-         if (useAbovePosition) {
-            positions.add(aboveHole);
-         } else {
-            positions.add(hole.pos());
          }
       }
 
       this.candidateCount = positions.size();
-      positions.sort(Comparator.comparing((BlockPos sortPos) -> {
+      if (ClientAccess.cnclientMinecraft.player != null) {
          Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
-
-         Vec3 blockCenter = sortPos.getCenter();
-         double distance = eyeSnapshot.distanceTo(blockCenter);
-         return distance;
-      }));
+         positions.sort(Comparator.comparingDouble(sortPos -> eyeSnapshot.distanceTo(sortPos.getCenter())));
+      }
       return positions;
    }
 

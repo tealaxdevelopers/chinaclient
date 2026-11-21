@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.events.WorldRenderEvent;
@@ -44,9 +35,12 @@ public final class CrystalDamageRenderer {
       long fadeMillis = (long)(1000.0F * fadeDuration);
 
       if (!this.autoCrystal.fadeSetting.getValue()) {
-         fadeMillis = 1L;
+         fadeMillis = 0L;
       }
 
+      if (this.pos == null || this.visibleUntilMillis == 0L) {
+         return;
+      }
       if (!(System.currentTimeMillis() < this.visibleUntilMillis + fadeMillis)) {
          return;
       }

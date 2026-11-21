@@ -43,10 +43,6 @@ public class NoSlowInventoryNcpMode extends NoSlowInventoryMode {
       super(noSlow);
    }
 
-   static {
-      multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-   }
-
    @Override
    public void onInventoryAction(InventoryActionEvent event) {
       Boolean guiMoveEnabled = this.noSlow.guiMoveSetting.getValue();
@@ -55,7 +51,7 @@ public class NoSlowInventoryNcpMode extends NoSlowInventoryMode {
       if (!guiModule.isGuiMoveAllowed()) return;
       if (event.getStage() == EventStage.Pre) {
          boolean releaseItem = true;
-         if (multiTask.getMode() == MultiTaskModeChoice.ALL) {
+         if (multiTask != null && multiTask.getMode() == MultiTaskModeChoice.ALL) {
             releaseItem = this.noSlow.modeSetting.getValue() == NoSlowModeChoice.CONSTANTIAM;
          }
          if (releaseItem && !this.noSlow.releasedUsingItemThisTick) {

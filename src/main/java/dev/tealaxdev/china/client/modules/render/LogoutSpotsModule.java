@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 
@@ -181,13 +172,6 @@ public class LogoutSpotsModule extends Module {
 
       return ServerAddressUtils.getCurrentServerAddress();
    }
-
-   static {
-
-      fontsModule = (FontsModule)ClientContext.getModule(FontsModule.class);
-      renderingTexturedModel = false;
-   }
-
    @Override
    public void onToggle() {
       Object2ObjectOpenHashMap<String, LogoutSpot> spots = this.spotsByName;

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 
@@ -64,6 +55,9 @@ public class HoleESPModule extends Module {
    }
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       double renderPartialTick = event.getPartialTick();
       double previousPlayerY = ClientAccess.cnclientMinecraft.player.yo;
       double currentPlayerY = ClientAccess.cnclientMinecraft.player.getY();

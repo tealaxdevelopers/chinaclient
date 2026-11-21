@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.misc;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -207,8 +198,10 @@ public class AnnouncerModule extends Module {
                return style.withColor(colorValue);
             }), signature);
          } else {
-            ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
-            connection.sendChat(message);
+            if (ClientAccess.cnclientMinecraft.player != null && ClientAccess.cnclientMinecraft.player.connection != null) {
+               ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+               connection.sendChat(message);
+            }
          }
       });
    }
@@ -334,6 +327,9 @@ public class AnnouncerModule extends Module {
    private void announcePlayerListChanges(
       PacketEvent.Receive event
    ) {
+      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
+         return;
+      }
       Setting<Boolean> joinsSettingSnapshot = this.joinsSetting;
       Boolean joinsValue = joinsSettingSnapshot.getValue();
       if (joinsValue) {

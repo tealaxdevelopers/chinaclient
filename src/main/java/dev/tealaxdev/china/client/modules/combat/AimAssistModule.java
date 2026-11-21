@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.managers.RotationManager;
@@ -134,8 +125,8 @@ public class AimAssistModule extends Module {
       // percent, so 1 means roughly one percent per rendered frame on both axes.
       float speedValue = this.speedSetting.getValue();
       float stepFactor = Mth.clamp(speedValue * 0.01F, 0.0F, 1.0F);
-      player.setYRot(viewYaw - (float)(yawDifference * stepFactor));
-      player.setXRot(Mth.clamp(viewPitch - (float)(pitchDifference * stepFactor), -90.0F, 90.0F));
+      player.setYRot(viewYaw + (float)(yawDifference * stepFactor));
+      player.setXRot(Mth.clamp(viewPitch + (float)(pitchDifference * stepFactor), -90.0F, 90.0F));
    }
 
    private boolean isValidTarget(Entity entity) {

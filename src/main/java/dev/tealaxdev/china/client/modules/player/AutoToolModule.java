@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.player;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -65,12 +56,6 @@ public class AutoToolModule extends Module {
       Setting<Float> blockDamage = this.blockDamageSetting;
       return !blockDamage.isAtMaximum();
    }
-
-   static {
-      antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      nukerModule = (NukerModule)ClientContext.getModule(NukerModule.class);
-   }
-
    @EventHandler
    private void onMultiPlayerGameModeStartDestroyBlockEvent(
       MultiPlayerGameModeStartDestroyBlockEvent event

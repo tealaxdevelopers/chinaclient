@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -55,6 +46,13 @@ import net.minecraft.world.phys.Vec3;
 
 public class PusherModule extends Module {
    private static MultiTaskModule multiTask;
+
+   private static MultiTaskModule getMultiTask() {
+      if (multiTask == null) {
+         multiTask = ClientContext.getModule(MultiTaskModule.class);
+      }
+      return multiTask;
+   }
    private final Setting<Float> rangeSetting;
    private final Setting<Boolean> alternativeSetting;
    private final Setting<Integer> delaySetting;
@@ -226,10 +224,6 @@ public class PusherModule extends Module {
       }
    }
 
-   static {
-      multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-   }
-
    @Override
    public String getInfo() {
       if (this.target != null) {
@@ -388,7 +382,11 @@ public class PusherModule extends Module {
 
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
-      if (!multiTask.shouldPauseModule(this)) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
+      MultiTaskModule mt = getMultiTask();
+      if (mt == null || !mt.shouldPauseModule(this)) {
          PusherTargetSelector selectorSnapshot = this.targetSelector;
 
          this.target = selectorSnapshot.selectTarget();

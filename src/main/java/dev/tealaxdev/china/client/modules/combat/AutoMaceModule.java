@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.modules.movement.ElytraFlyModule.InfDurabilityChoice;
@@ -425,14 +416,6 @@ public final class AutoMaceModule extends Module {
       }
 
       return solidBlocks > 3;
-   }
-
-   static {
-      aura = (AuraModule)ClientContext.getModule(AuraModule.class);
-      elytraFly = (ElytraFlyModule)ClientContext.getModule(ElytraFlyModule.class);
-      autoArmor = (AutoArmorModule)ClientContext.getModule(AutoArmorModule.class);
-      noSlow = (NoSlowModule)ClientContext.getModule(NoSlowModule.class);
-      fireworks = ClientContext.getModule(FireworksModule.class);
    }
 
    @Override

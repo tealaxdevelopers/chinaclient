@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.client;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -33,7 +24,7 @@ public class DiscordModule extends Module {
    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
    private static final String ICON_URL = "https://cdn.discordapp.com/app-icons/1055222411819241572/22387af3b091639d90c2335d52cf11b7.png";
    private final Setting<Boolean> serverSetting;
-   private CompletableFuture<IPCClient> connectionFuture;
+   private volatile CompletableFuture<IPCClient> connectionFuture;
    private long startTimestamp;
    private final ElapsedTimer updateTimer;
 
@@ -48,6 +39,7 @@ public class DiscordModule extends Module {
 
    @Override
    public void onEnable() {
+      this.startTimestamp = System.currentTimeMillis();
       this.closeClient();
       CompletableFuture<IPCClient> pending = CompletableFuture.supplyAsync(() -> {
          IPCClient client = new IPCClient(1055222411819241572L);

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -80,12 +71,37 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LevelRenderer.class)
 public abstract class LevelRendererMixin implements ClientAccess, LevelRendererFramebufferAccess {
-   private static final ViewClipModule viewClip = ClientContext.getModule(ViewClipModule.class);
-   private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   private static final FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
-   private static final SkyboxModule skyboxModule = ClientContext.getModule(SkyboxModule.class);
-   private static final ChamsModule chamsModule = ClientContext.getModule(ChamsModule.class);
+   @Unique
+   private static ViewClipModule getViewClip() {
+      return ClientContext.getModule(ViewClipModule.class);
+   }
+
+   @Unique
+   private static AmbienceModule getAmbience() {
+      AmbienceModule instance = AmbienceModule.getInstance();
+      return instance != null ? instance : ClientContext.getModule(AmbienceModule.class);
+   }
+
+   @Unique
+   private static NoRenderModule getNoRender() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
+
+   @Unique
+   private static FreecamModule getFreecam() {
+      return ClientContext.getModule(FreecamModule.class);
+   }
+
+   @Unique
+   private static SkyboxModule getSkybox() {
+      return ClientContext.getModule(SkyboxModule.class);
+   }
+
+   @Unique
+   private static ChamsModule getChams() {
+      return ClientContext.getModule(ChamsModule.class);
+   }
+
    @Unique
    private PoseStack worldPoseStack;
    @Unique
@@ -115,9 +131,13 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
    private boolean shouldRenderWeather(
       WeatherEffectRenderer weatherRenderer, Vec3 cameraPosition, WeatherRenderState weatherState
    ) {
-      return !ambienceModule.isToggled()
-         || !ambienceModule.worldWeatherSetting.getValue()
-         || ambienceModule.weatherSetting.getValue()
+      AmbienceModule ambience = getAmbience();
+      return ambience == null
+         || !ambience.isToggled()
+         || ambience.worldWeatherSetting == null
+         || !ambience.worldWeatherSetting.getValue()
+         || ambience.weatherSetting == null
+         || ambience.weatherSetting.getValue()
             != AmbienceModule.WeatherChoice.CLEAR;
    }
 
@@ -222,13 +242,16 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       CallbackInfo callback,
       @Local FrameGraphBuilder frameGraph
    ) {
-      if (skyboxModule.isToggled()
-         && skyboxModule.shaderSetting.getValue()) {
+      SkyboxModule skybox = getSkybox();
+      if (skybox != null
+         && skybox.isToggled()
+         && skybox.shaderSetting != null
+         && skybox.shaderSetting.getValue()) {
          FramePass skyFramePass = frameGraph.addPass("sky_zio");
          this.targets.main = skyFramePass.readsAndWrites(this.targets.main);
          skyFramePass.executes(
             () -> {
-               ClientContext.shaderRegistry.render("sky", skyboxModule::drawShaderQuad);
+               ClientContext.shaderRegistry.render("sky", skybox::drawShaderQuad);
                RenderUtils.INSTANCE
                   .fillRect(
                      this.worldPoseStack, 0.0F, 0.0F, 1.0F, 1.0F, 0
@@ -269,9 +292,14 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
    // el cuerpo migro a update(Camera) que decide el culling de terreno.
    @ModifyExpressionValue(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"))
    private boolean applyCameraSpectatorOverride(boolean originalSpectator) {
-      return freecam.isToggled()
-         || (viewClip.isToggled() && ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().isDetached())
-         || originalSpectator;
+      FreecamModule freecam = getFreecam();
+      ViewClipModule viewClip = getViewClip();
+      boolean freecamActive = freecam != null && freecam.isToggled();
+      boolean viewClipActive = viewClip != null && viewClip.isToggled()
+         && ClientAccess.cnclientMinecraft.gameRenderer != null
+         && ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() != null
+         && ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().isDetached();
+      return freecamActive || viewClipActive || originalSpectator;
    }
 
    @Inject(method = "renderLevel", at = @At("HEAD"))
@@ -294,11 +322,14 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
    // The clear background render pass executor is the lambda body registered in renderLevel.
    @ModifyExpressionValue(method = "lambda$renderLevel$0(Lorg/joml/Vector4f;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;colorFromFloat(FFFF)I"))
    private int applySkyboxBackgroundColor(int originalColor) {
-      return skyboxModule.isToggled()
-            && skyboxModule.isCurrentDimensionEnabled()
+      SkyboxModule skybox = getSkybox();
+      return skybox != null
+            && skybox.isToggled()
+            && skybox.isCurrentDimensionEnabled()
+            && skybox.backgroundSetting != null
          ? ARGB.color(
             0,
-            (skyboxModule.backgroundSetting.getValue())
+            (skybox.backgroundSetting.getValue())
                .hashCode()
          )
          : originalColor;
@@ -310,12 +341,15 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFog(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V")
    )
    private static void applySkyFogSlice(Args arguments) {
-      if (skyboxModule.isToggled()
-         && skyboxModule.splitFogSetting.getValue()
-         && skyboxModule.isCurrentDimensionEnabled()) {
+      SkyboxModule skybox = getSkybox();
+      if (skybox != null
+         && skybox.isToggled()
+         && skybox.splitFogSetting != null
+         && skybox.splitFogSetting.getValue()
+         && skybox.isCurrentDimensionEnabled()) {
          arguments.set(
             0,
-            skyboxModule.getSkySlice()
+            skybox.getSkySlice()
          );
       }
    }
@@ -331,14 +365,11 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       EntityRenderDispatcher dispatcher, EntityRenderState renderState, CameraRenderState cameraState, double x, double y, double z, PoseStack poses, SubmitNodeCollector collector
    ) {
       Entity entity = EntityRenderStateAccess.getEntity(renderState);
-      return (
-            !noRenderModule.entitiesSetting.getValue()
-               || entity == null
-               || !noRenderModule.shouldHideEntity(entity)
-         )
-         && !chamsModule.shouldRenderThroughWalls(
-            entity
-         );
+      NoRenderModule noRender = getNoRender();
+      ChamsModule chams = getChams();
+      boolean hide = noRender != null && entity != null && noRender.entitiesSetting != null && noRender.entitiesSetting.getValue() && noRender.shouldHideEntity(entity);
+      boolean chamsWall = chams != null && entity != null && chams.shouldRenderThroughWalls(entity);
+      return !hide && !chamsWall;
    }
 
    @Inject(method = "resize", at = @At("HEAD"))
@@ -348,7 +379,8 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
 
    @ModifyExpressionValue(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;isDetached()Z"))
    private boolean applyFreecamDetachedCamera(boolean originalDetached) {
-      return freecam.isToggled() || originalDetached;
+      FreecamModule freecam = getFreecam();
+      return (freecam != null && freecam.isToggled()) || originalDetached;
    }
 
    @Inject(method = "addWeatherPass", at = @At("HEAD"))
@@ -372,7 +404,8 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;F)Ljava/lang/Object;", ordinal = 1)
    )
    private Object applyCloudHeight(Object originalHeight) {
-      return skyboxModule.getCloudHeight((Float)originalHeight);
+      SkyboxModule skybox = getSkybox();
+      return skybox != null ? skybox.getCloudHeight((Float)originalHeight) : originalHeight;
    }
 
    @ModifyExpressionValue(
@@ -380,9 +413,13 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;F)Ljava/lang/Object;", ordinal = 0)
    )
    private Object applyCloudColor(Object originalColor) {
-      return skyboxModule.isToggled()
-            && skyboxModule.cloudsSetting.getValue()
-         ? (skyboxModule.cloudsColorSetting.getValue())
+      SkyboxModule skybox = getSkybox();
+      return skybox != null
+            && skybox.isToggled()
+            && skybox.cloudsSetting != null
+            && skybox.cloudsSetting.getValue()
+            && skybox.cloudsColorSetting != null
+         ? (skybox.cloudsColorSetting.getValue())
             .hashCode()
          : originalColor;
    }
@@ -400,7 +437,9 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       ChunkSectionsToRender chunkSections,
       CallbackInfo callback
    ) {
-      if (freecam.shouldHideHands()
+      FreecamModule freecam = getFreecam();
+      if (freecam != null
+         && freecam.shouldHideHands()
          && IrisShaderBridge.isHandRendererAvailable()) {
          this.savedHideGui = new AtomicBoolean();
          this.savedHideGui
@@ -422,7 +461,9 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       ChunkSectionsToRender chunkSections,
       CallbackInfo callback
    ) {
-      if (freecam.shouldHideHands()
+      FreecamModule freecam = getFreecam();
+      if (freecam != null
+         && freecam.shouldHideHands()
          && this.savedHideGui != null) {
          ClientAccess.cnclientMinecraft.options.hideGui = this.savedHideGui
             .getPlain();

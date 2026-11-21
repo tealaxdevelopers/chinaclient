@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.client;
 
 import dev.tealaxdev.china.client.ClientContext;
@@ -74,7 +65,7 @@ public final class PacketRateLimiter {
          return false;
       }
       RotationManager rotationManager = ClientContext.rotationManager;
-      if (rotationManager.isExecutingAction()) {
+      if (rotationManager != null && rotationManager.isExecutingAction()) {
          return false;
       }
       this.lock.lock();

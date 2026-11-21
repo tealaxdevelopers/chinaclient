@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.client;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -33,9 +24,18 @@ public final class ChatInputOverlay implements ClientAccess {
    private static boolean isCommandInput() {
       if (ClientAccess.cnclientMinecraft.screen instanceof ChatScreen chatScreen) {
          EditBox input = chatScreen.input;
+         if (input == null) {
+            return false;
+         }
          String inputText = input.getValue();
+         if (inputText == null) {
+            inputText = "";
+         }
 
          String prefix = CommandRegistry.getPrefix();
+         if (prefix == null) {
+            return false;
+         }
          return inputText.startsWith(prefix);
       } else {
          return false;

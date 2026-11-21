@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.hud;
 
 import dev.tealaxdev.china.client.utils.math.MathConstants;
@@ -50,8 +41,16 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 public class ArmorModule extends HudWidgetModule {
-   private static final HUDModule hudModule;
+   private static HUDModule hudModule;
    private static ColorsModule colorsModule;
+   private static HUDModule getHud() {
+      if (hudModule == null) hudModule = ClientContext.getModule(HUDModule.class);
+      return hudModule;
+   }
+   private static ColorsModule getColors() {
+      if (colorsModule == null) colorsModule = ClientContext.getModule(ColorsModule.class);
+      return colorsModule;
+   }
    private final Setting<Boolean> barSetting;
    private final Setting<Boolean> durabilitySetting;
    private final Setting<Boolean> percentageSetting;
@@ -61,11 +60,6 @@ public class ArmorModule extends HudWidgetModule {
       new FloatAnimation(), new FloatAnimation(), new FloatAnimation(), new FloatAnimation()
    };
    private final boolean[] durabilityInitialized = new boolean[4];
-
-   static {
-      hudModule = ClientContext.getModule(HUDModule.class);
-      colorsModule = ClientContext.getModule(ColorsModule.class);
-   }
 
    private int getArmorBottomOffset() {
       int bottomOffset;
@@ -134,8 +128,8 @@ public class ArmorModule extends HudWidgetModule {
          java.util.Arrays.fill(this.durabilityInitialized, false);
          return;
       }
-      HUDModule hudForEnabledCheck = hudModule;
-      if (hudForEnabledCheck.isToggled() || this.isInHudEditor()) {
+      HUDModule hudForEnabledCheck = getHud();
+      if ((hudForEnabledCheck != null && hudForEnabledCheck.isToggled()) || this.isInHudEditor()) {
          GuiGraphicsExtractor graphicsForWidth = event.getGuiGraphics();
          int screenWidth = graphicsForWidth.guiWidth();
          GuiGraphicsExtractor graphicsForHeight = event.getGuiGraphics();
@@ -198,8 +192,9 @@ public class ArmorModule extends HudWidgetModule {
                         textScale = 1.0F;
                      }
 
-                     Setting<ColorsSchemeChoice> colorSchemeOption = colorsModule.schemeSetting;
-                     ColorsSchemeChoice colorScheme = colorSchemeOption.getValue();
+                     ColorsModule colors = getColors();
+                     Setting<ColorsSchemeChoice> colorSchemeOption = colors != null ? colors.schemeSetting : null;
+                     ColorsSchemeChoice colorScheme = colorSchemeOption != null ? colorSchemeOption.getValue() : ColorsSchemeChoice.NORMAL;
                      Color itemBarColor = new Color(stack.getBarColor(), false);
                      Color durabilityColor = colorScheme.transform(itemBarColor);
                      float itemTop = screenHeight - bottomOffset;

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -98,12 +89,6 @@ public class HitmarkerModule extends Module {
          return 1.0F - (float)(elapsedMillis - (durationMillis - fadeMillis)) / (float)fadeMillis;
       }
    }
-
-   static {
-
-      crosshair = (CrosshairModule)ClientContext.getModule(CrosshairModule.class);
-   }
-
    @Override
    public void onToggle() {
 

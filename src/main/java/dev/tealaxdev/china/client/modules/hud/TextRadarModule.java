@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.hud;
 
 
@@ -70,8 +61,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class TextRadarModule extends HudWidgetModule {
-   private static final FontsModule fonts;
-   private static final NameProtectModule nameProtect;
+   private static FontsModule fonts;
+   private static NameProtectModule nameProtect;
+   private static FontsModule getFonts() {
+      if (fonts == null) fonts = ClientContext.getModule(FontsModule.class);
+      return fonts;
+   }
+   private static NameProtectModule getNameProtect() {
+      if (nameProtect == null) nameProtect = ClientContext.getModule(NameProtectModule.class);
+      return nameProtect;
+   }
    private static final Color SNEAKING_COLOR;
    private final Setting<SortMode> sortSetting;
    private final Setting<Boolean> healthSetting;
@@ -92,10 +91,6 @@ public class TextRadarModule extends HudWidgetModule {
    private final List<Player> radarPlayers;
 
    static {
-
-      fonts = ClientContext.getModule(FontsModule.class);
-      nameProtect = ClientContext.getModule(NameProtectModule.class);
-
       SNEAKING_COLOR = new Color(
          10945959,
          false
@@ -122,13 +117,12 @@ public class TextRadarModule extends HudWidgetModule {
       }
       GameProfile profile = player.getGameProfile();
       String playerName = profile.name();
-      NameProtectModule nameProtectForToggle = nameProtect;
-      if (nameProtectForToggle.isToggled()) {
+      NameProtectModule nameProtectForToggle = getNameProtect();
+      if (nameProtectForToggle != null && nameProtectForToggle.isToggled()) {
          boolean previousNameProtectState = NameProtectModule.replacementBypassed;
          NameProtectModule.replacementBypassed = false;
          try {
-            NameProtectModule nameProtectForName = nameProtect;
-            playerName = nameProtectForName.protectNames(playerName);
+            playerName = nameProtectForToggle.protectNames(playerName);
          } finally {
             NameProtectModule.replacementBypassed = previousNameProtectState;
          }
@@ -250,7 +244,7 @@ public class TextRadarModule extends HudWidgetModule {
             comparator = Comparator.comparing(nameKey);
             break;
          default:
-            throw new MatchException(null, null);
+            throw new IllegalStateException("unexpected");
       }
 
       return comparator;
@@ -333,9 +327,9 @@ public class TextRadarModule extends HudWidgetModule {
 
    @Override
    public void renderContent(PoseStack poses) {
-      FontsModule fontsForToggle = fonts;
+      FontsModule fontsForToggle = getFonts();
       float headSpacing;
-      if (fontsForToggle.isToggled()) {
+      if (fontsForToggle != null && fontsForToggle.isToggled()) {
          headSpacing = 0.0F;
       } else {
 

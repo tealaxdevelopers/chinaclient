@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.world;
 
 import dev.tealaxdev.china.client.managers.ServerStateManager;
@@ -47,6 +38,13 @@ public final class BlockBreakTracker implements ClientAccess {
    private static ItemStack miningPickaxe;
    private final List<BlockBreakEntry> entries = Collections.synchronizedList(new ArrayList<>());
 
+   private static SpeedMineModule getSpeedMine() {
+      if (speedMine == null) {
+         speedMine = ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMine;
+   }
+
    private static ItemStack getMiningPickaxe() {
       if (miningPickaxe == null) {
          miningPickaxe = new ItemStack(Items.NETHERITE_PICKAXE);
@@ -72,10 +70,13 @@ public final class BlockBreakTracker implements ClientAccess {
             BlockBreakEntry entry = iterator.next();
 
             if (position.equals(entry.getPosition())) {
-               Setting<SpeedMineRebreakChoice> rebreakSetting = speedMine.rebreakSetting;
-               if (rebreakSetting.getValue() != SpeedMineRebreakChoice.INSTANT) {
-                  entry.setProgress(0.0F);
-                  entry.setAirTicks(0);
+               SpeedMineModule sm = getSpeedMine();
+               if (sm != null && sm.rebreakSetting != null) {
+                  Setting<SpeedMineRebreakChoice> rebreakSetting = sm.rebreakSetting;
+                  if (rebreakSetting.getValue() != SpeedMineRebreakChoice.INSTANT) {
+                     entry.setProgress(0.0F);
+                     entry.setAirTicks(0);
+                  }
                }
 
                entry.markBroken();
@@ -91,11 +92,6 @@ public final class BlockBreakTracker implements ClientAccess {
    public BlockBreakTracker() {
       EventBus eventBus = ClientAccess.eventBus;
       eventBus.subscribe(this);
-   }
-
-   static {
-
-      speedMine = ClientContext.getModule(SpeedMineModule.class);
    }
 
    @EventHandler

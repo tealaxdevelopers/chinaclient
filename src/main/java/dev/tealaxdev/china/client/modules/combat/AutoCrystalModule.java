@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -139,6 +130,41 @@ public class AutoCrystalModule extends Module {
    private static AnchorAuraModule anchorAura;
    private static AuraModule aura;
    private static AutoExpModule autoExp;
+
+   private static SpeedMineModule getSpeedMine() {
+      if (speedMine == null) {
+         speedMine = ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMine;
+   }
+
+   private static AntiCheatModule getAntiCheat() {
+      if (antiCheat == null) {
+         antiCheat = ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheat;
+   }
+
+   private static AnchorAuraModule getAnchorAura() {
+      if (anchorAura == null) {
+         anchorAura = ClientContext.getModule(AnchorAuraModule.class);
+      }
+      return anchorAura;
+   }
+
+   private static AuraModule getAura() {
+      if (aura == null) {
+         aura = ClientContext.getModule(AuraModule.class);
+      }
+      return aura;
+   }
+
+   private static AutoExpModule getAutoExp() {
+      if (autoExp == null) {
+         autoExp = ClientContext.getModule(AutoExpModule.class);
+      }
+      return autoExp;
+   }
    private final Setting<Boolean> placeSetting;
    private final Setting<Integer> placeDelaySetting;
    private final Setting<Float> placeRangeSetting;
@@ -254,11 +280,6 @@ public class AutoCrystalModule extends Module {
    private Vec3 eyePosition;
    static {
       calculationExecutor = Executors.newFixedThreadPool(4);
-      speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      anchorAura = (AnchorAuraModule)ClientContext.getModule(AnchorAuraModule.class);
-      aura = (AuraModule)ClientContext.getModule(AuraModule.class);
-      autoExp = (AutoExpModule)ClientContext.getModule(AutoExpModule.class);
    }
 
    @Override
@@ -348,11 +369,11 @@ public class AutoCrystalModule extends Module {
       }
 
       boolean ignoreMiningBlock = this.shouldIgnoreMiningBlock();
-      Setting<SpeedMineRebreakChoice> rebreakSetting = speedMine.rebreakSetting;
-      if (rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
-         Setting<Boolean> asyncSetting = speedMine.asyncSetting;
+      SpeedMineModule sm = getSpeedMine();
+      if (sm != null && sm.rebreakSetting != null && sm.rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
+         Setting<Boolean> asyncSetting = sm.asyncSetting;
 
-         if (!asyncSetting.getValue()) {
+         if (asyncSetting != null && !asyncSetting.getValue()) {
             ignoreMiningBlock = false;
          }
       }
@@ -889,16 +910,20 @@ public class AutoCrystalModule extends Module {
       }
 
       if (this.pauseMendingSetting.getValue()) {
-         if (autoExp.isActive()) {
+         AutoExpModule exp = getAutoExp();
+         if (exp != null && exp.isActive()) {
             return true;
          }
       }
 
       boolean miningFlag = ClientAccess.cnclientMinecraft.gameMode.isDestroying();
       if (!miningFlag) {
-         BlockPos miningPositionSnapshot = speedMine.getMiningPos();
-         if (WorldUtils.canMineBlock(miningPositionSnapshot)) {
-            miningFlag = speedMine.isToggled();
+         SpeedMineModule sm = getSpeedMine();
+         if (sm != null) {
+            BlockPos miningPositionSnapshot = sm.getMiningPos();
+            if (WorldUtils.canMineBlock(miningPositionSnapshot)) {
+               miningFlag = sm.isToggled();
+            }
          }
       }
 
@@ -912,12 +937,13 @@ public class AutoCrystalModule extends Module {
          return false;
       }
 
-      if (anchorAura.isToggled()) {
-         if (anchorAura.placementData.get() != null
-            && anchorAura.targetDamage
+      AnchorAuraModule aa = getAnchorAura();
+      if (aa != null && aa.isToggled()) {
+         if (aa.placementData.get() != null
+            && aa.targetDamage
                != null) {
             if (this.placementData.get() != null) {
-               double anchorDamage = anchorAura.targetDamage.damage();
+               double anchorDamage = aa.targetDamage.damage();
 
                CrystalPlacementResult crystalPlacementSnapshot = (CrystalPlacementResult)this.placementData.get();
                if (anchorDamage > crystalPlacementSnapshot.damage()) {
@@ -939,19 +965,23 @@ public class AutoCrystalModule extends Module {
    }
 
    public boolean shouldIgnoreMiningBlock() {
+      SpeedMineModule sm = getSpeedMine();
+      if (sm == null) {
+         return false;
+      }
+
       boolean nearlyBrokenFlag = false;
 
       Integer thresholdTicks = this.miningIgnoreThresholdSetting.getValue();
       float predictionTicks = 2.0F + 0.5F * thresholdTicks.intValue();
 
-      double miningProgress = speedMine.getMiningProgress();
-      SpeedMineModule tickProgressSnapshot = speedMine;
-      double predictedProgress = miningProgress + tickProgressSnapshot.getTickBreakProgress() * predictionTicks;
-      Setting<Float> miningDamageSetting = speedMine.damageSetting;
-      Float miningDamageThreshold = miningDamageSetting.getValue();
+      double miningProgress = sm.getMiningProgress();
+      double predictedProgress = miningProgress + sm.getTickBreakProgress() * predictionTicks;
+      Setting<Float> miningDamageSetting = sm.damageSetting;
+      Float miningDamageThreshold = miningDamageSetting != null ? miningDamageSetting.getValue() : 1.0F;
       if (predictedProgress >= miningDamageThreshold.floatValue()) {
-         if (speedMine.getMiningOrNearlyBrokenPos() != null) {
-            BlockPos miningPositionSnapshot = speedMine.getMiningOrNearlyBrokenPos();
+         if (sm.getMiningOrNearlyBrokenPos() != null) {
+            BlockPos miningPositionSnapshot = sm.getMiningOrNearlyBrokenPos();
             if (WorldUtils.canMineBlock(miningPositionSnapshot)) {
                nearlyBrokenFlag = true;
             }
@@ -963,7 +993,7 @@ public class AutoCrystalModule extends Module {
             return true;
          }
 
-         if (!speedMine.hasCrystalDelayElapsed(100L)) {
+         if (!sm.hasCrystalDelayElapsed(100L)) {
             return true;
          }
       }
@@ -1673,7 +1703,8 @@ public class AutoCrystalModule extends Module {
          followupAllowed = health >= 8.0F;
       }
 
-      if (!antiCheat.is2b2tEnabled()) {
+      AntiCheatModule ac = getAntiCheat();
+      if (ac == null || !ac.is2b2tEnabled()) {
          followupAllowed = true;
       }
 

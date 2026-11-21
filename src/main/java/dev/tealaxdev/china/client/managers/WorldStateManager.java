@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.utils.combat.PendingPlacement;
@@ -685,7 +676,7 @@ public final class WorldStateManager implements ClientAccess {
          }
          AABB blockBounds = new AABB(event.getPos());
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-         if (player.getBoundingBox().intersects(blockBounds)) {
+         if (player != null && player.getBoundingBox().intersects(blockBounds)) {
             return;
          }
          if (!((BlockBehaviourAccessor)placement.block())
@@ -693,6 +684,9 @@ public final class WorldStateManager implements ClientAccess {
             return;
          }
          ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+         if (entityLevel == null) {
+            return;
+         }
          Class<Entity> entityClass = Entity.class;
          Predicate<Entity> collisionEntityFilter = entity -> !(entity instanceof ThrownExperienceBottle)
             && !(entity instanceof ItemEntity)
@@ -704,9 +698,8 @@ public final class WorldStateManager implements ClientAccess {
          }
          Block block = placement.block();
          BlockState defaultState = block.defaultBlockState();
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
          BlockPos shapePosition = event.getPos();
-         VoxelShape shape = defaultState.getShape(level, shapePosition);
+         VoxelShape shape = defaultState.getShape(entityLevel, shapePosition);
          event.setShape(shape);
       }
       if (RotationManager.isMovementSyncEnabled()) {

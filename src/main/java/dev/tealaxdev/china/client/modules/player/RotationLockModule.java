@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.player;
 
 
@@ -57,10 +48,6 @@ public class RotationLockModule extends Module {
    private final RotationLockModule.PlainRotationProvider plainRotationProvider;
    private final RotationLockModule.TargetRotationProvider targetRotationProvider;
    private String targetName;
-
-   static {
-      FreeLookModule checkedFreeLook = (FreeLookModule)ClientContext.getModule(FreeLookModule.class);
-   }
 
    @Override
    public void onEnable() {

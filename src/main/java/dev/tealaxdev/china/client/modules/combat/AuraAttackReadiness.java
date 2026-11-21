@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -37,17 +28,43 @@ public final class AuraAttackReadiness implements ClientAccess {
    private static CriticalsModule criticals;
    private final AuraModule aura;
 
+   private static AntiCheatModule getAntiCheat() {
+      if (antiCheat == null) {
+         antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheat;
+   }
+
+   private static FlightModule getFlight() {
+      if (flight == null) {
+         flight = (FlightModule)ClientContext.getModule(FlightModule.class);
+      }
+      return flight;
+   }
+
+   private static CriticalsModule getCriticals() {
+      if (criticals == null) {
+         criticals = (CriticalsModule)ClientContext.getModule(CriticalsModule.class);
+      }
+      return criticals;
+   }
+
    private boolean shouldWaitForCriticalMovement() {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return false;
+      }
       boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
 
       if (!PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
          if (!ClientAccess.cnclientMinecraft.player.isPassenger()) {
-            Setting<AntiCheatRotationsChoice> rotations = antiCheat.rotationsSetting;
+            AntiCheatModule ac = getAntiCheat();
             boolean motionSynchronized = false;
-            if (rotations.getValue() == AntiCheatRotationsChoice.MOTION) {
-               Setting<Boolean> movementSync = antiCheat.movementSyncSetting;
-
-               motionSynchronized = movementSync.getValue();
+            if (ac != null) {
+               Setting<AntiCheatRotationsChoice> rotations = ac.rotationsSetting;
+               if (rotations != null && rotations.getValue() == AntiCheatRotationsChoice.MOTION) {
+                  Setting<Boolean> movementSync = ac.movementSyncSetting;
+                  motionSynchronized = movementSync != null && movementSync.getValue();
+               }
             }
 
             if (motionSynchronized) {
@@ -63,14 +80,19 @@ public final class AuraAttackReadiness implements ClientAccess {
 
    private boolean shouldWaitForCritical(Entity target) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
 
-      if (flight.isToggled() || player.getAbilities().flying || player.isFallFlying()
+      FlightModule fl = getFlight();
+      if ((fl != null && fl.isToggled()) || player.getAbilities().flying || player.isFallFlying()
          || player.onClimbable() || PlayerStateUtils.isInLiquid(player)) {
          return false;
       }
 
-      if (criticals.isToggled()) {
-         if (criticals.getMode() == CriticalsModule.ModeChoice.GRIM) {
+      CriticalsModule cr = getCriticals();
+      if (cr != null && cr.isToggled()) {
+         if (cr.getMode() == CriticalsModule.ModeChoice.GRIM) {
             return false;
          }
       }
@@ -83,12 +105,6 @@ public final class AuraAttackReadiness implements ClientAccess {
 
    public AuraAttackReadiness(AuraModule aura) {
       this.aura = aura;
-   }
-
-   static {
-      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      flight = (FlightModule)ClientContext.getModule(FlightModule.class);
-      criticals = (CriticalsModule)ClientContext.getModule(CriticalsModule.class);
    }
 
    private boolean shouldWaitForAirborneCritical(boolean onGround) {
@@ -152,7 +168,8 @@ public final class AuraAttackReadiness implements ClientAccess {
       }
 
       if (!(target instanceof Player) && target instanceof LivingEntity livingTarget) {
-         if (!antiCheat.is2b2tEnabled()) {
+         AntiCheatModule ac = getAntiCheat();
+         if (ac != null && !ac.is2b2tEnabled()) {
             double health = EntityUtils.getHealthWithAbsorption(livingTarget);
             if (health <= 1.0D) {
                float maximumHealth = livingTarget.getMaxHealth();

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -54,6 +45,13 @@ import net.minecraft.world.phys.BlockHitResult;
 
 public class AntiPhaseModule extends Module {
    private static MultiTaskModule multiTask;
+
+   private static MultiTaskModule getMultiTask() {
+      if (multiTask == null) {
+         multiTask = ClientContext.getModule(MultiTaskModule.class);
+      }
+      return multiTask;
+   }
    final Setting<AntiPhaseMaterialChoice> materialSetting;
    public final Setting<Boolean> bannerSetting;
    private final Setting<Float> rangeSetting;
@@ -94,10 +92,6 @@ public class AntiPhaseModule extends Module {
       }
 
       return false;
-   }
-
-   static {
-      multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
    }
 
    protected AntiPhasePlacementPlanner selectItemFramePlanner() {

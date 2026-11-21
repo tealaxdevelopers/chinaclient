@@ -20,7 +20,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 
 public final class HudMarginController implements ClientAccess {
-   private static final HUDModule hud;
+   private static HUDModule hud;
+   private static HUDModule getHud() {
+      if (hud == null) hud = (HUDModule)ClientContext.getModule(HUDModule.class);
+      return hud;
+   }
    private boolean draggingFromRight;
    private boolean draggingFromBottom;
    private boolean draggingHorizontalMargin;
@@ -28,17 +32,15 @@ public final class HudMarginController implements ClientAccess {
    private final FloatAnimation horizontalOverlayOpacity = new FloatAnimation();
    private final FloatAnimation verticalOverlayOpacity = new FloatAnimation();
 
-   static {
-      hud = (HUDModule)ClientContext.getModule(HUDModule.class);
-   }
-
    private boolean isOverHorizontalMargin(double mouseX) {
+      HUDModule h = getHud();
+      float safeX = h != null ? h.getSafeX() : 0.0F;
       return mouseX
-            < hud.getSafeX()
+            < safeX
                + 1
          || mouseX
             > ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
-               - hud.getSafeX()
+               - safeX
                - 1;
    }
 
@@ -68,13 +70,15 @@ public final class HudMarginController implements ClientAccess {
                : 0.0F,
             250L
          );
+      HUDModule h = getHud();
       if (this.horizontalOverlayOpacity
             .getValue()
          > 0.0F) {
-         if (this.draggingHorizontalMargin) {
-            hud.setSafeX(this.draggingFromRight ? Math.abs(mouseX - screenWidth) : mouseX);
+         if (this.draggingHorizontalMargin && h != null) {
+            h.setSafeX(this.draggingFromRight ? Math.abs(mouseX - screenWidth) : mouseX);
          }
 
+         float safeX = h != null ? h.getSafeX() : 0.0F;
          int horizontalOverlayColor = ColorUtils.toArgb(
             Color.black,
             (int)this.horizontalOverlayOpacity
@@ -84,14 +88,14 @@ public final class HudMarginController implements ClientAccess {
             poseStack,
             0.0F,
             0.0F,
-            hud.getSafeX(),
+            safeX,
             screenHeight,
             horizontalOverlayColor
          );
          GuiDrawUtils.fillRect(
             poseStack,
             screenWidth
-               - hud.getSafeX(),
+               - safeX,
             0.0F,
             screenWidth,
             screenHeight,
@@ -100,12 +104,13 @@ public final class HudMarginController implements ClientAccess {
       } else if (this.verticalOverlayOpacity
             .getValue()
          > 0.0F) {
-         if (this.draggingVerticalMargin) {
-            hud.setSafeY(
+         if (this.draggingVerticalMargin && h != null) {
+            h.setSafeY(
                this.draggingFromBottom ? Math.abs(mouseY - screenHeight) : mouseY
             );
          }
 
+         float safeY = h != null ? h.getSafeY() : 0.0F;
          int verticalOverlayColor = ColorUtils.toArgb(
             Color.black,
             (int)this.verticalOverlayOpacity
@@ -116,14 +121,14 @@ public final class HudMarginController implements ClientAccess {
             0.0F,
             0.0F,
             screenWidth,
-            hud.getSafeY(),
+            safeY,
             verticalOverlayColor
          );
          GuiDrawUtils.fillRect(
             poseStack,
             0.0F,
             screenHeight
-               - hud.getSafeY(),
+               - safeY,
             screenWidth,
             screenHeight,
             verticalOverlayColor
@@ -157,12 +162,14 @@ public final class HudMarginController implements ClientAccess {
    }
 
    private boolean isOverVerticalMargin(double mouseY) {
+      HUDModule h = getHud();
+      float safeY = h != null ? h.getSafeY() : 0.0F;
       return mouseY
-            < hud.getSafeY()
+            < safeY
                + 1
          || mouseY
             > ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
-               - hud.getSafeY()
+               - safeY
                - 1;
    }
 

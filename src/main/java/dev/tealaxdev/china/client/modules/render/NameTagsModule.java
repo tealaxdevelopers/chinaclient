@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 
@@ -221,16 +212,13 @@ public class NameTagsModule extends Module {
          return 0.6F;
       }
    }
+
    static {
       NAME_TAG_RENDER_TARGET = RenderTargetRegistry.createLazyRenderTarget("nametags_temp");
       ICON_TEXTURE = Identifier.fromNamespaceAndPath("cnclient", "textures/cnclient.png");
       textScratch = new StringBuilder();
-      animationsModule = (AnimationsModule)ClientContext.getModule(AnimationsModule.class);
-      freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
-      fontsModule = (FontsModule)ClientContext.getModule(FontsModule.class);
-      shader = (ShaderModule)ClientContext.getModule(ShaderModule.class);
-      colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
    }
+
    private Component buildTagText(LivingEntity entity) {
       MutableComponent label = Component.empty();
       String entityName = entity.getName().getString();

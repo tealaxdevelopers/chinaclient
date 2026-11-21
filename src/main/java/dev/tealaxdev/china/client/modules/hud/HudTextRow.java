@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.hud;
 
 import dev.tealaxdev.china.client.ClientContext;
@@ -24,7 +15,11 @@ import net.minecraft.client.gui.Font.DisplayMode;
 import net.minecraft.util.Mth;
 
 public class HudTextRow {
-   private static final HUDModule hudSettings;
+   private static HUDModule hudSettings;
+   private static HUDModule getHudSettings() {
+      if (hudSettings == null) hudSettings = ClientContext.getModule(HUDModule.class);
+      return hudSettings;
+   }
    private final Supplier<? extends Component> textSupplier;
    private final Supplier<?> visibilitySupplier;
    private float visibility;
@@ -54,10 +49,6 @@ public class HudTextRow {
       this.visibilitySupplier = visibilitySupplier;
    }
 
-   static {
-      hudSettings = ClientContext.getModule(HUDModule.class);
-   }
-
    public boolean isDrawn() {
       Boolean visible = (Boolean)this.visibilitySupplier.get();
       return visible;
@@ -73,8 +64,9 @@ public class HudTextRow {
          FontRenderer font = FontRenderer.INSTANCE;
          Component widthText = this.getText();
          float textWidth = font.getWidth(widthText.getString());
-         Setting<Boolean> smoothWidthOption = hudSettings.smoothWidthSetting;
-         Boolean smoothWidth = smoothWidthOption.getValue();
+         HUDModule hud = getHudSettings();
+         Setting<Boolean> smoothWidthOption = hud != null ? hud.smoothWidthSetting : null;
+         Boolean smoothWidth = smoothWidthOption != null && smoothWidthOption.getValue();
          if (smoothWidth) {
             this.widthAnimation.setTarget(textWidth);
          } else {

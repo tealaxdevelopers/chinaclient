@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -268,7 +259,8 @@ final class PistonCrystalPlanner {
       boolean strict = BlockInteractionUtils.isStrictDirectionEnabled();
       if (this.module.airPlaceSetting.getValue() && allowAir) {
          List<Direction> directions = BlockInteractionUtils.getStrictDirectionsOrFallback(position, Direction.UP);
-         return new BlockHitResult(position.getCenter(), directions.getFirst(), position, false);
+         Direction face = directions.isEmpty() ? Direction.UP : directions.getFirst();
+         return new BlockHitResult(position.getCenter(), face, position, false);
       }
       for (Direction direction : Direction.values()) {
          BlockPos support = position.relative(direction);

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import java.util.Set;
@@ -108,7 +99,7 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 public class ESPModule extends Module {
 
-   private static ColorsModule colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
+   private static ColorsModule colorsModule;
    protected final Setting<Boolean> entitiesSetting;
    protected final Setting<Boolean> entityDrawSetting;
    final Setting<EntityMode> entityModeSetting;

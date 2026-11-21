@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.commands;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -30,21 +21,22 @@ public final class YawCommand extends Command {
       RelativeFloatArgument argumentType = RelativeFloatArgument.relativeFloatArg();
       RequiredArgumentBuilder argumentBuilder = Command.argument(rotationArgumentName, argumentType);
       com.mojang.brigadier.Command<Object> rotationAction = commandContext -> {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return 0;
+         }
          RelativeFloatArgument.RelativeFloat argument = (RelativeFloatArgument.RelativeFloat)commandContext.getArgument("yaw", RelativeFloatArgument.RelativeFloat.class);
          float yaw = argument.value();
          if (argument.relative()) {
-            LocalPlayer playerForRelativeYaw = ClientAccess.cnclientMinecraft.player;
-            yaw += playerForRelativeYaw.getYRot();
+            yaw += player.getYRot();
          }
          if (Float.isNaN(yaw)) {
-            LocalPlayer playerForNaNYaw = ClientAccess.cnclientMinecraft.player;
-            yaw = playerForNaNYaw.getYRot();
+            yaw = player.getYRot();
          }
          float yawMagnitude = Math.abs(yaw);
          if (yawMagnitude > 7.2e+03F) {
             yaw %= 3.6e+02F;
          }
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          player.setYRot(yaw);
          String suffix = yaw > 180.0F || yaw < -180.0F ? " (%s)".formatted(yaw) : "";
          float wrappedYaw = Mth.wrapDegrees(yaw);

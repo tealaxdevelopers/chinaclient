@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 
@@ -74,8 +65,11 @@ public class WaypointsModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player.tickCount % 2 == 0) {
+      if (player == null || player.tickCount % 2 == 0) {
          return;
       }
 

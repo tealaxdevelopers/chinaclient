@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.player;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -21,11 +12,6 @@ import net.minecraft.world.phys.Vec2;
 
 public class FreecamInput extends ClientInput implements ClientAccess {
    private static NoSlowModule noSlow;
-
-   static {
-      noSlow = (NoSlowModule)ClientContext.getModule(NoSlowModule.class);
-   }
-
    private boolean isMovementKeyDown(KeyMapping mapping) {
       if (noSlow.isToggled() && noSlow.isGuiMoveAllowed() && noSlow.guiMoveSetting.getValue()) {
          return KeyUtils.isPhysicallyDown(mapping);

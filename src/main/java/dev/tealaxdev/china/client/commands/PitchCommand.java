@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.commands;
 
 import dev.tealaxdev.china.client.utils.math.MathConstants;
@@ -34,21 +25,22 @@ public final class PitchCommand extends Command {
       RelativeFloatArgument argumentType = RelativeFloatArgument.relativeFloatArg();
       RequiredArgumentBuilder argumentBuilder = Command.argument(rotationArgumentName, argumentType);
       com.mojang.brigadier.Command<Object> rotationAction = commandContext -> {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return 0;
+         }
          RelativeFloatArgument.RelativeFloat argument = (RelativeFloatArgument.RelativeFloat)commandContext.getArgument("pitch", RelativeFloatArgument.RelativeFloat.class);
          float pitch = argument.value();
          if (argument.relative()) {
-            LocalPlayer playerForPitch = ClientAccess.cnclientMinecraft.player;
-            pitch += playerForPitch.getXRot();
+            pitch += player.getXRot();
          }
          pitch = Mth.clamp(
             pitch,
             -MathConstants.NINETY_DEGREES,
             MathConstants.NINETY_DEGREES
          );
-         float appliedPitch = pitch;
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-         player.setXRot(appliedPitch);
-         String messageText = "Player's pitch has been set to " + String.valueOf(pitch) + ".";
+         player.setXRot(pitch);
+         String messageText = "Player's pitch has been set to " + pitch + ".";
          MutableComponent message = Component.literal(messageText);
          MessageSignature signature = ChatUtils.createSignature(-1);
          ChatUtils.printChat(message, signature);

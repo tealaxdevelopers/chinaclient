@@ -106,10 +106,16 @@ public final class FireworksCommand extends Command {
    @EventHandler
    private void onLocalPlayerTick(LocalPlayerPreTickEvent event) {
       if (this.launchTicksRemaining > 0) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            this.launchTicksRemaining = 0;
+            return;
+         }
          this.launchTicksRemaining--;
          InputOverrideManager inputOverrides = ClientContext.inputOverrides;
-         inputOverrides.requestJump(true);
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (inputOverrides != null) {
+            inputOverrides.requestJump(true);
+         }
          if (!player.onGround()) {
             this.useRocket();
             this.launchTicksRemaining = 0;

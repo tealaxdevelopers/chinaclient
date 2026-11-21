@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -61,12 +52,6 @@ public class ParticlesModule extends Module {
    public final Setting<Boolean> dustSetting;
    public final Setting<Color> fromSetting;
    public final Setting<Color> toSetting;
-
-   static {
-
-      colors = (ColorsModule)ClientContext.getModule(ColorsModule.class);
-   }
-
    private void setParticleColor(SingleQuadParticle particle, int argb) {
       float alpha = ((argb >>> 24) & 0xFF) / 255.0F;
       float red = ((argb >>> 16) & 0xFF) / 255.0F;

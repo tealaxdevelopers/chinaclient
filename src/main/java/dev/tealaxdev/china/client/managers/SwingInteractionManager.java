@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.modules.misc.SwingModule.HandChoice;
@@ -39,8 +30,8 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.phys.AABB;
 
 public final class SwingInteractionManager implements ClientAccess {
-   private static final AntiCheatModule antiCheat;
-   private static final SwingModule swingModule;
+   private static AntiCheatModule antiCheat;
+   private static SwingModule swingModule;
    private final List<PendingCrystalPlacement> pendingCrystals;
 
    public SwingInteractionManager() {
@@ -52,6 +43,20 @@ public final class SwingInteractionManager implements ClientAccess {
 
    private static int initialCrystalCapacity() {
       return 10;
+   }
+
+   private static AntiCheatModule getAntiCheat() {
+      if (antiCheat == null) {
+         antiCheat = ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheat;
+   }
+
+   private static SwingModule getSwingModule() {
+      if (swingModule == null) {
+         swingModule = ClientContext.getModule(SwingModule.class);
+      }
+      return swingModule;
    }
 
    static {
@@ -80,7 +85,7 @@ public final class SwingInteractionManager implements ClientAccess {
    public void swing(
       InteractionHand hand, SwingAction action, boolean packetOnly
    ) {
-      AntiCheatModule antiCheatSnapshot = antiCheat;
+      AntiCheatModule antiCheatSnapshot = getAntiCheat();
       if (!action.isEnabled(antiCheatSnapshot)) {
          if (!packetOnly) {
             this.swingClientSide(hand);
@@ -90,7 +95,9 @@ public final class SwingInteractionManager implements ClientAccess {
             PacketSender.sendSwing(hand);
          } else {
             LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-            player.swing(hand);
+            if (player != null) {
+               player.swing(hand);
+            }
          }
       }
    }
@@ -106,38 +113,37 @@ public final class SwingInteractionManager implements ClientAccess {
    }
 
    public void swingClientSide(InteractionHand hand) {
-      if (ClientAccess.cnclientMinecraft.player.swinging) {
-         int swingTime = ClientAccess.cnclientMinecraft.player.swingTime;
-         int swingDuration = ((LivingEntityAccessor)ClientAccess.cnclientMinecraft.player)
-            .getSwingDuration();
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      if (player.swinging) {
+         int swingTime = player.swingTime;
+         int swingDuration = ((LivingEntityAccessor)player).getSwingDuration();
 
-         if (swingTime < swingDuration / 2
-            && ClientAccess.cnclientMinecraft.player.swingTime >= 0) {
+         if (swingTime < swingDuration / 2 && swingTime >= 0) {
             return;
          }
       }
 
-      ClientAccess.cnclientMinecraft.player.swingTime = -1;
-      ClientAccess.cnclientMinecraft.player.swinging = true;
-      SwingModule moduleSnapshot = swingModule;
-      if (moduleSnapshot.isToggled()) {
-         Setting<HandChoice> handSetting = swingModule.handSetting;
+      player.swingTime = -1;
+      player.swinging = true;
+      SwingModule moduleSnapshot = getSwingModule();
+      if (moduleSnapshot != null && moduleSnapshot.isToggled()) {
+         Setting<HandChoice> handSetting = moduleSnapshot.handSetting;
          SwingModule.HandChoice handChoice = handSetting.getValue();
          if (handChoice.getHand() != null) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-            Setting<HandChoice> overrideSetting = swingModule.handSetting;
-            SwingModule.HandChoice overrideChoice = overrideSetting.getValue();
-            player.swingingArm = overrideChoice.getHand();
+            player.swingingArm = handChoice.getHand();
             return;
          }
       }
 
-      ClientAccess.cnclientMinecraft.player.swingingArm = hand;
+      player.swingingArm = hand;
    }
 
    public boolean isCrystalPlacementLimited() {
-      AntiCheatModule antiCheatSnapshot = antiCheat;
-      if (!antiCheatSnapshot.isPaperPlacement()) {
+      AntiCheatModule antiCheatSnapshot = getAntiCheat();
+      if (antiCheatSnapshot == null || !antiCheatSnapshot.isPaperPlacement()) {
          return false;
       }
 

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -82,13 +73,62 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 public class OffhandModule extends Module implements LethalDamageTracker.LethalCheckPolicy {
-   private static AutoCrystalModule autoCrystalModule = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
-   private static OffhandModule offhandModule = (OffhandModule)ClientContext.getModule(OffhandModule.class);
-   private static NoInteractModule noInteractModule = (NoInteractModule)ClientContext.getModule(NoInteractModule.class);
-   private static AntiCheatModule antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-   private static NoSlowModule noSlowModule = (NoSlowModule)ClientContext.getModule(NoSlowModule.class);
-   private static MainhandModule mainhandModule = (MainhandModule)ClientContext.getModule(MainhandModule.class);
-   private static NoFallModule noFallModule = (NoFallModule)ClientContext.getModule(NoFallModule.class);
+   private static AutoCrystalModule autoCrystalModule;
+   private static OffhandModule offhandModule;
+   private static NoInteractModule noInteractModule;
+   private static AntiCheatModule antiCheatModule;
+   private static NoSlowModule noSlowModule;
+   private static MainhandModule mainhandModule;
+   private static NoFallModule noFallModule;
+
+   private static AutoCrystalModule getAutoCrystal() {
+      if (autoCrystalModule == null) {
+         autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
+      }
+      return autoCrystalModule;
+   }
+
+   private static OffhandModule getOffhandModule() {
+      if (offhandModule == null) {
+         offhandModule = ClientContext.getModule(OffhandModule.class);
+      }
+      return offhandModule;
+   }
+
+   private static NoInteractModule getNoInteract() {
+      if (noInteractModule == null) {
+         noInteractModule = ClientContext.getModule(NoInteractModule.class);
+      }
+      return noInteractModule;
+   }
+
+   private static AntiCheatModule getAntiCheat() {
+      if (antiCheatModule == null) {
+         antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheatModule;
+   }
+
+   private static NoSlowModule getNoSlow() {
+      if (noSlowModule == null) {
+         noSlowModule = ClientContext.getModule(NoSlowModule.class);
+      }
+      return noSlowModule;
+   }
+
+   private static MainhandModule getMainhand() {
+      if (mainhandModule == null) {
+         mainhandModule = ClientContext.getModule(MainhandModule.class);
+      }
+      return mainhandModule;
+   }
+
+   private static NoFallModule getNoFall() {
+      if (noFallModule == null) {
+         noFallModule = ClientContext.getModule(NoFallModule.class);
+      }
+      return noFallModule;
+   }
    public final Setting<OffhandItemChoice> itemSetting;
    final Setting<Set<Item>> customSetting;
    private final Setting<Integer> delaySetting;
@@ -184,7 +224,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    public static boolean isRecentSwapWindowActive() {
       if (RECENT_SWAP_TIMER.hasElapsed(50L)) return false;
 
-      return offhandModule != null && offhandModule.isToggled();
+      OffhandModule off = getOffhandModule();
+      return off != null && off.isToggled();
    }
    public OffhandItemChoice applyGappleBind(OffhandItemChoice incomingChoice) {
       return applyGappleBind(this, incomingChoice);
@@ -196,8 +237,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       }
       HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
       if (WorldUtils.isInteractive(hitResult)) {
-         if (!ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
-            if (!noInteractModule.isToggled()) return incomingChoice;
+         if (ClientAccess.cnclientMinecraft.player != null && !ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+            NoInteractModule ni = getNoInteract();
+            if (ni == null || !ni.isToggled()) return incomingChoice;
          }
       }
       float currentHealthWithAbsorption = EntityUtils.getPlayerHealthWithAbsorption();
@@ -395,7 +437,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    private static boolean shouldUseStrictTick() {
       if (RotationManager.isSilentRotationMode()) return false;
 
-      return noSlowModule.getStrictInventoryMode() == NoSlowStrictInventoryChoice.GRIM_STRICT;
+      NoSlowModule ns = getNoSlow();
+      return ns != null && ns.getStrictInventoryMode() == NoSlowStrictInventoryChoice.GRIM_STRICT;
    }
    private MutableComponent withGameLogTooltip(MutableComponent component) {
       return component.withStyle(style -> style.withHoverEvent(new ShowText(Component.literal("More info in the game log."))));
@@ -416,7 +459,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       Item gappleItem = OffhandItemChoice.Gapple.getItem(this.crappleSetting.getValue());
       if (!ClientAccess.cnclientMinecraft.player.getOffhandItem().is(gappleItem)) return;
 
-      if (antiCheatModule.is2b2tEnabled()) return;
+      AntiCheatModule ac = getAntiCheat();
+      if (ac != null && ac.is2b2tEnabled()) return;
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       InteractionHand offhand = InteractionHand.OFF_HAND;
@@ -478,9 +522,10 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       }
    }
    private boolean shouldDiscardTotem() {
-      if (!autoCrystalModule.isToggled()) return false;
+      AutoCrystalModule ac = getAutoCrystal();
+      if (ac == null || !ac.isToggled()) return false;
 
-      if (!autoCrystalModule.forceSuicideSetting.getValue()) return false;
+      if (ac.forceSuicideSetting == null || !ac.forceSuicideSetting.getValue()) return false;
 
       return this.itemSetting.getValue() == OffhandItemChoice.Totem;
    }
@@ -533,7 +578,10 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    void beginInventorySwap() {
       ClientContext.inventoryStateManager.setClickBatching(true);
 
-      noSlowModule.prepareForInventoryAction();
+      NoSlowModule ns = getNoSlow();
+      if (ns != null) {
+         ns.prepareForInventoryAction();
+      }
    }
    private boolean isServerLagging() {
       int latencyMillis = ClientContext.serverStateManager.getLatencyMillis();
@@ -553,7 +601,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
 
       if (ClientAccess.cnclientMinecraft.player.hasEffect(MobEffects.SLOW_FALLING)) return true;
 
-      if (noFallModule.isToggled()) return true;
+      NoFallModule nf = getNoFall();
+      if (nf != null && nf.isToggled()) return true;
       float trackedDownwardDistance = PlayerStateUtils.getTrackedFallDistance();
       return trackedDownwardDistance < 16.0F;
    }
@@ -595,8 +644,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       this.swapToChosenItem();
    }
    private OffhandItemChoice selectOffhandChoice() {
-      if (autoCrystalModule.isToggled()) {
-         if (autoCrystalModule.forceSuicideSetting.getValue()) {
+      AutoCrystalModule ac = getAutoCrystal();
+      if (ac != null && ac.isToggled()) {
+         if (ac.forceSuicideSetting != null && ac.forceSuicideSetting.getValue()) {
             if (this.itemSetting.getValue() != OffhandItemChoice.Totem) return OffhandItemChoice.Crystal;
          }
       }
@@ -627,11 +677,12 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       return this.applyGappleBind(choiceBeforeGappleBind);
    }
    boolean isMainhandManagingTotemOrFood() {
-      if (!mainhandModule.isToggled()) return false;
+      MainhandModule mh = getMainhand();
+      if (mh == null || !mh.isToggled()) return false;
 
+      if (ClientAccess.cnclientMinecraft.player == null) return false;
       int selectedHotbarSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
-      MainhandModule mainhandForSlot = mainhandModule;
-      if (selectedHotbarSlot != mainhandForSlot.getConfiguredHotbarSlot()) return false;
+      if (selectedHotbarSlot != mh.getConfiguredHotbarSlot()) return false;
 
       ItemStack mainhandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
       Item totemItem = Items.TOTEM_OF_UNDYING;

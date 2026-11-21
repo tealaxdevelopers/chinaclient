@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import java.util.Map;
@@ -38,8 +29,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerChatTimeMixin {
-   private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
-   private static final FastLatencyModule fastLatencyModule = ClientContext.getModule(FastLatencyModule.class);
+   @Unique
+   private static AmbienceModule getAmbience() {
+      AmbienceModule instance = AmbienceModule.getInstance();
+      return instance != null ? instance : ClientContext.getModule(AmbienceModule.class);
+   }
+
+   @Unique
+   private static FastLatencyModule getFastLatency() {
+      return ClientContext.getModule(FastLatencyModule.class);
+   }
+
    @Shadow
    private ClientLevel level;
    @Unique
@@ -94,7 +94,8 @@ public class ClientPacketListenerChatTimeMixin {
       cancellable = true
    )
    private void overrideServerTimeForAmbience(ClientboundSetTimePacket packet, CallbackInfo callback) {
-      if (ambienceModule.isToggled() && ambienceModule.worldTimeSetting.getValue()) {
+      AmbienceModule ambience = getAmbience();
+      if (ambience != null && ambience.isToggled() && ambience.worldTimeSetting != null && ambience.worldTimeSetting.getValue()) {
          long overworldDayTime = packet.gameTime();
          for (Map.Entry<Holder<net.minecraft.world.clock.WorldClock>, net.minecraft.world.clock.ClockNetworkState> clockEntry
             : packet.clockUpdates().entrySet()) {
@@ -104,8 +105,10 @@ public class ClientPacketListenerChatTimeMixin {
             }
          }
 
-         ambienceModule.updateServerTimeSnapshot(packet.gameTime(), overworldDayTime);
-         this.level.setTimeFromServer(ambienceModule.getWorldTime());
+         ambience.updateServerTimeSnapshot(packet.gameTime(), overworldDayTime);
+         if (this.level != null) {
+            this.level.setTimeFromServer(ambience.getWorldTime());
+         }
          callback.cancel();
       }
    }
@@ -122,8 +125,10 @@ public class ClientPacketListenerChatTimeMixin {
 
    @WrapWithCondition(method = "applyPlayerInfoUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerInfo;setLatency(I)V"))
    private boolean allowPlayerInfoLatencyUpdate(PlayerInfo playerInfo, int latencyMillis) {
+      FastLatencyModule fastLatency = getFastLatency();
       return ClientAccess.cnclientMinecraft.player == null
-         || !fastLatencyModule.isToggled()
+         || fastLatency == null
+         || !fastLatency.isToggled()
          || !playerInfo.getProfile().id().equals(ClientAccess.cnclientMinecraft.player.getUUID());
    }
 }

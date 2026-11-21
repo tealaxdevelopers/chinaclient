@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.hud;
 
 
@@ -45,7 +36,11 @@ import org.joml.Quaternionf;
 import org.joml.Quaternionfc;
 
 public class MapModule extends HudWidgetModule {
-   private static final NewChunksModule newChunks;
+   private static NewChunksModule newChunks;
+   private static NewChunksModule getNewChunks() {
+      if (newChunks == null) newChunks = ClientContext.getModule(NewChunksModule.class);
+      return newChunks;
+   }
    private static final Identifier NAVIGATION_TEXTURE;
    private final Setting<PointerMode> pointerModeSetting;
    private final Setting<Float> widthSetting;
@@ -55,8 +50,6 @@ public class MapModule extends HudWidgetModule {
    private final Setting<Color> outlineSetting;
 
    static {
-      newChunks = ClientContext.getModule(NewChunksModule.class);
-
       String texturePath = "textures/nav.png";
       String textureNamespace = "cnclient";
       NAVIGATION_TEXTURE = Identifier.fromNamespaceAndPath(textureNamespace, texturePath);
@@ -143,7 +136,11 @@ public class MapModule extends HudWidgetModule {
          poses.pushPose();
          float mapDepth = 0.0F;
          poses.translate(centerX, centerY, mapDepth);
-         NewChunksModule dungeonSource = newChunks;
+         NewChunksModule dungeonSource = getNewChunks();
+         if (dungeonSource == null) {
+            poses.popPose();
+            return;
+         }
 
          Iterator chunks = dungeonSource.getDetectedDungeons().iterator();
 
@@ -151,7 +148,7 @@ public class MapModule extends HudWidgetModule {
             BlockPos dungeonPosition = (BlockPos)chunks.next();
             ChunkPos dungeonChunk = ChunkPos.containing(dungeonPosition);
             if (this.isChunkWithinRange(dungeonChunk)) {
-               Setting<Color> dungeonColorOption = newChunks.dungeonFillSetting;
+               Setting<Color> dungeonColorOption = dungeonSource.dungeonFillSetting;
                Color dungeonFill = dungeonColorOption.getValue();
 
                Color dungeonColor = ColorUtils.withAlpha(
@@ -161,7 +158,7 @@ public class MapModule extends HudWidgetModule {
             }
          }
 
-         NewChunksModule visibleChunkSource = newChunks;
+         NewChunksModule visibleChunkSource = dungeonSource;
 
          chunks = visibleChunkSource.getVisibleChunks().iterator();
 
@@ -172,11 +169,11 @@ public class MapModule extends HudWidgetModule {
             if (this.isChunkWithinRange(chunkPosition)) {
 
                ChunkKind visibleKind = visibleChunk.kind();
-               NewChunksModule moduleForKindColors = newChunks;
+               NewChunksModule moduleForKindColors = dungeonSource;
                if (visibleKind.getColors(moduleForKindColors) != null) {
 
                   ChunkKind visibleColoredKind = visibleChunk.kind();
-                  NewChunksModule moduleForFillColor = newChunks;
+                  NewChunksModule moduleForFillColor = dungeonSource;
                   Color chunkColor = visibleColoredKind.getColors(moduleForFillColor)[0];
 
                   chunkColor = ColorUtils.withAlpha(

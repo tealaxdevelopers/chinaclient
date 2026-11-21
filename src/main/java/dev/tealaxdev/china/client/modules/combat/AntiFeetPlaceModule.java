@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 
@@ -54,8 +45,22 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 public class AntiFeetPlaceModule extends Module {
-   private static SpeedMineModule speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-   private static MultiTaskModule multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
+   private static SpeedMineModule speedMine;
+   private static MultiTaskModule multiTask;
+
+   private static SpeedMineModule getSpeedMine() {
+      if (speedMine == null) {
+         speedMine = ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMine;
+   }
+
+   private static MultiTaskModule getMultiTask() {
+      if (multiTask == null) {
+         multiTask = ClientContext.getModule(MultiTaskModule.class);
+      }
+      return multiTask;
+   }
    private final Setting<ModeChoice> modeSetting;
    private final Setting<Integer> delaySetting;
    private final Setting<Boolean> airPlaceSetting;
@@ -70,25 +75,23 @@ public class AntiFeetPlaceModule extends Module {
    private final ElapsedTimer placementTimer;
 
    private boolean shouldPauseReplacement() {
-      SpeedMineModule positionCheckSource = speedMine;
-
-      BlockPos miningPosition;
-      if (positionCheckSource.getMiningPos() != null) {
-         miningPosition = speedMine.getMiningPos();
-      } else {
-         miningPosition = speedMine.getRebreakPos();
-      }
-
-      if (!speedMine.isToggled() || miningPosition == null) {
+      SpeedMineModule sm = getSpeedMine();
+      if (sm == null || !sm.isToggled()) {
          return true;
       }
 
-      double miningProgress = speedMine.getRenderProgress();
+      BlockPos miningPosition = sm.getMiningPos() != null ? sm.getMiningPos() : sm.getRebreakPos();
+      if (miningPosition == null) {
+         return true;
+      }
+
+      double miningProgress = sm.getRenderProgress();
       if (miningProgress < 0.95D && !WorldUtils.isAir(miningPosition)) {
          return true;
       }
 
-      if (multiTask.shouldPauseModule(this)) {
+      MultiTaskModule mt = getMultiTask();
+      if (mt != null && mt.shouldPauseModule(this)) {
          return true;
       }
       ElapsedTimer timerSnapshot = this.placementTimer;
@@ -106,13 +109,14 @@ public class AntiFeetPlaceModule extends Module {
 
    private void replaceMinedBlock() {
       if (!this.shouldPauseReplacement()) {
-         SpeedMineModule positionCheckSource = speedMine;
+         SpeedMineModule sm = getSpeedMine();
+         if (sm == null) {
+            return;
+         }
 
-         BlockPos miningPosition;
-         if (positionCheckSource.getMiningPos() != null) {
-            miningPosition = speedMine.getMiningPos();
-         } else {
-            miningPosition = speedMine.getRebreakPos();
+         BlockPos miningPosition = sm.getMiningPos() != null ? sm.getMiningPos() : sm.getRebreakPos();
+         if (miningPosition == null) {
+            return;
          }
          AABB placementBounds = new AABB(miningPosition);
 
@@ -178,6 +182,9 @@ public class AntiFeetPlaceModule extends Module {
    }
 
    private boolean hasNoEligibleEnemy(BlockPos position) {
+      if (ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+         return true;
+      }
       Iterator players = ClientAccess.cnclientMinecraft.level.players().iterator();
 
       while (players.hasNext()) {
@@ -330,6 +337,9 @@ public class AntiFeetPlaceModule extends Module {
          Item anvil = Items.ANVIL;
 
          return stack.is(anvil);
+      })),
+      ENDER_CHEST("EnderChest", (java.util.function.Predicate<net.minecraft.world.item.ItemStack>)(stack -> {
+         return stack.is(Items.ENDER_CHEST);
       }));
 
       private final String displayName;

@@ -96,6 +96,9 @@ public final class ServerStateManager implements ClientAccess {
    }
 
    public int getPlayerLatencyMillis(Player player) {
+      if (player == null || ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
+         return 0;
+      }
       ClientPacketListener capturedConnection = ClientAccess.cnclientMinecraft.player.connection;
       GameProfile profile = player.getGameProfile();
       UUID profileId = profile.id();
@@ -331,6 +334,9 @@ public final class ServerStateManager implements ClientAccess {
       }
 
       if (event.getPacket() instanceof ClientboundTabListPacket tabListPacket) {
+         if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
+            return;
+         }
          ClientPacketListener serverConnection = ClientAccess.cnclientMinecraft.player.connection;
          ServerData connectedServer = serverConnection.getServerData();
          if (connectedServer == null) {

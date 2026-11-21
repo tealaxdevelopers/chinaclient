@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 
@@ -44,6 +35,15 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 
 public class AmbienceModule extends Module {
+   private static AmbienceModule instance;
+
+   public static AmbienceModule getInstance() {
+      if (instance == null) {
+         instance = ClientContext.getModule(AmbienceModule.class);
+      }
+      return instance;
+   }
+
    public final Setting<BrightnessChoice> brightnessSetting;
    public final Setting<Color> colorSetting;
    public final Setting<Boolean> occlusionSetting;
@@ -65,9 +65,14 @@ public class AmbienceModule extends Module {
 
    @Override
    public void onEnable() {
+      instance = this;
       Options options = ClientAccess.cnclientMinecraft.options;
-      OptionInstance<Double> gammaOption = options.gamma();
-      this.savedGamma = gammaOption.get();
+      if (options != null) {
+         OptionInstance<Double> gammaOption = options.gamma();
+         if (gammaOption != null) {
+            this.savedGamma = gammaOption.get();
+         }
+      }
       if (ClientAccess.cnclientMinecraft.level != null) {
          this.serverTimeSnapshot = new ServerTimeSnapshot(
             ClientAccess.cnclientMinecraft.level.getGameTime(), ClientAccess.cnclientMinecraft.level.getOverworldClockTime()
@@ -104,9 +109,13 @@ public class AmbienceModule extends Module {
       }
 
       Options options = ClientAccess.cnclientMinecraft.options;
-      OptionInstance<Double> gammaOption = options.gamma();
-      double gammaToRestore = this.savedGamma;
-      GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
+      if (options != null) {
+         OptionInstance<Double> gammaOption = options.gamma();
+         if (gammaOption != null) {
+            double gammaToRestore = this.savedGamma;
+            GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
+         }
+      }
    }
 
    public void updateServerTimeSnapshot(long gameTime, long dayTime) {
@@ -150,8 +159,7 @@ public class AmbienceModule extends Module {
          return;
       }
       Setting<Boolean> worldTimeOption = this.worldTimeSetting;
-      if (worldTimeOption.getValue()) {
-
+      if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.cnclientMinecraft.level != null) {
          long worldTime = this.getWorldTime();
          DimensionTypeAccessor dimensionType = (DimensionTypeAccessor)(Object)ClientAccess.cnclientMinecraft.level.dimensionType();
          ClientAccess.cnclientMinecraft.level.setTimeFromServer(worldTime);
@@ -161,21 +169,23 @@ public class AmbienceModule extends Module {
       }
 
       Setting<BrightnessChoice> gammaBrightnessOption = this.brightnessSetting;
-      if (gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.GAMMA) {
+      if (gammaBrightnessOption != null && gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.GAMMA) {
          Options options = ClientAccess.cnclientMinecraft.options;
-         OptionInstance<Double> gammaOption = options.gamma();
-         GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
-      } else {
-         Setting<BrightnessChoice> potionBrightnessOption = this.brightnessSetting;
-         if (potionBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.POTION) {
-            LocalPlayer playerToCheck = ClientAccess.cnclientMinecraft.player;
+         if (options != null) {
+            OptionInstance<Double> gammaOption = options.gamma();
+            if (gammaOption != null) {
+               GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
+            }
+         }
+      } else if (gammaBrightnessOption != null && gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.POTION) {
+         LocalPlayer playerToCheck = ClientAccess.cnclientMinecraft.player;
+         if (playerToCheck != null) {
             Holder effectToCheck = MobEffects.NIGHT_VISION;
             if (!playerToCheck.hasEffect(effectToCheck)) {
-               LocalPlayer effectPlayerCapture = ClientAccess.cnclientMinecraft.player;
                MobEffectInstance nightVisionEffect = new MobEffectInstance(
                   MobEffects.NIGHT_VISION, -1, getNightVisionAmplifier()
                );
-               effectPlayerCapture.addEffect(nightVisionEffect);
+               playerToCheck.addEffect(nightVisionEffect);
             }
          }
       }
@@ -188,17 +198,23 @@ public class AmbienceModule extends Module {
    @EventHandler(priority = 10)
    public void onBeforeDepthClear(WorldRenderEvent.BeforeDepthClear event) {
       Setting<Boolean> depthOption = this.fieldDepthSetting;
-      if (depthOption.getValue()) {
+      if (depthOption != null && depthOption.getValue()) {
          this.depthRenderTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
-         RenderUtils renderUtils = RenderUtils.INSTANCE;
-         renderUtils.fillRect(
-            event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
-         );
+         if (event != null && event.getPoseStack() != null) {
+            RenderUtils renderUtils = RenderUtils.INSTANCE;
+            renderUtils.fillRect(
+               event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
+            );
+         }
          ShaderRegistry registry = ClientContext.shaderRegistry;
-         String shaderName = "dof";
-         ShaderPass depthPass = registry.getPass(shaderName);
-         Runnable depthDraw = () -> {};
-         depthPass.render(depthDraw);
+         if (registry != null) {
+            String shaderName = "dof";
+            ShaderPass depthPass = registry.getPass(shaderName);
+            if (depthPass != null) {
+               Runnable depthDraw = () -> {};
+               depthPass.render(depthDraw);
+            }
+         }
       }
    }
 
@@ -216,6 +232,7 @@ public class AmbienceModule extends Module {
          ModuleCategory.RENDER,
          new String[]{"fullbright"}
       );
+      instance = this;
       this.brightnessSetting = this.add(new EnumSetting<>("Brightness", AmbienceModule.BrightnessChoice.GAMMA));
       Predicate<Object> screenColorVisibility = ignored -> this.brightnessSetting.getValue() == AmbienceModule.BrightnessChoice.SCREEN;
       this.colorSetting = this.add(new ColorSetting("Color", new Color(-1, true), screenColorVisibility));
@@ -237,15 +254,22 @@ public class AmbienceModule extends Module {
       Runnable brightnessChangeCallback = () -> {
          AmbienceModule.BrightnessChoice previousBrightnessCapture = this.previousBrightness;
          Setting<BrightnessChoice> changedBrightnessOption = this.brightnessSetting;
+         Options options = ClientAccess.cnclientMinecraft.options;
          if (previousBrightnessCapture != changedBrightnessOption.getValue()
             && this.previousBrightness
                == AmbienceModule.BrightnessChoice.GAMMA) {
-            OptionInstance<Double> restoreGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
-            double gammaToRestore = this.savedGamma;
-            GameOptionsOverrides.forceSetOptionValue(restoreGammaOption, gammaToRestore);
-         } else {
-            OptionInstance<Double> captureGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
-            this.savedGamma = captureGammaOption.get();
+            if (options != null) {
+               OptionInstance<Double> restoreGammaOption = options.gamma();
+               if (restoreGammaOption != null) {
+                  double gammaToRestore = this.savedGamma;
+                  GameOptionsOverrides.forceSetOptionValue(restoreGammaOption, gammaToRestore);
+               }
+            }
+         } else if (options != null) {
+            OptionInstance<Double> captureGammaOption = options.gamma();
+            if (captureGammaOption != null) {
+               this.savedGamma = captureGammaOption.get();
+            }
          }
 
          this.previousBrightness = this.brightnessSetting.getValue();

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.hud;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -42,6 +33,10 @@ import net.minecraft.world.phys.Vec3;
 
 public class PositionModule extends HudWidgetModule {
    private static FreecamModule freecam;
+   private static FreecamModule getFreecam() {
+      if (freecam == null) freecam = ClientContext.getModule(FreecamModule.class);
+      return freecam;
+   }
    private final Setting<Float> safeRangeSetting;
    private final Setting<Boolean> netherSetting;
    private final Setting<Boolean> prefixSetting;
@@ -64,11 +59,6 @@ public class PositionModule extends HudWidgetModule {
       }
 
       return true;
-   }
-
-   static {
-
-      freecam = ClientContext.getModule(FreecamModule.class);
    }
 
    private String getCoordinatePrefix() {
@@ -189,8 +179,8 @@ public class PositionModule extends HudWidgetModule {
 
                boolean inNether = dimensionPath.contains("nether");
                Vec3 displayPosition = ClientAccess.cnclientMinecraft.player.position();
-               FreecamModule freecamForEnabledCheck = freecam;
-               if (freecamForEnabledCheck.isToggled()) {
+               FreecamModule freecamForEnabledCheck = getFreecam();
+               if (freecamForEnabledCheck != null && freecamForEnabledCheck.isToggled()) {
                   Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
                   Vec3 cameraPosition = camera.position();
                   double playerHeight = ClientAccess.cnclientMinecraft.player.getBbHeight();

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.network;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -167,14 +158,19 @@ public final class PacketSender implements ClientAccess {
 
    public static void sendDirect(Packet packet) {
       if (packet != null) {
-         Connection connection = ClientAccess.cnclientMinecraft.player.connection.getConnection();
-         if (connection.isConnected()) {
-            connection.sentPackets++;
-            if (connection.channel.eventLoop().inEventLoop()) {
-               connection.channel.writeAndFlush(packet);
-            } else {
-               connection.channel.eventLoop().execute(() -> connection.channel.writeAndFlush(packet));
-            }
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null || player.connection == null) {
+            return;
+         }
+         Connection connection = player.connection.getConnection();
+         if (connection == null || connection.channel == null || !connection.isConnected()) {
+            return;
+         }
+         connection.sentPackets++;
+         if (connection.channel.eventLoop().inEventLoop()) {
+            connection.channel.writeAndFlush(packet);
+         } else {
+            connection.channel.eventLoop().execute(() -> connection.channel.writeAndFlush(packet));
          }
       }
    }

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 
@@ -132,7 +123,6 @@ public class HighlightModule extends Module {
    }
 
    static {
-
       Block cactus = Blocks.CACTUS;
       Block chorusFlower = Blocks.CHORUS_FLOWER;
       Block snow = Blocks.SNOW;
@@ -141,14 +131,8 @@ public class HighlightModule extends Module {
       Block bamboo = Blocks.BAMBOO;
       EXCLUDED_AIR_PLACE_BLOCKS = Set.of(cactus, chorusFlower, snow, mossCarpet, pointedDripstone, bamboo);
 
-      FILL_BUFFER = MeshBuffer.create(
-         8192
-      );
-
-      OUTLINE_BUFFER = MeshBuffer.create(
-         8192
-      );
-      reach = (ReachModule)ClientContext.getModule(ReachModule.class);
+      FILL_BUFFER = MeshBuffer.create(8192);
+      OUTLINE_BUFFER = MeshBuffer.create(8192);
    }
 
    private boolean isAirPlaceBlockItem(Item item) {

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.commands;
 
 import dev.tealaxdev.china.client.utils.math.MathConstants;
@@ -38,6 +29,10 @@ public final class ClipCommand extends Command {
       ArgumentType verticalType = FloatArgumentType.floatArg();
       RequiredArgumentBuilder verticalValue = Command.argument("value", verticalType);
       com.mojang.brigadier.Command<Object> verticalAction = context -> {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return 0;
+         }
          Float argument = context.getArgument("value", Float.class);
          float requestedDistance = argument;
          float minimumDistance = -1e+04F;
@@ -45,24 +40,14 @@ public final class ClipCommand extends Command {
          float distance = Math.clamp(requestedDistance, minimumDistance, maximumDistance);
          sendAdditionalMovementPackets(distance, false);
          ChatUtils.printChat(Component.literal("Clipped ").append(this.formatText("%.1f".formatted(distance))).append(" blocks vertically."), ChatUtils.DEFAULT_SIGNATURE);
-         LocalPlayer playerForPassengerCheck = ClientAccess.cnclientMinecraft.player;
-         if (playerForPassengerCheck.isPassenger()) {
-            LocalPlayer playerForVehicle = ClientAccess.cnclientMinecraft.player;
-            Entity vehicle = playerForVehicle.getVehicle();
-            double x = ClientAccess.cnclientMinecraft.player.getVehicle().getX();
-            double y = ClientAccess.cnclientMinecraft.player.getVehicle().getY() + distance;
-            double z = ClientAccess.cnclientMinecraft.player.getVehicle().getZ();
-            vehicle.setPos(x, y, z);
+         if (player.isPassenger()) {
+            Entity vehicle = player.getVehicle();
+            if (vehicle != null) {
+               vehicle.setPos(vehicle.getX(), vehicle.getY() + distance, vehicle.getZ());
+            }
          } else {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-            double x = player.getX();
-            double y = ClientAccess.cnclientMinecraft.player.getY() + distance;
-            double z = ClientAccess.cnclientMinecraft.player.getZ();
-            player.setPos(x, y, z);
-            double packetX = ClientAccess.cnclientMinecraft.player.getX();
-            double packetY = ClientAccess.cnclientMinecraft.player.getY();
-            double packetZ = ClientAccess.cnclientMinecraft.player.getZ();
-            PacketSender.sendPosition(packetX, packetY, packetZ, true);
+            player.setPos(player.getX(), player.getY() + distance, player.getZ());
+            PacketSender.sendPosition(player.getX(), player.getY(), player.getZ(), true);
          }
          return 1;
       };
@@ -74,37 +59,29 @@ public final class ClipCommand extends Command {
       ArgumentType horizontalType = FloatArgumentType.floatArg();
       RequiredArgumentBuilder horizontalValue = Command.argument("value", horizontalType);
       com.mojang.brigadier.Command<Object> horizontalAction = context -> {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return 0;
+         }
          Float argument = context.getArgument("value", Float.class);
          float requestedDistance = argument;
          float minimumDistance = -3e+07F;
          float maximumDistance = 3e+07F;
          float distance = Math.clamp(requestedDistance, minimumDistance, maximumDistance);
-         LocalPlayer playerForCosine = ClientAccess.cnclientMinecraft.player;
-         double cosineYaw = playerForCosine.getYRot()
-            + MathConstants.NINETY_DEGREES;
+         double cosineYaw = player.getYRot() + MathConstants.NINETY_DEGREES;
          double cosine = Math.cos(Math.toRadians(cosineYaw));
-         double sineYaw = ClientAccess.cnclientMinecraft.player.getYRot()
-            + MathConstants.NINETY_DEGREES;
+         double sineYaw = player.getYRot() + MathConstants.NINETY_DEGREES;
          double sine = Math.sin(Math.toRadians(sineYaw));
          sendAdditionalMovementPackets(distance, true);
          ChatUtils.printChat(Component.literal("Clipped ").append(this.formatText("%.1f".formatted(distance))).append(" blocks horizontally."), ChatUtils.DEFAULT_SIGNATURE);
-         if (ClientAccess.cnclientMinecraft.player.isPassenger()) {
-            LocalPlayer playerForVehicle = ClientAccess.cnclientMinecraft.player;
-            Entity vehicle = playerForVehicle.getVehicle();
-            double x = ClientAccess.cnclientMinecraft.player.getVehicle().getX() + distance * cosine;
-            double y = ClientAccess.cnclientMinecraft.player.getVehicle().getY();
-            double z = ClientAccess.cnclientMinecraft.player.getVehicle().getZ() + distance * sine;
-            vehicle.setPos(x, y, z);
+         if (player.isPassenger()) {
+            Entity vehicle = player.getVehicle();
+            if (vehicle != null) {
+               vehicle.setPos(vehicle.getX() + distance * cosine, vehicle.getY(), vehicle.getZ() + distance * sine);
+            }
          } else {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-            double x = player.getX() + distance * cosine;
-            double y = ClientAccess.cnclientMinecraft.player.getY();
-            double z = ClientAccess.cnclientMinecraft.player.getZ() + distance * sine;
-            player.setPos(x, y, z);
-            double packetX = ClientAccess.cnclientMinecraft.player.getX();
-            double packetY = ClientAccess.cnclientMinecraft.player.getY();
-            double packetZ = ClientAccess.cnclientMinecraft.player.getZ();
-            PacketSender.sendPosition(packetX, packetY, packetZ, true);
+            player.setPos(player.getX() + distance * cosine, player.getY(), player.getZ() + distance * sine);
+            PacketSender.sendPosition(player.getX(), player.getY(), player.getZ(), true);
          }
          return 1;
       };

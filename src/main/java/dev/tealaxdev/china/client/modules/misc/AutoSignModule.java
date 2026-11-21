@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.misc;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -86,7 +77,6 @@ public class AutoSignModule extends Module {
    }
 
    static {
-      antiCheat = ClientContext.getModule(AntiCheatModule.class);
       numericDateFormat = new SimpleDateFormat("dd/MM/yyyy", Locale.ENGLISH);
       monthYearDateFormat = new SimpleDateFormat("MMM yyyy", Locale.ENGLISH);
    }

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -78,6 +69,27 @@ public final class AuraModule extends Module {
    private static AntiCheatModule antiCheat;
    private static MultiTaskModule multiTask;
    private static AutoMaceModule autoMace;
+
+   private static AntiCheatModule getAntiCheat() {
+      if (antiCheat == null) {
+         antiCheat = ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheat;
+   }
+
+   private static MultiTaskModule getMultiTask() {
+      if (multiTask == null) {
+         multiTask = ClientContext.getModule(MultiTaskModule.class);
+      }
+      return multiTask;
+   }
+
+   private static AutoMaceModule getAutoMace() {
+      if (autoMace == null) {
+         autoMace = ClientContext.getModule(AutoMaceModule.class);
+      }
+      return autoMace;
+   }
    private final Setting<EntitySortChoice> sortingSetting;
    private final Setting<Float> fovSetting;
    final Setting<Float> delaySetting;
@@ -202,12 +214,6 @@ public final class AuraModule extends Module {
       return InventoryUtils.findSwapSlot(weaponPredicate, false);
    }
 
-   static {
-      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-      autoMace = (AutoMaceModule)ClientContext.getModule(AutoMaceModule.class);
-   }
-
    @Override
    public String getInfo() {
       if (this.target != null
@@ -286,7 +292,8 @@ public final class AuraModule extends Module {
          return;
       }
       if (swapRequired) {
-         if (multiTask.shouldPauseModule(this)) {
+         MultiTaskModule mt = getMultiTask();
+         if (mt != null && mt.shouldPauseModule(this)) {
             if (ClientAccess.cnclientMinecraft.player.getUsedItemHand() == InteractionHand.MAIN_HAND && weaponSlot.slot() != originalSlot && weaponSlot.isFound()) {
                return;
             }
@@ -334,20 +341,27 @@ public final class AuraModule extends Module {
    }
 
    private boolean shouldAttackDuringRotationCollection() {
-      return autoMace.isToggled() && autoMace.isStrikingTarget()
+      AutoMaceModule am = getAutoMace();
+      AntiCheatModule ac = getAntiCheat();
+      return am != null && am.isToggled() && am.isStrikingTarget()
          && RotationManager.isMovementSyncEnabled()
-         && antiCheat.rotationsSetting.getValue() == AntiCheatRotationsChoice.MOTION;
+         && ac != null && ac.rotationsSetting != null && ac.rotationsSetting.getValue() == AntiCheatRotationsChoice.MOTION;
    }
 
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       this.updateCrosshairTarget();
       boolean targetDead = this.target != null && !this.target.isAlive();
-      boolean multiTaskBlocked = multiTask.shouldPauseModule(this) && multiTask.getMode() == MultiTaskModeChoice.NONE;
+      MultiTaskModule mt = getMultiTask();
+      boolean multiTaskBlocked = mt != null && mt.shouldPauseModule(this) && mt.getMode() == MultiTaskModeChoice.NONE;
 
       Item heldItem = ClientAccess.cnclientMinecraft.player.getMainHandItem().getItem();
       boolean missingWeapon = !this.isAllowedWeapon(heldItem) && this.weaponSetting.getValue() == AuraWeaponChoice.REQUIRE;
-      if (autoMace.isToggled() && autoMace.isStrikingTarget()) {
+      AutoMaceModule am = getAutoMace();
+      if (am != null && am.isToggled() && am.isStrikingTarget()) {
          missingWeapon = false;
       }
 
@@ -355,8 +369,9 @@ public final class AuraModule extends Module {
          this.target = null;
          return;
       }
+      AntiCheatModule ac = getAntiCheat();
       if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu
-         && antiCheat.is2b2tEnabled()) {
+         && ac != null && ac.is2b2tEnabled()) {
          return;
       }
 
@@ -462,16 +477,17 @@ public final class AuraModule extends Module {
    }
 
    private InventoryUtils.SwapSlot findMaceSlot(Entity candidate) {
+      AutoMaceModule am = getAutoMace();
       if (candidate instanceof Player) {
          if (!PlayerStateUtils.hasArmor((LivingEntity)((Player)candidate))) {
-            if (!autoMace.nakedsSetting.getValue()) {
+            if (am != null && !am.nakedsSetting.getValue()) {
                return NO_MACE;
             }
          }
       }
 
-      if (autoMace.isToggled()) {
-         if (autoMace.isStrikingTarget()) {
+      if (am != null && am.isToggled()) {
+         if (am.isStrikingTarget()) {
             Predicate strikingMacePredicate = (java.util.function.Predicate<net.minecraft.world.item.ItemStack>)ItemUtils::isMace;
             return InventoryUtils.findSwapSlot(strikingMacePredicate, this.alternativeMaceSetting.getValue());
          }

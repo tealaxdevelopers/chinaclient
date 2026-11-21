@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.movement;
 
 import dev.tealaxdev.china.client.events.EventStage;
@@ -93,7 +84,9 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
    public void onDisable() {
       ClientAccess.cnclientMinecraft.options.keyJump.setDown(false);
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      player.setSprinting(false);
+      if (player != null) {
+         player.setSprinting(false);
+      }
       this.flushQueuedPackets();
    }
 
@@ -420,6 +413,13 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
 
    public Direction getOpenHorizontalSide() {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return null;
+      }
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return null;
+      }
       BlockPos playerPosition = player.blockPosition();
       int blockedSides = 0;
       Direction lastOpenSide = null;
@@ -427,7 +427,6 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
       Iterator<Direction> sides = horizontal.iterator();
       while (sides.hasNext()) {
          Direction side = sides.next();
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
          BlockPos adjacentPosition = playerPosition.relative(side);
          BlockState adjacentState = level.getBlockState(adjacentPosition);
          if (!adjacentState.canBeReplaced()) {

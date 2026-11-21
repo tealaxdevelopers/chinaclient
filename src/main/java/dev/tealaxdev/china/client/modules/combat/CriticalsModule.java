@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 
@@ -64,10 +55,6 @@ public class CriticalsModule extends Module {
       float lowerBound = -MathConstants.NINETY_DEGREES;
       float upperBound = MathConstants.NINETY_DEGREES;
       return Math.clamp(pitch, lowerBound, upperBound);
-   }
-
-   static {
-      auraModule = (AuraModule)ClientContext.getModule(AuraModule.class);
    }
 
    @Override

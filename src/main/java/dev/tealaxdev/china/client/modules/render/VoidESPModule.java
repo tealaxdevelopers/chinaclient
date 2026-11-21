@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import java.util.function.Predicate;
@@ -52,12 +43,15 @@ public class VoidESPModule extends Module {
    final Setting<Boolean> colorsSetting;
    private final Setting<Color> fillSetting;
    private final Setting<Color> lineSetting;
-   private final Set voidBlocks;
+   private final Set<BlockPos> voidBlocks;
    private boolean resetPending;
 
    private boolean shouldRemoveVoidBlock(BlockPos position) {
+      if (ClientAccess.cnclientMinecraft.gameRenderer == null || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+         return true;
+      }
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
-      Vec3 cameraPosition = (gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = gameRenderer.getMainCamera().position();
       Integer radiusValue = this.radiusSetting.getValue();
       if (!position.closerToCenterThan(cameraPosition, radiusValue.intValue())) {
          return true;
@@ -67,22 +61,28 @@ public class VoidESPModule extends Module {
    }
 
    private boolean isVoidBlock(BlockPos position) {
+      if (ClientAccess.cnclientMinecraft.level == null) {
+         return false;
+      }
       return position.getY() == ClientAccess.cnclientMinecraft.level.getMinY() && !isBedrock(position);
    }
-
 
    private static boolean isBedrock(BlockPos position) {
       return WorldUtils.getBlock(position) == Blocks.BEDROCK;
    }
 
    private static int getColumnHeight(VoidESPModule owner, BlockPos position) {
-      int columnHeight = (owner.heightSetting.getValue());
+      int columnHeight = owner.heightSetting.getValue();
       if (columnHeight <= 1) {
          return columnHeight;
       }
 
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return columnHeight;
+      }
+
       for (int offset = 0; offset <= columnHeight; offset++) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
          BlockPos columnPosition = position.above(offset);
          BlockState blockState = level.getBlockState(columnPosition);
          if (!blockState.canBeReplaced()) {
@@ -106,26 +106,41 @@ public class VoidESPModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
+
       if (this.resetPending) {
          this.voidBlocks.clear();
          this.resetPending = false;
       }
 
-      this.voidBlocks.removeIf((java.util.function.Predicate<net.minecraft.core.BlockPos>)this::shouldRemoveVoidBlock);
+      this.voidBlocks.removeIf(this::shouldRemoveVoidBlock);
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
-      Vec3 cameraPosition = (gameRenderer.getMainCamera()).position();
-      float scanRadius = (this.radiusSetting.getValue()).intValue();
-      Stream voidBlockStream = WorldUtils.streamSphereBlocks(cameraPosition, scanRadius).filter((java.util.function.Predicate<net.minecraft.core.BlockPos>)this::isVoidBlock);
-      Set destinationBlocks = this.voidBlocks;
-      voidBlockStream.forEach((java.util.function.Consumer<net.minecraft.core.BlockPos>)destinationBlocks::add);
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return;
+      }
+      Vec3 cameraPosition = gameRenderer.getMainCamera().position();
+      float scanRadius = this.radiusSetting.getValue().intValue();
+      Stream<BlockPos> voidBlockStream = WorldUtils.streamSphereBlocks(cameraPosition, scanRadius).filter(this::isVoidBlock);
+      voidBlockStream.forEach(this.voidBlocks::add);
    }
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
-      Iterator positions = this.voidBlocks.iterator();
+      if (this.isWorldUnavailable()) {
+         return;
+      }
+
+      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return;
+      }
+
+      Iterator<BlockPos> positions = this.voidBlocks.iterator();
 
       while (positions.hasNext()) {
-         BlockPos position = (BlockPos)positions.next();
+         BlockPos position = positions.next();
          AABB blockBox = new AABB(position);
          int baseY = position.getY();
 
@@ -133,8 +148,7 @@ public class VoidESPModule extends Module {
          AABB box = blockBox.setMaxY(maxY);
 
          if (RotationManager.isVisible(box)) {
-            GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
-            Vec3 cameraPosition = (gameRenderer.getMainCamera()).position();
+            Vec3 cameraPosition = gameRenderer.getMainCamera().position();
             Color fillColor = this.fillSetting.getValue();
             Color lineColor = this.lineSetting.getValue();
             Vec3 blockCenter = position.getCenter();
@@ -143,7 +157,6 @@ public class VoidESPModule extends Module {
             if (fadeEnabled) {
                Float fadeRadiusValue = this.fadeRadiusSetting.getValue();
                if (distance >= fadeRadiusValue.floatValue()) {
-
                   Float fadeStartValue = this.fadeRadiusSetting.getValue();
                   double distancePastFadeStart = distance - fadeStartValue.floatValue();
                   float renderRadius = (this.radiusSetting.getValue()).intValue();
@@ -207,7 +220,7 @@ public class VoidESPModule extends Module {
          return colors.isExpanded();
       };
       this.lineSetting = this.add(new ColorSetting(new String("Line"), new Color(-1140916224, true), lineVisibility));
-      this.voidBlocks = new HashSet();
+      this.voidBlocks = new HashSet<>();
    }
 
 }

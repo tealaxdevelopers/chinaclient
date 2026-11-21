@@ -36,7 +36,13 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class InventoryUtils implements ClientAccess {
-   private static final ItemSaverModule itemSaver;
+   private static ItemSaverModule itemSaver;
+   private static ItemSaverModule getItemSaver() {
+      if (itemSaver == null) {
+         itemSaver = (ItemSaverModule)ClientContext.getModule(ItemSaverModule.class);
+      }
+      return itemSaver;
+   }
    private static final Component enderChestScreenTitle;
 
    private InventoryUtils() {
@@ -257,7 +263,8 @@ public final class InventoryUtils implements ClientAccess {
       double bestSpeed = -1.0;
       for (int slot = 0; slot < (includeInventory ? 36 : 9); slot++) {
          ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot);
-         if (itemSaver.isToggled() && !ItemSaverModule.isSafeToUse(stack)) continue;
+         ItemSaverModule saver = getItemSaver();
+         if (saver != null && saver.isToggled() && !ItemSaverModule.isSafeToUse(stack)) continue;
          if (ClientAccess.cnclientMinecraft.player.isCreative() && stack.is(ItemTags.SWORDS)) continue;
          double speed = stack.getDestroySpeed(state);
          if (speed > bestSpeed || speed == bestSpeed && slot == selected) {
@@ -317,7 +324,6 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    static {
-      itemSaver = (ItemSaverModule)ClientContext.getModule(ItemSaverModule.class);
       enderChestScreenTitle = Component.translatable("container.enderchest");
    }
 

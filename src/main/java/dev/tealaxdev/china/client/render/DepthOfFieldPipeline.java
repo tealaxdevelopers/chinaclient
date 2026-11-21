@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -21,10 +12,9 @@ import org.lwjgl.opengl.GL11;
 import org.lwjgl.opengl.GL13;
 
 public class DepthOfFieldPipeline extends ShaderPipeline {
-   private static final AmbienceModule ambience;
-
-   static {
-      ambience = ClientContext.getModule(AmbienceModule.class);
+   private static AmbienceModule getAmbience() {
+      AmbienceModule instance = AmbienceModule.getInstance();
+      return instance != null ? instance : ClientContext.getModule(AmbienceModule.class);
    }
 
    public DepthOfFieldPipeline() {
@@ -53,15 +43,22 @@ public class DepthOfFieldPipeline extends ShaderPipeline {
       public void updateUniforms() {
          super.updateUniforms();
 
-         GL13.glActiveTexture(33998);
-         AmbienceModule capturedAmbience = DepthOfFieldPipeline.ambience;
+         AmbienceModule capturedAmbience = getAmbience();
+         if (capturedAmbience == null) {
+            return;
+         }
 
          RenderTarget depthTarget = capturedAmbience.getDepthRenderTarget();
-         GpuTexture depthTexture = depthTarget.getDepthTexture();
-         GlTexture glTexture = (GlTexture)depthTexture;
-         int depthTextureId = glTexture.glId();
+         if (depthTarget == null) {
+            return;
+         }
 
-         GL11.glBindTexture(3553, depthTextureId);
+         GL13.glActiveTexture(33998);
+         GpuTexture depthTexture = depthTarget.getDepthTexture();
+         if (depthTexture instanceof GlTexture glTexture) {
+            int depthTextureId = glTexture.glId();
+            GL11.glBindTexture(3553, depthTextureId);
+         }
          ShaderUniforms capturedDepthUniforms = this.uniforms;
 
          capturedDepthUniforms.set("DepthSampler", 14);
@@ -72,9 +69,9 @@ public class DepthOfFieldPipeline extends ShaderPipeline {
          capturedFocusUniforms.set("FocusDistance", focusDistance);
          ShaderUniforms capturedStrengthUniforms = this.uniforms;
 
-         Setting<Float> strengthOption = DepthOfFieldPipeline.ambience.strengthSetting;
-         Float strengthValue = strengthOption.getValue();
-         float rawStrength = strengthValue;
+         Setting<Float> strengthOption = capturedAmbience.strengthSetting;
+         Float strengthValue = strengthOption != null ? strengthOption.getValue() : 1.0F;
+         float rawStrength = strengthValue != null ? strengthValue : 1.0F;
 
          float blurStrength = rawStrength * 10.0F;
 

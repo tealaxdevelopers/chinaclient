@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import java.util.function.Predicate;
@@ -42,7 +33,15 @@ import net.minecraft.world.phys.Vec3;
 
 public class TracersModule extends Module {
 
-   private static ColorsModule colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
+   private static ColorsModule colorsModule;
+
+   private static ColorsModule getColorsModule() {
+      if (colorsModule == null) {
+         colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
+      }
+      return colorsModule;
+   }
+
    final Setting<TracersModeChoice> modeSetting;
    public final Setting<TracersHitboxChoice> hitboxSetting;
    private final Setting<Float> minDistanceSetting;
@@ -64,13 +63,19 @@ public class TracersModule extends Module {
    private final MarkerTracerRenderer markerRenderer;
 
    public boolean shouldSkip(Player player) {
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
-      Vec3 capturedCameraPosition = (gameRenderer.getMainCamera()).position();
-      Vec3 playerPosition = player.position();
-      double distance = capturedCameraPosition.distanceTo(playerPosition);
+      if (player == null || ClientAccess.cnclientMinecraft.player == null) {
+         return true;
+      }
       if (player == ClientAccess.cnclientMinecraft.player) {
          return true;
       }
+      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return true;
+      }
+      Vec3 capturedCameraPosition = gameRenderer.getMainCamera().position();
+      Vec3 playerPosition = player.position();
+      double distance = capturedCameraPosition.distanceTo(playerPosition);
       Float maximum = this.maxDistanceSetting.getValue();
       if (distance > maximum.floatValue()) {
          return true;
@@ -82,7 +87,7 @@ public class TracersModule extends Module {
       Boolean ignoreFriends = this.ignoreFriendsSetting.getValue();
       if (ignoreFriends) {
          SocialRegistry friendRegistry = ClientContext.socialRegistry;
-         if (friendRegistry.isFriendPlayer(player)) {
+         if (friendRegistry != null && friendRegistry.isFriendPlayer(player)) {
             return true;
          }
       }
@@ -112,6 +117,9 @@ public class TracersModule extends Module {
 
    @EventHandler
    private void onRenderMarkers(HudRenderEvent event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       Setting<TracersModeChoice> mode = this.modeSetting;
       if (mode.getValue() == TracersModeChoice.MARKER) {
          MarkerTracerRenderer markerRenderer = this.markerRenderer;
@@ -123,6 +131,9 @@ public class TracersModule extends Module {
 
    @EventHandler(priority = -9999)
    private void onRenderLines(WorldRenderEvent.Main event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       Setting<TracersModeChoice> mode = this.modeSetting;
       if (mode.getValue() == TracersModeChoice.LINES) {
          LineTracerRenderer lineRenderer = this.lineRenderer;
@@ -135,7 +146,7 @@ public class TracersModule extends Module {
    public Color getColor(Player player, Vec3 position) {
       Color color = this.colorSetting.getValue();
       boolean distanceColor = (this.distanceColorSetting.getValue());
-      if (distanceColor) {
+      if (distanceColor && ClientAccess.cnclientMinecraft.player != null) {
          double distance = (ClientAccess.cnclientMinecraft.player.getEyePosition()).distanceTo(position);
 
          double distanceOffset = 8.0D;
@@ -185,9 +196,14 @@ public class TracersModule extends Module {
       }
 
       if (distanceColor) {
-         Setting<ColorsSchemeChoice> schemeSetting = colorsModule.schemeSetting;
-         ColorsSchemeChoice configuredScheme = schemeSetting.getValue();
-         color = configuredScheme.transform(color);
+         ColorsModule cm = getColorsModule();
+         if (cm != null && cm.schemeSetting != null) {
+            Setting<ColorsSchemeChoice> schemeSetting = cm.schemeSetting;
+            ColorsSchemeChoice configuredScheme = schemeSetting.getValue();
+            if (configuredScheme != null) {
+               color = configuredScheme.transform(color);
+            }
+         }
       }
 
       return color;

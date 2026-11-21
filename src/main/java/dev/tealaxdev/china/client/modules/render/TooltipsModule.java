@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -407,7 +398,13 @@ public class TooltipsModule extends Module {
 
    private void readLegacyContainerItems(ItemStack stack, List<ItemStack> slots) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
       Provider registries = player.registryAccess();
+      if (registries == null) {
+         return;
+      }
       RegistryOps registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
       CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
       if (customData == null) {

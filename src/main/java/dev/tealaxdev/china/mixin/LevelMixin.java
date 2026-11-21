@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -28,14 +19,24 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Level.class)
 public class LevelMixin {
-   private static AmbienceModule ambience = ClientContext.getModule(AmbienceModule.class);
+   private static AmbienceModule ambience;
+
+   @Unique
+   private static AmbienceModule getAmbience() {
+      if (ambience == null) {
+         ambience = AmbienceModule.getInstance();
+      }
+      return ambience;
+   }
 
    @Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
    private void overrideRainLevel(CallbackInfoReturnable<Float> callback) {
-      if (ambience.worldWeatherSetting.getValue()
-         && ambience.isToggled()
-         && !ambience.isWeatherOverrideSuppressed()) {
-         callback.setReturnValue(ambience.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR ? 0.0F : 1.0F);
+      AmbienceModule amb = getAmbience();
+      if (amb != null
+         && amb.isToggled()
+         && amb.worldWeatherSetting.getValue()
+         && !amb.isWeatherOverrideSuppressed()) {
+         callback.setReturnValue(amb.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR ? 0.0F : 1.0F);
          callback.cancel();
       }
    }
@@ -44,8 +45,12 @@ public class LevelMixin {
    private float readRainLevelForRainCheck(
       Level level, float partialTick, Operation original
    ) {
-      if (ambience.worldWeatherSetting.getValue() && ambience.isToggled() && ambience.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR) {
-         return (Float)ambience.withWeatherOverrideSuppressed(
+      AmbienceModule amb = getAmbience();
+      if (amb != null
+         && amb.isToggled()
+         && amb.worldWeatherSetting.getValue()
+         && amb.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR) {
+         return (Float)amb.withWeatherOverrideSuppressed(
             () -> (Float)original.call(level, partialTick)
          );
       }

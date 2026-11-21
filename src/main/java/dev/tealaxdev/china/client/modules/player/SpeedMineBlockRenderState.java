@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.player;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -30,7 +21,11 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SpeedMineBlockRenderState implements ClientAccess {
-   private static final SpeedMineModule speedMineModule;
+   private static SpeedMineModule speedMineModule;
+   private static SpeedMineModule getSpeedMine() {
+      if (speedMineModule == null) speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+      return speedMineModule;
+   }
    private final FloatAnimation fadeAnimation = new FloatAnimation();
    private final BlockPos blockPos;
    private AABB renderBounds;
@@ -48,9 +43,9 @@ public class SpeedMineBlockRenderState implements ClientAccess {
 
    public void render(WorldRenderEvent event) {
       this.updateFade();
-      boolean instantRebreak = speedMineModule.rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT;
-      if (this.isEmpty() && !(instantRebreak && speedMineModule.airSetting.getValue())
-            && !speedMineModule.fadeSetting.getValue()) return;
+      boolean instantRebreak = getSpeedMine().rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT;
+      if (this.isEmpty() && !(instantRebreak && getSpeedMine().airSetting.getValue())
+            && !getSpeedMine().fadeSetting.getValue()) return;
       BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(this.blockPos);
       VoxelShape shape = state.getShape(ClientAccess.cnclientMinecraft.level, this.blockPos);
       if (!shape.isEmpty()) this.renderBounds = shape.bounds();
@@ -65,7 +60,7 @@ public class SpeedMineBlockRenderState implements ClientAccess {
       WorldBoxRenderer.fillBox(event.getPoseStack(), bounds, this.withOpacity(colors[0], opacity));
       PoseStack outlinePoses = event.getPoseStack();
       Color outline = this.withOpacity(colors[1], opacity);
-      float lineWidth = speedMineModule.lineWidthSetting.getValue();
+      float lineWidth = getSpeedMine().lineWidthSetting.getValue();
       WorldBoxRenderer.outlineBox(outlinePoses, bounds, outline, lineWidth);
    }
 
@@ -91,7 +86,7 @@ public class SpeedMineBlockRenderState implements ClientAccess {
    private void updateFade() {
       if (System.currentTimeMillis() - this.lastUpdateMillis <= 100L) {
          this.fadeAnimation.setValue(1.0F);
-      } else if (!speedMineModule.fadeSetting.getValue()) {
+      } else if (!getSpeedMine().fadeSetting.getValue()) {
          this.fadeAnimation.setValue(0.0F);
       } else {
          this.fadeAnimation.setTarget(0.0F, 500L);
@@ -105,7 +100,7 @@ public class SpeedMineBlockRenderState implements ClientAccess {
    }
 
    private Color[] getColors(float renderProgress) {
-      SpeedMineColorModeChoice colorMode = speedMineModule.colorModeSetting.getValue();
+      SpeedMineColorModeChoice colorMode = getSpeedMine().colorModeSetting.getValue();
       SpeedMineModule moduleForColors = speedMineModule;
       return colorMode.getColors(moduleForColors, renderProgress);
    }
@@ -118,7 +113,7 @@ public class SpeedMineBlockRenderState implements ClientAccess {
       }
       if (!shape.isEmpty()) bounds = shape.bounds();
       bounds = bounds.move(this.blockPos);
-      SpeedMineRenderModeChoice mode = speedMineModule.renderModeSetting.getValue();
+      SpeedMineRenderModeChoice mode = getSpeedMine().renderModeSetting.getValue();
       return mode.getRenderBounds(bounds, renderProgress);
    }
 
@@ -129,7 +124,7 @@ public class SpeedMineBlockRenderState implements ClientAccess {
    }
 
    static {
-      speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+      // speedMineModule populated via lazy getter
    }
 
 }

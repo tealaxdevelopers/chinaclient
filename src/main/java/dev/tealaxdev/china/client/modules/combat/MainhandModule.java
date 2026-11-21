@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -47,11 +38,46 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
 public class MainhandModule extends Module implements LethalDamageTracker.LethalCheckPolicy {
-   private static NoInteractModule noInteractModule = (NoInteractModule)ClientContext.getModule(NoInteractModule.class);
-   private static AutoCrystalModule autoCrystalModule = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
-   private static AutoEatModule autoEatModule = (AutoEatModule)ClientContext.getModule(AutoEatModule.class);
-   private static AutoExpModule autoExpModule = (AutoExpModule)ClientContext.getModule(AutoExpModule.class);
-   private static OffhandModule offhandModule = (OffhandModule)ClientContext.getModule(OffhandModule.class);
+   private static NoInteractModule noInteractModule;
+   private static AutoCrystalModule autoCrystalModule;
+   private static AutoEatModule autoEatModule;
+   private static AutoExpModule autoExpModule;
+   private static OffhandModule offhandModule;
+
+   private static NoInteractModule getNoInteract() {
+      if (noInteractModule == null) {
+         noInteractModule = ClientContext.getModule(NoInteractModule.class);
+      }
+      return noInteractModule;
+   }
+
+   private static AutoCrystalModule getAutoCrystal() {
+      if (autoCrystalModule == null) {
+         autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
+      }
+      return autoCrystalModule;
+   }
+
+   private static AutoEatModule getAutoEat() {
+      if (autoEatModule == null) {
+         autoEatModule = ClientContext.getModule(AutoEatModule.class);
+      }
+      return autoEatModule;
+   }
+
+   private static AutoExpModule getAutoExp() {
+      if (autoExpModule == null) {
+         autoExpModule = ClientContext.getModule(AutoExpModule.class);
+      }
+      return autoExpModule;
+   }
+
+   private static OffhandModule getOffhand() {
+      if (offhandModule == null) {
+         offhandModule = ClientContext.getModule(OffhandModule.class);
+      }
+      return offhandModule;
+   }
    final Setting<Integer> slotSetting;
    final Setting<Integer> delaySetting;
    private final Setting<Float> safeSetting;
@@ -91,11 +117,11 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
    private boolean shouldTemporarilySelectGapple() {
       ItemStack mainhandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
 
-      if (offhandModule.isToggled()) {
-         if (offhandModule.isGappleBindSafeInBlocks()) {
-            OffhandModule bindOwner = offhandModule;
+      OffhandModule off = getOffhand();
+      if (off != null && off.isToggled()) {
+         if (off.isGappleBindSafeInBlocks()) {
             Item heldItem = mainhandStack.getItem();
-            if (bindOwner.canUseGappleBind(heldItem)) {
+            if (off.canUseGappleBind(heldItem)) {
                return false;
             }
          }
@@ -125,8 +151,9 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
    private boolean canUseGappleBind() {
       HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
       if (WorldUtils.isInteractive(hitResult)) {
-         if (!ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
-            if (!noInteractModule.isToggled()) {
+         if (ClientAccess.cnclientMinecraft.player != null && !ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+            NoInteractModule ni = getNoInteract();
+            if (ni == null || !ni.isToggled()) {
                if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) return false;
 
                if (ClientAccess.cnclientMinecraft.player.getUsedItemHand() != InteractionHand.MAIN_HAND) return false;
@@ -248,20 +275,23 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
          return;
       }
 
-      if (autoCrystalModule.isToggled()) {
-         if (autoCrystalModule.forceSuicideSetting.getValue()) {
+      AutoCrystalModule ac = getAutoCrystal();
+      if (ac != null && ac.isToggled()) {
+         if (ac.forceSuicideSetting != null && ac.forceSuicideSetting.getValue()) {
             return;
          }
       }
 
-      if (autoEatModule.isToggled()) {
-         if (autoEatModule.isEating()) {
+      AutoEatModule ae = getAutoEat();
+      if (ae != null && ae.isToggled()) {
+         if (ae.isEating()) {
             return;
          }
       }
 
-      if (autoExpModule.isToggled()) {
-         if (autoExpModule.isActive()) {
+      AutoExpModule ax = getAutoExp();
+      if (ax != null && ax.isToggled()) {
+         if (ax.isActive()) {
             return;
          }
       }
@@ -295,11 +325,12 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+      if (ClientAccess.cnclientMinecraft.player != null && ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
          return;
       }
 
-      if (!noInteractModule.isToggled() && !event.isCancelled()) {
+      NoInteractModule ni = getNoInteract();
+      if ((ni == null || !ni.isToggled()) && !event.isCancelled()) {
          this.interactionCooldownTimer.reset();
       }
    }

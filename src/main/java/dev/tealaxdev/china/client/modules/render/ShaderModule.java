@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 
@@ -50,6 +41,7 @@ import java.util.function.Supplier;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.Projection;
@@ -78,9 +70,9 @@ import org.joml.Quaternionf;
 
 public class ShaderModule extends Module {
 
-   private static NameTagsModule nameTagsModule = (NameTagsModule)ClientContext.getModule(NameTagsModule.class);
-   private static FreecamModule freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
-   private static NoRenderModule noRenderModule = (NoRenderModule)ClientContext.getModule(NoRenderModule.class);
+   private static NameTagsModule nameTagsModule;
+   private static FreecamModule freecamModule;
+   private static NoRenderModule noRenderModule;
    public final Setting<ShaderChoice> shaderSetting;
    private final Setting<Integer> rangeSetting;
    public final Setting<Float> fadeSetting;
@@ -252,6 +244,9 @@ public class ShaderModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       Optional<Float> minimumAlphaCandidate = this.renderTargets.stream()
          .map(this::getTargetClusterAlpha)
          .min(Comparator.naturalOrder());
@@ -261,6 +256,9 @@ public class ShaderModule extends Module {
 
    @EventHandler(priority = -1000)
    private void onWorldRender(WorldRenderEvent.Overlay event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+         return;
+      }
 
       EntityCullingOverrides.disableCulling();
       (event.getPoseStack()).pushPose();
@@ -271,9 +269,14 @@ public class ShaderModule extends Module {
       ObjectArrayList<RenderTargetEntry> targetsToClear = this.renderTargets;
       targetsToClear.clear();
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         event.getPoseStack().popPose();
+         return;
+      }
+      Vec3 cameraPosition = gameRenderer.getMainCamera().position();
       for (Entity entity : level.entitiesForRendering()) {
          if (this.isShaderTarget(entity)) {
-            Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
             Vec3 entityPosition = entity.position();
             double negativeDistanceSquared = -cameraPosition.distanceToSqr(entityPosition);
             ObjectArrayList<RenderTargetEntry> targetsForAdd = this.renderTargets;

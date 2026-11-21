@@ -1,35 +1,29 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.tealaxdev.china.client.modules.render.AmbienceModule;
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import net.minecraft.client.renderer.WeatherEffectRenderer;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(WeatherEffectRenderer.class)
 public class WeatherEffectRendererMixin implements ClientAccess {
-   private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
+   @Unique
+   private static AmbienceModule getAmbience() {
+      return AmbienceModule.getInstance();
+   }
 
    @ModifyExpressionValue(method = "renderInstances", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;white(F)I"))
    private int cnclient$applyWeatherOpacity(int originalColor) {
-      if (ambienceModule.isToggled()
-         && ambienceModule.worldWeatherSetting.getValue()) {
-         float opacityMultiplier = (ambienceModule.opacitySetting.getValue())
-               .intValue()
-            / 100.0F;
+      AmbienceModule ambience = getAmbience();
+      if (ambience != null
+         && ambience.isToggled()
+         && ambience.worldWeatherSetting.getValue()) {
+         float opacityMultiplier = (ambience.opacitySetting.getValue()).intValue() / 100.0F;
          int adjustedAlpha = (int)(ARGB.alpha(originalColor) * opacityMultiplier) & 0xFF;
          return adjustedAlpha << 24 | originalColor & 0xFFFFFF;
       } else {
@@ -42,10 +36,12 @@ public class WeatherEffectRendererMixin implements ClientAccess {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I")
    )
    private int cnclient$forceWeatherBelowSurface(int originalHeight) {
-      return ambienceModule.isToggled()
-            && ambienceModule.worldWeatherSetting.getValue()
-            && ambienceModule.weatherAlwaysSetting.getValue()
-            && (ambienceModule.weatherSetting.getValue()).supportsPrecipitation()
+      AmbienceModule ambience = getAmbience();
+      return ambience != null
+            && ambience.isToggled()
+            && ambience.worldWeatherSetting.getValue()
+            && ambience.weatherAlwaysSetting.getValue()
+            && (ambience.weatherSetting.getValue()).supportsPrecipitation()
          ? Integer.MIN_VALUE
          : originalHeight;
    }
@@ -55,13 +51,15 @@ public class WeatherEffectRendererMixin implements ClientAccess {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/biome/Biome$Precipitation;")
    )
    private Precipitation cnclient$overridePrecipitation(Precipitation originalPrecipitation) {
-      Precipitation configuredPrecipitation = (ambienceModule.weatherSetting
-            .getValue())
-         .getPrecipitation();
-      return ambienceModule.isToggled()
-            && ambienceModule.worldWeatherSetting.getValue()
-            && configuredPrecipitation != null
-         ? configuredPrecipitation
-         : originalPrecipitation;
+      AmbienceModule ambience = getAmbience();
+      if (ambience != null
+            && ambience.isToggled()
+            && ambience.worldWeatherSetting.getValue()) {
+         Precipitation configuredPrecipitation = (ambience.weatherSetting.getValue()).getPrecipitation();
+         if (configuredPrecipitation != null) {
+            return configuredPrecipitation;
+         }
+      }
+      return originalPrecipitation;
    }
 }

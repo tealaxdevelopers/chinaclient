@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 
@@ -45,10 +36,6 @@ public class AutoClickerModule extends Module {
    private float delayMultiplier;
    private final List<Long> recentClickTimes;
 
-   static {
-      multiTaskModule = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-   }
-
    @Override
    public String getInfo() {
       int recentClickCount = this.recentClickTimes.size();
@@ -81,7 +68,7 @@ public class AutoClickerModule extends Module {
    }
 
    private void performClick() {
-      if (multiTaskModule.isToggled()) {
+      if (multiTaskModule != null && multiTaskModule.isToggled()) {
          if (ClientAccess.cnclientMinecraft.player.isUsingItem() || ClientAccess.cnclientMinecraft.screen != null) {
             (this.modeSetting.getValue()).clickDirectly();
             return;

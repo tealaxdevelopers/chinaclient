@@ -48,6 +48,12 @@ import net.minecraft.world.phys.Vec3;
 
 public final class DamageUtils implements ClientAccess {
    private static AutoCrystalModule autoCrystal;
+   private static AutoCrystalModule getAutoCrystal() {
+      if (autoCrystal == null) {
+         autoCrystal = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+      }
+      return autoCrystal;
+   }
 
    private DamageUtils() {
    }
@@ -179,11 +185,11 @@ public final class DamageUtils implements ClientAccess {
    }
 
    public static float applyDamageReduction(LivingEntity target, float damage) {
-      AutoCrystalModule crystalModule = autoCrystal;
+      AutoCrystalModule crystalModule = getAutoCrystal();
 
       boolean assumeBestArmor;
-      if (crystalModule.isToggled()) {
-         assumeBestArmor = autoCrystal.assumeBestArmorSetting.getValue();
+      if (crystalModule != null && crystalModule.isToggled()) {
+         assumeBestArmor = crystalModule.assumeBestArmorSetting.getValue();
       } else {
          assumeBestArmor = false;
       }
@@ -294,6 +300,6 @@ public final class DamageUtils implements ClientAccess {
    }
 
    static {
-      autoCrystal = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+      // autoCrystal obtained via lazy getter getAutoCrystal()
    }
 }

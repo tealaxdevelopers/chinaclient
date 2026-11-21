@@ -48,7 +48,7 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
    }
 
    public List<Waypoint> getVisible() {
-      if (this.isWorldUnavailable()) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player.connection == null) {
          return Collections.emptyList();
       }
 
@@ -57,8 +57,7 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
       if (serverCheckConnection.getServerData() == null) {
          serverAddress = "singleplayer";
       } else {
-         ClientPacketListener addressConnection = ClientAccess.cnclientMinecraft.player.connection;
-         serverAddress = addressConnection.getServerData().ip;
+         serverAddress = serverCheckConnection.getServerData().ip;
       }
 
       String currentServer = serverAddress;

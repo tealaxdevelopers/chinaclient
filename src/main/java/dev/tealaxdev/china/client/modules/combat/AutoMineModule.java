@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.utils.inventory.AutoMineProviderBase;
@@ -123,12 +114,6 @@ public final class AutoMineModule extends Module {
 
    public boolean isMiningActive() {
       return this.miningActive;
-   }
-
-   static {
-      speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
    }
 
    private Direction selectMiningDirection(BlockPos position) {

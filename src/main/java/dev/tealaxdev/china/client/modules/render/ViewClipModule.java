@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 
@@ -50,6 +41,9 @@ public class ViewClipModule extends Module {
       if (!enabled) {
          return;
       }
+      if (ClientAccess.cnclientMinecraft.gameRenderer == null || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+         return;
+      }
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
       if (!camera.isDetached()) {
          return;
@@ -83,12 +77,18 @@ public class ViewClipModule extends Module {
 
    @EventHandler
    private void onRenderFrame(WorldRenderEvent.Main event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       FrameTiming timing = ClientContext.frameTiming;
-      float frameFactor = timing.getFrameFactor(1.0F);
+      float frameFactor = timing != null ? timing.getFrameFactor(1.0F) : 1.0F;
       float currentOffset = this.scrollOffset;
       float difference = this.scrollTargetOffset - this.scrollOffset;
       double exponent = -1e+01F * frameFactor;
       this.scrollOffset = currentOffset + difference * (1.0F - (float)Math.exp(exponent));
+      if (ClientAccess.cnclientMinecraft.gameRenderer == null || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+         return;
+      }
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
       if (camera.isDetached()) {
          ClampedInterpolatedFloat animation = this.clipAnimation;

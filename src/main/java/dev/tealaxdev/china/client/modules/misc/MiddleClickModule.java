@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.misc;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -154,13 +145,6 @@ public class MiddleClickModule extends Module {
          this.selectOrSwapRocket(previousHotbarSlot, inventoryRocketSlot, useInventorySwap);
       }
    }
-
-   static {
-
-      fireworksModule = ClientContext.getModule(FireworksModule.class);
-      rocketExtenderModule = ClientContext.getModule(RocketExtenderModule.class);
-   }
-
    private void selectOrSwapRocket(int hotbarSlot, int inventorySlot, boolean useInventorySwap) {
       if (useInventorySwap) {
 

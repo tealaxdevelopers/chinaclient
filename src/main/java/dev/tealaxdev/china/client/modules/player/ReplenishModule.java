@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.player;
 
 import java.util.Set;
@@ -64,13 +55,6 @@ public class ReplenishModule extends Module {
    private final Setting<Boolean> fallingSetting;
    private final List<RememberedStack> rememberedHotbar;
    private final ElapsedTimer replenishTimer;
-
-   static {
-      multiTaskModule = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-      xCarryModule = (XCarryModule)ClientContext.getModule(XCarryModule.class);
-      autoCrystalModule = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
-   }
-
    private boolean replenishStack(int hotbarSlot) {
       Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
       ItemStack target = inventory.getItem(hotbarSlot);

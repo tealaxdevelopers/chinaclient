@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientContext;
@@ -37,7 +28,7 @@ public class AntiPhaseItemFramePlanner extends AntiPhaseFullBlockPlanner {
    protected AABB getPlacementBounds(BlockPos position, Direction supportDirection) {
       for (AntiPhasePlacementShape shape : itemFrameShapes) {
          Direction shapeDirection = shape.direction();
-         if (shapeDirection == supportDirection.getOpposite()) {
+         if (shapeDirection == supportDirection) {
             AABB shapeBounds = shape.bounds();
             return shapeBounds.move(position);
          }

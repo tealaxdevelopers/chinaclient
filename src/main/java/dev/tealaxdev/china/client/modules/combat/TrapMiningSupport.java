@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -30,25 +21,34 @@ public final class TrapMiningSupport {
    private final AutoTrapModule trapModule;
    private final List<Setting<Boolean>> bodyPartSettings;
 
+   private static SpeedMineModule getSpeedMineModule() {
+      if (speedMineModule == null) {
+         speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMineModule;
+   }
+
    private boolean hasEnemyBelowPosition(BlockPos blockPos) {
+      if (ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+         return false;
+      }
+
       AABB expandedBounds = new AABB(blockPos).inflate(1.0D);
 
       Iterator<AbstractClientPlayer> players = ClientAccess.cnclientMinecraft.level.players().iterator();
 
       while (players.hasNext()) {
          AbstractClientPlayer player = players.next();
-         if (player != ClientAccess.cnclientMinecraft.player) {
-            if (!ClientContext.socialRegistry.isFriendPlayer(player)) {
-               if (!player.isDeadOrDying()) {
-                  if (player.isAlive()) {
-                     AABB playerBounds = player.getBoundingBox();
-                     if (playerBounds.intersects(expandedBounds)) {
-                        BlockPos playerPos = PlayerStateUtils.getRoundedBlockPosition(
-                           (net.minecraft.world.entity.LivingEntity)(player));
-                        int playerY = playerPos.getY();
-                        if (playerY < blockPos.getY()) {
-                           return true;
-                        }
+         if (player != null && player != ClientAccess.cnclientMinecraft.player) {
+            if (ClientContext.socialRegistry != null && !ClientContext.socialRegistry.isFriendPlayer(player)) {
+               if (!player.isDeadOrDying() && player.isAlive()) {
+                  AABB playerBounds = player.getBoundingBox();
+                  if (playerBounds.intersects(expandedBounds)) {
+                     BlockPos playerPos = PlayerStateUtils.getRoundedBlockPosition(
+                        (net.minecraft.world.entity.LivingEntity)(player));
+                     int playerY = playerPos.getY();
+                     if (playerY < blockPos.getY()) {
+                        return true;
                      }
                   }
                }
@@ -68,21 +68,18 @@ public final class TrapMiningSupport {
       this.bodyPartSettings = List.of(headSetting, faceSetting, legsSetting, belowSetting);
    }
 
-   static {
-      speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-   }
-
-   public List collectMiningPositions() {
-      SpeedMineModule speedMineSnapshot = speedMineModule;
+   public List<BlockPos> collectMiningPositions() {
+      SpeedMineModule speedMineSnapshot = getSpeedMineModule();
+      if (speedMineSnapshot == null) {
+         return Collections.emptyList();
+      }
 
       BlockPos miningPos = speedMineSnapshot.getMiningPos();
       if (miningPos == null) {
-         speedMineSnapshot = speedMineModule;
-
          miningPos = speedMineSnapshot.getRebreakPos();
       }
 
-      if (miningPos == null) {
+      if (miningPos == null || ClientAccess.cnclientMinecraft.player == null) {
          return Collections.emptyList();
       }
 

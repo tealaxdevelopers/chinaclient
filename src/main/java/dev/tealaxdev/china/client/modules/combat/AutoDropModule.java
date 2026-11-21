@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -47,7 +38,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 public class AutoDropModule extends PlacementModule {
-   private static SpeedMineModule speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+   private static SpeedMineModule speedMineModule;
    private static final MutableBlockPos supportProbePosition = new MutableBlockPos();
    protected final Setting<Float> targetRangeSetting;
    protected final Setting<Boolean> ignoreNakedsSetting;
@@ -252,6 +243,7 @@ public class AutoDropModule extends PlacementModule {
    }
 
    private boolean isInstantRebreakPosition(BlockPos position) {
+      if (speedMineModule == null) return false;
       float miningDamage = speedMineModule.getMiningProgress();
       Setting<Float> damageSettingRef = speedMineModule.damageSetting;
       Float damageSettingValue = damageSettingRef.getValue();

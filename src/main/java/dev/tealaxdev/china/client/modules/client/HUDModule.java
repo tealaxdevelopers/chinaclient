@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.client;
 
 
@@ -52,7 +43,14 @@ import net.minecraft.world.phys.Vec3;
 
 public class HUDModule extends Module {
 
-   private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+   private static NoRenderModule noRenderModule;
+
+   private static NoRenderModule resolveNoRenderModule() {
+      if (noRenderModule == null) {
+         noRenderModule = ClientContext.getModule(NoRenderModule.class);
+      }
+      return noRenderModule;
+   }
    private final Predicate hudEditorVisible = ignored -> {
       if (ClientAccess.cnclientMinecraft.screen instanceof ClientScreen screen) {
 
@@ -136,30 +134,31 @@ public class HUDModule extends Module {
       if (iconModeSetting.getValue() == HUDModule.EffectIconMode.MOVE
          && !(ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-         Collection activeEffects = player.getActiveEffects();
-         Iterator effects = activeEffects.iterator();
+         if (player != null) {
+            Collection activeEffects = player.getActiveEffects();
+            Iterator effects = activeEffects.iterator();
 
-         while (effects.hasNext()) {
-            MobEffectInstance effectInstance = (MobEffectInstance)effects.next();
-            Holder effectHolder = effectInstance.getEffect();
-            NoRenderModule noRender = noRenderModule;
-            if (noRender.isToggled()) {
-               Setting<Boolean> darknessSetting = noRenderModule.darknessSetting;
-               Boolean hideDarkness = darknessSetting.getValue();
-               if (hideDarkness && effectHolder == MobEffects.DARKNESS) {
-                  continue;
+            while (effects.hasNext()) {
+               MobEffectInstance effectInstance = (MobEffectInstance)effects.next();
+               Holder effectHolder = effectInstance.getEffect();
+               NoRenderModule noRender = noRenderModule;
+               if (noRender != null && noRender.isToggled()) {
+                  Setting<Boolean> darknessSetting = noRender.darknessSetting;
+                  Boolean hideDarkness = darknessSetting.getValue();
+                  if (hideDarkness && effectHolder == MobEffects.DARKNESS) {
+                     continue;
+                  }
                }
-            }
 
-            if (effectRows == 0) {
-               effectRows++;
-            }
+               if (effectRows == 0) {
+                  effectRows++;
+               }
 
-            Holder classifiedEffectHolder = effectInstance.getEffect();
-            MobEffect effect = (MobEffect)classifiedEffectHolder.value();
-            if (!effect.isBeneficial()) {
-
-               effectRows = 2;
+               Holder classifiedEffectHolder = effectInstance.getEffect();
+               MobEffect effect = (MobEffect)classifiedEffectHolder.value();
+               if (!effect.isBeneficial()) {
+                  effectRows = 2;
+               }
             }
          }
       }

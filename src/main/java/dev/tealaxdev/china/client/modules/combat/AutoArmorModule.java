@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.modules.movement.ElytraFlyModule.InfDurabilityChoice;
@@ -89,6 +80,20 @@ import net.minecraft.world.phys.Vec3;
 public class AutoArmorModule extends Module {
    private static ElytraFlyModule elytraFlyModule;
    private static NoSlowModule noSlowModule;
+
+   private static ElytraFlyModule getElytraFly() {
+      if (elytraFlyModule == null) {
+         elytraFlyModule = ClientContext.getModule(ElytraFlyModule.class);
+      }
+      return elytraFlyModule;
+   }
+
+   private static NoSlowModule getNoSlow() {
+      if (noSlowModule == null) {
+         noSlowModule = ClientContext.getModule(NoSlowModule.class);
+      }
+      return noSlowModule;
+   }
    private final Setting<Integer> frequencySetting;
    private final Setting<Integer> delaySetting;
    public final Setting<Boolean> alternativeSetting;
@@ -142,12 +147,14 @@ public class AutoArmorModule extends Module {
       if (this.followElytraRequested) {
          return true;
       }
-      if (elytraFlyModule.isToggled()) {
-         Setting<ModeChoice> modeOption = elytraFlyModule.modeSetting;
-         if (modeOption.getValue() == ElytraFlyModule.ModeChoice.BOUNCE) {
-            Setting<InfDurabilityChoice> durabilityOption = elytraFlyModule.infDurabilitySetting;
-
-            return (durabilityOption.getValue()).isDisabled();
+      ElytraFlyModule ef = getElytraFly();
+      if (ef != null && ef.isToggled()) {
+         Setting<ModeChoice> modeOption = ef.modeSetting;
+         if (modeOption != null && modeOption.getValue() == ElytraFlyModule.ModeChoice.BOUNCE) {
+            Setting<InfDurabilityChoice> durabilityOption = ef.infDurabilitySetting;
+            if (durabilityOption != null) {
+               return (durabilityOption.getValue()).isDisabled();
+            }
          }
       }
 
@@ -284,11 +291,6 @@ public class AutoArmorModule extends Module {
       this.skipNextArmorUpdate = true;
    }
 
-   static {
-      elytraFlyModule = (ElytraFlyModule)ClientContext.getModule(ElytraFlyModule.class);
-      noSlowModule = (NoSlowModule)ClientContext.getModule(NoSlowModule.class);
-   }
-
    private void performArmorUpdates() {
       if (this.skipNextArmorUpdate) {
          this.skipNextArmorUpdate = false;
@@ -319,7 +321,10 @@ public class AutoArmorModule extends Module {
       }
       int appliedChanges = 0;
 
-      noSlowModule.prepareForInventoryAction();
+      NoSlowModule ns = getNoSlow();
+      if (ns != null) {
+         ns.prepareForInventoryAction();
+      }
       for (ArmorSwapAction change : armorChanges) {
          change.execute();
          appliedChanges++;
@@ -448,7 +453,8 @@ public class AutoArmorModule extends Module {
             elytraScore += EnchantmentUtils.getLevel(mending, stack);
          }
 
-         if (elytraFlyModule.getActiveMode() instanceof NewGrimElytraFlyHandler flightMode) {
+         ElytraFlyModule ef = getElytraFly();
+         if (ef != null && ef.getActiveMode() instanceof NewGrimElytraFlyHandler flightMode) {
             if (flightMode.shouldFallWithChestplate()) {
                return -1.0D;
             }

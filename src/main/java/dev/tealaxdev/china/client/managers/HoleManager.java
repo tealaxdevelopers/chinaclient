@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
@@ -64,7 +55,7 @@ public final class HoleManager implements ClientAccess {
       );
    }
 
-   public List getHoles() {
+   public List<HoleInfo> getHoles() {
       return this.holes;
    }
 
@@ -179,7 +170,7 @@ public final class HoleManager implements ClientAccess {
       this.inHole = this.intersectsHole(roundedPosition);
    }
 
-   public void setHoles(List updatedHoles) {
+   public void setHoles(List<HoleInfo> updatedHoles) {
       this.holes = updatedHoles;
    }
 

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.movement;
 
 import dev.tealaxdev.china.client.managers.RotationManager;
@@ -202,6 +193,13 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
       @Override
       public void run() {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return;
+         }
+         MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+         if (gameMode == null) {
+            return;
+         }
          Inventory inventory = player.getInventory();
          int selectedSlot = inventory.getSelectedSlot();
          boolean includeInventory = true;
@@ -211,14 +209,14 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
          );
          if (fireworkSlot.isFound()) {
             InventoryUtils.swapTo(fireworkSlot);
-            MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-            LocalPlayer usePlayer = ClientAccess.cnclientMinecraft.player;
             InteractionHand useHand = fireworkSlot.hand();
-            gameMode.useItem(usePlayer, useHand);
+            gameMode.useItem(player, useHand);
             SwingAction swingAction = SwingAction.INTERACT;
             InteractionHand swingHand = InteractionHand.MAIN_HAND;
             SwingInteractionManager swingManager = ClientContext.swingManager;
-            swingManager.swingPacket(swingHand, swingAction);
+            if (swingManager != null) {
+               swingManager.swingPacket(swingHand, swingAction);
+            }
             InventoryUtils.swapBack(selectedSlot, fireworkSlot);
             ElapsedTimer useTimer = this.lastUseTimer;
 

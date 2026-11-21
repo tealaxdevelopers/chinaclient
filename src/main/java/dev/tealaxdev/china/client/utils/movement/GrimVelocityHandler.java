@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.movement;
 
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
@@ -49,14 +40,21 @@ public class GrimVelocityHandler extends VelocityModeHandler {
       if (target == null || (!this.compensationPending && this.velocityModule.reduceSetting.getValue())) {
          return;
       }
-      this.compensationPending = false;
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      this.compensationPending = false;
       PacketSender.sendPositionRotation(player.getX(), player.getY(), player.getZ(), this.lastSentYaw, this.lastSentPitch, player.onGround());
       PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, target, Direction.DOWN);
    }
 
    private BlockPos findCompensationBlock() {
-      AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return null;
+      }
+      AABB bounds = player.getBoundingBox();
       return BlockPos.betweenClosedStream(bounds).map(BlockPos::immutable)
          .filter(position -> WorldUtils.isAir(position)
             || (WorldUtils.hasFluid(position) && this.velocityModule.reduceSetting.getValue()))
@@ -64,8 +62,11 @@ public class GrimVelocityHandler extends VelocityModeHandler {
    }
 
    private boolean shouldLeaveMotionUnchanged() {
-      boolean noCompensationBlock = this.findCompensationBlock() == null && !this.intersectsNonEmptyBlock;
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return true;
+      }
+      boolean noCompensationBlock = this.findCompensationBlock() == null && !this.intersectsNonEmptyBlock;
       return player.isFallFlying() || PlayerStateUtils.isInCobweb(player) || noCompensationBlock
          || !ClientContext.serverStateManager.hasElapsedSinceSetback(100L);
    }
@@ -74,8 +75,11 @@ public class GrimVelocityHandler extends VelocityModeHandler {
    public void onEntityMotion(
       ClientPacketListenerHandleSetEntityMotionEvent event
    ) {
-      int entityId = event.getEntityId();
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      int entityId = event.getEntityId();
 
       if (entityId == player.getId() && !this.shouldLeaveMotionUnchanged()) {
          event.cancel();

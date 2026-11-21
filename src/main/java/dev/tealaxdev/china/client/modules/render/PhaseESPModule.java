@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -175,6 +166,10 @@ public class PhaseESPModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
+
       this.removeExpiredPositions();
       double playerMinY = ClientAccess.cnclientMinecraft.player.getBoundingBox().minY;
       float roundedPlayerY = (float)Math.round(playerMinY);

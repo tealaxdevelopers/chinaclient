@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.commands;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -31,13 +22,16 @@ import net.minecraft.world.inventory.ContainerInput;
 public class InventoryCommand extends Command {
 
    private int openInventory(CommandContext context) {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return 0;
+      }
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      if (gameMode.isServerControlledInventory()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (gameMode != null && gameMode.isServerControlledInventory()) {
          player.sendOpenInventory();
          return 1;
       } else {
-         InventoryScreen inventoryScreen = new InventoryScreen(ClientAccess.cnclientMinecraft.player);
+         InventoryScreen inventoryScreen = new InventoryScreen(player);
          this.scheduleScreenChange(inventoryScreen);
          return 1;
       }

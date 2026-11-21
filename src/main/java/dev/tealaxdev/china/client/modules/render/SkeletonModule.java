@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -54,9 +45,11 @@ public class SkeletonModule extends Module {
    private final Setting<Float> lineWidthSetting;
    private final Setting<Color> colorSetting;
 
-   static {
-
-      freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
+   private static FreecamModule getFreecamModule() {
+      if (freecamModule == null) {
+         freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
+      }
+      return freecamModule;
    }
 
    private void applyModelPartRotation(PoseStack poseStack, ModelPart part) {
@@ -75,6 +68,9 @@ public class SkeletonModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       PoseStack poseStack = event.getPoseStack();
       float partialTick = event.getPartialTick();
       LineMeshRenderer.begin(poseStack, this.lineWidthSetting.getValue());
@@ -82,9 +78,9 @@ public class SkeletonModule extends Module {
       Iterator<AbstractClientPlayer> players = level.players().iterator();
       while (players.hasNext()) {
          AbstractClientPlayer player = players.next();
-         FreecamModule freecam = freecamModule;
+         FreecamModule freecam = getFreecamModule();
          boolean selfVisible = true;
-         if (!freecam.isToggled()) {
+         if (freecam != null && !freecam.isToggled()) {
             Options options = ClientAccess.cnclientMinecraft.options;
             selfVisible = options.getCameraType() != CameraType.FIRST_PERSON;
          }
@@ -291,6 +287,9 @@ public class SkeletonModule extends Module {
    private Vec3 getCameraRelativePosition(Entity entity, float partialTick) {
       Vec3 entityPosition = entity.getPosition(partialTick);
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return entityPosition;
+      }
       Vec3 cameraPosition = (gameRenderer.getMainCamera()).position();
       return entityPosition.subtract(cameraPosition);
    }

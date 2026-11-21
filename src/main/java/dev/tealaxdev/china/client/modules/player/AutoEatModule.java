@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.player;
 
 import java.util.Set;
@@ -14,6 +5,7 @@ import java.util.Set;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
@@ -140,6 +132,31 @@ public class AutoEatModule extends Module {
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
       LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
       gameMode.handleContainerInput(containerId, containerSlot, hotbarSlot, ContainerInput.SWAP, clickPlayer);
+   }
+
+   @EventHandler
+   private void onLocalPlayerPreTickGapOverride(LocalPlayerPreTickEvent event) {
+      if (this.isWorldUnavailable() || !this.gapOverrideSetting.getValue()
+         || ClientAccess.cnclientMinecraft.screen != null) {
+         return;
+      }
+      if (!this.updateGapOverrideState()) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      if (player.isUsingItem()) {
+         if (player.getUsedItemHand() == InteractionHand.OFF_HAND && this.canGapOverrideEat(player.getUseItem())) {
+            this.eating = true;
+         }
+         return;
+      }
+      if (this.canGapOverrideEat(player.getOffhandItem())) {
+         ClientAccess.cnclientMinecraft.gameMode.useItem(player, InteractionHand.OFF_HAND);
+         this.eating = true;
+      }
    }
 
    @EventHandler
@@ -287,56 +304,39 @@ public class AutoEatModule extends Module {
          return false;
       }
 
-      if (player.isUsingItem()) {
-         // Only the offhand gap keeps the override alive. Never interrupt a
-         // block placement, a bow or a main-hand bite.
-         if (player.getUsedItemHand() == InteractionHand.OFF_HAND
-            && this.canGapOverrideEat(player.getUseItem())) {
-            this.gapOverrideEating = true;
-            this.continueUntilFull = false;
-            this.eating = true;
-            return true;
-         }
+      boolean usingOffhandFood = player.isUsingItem()
+         && player.getUsedItemHand() == InteractionHand.OFF_HAND
+         && this.canGapOverrideEat(player.getUseItem());
+
+      if (usingOffhandFood) {
+         this.gapOverrideEating = true;
+         this.continueUntilFull = false;
+         this.eating = true;
+         return true;
+      }
+
+      if (!this.canGapOverrideEat(player.getOffhandItem())) {
          if (this.gapOverrideEating) {
             this.finishGapOverride();
          }
          return false;
       }
 
-      if (!this.canGapOverrideEat(player.getOffhandItem()) || !this.shouldEatGapOverride()) {
+      boolean useDown = KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse);
+      boolean needsAutoEat = (this.hungerSetting.getValue() != -1 && player.getFoodData().getFoodLevel() <= this.hungerSetting.getValue())
+         || (this.healthSetting.getValue() > 0 && EntityUtils.getPlayerHealthWithAbsorption() <= this.healthSetting.getValue().floatValue());
+
+      if (!useDown && !needsAutoEat) {
          if (this.gapOverrideEating) {
             this.finishGapOverride();
          }
          return false;
       }
 
-      // GapOverride starts on its own: no use key is needed. An active
-      // right-click defers to vanilla for that tick so the two never start the
-      // same bite and produce a double use packet.
       this.gapOverrideEating = true;
       this.continueUntilFull = false;
       this.eating = true;
       return true;
-   }
-
-   private boolean shouldEatGapOverride() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player == null) {
-         return false;
-      }
-      // Do not start an offhand bite while the player is actively using the
-      // right mouse button (placing, interacting, eating); vanilla owns that
-      // input and AutoEat must not send a second use packet.
-      if (KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse)) {
-         return false;
-      }
-      int hungerThreshold = this.hungerSetting.getValue();
-      if (hungerThreshold != -1 && player.getFoodData().getFoodLevel() <= hungerThreshold) {
-         return true;
-      }
-      int healthThreshold = this.healthSetting.getValue();
-      return healthThreshold > 0
-         && EntityUtils.getPlayerHealthWithAbsorption() <= healthThreshold;
    }
 
    private int findGapOverrideFoodSlot() {
@@ -533,7 +533,25 @@ public class AutoEatModule extends Module {
 
    private boolean shouldStopEating() {
       if (this.gapOverrideEating) {
-         return false;
+         if (KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse)) {
+            return false;
+         }
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player != null) {
+            if ((this.hungerSetting.getValue()) != -1) {
+               int foodLevel = player.getFoodData().getFoodLevel();
+               if (foodLevel <= this.hungerSetting.getValue()) {
+                  return false;
+               }
+            }
+            if ((this.healthSetting.getValue()) > 0) {
+               float healthAndAbsorption = EntityUtils.getPlayerHealthWithAbsorption();
+               if (healthAndAbsorption <= this.healthSetting.getValue().floatValue()) {
+                  return false;
+               }
+            }
+         }
+         return true;
       }
       if (this.continueUntilFull && this.isUntilFullEnabled()) {
          return false;

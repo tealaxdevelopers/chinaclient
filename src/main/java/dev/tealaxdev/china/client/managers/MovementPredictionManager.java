@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.utils.movement.PlayerMotionPredictor;
@@ -39,6 +30,9 @@ public final class MovementPredictionManager implements ClientAccess {
          return Vec3.ZERO;
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return Vec3.ZERO;
+      }
       Vec3 motion = player.position().subtract(this.previousPlayerPosition);
       if (player.isSprinting() && !player.isFallFlying()) {
          motion = motion.multiply((double)0.9F, 1.0D, (double)0.9F);
@@ -47,7 +41,11 @@ public final class MovementPredictionManager implements ClientAccess {
    }
 
    public Vec3 getPredictedEyePosition() {
-      return ClientAccess.cnclientMinecraft.player.getEyePosition().add(this.getAdjustedLocalMotion());
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return Vec3.ZERO;
+      }
+      return player.getEyePosition().add(this.getAdjustedLocalMotion());
    }
 
    public MovementPredictionManager() {
@@ -56,11 +54,11 @@ public final class MovementPredictionManager implements ClientAccess {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      this.previousPlayerPosition = new Vec3(
-         ClientAccess.cnclientMinecraft.player.xo,
-         ClientAccess.cnclientMinecraft.player.yo,
-         ClientAccess.cnclientMinecraft.player.zo
-      );
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      this.previousPlayerPosition = new Vec3(player.xo, player.yo, player.zo);
    }
 
    @EventHandler

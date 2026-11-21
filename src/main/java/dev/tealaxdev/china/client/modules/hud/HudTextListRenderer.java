@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.hud;
 
 import dev.tealaxdev.china.client.ClientContext;
@@ -23,7 +14,11 @@ import net.minecraft.util.Mth;
 
 public class HudTextListRenderer extends HudWidgetRenderer {
 
-   private static final HUDModule hudSettings = ClientContext.getModule(HUDModule.class);
+   private static HUDModule hudSettings;
+   private static HUDModule getHudSettings() {
+      if (hudSettings == null) hudSettings = ClientContext.getModule(HUDModule.class);
+      return hudSettings;
+   }
    private final List<? extends HudTextRow> rows;
 
    public HudTextListRenderer(HudWidgetModule widget, HudTextRow row) {
@@ -62,8 +57,10 @@ public class HudTextListRenderer extends HudWidgetRenderer {
          width = 50.0F;
          height = this.getHeight();
       }
-      width *= hudSettings.getTextScale();
-      height *= hudSettings.getTextScale();
+      HUDModule hud = getHudSettings();
+      float scale = hud != null ? hud.getTextScale() : 1.0F;
+      width *= scale;
+      height *= scale;
       float[] dimensions = new float[2];
       dimensions[0] = width;
       dimensions[1] = height;
@@ -73,7 +70,8 @@ public class HudTextListRenderer extends HudWidgetRenderer {
    @Override
    public void render(PoseStack poses, double mouseX, double mouseY) {
       super.render(poses, mouseX, mouseY);
-      float scale = hudSettings.getTextScale();
+      HUDModule hud = getHudSettings();
+      float scale = hud != null ? hud.getTextScale() : 1.0F;
       float rowY = this.getContentY(
          this.getHeight() * scale
       );
@@ -96,7 +94,8 @@ public class HudTextListRenderer extends HudWidgetRenderer {
                0.0F
             );
             poses.scale(scale, scale, 1.0F);
-            row.renderRow(poses, 0.0F, 0.0F, rowColor, hudSettings.shouldDrawTextShadow());
+            boolean shadow = hud != null && hud.shouldDrawTextShadow();
+            row.renderRow(poses, 0.0F, 0.0F, rowColor, shadow);
             if (easedVisibility != 0.0F) {
                rowY += (this.getHeight() * easedVisibility + 1)
                   * this.getVerticalDirection()

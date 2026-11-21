@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.player;
 
 import java.util.Set;
@@ -117,11 +108,6 @@ public class ChestStealerModule extends Module {
    private boolean hasTransferred;
    private boolean transferredThisTick;
    private Slot quickMoveDestination;
-
-   static {
-      chestSearchBar = (ChestSearchBarModule)ClientContext.getModule(ChestSearchBarModule.class);
-   }
-
    @Override
    public void onDisable() {
       this.requestedMode = null;

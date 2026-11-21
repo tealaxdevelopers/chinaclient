@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -14,11 +5,16 @@ import dev.tealaxdev.china.client.modules.render.AmbienceModule;
 import dev.tealaxdev.china.client.ClientContext;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(targets = "net/minecraft/client/Options$2")
 public class Options2Mixin {
-   private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
+   @Unique
+   private static AmbienceModule getAmbience() {
+      AmbienceModule instance = AmbienceModule.getInstance();
+      return instance != null ? instance : ClientContext.getModule(AmbienceModule.class);
+   }
 
    // 26.1.2 names the option parse error lambda$process$0.
    @WrapWithCondition(
@@ -28,7 +24,11 @@ public class Options2Mixin {
    private static boolean shouldLogOptionParseError(
       Logger logger, String message, Object[] arguments
    ) {
-      return ambienceModule.brightnessSetting.getValue()
+      AmbienceModule ambience = getAmbience();
+      if (ambience == null || ambience.brightnessSetting == null) {
+         return true;
+      }
+      return ambience.brightnessSetting.getValue()
          != AmbienceModule.BrightnessChoice.GAMMA;
    }
 }

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.utils.inventory.Kit;
@@ -192,10 +183,13 @@ public final class KitRegistry extends dev.tealaxdev.china.client.managers.Regis
    }
 
    public void captureInventory(String name) {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
       this.getRegistry().removeIf((Predicate<Kit>)existingKit -> existingKit.getName().equalsIgnoreCase(name));
       Kit kit = new Kit(name);
       int slot = 0;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       Inventory inventory = player.getInventory();
       NonNullList inventoryItems = inventory.getNonEquipmentItems();
 

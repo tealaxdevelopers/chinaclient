@@ -72,7 +72,13 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class WorldUtils implements ClientAccess {
-   private static final AutoCrystalModule autoCrystal;
+   private static AutoCrystalModule autoCrystal;
+   private static AutoCrystalModule getAutoCrystal() {
+      if (autoCrystal == null) {
+         autoCrystal = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+      }
+      return autoCrystal;
+   }
    public static final List BASTION_FLOOR_BLOCKS;
    public static final List ANCIENT_CITY_FLOOR_BLOCKS;
    public static final List TRIAL_CHAMBER_FLOOR_BLOCKS;
@@ -119,7 +125,10 @@ public final class WorldUtils implements ClientAccess {
             try {
                blockEntities.addAll(new ArrayList<>(chunk.getBlockEntities().values()));
             } catch (Throwable failure) {
-               autoCrystal.completeCalculation();
+               AutoCrystalModule ac = getAutoCrystal();
+               if (ac != null) {
+                  ac.completeCalculation();
+               }
                break;
             }
          }
@@ -150,7 +159,6 @@ public final class WorldUtils implements ClientAccess {
    }
 
    static {
-      autoCrystal = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
       BASTION_FLOOR_BLOCKS = List.of(Blocks.BLACKSTONE, Blocks.POLISHED_BLACKSTONE_BRICKS, Blocks.GILDED_BLACKSTONE);
       ANCIENT_CITY_FLOOR_BLOCKS = List.of(
          Blocks.DEEPSLATE_BRICKS, Blocks.CRACKED_DEEPSLATE_BRICKS, Blocks.DEEPSLATE_TILES,

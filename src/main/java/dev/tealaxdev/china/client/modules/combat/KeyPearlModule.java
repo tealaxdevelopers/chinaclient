@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -49,10 +40,6 @@ public class KeyPearlModule extends Module {
    private final Setting<Boolean> disableOnElytraSetting;
    private final Setting<Boolean> disableOnRidingSetting;
    private final Setting<Boolean> awaitSetting;
-
-   static {
-      elytrafly = (ElytraFlyModule)ClientContext.getModule(ElytraFlyModule.class);
-   }
 
    @Override
    public void onEnable() {

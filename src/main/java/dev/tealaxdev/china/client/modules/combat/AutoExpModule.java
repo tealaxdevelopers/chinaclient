@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 
@@ -88,11 +79,6 @@ public class AutoExpModule extends Module {
       int durabilityPercent = DamageUtils.getDurabilityPercent(stack);
       Integer stopAtValue = this.stopAtSetting.getValue();
       return durabilityPercent < stopAtValue;
-   }
-
-   static {
-      antiAim = (AntiAimModule)ClientContext.getModule(AntiAimModule.class);
-      elytraFly = (ElytraFlyModule)ClientContext.getModule(ElytraFlyModule.class);
    }
 
    public boolean isActive() {

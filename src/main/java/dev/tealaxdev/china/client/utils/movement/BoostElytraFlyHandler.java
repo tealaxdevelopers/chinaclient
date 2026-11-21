@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.movement;
 
 import dev.tealaxdev.china.client.managers.RotationManager;
@@ -225,6 +216,9 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
    private boolean isEarlyNcpBoost() {
       if (this.module.nCPBoostSetting.getValue()) {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return false;
+         }
          int fallFlyingTicks = player.getFallFlyingTicks();
          if (fallFlyingTicks <= 5) {
             return true;

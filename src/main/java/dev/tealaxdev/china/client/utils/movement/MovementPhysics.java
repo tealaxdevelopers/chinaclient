@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.movement;
 
 import dev.tealaxdev.china.client.render.RenderUtils;
@@ -31,25 +22,36 @@ public class MovementPhysics implements ClientAccess {
    public static float scaledBaseMoveSpeed = baseMoveSpeed * 0.2F;
 
    public static float getMovementYaw() {
-      return getMovementYaw(ClientAccess.cnclientMinecraft.player.getYRot());
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      return player != null ? getMovementYaw(player.getYRot()) : 0.0F;
    }
 
    public static double getJumpBoost() {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (!player.hasEffect(MobEffects.JUMP_BOOST)) {
+      if (player == null || !player.hasEffect(MobEffects.JUMP_BOOST)) {
          return 0.0;
       }
       return (player.getEffect(MobEffects.JUMP_BOOST).getAmplifier() + 1) * 0.1D;
    }
 
    public static float getMovementYaw(float yaw) {
-      double[] motion = getHorizontalMotion(yaw, ClientAccess.cnclientMinecraft.player.input, 1.0D);
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || player.input == null) {
+         return yaw;
+      }
+      double[] motion = getHorizontalMotion(yaw, player.input, 1.0D);
       return (float)(Math.toDegrees(Math.atan2(motion[1], motion[0])) - MathConstants.NINETY_DEGREES);
    }
 
    public static boolean isMovingToward(Player player, Vec3 target) {
+      if (player == null || target == null || !isMoving(player)) {
+         return false;
+      }
       Vec3 velocity = player.getDeltaMovement();
-      if (!isMoving(player)) {
+      if (velocity.x == 0.0D && velocity.z == 0.0D) {
+         velocity = new Vec3(player.getX() - player.xOld, 0.0D, player.getZ() - player.zOld);
+      }
+      if (velocity.x == 0.0D && velocity.z == 0.0D) {
          return false;
       }
       Vec3 forward = player.position().add(velocity.x() * 10000.0D, 0.0, velocity.z() * 10000.0D);
@@ -59,6 +61,9 @@ public class MovementPhysics implements ClientAccess {
 
    public static double applySpeedEffects(boolean includeSlowness, double baseSpeed) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return baseSpeed;
+      }
       double speed = baseSpeed;
       if (player.hasEffect(MobEffects.SPEED)) {
          speed *= 1.0D + 0.2D * (player.getEffect(MobEffects.SPEED).getAmplifier() + 1);
@@ -155,10 +160,17 @@ public class MovementPhysics implements ClientAccess {
          return false;
       }
       if (player instanceof LocalPlayer localPlayer) {
+         if (localPlayer.input == null) {
+            return false;
+         }
          Vec2 movement = localPlayer.input.getMoveVector();
          return movement.y != 0.0F || movement.x != 0.0F;
       }
-      return player.zza != 0.0F || player.xxa != 0.0F;
+      return player.zza != 0.0F
+         || player.xxa != 0.0F
+         || player.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4D
+         || Math.abs(player.getX() - player.xOld) > 0.001D
+         || Math.abs(player.getZ() - player.zOld) > 0.001D;
    }
 
    public static boolean isMovingToward(Vec3 target) {

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.client;
 
 import dev.tealaxdev.china.client.ClientContext;
@@ -34,10 +25,6 @@ public class ColorsModule extends PermanentModule {
       return 1.0F / this.rainbowSpeedSetting.getValue();
    }
 
-   static {
-      searchModule = ClientContext.getModule(SearchModule.class);
-   }
-
    public static void bindSearchModule(ModuleRegistry registry) {
       searchModule = (SearchModule)registry.getModule(SearchModule.class);
    }
@@ -50,7 +37,7 @@ public class ColorsModule extends PermanentModule {
       this.enemyColorSetting = this.add(new ColorSetting("EnemyColor", new Color(-4980736, true)));
       this.schemeSetting = this.add(new EnumSetting<>("Scheme", ColorsSchemeChoice.NORMAL));
       this.schemeSetting.setChangeCallback(() -> {
-         if (searchModule.isToggled()) searchModule.restartSearch();
+         if (searchModule != null && searchModule.isToggled()) searchModule.restartSearch();
       });
    }
 }

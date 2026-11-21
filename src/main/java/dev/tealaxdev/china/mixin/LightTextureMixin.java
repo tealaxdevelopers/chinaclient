@@ -1,18 +1,8 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.tealaxdev.china.client.modules.render.AmbienceModule;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.ClientRenderPipelines;
 import java.awt.Color;
 import net.minecraft.client.renderer.Lightmap;
@@ -25,7 +15,11 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(Lightmap.class)
 public class LightTextureMixin {
-   private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
+   @Unique
+   private static AmbienceModule getAmbience() {
+      return AmbienceModule.getInstance();
+   }
+
    @Unique
    private static final Vector3f lightmapTint = new Vector3f();
 
@@ -34,18 +28,17 @@ public class LightTextureMixin {
       at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;LIGHTMAP:Lcom/mojang/blaze3d/pipeline/RenderPipeline;")
    )
    private RenderPipeline overrideLightmapPipeline(RenderPipeline originalPipeline) {
-      if (ambienceModule.isToggled()
-         && ambienceModule.brightnessSetting.getValue()
-            == AmbienceModule.BrightnessChoice.SCREEN) {
-         return ClientRenderPipelines.AMBIENCE;
-      } else {
-         return ambienceModule.isToggled()
-               && ambienceModule.occlusionSetting.getValue()
-               && ambienceModule.occlusionSetting
-                  .isVisible()
-            ? ClientRenderPipelines.OCCLUSION
-            : originalPipeline;
+      AmbienceModule ambience = getAmbience();
+      if (ambience == null || !ambience.isToggled()) {
+         return originalPipeline;
       }
+      if (ambience.brightnessSetting.getValue() == AmbienceModule.BrightnessChoice.SCREEN) {
+         return ClientRenderPipelines.AMBIENCE;
+      }
+      if (ambience.occlusionSetting.getValue() && ambience.occlusionSetting.isVisible()) {
+         return ClientRenderPipelines.OCCLUSION;
+      }
+      return originalPipeline;
    }
 
    @ModifyArgs(
@@ -57,24 +50,25 @@ public class LightTextureMixin {
       )
    )
    private void overrideLightmapTint(Args arguments) {
-      boolean tintEnabled = ambienceModule.brightnessSetting.getValue()
-            == AmbienceModule.BrightnessChoice.SCREEN
-         || ambienceModule.occlusionSetting.getValue()
-            && ambienceModule.occlusionSetting
-               .isVisible();
-      Color tintColor = ambienceModule.brightnessSetting.getValue()
-            == AmbienceModule.BrightnessChoice.SCREEN
-         ? ambienceModule.colorSetting.getValue()
-         : ambienceModule.occlusionColorSetting.getValue();
-      if (ambienceModule.isToggled() && tintEnabled) {
+      AmbienceModule ambience = getAmbience();
+      if (ambience == null || !ambience.isToggled()) {
+         return;
+      }
+      boolean tintEnabled = ambience.brightnessSetting.getValue() == AmbienceModule.BrightnessChoice.SCREEN
+         || (ambience.occlusionSetting.getValue() && ambience.occlusionSetting.isVisible());
+      if (!tintEnabled) {
+         return;
+      }
+      Color tintColor = ambience.brightnessSetting.getValue() == AmbienceModule.BrightnessChoice.SCREEN
+         ? ambience.colorSetting.getValue()
+         : ambience.occlusionColorSetting.getValue();
+      if (tintColor != null) {
          arguments.set(
             0,
             lightmapTint.set(
-                  tintColor.getRed(), tintColor.getGreen(), tintColor.getBlue()
-               )
-               .div(255.0F)
+               tintColor.getRed(), tintColor.getGreen(), tintColor.getBlue()
+            ).div(255.0F)
          );
       }
    }
-
 }

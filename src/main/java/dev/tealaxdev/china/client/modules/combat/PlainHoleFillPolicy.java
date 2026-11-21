@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -29,17 +20,25 @@ public class PlainHoleFillPolicy implements ClientAccess {
       this.holeFillModule = holeFillModule;
    }
 
-   static {
-      speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+   private static SpeedMineModule getSpeedMineModule() {
+      if (speedMineModule == null) {
+         speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+      }
+      return speedMineModule;
    }
 
    public boolean shouldFill(HoleInfo hole) {
-      if (speedMineModule.isToggled()) {
-         Setting<SpeedMineRebreakChoice> rebreakSettingRef = speedMineModule.rebreakSetting;
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return false;
+      }
 
-         if (rebreakSettingRef.getValue() == SpeedMineRebreakChoice.INSTANT) {
-            if (speedMineModule.getMiningPos() != null) {
-               BlockPos miningPos = speedMineModule.getMiningPos();
+      SpeedMineModule sm = getSpeedMineModule();
+      if (sm != null && sm.isToggled()) {
+         Setting<SpeedMineRebreakChoice> rebreakSettingRef = sm.rebreakSetting;
+
+         if (rebreakSettingRef != null && rebreakSettingRef.getValue() == SpeedMineRebreakChoice.INSTANT) {
+            BlockPos miningPos = sm.getMiningPos();
+            if (miningPos != null) {
                Vec3 miningCenter = miningPos.getCenter();
                AABB miningBoundsSnapshot = hole.bounds();
                if (miningBoundsSnapshot.contains(miningCenter)) {
@@ -75,8 +74,8 @@ public class PlainHoleFillPolicy implements ClientAccess {
    }
 
    public static void connectSpeedMineModule(ModuleRegistry registry) {
-      speedMineModule = (SpeedMineModule)registry.getModule(
-         SpeedMineModule.class
-      );
+      if (registry != null) {
+         speedMineModule = (SpeedMineModule)registry.getModule(SpeedMineModule.class);
+      }
    }
 }

@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.world;
 
 import dev.tealaxdev.china.client.managers.CrystalInteractionManager;
@@ -494,27 +485,39 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static void attackEntity(Entity entity) {
+      if (entity == null) {
+         return;
+      }
       CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
+      if (attackManagerSnapshot == null) {
+         return;
+      }
       int entityId = entity.getId();
 
       if (attackManagerSnapshot.attackEntity(entityId)) {
-         if (killEffects.isToggled() && entity instanceof Player) {
-            KillEffectsModule effectsSnapshot = killEffects;
-            Player targetPlayer = (Player)entity;
-            effectsSnapshot.trackTarget(targetPlayer);
+         if (killEffects != null && killEffects.isToggled() && entity instanceof Player targetPlayer) {
+            killEffects.trackTarget(targetPlayer);
          }
 
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-         player.resetOnlyAttackStrengthTicker();
+         if (player != null) {
+            player.resetOnlyAttackStrengthTicker();
+         }
       }
    }
 
    public static void interactWithEntity(Entity entity, InteractionHand hand) {
+      if (entity == null) {
+         return;
+      }
       MultiPlayerGameMode gameModeSnapshot = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+      if (gameModeSnapshot == null || playerSnapshot == null) {
+         return;
+      }
       EntityHitResult hitResultSnapshot = new EntityHitResult(entity);
       gameModeSnapshot.interact(playerSnapshot, entity, hitResultSnapshot, hand);
-      ClientAccess.cnclientMinecraft.player.swing(hand);
+      playerSnapshot.swing(hand);
    }
 
    public static BlockPos findSupportPosition(

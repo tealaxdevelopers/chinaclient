@@ -40,12 +40,8 @@ public class GrimSpeedHandler extends SpeedModeHandler {
       super(speedModule);
    }
 
-   static {
-      antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
-   }
-
    private boolean intersectsNearbyEntity(Entity entity) {
-      boolean strictBounds = antiCheatModule.is2b2tEnabled();
+      boolean strictBounds = antiCheatModule != null && antiCheatModule.is2b2tEnabled();
       AABB entityBounds = entity.getBoundingBox();
       AABB playerBounds = this.lastPlayerBounds;
       AABB expandedPlayerBounds = strictBounds
