@@ -3,9 +3,11 @@ package dev.tealaxdev.china.client.modules.hud;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.modules.HudWidgetModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
+import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.StringSetting;
 import dev.tealaxdev.china.client.settings.options.HudAnchor;
+import dev.tealaxdev.china.client.settings.options.WatermarkMode;
 import dev.tealaxdev.china.client.config.LegacyBranding;
 import dev.tealaxdev.china.client.CNClient;
 
@@ -17,8 +19,9 @@ import net.minecraft.network.chat.MutableComponent;
 
 public class WatermarkModule extends HudWidgetModule {
    private static boolean aprilFoolsDay;
+   public final Setting<WatermarkMode> modeSetting;
    public final Setting<Boolean> versionColorSetting;
-   private final Setting<String> textSetting;
+   public final Setting<String> textSetting;
 
    private String getVersionSuffix() {
       return " v" + ClientAccess.getVersion();
@@ -33,6 +36,20 @@ public class WatermarkModule extends HudWidgetModule {
    public String getVersionText() {
       String version = ClientAccess.getVersion();
       return "v" + version;
+   }
+
+   public String getClientName() {
+      if (this.modeSetting != null && this.modeSetting.getValue() == WatermarkMode.CUSTOM) {
+         String customText = this.textSetting.getValue();
+         if (customText != null) {
+            String canonical = LegacyBranding.canonicalBrandText(customText);
+            String trimmed = canonical != null ? canonical.trim() : "";
+            if (!trimmed.isEmpty()) {
+               return trimmed;
+            }
+         }
+      }
+      return CNClient.NAME;
    }
 
    private Component buildWatermarkText() {
@@ -50,18 +67,16 @@ public class WatermarkModule extends HudWidgetModule {
          versionComponent.withStyle(versionColor);
       }
 
-      // Also normalize at render time: an unmigrated/legacy config must never
-      // paint the old cnclient/mio brand in-world.
-      String configuredText = LegacyBranding.canonicalBrandText(this.textSetting.getValue());
-      String trimmedText = configuredText.trim();
-      MutableComponent watermark = Component.literal(trimmedText);
+      String clientName = this.getClientName();
+      MutableComponent watermark = Component.literal(clientName);
       return watermark.append(versionComponent);
    }
 
    public WatermarkModule() {
       super("Watermark", new String[0]);
+      this.modeSetting = this.add(new EnumSetting<>("Mode", WatermarkMode.DEFAULT));
       this.versionColorSetting = this.add(new BooleanSetting("VersionColor", true));
-      this.textSetting = this.add(new StringSetting("Text", "cnclient"));
+      this.textSetting = this.add(new StringSetting("Text", "cnclient", value -> this.modeSetting.getValue() == WatermarkMode.CUSTOM));
       HudTextRow textRow = new HudTextRow(this::buildWatermarkText, () -> true);
       this.setRenderer(new HudTextListRenderer(this, textRow));
       this.getRenderer().setAnchor(HudAnchor.TOP_LEFT);

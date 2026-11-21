@@ -14,9 +14,11 @@ import dev.tealaxdev.china.client.render.DynamicColorStyle;
 
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.CNClient;
 import dev.tealaxdev.china.client.managers.CommandRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.client.NotificationsModule;
+import dev.tealaxdev.china.client.modules.hud.WatermarkModule;
 
 import java.awt.Color;
 import java.nio.ByteBuffer;
@@ -60,9 +62,11 @@ public final class ChatUtils implements ClientAccess {
    }
 
    public static Component createPrefix() {
+      WatermarkModule watermark = ClientContext.getModule(WatermarkModule.class);
+      String clientName = watermark != null ? watermark.getClientName() : CNClient.NAME;
       return Component.empty()
          .append(Component.literal("[").withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, NOTIFICATIONS::getBracketColor)))
-         .append(Component.literal("cnclient").withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, NOTIFICATIONS::getWatermarkColor)))
+         .append(Component.literal(clientName).withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, NOTIFICATIONS::getWatermarkColor)))
          .append(Component.literal("]").withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, NOTIFICATIONS::getBracketColor)));
    }
 

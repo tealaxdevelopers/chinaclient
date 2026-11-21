@@ -49,7 +49,7 @@ public class TitleScreenMixin extends Screen {
          String versionText = ChatFormatting.WHITE + watermarkModule.getVersionText();
          graphics.text(
             client.font,
-            "cnclient " + versionText,
+            watermarkModule.getClientName() + " " + versionText,
             2,
             2,
             ARGB.color(1.0F, hudColor)
