@@ -24,6 +24,7 @@ import dev.tealaxdev.china.client.render.GlowyShaderPipeline;
 import dev.tealaxdev.china.client.render.NoOpOutlineBufferSource;
 import dev.tealaxdev.china.client.render.RainbowShaderPass;
 import dev.tealaxdev.china.client.render.ReloadableShaderPass;
+import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.ShaderPass;
 import dev.tealaxdev.china.client.render.SkyboxShaderPass;
 import dev.tealaxdev.china.client.render.SolidShaderPass;
@@ -81,6 +82,9 @@ public final class ShaderRegistry implements ClientAccess {
    }
 
    public ShaderRegistry() {
+      if (RenderUtils.isVulkan()) {
+         return;
+      }
 
       this.register("outline", new ESPOutlineShaderPass());
 
@@ -127,7 +131,11 @@ public final class ShaderRegistry implements ClientAccess {
 
    public void render(String id, Runnable draw) {
       ShaderPass pass = this.getPass(id);
-      pass.render(draw);
+      if (pass != null) {
+         pass.render(draw);
+      } else if (draw != null) {
+         draw.run();
+      }
    }
 
    public static void finishFeatureRendering() {

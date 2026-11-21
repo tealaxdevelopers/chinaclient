@@ -10,6 +10,7 @@
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.render.RenderState;
+import dev.tealaxdev.china.client.render.RenderUtils;
 
 import com.mojang.blaze3d.opengl.GlStateManager;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
@@ -23,9 +24,13 @@ public final class RenderStateManager {
    public static final RenderState BLENDED_SMOOTH_LINES = entering -> {
       if (entering) {
          GlStateManager._enableBlend();
-         GL32C.glEnable(GL32C.GL_LINE_SMOOTH);
+         if (!RenderUtils.isVulkan()) {
+            GL32C.glEnable(GL32C.GL_LINE_SMOOTH);
+         }
       } else {
-         GL32C.glDisable(GL32C.GL_LINE_SMOOTH);
+         if (!RenderUtils.isVulkan()) {
+            GL32C.glDisable(GL32C.GL_LINE_SMOOTH);
+         }
          GlStateManager._disableBlend();
       }
    };
@@ -33,11 +38,15 @@ public final class RenderStateManager {
       if (entering) {
          GlStateManager._depthMask(false);
          GlStateManager._disableDepthTest();
-         GL20C.glDepthRange(0.0, 0.1);
+         if (!RenderUtils.isVulkan()) {
+            GL20C.glDepthRange(0.0, 0.1);
+         }
       } else {
          GlStateManager._depthMask(true);
          GlStateManager._enableDepthTest();
-         GL20C.glDepthRange(0.0, 1.0);
+         if (!RenderUtils.isVulkan()) {
+            GL20C.glDepthRange(0.0, 1.0);
+         }
       }
    };
    public static final RenderState POLYGON_OFFSET = entering -> {

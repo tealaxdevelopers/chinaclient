@@ -68,7 +68,19 @@ public final class RenderUtils implements ClientAccess {
       return ClientAccess.cnclientMinecraft.renderBuffers().bufferSource();
    }
 
+   private static Boolean vulkanActive = null;
+
+   public static boolean isVulkan() {
+      if (vulkanActive == null) {
+         vulkanActive = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod");
+      }
+      return vulkanActive;
+   }
+
    public static void setLineSmoothing(boolean enabled) {
+      if (isVulkan()) {
+         return;
+      }
       if (enabled) {
          GL32C.glEnable(GL32C.GL_LINE_SMOOTH);
       } else {
@@ -88,6 +100,9 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void setLineWidth(float width) {
+      if (isVulkan()) {
+         return;
+      }
       GL32C.glLineWidth(width);
    }
 

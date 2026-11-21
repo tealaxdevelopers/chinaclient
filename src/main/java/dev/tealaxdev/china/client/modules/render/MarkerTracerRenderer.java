@@ -204,10 +204,14 @@ public final class MarkerTracerRenderer extends TracerRenderer {
             }
          }
 
-         GL11C.glEnable(2881);
+         if (!RenderUtils.isVulkan()) {
+            GL11C.glEnable(2881);
+         }
          MeshDrawContext.setRenderType(ClientRenderTypes.guiTriangles());
          MeshDrawContext.getBuffer().draw();
-         GL11C.glDisable(2881);
+         if (!RenderUtils.isVulkan()) {
+            GL11C.glDisable(2881);
+         }
       }
    }
 
