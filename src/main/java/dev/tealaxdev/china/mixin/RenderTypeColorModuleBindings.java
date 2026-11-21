@@ -14,7 +14,7 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-@Mixin(RenderType.class)
+@Mixin(value = RenderType.class, priority = 1500)
 public interface RenderTypeColorModuleBindings {
    @Invoker(value = "cnclient$bindRenderTypeColorModules", remap = false)
    static void bind(ModuleRegistry registry) {
