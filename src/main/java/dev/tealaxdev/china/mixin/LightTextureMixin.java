@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.tealaxdev.china.client.modules.render.AmbienceModule;
 import dev.tealaxdev.china.client.render.ClientRenderPipelines;
+import dev.tealaxdev.china.client.render.RenderUtils;
 import java.awt.Color;
 import net.minecraft.client.renderer.Lightmap;
 import org.joml.Vector3f;
@@ -28,6 +29,9 @@ public class LightTextureMixin {
       at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/RenderPipelines;LIGHTMAP:Lcom/mojang/blaze3d/pipeline/RenderPipeline;")
    )
    private RenderPipeline overrideLightmapPipeline(RenderPipeline originalPipeline) {
+      if (RenderUtils.isVulkan()) {
+         return originalPipeline;
+      }
       AmbienceModule ambience = getAmbience();
       if (ambience == null || !ambience.isToggled()) {
          return originalPipeline;
@@ -50,6 +54,9 @@ public class LightTextureMixin {
       )
    )
    private void overrideLightmapTint(Args arguments) {
+      if (RenderUtils.isVulkan()) {
+         return;
+      }
       AmbienceModule ambience = getAmbience();
       if (ambience == null || !ambience.isToggled()) {
          return;
