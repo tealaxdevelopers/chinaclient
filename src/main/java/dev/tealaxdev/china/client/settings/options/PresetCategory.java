@@ -331,29 +331,15 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
       }
 
       boolean isVisualSetting(Setting<?> setting) {
-         String settingName = setting.getName();
-
-         if (settingName.equalsIgnoreCase("render")) {
+         if (setting instanceof ColorSetting) {
             return true;
          }
-
-         settingName = setting.getName();
-
-         if (settingName.equalsIgnoreCase("linewidth")) {
-            return true;
-         }
-
-         settingName = setting.getName();
-
-         if (!settingName.equalsIgnoreCase("colormode")) {
-            settingName = setting.getName();
-
-            if (!settingName.equalsIgnoreCase("rendermode")) {
-               return setting instanceof ColorSetting;
-            }
-         }
-
-         return true;
+         String settingName = setting.getName().toLowerCase(Locale.ROOT);
+         return settingName.contains("render") || settingName.contains("color") || settingName.contains("line") 
+             || settingName.contains("width") || settingName.contains("fill") || settingName.contains("outline")
+             || settingName.contains("alpha") || settingName.contains("fade") || settingName.contains("glow")
+             || settingName.contains("blur") || settingName.contains("box") || settingName.contains("visual")
+             || settingName.contains("draw") || settingName.contains("mode") || settingName.contains("esp");
       }
 
    },
@@ -421,15 +407,24 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
    }
 
    public static PresetCategory findByName(String name) {
-
+      if (name == null) {
+         return null;
+      }
       for (PresetCategory category : values()) {
          String categoryName = category.getName();
          if (categoryName.equalsIgnoreCase(name)) {
             return category;
          }
       }
-
-      return null;
+      String lower = name.toLowerCase(Locale.ROOT);
+      return switch (lower) {
+         case "visual", "render", "renders" -> VISUALS;
+         case "color", "colour", "colours" -> COLORS;
+         case "bind", "keybind", "keybinds" -> BINDS;
+         case "module" -> MODULES;
+         case "macros" -> MACRO;
+         default -> null;
+      };
    }
 
 }

@@ -61,11 +61,11 @@ public final class CrystalPlacementValidator implements ClientAccess {
       boolean clearSpace;
       if (this.useServerBlocks) {
          clearSpace = ClientContext.worldStateManager.isServerAir(crystalSpace)
-            || crystalSpace.equals(ClientContext.worldStateManager.getUnconfirmedBreak());
-      } else if (spaceBlock instanceof AirBlock) {
-         clearSpace = true;
+            || (crystalSpace.equals(ClientContext.worldStateManager.getUnconfirmedBreak())
+                && spaceBlock != Blocks.BEDROCK
+                && spaceBlock != Blocks.OBSIDIAN);
       } else {
-         clearSpace = crystalSpace.equals(ClientContext.worldStateManager.getUnconfirmedBreak());
+         clearSpace = spaceBlock instanceof AirBlock;
       }
 
       FluidState fluid = spaceState.getFluidState();

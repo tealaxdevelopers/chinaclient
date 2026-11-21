@@ -82,16 +82,24 @@ public final class ColorSetting extends Setting<Color> {
 
    @Override
    public void fromJson(JsonElement json) {
-      if (json.isJsonArray()) {
-         ColorJsonConverter codec = this.colorCodec;
-         this.setColor(codec.fromJson(json));
-      } else {
+      if (json == null || json.isJsonNull()) {
+         return;
+      }
+      if (json.isJsonArray() || json.isJsonPrimitive()) {
+         this.setColor(this.colorCodec.fromJson(json));
+      } else if (json.isJsonObject()) {
          JsonObject object = json.getAsJsonObject();
-         ColorJsonConverter codec = this.colorCodec;
-         JsonElement rgba = object.get("rgba");
-         this.setColor(codec.fromJson(rgba));
-         this.setRainbow(object.get("rainbow").getAsBoolean());
-         this.setSynced(object.get("sync").getAsBoolean());
+         if (object.has("rgba")) {
+            this.setColor(this.colorCodec.fromJson(object.get("rgba")));
+         } else {
+            this.setColor(this.colorCodec.fromJson(object));
+         }
+         if (object.has("rainbow") && object.get("rainbow").isJsonPrimitive()) {
+            this.setRainbow(object.get("rainbow").getAsBoolean());
+         }
+         if (object.has("sync") && object.get("sync").isJsonPrimitive()) {
+            this.setSynced(object.get("sync").getAsBoolean());
+         }
       }
    }
 

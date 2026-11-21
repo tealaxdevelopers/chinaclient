@@ -47,7 +47,7 @@ public final class ModulePresetFilter {
                   while (settingEntries.hasNext()) {
                      Entry settingEntry = (Entry)settingEntries.next();
                      JsonElement settingValue = (JsonElement)settingEntry.getValue();
-                     if (settingValue.isJsonObject()) {
+                     if (settingValue.isJsonObject() && !isColorElement(settingValue)) {
                         nestedSettingKeys.add((String)settingEntry.getKey());
                      }
                   }
@@ -135,7 +135,32 @@ public final class ModulePresetFilter {
       }
    }
 
+   public static boolean isColorElement(JsonElement settingValue) {
+      if (settingValue == null) {
+         return false;
+      }
+      if (settingValue.isJsonArray() && settingValue.getAsJsonArray().size() >= 3) {
+         return true;
+      }
+      if (settingValue.isJsonObject()) {
+         JsonObject obj = settingValue.getAsJsonObject();
+         return obj.has("rgba") || obj.has("rainbow") || obj.has("sync") 
+             || (obj.has("red") && obj.has("green") && obj.has("blue"))
+             || (obj.has("r") && obj.has("g") && obj.has("b"));
+      }
+      return false;
+   }
+
    public boolean isVisualSetting(String settingName, JsonElement settingValue) {
-      return settingName.equalsIgnoreCase("render") || settingName.equalsIgnoreCase("linewidth") || settingValue.isJsonObject();
+      if (isColorElement(settingValue)) {
+         return true;
+      }
+      String name = settingName.toLowerCase(java.util.Locale.ROOT);
+      return name.contains("render") || name.contains("color") || name.contains("line") 
+          || name.contains("width") || name.contains("fill") || name.contains("outline")
+          || name.contains("alpha") || name.contains("fade") || name.contains("glow")
+          || name.contains("blur") || name.contains("box") || name.contains("visual")
+          || name.contains("draw") || name.contains("mode") || name.contains("esp")
+          || settingValue.isJsonObject();
    }
 }

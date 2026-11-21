@@ -19,6 +19,7 @@ import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
+import dev.tealaxdev.china.client.modules.exploit.GhostBlockModule;
 import dev.tealaxdev.china.client.settings.options.DimensionType;
 import dev.tealaxdev.china.client.utils.entity.SwingAction;
 import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
@@ -188,6 +189,13 @@ public final class WorldStateManager implements ClientAccess {
       if (this.ghostBlocks.containsKey(key)) {
          return false;
       }
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level != null) {
+         BlockState clientState = level.getBlockState(key);
+         if (clientState.is(Blocks.BEDROCK)) {
+            return false;
+         }
+      }
       PendingPlacement placement = this.pendingPlacements.get(key);
       long placementTime = placement != null ? placement.createdAtMillis() : Long.MIN_VALUE;
       Long breakTimestamp = this.serverAirPositions.get(key);
@@ -197,9 +205,11 @@ public final class WorldStateManager implements ClientAccess {
          return block != null && block.defaultBlockState().isAir();
       }
       if (breakTime != Long.MIN_VALUE) {
+         if (level != null && level.getBlockState(key).is(Blocks.OBSIDIAN)) {
+            return false;
+         }
          return true;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
       return level != null && level.getBlockState(key).isAir();
    }
 
@@ -423,7 +433,15 @@ public final class WorldStateManager implements ClientAccess {
          // remove it before it sends the block update back, so keep the position
          // as server-side air until the confirmation arrives.
          if (actionPacket.getAction() == Action.STOP_DESTROY_BLOCK) {
-            this.serverAirPositions.put(actionPacket.getPos().immutable(), System.currentTimeMillis());
+            BlockPos pos = actionPacket.getPos().immutable();
+            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            if (level != null) {
+               BlockState state = level.getBlockState(pos);
+               if (state.is(Blocks.OBSIDIAN) || state.is(Blocks.BEDROCK)) {
+                  return;
+               }
+            }
+            this.serverAirPositions.put(pos, System.currentTimeMillis());
          }
          return;
       }
@@ -488,7 +506,7 @@ public final class WorldStateManager implements ClientAccess {
       ServerboundUseItemOnPacket packet
    ) {
       AutoCrystalModule autoCrystal = ClientContext.getModule(AutoCrystalModule.class);
-      if (autoCrystal == null || !autoCrystal.serverBlockPosSetting.getValue()) {
+      if (autoCrystal == null || !autoCrystal.isToggled() || !autoCrystal.serverBlockPosSetting.getValue()) {
          return false;
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
@@ -503,6 +521,12 @@ public final class WorldStateManager implements ClientAccess {
       }
       BlockPos clicked = packet.getHitResult().getBlockPos();
       if (!level.isLoaded(clicked) || !level.isLoaded(clicked.below())) {
+         return false;
+      }
+      // Never retarget if the clicked block itself is already solid obsidian or bedrock!
+      // Clicking obsidian places the crystal ON TOP of it; retargeting to below() puts it INSIDE.
+      BlockState clickedState = level.getBlockState(clicked);
+      if (clickedState.is(Blocks.OBSIDIAN) || clickedState.is(Blocks.BEDROCK)) {
          return false;
       }
       if (!this.isServerAir(clicked) || !this.isServerBedrockOrObsidian(clicked.below())) {
@@ -531,7 +555,7 @@ public final class WorldStateManager implements ClientAccess {
       ServerboundInteractPacket packet
    ) {
       AutoCrystalModule autoCrystal = ClientContext.getModule(AutoCrystalModule.class);
-      if (autoCrystal == null || !autoCrystal.serverBlockPosSetting.getValue()) {
+      if (autoCrystal == null || !autoCrystal.isToggled() || !autoCrystal.serverBlockPosSetting.getValue()) {
          return false;
       }
       InteractionHand hand = packet.hand();
@@ -609,6 +633,13 @@ public final class WorldStateManager implements ClientAccess {
       PacketEvent.Send event,
       ServerboundUseItemPacket packet
    ) {
+      AutoCrystalModule autoCrystal = ClientContext.getModule(AutoCrystalModule.class);
+      boolean crystalActive = autoCrystal != null && autoCrystal.isToggled() && autoCrystal.serverBlockPosSetting.getValue();
+      GhostBlockModule ghostBlock = ClientContext.getModule(GhostBlockModule.class);
+      boolean ghostActive = ghostBlock != null && ghostBlock.isToggled();
+      if (!crystalActive && !ghostActive) {
+         return false;
+      }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       if (player == null || level == null) {
@@ -748,6 +779,23 @@ public final class WorldStateManager implements ClientAccess {
       }
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       if (level == null) {
+         return;
+      }
+      AutoCrystalModule autoCrystal = ClientContext.getModule(AutoCrystalModule.class);
+      boolean crystalGhost = autoCrystal != null && autoCrystal.isToggled()
+         && autoCrystal.serverBlockPosSetting.getValue() && autoCrystal.ghostBaseSetting.getValue();
+      GhostBlockModule ghostBlock = ClientContext.getModule(GhostBlockModule.class);
+      boolean ghostActive = ghostBlock != null && ghostBlock.isToggled();
+      if (!crystalGhost && !ghostActive) {
+         synchronized (this.ghostBlocks) {
+            for (Map.Entry<BlockPos, BlockState> entry : this.ghostBlocks.entrySet()) {
+               BlockPos pos = entry.getKey();
+               if (level.isLoaded(pos)) {
+                  level.setBlockAndUpdate(pos, entry.getValue());
+               }
+            }
+            this.ghostBlocks.clear();
+         }
          return;
       }
       List<BlockPos> positions;

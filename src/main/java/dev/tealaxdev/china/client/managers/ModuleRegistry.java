@@ -310,6 +310,9 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
                JsonObject configObject = config.getAsJsonObject();
                String moduleConfigName = module.getConfigName();
                JsonElement moduleConfig = dev.tealaxdev.china.client.config.LegacyBranding.findModuleConfig(configObject, moduleConfigName);
+               if (moduleConfig == null || moduleConfig.isJsonNull()) {
+                  continue;
+               }
                module.fromJson(moduleConfig);
             } catch (Exception ignoredFailure) {
             }

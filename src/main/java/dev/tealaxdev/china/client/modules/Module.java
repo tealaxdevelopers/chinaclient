@@ -139,6 +139,24 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       return languageTable.getTranslationOrDefault(translationKey, defaultDescription);
    }
 
+   private static JsonElement findSettingJson(JsonObject settingsJson, String targetName) {
+      if (settingsJson.has(targetName)) {
+         return settingsJson.get(targetName);
+      }
+      String cleanTarget = targetName.replace(" ", "").replace("-", "").replace("_", "").toLowerCase(java.util.Locale.ROOT);
+      for (java.util.Map.Entry<String, JsonElement> entry : settingsJson.entrySet()) {
+         String key = entry.getKey();
+         if (key.equalsIgnoreCase(targetName)) {
+            return entry.getValue();
+         }
+         String cleanKey = key.replace(" ", "").replace("-", "").replace("_", "").toLowerCase(java.util.Locale.ROOT);
+         if (cleanKey.equals(cleanTarget)) {
+            return entry.getValue();
+         }
+      }
+      return null;
+   }
+
    @Override
    public void fromJson(JsonElement json) {
       json = dev.tealaxdev.china.client.config.LegacyBranding.migrateModule(getName(), json);
@@ -149,11 +167,15 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
          Iterator<Setting<?>> settingsIterator = this.getSettings().iterator();
          while (settingsIterator.hasNext()) {
             Setting<?> setting = settingsIterator.next();
-            if (setting.isExcludedFromConfig() || !settingsJson.has(setting.getConfigName())) {
+            if (setting.isExcludedFromConfig()) {
+               continue;
+            }
+            JsonElement settingJson = findSettingJson(settingsJson, setting.getConfigName());
+            if (settingJson == null) {
                continue;
             }
             try {
-               setting.fromJson(settingsJson.get(setting.getConfigName()));
+               setting.fromJson(settingJson);
             } catch (Exception invalidSetting) {
             }
          }

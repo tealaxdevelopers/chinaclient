@@ -31,10 +31,15 @@ public final class LegacyBranding {
         if (config.has(moduleName)) {
             return config.get(moduleName);
         }
+        for (java.util.Map.Entry<String, JsonElement> entry : config.entrySet()) {
+            if (entry.getKey().equalsIgnoreCase(moduleName)) {
+                return entry.getValue();
+            }
+        }
         return switch (moduleName) {
-            case "Avoid" -> config.get("AntiVoid");
-            case "AutoTemplate" -> config.get("AutoUpgrade");
-            case "WebhookNotifs" -> config.get("DiscordNotifs");
+            case "Avoid" -> findModuleConfig(config, "AntiVoid");
+            case "AutoTemplate" -> findModuleConfig(config, "AutoUpgrade");
+            case "WebhookNotifs" -> findModuleConfig(config, "DiscordNotifs");
             default -> null;
         };
     }
