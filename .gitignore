@@ -23,6 +23,10 @@ auth.properties
 *.token
 *.auth
 
+# Multi-version build artifacts and local state
+release/
+.active-version
+
 # pb-bootstrap runtime and downloaded files
 tools/pb-bootstrap/skymc-files/
 tools/pb-bootstrap/HeadlessMC/

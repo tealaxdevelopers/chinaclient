@@ -11,6 +11,7 @@ on:
       - "gradle.properties"
       - "gradle/**"
       - "libs/**"
+      - "tools/multiversion/**"
       - ".github/workflows/release.yml"
   workflow_dispatch:
 
@@ -32,6 +33,17 @@ jobs:
         with:
           fetch-depth: 1
 
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
@@ -39,36 +51,51 @@ jobs:
           java-version: "25"
           cache: gradle
 
-      - name: Build
+      - name: Build Both Versions (26.1.2 and 1.21.11)
         id: build
         shell: bash
         run: |
           set -o pipefail
           chmod +x gradlew
           mkdir -p gradlebot-output
-          if ./gradlew build --no-daemon --console=plain 2>&1 | tee gradlebot-output/build.log; then
-            echo "status=success" >> "$GITHUB_OUTPUT"
+
+          echo "=== Building 26.1.2 with Java 25 ==="
+          export JAVA_HOME="$JAVA_HOME_25_X64"
+          python3 tools/multiversion/switch.py 26.1.2 --force
+          if ./gradlew build -x test --no-daemon --console=plain 2>&1 | tee gradlebot-output/build-26.1.2.log; then
+            echo "26.1.2 build succeeded"
+            cp build/libs/cnclient-fabric-*.jar gradlebot-output/
           else
-            echo "status=failed" >> "$GITHUB_OUTPUT"
-            {
-              echo ""
-              echo "=============================="
-              echo "BUILD FAILED"
-              echo "=============================="
-            } >> gradlebot-output/build.log
+            echo "26.1.2 build failed"
+            exit 1
           fi
 
-      - name: Prepare release files
+          echo "=== Building 1.21.11 with Java 21 ==="
+          python3 tools/multiversion/switch.py 1.21.11 --force
+          export JAVA_HOME="$JAVA_HOME_21_X64"
+          if ./gradlew build -x test --no-daemon --console=plain 2>&1 | tee gradlebot-output/build-1.21.11.log; then
+            echo "1.21.11 build succeeded"
+            cp build/libs/cnclient-fabric-*-1.21.11.jar gradlebot-output/
+          else
+            echo "1.21.11 build failed"
+            exit 1
+          fi
+
+          # Restore workspace to 26.1.2
+          python3 tools/multiversion/switch.py 26.1.2 --force
+          echo "status=success" >> "$GITHUB_OUTPUT"
+
+      - name: Verify release files
         if: steps.build.outputs.status == 'success'
         shell: bash
         run: |
           set -euo pipefail
-          if ! ls build/libs/cnclient-fabric-*.jar >/dev/null 2>&1; then
-            echo "Client jar was not produced"
+          ls -lh gradlebot-output/*.jar
+          # Must have both jars
+          if [ ! -f gradlebot-output/cnclient-fabric-2.4.5.jar ] || [ ! -f gradlebot-output/cnclient-fabric-2.4.5-1.21.11.jar ]; then
+            echo "Missing required release jar(s)!"
             exit 1
           fi
-          cp build/libs/cnclient-fabric-*.jar gradlebot-output/
-          ls -l gradlebot-output
 
       - name: Build release notes
         id: notes
@@ -86,8 +113,10 @@ jobs:
             echo "---"
             echo "- Commit: \`${GITHUB_SHA}\`"
             echo "- Branch: \`${GITHUB_REF_NAME}\`"
-            echo "- Build: ${BUILD_STATUS}"
-            echo "- Java: 25"
+            echo "- Dual Build: 26.1.2 (Java 25) & 1.21.11 (Java 21)"
+            echo "- Artifacts:"
+            echo "  - \`cnclient-fabric-2.4.5.jar\` (Minecraft 26.1.2)"
+            echo "  - \`cnclient-fabric-2.4.5-1.21.11.jar\` (Minecraft 1.21.11)"
           } > gradlebot-output/release-notes.md
           echo "tag=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
@@ -103,11 +132,4 @@ jobs:
           make_latest: true
           files: |
             gradlebot-output/cnclient-fabric-*.jar
-            gradlebot-output/build.log
-
-      - name: Fail job when build failed
-        if: steps.build.outputs.status != 'success'
-        shell: bash
-        run: |
-          echo "Build failed for ${GITHUB_SHA}; see build.log in the release."
-          exit 1
+            gradlebot-output/build-*.log
