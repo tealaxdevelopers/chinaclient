@@ -1,57 +1,37 @@
-# Multi-Version Build System
+# Single-Source Multi-Version Build
 
-Both Minecraft versions are built from a single `main` branch. Scripts copy the active version's files into the repository root, run Gradle there, then put the workspace back to its default.
+One canonical `src/` tree (Minecraft 26.1.2). Each build materializes a version into a temporary git worktree, runs `./gradlew` there, copies the JAR to `release/` and removes the worktree. The repository working tree is never modified.
 
-## Version matrix
-
-| Minecraft | Client version | Java | Fabric Loader | Fabric API | Output JAR |
-| --- | --- | --- | --- | --- | --- |
-| 26.1.2 (default) | `2.4.5` | 25 | 0.18.6 | `0.155.3+26.1.2` | `release/cnclient-fabric-2.4.5.jar` |
-| 1.21.11 | `2.4.5-1.21.11` | 21 | 0.18.6 | `0.141.6+1.21.11` | `release/cnclient-fabric-2.4.5-1.21.11.jar` |
-
-## Build commands
-
-Build both versions, then restore the default workspace:
-
-```powershell
-# Windows
-.\build-all.ps1
-```
+## Usage
 
 ```bash
-# Linux / macOS
-./build-all.sh
+./tools/multiversion/build.sh all        # both versions
+./tools/multiversion/build.sh 26.1.2     # one version
+./tools/multiversion/build.sh 1.21.11
 ```
 
-Build a single version without restoring the default:
+On Windows use Git Bash: `bash tools/multiversion/build.sh all`.
 
-```powershell
-# Windows
-.\build-version.ps1 26.1.2
-.\build-version.ps1 1.21.11
-```
+Requires Git, Java 21 and Java 25. The Gradle wrapper fetches Gradle and dependencies. When `JAVA_21_HOME` / `JAVA_25_HOME` are set, the script selects the matching JDK per build.
 
-```bash
-# Linux / macOS
-./build-version.sh 26.1.2
-./build-version.sh 1.21.11
-```
+## How version differences are resolved
 
-Pass `-KeepVersion` to `build-all.ps1` to leave the workspace on 1.21.11 after the run.
+The repository has one `src/`. The verified 1.21.11 file set lives in git history at `ceaa66d:tools/multiversion/versions/1.21.11` — the tree that was previously used for the 1.21.11 build, including the Vulkan priority fix.
 
-## Layout
+- **26.1.2 build:** plain `HEAD` checkout in a temp worktree, `./gradlew build`.
+- **1.21.11 build:** 26.1.2-only files are removed and the version-specific files from that ref are overlaid onto the temp worktree, then `./gradlew build`. Shared classes come from `HEAD`.
 
-- `versions/1.21.11/` — sources and build config for Minecraft 1.21.11.
-- `versions/26.1.2/` — sources and build config for Minecraft 26.1.2 (default).
-- `manifest.json` — files shared by both versions, plus `only_26_1_2` / `only_1_21_11` lists.
-- `switch.py` — copies a version's files into the repository root and records the active version in `.active-version`.
+Nothing is written back to the repository. `gradle/wrapper/gradle-wrapper.jar` is reused from `HEAD`; the wrapper properties select Gradle 9.7.1 for 1.21.11 and 9.9.0 for 26.1.2.
 
-## How switching works
+## Adding a change
 
-1. Version-exclusive files from the other version are removed from the root.
-2. Every file in the target version's store is copied into the root. Generated `.gradle`, `build` and `.idea` directories are skipped.
-3. `.active-version` is updated.
+- **Common code:** edit `src/` once.
+- **1.21.11-only code:** keep it reachable in the pinned legacy ref. If a new file is needed, add it there in a commit and update `LEGACY_STORE` in `build.sh`.
+- **26.1.2-only code:** add it to `src/`; the 1.21.11 build replaces the whole source tree, so it cannot leak into that build.
 
-Edit version-specific code in `versions/<version>/`, not in the root while a different version is active. Changes to shared code must be applied to both trees to keep parity.
+Keep the pinned commit reachable — CI checks out with full history (`fetch-depth: 0`).
 
-The root `README.md` is the shared README; keep `versions/26.1.2/README.md` identical to it.
+`release/` holds both artifacts:
+
+- `cnclient-fabric-2.4.5.jar` (26.1.2)
+- `cnclient-fabric-2.4.5-1.21.11.jar` (1.21.11)

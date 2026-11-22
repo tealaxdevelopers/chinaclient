@@ -57,35 +57,24 @@ Optional integration mods go in the same `mods` directory. Libraries bundled ins
 
 ## Build from source
 
-The multi-version pipeline switches the workspace between versions automatically. Git must be installed; the Gradle wrapper downloads Gradle and the project dependencies.
+There is a **single canonical `src/` tree** (Minecraft 26.1.2). The build script materializes each version into a temporary git worktree, so the repository is never modified. Git must be installed; the Gradle wrapper downloads Gradle and the project dependencies.
+
+On Windows, run the script with Git Bash (`bash tools/multiversion/build.sh all`).
 
 ### Build both versions
 
-```powershell
-# Windows
-.\build-all.ps1
-```
-
 ```bash
-# Linux / macOS
-./build-all.sh
+./tools/multiversion/build.sh all
 ```
 
 ### Build one version
 
-```powershell
-# Windows
-.\build-version.ps1 26.1.2
-.\build-version.ps1 1.21.11
-```
-
 ```bash
-# Linux / macOS
-./build-version.sh 26.1.2
-./build-version.sh 1.21.11
+./tools/multiversion/build.sh 26.1.2
+./tools/multiversion/build.sh 1.21.11
 ```
 
-The pipeline writes both artifacts to `release/`. A plain `./gradlew build` in the repository root builds only the currently active version — check `.active-version` or use the scripts above.
+Both artifacts are written to `release/`. A plain `./gradlew build` in the repository root builds the canonical 26.1.2 version only.
 
 Building requires the **Java 25** and **Java 21** toolchains; Gradle downloads missing ones automatically.
 
@@ -99,6 +88,6 @@ The optional `runClient` task supports a local Prism Launcher instance. Set `pri
 
 ## Notes
 
-- The two Minecraft versions have separate sources under `tools/multiversion/versions/`; a change must be applied to the right tree (or both).
+- `src/` is the canonical 26.1.2 source; the 1.21.11 build restores its verified source set from git history inside a temporary worktree. See [tools/multiversion/README.md](tools/multiversion/README.md).
 - Optional integrations are not all required to launch the client.
 - This repository is under active development, so behavior and compatibility may change between commits.
