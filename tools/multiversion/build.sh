@@ -149,6 +149,10 @@ PORT_ONLY
   cp "$fixes/MaterialMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/MaterialMixin.java"
   cp "$fixes/cnclient.mixins.json" "$wt/src/main/resources/cnclient.mixins.json"
 
+  # Round 3 removed the dead `criticalAttackFlag` from AuraModule (HEAD source).
+  # The legacy CriticalsModule still read it, so overlay the cleaned variant.
+  cp "$fixes/CriticalsModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/combat/CriticalsModule.java"
+
   for f in build.gradle gradle.properties settings.gradle .gitignore; do
     if [ -f "$store/$f" ]; then
       cp "$store/$f" "$wt/$f"
