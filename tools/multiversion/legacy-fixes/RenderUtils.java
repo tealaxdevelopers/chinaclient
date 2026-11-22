@@ -128,9 +128,6 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void clearColor(RenderTarget target, Color color) {
-      if (isVulkan()) {
-         return;
-      }
       int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
       RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), clearColor);
    }
@@ -199,9 +196,6 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void blitToMain(RenderTarget target, RenderPipeline pipeline, FilterMode filter) {
-      if (isVulkan()) {
-         return;
-      }
       GpuTextureView outputTexture = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTextureView();
 
       try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", outputTexture, OptionalInt.empty())) {

@@ -296,12 +296,6 @@ public abstract class GameRendererMixin {
    private void beforeScreenRendering(
       DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback, @Local GuiGraphics graphics
    ) {
-      // Vanilla flushes the GUI and increments the frame number at the end of
-      // the frame. Doing it here too double-flushes GUI state and can leave a
-      // blank frame under VulkanMod.
-      if (RenderUtils.isVulkan()) {
-         return;
-      }
       NameProtectModule.replacementBypassed = true;
       boolean manageProjection;
       if (this.minecraft.screen instanceof ClientScreen clientScreen) {
