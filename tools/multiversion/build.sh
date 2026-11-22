@@ -10,6 +10,18 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 
+# Gradle resolves a relative GRADLE_USER_HOME against the current directory.
+# This script builds inside a temp worktree, so a relative value points at a
+# nonexistent path there. Normalize it against the repository root.
+if [ -n "${GRADLE_USER_HOME:-}" ]; then
+  case "$GRADLE_USER_HOME" in
+    /*) ;;
+    *) GRADLE_USER_HOME="$(cd "$ROOT" && pwd -P)/$GRADLE_USER_HOME" ;;
+  esac
+  export GRADLE_USER_HOME
+  mkdir -p "$GRADLE_USER_HOME"
+fi
+
 # Ref holding tools/multiversion/versions/1.21.11/ (the verified legacy set).
 LEGACY_STORE="ceaa66d:tools/multiversion/versions/1.21.11"
 

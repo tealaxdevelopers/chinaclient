@@ -57,6 +57,9 @@ jobs:
       - name: Build Both Versions (26.1.2 and 1.21.11)
         id: build
         shell: bash
+        env:
+          # Must be absolute: the script runs Gradle inside a temp worktree.
+          GRADLE_USER_HOME: ${{ github.workspace }}/.gradle
         run: |
           set -euo pipefail
           chmod +x gradlew tools/multiversion/build.sh
