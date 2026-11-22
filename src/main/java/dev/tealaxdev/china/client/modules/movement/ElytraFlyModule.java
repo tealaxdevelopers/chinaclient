@@ -43,6 +43,7 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
+import dev.tealaxdev.china.client.settings.options.NoSlowModeChoice;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import dev.tealaxdev.china.mixin.MinecraftAccessor;
@@ -313,8 +314,14 @@ public class ElytraFlyModule extends Module {
    }
 
    public boolean isItemUseSlowingFlight() {
-      return !antiCheatModule.is2b2tEnabled() && ClientAccess.cnclientMinecraft.player.isUsingItem()
-         && (!noSlowModule.isToggled() || !noSlowModule.itemsSetting.getValue());
+      if (antiCheatModule.is2b2tEnabled()) return false;
+      LocalPlayer itemPlayer = ClientAccess.cnclientMinecraft.player;
+      if (!itemPlayer.isUsingItem()) return false;
+      if (!noSlowModule.isToggled() || !noSlowModule.itemsSetting.getValue()) return true;
+      // NoSlow's "Slow" (GRIMV3) mode deliberately keeps item slowdown while
+      // fall-flying to avoid a Grim no-slow flag; flight must skip compensation.
+      return noSlowModule.modeSetting.getValue() == NoSlowModeChoice.GRIMV3
+         && itemPlayer.isFallFlying();
    }
 
    public boolean canStartFlightFromJump() {

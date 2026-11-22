@@ -354,16 +354,19 @@ public class NameTagsModule extends Module {
          ItemDisplayContext itemDisplayContext = blockItem ? ItemDisplayContext.FIXED : ItemDisplayContext.GUI;
          this.hasEquipmentItem = true;
          poses.pushPose();
-         float itemPoseX = x * scale;
-         float itemPoseY = y * scale;
-         poses.translate(itemPoseX, itemPoseY, 0.0F);
-         float itemPoseScaleY = -scale;
-         poses.scale(itemPoseScaleX, itemPoseScaleY, itemPoseScaleZ);
-         ItemStackRenderState itemRenderState = new ItemStackRenderState();
-         SubmitNodeStorage itemBuffers = NameTagItemRenderer.getSubmitNodes();
-         ClientAccess.cnclientMinecraft.getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.cnclientMinecraft.level, null, 0);
-         itemRenderState.submit(poses, itemBuffers, 15728880, OverlayTexture.NO_OVERLAY, 0);
-         poses.popPose();
+         try {
+            float itemPoseX = x * scale;
+            float itemPoseY = y * scale;
+            poses.translate(itemPoseX, itemPoseY, 0.0F);
+            float itemPoseScaleY = -scale;
+            poses.scale(itemPoseScaleX, itemPoseScaleY, itemPoseScaleZ);
+            ItemStackRenderState itemRenderState = new ItemStackRenderState();
+            SubmitNodeStorage itemBuffers = NameTagItemRenderer.getSubmitNodes();
+            ClientAccess.cnclientMinecraft.getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.cnclientMinecraft.level, null, 0);
+            itemRenderState.submit(poses, itemBuffers, 15728880, OverlayTexture.NO_OVERLAY, 0);
+         } finally {
+            poses.popPose();
+         }
       }
       Setting<Boolean> amountOption = this.amountSetting;
       if (amountOption.getValue()) {
@@ -639,15 +642,18 @@ public class NameTagsModule extends Module {
          renderState.isInvisible = false;
          Vec3 renderOffset = entityRenderer.getRenderOffset(renderState);
          (event.getPoseStack()).pushPose();
-         PoseStack translatePosesSnapshot = event.getPoseStack();
-         double translatedXSnapshot = relativeX + renderOffset.x();
-         double translatedYSnapshot = relativeY + renderOffset.y();
-         double translatedZ = relativeZ + renderOffset.z();
-         translatePosesSnapshot.translate(translatedXSnapshot, translatedYSnapshot, translatedZ);
-         PoseStack tagPosesSnapshot = event.getPoseStack();
-         LivingEntity tagEntity = (LivingEntity)entity;
-         this.renderTag(tagPosesSnapshot, tagEntity);
-         (event.getPoseStack()).popPose();
+         try {
+            PoseStack translatePosesSnapshot = event.getPoseStack();
+            double translatedXSnapshot = relativeX + renderOffset.x();
+            double translatedYSnapshot = relativeY + renderOffset.y();
+            double translatedZ = relativeZ + renderOffset.z();
+            translatePosesSnapshot.translate(translatedXSnapshot, translatedYSnapshot, translatedZ);
+            PoseStack tagPosesSnapshot = event.getPoseStack();
+            LivingEntity tagEntity = (LivingEntity)entity;
+            this.renderTag(tagPosesSnapshot, tagEntity);
+         } finally {
+            (event.getPoseStack()).popPose();
+         }
       }
       OptionInstance glintOptionSnapshot = ClientAccess.cnclientMinecraft.options.glintStrength();
       double originalGlint = (Double)glintOptionSnapshot.get();
@@ -739,23 +745,26 @@ public class NameTagsModule extends Module {
       PoseStack poses, String text, float x, float y, double scale, Color color, boolean vanillaFont, NameTagsModule.TextAlignment alignment
    ) {
       poses.pushPose();
-      poses.translate(x, y, 0.0F);
+      try {
+         poses.translate(x, y, 0.0F);
 
-      float textScaleX = 0.025F * (float)scale;
-      float textScaleY = 0.025F * (float)scale;
-      poses.scale(textScaleX, textScaleY, 1.0F);
+         float textScaleX = 0.025F * (float)scale;
+         float textScaleY = 0.025F * (float)scale;
+         poses.scale(textScaleX, textScaleY, 1.0F);
 
-      float alignmentOffset = alignment.getOffset(text, vanillaFont);
-      if (vanillaFont) {
-         int vanillaOffset = (int)alignmentOffset;
-         GuiDrawUtils.drawText(
-            poses, text, vanillaOffset, 0, color.hashCode(), true
-         );
-      } else {
-         FontRenderer.INSTANCE
-            .drawWithShadow(poses, text, alignmentOffset, 0.0F, color, Font.DisplayMode.SEE_THROUGH);
+         float alignmentOffset = alignment.getOffset(text, vanillaFont);
+         if (vanillaFont) {
+            int vanillaOffset = (int)alignmentOffset;
+            GuiDrawUtils.drawText(
+               poses, text, vanillaOffset, 0, color.hashCode(), true
+            );
+         } else {
+            FontRenderer.INSTANCE
+               .drawWithShadow(poses, text, alignmentOffset, 0.0F, color, Font.DisplayMode.SEE_THROUGH);
+         }
+      } finally {
+         poses.popPose();
       }
-      poses.popPose();
    }
    private void renderTag(PoseStack poses, LivingEntity entity) {
       this.hasDurabilityText = this.hasEquipmentItem = false;
@@ -781,75 +790,78 @@ public class NameTagsModule extends Module {
          cameraPosition, interpolatedPosition, scaleAsDouble
       );
       poses.pushPose();
-      float scaleAboveOrigin = tagScale - 1.0F;
-      float scaleHeightOffset = scaleAboveOrigin * 0.25F;
-      float tagAnchorY = anchorHeight + scaleHeightOffset;
-      poses.translate(0.0F, tagAnchorY, 0.0F);
-      Camera dispatcherCamera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
-      poses.mulPose(dispatcherCamera.rotation());
-      float poseScaleX = tagScale * 0.025F;
-      float negativeScaleY = -tagScale;
-      float poseScaleY = negativeScaleY * 0.025F;
-      float negativeScaleZ = -tagScale;
-      float poseScaleZ = negativeScaleZ * 0.025F;
-      poses.scale(poseScaleX, poseScaleY, poseScaleZ);
-      Component label = this.buildTagText(entity);
-      String plainLabel = label.getString();
-      float textX = -FontRenderer.INSTANCE.getWidth(plainLabel);
-      textX *= 0.5F;
+      try {
+         float scaleAboveOrigin = tagScale - 1.0F;
+         float scaleHeightOffset = scaleAboveOrigin * 0.25F;
+         float tagAnchorY = anchorHeight + scaleHeightOffset;
+         poses.translate(0.0F, tagAnchorY, 0.0F);
+         Camera dispatcherCamera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+         poses.mulPose(dispatcherCamera.rotation());
+         float poseScaleX = tagScale * 0.025F;
+         float negativeScaleY = -tagScale;
+         float poseScaleY = negativeScaleY * 0.025F;
+         float negativeScaleZ = -tagScale;
+         float poseScaleZ = negativeScaleZ * 0.025F;
+         poses.scale(poseScaleX, poseScaleY, poseScaleZ);
+         Component label = this.buildTagText(entity);
+         String plainLabel = label.getString();
+         float textX = -FontRenderer.INSTANCE.getWidth(plainLabel);
+         textX *= 0.5F;
 
-      Color outline = this.outlineSetting.getValue();
-      float fillLeft = textX - 1.0F;
-      float textFillWidth = textX * -1.0F;
-      float fillWidth = textFillWidth + 1.0F;
-      float fillFontHeight = (float)FontRenderer.INSTANCE.getHeight();
-      float fillHeight = fillFontHeight + 1.0F;
-      Setting<Color> fillOption = this.fillSetting;
-      GuiDrawUtils.fillRect(
-         poses, fillLeft, -1.0F, fillWidth, fillHeight, fillOption.getValue()
-      );
-      float outlineLeft = textX - 2.5F + 1.5F;
-      float textOutlineWidth = textX * -1.0F;
-      float outlineWidth = textOutlineWidth + 1.0F;
-      float outlineFontHeight = (float)FontRenderer.INSTANCE.getHeight();
-      GuiDrawUtils.drawLineRect(
-         poses, outlineLeft, -1.0F, outlineWidth, outlineFontHeight + 1.0F, outline
-      );
+         Color outline = this.outlineSetting.getValue();
+         float fillLeft = textX - 1.0F;
+         float textFillWidth = textX * -1.0F;
+         float fillWidth = textFillWidth + 1.0F;
+         float fillFontHeight = (float)FontRenderer.INSTANCE.getHeight();
+         float fillHeight = fillFontHeight + 1.0F;
+         Setting<Color> fillOption = this.fillSetting;
+         GuiDrawUtils.fillRect(
+            poses, fillLeft, -1.0F, fillWidth, fillHeight, fillOption.getValue()
+         );
+         float outlineLeft = textX - 2.5F + 1.5F;
+         float textOutlineWidth = textX * -1.0F;
+         float outlineWidth = textOutlineWidth + 1.0F;
+         float outlineFontHeight = (float)FontRenderer.INSTANCE.getHeight();
+         GuiDrawUtils.drawLineRect(
+            poses, outlineLeft, -1.0F, outlineWidth, outlineFontHeight + 1.0F, outline
+         );
 
-      Color textColor = this.textSetting.getValue();
-      if (entity.isShiftKeyDown()) {
-         textColor = this.sneakSetting.getValue();
-      }
-      if (entity.isInvisible()) {
-         Color invisibleColor = this.invisiblesSetting.getValue();
-         textColor = invisibleColor.getAlpha() > 0 ? invisibleColor : this.textSetting.getValue();
-      }
-      SocialRegistry friendCheckManager = ClientContext.socialRegistry;
-      if (friendCheckManager.isFriendEntity(entity)) {
-         Setting<Boolean> friendOption = this.friendSetting;
-         if (friendOption.getValue()) {
-            SocialRegistry friendColorManager = ClientContext.socialRegistry;
-            textColor = friendColorManager.getFriendColor();
+         Color textColor = this.textSetting.getValue();
+         if (entity.isShiftKeyDown()) {
+            textColor = this.sneakSetting.getValue();
          }
-      }
-      SocialRegistry enemyCheckManager = ClientContext.socialRegistry;
-      if (enemyCheckManager.isEnemyEntity(entity)) {
-         Setting<Boolean> enemyOption = this.enemySetting;
-         if (enemyOption.getValue()) {
-            SocialRegistry enemyColorManager = ClientContext.socialRegistry;
-            textColor = enemyColorManager.getEnemyColor();
+         if (entity.isInvisible()) {
+            Color invisibleColor = this.invisiblesSetting.getValue();
+            textColor = invisibleColor.getAlpha() > 0 ? invisibleColor : this.textSetting.getValue();
          }
-      }
+         SocialRegistry friendCheckManager = ClientContext.socialRegistry;
+         if (friendCheckManager.isFriendEntity(entity)) {
+            Setting<Boolean> friendOption = this.friendSetting;
+            if (friendOption.getValue()) {
+               SocialRegistry friendColorManager = ClientContext.socialRegistry;
+               textColor = friendColorManager.getFriendColor();
+            }
+         }
+         SocialRegistry enemyCheckManager = ClientContext.socialRegistry;
+         if (enemyCheckManager.isEnemyEntity(entity)) {
+            Setting<Boolean> enemyOption = this.enemySetting;
+            if (enemyOption.getValue()) {
+               SocialRegistry enemyColorManager = ClientContext.socialRegistry;
+               textColor = enemyColorManager.getEnemyColor();
+            }
+         }
 
-      FontsModule queriedFontsModule = fontsModule;
-      queriedFontsModule.isToggled();
-         FontRenderer.INSTANCE
-            .drawWithShadow(poses, label, textX, 1.0F, textColor, Font.DisplayMode.SEE_THROUGH);
-      if (entity instanceof Player equipmentPlayer) {
-         this.collectEquipment(equipmentPlayer);
-         this.renderEquipment(poses, equipmentPlayer);
+         FontsModule queriedFontsModule = fontsModule;
+         queriedFontsModule.isToggled();
+            FontRenderer.INSTANCE
+               .drawWithShadow(poses, label, textX, 1.0F, textColor, Font.DisplayMode.SEE_THROUGH);
+         if (entity instanceof Player equipmentPlayer) {
+            this.collectEquipment(equipmentPlayer);
+            this.renderEquipment(poses, equipmentPlayer);
+         }
+      } finally {
+         poses.popPose();
       }
-      poses.popPose();
    }
    public static int getTotemPopColor(int pops) {
       float fraction = Mth.clamp(pops / 10.0F, 0.0F, 1.0F);

@@ -103,6 +103,12 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
       this.setSelectedIndex(Math.max(selectableIndex, 0));
    }
 
+   @Override
+   public void resetViewState() {
+      super.resetViewState();
+      this.expanded = false;
+   }
+
    public int getY() {
       return this.cachedY;
    }

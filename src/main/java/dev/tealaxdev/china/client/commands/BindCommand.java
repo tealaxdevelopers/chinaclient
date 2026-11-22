@@ -43,6 +43,7 @@ public final class BindCommand extends Command {
 
          Module module = (Module)(context.getArgument("module", Module.class));
 
+         this.cancelPendingCapture();
          Keybind keybind = (Keybind)(context.getArgument("key", Keybind.class));
          this.applyKeybind(module, keybind);
          return 1;
@@ -51,6 +52,7 @@ public final class BindCommand extends Command {
       ArgumentBuilder captureKeyActionBuilder = (RequiredArgumentBuilder)moduleArgument.then(setKeyAction);
       com.mojang.brigadier.Command<Object> captureAction = context -> {
 
+         this.cancelPendingCapture();
          this.pendingModule = (Module)(context.getArgument("module", Module.class));
          EventBus eventBus = ClientAccess.eventBus;
          eventBus.subscribe(this);
@@ -71,6 +73,7 @@ public final class BindCommand extends Command {
       ArgumentBuilder clearModuleActionBuilder = Command.argument("module", moduleTypeForClear);
       com.mojang.brigadier.Command<Object> clearAction = context -> {
 
+         this.cancelPendingCapture();
          Module module = (Module)(context.getArgument("module", Module.class));
          Function clearBinding = (Function<Keybind, Keybind>)(binding -> {
             return binding.withCode(-1);
@@ -94,6 +97,7 @@ public final class BindCommand extends Command {
 
       ArgumentBuilder clearAllActionBuilder = Command.literal("all");
       com.mojang.brigadier.Command<Object> clearAllCallback = context -> {
+         this.cancelPendingCapture();
          ModuleRegistry registry = ClientContext.moduleRegistry;
          Iterator modules = ((List)registry.getRegistry()).iterator();
 
@@ -118,11 +122,19 @@ public final class BindCommand extends Command {
 
       ArgumentBuilder listActionBuilder = Command.literal("list");
       com.mojang.brigadier.Command<Object> listCallback = context -> {
+         this.cancelPendingCapture();
          PresetCommand.reportPresetBinds();
          return 1;
       };
       ArgumentBuilder listAction = listActionBuilder.executes(listCallback);
       configuredRoot.then(listAction);
+   }
+
+   private void cancelPendingCapture() {
+      if (this.pendingModule != null) {
+         this.pendingModule = null;
+         ClientAccess.eventBus.unsubscribe(this);
+      }
    }
 
    private void applyKeybind(Module module, Keybind keybind) {

@@ -128,7 +128,6 @@ public final class AuraModule extends Module {
    private final AuraAttackReadiness attackReadiness;
    private final AuraTargetRenderer targetRenderer;
    private int restoreSlot;
-   public boolean criticalAttackFlag;
    private Entity target;
    private Entity crosshairTarget;
 
@@ -307,7 +306,7 @@ public final class AuraModule extends Module {
 
       try {
          EventBus capturedPreBus = ClientAccess.eventBus;
-         AuraAttackEvent preEvent = new AuraAttackEvent(EventStage.Pre, this.target.getId());
+         AuraAttackEvent preEvent = new AuraAttackEvent(EventStage.Pre, targetSnapshot.getId());
          capturedPreBus.post(preEvent);
          Entity capturedAttackTarget = this.target;
          this.sendAttack(capturedAttackTarget);
@@ -332,7 +331,7 @@ public final class AuraModule extends Module {
          }
       }
       EventBus capturedPostBus = ClientAccess.eventBus;
-      AuraAttackEvent postEvent = new AuraAttackEvent(EventStage.Post, this.target.getId());
+      AuraAttackEvent postEvent = new AuraAttackEvent(EventStage.Post, targetSnapshot.getId());
       capturedPostBus.post(postEvent);
    }
 

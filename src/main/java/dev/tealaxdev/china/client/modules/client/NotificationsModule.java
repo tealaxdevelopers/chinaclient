@@ -25,6 +25,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.OptionInstance;
@@ -52,7 +53,7 @@ public class NotificationsModule extends Module {
    private final Setting<Boolean> onlyEnemiesSetting;
    private final Setting<Boolean> randomSetting;
    private final Setting<Boolean> refreshSetting;
-   private volatile int totemMessageIndex;
+   private final AtomicInteger totemMessageIndex = new AtomicInteger(0);
    private final List<String> totemMessages;
    private final Random totemRandom;
 
@@ -287,16 +288,21 @@ public class NotificationsModule extends Module {
                   } else {
                      Random lambdaRandomSource = this.totemRandom;
                      int lambdaRandomIndex;
+                     int previousIndex;
                      do {
+                        previousIndex = this.totemMessageIndex.get();
                         lambdaRandomIndex = lambdaRandomSource.nextInt(messageSnapshot.size());
-                     } while (lambdaRandomIndex == this.totemMessageIndex);
-                     this.totemMessageIndex = lambdaRandomIndex;
+                     } while (lambdaRandomIndex == previousIndex
+                        || !this.totemMessageIndex.compareAndSet(previousIndex, lambdaRandomIndex));
                      lambdaChatMessage = messageSnapshot.get(lambdaRandomIndex);
                   }
                } else {
-                  int lambdaIndex = Math.floorMod(this.totemMessageIndex, messageSnapshot.size());
+                  int snapshotSize = messageSnapshot.size();
+                  int lambdaIndex = Math.floorMod(
+                     this.totemMessageIndex.getAndUpdate(current -> (Math.floorMod(current, snapshotSize) + 1) % snapshotSize),
+                     snapshotSize
+                  );
                   lambdaChatMessage = messageSnapshot.get(lambdaIndex);
-                  this.totemMessageIndex = (lambdaIndex + 1) % messageSnapshot.size();
                }
 
                lambdaChatMessage = lambdaChatMessage.replace("{name}", playerName);
@@ -329,7 +335,7 @@ public class NotificationsModule extends Module {
             throw new RuntimeException("Invalid totem pop file path");
          }
 
-         this.totemMessageIndex = 0;
+         this.totemMessageIndex.set(0);
          this.totemMessages.clear();
          List<String> messages = this.totemMessages;
          File messageReadFile = messagePath.toFile();
@@ -396,7 +402,7 @@ public class NotificationsModule extends Module {
       this.randomSetting = this.add(new BooleanSetting("Random", true, randomVisibility));
       Predicate refreshVisibility = ignored -> this.totemPopsSetting.isExpanded() && this.sayChatSetting.isExpanded();
       this.refreshSetting = this.add(new BooleanSetting("Refresh", false, refreshVisibility));
-      this.totemMessageIndex = 0;
+      this.totemMessageIndex.set(0);
       this.totemMessages = new ArrayList<>();
       this.totemRandom = new Random();
 
@@ -416,7 +422,7 @@ public class NotificationsModule extends Module {
             this.reloadTotemMessages();
          }
       });
-      this.randomSetting.setChangeCallback(() -> this.totemMessageIndex = 0);
+      this.randomSetting.setChangeCallback(() -> this.totemMessageIndex.set(0));
       this.pathSetting.setChangeCallback(this::reloadTotemMessages);
    }
 

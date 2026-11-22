@@ -74,6 +74,10 @@ public abstract class CameraMixin {
    @Shadow
    protected abstract void setRotation(float yaw, float pitch);
 
+   @Shadow
+   private void tickFov() {
+   }
+
    @Inject(method = "getMaxZoom", at = @At("HEAD"), cancellable = true)
    private void applyViewClipAndFreeLookDistance(
       float originalDistance, CallbackInfoReturnable<Float> callback, @Local(argsOnly = true) LocalFloatRef distanceRef
@@ -102,7 +106,7 @@ public abstract class CameraMixin {
 
    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
    private void applyLegacySneakingCamera(CallbackInfo callback) {
-      if (!cnclient$CameraMixin$getNoRenderModule().isToggled() || !cnclient$CameraMixin$getNoRenderModule().newSneakingSetting.getValue() || this.entity == null) {
+      if (!cnclient$CameraMixin$getNoRenderModule().isToggled() || !cnclient$CameraMixin$getNoRenderModule().newSneakingSetting.getValue() || this.entity == null || this.level == null) {
          return;
       }
       callback.cancel();
@@ -120,6 +124,10 @@ public abstract class CameraMixin {
       }
 
       this.attributeProbe.tick(this.level, this.position);
+      // Vanilla Camera.tick() calls tickFov() unconditionally (outside its
+      // level/entity guard); cancelling the whole tick used to freeze
+      // fovModifier/oldFovModifier while the legacy sneaking camera was on.
+      this.tickFov();
    }
 
    @Inject(method = "move", at = @At("HEAD"), cancellable = true)

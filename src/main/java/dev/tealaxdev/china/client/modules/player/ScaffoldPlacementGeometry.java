@@ -38,8 +38,7 @@ public record ScaffoldPlacementGeometry(
       BlockPos supportBlockPosition = target.position().relative(supportDirection);
       var supportState = level.getBlockState(supportBlockPosition);
       ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
-      BlockPos shapePosition = BlockPos.ZERO;
-      VoxelShape supportShape = supportState.getCollisionShape(shapeLevel, shapePosition);
+      VoxelShape supportShape = supportState.getCollisionShape(shapeLevel, supportBlockPosition);
       return new ScaffoldPlacementGeometry(supportDirection, aimPositionResult, supportShape);
    }
 

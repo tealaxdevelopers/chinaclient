@@ -226,15 +226,6 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
       }
    }
 
-   @Inject(method = "isFallFlying", at = @At("TAIL"), cancellable = true)
-   public void suppressFallFlyingForDurabilityBypass(CallbackInfoReturnable<Boolean> callback) {
-      if (ClientAccess.isLocalPlayer(this)) {
-         if (efly.isDurabilityBypassActive()) {
-            callback.setReturnValue(false);
-         }
-      }
-   }
-
    @Inject(method = "hasEffect", at = @At("HEAD"), cancellable = true)
    private void filterHasEffect(
       Holder effect, CallbackInfoReturnable<Boolean> callback

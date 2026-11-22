@@ -197,7 +197,7 @@ public final class PbJoinWorld {
       }
 
       GameProfile self = connection.getLocalGameProfile();
-      if (!entries.containsKey(self.id())) {
+      if (self != null && !entries.containsKey(self.id())) {
          GameType mode = gameMode.getPlayerMode();
          entries.put(self.id(), new ClientboundPlayerInfoUpdatePacket.Entry(
             self.id(), self, true, 0, mode, null, true, 0, null

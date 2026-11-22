@@ -71,6 +71,7 @@ public class FlightModule extends Module {
       }
 
       this.accelerationStartTimeMillis = System.currentTimeMillis();
+      this.modeSetting.getValue().resetState();
    }
 
    @Override
@@ -172,6 +173,11 @@ public class FlightModule extends Module {
          private int jumpTicks;
 
          @Override
+         public void resetState() {
+            this.jumpTicks = 0;
+         }
+
+         @Override
          public void handleMovement(FlightModule module, LocalPlayerMoveEvent event) {
             double verticalSpeed = module.verticalSetting.getValue();
             LocalPlayer player = ClientAccess.cnclientMinecraft.player;
@@ -244,6 +250,9 @@ public class FlightModule extends Module {
 
       ModeChoice(String displayName) {
          this.displayName = displayName;
+      }
+
+      public void resetState() {
       }
 
       public void handleSendPosition(

@@ -121,145 +121,163 @@ public class SkeletonModule extends Module {
          ModelPart leftLeg = model.leftLeg;
          ModelPart rightLeg = model.rightLeg;
          poseStack.pushPose();
-         poseStack.translate(relativePosition.x, relativePosition.y, relativePosition.z);
-         Quaternionf bodyRotation = new Quaternionf();
-         double renderScalarScratch = bodyYaw + 1.8e+02F;
-         renderScalarScratch *= 3.141592653589793D;
-         renderScalarScratch /= 180.0D;
-         Quaternionfc bodyYawRotation = bodyRotation.setAngleAxis(renderScalarScratch, 0.0, -1.0D, 0.0);
-         poseStack.mulPose(bodyYawRotation);
-         if (fallFlying) {
-            float fallFlyingScale = renderState.fallFlyingScale();
-            if (!renderState.isAutoSpinAttack) {
-               Axis flyingPitchAxis = Axis.XP;
-               float flyingPitchAngle = fallFlyingScale * (-9e+01F - renderState.xRot);
-               Quaternionfc flyingPitchRotation = flyingPitchAxis.rotationDegrees(flyingPitchAngle);
-               poseStack.mulPose(flyingPitchRotation);
+         try {
+            poseStack.translate(relativePosition.x, relativePosition.y, relativePosition.z);
+            Quaternionf bodyRotation = new Quaternionf();
+            double renderScalarScratch = bodyYaw + 1.8e+02F;
+            renderScalarScratch *= 3.141592653589793D;
+            renderScalarScratch /= 180.0D;
+            Quaternionfc bodyYawRotation = bodyRotation.setAngleAxis(renderScalarScratch, 0.0, -1.0D, 0.0);
+            poseStack.mulPose(bodyYawRotation);
+            if (fallFlying) {
+               float fallFlyingScale = renderState.fallFlyingScale();
+               if (!renderState.isAutoSpinAttack) {
+                  Axis flyingPitchAxis = Axis.XP;
+                  float flyingPitchAngle = fallFlyingScale * (-9e+01F - renderState.xRot);
+                  Quaternionfc flyingPitchRotation = flyingPitchAxis.rotationDegrees(flyingPitchAngle);
+                  poseStack.mulPose(flyingPitchRotation);
+               }
+               if (renderState.shouldApplyFlyingYRot) {
+                  Axis flyingYawRotationAxis = Axis.YP;
+                  float flyingYawAngle = renderState.flyingYRot;
+                  Quaternionfc flyingYawRotation = flyingYawRotationAxis.rotation(flyingYawAngle);
+                  poseStack.mulPose(flyingYawRotation);
+               }
+            } else if (renderState.swimAmount > 0.0F) {
+               Axis swimPitchRotationAxis = Axis.XP;
+               Quaternionfc swimPitchRotation = swimPitchRotationAxis.rotationDegrees(swimPitch);
+               poseStack.mulPose(swimPitchRotation);
+               if (visuallySwimming) {
+                  poseStack.translate(0.0F, -1.0F, 0.3F);
+               }
             }
-            if (renderState.shouldApplyFlyingYRot) {
-               Axis flyingYawRotationAxis = Axis.YP;
-               float flyingYawAngle = renderState.flyingYRot;
-               Quaternionfc flyingYawRotation = flyingYawRotationAxis.rotation(flyingYawAngle);
-               poseStack.mulPose(flyingYawRotation);
+            double torsoStartY = crouching ? 0.6D : 0.699999988079071D;
+            if (crouching) {
+               renderScalarScratch = 0.23000000417232513D;
+            } else {
+               renderScalarScratch = 0.0;
             }
-         } else if (renderState.swimAmount > 0.0F) {
-            Axis swimPitchRotationAxis = Axis.XP;
-            Quaternionfc swimPitchRotation = swimPitchRotationAxis.rotationDegrees(swimPitch);
-            poseStack.mulPose(swimPitchRotation);
-            if (visuallySwimming) {
-               poseStack.translate(0.0F, -1.0F, 0.3F);
+            LineMeshRenderer.addVertex(0.0, torsoStartY, renderScalarScratch, color);
+            double torsoEndY = crouching ? 1.05D : 1.399999976158142D;
+            LineMeshRenderer.addVertex(0.0, torsoEndY, 0.0, color);
+            double shoulderStartY = crouching ? 1.0499999523162842D : 1.350000023841858D;
+            LineMeshRenderer.addVertex(-0.3700000047683716D, shoulderStartY, 0.0, color);
+            double shoulderEndY = crouching ? 1.0499999523162842D : 1.350000023841858D;
+            LineMeshRenderer.addVertex(0.3700000047683716D, shoulderEndY, 0.0, color);
+            double hipStartY = crouching ? 0.6000000238418579D : 0.699999988079071D;
+            if (crouching) {
+               renderScalarScratch = 0.23000000417232513D;
+            } else {
+               renderScalarScratch = 0.0;
             }
+            LineMeshRenderer.addVertex(-0.15000000596046448D, hipStartY, renderScalarScratch, color);
+            double hipEndY = crouching ? 0.6000000238418579D : 0.699999988079071D;
+            if (crouching) {
+               renderScalarScratch = 0.23000000417232513D;
+            } else {
+               renderScalarScratch = 0.0;
+            }
+            LineMeshRenderer.addVertex(0.15000000596046448D, hipEndY, renderScalarScratch, color);
+            poseStack.pushPose();
+            try {
+               float headOffsetY;
+               if (crouching) {
+                  headOffsetY = 1.05F;
+               } else {
+                  headOffsetY = 1.4F;
+               }
+               poseStack.translate(0.0F, headOffsetY, 0.0F);
+               this.applyModelPartRotation(poseStack, head);
+               LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
+               LineMeshRenderer.addVertex(
+                  0.0, 0.15000000596046448D, 0.0, color
+               );
+            } finally {
+               poseStack.popPose();
+            }
+            poseStack.pushPose();
+            try {
+               float rightLegOffsetY;
+               if (crouching) {
+                  rightLegOffsetY = 0.6F;
+               } else {
+                  rightLegOffsetY = 0.7F;
+               }
+               float rightLegOffsetZ;
+               if (crouching) {
+                  rightLegOffsetZ = 0.23F;
+               } else {
+                  rightLegOffsetZ = 0.0F;
+               }
+               poseStack.translate(0.15F, rightLegOffsetY, rightLegOffsetZ);
+               this.applyModelPartRotation(poseStack, rightLeg);
+               LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
+               LineMeshRenderer.addVertex(
+                  0.0, -0.6000000238418579D, 0.0, color
+               );
+            } finally {
+               poseStack.popPose();
+            }
+            poseStack.pushPose();
+            try {
+               float leftLegOffsetY;
+               if (crouching) {
+                  leftLegOffsetY = 0.6F;
+               } else {
+                  leftLegOffsetY = 0.7F;
+               }
+               float leftLegOffsetZ;
+               if (crouching) {
+                  leftLegOffsetZ = 0.23F;
+               } else {
+                  leftLegOffsetZ = 0.0F;
+               }
+               poseStack.translate(-0.15F, leftLegOffsetY, leftLegOffsetZ);
+               this.applyModelPartRotation(poseStack, leftLeg);
+               LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
+               LineMeshRenderer.addVertex(
+                  0.0, -0.6000000238418579D, 0.0, color
+               );
+            } finally {
+               poseStack.popPose();
+            }
+            poseStack.pushPose();
+            try {
+               float rightArmOffsetY;
+               if (crouching) {
+                  rightArmOffsetY = 1.05F;
+               } else {
+                  rightArmOffsetY = 1.35F;
+               }
+               poseStack.translate(0.37F, rightArmOffsetY, 0.0F);
+               this.applyModelPartRotation(poseStack, rightArm);
+               LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
+               LineMeshRenderer.addVertex(
+                  0.0, -0.550000011920929D, 0.0, color
+               );
+            } finally {
+               poseStack.popPose();
+            }
+            poseStack.pushPose();
+            try {
+               float leftArmOffsetY;
+               if (crouching) {
+                  leftArmOffsetY = 1.05F;
+               } else {
+                  leftArmOffsetY = 1.35F;
+               }
+               poseStack.translate(-0.37F, leftArmOffsetY, 0.0F);
+               this.applyModelPartRotation(poseStack, leftArm);
+               LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
+               LineMeshRenderer.addVertex(
+                  0.0, -0.550000011920929D, 0.0, color
+               );
+            } finally {
+               poseStack.popPose();
+            }
+         } finally {
+            poseStack.popPose();
          }
-         double torsoStartY = crouching ? 0.6D : 0.699999988079071D;
-         if (crouching) {
-            renderScalarScratch = 0.23000000417232513D;
-         } else {
-            renderScalarScratch = 0.0;
-         }
-         LineMeshRenderer.addVertex(0.0, torsoStartY, renderScalarScratch, color);
-         double torsoEndY = crouching ? 1.05D : 1.399999976158142D;
-         LineMeshRenderer.addVertex(0.0, torsoEndY, 0.0, color);
-         double shoulderStartY = crouching ? 1.0499999523162842D : 1.350000023841858D;
-         LineMeshRenderer.addVertex(-0.3700000047683716D, shoulderStartY, 0.0, color);
-         double shoulderEndY = crouching ? 1.0499999523162842D : 1.350000023841858D;
-         LineMeshRenderer.addVertex(0.3700000047683716D, shoulderEndY, 0.0, color);
-         double hipStartY = crouching ? 0.6000000238418579D : 0.699999988079071D;
-         if (crouching) {
-            renderScalarScratch = 0.23000000417232513D;
-         } else {
-            renderScalarScratch = 0.0;
-         }
-         LineMeshRenderer.addVertex(-0.15000000596046448D, hipStartY, renderScalarScratch, color);
-         double hipEndY = crouching ? 0.6000000238418579D : 0.699999988079071D;
-         if (crouching) {
-            renderScalarScratch = 0.23000000417232513D;
-         } else {
-            renderScalarScratch = 0.0;
-         }
-         LineMeshRenderer.addVertex(0.15000000596046448D, hipEndY, renderScalarScratch, color);
-         poseStack.pushPose();
-         float headOffsetY;
-         if (crouching) {
-            headOffsetY = 1.05F;
-         } else {
-            headOffsetY = 1.4F;
-         }
-         poseStack.translate(0.0F, headOffsetY, 0.0F);
-         this.applyModelPartRotation(poseStack, head);
-         LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
-         LineMeshRenderer.addVertex(
-            0.0, 0.15000000596046448D, 0.0, color
-         );
-         poseStack.popPose();
-         poseStack.pushPose();
-         float rightLegOffsetY;
-         if (crouching) {
-            rightLegOffsetY = 0.6F;
-         } else {
-            rightLegOffsetY = 0.7F;
-         }
-         float rightLegOffsetZ;
-         if (crouching) {
-            rightLegOffsetZ = 0.23F;
-         } else {
-            rightLegOffsetZ = 0.0F;
-         }
-         poseStack.translate(0.15F, rightLegOffsetY, rightLegOffsetZ);
-         this.applyModelPartRotation(poseStack, rightLeg);
-         LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
-         LineMeshRenderer.addVertex(
-            0.0, -0.6000000238418579D, 0.0, color
-         );
-         poseStack.popPose();
-         poseStack.pushPose();
-         float leftLegOffsetY;
-         if (crouching) {
-            leftLegOffsetY = 0.6F;
-         } else {
-            leftLegOffsetY = 0.7F;
-         }
-         float leftLegOffsetZ;
-         if (crouching) {
-            leftLegOffsetZ = 0.23F;
-         } else {
-            leftLegOffsetZ = 0.0F;
-         }
-         poseStack.translate(-0.15F, leftLegOffsetY, leftLegOffsetZ);
-         this.applyModelPartRotation(poseStack, leftLeg);
-         LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
-         LineMeshRenderer.addVertex(
-            0.0, -0.6000000238418579D, 0.0, color
-         );
-         poseStack.popPose();
-         poseStack.pushPose();
-         float rightArmOffsetY;
-         if (crouching) {
-            rightArmOffsetY = 1.05F;
-         } else {
-            rightArmOffsetY = 1.35F;
-         }
-         poseStack.translate(0.37F, rightArmOffsetY, 0.0F);
-         this.applyModelPartRotation(poseStack, rightArm);
-         LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
-         LineMeshRenderer.addVertex(
-            0.0, -0.550000011920929D, 0.0, color
-         );
-         poseStack.popPose();
-         poseStack.pushPose();
-         float leftArmOffsetY;
-         if (crouching) {
-            leftArmOffsetY = 1.05F;
-         } else {
-            leftArmOffsetY = 1.35F;
-         }
-         poseStack.translate(-0.37F, leftArmOffsetY, 0.0F);
-         this.applyModelPartRotation(poseStack, leftArm);
-         LineMeshRenderer.addVertex(0.0, 0.0, 0.0, color);
-         LineMeshRenderer.addVertex(
-            0.0, -0.550000011920929D, 0.0, color
-         );
-         poseStack.popPose();
-         poseStack.popPose();
       }
       RenderTarget mainTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
       RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;

@@ -265,12 +265,6 @@ public class CriticalsModule extends Module {
       if (!this.canPerformCritical()) {
          return false;
       }
-      if (auraModule != null
-         && auraModule.isToggled()
-         && auraModule.criticalAttackFlag
-         && this.modeSetting.getValue() != CriticalsModule.ModeChoice.GRIM) {
-         return false;
-      }
       return target != null && target.isAlive() && !(target instanceof EndCrystal);
    }
 

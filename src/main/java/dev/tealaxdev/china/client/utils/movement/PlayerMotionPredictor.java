@@ -108,8 +108,14 @@ public final class PlayerMotionPredictor implements ClientAccess {
       }
    }
 
-   public synchronized List<AABB> getPredictedBoxes() {
-      return this.predictedBoxes;
+   public List<AABB> getPredictedBoxes() {
+      // updatePredictions() writes under the predictedBoxes monitor on the
+      // render thread; AutoCrystal's worker calls this concurrently. Lock the
+      // same monitor and hand out a snapshot so the worker never iterates a
+      // list the writer is clearing/refilling.
+      synchronized (this.predictedBoxes) {
+         return new ArrayList<>(this.predictedBoxes);
+      }
    }
 
    public PlayerMotionPredictor(Player player) {

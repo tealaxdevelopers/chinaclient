@@ -1,6 +1,5 @@
 package dev.tealaxdev.china.client.events.bus;
 
-import dev.tealaxdev.china.client.events.Cancellable;
 import dev.tealaxdev.china.client.events.EventHandler;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -125,21 +124,6 @@ public class EventBus implements EventDispatcher {
       if (listeners != null) {
          for (EventListener listener : listeners) {
             this.dispatch(listener, event);
-         }
-      }
-      return event;
-   }
-
-   @Override
-   public Cancellable postCancellable(Cancellable event) {
-      List<EventListener> listeners = this.listenersByEventClass.get(event.getClass());
-      if (listeners != null) {
-         event.setCancelled(false);
-         for (EventListener listener : listeners) {
-            this.dispatch(listener, event);
-            if (event.isCancelled()) {
-               break;
-            }
          }
       }
       return event;

@@ -170,55 +170,58 @@ public class HitmarkerModule extends Module {
       VertexConsumer buffer = GuiDrawUtils.getLineVertices();
       PoseStack poseStackForPush = event.getPoseStack();
       poseStackForPush.pushPose();
-      CrosshairModule crosshairForTranslation = crosshair;
-      if (crosshairForTranslation.isToggled()) {
-         PoseStack translationStackCapture = event.getPoseStack();
+      try {
+         CrosshairModule crosshairForTranslation = crosshair;
+         if (crosshairForTranslation.isToggled()) {
+            PoseStack translationStackCapture = event.getPoseStack();
 
-         translationStackCapture.translate(-0.6D, 0.0D, 0.0D);
+            translationStackCapture.translate(-0.6D, 0.0D, 0.0D);
+         }
+
+         PoseStack topLeftStackCapture = event.getPoseStack();
+         float topLeftOuterX = centerX - outerOffset;
+         float lineYCapture = centerY - outerOffset;
+
+         float lineXCapture = centerX - 2.0F;
+
+         float topLeftEndY = centerY - 2.0F;
+         drawMarkerLine(
+            topLeftStackCapture, buffer, markerColor, topLeftOuterX, lineYCapture, lineXCapture, topLeftEndY
+         );
+         PoseStack bottomLeftStackCapture = event.getPoseStack();
+         float bottomLeftOuterX = centerX - outerOffset;
+         lineYCapture = centerY + outerOffset;
+
+         lineXCapture = centerX - 2.0F;
+
+         float bottomLeftEndY = centerY + 2.0F;
+         drawMarkerLine(
+            bottomLeftStackCapture, buffer, markerColor, bottomLeftOuterX, lineYCapture, lineXCapture, bottomLeftEndY
+         );
+         PoseStack topRightStackCapture = event.getPoseStack();
+
+         float topRightInnerX = centerX + 2.0F;
+
+         lineYCapture = centerY - 2.0F;
+         lineXCapture = centerX + outerOffset;
+         float topRightEndY = centerY - outerOffset;
+         drawMarkerLine(
+            topRightStackCapture, buffer, markerColor, topRightInnerX, lineYCapture, lineXCapture, topRightEndY
+         );
+         PoseStack bottomRightStackCapture = event.getPoseStack();
+
+         float bottomRightInnerX = centerX + 2.0F;
+
+         lineYCapture = centerY + 2.0F;
+         lineXCapture = centerX + outerOffset;
+         float bottomRightEndY = centerY + outerOffset;
+         drawMarkerLine(
+            bottomRightStackCapture, buffer, markerColor, bottomRightInnerX, lineYCapture, lineXCapture, bottomRightEndY
+         );
+      } finally {
+         PoseStack poseStackForPop = event.getPoseStack();
+         poseStackForPop.popPose();
       }
-
-      PoseStack topLeftStackCapture = event.getPoseStack();
-      float topLeftOuterX = centerX - outerOffset;
-      float lineYCapture = centerY - outerOffset;
-
-      float lineXCapture = centerX - 2.0F;
-
-      float topLeftEndY = centerY - 2.0F;
-      drawMarkerLine(
-         topLeftStackCapture, buffer, markerColor, topLeftOuterX, lineYCapture, lineXCapture, topLeftEndY
-      );
-      PoseStack bottomLeftStackCapture = event.getPoseStack();
-      float bottomLeftOuterX = centerX - outerOffset;
-      lineYCapture = centerY + outerOffset;
-
-      lineXCapture = centerX - 2.0F;
-
-      float bottomLeftEndY = centerY + 2.0F;
-      drawMarkerLine(
-         bottomLeftStackCapture, buffer, markerColor, bottomLeftOuterX, lineYCapture, lineXCapture, bottomLeftEndY
-      );
-      PoseStack topRightStackCapture = event.getPoseStack();
-
-      float topRightInnerX = centerX + 2.0F;
-
-      lineYCapture = centerY - 2.0F;
-      lineXCapture = centerX + outerOffset;
-      float topRightEndY = centerY - outerOffset;
-      drawMarkerLine(
-         topRightStackCapture, buffer, markerColor, topRightInnerX, lineYCapture, lineXCapture, topRightEndY
-      );
-      PoseStack bottomRightStackCapture = event.getPoseStack();
-
-      float bottomRightInnerX = centerX + 2.0F;
-
-      lineYCapture = centerY + 2.0F;
-      lineXCapture = centerX + outerOffset;
-      float bottomRightEndY = centerY + outerOffset;
-      drawMarkerLine(
-         bottomRightStackCapture, buffer, markerColor, bottomRightInnerX, lineYCapture, lineXCapture, bottomRightEndY
-      );
-      PoseStack poseStackForPop = event.getPoseStack();
-      poseStackForPop.popPose();
 
    }
 

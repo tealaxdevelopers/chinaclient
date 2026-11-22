@@ -88,7 +88,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LayerLightEventListener;
@@ -167,7 +166,6 @@ public class ESPModule extends Module {
    private final ElapsedTimer blockRefreshTimer;
    public final ESPRenderHelper renderHelper;
    private final LootedStorageTracker lootedStorage;
-   private Block currentlyRenderingBlock;
    private void refreshBlockEntityCache() {
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
       this.visibleBlockEntities.clear();
@@ -186,11 +184,6 @@ public class ESPModule extends Module {
          }
       }
       this.visibleBlockEntities.sort(Comparator.comparingDouble(BlockEntityRenderEntry::negativeDistanceSquared));
-   }
-
-   public boolean isRenderingBlock(Block block) {
-      return this.isRenderingBlockEntities()
-         && block == this.currentlyRenderingBlock;
    }
 
    public boolean isRenderingBlockEntities() {
@@ -343,15 +336,18 @@ public class ESPModule extends Module {
                      );
                   }
                   poses.pushPose();
-                  double relativeX = position.getX() - cameraPosition.x;
-                  double relativeY = position.getY() - cameraPosition.y;
-                  relativeY += 1.02D;
-                  double translateZ = position.getZ() - cameraPosition.z;
-                  poses.translate(relativeX, relativeY, translateZ);
-                  Pose markerPose = poses.last();
-                  VertexGeometry.appendLine(lineBuffer, markerPose, 0.25F, 0.0F, 0.25F, 0.75F, 0.0F, 0.75F, 1.0F, markerRgba);
-                  VertexGeometry.appendLine(lineBuffer, markerPose, 0.75F, 0.0F, 0.25F, 0.25F, 0.0F, 0.75F, 1.0F, markerRgba);
-                  poses.popPose();
+                  try {
+                     double relativeX = position.getX() - cameraPosition.x;
+                     double relativeY = position.getY() - cameraPosition.y;
+                     relativeY += 1.02D;
+                     double translateZ = position.getZ() - cameraPosition.z;
+                     poses.translate(relativeX, relativeY, translateZ);
+                     Pose markerPose = poses.last();
+                     VertexGeometry.appendLine(lineBuffer, markerPose, 0.25F, 0.0F, 0.25F, 0.75F, 0.0F, 0.75F, 1.0F, markerRgba);
+                     VertexGeometry.appendLine(lineBuffer, markerPose, 0.75F, 0.0F, 0.25F, 0.25F, 0.0F, 0.75F, 1.0F, markerRgba);
+                  } finally {
+                     poses.popPose();
+                  }
                }
             }
          }
@@ -537,63 +533,67 @@ public class ESPModule extends Module {
 
    private void renderBlockEntities(WorldRenderEvent event) {
       (event.getPoseStack()).pushPose();
-
-      this.renderingBlockEntities = true;
-      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
-      ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
-      EntityCullingOverrides.disableCulling();
-      if (this.blockRefreshTimer.hasElapsedAndReset(10L)) {
-         this.refreshBlockEntityCache();
-      }
-      for (BlockEntityRenderEntry entry : this.visibleBlockEntities) {
-         BlockEntity blockEntity = entry.blockEntity();
-         ESPRenderHelper colorHelperSnapshot = this.renderHelper;
-         Color highlightColor = colorHelperSnapshot.getBlockEntityColor(blockEntity);
-         Boolean configuredLooted = this.lootedSetting.getValue();
-         if (configuredLooted) {
-            if (this.lootedStorage.isLooted(blockEntity)) {
-               highlightColor = LootedStorageTracker.getLootedColor();
-            }
+      try {
+         this.renderingBlockEntities = true;
+         CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+         Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+         ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
+         EntityCullingOverrides.disableCulling();
+         if (this.blockRefreshTimer.hasElapsedAndReset(10L)) {
+            this.refreshBlockEntityCache();
          }
-         blockRender: {
-
-            Color opaqueColor = new Color(
-               (colorsModule.schemeSetting.getValue()).transform(highlightColor).hashCode(), false
-            );
-            BlockPos xPosition = blockEntity.getBlockPos();
-            double relativeX = xPosition.getX() - cameraPosition.x;
-            BlockPos yPosition = blockEntity.getBlockPos();
-            double relativeY = yPosition.getY() - cameraPosition.y;
-            BlockPos zPosition = blockEntity.getBlockPos();
-            double relativeZ = zPosition.getZ() - cameraPosition.z;
-            (event.getPoseStack()).pushPose();
-            (event.getPoseStack()).translate(relativeX, relativeY, relativeZ);
-            ColorSubmitNodeStorage colorBuffer = ShaderRegistry.getSubmitNodes();
-            colorBuffer.setColorArgb(opaqueColor.hashCode());
-            renderTarget.setColorArgb(opaqueColor.hashCode());
-            BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
-            float partialTick = event.getPartialTick();
-            BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null);
-            if (blockRenderState != null) {
-               BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
-               if (rendererLookupDispatcherSnapshot.getRenderer(blockRenderState) != null) {
-                  BlockEntityRenderDispatcher submitDispatcher = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
-                  PoseStack submitPoses = event.getPoseStack();
-                  ColorSubmitNodeStorage submitNodes = ShaderRegistry.getSubmitNodes();
-                  submitDispatcher.submit(blockRenderState, submitPoses, submitNodes, cameraRenderState);
-                  ShaderRegistry.finishFeatureRendering();
-                  break blockRender;
+         for (BlockEntityRenderEntry entry : this.visibleBlockEntities) {
+            BlockEntity blockEntity = entry.blockEntity();
+            ESPRenderHelper colorHelperSnapshot = this.renderHelper;
+            Color highlightColor = colorHelperSnapshot.getBlockEntityColor(blockEntity);
+            Boolean configuredLooted = this.lootedSetting.getValue();
+            if (configuredLooted) {
+               if (this.lootedStorage.isLooted(blockEntity)) {
+                  highlightColor = LootedStorageTracker.getLootedColor();
                }
             }
-            this.currentlyRenderingBlock = null;
+            blockRender: {
+
+               Color opaqueColor = new Color(
+                  (colorsModule.schemeSetting.getValue()).transform(highlightColor).hashCode(), false
+               );
+               BlockPos xPosition = blockEntity.getBlockPos();
+               double relativeX = xPosition.getX() - cameraPosition.x;
+               BlockPos yPosition = blockEntity.getBlockPos();
+               double relativeY = yPosition.getY() - cameraPosition.y;
+               BlockPos zPosition = blockEntity.getBlockPos();
+               double relativeZ = zPosition.getZ() - cameraPosition.z;
+               (event.getPoseStack()).pushPose();
+               try {
+                  (event.getPoseStack()).translate(relativeX, relativeY, relativeZ);
+                  ColorSubmitNodeStorage colorBuffer = ShaderRegistry.getSubmitNodes();
+                  colorBuffer.setColorArgb(opaqueColor.hashCode());
+                  renderTarget.setColorArgb(opaqueColor.hashCode());
+                  BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+                  float partialTick = event.getPartialTick();
+                  BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null);
+                  if (blockRenderState != null) {
+                     BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+                     if (rendererLookupDispatcherSnapshot.getRenderer(blockRenderState) != null) {
+                        BlockEntityRenderDispatcher submitDispatcher = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+                        PoseStack submitPoses = event.getPoseStack();
+                        ColorSubmitNodeStorage submitNodes = ShaderRegistry.getSubmitNodes();
+                        submitDispatcher.submit(blockRenderState, submitPoses, submitNodes, cameraRenderState);
+                        ShaderRegistry.finishFeatureRendering();
+                        break blockRender;
+                     }
+                  }
+               } finally {
+                  (event.getPoseStack()).popPose();
+               }
+            }
          }
+         ShaderRegistry.finishFeatureRendering();
+      } finally {
+         EntityCullingOverrides.restoreCulling();
+         this.renderingBlockEntities = false;
          (event.getPoseStack()).popPose();
       }
-      ShaderRegistry.finishFeatureRendering();
-      EntityCullingOverrides.restoreCulling();
-      this.renderingBlockEntities = false;
-      (event.getPoseStack()).popPose();
    }
 
    public static void bindModules(ModuleRegistry modules) {

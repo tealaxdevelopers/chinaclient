@@ -400,6 +400,17 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
+   public void open() {
+      this.editingSetting = null;
+      this.openModuleComponents.clear();
+      for (Panel panel : this.panels) {
+         panel.resetViewState();
+      }
+
+      super.open();
+   }
+
+   @Override
    public void closeWithTransition() {
       super.closeWithTransition();
       ClientAccess.executorService.submit(

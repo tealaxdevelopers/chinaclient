@@ -68,6 +68,10 @@ public class RotationLockModule extends Module {
    }
 
    private void selectTarget() {
+      if (this.isWorldUnavailable()) {
+         this.targetName = null;
+         return;
+      }
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       Stream<AbstractClientPlayer> candidates = level.players().stream()
          .filter(candidate -> {

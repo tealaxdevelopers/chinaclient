@@ -189,6 +189,12 @@ public final class ColorUtils {
    }
 
    public static Color brighten(Color color, float factor) {
+      // factor == 1 makes 1/(1-factor) +Infinity -> (int) Integer.MAX_VALUE;
+      // factor <= 0 / > 1 produce negative or NaN channels. None of these
+      // brighten, so keep the original color instead of a corrupt one.
+      if (!(factor > 0.0F && factor < 1.0F)) {
+         return color;
+      }
       int red = color.getRed();
       int green = color.getGreen();
       int blue = color.getBlue();

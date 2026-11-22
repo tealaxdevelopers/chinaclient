@@ -41,6 +41,7 @@ import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
  */
 public final class PbBridge {
    private static final List<Packet<?>> CONFIGURATION_PACKETS = new CopyOnWriteArrayList<>();
+   private static volatile Connection configurationOwner;
    private static final Set<Connection> PROXY_CONNECTIONS = ConcurrentHashMap.newKeySet();
    private static final Map<Packet<?>, Boolean> FORWARDED =
       Collections.synchronizedMap(new IdentityHashMap<>());
@@ -141,6 +142,13 @@ public final class PbBridge {
          }
       }
       if (connection.getPacketListener() instanceof ClientConfigurationPacketListener) {
+         // A fresh headless connection means a fresh configuration phase.
+         // Without this reset, packets captured for the previous session are
+         // replayed to bots that connect after a reconnect.
+         if (configurationOwner != connection) {
+            CONFIGURATION_PACKETS.clear();
+            configurationOwner = connection;
+         }
          CONFIGURATION_PACKETS.add(packet);
          return;
       }

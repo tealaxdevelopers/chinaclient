@@ -86,6 +86,9 @@ public final class SocialRegistry extends Registry<SocialEntry> implements Clien
             return;
          }
          JsonArray socials = socialsElement.getAsJsonArray();
+         // Reload is authoritative: match KitRegistry/WaypointRegistry so a
+         // social removed from socials.json does not survive a config reload.
+         this.entries.clear();
          Iterator socialsIterator = socials.iterator();
 
          while (socialsIterator.hasNext()) {

@@ -64,6 +64,14 @@ public abstract class SettingComponent<T> extends AbstractComponent {
       this.setting = setting;
    }
 
+   @Override
+   public void resetViewState() {
+      this.editing = false;
+      this.setting.expanded = false;
+      this.textScrollAnimation.setValue(0.0F);
+      this.wasHoveredForTextScroll = false;
+   }
+
    private void updateTextScroll(float textWidth) {
       if (textWidth
          <= this.panel

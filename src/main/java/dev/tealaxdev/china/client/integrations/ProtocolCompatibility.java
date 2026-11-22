@@ -34,7 +34,7 @@ public final class ProtocolCompatibility {
          return false;
       }
    };
-   private static ProtocolVersionAccess targetVersion = NATIVE_VERSION;
+   private static volatile ProtocolVersionAccess targetVersion = NATIVE_VERSION;
 
    public static ProtocolVersionAccess getTargetVersion() {
       return targetVersion;

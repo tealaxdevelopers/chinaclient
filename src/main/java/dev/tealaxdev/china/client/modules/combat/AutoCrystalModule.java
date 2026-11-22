@@ -2253,19 +2253,12 @@ public class AutoCrystalModule extends Module {
             }
          }
 
-         if (this.obsidianDropNearTarget) {
+         LivingEntity proximityTarget = this.targeting.findProximityTarget();
+         if (proximityTarget == null) {
             this.obsidianDropNearTarget = false;
-         } else {
-            this.obsidianDropNearTarget = false;
-            LivingEntity proximityTarget = this.targeting.findProximityTarget();
-            if (proximityTarget == null) {
-               return;
-            }
-
-            if (this.targeting.hasObsidianDropNear(proximityTarget)) {
-               this.obsidianDropNearTarget = true;
-            }
+            return;
          }
+         this.obsidianDropNearTarget = this.targeting.hasObsidianDropNear(proximityTarget);
       }
    }
    public void completeCalculation() {

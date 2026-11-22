@@ -60,6 +60,15 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
    }
 
    @Override
+   public void resetViewState() {
+      super.resetViewState();
+      this.expanded = false;
+      this.draggingSaturationBrightness = false;
+      this.draggingHue = false;
+      this.draggingAlpha = false;
+   }
+
+   @Override
    public boolean isClosed() {
       return this.parentCloseState.isClosed() || !this.expanded;
    }

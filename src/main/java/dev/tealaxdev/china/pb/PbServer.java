@@ -76,6 +76,7 @@ public final class PbServer {
          this.channel = bootstrap.bind(this.config.ip(), this.config.port()).sync().channel();
       } catch (InterruptedException interrupted) {
          Thread.currentThread().interrupt();
+         throw new IllegalStateException("PingBypass server bind interrupted", interrupted);
       }
    }
 

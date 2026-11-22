@@ -134,59 +134,61 @@ public class MapModule extends HudWidgetModule {
 
          float centerY = mapHeight / 2.0F;
          poses.pushPose();
-         float mapDepth = 0.0F;
-         poses.translate(centerX, centerY, mapDepth);
-         NewChunksModule dungeonSource = getNewChunks();
-         if (dungeonSource == null) {
-            poses.popPose();
-            return;
-         }
-
-         Iterator chunks = dungeonSource.getDetectedDungeons().iterator();
-
-         while (chunks.hasNext()) {
-            BlockPos dungeonPosition = (BlockPos)chunks.next();
-            ChunkPos dungeonChunk = ChunkPos.containing(dungeonPosition);
-            if (this.isChunkWithinRange(dungeonChunk)) {
-               Setting<Color> dungeonColorOption = dungeonSource.dungeonFillSetting;
-               Color dungeonFill = dungeonColorOption.getValue();
-
-               Color dungeonColor = ColorUtils.withAlpha(
-                  dungeonFill, 0.4F
-               );
-               this.renderChunk(poses, dungeonChunk, dungeonColor);
+         try {
+            float mapDepth = 0.0F;
+            poses.translate(centerX, centerY, mapDepth);
+            NewChunksModule dungeonSource = getNewChunks();
+            if (dungeonSource == null) {
+               return;
             }
-         }
 
-         NewChunksModule visibleChunkSource = dungeonSource;
+            Iterator chunks = dungeonSource.getDetectedDungeons().iterator();
 
-         chunks = visibleChunkSource.getVisibleChunks().iterator();
+            while (chunks.hasNext()) {
+               BlockPos dungeonPosition = (BlockPos)chunks.next();
+               ChunkPos dungeonChunk = ChunkPos.containing(dungeonPosition);
+               if (this.isChunkWithinRange(dungeonChunk)) {
+                  Setting<Color> dungeonColorOption = dungeonSource.dungeonFillSetting;
+                  Color dungeonFill = dungeonColorOption.getValue();
 
-         while (chunks.hasNext()) {
-            DetectedChunk visibleChunk = (DetectedChunk)chunks.next();
-
-            ChunkPos chunkPosition = visibleChunk.chunkPosition();
-            if (this.isChunkWithinRange(chunkPosition)) {
-
-               ChunkKind visibleKind = visibleChunk.kind();
-               NewChunksModule moduleForKindColors = dungeonSource;
-               if (visibleKind.getColors(moduleForKindColors) != null) {
-
-                  ChunkKind visibleColoredKind = visibleChunk.kind();
-                  NewChunksModule moduleForFillColor = dungeonSource;
-                  Color chunkColor = visibleColoredKind.getColors(moduleForFillColor)[0];
-
-                  chunkColor = ColorUtils.withAlpha(
-                     chunkColor, 0.25F
+                  Color dungeonColor = ColorUtils.withAlpha(
+                     dungeonFill, 0.4F
                   );
-
-                  ChunkPos drawnChunkPosition = visibleChunk.chunkPosition();
-                  Color drawnChunkColor = chunkColor;
-                  this.renderChunk(poses, drawnChunkPosition, drawnChunkColor);
+                  this.renderChunk(poses, dungeonChunk, dungeonColor);
                }
             }
+
+            NewChunksModule visibleChunkSource = dungeonSource;
+
+            chunks = visibleChunkSource.getVisibleChunks().iterator();
+
+            while (chunks.hasNext()) {
+               DetectedChunk visibleChunk = (DetectedChunk)chunks.next();
+
+               ChunkPos chunkPosition = visibleChunk.chunkPosition();
+               if (this.isChunkWithinRange(chunkPosition)) {
+
+                  ChunkKind visibleKind = visibleChunk.kind();
+                  NewChunksModule moduleForKindColors = dungeonSource;
+                  if (visibleKind.getColors(moduleForKindColors) != null) {
+
+                     ChunkKind visibleColoredKind = visibleChunk.kind();
+                     NewChunksModule moduleForFillColor = dungeonSource;
+                     Color chunkColor = visibleColoredKind.getColors(moduleForFillColor)[0];
+
+                     chunkColor = ColorUtils.withAlpha(
+                        chunkColor, 0.25F
+                     );
+
+                     ChunkPos drawnChunkPosition = visibleChunk.chunkPosition();
+                     Color drawnChunkColor = chunkColor;
+                     this.renderChunk(poses, drawnChunkPosition, drawnChunkColor);
+                  }
+               }
+            }
+         } finally {
+            poses.popPose();
          }
-         poses.popPose();
          ScissorStack.push(
             (int)this.renderer
                .getX(),
@@ -220,80 +222,86 @@ public class MapModule extends HudWidgetModule {
 
       float offsetZ = scaledOffsetZ - 8.0F;
       poses.pushPose();
-      float markerDepth = 0.0F;
-      poses.translate(offsetX, offsetZ, markerDepth);
+      try {
+         float markerDepth = 0.0F;
+         poses.translate(offsetX, offsetZ, markerDepth);
 
-      float markerWidth = 8.0F;
+         float markerWidth = 8.0F;
 
-      GuiDrawUtils.fillRect(
-         poses, 0.0F, 0.0F, markerWidth, 8.0F, color
-      );
-      poses.popPose();
+         GuiDrawUtils.fillRect(
+            poses, 0.0F, 0.0F, markerWidth, 8.0F, color
+         );
+      } finally {
+         poses.popPose();
+      }
    }
 
    private void renderPointer(PoseStack poses, float centerX, float centerY) {
       poses.pushPose();
-      float pointerDepth = 0.0F;
-      poses.translate(centerX, centerY, pointerDepth);
-      Setting<PointerMode> dotModeOption = this.pointerModeSetting;
-      if (dotModeOption.getValue() == MapModule.PointerMode.DOT) {
-         RenderUtils dotRenderer = RenderUtils.INSTANCE;
+      try {
+         float pointerDepth = 0.0F;
+         poses.translate(centerX, centerY, pointerDepth);
+         Setting<PointerMode> dotModeOption = this.pointerModeSetting;
+         if (dotModeOption.getValue() == MapModule.PointerMode.DOT) {
+            RenderUtils dotRenderer = RenderUtils.INSTANCE;
 
-         float dotX = -1.0F;
+            float dotX = -1.0F;
 
-         float dotY = -1.0F;
+            float dotY = -1.0F;
 
-         float dotWidth = 1.0F;
+            float dotWidth = 1.0F;
 
-         float dotHeight = 1.0F;
-         Setting<Color> dotColorOption = this.pointerColorSetting;
-         GuiDrawUtils.fillRect(
-            poses, dotX, dotY, dotWidth, dotHeight, dotColorOption.getValue()
-         );
-      } else {
-         Setting<PointerMode> arrowModeOption = this.pointerModeSetting;
-         if (arrowModeOption.getValue() == MapModule.PointerMode.ARROW) {
-
-            float arrowScaleX = 0.05F;
-
-            float arrowScaleY = 0.05F;
-
-            float arrowScaleZ = 1.0F;
-            poses.scale(arrowScaleX, arrowScaleY, arrowScaleZ);
-            Axis rotationAxis = Axis.ZP;
-
-            float rotationOffset = 45.0F;
-            GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
-            Camera camera = gameRenderer.getMainCamera();
-            float rotationDegrees = rotationOffset + camera.yRot();
-            Quaternionf arrowRotation = rotationAxis.rotationDegrees(rotationDegrees);
-            poses.mulPose((Quaternionfc)arrowRotation);
-            int[] renderStateValues = RenderUtils.getRenderColor();
-
-            float renderAlpha = renderStateValues[3];
-            Setting<Color> arrowColorOption = this.pointerColorSetting;
-            int pointerArgb = ColorUtils.toArgb(
-               arrowColorOption.getValue(), renderAlpha
+            float dotHeight = 1.0F;
+            Setting<Color> dotColorOption = this.pointerColorSetting;
+            GuiDrawUtils.fillRect(
+               poses, dotX, dotY, dotWidth, dotHeight, dotColorOption.getValue()
             );
-            Identifier texture = NAVIGATION_TEXTURE;
+         } else {
+            Setting<PointerMode> arrowModeOption = this.pointerModeSetting;
+            if (arrowModeOption.getValue() == MapModule.PointerMode.ARROW) {
 
-            GuiDrawUtils.drawTexture(
-               poses,
-               texture,
-               -128,
-               -128,
-               0.0F,
-               0.0F,
-               256,
-               256,
-               256,
-               256,
-               pointerArgb
-            );
-            RenderUtils.INSTANCE.flushEntities();
+               float arrowScaleX = 0.05F;
+
+               float arrowScaleY = 0.05F;
+
+               float arrowScaleZ = 1.0F;
+               poses.scale(arrowScaleX, arrowScaleY, arrowScaleZ);
+               Axis rotationAxis = Axis.ZP;
+
+               float rotationOffset = 45.0F;
+               GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+               Camera camera = gameRenderer.getMainCamera();
+               float rotationDegrees = rotationOffset + camera.yRot();
+               Quaternionf arrowRotation = rotationAxis.rotationDegrees(rotationDegrees);
+               poses.mulPose((Quaternionfc)arrowRotation);
+               int[] renderStateValues = RenderUtils.getRenderColor();
+
+               float renderAlpha = renderStateValues[3];
+               Setting<Color> arrowColorOption = this.pointerColorSetting;
+               int pointerArgb = ColorUtils.toArgb(
+                  arrowColorOption.getValue(), renderAlpha
+               );
+               Identifier texture = NAVIGATION_TEXTURE;
+
+               GuiDrawUtils.drawTexture(
+                  poses,
+                  texture,
+                  -128,
+                  -128,
+                  0.0F,
+                  0.0F,
+                  256,
+                  256,
+                  256,
+                  256,
+                  pointerArgb
+               );
+               RenderUtils.INSTANCE.flushEntities();
+            }
          }
+      } finally {
+         poses.popPose();
       }
-      poses.popPose();
    }
 
    public MapModule() {

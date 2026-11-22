@@ -106,9 +106,9 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    public void applyInventoryClickTweaks(
       int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer, CallbackInfo callback
    ) {
-      if (cnclient$MultiPlayerGameModeInteractionMixin$getİnventoryTweaksModule().isToggled()) {
+      if (cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().isToggled()) {
          AbstractContainerMenu menu = actingPlayer.containerMenu;
-         if (cnclient$MultiPlayerGameModeInteractionMixin$getİnventoryTweaksModule().fastArmorSetting.getValue()
+         if (cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().fastArmorSetting.getValue()
             && mouseButton == 1
             && clickType == ContainerInput.QUICK_MOVE) {
             Slot clickedSlot = menu.getSlot(slotId);
@@ -127,7 +127,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
       }
 
       boolean xCarryQuickMove = cnclient$MultiPlayerGameModeInteractionMixin$getXCarryModule().isToggled()
-         || cnclient$MultiPlayerGameModeInteractionMixin$getİnventoryTweaksModule().isToggled() && cnclient$MultiPlayerGameModeInteractionMixin$getİnventoryTweaksModule().xCarryTweaksSetting.getValue();
+         || cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().isToggled() && cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().xCarryTweaksSetting.getValue();
       if (xCarryQuickMove
          && mouseButton == 1
          && clickType == ContainerInput.QUICK_MOVE
@@ -395,7 +395,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
       return ClientContext.getModule(NoInteractModule.class);
    }
    @Unique
-   private static InventoryTweaksModule cnclient$MultiPlayerGameModeInteractionMixin$getİnventoryTweaksModule() {
+   private static InventoryTweaksModule cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule() {
       return ClientContext.getModule(InventoryTweaksModule.class);
    }
    @Unique

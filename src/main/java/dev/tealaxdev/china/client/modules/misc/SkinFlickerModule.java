@@ -77,6 +77,11 @@ public class SkinFlickerModule extends Module {
       Map<PlayerModelPart, Boolean> savedPartsSnapshot = this.savedModelParts;
       Options options = ClientAccess.cnclientMinecraft.options;
       savedPartsSnapshot.forEach(options::setModelPart);
+      // setModelPart only mutates local Options. broadcastOptions rebuilds
+      // ClientInformation and sends it to the server, exactly as onPlayerTick
+      // does after every flicker; without it the server keeps the last flicked
+      // part mask and other players see a stale skin after the module is off.
+      options.broadcastOptions();
    }
 
    @EventHandler

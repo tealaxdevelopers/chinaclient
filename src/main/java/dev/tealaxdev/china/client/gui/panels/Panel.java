@@ -282,6 +282,16 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    }
 
    @Override
+   public void resetViewState() {
+      this.expanded = true;
+      this.scrollOffset = 0;
+      this.scrollRecoveryCounter = 0;
+      for (GuiElement child : this.children) {
+         child.resetViewState();
+      }
+   }
+
+   @Override
    public boolean unregister(Object child) {
       GuiElement element = (GuiElement)child;
 

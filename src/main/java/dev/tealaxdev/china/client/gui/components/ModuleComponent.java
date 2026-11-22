@@ -198,6 +198,16 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    }
 
    @Override
+   public void resetViewState() {
+      this.requestedOpen = false;
+      this.searchHighlightCycle = 0;
+      this.heightAnimation.setValue(this.getBaseHeight());
+      for (GuiElement child : this.children) {
+         child.resetViewState();
+      }
+   }
+
+   @Override
    public boolean isClosed() {
       return !(this.animatedHeight > this.getBaseHeight() + 1) && !this.requestedOpen;
    }

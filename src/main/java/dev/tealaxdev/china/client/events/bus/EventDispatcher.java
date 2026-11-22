@@ -1,7 +1,5 @@
 package dev.tealaxdev.china.client.events.bus;
 
-import dev.tealaxdev.china.client.events.Cancellable;
-
 public interface EventDispatcher {
    void subscribe(Object subscriber);
 
@@ -10,8 +8,6 @@ public interface EventDispatcher {
    void unsubscribe(Object subscriber);
 
    void subscribeListener(EventListener listener);
-
-   Cancellable postCancellable(Cancellable event);
 
    void unsubscribeListener(EventListener listener);
 

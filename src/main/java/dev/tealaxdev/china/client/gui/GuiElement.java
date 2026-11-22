@@ -36,6 +36,9 @@ public interface GuiElement {
    default void init() {
    }
 
+   default void resetViewState() {
+   }
+
    default void render(PoseStack stack, double mouseX, double mouseY) {
    }
 

@@ -62,15 +62,17 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
    }
 
    public void restorePreset(PresetData preset, String replacedName) throws IOException {
-      this.writePresetForUndo(preset);
-      Path replacedPath = this.directory.resolve(replacedName + ".json");
-      Path restoredPath = this.directory.resolve(preset.getName() + ".json");
-      if (!replacedName.equals(preset.getName()) && Files.exists(replacedPath)
-         && !Files.isSameFile(replacedPath, restoredPath)) {
-         Files.delete(replacedPath);
+      synchronized (this.getRegistry()) {
+         this.writePresetForUndo(preset);
+         Path replacedPath = this.directory.resolve(replacedName + ".json");
+         Path restoredPath = this.directory.resolve(preset.getName() + ".json");
+         if (!replacedName.equals(preset.getName()) && Files.exists(replacedPath)
+            && !Files.isSameFile(replacedPath, restoredPath)) {
+            Files.delete(replacedPath);
+         }
+         this.entries.removeIf(candidate -> candidate.getName().equalsIgnoreCase(preset.getName()));
+         this.entries.add(preset);
       }
-      this.entries.removeIf(candidate -> candidate.getName().equalsIgnoreCase(preset.getName()));
-      this.entries.add(preset);
    }
 
    private void writePresetForUndo(PresetData preset) throws IOException {
@@ -85,40 +87,44 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
    }
 
    public void deletePresetForUndo(String name) throws IOException {
-      Path path = this.directory.resolve(name + ".json");
-      if (Files.isDirectory(path)) {
-         throw new IOException("Preset path is a directory: " + path.getFileName());
+      synchronized (this.getRegistry()) {
+         Path path = this.directory.resolve(name + ".json");
+         if (Files.isDirectory(path)) {
+            throw new IOException("Preset path is a directory: " + path.getFileName());
+         }
+         Files.deleteIfExists(path);
+         this.entries.removeIf(candidate -> candidate.getName().equalsIgnoreCase(name));
       }
-      Files.deleteIfExists(path);
-      this.entries.removeIf(candidate -> candidate.getName().equalsIgnoreCase(name));
    }
 
    public void renamePresetForUndo(String sourceName, String targetName, PresetData previousTarget, PresetData source) throws IOException {
-      if (source == null) {
-         throw new IOException("Preset no longer exists: " + sourceName);
-      }
-      Path sourcePath = this.directory.resolve(sourceName + ".json");
-      Path targetPath = this.directory.resolve(targetName + ".json");
-      if (!Files.isRegularFile(sourcePath)) {
-         throw new IOException("Preset file no longer exists: " + sourcePath.getFileName());
-      }
-      Files.move(sourcePath, targetPath);
-      try {
-         if (previousTarget != null) {
-            this.writePresetForUndo(previousTarget);
+      synchronized (this.getRegistry()) {
+         if (source == null) {
+            throw new IOException("Preset no longer exists: " + sourceName);
          }
-      } catch (IOException failure) {
+         Path sourcePath = this.directory.resolve(sourceName + ".json");
+         Path targetPath = this.directory.resolve(targetName + ".json");
+         if (!Files.isRegularFile(sourcePath)) {
+            throw new IOException("Preset file no longer exists: " + sourcePath.getFileName());
+         }
+         Files.move(sourcePath, targetPath);
          try {
-            Files.move(targetPath, sourcePath);
-         } catch (IOException rollbackFailure) {
-            failure.addSuppressed(rollbackFailure);
+            if (previousTarget != null) {
+               this.writePresetForUndo(previousTarget);
+            }
+         } catch (IOException failure) {
+            try {
+               Files.move(targetPath, sourcePath);
+            } catch (IOException rollbackFailure) {
+               failure.addSuppressed(rollbackFailure);
+            }
+            throw failure;
          }
-         throw failure;
-      }
-      this.entries.removeIf(candidate -> candidate.getName().equalsIgnoreCase(sourceName));
-      this.entries.add(new PresetData(targetName, source.contents()));
-      if (previousTarget != null) {
-         this.entries.add(previousTarget);
+         this.entries.removeIf(candidate -> candidate.getName().equalsIgnoreCase(sourceName));
+         this.entries.add(new PresetData(targetName, source.contents()));
+         if (previousTarget != null) {
+            this.entries.add(previousTarget);
+         }
       }
    }
 
@@ -139,55 +145,61 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
    }
 
    public void savePreset(String name) throws IOException {
-      if (!isValidPresetName(name)) {
-         throw new IOException("Invalid preset name");
+      synchronized (this.getRegistry()) {
+         if (!isValidPresetName(name)) {
+            throw new IOException("Invalid preset name");
+         }
+         PresetData preset = new PresetData(name, this.category.toJson().getAsJsonObject());
+         preset.saveToDirectory(this.directory);
+         // Dosyaya başarılı yazıldıktan sonra bellekteki listeyi güncelle; disk
+         // yazısı başarısız olursa eski preset kaybolmasın ve eşiz tutarsızlık
+         // oluşmasın.
+         this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
+         this.entries.add(preset);
       }
-      PresetData preset = new PresetData(name, this.category.toJson().getAsJsonObject());
-      preset.saveToDirectory(this.directory);
-      // Dosyaya başarılı yazıldıktan sonra bellekteki listeyi güncelle; disk
-      // yazısı başarısız olursa eski preset kaybolmasın ve eşiz tutarsızlık
-      // oluşmasın.
-      this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
-      this.entries.add(preset);
    }
 
    public boolean deletePreset(String name) {
-      if (!isValidPresetName(name)) {
-         return false;
+      synchronized (this.getRegistry()) {
+         if (!isValidPresetName(name)) {
+            return false;
+         }
+         File file = this.directory.resolve(name + ".json").toFile();
+         file.delete();
+         return this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
       }
-      File file = this.directory.resolve(name + ".json").toFile();
-      file.delete();
-      return this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
    }
 
    public boolean renamePreset(String oldName, String newName) {
-      if (!isValidPresetName(newName) || oldName.equalsIgnoreCase(newName) || this.getPreset(newName) != null) {
-         return false;
-      }
-
-      PresetData preset = this.getPreset(oldName);
-      if (preset == null) {
-         return false;
-      }
-
-      File sourceFile = this.directory.resolve(oldName + ".json").toFile();
-      if (sourceFile.exists()) {
-         File targetFile = this.directory.resolve(newName + ".json").toFile();
-         if (!sourceFile.renameTo(targetFile)) {
+      synchronized (this.getRegistry()) {
+         if (!isValidPresetName(newName) || oldName.equalsIgnoreCase(newName) || this.getPreset(newName) != null) {
             return false;
          }
-      } else {
-         try {
-            new PresetData(newName, preset.contents()).saveToDirectory(this.directory);
-         } catch (IOException writeFailure) {
-            writeFailure.printStackTrace();
+
+         PresetData preset = this.getPreset(oldName);
+         if (preset == null) {
             return false;
          }
-      }
 
-      this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(oldName));
-      this.entries.add(new PresetData(newName, preset.contents()));
-      return true;
+         File sourceFile = this.directory.resolve(oldName + ".json").toFile();
+         if (sourceFile.exists()) {
+            File targetFile = this.directory.resolve(newName + ".json").toFile();
+            if (!sourceFile.renameTo(targetFile)) {
+               return false;
+            }
+         } else {
+            try {
+               new PresetData(newName, preset.contents()).saveToDirectory(this.directory);
+            } catch (IOException writeFailure) {
+               writeFailure.printStackTrace();
+               return false;
+            }
+         }
+
+         this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(oldName));
+         this.entries.add(new PresetData(newName, preset.contents()));
+         return true;
+      }
    }
 
    public void loadPresets() {
@@ -221,44 +233,48 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
    }
 
    public boolean copyPreset(String sourceName, String targetName) {
-      if (!isValidPresetName(targetName)) {
-         return false;
-      }
-      if (this.getPreset(targetName) != null) {
-         return false;
-      }
+      synchronized (this.getRegistry()) {
+         if (!isValidPresetName(targetName)) {
+            return false;
+         }
+         if (this.getPreset(targetName) != null) {
+            return false;
+         }
 
-      Iterator<PresetData> presets = this.entries.iterator();
-      while (presets.hasNext()) {
-         PresetData preset = presets.next();
-         String presetName = preset.getName();
-         if (presetName.equalsIgnoreCase(sourceName)) {
-            try {
-               // Presets are always stored as <name>.json; the previous code
-               // wrote the bare name, which loadPresets() then ignored.
-               Path copyPath = this.directory.resolve(targetName + ".json");
-               Gson gson = ClientAccess.gson;
-               JsonObject contents = preset.contents();
-               String serializedContents = gson.toJson(contents);
-               FileUtils.writeUtf8(copyPath, serializedContents);
-               Collection<PresetData> copiedPresets = this.entries;
-               copiedPresets.add(new PresetData(targetName, preset.contents()));
-               return true;
-            } catch (IOException writeFailure) {
-               writeFailure.printStackTrace();
-               return false;
+         Iterator<PresetData> presets = this.entries.iterator();
+         while (presets.hasNext()) {
+            PresetData preset = presets.next();
+            String presetName = preset.getName();
+            if (presetName.equalsIgnoreCase(sourceName)) {
+               try {
+                  // Presets are always stored as <name>.json; the previous code
+                  // wrote the bare name, which loadPresets() then ignored.
+                  Path copyPath = this.directory.resolve(targetName + ".json");
+                  Gson gson = ClientAccess.gson;
+                  JsonObject contents = preset.contents();
+                  String serializedContents = gson.toJson(contents);
+                  FileUtils.writeUtf8(copyPath, serializedContents);
+                  Collection<PresetData> copiedPresets = this.entries;
+                  copiedPresets.add(new PresetData(targetName, preset.contents()));
+                  return true;
+               } catch (IOException writeFailure) {
+                  writeFailure.printStackTrace();
+                  return false;
+               }
             }
          }
+         return false;
       }
-      return false;
    }
 
    public void savePresetByExactName(String name) throws IOException {
-      Iterator<PresetData> presets = this.entries.iterator();
-      while (presets.hasNext()) {
-         PresetData preset = presets.next();
-         if (preset.getName().equals(name)) {
-            preset.saveToDirectory(this.directory);
+      synchronized (this.getRegistry()) {
+         Iterator<PresetData> presets = this.entries.iterator();
+         while (presets.hasNext()) {
+            PresetData preset = presets.next();
+            if (preset.getName().equals(name)) {
+               preset.saveToDirectory(this.directory);
+            }
          }
       }
    }
@@ -270,13 +286,15 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
    }
 
    public void saveAllPresets() {
-      Iterator<PresetData> presets = this.entries.iterator();
-      while (presets.hasNext()) {
-         PresetData preset = presets.next();
-         try {
-            preset.saveToDirectory(this.directory);
-         } catch (IOException writeFailure) {
-            writeFailure.printStackTrace();
+      synchronized (this.getRegistry()) {
+         Iterator<PresetData> presets = this.entries.iterator();
+         while (presets.hasNext()) {
+            PresetData preset = presets.next();
+            try {
+               preset.saveToDirectory(this.directory);
+            } catch (IOException writeFailure) {
+               writeFailure.printStackTrace();
+            }
          }
       }
    }
