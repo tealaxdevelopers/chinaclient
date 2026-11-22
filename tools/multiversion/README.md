@@ -1,36 +1,57 @@
-# Multi-Version Build System for CNClient
+# Multi-Version Build System
 
-This system allows building CNClient for both **Minecraft 26.1.2** and **Minecraft 1.21.11** directly from the single `main` branch.
+Both Minecraft versions are built from a single `main` branch. Scripts copy the active version's files into the repository root, run Gradle there, then put the workspace back to its default.
 
-## Quick Commands
+## Version matrix
 
-### Build Everything (Both 26.1.2 and 1.21.11)
-```cmd
-.\build-all.cmd
-```
-or in PowerShell:
+| Minecraft | Client version | Java | Fabric Loader | Fabric API | Output JAR |
+| --- | --- | --- | --- | --- | --- |
+| 26.1.2 (default) | `2.4.5` | 25 | 0.18.6 | `0.155.3+26.1.2` | `release/cnclient-fabric-2.4.5.jar` |
+| 1.21.11 | `2.4.5-1.21.11` | 21 | 0.18.6 | `0.141.6+1.21.11` | `release/cnclient-fabric-2.4.5-1.21.11.jar` |
+
+## Build commands
+
+Build both versions, then restore the default workspace:
+
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\build-all.ps1
-```
-Built jars are placed in `release/`:
-- `release/cnclient-fabric-2.4.5.jar` (Minecraft 26.1.2)
-- `release/cnclient-fabric-2.4.5-1.21.11.jar` (Minecraft 1.21.11)
-
-### Build a Single Version
-```cmd
-.\build-version.cmd 26.1.2
-.\build-version.cmd 1.21.11
+# Windows
+.\build-all.ps1
 ```
 
-### Switch Active Workspace Version
-To work in an IDE on a specific version:
-```cmd
-.\switch-version.cmd 26.1.2
-.\switch-version.cmd 1.21.11
+```bash
+# Linux / macOS
+./build-all.sh
 ```
 
-## Structure
-- `tools/multiversion/versions/1.21.11/`: Version-specific files for 1.21.11
-- `tools/multiversion/versions/26.1.2/`: Version-specific files for 26.1.2
-- `tools/multiversion/manifest.json`: List of swapped, 26.1.2-only, and 1.21.11-only files
-- `tools/multiversion/switch.py`: Python script orchestrating file switches
+Build a single version without restoring the default:
+
+```powershell
+# Windows
+.\build-version.ps1 26.1.2
+.\build-version.ps1 1.21.11
+```
+
+```bash
+# Linux / macOS
+./build-version.sh 26.1.2
+./build-version.sh 1.21.11
+```
+
+Pass `-KeepVersion` to `build-all.ps1` to leave the workspace on 1.21.11 after the run.
+
+## Layout
+
+- `versions/1.21.11/` — sources and build config for Minecraft 1.21.11.
+- `versions/26.1.2/` — sources and build config for Minecraft 26.1.2 (default).
+- `manifest.json` — files shared by both versions, plus `only_26_1_2` / `only_1_21_11` lists.
+- `switch.py` — copies a version's files into the repository root and records the active version in `.active-version`.
+
+## How switching works
+
+1. Version-exclusive files from the other version are removed from the root.
+2. Every file in the target version's store is copied into the root. Generated `.gradle`, `build` and `.idea` directories are skipped.
+3. `.active-version` is updated.
+
+Edit version-specific code in `versions/<version>/`, not in the root while a different version is active. Changes to shared code must be applied to both trees to keep parity.
+
+The root `README.md` is the shared README; keep `versions/26.1.2/README.md` identical to it.

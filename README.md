@@ -1,81 +1,93 @@
 # China Client (cnclient)
 
-A client-side Fabric mod for **Minecraft 26.1.2**, focused on configurable gameplay modules, rendering, HUD customization, and a fully configurable Click GUI.
+A client-side Fabric mod for **Minecraft 26.1.2** and **Minecraft 1.21.11** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
 
 ![China Client preview](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 
-## Project information
+## Supported versions
 
-| Item | Version / Details |
-| --- | --- |
-| Minecraft | **26.1.2** |
-| Client version | **2.4.5** |
-| Java | **25 or newer** |
-| Fabric Loader | **0.20.1 or newer** |
-| Fabric API | **0.155.3+26.1.2** |
-| Environment | Client-side only |
+| | Minecraft 26.1.2 | Minecraft 1.21.11 |
+| --- | --- | --- |
+| Client version | `2.4.5` | `2.4.5-1.21.11` |
+| Java | 25 or newer | 21 or newer |
+| Fabric Loader | **0.18.6** | **0.18.6** |
+| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
+| Environment | Client only | Client only |
+
+Both builds come from the same `main` branch. See [tools/multiversion/README.md](tools/multiversion/README.md) for how the version switch works.
 
 ## Highlights
 
-- **Customizable Click GUI** — configurable style, scale, animation speed, colors, sounds, and interface language.
-- **Gameplay modules** — organized into Combat, Movement, Player, Exploit, Render, Misc, Client, and HUD categories.
-- **HUD and visual customization** — configurable HUD elements, rendering options, fonts, colors, and visual effects.
-- **Presets and configuration** — save, load, copy, rename, and restore presets; import and export individual module configurations.
+- **Customizable Click GUI** — configurable style, scale, animation speed, colors, sounds and interface language.
+- **Gameplay modules** — Combat, Movement, Player, Exploit, Render, Misc, Client and HUD categories.
+- **HUD and visual customization** — configurable HUD elements, rendering options, fonts, colors and visual effects.
+- **Presets and configuration** — save, load, copy, rename and restore presets; import and export individual module configurations.
 - **Keybinds and commands** — configure module keybinds and manage settings through the in-game command system.
-- **Protocol integrations** — includes ViaFabricPlus integration support and a Baritone API integration.
+- **Protocol integrations** — ViaFabricPlus integration support and a Baritone API integration.
 
-The Click GUI is bound to **Right Shift** by default. You can change the keybind in the client.
+The Click GUI is bound to **Right Shift** by default. Change it in the client's keybind settings.
 
 ## Requirements
 
-To run cnclient, install:
+Install these for the Minecraft version you play:
 
-1. Minecraft **Java Edition 26.1.2**.
-2. **Java 25 or newer**.
-3. **Fabric Loader 0.20.1 or newer**.
-4. **Fabric API** built for Minecraft 26.1.2.
+1. **Minecraft Java Edition** — 26.1.2 or 1.21.11.
+2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11.
+3. **Fabric Loader 0.18.6 or newer** — both versions use the same 0.18.x line; 0.19/0.20 are not required.
+4. **Fabric API** — matching your Minecraft version (see the table above).
 
-Optional integrations suggested by the mod include Baritone, Baritone-Meteor, ViaFabricPlus, Sodium, Lithium, ImmediatelyFast, EntityCulling, and Xaero's Minimap. Availability and compatibility depend on the version of each integration.
+Optional integrations suggested by the mod: Baritone, Baritone-Meteor, ViaFabricPlus, Sodium, Lithium, ImmediatelyFast, EntityCulling and Xaero's Minimap. None are required to launch.
 
-> cnclient is a client-side mod. It is not intended to be installed on a dedicated server.
+> cnclient is a client-side mod. Do not install it on a dedicated server.
 
 ## Installation
 
-1. Set up Minecraft 26.1.2 with Fabric Loader.
-2. Install the matching Fabric API version.
-3. Download or build the cnclient JAR.
+1. Create a Fabric profile for your Minecraft version using Fabric Loader **0.18.6**.
+2. Install the matching Fabric API.
+3. Get the matching JAR from `release/` or build it yourself.
 4. Put the JAR in your Minecraft `mods` directory.
 5. Launch the Fabric profile.
 
-Keep optional integration mods in the same `mods` directory when you use them. Libraries packaged inside cnclient's JAR are handled by Fabric Loader; do not extract them manually.
+| Minecraft | JAR |
+| --- | --- |
+| 26.1.2 | `cnclient-fabric-2.4.5.jar` |
+| 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
+
+Optional integration mods go in the same `mods` directory. Libraries bundled inside cnclient's JAR are handled by Fabric Loader — do not extract them manually.
 
 ## Build from source
 
-Make sure Git is installed. The Gradle wrapper downloads the required Gradle distribution and project dependencies.
+The multi-version pipeline switches the workspace between versions automatically. Git must be installed; the Gradle wrapper downloads Gradle and the project dependencies.
 
-### Windows
+### Build both versions
 
 ```powershell
-git clone https://github.com/tealaxinprivetisleri/chinaclientontop.git
-cd chinaclientontop
-.\gradlew.bat build
+# Windows
+.\build-all.ps1
 ```
-
-### Linux / macOS
 
 ```bash
-git clone https://github.com/tealaxinprivetisleri/chinaclientontop.git
-cd chinaclientontop
-./gradlew build
+# Linux / macOS
+./build-all.sh
 ```
 
-The built mod JAR is written to:
+### Build one version
 
-```
-build/libs/
+```powershell
+# Windows
+.\build-version.ps1 26.1.2
+.\build-version.ps1 1.21.11
 ```
 
-Use the Java 25 toolchain. Gradle may download it automatically if it is not already installed.
+```bash
+# Linux / macOS
+./build-version.sh 26.1.2
+./build-version.sh 1.21.11
+```
+
+The pipeline writes both artifacts to `release/`. A plain `./gradlew build` in the repository root builds only the currently active version — check `.active-version` or use the scripts above.
+
+Building requires the **Java 25** and **Java 21** toolchains; Gradle downloads missing ones automatically.
 
 ### Running the development client
 
@@ -87,6 +99,6 @@ The optional `runClient` task supports a local Prism Launcher instance. Set `pri
 
 ## Notes
 
-- The project targets Minecraft **26.1.2**; do not assume builds for other Minecraft versions are compatible.
+- The two Minecraft versions have separate sources under `tools/multiversion/versions/`; a change must be applied to the right tree (or both).
 - Optional integrations are not all required to launch the client.
 - This repository is under active development, so behavior and compatibility may change between commits.

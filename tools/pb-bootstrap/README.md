@@ -51,7 +51,7 @@ status=true
 motd=PingBypass backend
 memory=2G
 minecraft=1.21.11
-fabricLoader=0.20.1
+fabricLoader=0.18.6
 hmcJar=headlessmc.jar
 cnclientJar=cnclient-fabric-2.4.5.jar
 ```
