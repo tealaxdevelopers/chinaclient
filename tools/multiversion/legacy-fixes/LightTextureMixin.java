@@ -87,6 +87,9 @@ public class LightTextureMixin {
 
    @ModifyReturnValue(method = "pack", at = @At("RETURN"))
    private static int overridePackedLight(int originalLight) {
+      if (RenderUtils.isVulkan()) {
+         return originalLight;
+      }
       if (ambienceModule.isToggled()
          && ambienceModule.brightnessSetting.getValue()
             == AmbienceModule.BrightnessChoice.SCREEN) {

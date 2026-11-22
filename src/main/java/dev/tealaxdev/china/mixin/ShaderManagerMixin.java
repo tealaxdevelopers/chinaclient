@@ -11,6 +11,7 @@ package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.tealaxdev.china.client.render.BuiltinResourcePack;
+import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.CNClient;
 import java.io.InputStream;
 import java.util.Map;
@@ -28,6 +29,9 @@ public class ShaderManagerMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/server/packs/resources/ResourceManager;listResources(Ljava/lang/String;Ljava/util/function/Predicate;)Ljava/util/Map;")
    )
    private Map includeBuiltinShaderResources(Map resources) {
+      if (RenderUtils.isVulkan()) {
+         return resources;
+      }
       if (resources.keySet().stream().noneMatch(resourceId -> resourceId.toString().contains("cnclient_lightmap"))) {
          addBuiltinShaderFiles(resources, "shaders/core/cnclient_lightmap");
       }
