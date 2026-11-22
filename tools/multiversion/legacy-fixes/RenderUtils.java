@@ -199,6 +199,9 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void blitToMain(RenderTarget target, RenderPipeline pipeline, FilterMode filter) {
+      if (isVulkan()) {
+         return;
+      }
       GpuTextureView outputTexture = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTextureView();
 
       try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", outputTexture, OptionalInt.empty())) {
