@@ -270,8 +270,7 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
       this.lastAttackedTicksServer = 0;
    }
 
-   @Unique
-   private static void cnclient$bindPlayerModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindPlayerModules(ModuleRegistry moduleRegistry) {
       scaffoldModule = (ScaffoldModule)moduleRegistry.getModule(
          ScaffoldModule.class
       );

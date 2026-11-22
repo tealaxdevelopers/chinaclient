@@ -63,8 +63,7 @@ public class MaterialInfoMixin {
       return new BakedQuad.MaterialInfo(material.sprite(), layer, renderType, tintIndex, shade, lightEmission);
    }
 
-   @Unique
-   private static void cnclient$bindMaterialInfoModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindMaterialInfoModules(ModuleRegistry moduleRegistry) {
       noRenderModule = (NoRenderModule)moduleRegistry.getModule(
          NoRenderModule.class
       );

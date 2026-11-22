@@ -26,8 +26,7 @@ public abstract class BundleContentsMixin {
       }
    }
 
-   @Unique
-   private static void cnclient$bindBundleContentsModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindBundleContentsModules(ModuleRegistry moduleRegistry) {
       tooltipsModule = (TooltipsModule)moduleRegistry.getModule(
          TooltipsModule.class
       );

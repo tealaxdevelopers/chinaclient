@@ -140,6 +140,15 @@ PORT_ONLY
   cp "$fixes/ModuleRegistry.java" "$wt/src/main/java/dev/tealaxdev/china/client/managers/ModuleRegistry.java"
   cp "$fixes/CommandRegistry.java" "$wt/src/main/java/dev/tealaxdev/china/client/managers/CommandRegistry.java"
 
+  # Module binding refactor: the legacy store still carries the @Invoker-based
+  # bindings. Overlay the refactored variants so 1.21.11 calls the mixin static
+  # methods directly and produces no "Cannot remap cnclient$bindXXX" warnings.
+  cp "$fixes/ModuleDependencies.java" "$wt/src/main/java/dev/tealaxdev/china/client/bootstrap/ModuleDependencies.java"
+  cp "$fixes/LevelMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/LevelMixin.java"
+  cp "$fixes/MinecraftMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/MinecraftMixin.java"
+  cp "$fixes/MaterialMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/MaterialMixin.java"
+  cp "$fixes/cnclient.mixins.json" "$wt/src/main/resources/cnclient.mixins.json"
+
   for f in build.gradle gradle.properties settings.gradle .gitignore; do
     if [ -f "$store/$f" ]; then
       cp "$store/$f" "$wt/$f"

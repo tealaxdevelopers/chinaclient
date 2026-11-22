@@ -76,8 +76,7 @@ public class LevelMixin {
       }
    }
 
-   @Unique
-   private static void cnclient$bindLevelModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindLevelModules(ModuleRegistry moduleRegistry) {
       ambience = (AmbienceModule)moduleRegistry.getModule(AmbienceModule.class);
    }
 }

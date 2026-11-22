@@ -109,7 +109,6 @@ src/main/java/dev/tealaxdev/china/client/modules/movement/FollowerModule.java
 src/main/java/dev/tealaxdev/china/mixin/BaritoneComeCommandMixin.java
 src/main/java/dev/tealaxdev/china/mixin/ItemBlockRenderTypesMixin.java
 src/main/java/dev/tealaxdev/china/mixin/MaterialMixin.java
-src/main/java/dev/tealaxdev/china/mixin/MaterialModuleBindings.java
 src/main/java/dev/tealaxdev/china/client/commands/ActionCommand.java
 src/main/java/dev/tealaxdev/china/client/events/ClientPacketListenerHandleSetEntityMotionEvent.java
 src/main/java/dev/tealaxdev/china/client/gui/registry/RegistryEntryComponent.java

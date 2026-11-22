@@ -51,8 +51,7 @@ public class TridentItemMixin {
       return tridentModule.isToggled() ? 0 : originalChargeTime;
    }
 
-   @Unique
-   private static void cnclient$bindTridentItemModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindTridentItemModules(ModuleRegistry moduleRegistry) {
       tridentModule = (TridentModule)moduleRegistry.getModule(
          TridentModule.class
       );

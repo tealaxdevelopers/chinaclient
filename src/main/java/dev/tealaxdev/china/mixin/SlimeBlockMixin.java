@@ -34,8 +34,7 @@ public class SlimeBlockMixin {
       }
    }
 
-   @Unique
-   private static void cnclient$bindSlimeBlockModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindSlimeBlockModules(ModuleRegistry moduleRegistry) {
       noslow = (NoSlowModule)moduleRegistry.getModule(NoSlowModule.class);
    }
 }

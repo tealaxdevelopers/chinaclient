@@ -232,8 +232,7 @@ public abstract class EntityMixin implements EntityMotionAccess {
       return this.previousVelocity;
    }
 
-   @Unique
-   private static void cnclient$bindEntityModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindEntityModules(ModuleRegistry moduleRegistry) {
       noSlowModule = (NoSlowModule)moduleRegistry.getModule(
          NoSlowModule.class
       );

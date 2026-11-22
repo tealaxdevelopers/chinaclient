@@ -27,8 +27,7 @@ public class SweetBerryBushBlockMixin {
          || !noSlowModule.berryBushSetting.getValue();
    }
 
-   @Unique
-   private static void cnclient$bindSweetBerryBushBlockModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindSweetBerryBushBlockModules(ModuleRegistry moduleRegistry) {
       noSlowModule = (NoSlowModule)moduleRegistry.getModule(
          NoSlowModule.class
       );

@@ -394,8 +394,7 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
       }
    }
 
-   @Unique
-   private static void cnclient$bindLivingEntityModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindLivingEntityModules(ModuleRegistry moduleRegistry) {
       efly = (ElytraFlyModule)moduleRegistry.getModule(ElytraFlyModule.class);
       noJumpDelayModule = (NoJumpDelayModule)moduleRegistry.getModule(
          NoJumpDelayModule.class

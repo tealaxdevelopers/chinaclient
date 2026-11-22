@@ -56,8 +56,7 @@ public class BlockMixin {
       }
    }
 
-   @Unique
-   private static void cnclient$bindBlockModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindBlockModules(ModuleRegistry moduleRegistry) {
       noslow = (NoSlowModule)moduleRegistry.getModule(NoSlowModule.class);
    }
 }

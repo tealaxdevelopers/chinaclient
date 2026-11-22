@@ -67,8 +67,7 @@ public class RenderTypeColorMixin {
       return mutableColor;
    }
 
-   @Unique
-   private static void cnclient$bindRenderTypeColorModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindRenderTypeColorModules(ModuleRegistry moduleRegistry) {
       glintModule = (GlintModule)moduleRegistry.getModule(
          GlintModule.class
       );

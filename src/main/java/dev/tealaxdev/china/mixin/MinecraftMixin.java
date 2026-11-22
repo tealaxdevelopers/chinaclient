@@ -218,8 +218,7 @@ public class MinecraftMixin {
       discordModule.closeClient();
    }
 
-   @Unique
-   private static void cnclient$bindMinecraftModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindMinecraftModules(ModuleRegistry moduleRegistry) {
       uiModule = (UIModule)moduleRegistry.getModule(
          UIModule.class
       );

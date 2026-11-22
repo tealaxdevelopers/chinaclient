@@ -80,23 +80,23 @@ import dev.tealaxdev.china.client.modules.render.ShaderModule;
 import dev.tealaxdev.china.client.modules.render.SkeletonModule;
 import dev.tealaxdev.china.client.modules.render.TracersModule;
 import dev.tealaxdev.china.client.settings.ColorSetting;
-import dev.tealaxdev.china.mixin.BlockModuleBindings;
-import dev.tealaxdev.china.mixin.BundleContentsModuleBindings;
-import dev.tealaxdev.china.mixin.EntityModuleBindings;
-import dev.tealaxdev.china.mixin.HoneyBlockModuleBindings;
-import dev.tealaxdev.china.mixin.LevelModuleBindings;
-import dev.tealaxdev.china.mixin.LiquidBlockModuleBindings;
-import dev.tealaxdev.china.mixin.LivingEntityModuleBindings;
-import dev.tealaxdev.china.mixin.MaterialInfoModuleBindings;
-import dev.tealaxdev.china.mixin.MinecraftModuleBindings;
-import dev.tealaxdev.china.mixin.MobModuleBindings;
-import dev.tealaxdev.china.mixin.PlayerModuleBindings;
-import dev.tealaxdev.china.mixin.RenderTypeColorModuleBindings;
-import dev.tealaxdev.china.mixin.SlimeBlockModuleBindings;
-import dev.tealaxdev.china.mixin.SweetBerryBushBlockModuleBindings;
-import dev.tealaxdev.china.mixin.TextureTransformModuleBindings;
-import dev.tealaxdev.china.mixin.TridentItemModuleBindings;
-import dev.tealaxdev.china.mixin.WebBlockModuleBindings;
+import dev.tealaxdev.china.mixin.BlockMixin;
+import dev.tealaxdev.china.mixin.BundleContentsMixin;
+import dev.tealaxdev.china.mixin.EntityMixin;
+import dev.tealaxdev.china.mixin.HoneyBlockMixin;
+import dev.tealaxdev.china.mixin.LevelMixin;
+import dev.tealaxdev.china.mixin.LiquidBlockMixin;
+import dev.tealaxdev.china.mixin.LivingEntityMixin;
+import dev.tealaxdev.china.mixin.MaterialInfoMixin;
+import dev.tealaxdev.china.mixin.MinecraftMixin;
+import dev.tealaxdev.china.mixin.MobMixin;
+import dev.tealaxdev.china.mixin.PlayerMixin;
+import dev.tealaxdev.china.mixin.RenderTypeColorMixin;
+import dev.tealaxdev.china.mixin.SlimeBlockMixin;
+import dev.tealaxdev.china.mixin.SweetBerryBushBlockMixin;
+import dev.tealaxdev.china.mixin.TextureTransformMixin;
+import dev.tealaxdev.china.mixin.TridentItemMixin;
+import dev.tealaxdev.china.mixin.WebBlockMixin;
 import java.util.Objects;
 
 public final class ModuleDependencies {
@@ -188,24 +188,28 @@ public final class ModuleDependencies {
    }
 
    private static void bindMinecraftHooks(ModuleRegistry registry) {
-      BlockModuleBindings.bind(registry);
-      LiquidBlockModuleBindings.bind(registry);
-      WebBlockModuleBindings.bind(registry);
-      SlimeBlockModuleBindings.bind(registry);
-      SweetBerryBushBlockModuleBindings.bind(registry);
-      HoneyBlockModuleBindings.bind(registry);
-      MinecraftModuleBindings.bind(registry);
-      BundleContentsModuleBindings.bind(registry);
-      LevelModuleBindings.bind(registry);
-      EntityModuleBindings.bind(registry);
-      LivingEntityModuleBindings.bind(registry);
-      TridentItemModuleBindings.bind(registry);
-      TextureTransformModuleBindings.bind(registry);
-      RenderTypeColorModuleBindings.bind(registry);
-      // MC 26.1.2: el render type de material vive ahora en BakedQuad$MaterialInfo.of
-      // (bake time); el binding se hace en MaterialInfoModuleBindings.
-      MaterialInfoModuleBindings.bind(registry);
-      MobModuleBindings.bind(registry);
-      PlayerModuleBindings.bind(registry);
+      // Module bindings live as public static methods on the mixin classes.
+      // Calling them directly removes the Invoker indirection (and the
+      // tiny-remapper "Cannot remap cnclient$bindXXXModules" warnings) while
+      // keeping the exact same field assignments as before.
+      BlockMixin.cnclient$bindBlockModules(registry);
+      LiquidBlockMixin.cnclient$bindLiquidBlockModules(registry);
+      WebBlockMixin.cnclient$bindWebBlockModules(registry);
+      SlimeBlockMixin.cnclient$bindSlimeBlockModules(registry);
+      SweetBerryBushBlockMixin.cnclient$bindSweetBerryBushBlockModules(registry);
+      HoneyBlockMixin.cnclient$bindHoneyBlockModules(registry);
+      MinecraftMixin.cnclient$bindMinecraftModules(registry);
+      BundleContentsMixin.cnclient$bindBundleContentsModules(registry);
+      LevelMixin.cnclient$bindLevelModules(registry);
+      EntityMixin.cnclient$bindEntityModules(registry);
+      LivingEntityMixin.cnclient$bindLivingEntityModules(registry);
+      TridentItemMixin.cnclient$bindTridentItemModules(registry);
+      TextureTransformMixin.cnclient$bindTextureTransformModules(registry);
+      RenderTypeColorMixin.cnclient$bindRenderTypeColorModules(registry);
+      // MC 26.1.2: material render type now lives in BakedQuad$MaterialInfo.of
+      // (bake time); bound in MaterialInfoMixin.
+      MaterialInfoMixin.cnclient$bindMaterialInfoModules(registry);
+      MobMixin.cnclient$bindMobModules(registry);
+      PlayerMixin.cnclient$bindPlayerModules(registry);
    }
 }

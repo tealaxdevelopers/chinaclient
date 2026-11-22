@@ -21,8 +21,7 @@ public class MobMixin {
       }
    }
 
-   @Unique
-   private static void cnclient$bindMobModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindMobModules(ModuleRegistry moduleRegistry) {
       entityControlModule = (EntityControlModule)moduleRegistry.getModule(
          EntityControlModule.class
       );

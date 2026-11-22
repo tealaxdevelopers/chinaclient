@@ -36,8 +36,7 @@ public class TextureTransformMixin {
       }
    }
 
-   @Unique
-   private static void cnclient$bindTextureTransformModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindTextureTransformModules(ModuleRegistry moduleRegistry) {
       chamsModule = (ChamsModule)moduleRegistry.getModule(
          ChamsModule.class
       );

@@ -28,8 +28,7 @@ public class WebBlockMixin {
       }
    }
 
-   @Unique
-   private static void cnclient$bindWebBlockModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindWebBlockModules(ModuleRegistry moduleRegistry) {
       fastWebModule = (FastWebModule)moduleRegistry.getModule(
          FastWebModule.class
       );

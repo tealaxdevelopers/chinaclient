@@ -62,8 +62,7 @@ public class LiquidBlockMixin {
       }
    }
 
-   @Unique
-   private static void cnclient$bindLiquidBlockModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindLiquidBlockModules(ModuleRegistry moduleRegistry) {
       reach = (ReachModule)moduleRegistry.getModule(ReachModule.class);
    }
 }

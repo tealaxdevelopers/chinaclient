@@ -24,8 +24,7 @@ public class HoneyBlockMixin {
          : originalSliding;
    }
 
-   @Unique
-   private static void cnclient$bindHoneyBlockModules(ModuleRegistry moduleRegistry) {
+   public static void cnclient$bindHoneyBlockModules(ModuleRegistry moduleRegistry) {
       noSlowModule = (NoSlowModule)moduleRegistry.getModule(
          NoSlowModule.class
       );
