@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 
-@Mixin(RenderType.class)
+@Mixin(value = RenderType.class, priority = 1500)
 public class RenderTypeColorMixin {
    private static GlintModule glintModule = ClientContext.getModule(GlintModule.class);
    private static ChamsModule chamsGlintModule = ClientContext.getModule(ChamsModule.class);

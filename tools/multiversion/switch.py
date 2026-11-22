@@ -87,6 +87,9 @@ def main():
     # 2. Copy target version files into workspace
     copied_count = 0
     for root, dirs, files in os.walk(src_dir):
+        # Generated Gradle output is never a source file; copying it also
+        # breaks on Windows paths longer than MAX_PATH.
+        dirs[:] = [d for d in dirs if d not in (".gradle", "build", ".idea")]
         for f in files:
             src_file = os.path.join(root, f)
             rel_file = os.path.relpath(src_file, src_dir)
@@ -99,7 +102,7 @@ def main():
     with open(STATE_PATH, "w", encoding="utf-8") as f:
         f.write(target_ver + "\n")
 
-    print(f"[✔] Successfully switched workspace to {target_ver} ({copied_count} files synchronized).")
+    print(f"[OK] Successfully switched workspace to {target_ver} ({copied_count} files synchronized).")
 
 if __name__ == "__main__":
     main()
