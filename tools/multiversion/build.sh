@@ -23,7 +23,7 @@ if [ -n "${GRADLE_USER_HOME:-}" ]; then
 fi
 
 # Ref holding tools/multiversion/versions/1.21.11/ (the verified legacy set).
-LEGACY_STORE="ceaa66d:tools/multiversion/versions/1.21.11"
+LEGACY_STORE="ceaa66d4d49d2ddd2f13124829aabb2c748a9308:tools/multiversion/versions/1.21.11"
 
 JAR_LEGACY="cnclient-fabric-2.4.5-1.21.11.jar"
 JAR_PORT="cnclient-fabric-2.4.5.jar"

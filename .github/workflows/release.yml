@@ -68,6 +68,10 @@ jobs:
           export JAVA_21_HOME JAVA_25_HOME
           ./tools/multiversion/build.sh 26.1.2 2>&1 | tee gradlebot-output/build-26.1.2.log
           ./tools/multiversion/build.sh 1.21.11 2>&1 | tee gradlebot-output/build-1.21.11.log
+
+          # The build script writes to release/; the release steps read gradlebot-output/.
+          cp release/cnclient-fabric-2.4.5.jar gradlebot-output/
+          cp release/cnclient-fabric-2.4.5-1.21.11.jar gradlebot-output/
           echo "status=success" >> "$GITHUB_OUTPUT"
 
       - name: Verify release files
