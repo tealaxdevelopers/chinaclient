@@ -128,6 +128,9 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void clearColor(RenderTarget target, Color color) {
+      if (isVulkan()) {
+         return;
+      }
       int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
       RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), clearColor);
    }

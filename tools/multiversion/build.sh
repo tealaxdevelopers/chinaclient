@@ -112,6 +112,8 @@ PORT_ONLY
   cp "$fixes/BlurModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/render/BlurModule.java"
   cp "$fixes/PostProcessShaderPass.java" "$wt/src/main/java/dev/tealaxdev/china/client/render/PostProcessShaderPass.java"
   cp "$fixes/LoadingOverlayMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/LoadingOverlayMixin.java"
+  cp "$fixes/ServerStateManager.java" "$wt/src/main/java/dev/tealaxdev/china/client/managers/ServerStateManager.java"
+  cp "$fixes/AntiVanishModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/exploit/AntiVanishModule.java"
 
   for f in build.gradle gradle.properties settings.gradle .gitignore; do
     if [ -f "$store/$f" ]; then
