@@ -19,7 +19,7 @@ Requires Git, Java 21 and Java 25. The Gradle wrapper fetches Gradle and depende
 The repository has one `src/`. The verified 1.21.11 file set lives in git history at `ceaa66d:tools/multiversion/versions/1.21.11` — the tree that was previously used for the 1.21.11 build, including the Vulkan priority fix.
 
 - **26.1.2 build:** plain `HEAD` checkout in a temp worktree, `./gradlew build`.
-- **1.21.11 build:** 26.1.2-only files are removed and the version-specific files from that ref are overlaid onto the temp worktree, then `./gradlew build`. Shared classes come from `HEAD`.
+- **1.21.11 build:** 26.1.2-only files are removed and the version-specific files from that ref are overlaid onto the temp worktree. The VulkanMod guards in `legacy-fixes/` are applied on top, then `./gradlew build`. Shared classes come from `HEAD`.
 
 Nothing is written back to the repository. `gradle/wrapper/gradle-wrapper.jar` is reused from `HEAD`; the wrapper properties select Gradle 9.7.1 for 1.21.11 and 9.9.0 for 26.1.2.
 

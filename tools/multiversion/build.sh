@@ -85,6 +85,16 @@ PORT_ONLY
 
   cp -a "$store/src/." "$wt/src/"
 
+  # VulkanMod guards landed after the legacy store was recorded. Apply them
+  # on top of the legacy files so 1.21.11 does not compile OpenGL shaders
+  # while VulkanMod is active.
+  local fixes="$ROOT/tools/multiversion/legacy-fixes"
+  cp "$fixes/RenderUtils.java" "$wt/src/main/java/dev/tealaxdev/china/client/render/RenderUtils.java"
+  cp "$fixes/ShaderRegistry.java" "$wt/src/main/java/dev/tealaxdev/china/client/managers/ShaderRegistry.java"
+  cp "$fixes/RenderStateManager.java" "$wt/src/main/java/dev/tealaxdev/china/client/managers/RenderStateManager.java"
+  cp "$fixes/MarkerTracerRenderer.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/render/MarkerTracerRenderer.java"
+  cp "$fixes/LightTextureMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/LightTextureMixin.java"
+
   for f in build.gradle gradle.properties settings.gradle .gitignore; do
     if [ -f "$store/$f" ]; then
       cp "$store/$f" "$wt/$f"
