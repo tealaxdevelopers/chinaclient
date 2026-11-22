@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.HudColorMode;
@@ -31,9 +23,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(TitleScreen.class)
 public class TitleScreenMixin extends Screen {
-   private static WatermarkModule watermarkModule = ClientContext.getModule(WatermarkModule.class);
-   private static final HUDModule hudModule = ClientContext.getModule(HUDModule.class);
-   private static final UIModule uiModule = ClientContext.getModule(UIModule.class);
 
    protected TitleScreenMixin(Component title) {
       super(title);
@@ -45,11 +34,11 @@ public class TitleScreenMixin extends Screen {
    ) {
       if (!PanicCommand.unloaded) {
          Minecraft client = ClientAccess.cnclientMinecraft;
-         int hudColor = (hudModule.fadeSetting.getValue()).getColor(hudModule, 0.0F).getRGB();
-         String versionText = ChatFormatting.WHITE + watermarkModule.getVersionText();
+         int hudColor = (cnclient$TitleScreenMixin$getHudModule().fadeSetting.getValue()).getColor(cnclient$TitleScreenMixin$getHudModule(), 0.0F).getRGB();
+         String versionText = ChatFormatting.WHITE + cnclient$TitleScreenMixin$getWatermarkModule().getVersionText();
          graphics.text(
             client.font,
-            watermarkModule.getClientName() + " " + versionText,
+            cnclient$TitleScreenMixin$getWatermarkModule().getClientName() + " " + versionText,
             2,
             2,
             ARGB.color(1.0F, hudColor)
@@ -59,11 +48,23 @@ public class TitleScreenMixin extends Screen {
 
    @Override
    public boolean keyPressed(KeyEvent keyEvent) {
-      if (!uiModule.getKeybind().mouse() && uiModule.getKeybind().code() == keyEvent.key()) {
-         uiModule.enable();
+      if (!cnclient$TitleScreenMixin$getUiModule().getKeybind().mouse() && cnclient$TitleScreenMixin$getUiModule().getKeybind().code() == keyEvent.key()) {
+         cnclient$TitleScreenMixin$getUiModule().enable();
          ClientContext.getClickGui().open();
       }
 
       return super.keyPressed(keyEvent);
+   }
+   @Unique
+   private static WatermarkModule cnclient$TitleScreenMixin$getWatermarkModule() {
+      return ClientContext.getModule(WatermarkModule.class);
+   }
+   @Unique
+   private static HUDModule cnclient$TitleScreenMixin$getHudModule() {
+      return ClientContext.getModule(HUDModule.class);
+   }
+   @Unique
+   private static UIModule cnclient$TitleScreenMixin$getUiModule() {
+      return ClientContext.getModule(UIModule.class);
    }
 }

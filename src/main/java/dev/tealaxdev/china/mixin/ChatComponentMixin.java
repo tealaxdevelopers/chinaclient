@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -52,9 +43,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatComponent.class)
 public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLinesAccess {
-   private static final BetterChatModule betterChatModule = ClientContext.getModule(BetterChatModule.class);
-   private static final ChatModule chatModule = ClientContext.getModule(ChatModule.class);
-   private static final FontsModule fontsModule = ClientContext.getModule(FontsModule.class);
    @Shadow
    @Final
    public List trimmedMessages;
@@ -142,8 +130,8 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
    private static boolean queueCustomChatBackground(
       ChatGraphicsAccess graphicsAccess, int left, int top, int right, int bottom, int color
    ) {
-      if (fontsModule.isToggled()
-         && fontsModule.chatSetting.getValue()) {
+      if (cnclient$ChatComponentMixin$getFontsModule().isToggled()
+         && cnclient$ChatComponentMixin$getFontsModule().chatSetting.getValue()) {
          Matrix3x2fStack poses = switch (graphicsAccess) {
             case DrawingFocusedGraphicsAccess focusedGraphics -> focusedGraphics.graphics.pose();
             case DrawingBackgroundGraphicsAccess backgroundGraphics -> backgroundGraphics.graphics.pose();
@@ -153,7 +141,7 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
             return true;
          }
 
-         fontsModule.enqueueRectangle(
+         cnclient$ChatComponentMixin$getFontsModule().enqueueRectangle(
             poses, left, top, right, bottom, color
          );
          return false;
@@ -169,15 +157,15 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
    ) {
       float offsetX = 0.0F;
       float offsetY = 0.0F;
-      if (chatModule.isToggled()) {
-         offsetX += chatModule.getChatOffsetX();
-         offsetY += chatModule.getChatOffsetY();
+      if (cnclient$ChatComponentMixin$getChatModule().isToggled()) {
+         offsetX += cnclient$ChatComponentMixin$getChatModule().getChatOffsetX();
+         offsetY += cnclient$ChatComponentMixin$getChatModule().getChatOffsetY();
       }
 
-      if (betterChatModule.isAnimationEnabled()
-         && betterChatModule.typeSetting.getValue()
+      if (cnclient$ChatComponentMixin$getBetterChatModule().isAnimationEnabled()
+         && cnclient$ChatComponentMixin$getBetterChatModule().typeSetting.getValue()
             == BetterChatModule.TypeChoice.BOUNCE) {
-         offsetY += betterChatModule.bounceAnimation
+         offsetY += cnclient$ChatComponentMixin$getBetterChatModule().bounceAnimation
                .getValue()
             * 8.0F;
       }
@@ -225,24 +213,24 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
 
    @ModifyExpressionValue(method = "addMessageToDisplayQueue", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", ordinal = 2))
    public int overrideDisplayQueueSize(int originalSize) {
-      return betterChatModule.isToggled()
-            && betterChatModule.longChatHistorySetting.getValue()
+      return cnclient$ChatComponentMixin$getBetterChatModule().isToggled()
+            && cnclient$ChatComponentMixin$getBetterChatModule().longChatHistorySetting.getValue()
          ? 1
          : originalSize;
    }
 
    @ModifyExpressionValue(method = "addMessageToQueue", at = @At(value = "INVOKE", target = "Ljava/util/List;size()I", ordinal = 0))
    public int overrideMessageQueueSize(int originalSize) {
-      return betterChatModule.isToggled()
-            && betterChatModule.longChatHistorySetting.getValue()
+      return cnclient$ChatComponentMixin$getBetterChatModule().isToggled()
+            && cnclient$ChatComponentMixin$getBetterChatModule().longChatHistorySetting.getValue()
          ? 1
          : originalSize;
    }
 
    @Inject(method = "clearMessages", at = @At("HEAD"), cancellable = true)
    private void preserveChatHistoryOnClear(boolean clearHistory, CallbackInfo callback) {
-      if (betterChatModule.isToggled()
-         && betterChatModule.noResetSetting.getValue()
+      if (cnclient$ChatComponentMixin$getBetterChatModule().isToggled()
+         && cnclient$ChatComponentMixin$getBetterChatModule().noResetSetting.getValue()
          && !BetterChatModule.clearingChatFromDebugKey) {
          callback.cancel();
       }
@@ -264,8 +252,8 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
    private void enableCustomChatText(
       GuiGraphicsExtractor graphics, Font font, int ignoredRenderInt1, int ignoredRenderInt2, int ignoredRenderInt3, net.minecraft.client.gui.components.ChatComponent.DisplayMode ignoredDisplayMode, boolean ignoredRenderFlag, CallbackInfo callback
    ) {
-      FontActiveTextCollector.customChatTextEnabled = fontsModule.isToggled()
-         && fontsModule.chatSetting.getValue();
+      FontActiveTextCollector.customChatTextEnabled = cnclient$ChatComponentMixin$getFontsModule().isToggled()
+         && cnclient$ChatComponentMixin$getFontsModule().chatSetting.getValue();
    }
 
    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/gui/Font;IIILnet/minecraft/client/gui/components/ChatComponent$DisplayMode;Z)V", at = @At("RETURN"))
@@ -275,12 +263,24 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
       boolean customText = FontActiveTextCollector.customChatTextEnabled;
       FontActiveTextCollector.customChatTextEnabled = false;
       if (focused && customText) {
-         fontsModule.flushFocusedChat();
+         cnclient$ChatComponentMixin$getFontsModule().flushFocusedChat();
       }
    }
 
    @Override
    public List getVisible() {
       return this.trimmedMessages;
+   }
+   @Unique
+   private static BetterChatModule cnclient$ChatComponentMixin$getBetterChatModule() {
+      return ClientContext.getModule(BetterChatModule.class);
+   }
+   @Unique
+   private static ChatModule cnclient$ChatComponentMixin$getChatModule() {
+      return ClientContext.getModule(ChatModule.class);
+   }
+   @Unique
+   private static FontsModule cnclient$ChatComponentMixin$getFontsModule() {
+      return ClientContext.getModule(FontsModule.class);
    }
 }

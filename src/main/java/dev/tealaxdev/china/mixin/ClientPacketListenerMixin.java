@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -41,8 +32,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class ClientPacketListenerMixin {
    @Unique
    private static boolean cnclient$rewritingMotion;
-   private static final FastLatencyModule vanillaPingModule = ClientContext.getModule(FastLatencyModule.class);
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @Inject(
       method = "handleExplosion",
@@ -112,13 +101,13 @@ public class ClientPacketListenerMixin {
 
    @Inject(method = "handleAddEntity", at = @At("HEAD"), cancellable = true)
    private void suppressRemovedEntitySpawn(ClientboundAddEntityPacket packet, CallbackInfo callback) {
-      if (noRenderModule.isToggled()) {
+      if (cnclient$ClientPacketListenerMixin$getNoRenderModule().isToggled()) {
          if (packet != null
             && packet.getType() != null
-            && noRenderModule.shouldHideEntityType(
+            && cnclient$ClientPacketListenerMixin$getNoRenderModule().shouldHideEntityType(
                packet.getType()
             )
-            && noRenderModule.removalSetting.getValue()
+            && cnclient$ClientPacketListenerMixin$getNoRenderModule().removalSetting.getValue()
                == NoRenderModule.RemovalChoice.FULL) {
             callback.cancel();
          }
@@ -167,8 +156,16 @@ public class ClientPacketListenerMixin {
 
    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;showNetworkCharts()Z"))
    private boolean shouldShowNetworkCharts(boolean originalVisible) {
-      return vanillaPingModule.isVanillaPingEnabled()
+      return cnclient$ClientPacketListenerMixin$getVanillaPingModule().isVanillaPingEnabled()
          ? false
          : originalVisible;
+   }
+   @Unique
+   private static FastLatencyModule cnclient$ClientPacketListenerMixin$getVanillaPingModule() {
+      return ClientContext.getModule(FastLatencyModule.class);
+   }
+   @Unique
+   private static NoRenderModule cnclient$ClientPacketListenerMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

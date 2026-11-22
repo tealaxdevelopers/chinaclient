@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
@@ -34,8 +26,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Connection.class)
 public class ConnectionMixin {
-   private static NoPacketKickModule noPacketKickModule = ClientContext.getModule(NoPacketKickModule.class);
-   private static final PingSpoofModule pingSpoofModule = ClientContext.getModule(PingSpoofModule.class);
    @Shadow
    private Channel channel;
    @Shadow
@@ -50,7 +40,7 @@ public class ConnectionMixin {
       ChannelPipeline pipeline = context.pipeline();
       if (pipeline.get(PingSpoofDelayHandler.NAME) == null) {
          pipeline.addFirst(PingSpoofDelayHandler.NAME, new PingSpoofDelayHandler(
-            pingSpoofModule, () -> ((Connection)(Object)this).getPacketListener() instanceof ClientGamePacketListener
+            cnclient$ConnectionMixin$getPingSpoofModule(), () -> ((Connection)(Object)this).getPacketListener() instanceof ClientGamePacketListener
          ));
       }
       PingOptimizerModule.tuneChannel(context.channel());
@@ -117,9 +107,17 @@ public class ConnectionMixin {
    private void onConnectionException(
       ChannelHandlerContext context, Throwable failure, CallbackInfo callback
    ) {
-      if (noPacketKickModule.isToggled()) {
-         noPacketKickModule.logInterceptedException(failure);
+      if (cnclient$ConnectionMixin$getNoPacketKickModule().isToggled()) {
+         cnclient$ConnectionMixin$getNoPacketKickModule().logInterceptedException(failure);
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoPacketKickModule cnclient$ConnectionMixin$getNoPacketKickModule() {
+      return ClientContext.getModule(NoPacketKickModule.class);
+   }
+   @Unique
+   private static PingSpoofModule cnclient$ConnectionMixin$getPingSpoofModule() {
+      return ClientContext.getModule(PingSpoofModule.class);
    }
 }

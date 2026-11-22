@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -30,8 +22,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(ModelBlockRenderer.class)
 public class ModelBlockRendererMixin {
-   private static final XrayModule xrayModule = ClientContext.getModule(XrayModule.class);
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @Inject(method = "tesselateBlock", at = @At("HEAD"), cancellable = true)
    private void suppressHiddenBlockEntityMesh(
@@ -57,11 +47,19 @@ public class ModelBlockRendererMixin {
             .shouldHideUnselectedBlocks()) {
          callback.cancel();
       } else {
-         if (noRenderModule.shouldHideBlockEntity(blockState)) {
+         if (cnclient$ModelBlockRendererMixin$getNoRenderModule().shouldHideBlockEntity(blockState)) {
             callback.cancel();
          }
       }
    }
 
 
+   @Unique
+   private static XrayModule cnclient$ModelBlockRendererMixin$getXrayModule() {
+      return ClientContext.getModule(XrayModule.class);
+   }
+   @Unique
+   private static NoRenderModule cnclient$ModelBlockRendererMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
 }

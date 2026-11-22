@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -32,20 +24,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   private static final ChamsModule chamsModule = ClientContext.getModule(ChamsModule.class);
 
    @ModifyExpressionValue(method = "submit", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z"))
    private static boolean applyEntityGlintAndShadow(
       boolean originalShadowFlag, @Local(argsOnly = true) EntityRenderState renderState
    ) {
-      if (chamsModule.shouldRenderGlintForEntity(
+      if (cnclient$EntityRenderDispatcherMixin$getChamsModule().shouldRenderGlintForEntity(
          EntityRenderStateAccess.getEntity(renderState)
       )) {
          return true;
       }
       return ClientContext.shaderRegistry.renderingIntoTarget
-         || noRenderModule.shouldHideEntityShadow()
+         || cnclient$EntityRenderDispatcherMixin$getNoRenderModule().shouldHideEntityShadow()
          || originalShadowFlag;
    }
 
@@ -83,20 +73,28 @@ public class EntityRenderDispatcherMixin {
       EntityRenderState renderState, CameraRenderState cameraState, double x, double y, double z, PoseStack poses, SubmitNodeCollector collector, CallbackInfo callback
    ) {
       Entity entity = EntityRenderStateAccess.getEntity(renderState);
-      if (chamsModule.shouldRenderGlintForEntity(
+      if (cnclient$EntityRenderDispatcherMixin$getChamsModule().shouldRenderGlintForEntity(
          entity
       )) {
          renderState.displayFireAnimation = false;
       }
 
-      if (noRenderModule.isToggled()
-         && noRenderModule.fireSetting.getValue()
+      if (cnclient$EntityRenderDispatcherMixin$getNoRenderModule().isToggled()
+         && cnclient$EntityRenderDispatcherMixin$getNoRenderModule().fireSetting.getValue()
          && (
-            noRenderModule.othersSetting.getValue()
+            cnclient$EntityRenderDispatcherMixin$getNoRenderModule().othersSetting.getValue()
                || entity instanceof LocalPlayer
                || entity instanceof EndCrystal
          )) {
          renderState.displayFireAnimation = false;
       }
+   }
+   @Unique
+   private static NoRenderModule cnclient$EntityRenderDispatcherMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
+   @Unique
+   private static ChamsModule cnclient$EntityRenderDispatcherMixin$getChamsModule() {
+      return ClientContext.getModule(ChamsModule.class);
    }
 }

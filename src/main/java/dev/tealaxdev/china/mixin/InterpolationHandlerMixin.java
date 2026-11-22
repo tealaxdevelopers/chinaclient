@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import net.minecraft.world.entity.Entity;
@@ -23,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(InterpolationHandler.class)
 public abstract class InterpolationHandlerMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
    @Shadow
    @Final
    private Entity entity;
@@ -35,11 +26,15 @@ public abstract class InterpolationHandlerMixin {
    private void suppressEntityInterpolation(
       Vec3 position, float yaw, float pitch, CallbackInfo callback
    ) {
-      if (noRenderModule.isToggled()
-         && noRenderModule.interpolationSetting.getValue()) {
+      if (cnclient$InterpolationHandlerMixin$getNoRenderModule().isToggled()
+         && cnclient$InterpolationHandlerMixin$getNoRenderModule().interpolationSetting.getValue()) {
          this.entity.snapTo(position, yaw, pitch);
          this.cancel();
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoRenderModule cnclient$InterpolationHandlerMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

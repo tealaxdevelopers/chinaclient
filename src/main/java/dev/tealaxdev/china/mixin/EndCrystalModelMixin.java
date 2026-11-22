@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -29,8 +20,6 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(EndCrystalModel.class)
 public class EndCrystalModelMixin {
-   private static final AutoCrystalModule autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
-   private static final AnimationsModule animationsModule = ClientContext.getModule(AnimationsModule.class);
    @Shadow
    @Final
    public ModelPart base;
@@ -56,22 +45,30 @@ public class EndCrystalModelMixin {
       Entity entity = EntityRenderStateAccess.getEntity(renderState);
       float speedMultiplier = 1.0F;
       if (entity.tickCount < 10
-         && autoCrystalModule.isToggled()
-         && (autoCrystalModule.instantSetting
+         && cnclient$EndCrystalModelMixin$getAutoCrystalModule().isToggled()
+         && (cnclient$EndCrystalModelMixin$getAutoCrystalModule().instantSetting
                .getValue())
             .isEnabled()
          && ((EndCrystalState)entity).isClientAttacked()) {
          speedMultiplier *= 1.5F;
       }
 
-      if (animationsModule.isToggled()
-         && animationsModule.crystalsSetting.getValue()) {
-         speedMultiplier *= animationsModule.rotationSpeedSetting.getValue();
-         this.base.skipDraw = animationsModule.shouldHideCrystalPart(0);
-         this.outerGlass.skipDraw = animationsModule.shouldHideCrystalPart(1);
-         this.innerGlass.skipDraw = animationsModule.shouldHideCrystalPart(2);
-         this.cube.skipDraw = animationsModule.shouldHideCrystalPart(3);
+      if (cnclient$EndCrystalModelMixin$getAnimationsModule().isToggled()
+         && cnclient$EndCrystalModelMixin$getAnimationsModule().crystalsSetting.getValue()) {
+         speedMultiplier *= cnclient$EndCrystalModelMixin$getAnimationsModule().rotationSpeedSetting.getValue();
+         this.base.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(0);
+         this.outerGlass.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(1);
+         this.innerGlass.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(2);
+         this.cube.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(3);
       }
       return speedMultiplier;
+   }
+   @Unique
+   private static AutoCrystalModule cnclient$EndCrystalModelMixin$getAutoCrystalModule() {
+      return ClientContext.getModule(AutoCrystalModule.class);
+   }
+   @Unique
+   private static AnimationsModule cnclient$EndCrystalModelMixin$getAnimationsModule() {
+      return ClientContext.getModule(AnimationsModule.class);
    }
 }

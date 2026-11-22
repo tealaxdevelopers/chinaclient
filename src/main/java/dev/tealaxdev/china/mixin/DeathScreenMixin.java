@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.misc.CustomDeathTextModule;
 import net.minecraft.client.gui.screens.DeathScreen;
@@ -24,7 +16,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(DeathScreen.class)
 public class DeathScreenMixin {
-   private static CustomDeathTextModule customDeathTextModule = ClientContext.getModule(CustomDeathTextModule.class);
    @Mutable
    @Shadow
    @Final
@@ -34,9 +25,13 @@ public class DeathScreenMixin {
    public void applyCustomDeathText(
       Component deathMessage, boolean hardcore, LocalPlayer localPlayer, CallbackInfo callback
    ) {
-      if (customDeathTextModule != null
-         && customDeathTextModule.isToggled()) {
-         this.causeOfDeath = customDeathTextModule.getDeathText();
+      if (cnclient$DeathScreenMixin$getCustomDeathTextModule() != null
+         && cnclient$DeathScreenMixin$getCustomDeathTextModule().isToggled()) {
+         this.causeOfDeath = cnclient$DeathScreenMixin$getCustomDeathTextModule().getDeathText();
       }
+   }
+   @Unique
+   private static CustomDeathTextModule cnclient$DeathScreenMixin$getCustomDeathTextModule() {
+      return ClientContext.getModule(CustomDeathTextModule.class);
    }
 }

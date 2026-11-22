@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import dev.tealaxdev.china.client.utils.math.MathConstants;
@@ -50,9 +41,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin extends LivingEntityRenderer {
-   private static final AnimationsModule avatarAnimationsModule = ClientContext.getModule(AnimationsModule.class);
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   private static final ElytraFlyModule elytraFlyModule = ClientContext.getModule(ElytraFlyModule.class);
    @Unique
    AbstractClientPlayer cachedScalingPlayer;
 
@@ -64,7 +52,7 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private void applyRemotePlayerSneakOffset(
       AvatarRenderState renderState, CallbackInfoReturnable<Vec3> callback
    ) {
-      if (avatarAnimationsModule.isSneakingAnimationEnabled()
+      if (cnclient$AvatarRendererMixin$getAvatarAnimationsModule().isSneakingAnimationEnabled()
          && !ClientAccess.isLocalPlayer(
             EntityRenderStateAccess.getEntity(renderState)
          )) {
@@ -85,27 +73,27 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private void applyPlayerScaleAndSneakState(
       Args arguments, @Local(argsOnly = true) AvatarRenderState renderState
    ) {
-      if (avatarAnimationsModule.isToggled()
-         && avatarAnimationsModule.isPlayerScalingEnabled()
+      if (cnclient$AvatarRendererMixin$getAvatarAnimationsModule().isToggled()
+         && cnclient$AvatarRendererMixin$getAvatarAnimationsModule().isPlayerScalingEnabled()
          && this.cachedScalingPlayer != Minecraft.getInstance().player) {
          arguments.set(
             0,
             arguments.<Float>get(0)
-               * avatarAnimationsModule.playerScaleSetting.getValue()
+               * cnclient$AvatarRendererMixin$getAvatarAnimationsModule().playerScaleSetting.getValue()
          );
          arguments.set(
             1,
             arguments.<Float>get(1)
-               * avatarAnimationsModule.playerScaleSetting.getValue()
+               * cnclient$AvatarRendererMixin$getAvatarAnimationsModule().playerScaleSetting.getValue()
          );
          arguments.set(
             2,
             arguments.<Float>get(2)
-               * avatarAnimationsModule.playerScaleSetting.getValue()
+               * cnclient$AvatarRendererMixin$getAvatarAnimationsModule().playerScaleSetting.getValue()
          );
       }
 
-      if (avatarAnimationsModule.isSneakingAnimationEnabled()
+      if (cnclient$AvatarRendererMixin$getAvatarAnimationsModule().isSneakingAnimationEnabled()
          && !ClientAccess.isLocalPlayer(
             this.cachedScalingPlayer
          )) {
@@ -116,12 +104,12 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
 
    @ModifyArgs(method = "setupRotations", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V"))
    private void applySilentElytraPitch(Args arguments) {
-      if (elytraFlyModule.isToggled()) {
-         if (elytraFlyModule.modeSetting.getValue()
+      if (cnclient$AvatarRendererMixin$getElytraFlyModule().isToggled()) {
+         if (cnclient$AvatarRendererMixin$getElytraFlyModule().modeSetting.getValue()
                == ElytraFlyModule.ModeChoice.BOUNCE
-            && elytraFlyModule.canStartFlightFromJump()
-            && elytraFlyModule.pitchLockSetting.getValue()
-            && elytraFlyModule.silentSetting.getValue()) {
+            && cnclient$AvatarRendererMixin$getElytraFlyModule().canStartFlightFromJump()
+            && cnclient$AvatarRendererMixin$getElytraFlyModule().pitchLockSetting.getValue()
+            && cnclient$AvatarRendererMixin$getElytraFlyModule().silentSetting.getValue()) {
             arguments.set(
                0,
                Axis.XP
@@ -138,8 +126,8 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private RenderType applyAvatarHandShaderType(
       RenderType originalType, @Local(argsOnly = true) Identifier texture
    ) {
-      return noRenderModule.isToggled()
-            && noRenderModule.handsSetting.getValue()
+      return cnclient$AvatarRendererMixin$getNoRenderModule().isToggled()
+            && cnclient$AvatarRendererMixin$getNoRenderModule().handsSetting.getValue()
             && ClientContext.shaderRegistry.renderingIntoTarget
          ? RenderTypes.entitySolid(texture)
          : originalType;
@@ -152,7 +140,7 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private RenderType applyAvatarHandOpacity(
       RenderType originalType, @Local(argsOnly = true) Identifier texture
    ) {
-      return noRenderModule.getHandOpacity()
+      return cnclient$AvatarRendererMixin$getNoRenderModule().getHandOpacity()
             != 1.0F
          ? ClientRenderTypes.entitySolid(texture)
          : originalType;
@@ -181,5 +169,17 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    @Override
    protected float getShadowRadius(EntityRenderState renderState) {
       return super.getShadowRadius((LivingEntityRenderState)renderState);
+   }
+   @Unique
+   private static AnimationsModule cnclient$AvatarRendererMixin$getAvatarAnimationsModule() {
+      return ClientContext.getModule(AnimationsModule.class);
+   }
+   @Unique
+   private static NoRenderModule cnclient$AvatarRendererMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
+   @Unique
+   private static ElytraFlyModule cnclient$AvatarRendererMixin$getElytraFlyModule() {
+      return ClientContext.getModule(ElytraFlyModule.class);
    }
 }

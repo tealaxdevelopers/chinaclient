@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.tealaxdev.china.client.modules.misc.BetterChatModule;
 import dev.tealaxdev.china.client.ClientContext;
@@ -24,23 +16,29 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 
 @Mixin(ComponentRenderUtils.class)
 public class ComponentRenderUtilsMixin {
-   private static final BetterChatModule betterChatModule = ClientContext.getModule(BetterChatModule.class);
-   private static final FontsModule fontsModule = ClientContext.getModule(FontsModule.class);
 
    @ModifyExpressionValue(method = "wrapComponents", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Font;getSplitter()Lnet/minecraft/client/StringSplitter;"))
    private static StringSplitter useChatFontSplitter(StringSplitter originalSplitter) {
       AtlasTextRenderer textRenderer = FontRenderer.INSTANCE
          .getRenderer();
       return textRenderer != null
-            && fontsModule.isToggled()
-            && fontsModule.chatSetting.getValue()
+            && cnclient$ComponentRenderUtilsMixin$getFontsModule().isToggled()
+            && cnclient$ComponentRenderUtilsMixin$getFontsModule().chatSetting.getValue()
          ? textRenderer.getSplitter()
          : originalSplitter;
    }
 
    @ModifyVariable(method = "wrapComponents", at = @At("HEAD"), ordinal = 0, argsOnly = true)
    private static FormattedText highlightOwnName(FormattedText originalText) {
-      return betterChatModule.highlightNames(originalText);
+      return cnclient$ComponentRenderUtilsMixin$getBetterChatModule().highlightNames(originalText);
    }
 
+   @Unique
+   private static BetterChatModule cnclient$ComponentRenderUtilsMixin$getBetterChatModule() {
+      return ClientContext.getModule(BetterChatModule.class);
+   }
+   @Unique
+   private static FontsModule cnclient$ComponentRenderUtilsMixin$getFontsModule() {
+      return ClientContext.getModule(FontsModule.class);
+   }
 }

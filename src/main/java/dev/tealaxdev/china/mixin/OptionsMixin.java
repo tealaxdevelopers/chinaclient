@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.ViewClipModule;
@@ -22,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Options.class)
 public abstract class OptionsMixin {
-   private static final ViewClipModule viewClip = ClientContext.getModule(ViewClipModule.class);
 
    @Shadow
    public abstract void setCameraType(CameraType cameraType);
@@ -34,10 +25,14 @@ public abstract class OptionsMixin {
 
    @Inject(method = "setCameraType", at = @At("HEAD"), cancellable = true)
    public void skipConfiguredCameraType(CameraType cameraType, CallbackInfo callback) {
-      if (viewClip.shouldSkipCameraType(cameraType)) {
+      if (cnclient$OptionsMixin$getViewClip().shouldSkipCameraType(cameraType)) {
          CameraType[] cameraTypes = CameraType.values();
          this.setCameraType(cameraTypes[(cameraType.ordinal() + 1) % cameraTypes.length]);
          callback.cancel();
       }
+   }
+   @Unique
+   private static ViewClipModule cnclient$OptionsMixin$getViewClip() {
+      return ClientContext.getModule(ViewClipModule.class);
    }
 }

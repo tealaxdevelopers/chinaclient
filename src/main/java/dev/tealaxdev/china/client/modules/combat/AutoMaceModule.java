@@ -553,7 +553,7 @@ public final class AutoMaceModule extends Module {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
 
       double verticalDelta = previousY - player.getY();
-      this.verticalDisplacement = (float)Math.abs(verticalDelta);
+      this.verticalDisplacement = (float)Math.max(0.0, verticalDelta);
 
       if (PlayerStateUtils.isFallFlying()) {
          this.recentFlightTimer.reset();

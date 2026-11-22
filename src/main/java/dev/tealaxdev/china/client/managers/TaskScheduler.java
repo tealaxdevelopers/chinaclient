@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -19,9 +10,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Queue;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.util.thread.BlockableEventLoop;
 
 public final class TaskScheduler implements ClientAccess {
    private final ClientThreadTaskQueue rotationTasks = new ClientThreadTaskQueue();
@@ -77,13 +66,10 @@ public final class TaskScheduler implements ClientAccess {
       }
 
       private void enqueue(Runnable task, int delay) {
-         Minecraft minecraft = Minecraft.getInstance();
-         CountdownTask countdownTask = new CountdownTask(task, delay);
-         if (minecraft.isSameThread()) {
-            this.enqueue(countdownTask);
-         } else {
-            ((BlockableEventLoop<Runnable>)minecraft).executeIfPossible(() -> this.enqueue(countdownTask));
-         }
+         // enqueue(CountdownTask) is already synchronized on activeTasks.
+         // Routing through the MC event loop can drop the task on disconnect
+         // (dropAllTasks clears pendingRunnables) before it reaches our queue.
+         this.enqueue(new CountdownTask(task, delay));
       }
    }
 

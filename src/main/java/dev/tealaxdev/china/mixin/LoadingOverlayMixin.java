@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -44,7 +35,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin extends Overlay {
-   private static final SettingsModule settingsModule = ClientContext.getModule(SettingsModule.class);
    @Shadow
    private long fadeOutStart;
    @Shadow
@@ -103,7 +93,7 @@ public abstract class LoadingOverlayMixin extends Overlay {
             }
          }
 
-         NamedIdentifier startupSound = settingsModule.getStartupSound();
+         NamedIdentifier startupSound = cnclient$LoadingOverlayMixin$getSettingsModule().getStartupSound();
          Calendar calendar = Calendar.getInstance();
          calendar.setTime(new Date());
          if (calendar.get(Calendar.MONTH) == Calendar.OCTOBER
@@ -252,5 +242,9 @@ public abstract class LoadingOverlayMixin extends Overlay {
          );
          callback.cancel();
       }
+   }
+   @Unique
+   private static SettingsModule cnclient$LoadingOverlayMixin$getSettingsModule() {
+      return ClientContext.getModule(SettingsModule.class);
    }
 }

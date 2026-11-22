@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.tealaxdev.china.client.ClientContext;
@@ -23,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(TooltipRenderUtil.class)
 public class TooltipRenderUtilMixin {
-   private static final TooltipsModule tooltipsModule = ClientContext.getModule(TooltipsModule.class);
 
    @WrapWithCondition(
       method = "extractTooltipBackground",
@@ -36,8 +27,8 @@ public class TooltipRenderUtilMixin {
    private static boolean renderColoredTooltipSprite(
       GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height
    ) {
-      Color tooltipColor = tooltipsModule.getTooltipColor();
-      if (tooltipsModule.isToggled() && tooltipColor != null) {
+      Color tooltipColor = cnclient$TooltipRenderUtilMixin$getTooltipsModule().getTooltipColor();
+      if (cnclient$TooltipRenderUtilMixin$getTooltipsModule().isToggled() && tooltipColor != null) {
          graphics.blitSprite(
             ClientRenderPipelines.POSITION_TEX_COLOR,
             sprite,
@@ -51,5 +42,9 @@ public class TooltipRenderUtilMixin {
       } else {
          return true;
       }
+   }
+   @Unique
+   private static TooltipsModule cnclient$TooltipRenderUtilMixin$getTooltipsModule() {
+      return ClientContext.getModule(TooltipsModule.class);
    }
 }

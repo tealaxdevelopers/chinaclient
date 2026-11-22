@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import dev.tealaxdev.china.client.ClientContext;
@@ -35,7 +26,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class GuiGraphicsMixin {
    @Unique
    private boolean renderingPreviewItemCount;
-   private static TooltipsModule tooltips = ClientContext.getModule(TooltipsModule.class);
 
    // NOTE: 26.1.2 renamed renderItemCount (public) -> itemCount (private);
    // shadow the extractor's private member so preview call sites keep working.
@@ -50,14 +40,14 @@ public abstract class GuiGraphicsMixin {
    private void renderContainerItemPreview(
       Font font, ItemStack stack, int x, int y, @Nullable String countText, CallbackInfo callback
    ) {
-      if (!tooltips.isToggled() || !tooltips.majorityItemSetting.getValue()) {
+      if (!cnclient$GuiGraphicsMixin$getTooltips().isToggled() || !cnclient$GuiGraphicsMixin$getTooltips().majorityItemSetting.getValue()) {
          return;
       }
-      for (ShulkerBoxItemPreview preview : tooltips.inventoryContainerSnapshots) {
+      for (ShulkerBoxItemPreview preview : cnclient$GuiGraphicsMixin$getTooltips().inventoryContainerSnapshots) {
          if (preview.containerStack() != stack || preview.previewStack() == null) {
             continue;
          }
-         tooltips.renderItemPreview((GuiGraphicsExtractor)(Object)this, preview.previewStack(), x, y);
+         cnclient$GuiGraphicsMixin$getTooltips().renderItemPreview((GuiGraphicsExtractor)(Object)this, preview.previewStack(), x, y);
          break;
       }
    }
@@ -86,5 +76,9 @@ public abstract class GuiGraphicsMixin {
          FontActiveTextCollector collector = new FontActiveTextCollector(this.createDefaultTextParameters(1.0F), (GuiGraphicsExtractor)(Object)this, hoverEffects, submission);
          callback.setReturnValue(collector);
       }
+   }
+   @Unique
+   private static TooltipsModule cnclient$GuiGraphicsMixin$getTooltips() {
+      return ClientContext.getModule(TooltipsModule.class);
    }
 }

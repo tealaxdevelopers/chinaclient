@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -73,14 +64,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
-   private static ZoomModule zoom = ClientContext.getModule(ZoomModule.class);
-   private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   private static ShaderModule shader = ClientContext.getModule(ShaderModule.class);
-   private static FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
-   private static FreeLookModule freelook = ClientContext.getModule(FreeLookModule.class);
-   private static ViewModelModule viewmodel = ClientContext.getModule(ViewModelModule.class);
-   private static NoBobModule noBob = ClientContext.getModule(NoBobModule.class);
-   private static HUDModule hud = ClientContext.getModule(HUDModule.class);
    @Unique
    private GuiGraphicsExtractor hudGraphics;
    @Final
@@ -121,14 +104,14 @@ public abstract class GameRendererMixin {
    private void suppressHurtCamera(
       CameraRenderState ignoredCameraState, PoseStack ignoredPoses, CallbackInfo callback
    ) {
-      if (noRenderModule.isToggled() && noRenderModule.hurtCamSetting.getValue()) {
+      if (cnclient$GameRendererMixin$getNoRenderModule().isToggled() && cnclient$GameRendererMixin$getNoRenderModule().hurtCamSetting.getValue()) {
          callback.cancel();
       }
    }
 
    @Inject(method = "displayItemActivation", at = @At("HEAD"), cancellable = true)
    private void suppressTotemActivation(ItemStack stack, CallbackInfo callback) {
-      if (stack.getItem() == Items.TOTEM_OF_UNDYING && noRenderModule.isToggled() && noRenderModule.totemOverlaySetting.getValue()) {
+      if (stack.getItem() == Items.TOTEM_OF_UNDYING && cnclient$GameRendererMixin$getNoRenderModule().isToggled() && cnclient$GameRendererMixin$getNoRenderModule().totemOverlaySetting.getValue()) {
          callback.cancel();
       }
    }
@@ -137,7 +120,7 @@ public abstract class GameRendererMixin {
    private float suppressBlindnessInterpolation(
       float fraction, float start, float end, Operation<Float> original
    ) {
-      return noRenderModule.isToggled() && noRenderModule.blindnessSetting.getValue() ? 0.0F : Mth.lerp(fraction, start, end);
+      return cnclient$GameRendererMixin$getNoRenderModule().isToggled() && cnclient$GameRendererMixin$getNoRenderModule().blindnessSetting.getValue() ? 0.0F : Mth.lerp(fraction, start, end);
    }
 
    // MC 26.1.2: renderLevel ya no tiene la ventana "matrices" con los mismos
@@ -163,18 +146,18 @@ public abstract class GameRendererMixin {
    private boolean shouldRenderHands(
       GameRenderer renderer, CameraRenderState ignoredCameraState, float ignoredPartialTick, Matrix4fc ignoredProjectionMatrix
    ) {
-      return !shader.isToggled() || !shader.handsSetting.getValue();
+      return !cnclient$GameRendererMixin$getShader().isToggled() || !cnclient$GameRendererMixin$getShader().handsSetting.getValue();
    }
 
    @WrapWithCondition(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
    private boolean applyNoBobTranslation(
       PoseStack poseStack, float x, float y, float z
    ) {
-      if (!noBob.isToggled()) {
+      if (!cnclient$GameRendererMixin$getNoBob().isToggled()) {
          return true;
       }
 
-      float multiplier = noBob.multiplierSetting.getValue();
+      float multiplier = cnclient$GameRendererMixin$getNoBob().multiplierSetting.getValue();
       if (multiplier == 0.0F) {
          return true;
       }
@@ -195,7 +178,7 @@ public abstract class GameRendererMixin {
    private void prepareHandRendering(
       CameraRenderState ignoredCameraState, float ignoredPartialTick, Matrix4fc projectionMatrixBase, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
    ) {
-      if (freecam.shouldHideHands()) {
+      if (cnclient$GameRendererMixin$getFreecam().shouldHideHands()) {
          callback.cancel();
          return;
       }
@@ -206,9 +189,9 @@ public abstract class GameRendererMixin {
          1.0F,
          1.0F,
          1.0F,
-         noRenderModule.getHandOpacity()
+         cnclient$GameRendererMixin$getNoRenderModule().getHandOpacity()
       );
-      if (viewmodel.isToggled() && viewmodel.lighterSetting.getValue()) {
+      if (cnclient$GameRendererMixin$getViewmodel().isToggled() && cnclient$GameRendererMixin$getViewmodel().lighterSetting.getValue()) {
          float handYaw = -95.0F;
          float handPitch = 45.0F;
          Quaternionf handRotation = new Quaternionf().rotationYXZ((float)Math.toRadians(180.0F - handYaw), (float)Math.toRadians(-handPitch), 0.0F).conjugate();
@@ -222,14 +205,14 @@ public abstract class GameRendererMixin {
    ) {
       Matrix4f projectionMatrix = (Matrix4f)(Object)projectionMatrixBase;
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
-      if (viewmodel.isToggled() && viewmodel.lighterSetting.getValue()) {
+      if (cnclient$GameRendererMixin$getViewmodel().isToggled() && cnclient$GameRendererMixin$getViewmodel().lighterSetting.getValue()) {
          projectionMatrix.set((Matrix4fc)backupMatrix.get());
       }
    }
 
    @ModifyExpressionValue(method = "renderItemInHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;getPackedLightCoords(Lnet/minecraft/world/entity/Entity;F)I"))
    private int applyViewModelHandLight(int originalLight) {
-      return viewmodel.isToggled() && viewmodel.lighterSetting.getValue()
+      return cnclient$GameRendererMixin$getViewmodel().isToggled() && cnclient$GameRendererMixin$getViewmodel().lighterSetting.getValue()
          ? 15728864
          : originalLight;
    }
@@ -345,7 +328,7 @@ public abstract class GameRendererMixin {
 
    // MC 26.1.2: el ancla incrementFrameNumber en GameRenderer.render ya no
    // existe; renderHudWithoutScreen se re-ancla al TAIL de extractGui donde el
-   // estado de gui completo (hud + overlay + screen) ya fue extraido.
+   // estado de gui completo (cnclient$GameRendererMixin$getHud() + overlay + screen) ya fue extraido.
    @Inject(method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V", at = @At("TAIL"))
    private void renderHudWithoutScreen(
       DeltaTracker deltaTracker, boolean ignoredWindowFlag, boolean ignoredSecondWindowFlag, CallbackInfo callback
@@ -423,7 +406,7 @@ public abstract class GameRendererMixin {
    private void updateFrameTimingAndChatHeight(
       DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback
    ) {
-      hud.updateChatInputHeight(
+      cnclient$GameRendererMixin$getHud().updateChatInputHeight(
          ClientAccess.cnclientMinecraft.screen instanceof ChatScreen
             ? 12.0F
             : 0.0F
@@ -475,5 +458,37 @@ public abstract class GameRendererMixin {
             NameProtectModule.replacementBypassed = true;
          }
       }
+   }
+   @Unique
+   private static ZoomModule cnclient$GameRendererMixin$getZoom() {
+      return ClientContext.getModule(ZoomModule.class);
+   }
+   @Unique
+   private static NoRenderModule cnclient$GameRendererMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
+   @Unique
+   private static ShaderModule cnclient$GameRendererMixin$getShader() {
+      return ClientContext.getModule(ShaderModule.class);
+   }
+   @Unique
+   private static FreecamModule cnclient$GameRendererMixin$getFreecam() {
+      return ClientContext.getModule(FreecamModule.class);
+   }
+   @Unique
+   private static FreeLookModule cnclient$GameRendererMixin$getFreelook() {
+      return ClientContext.getModule(FreeLookModule.class);
+   }
+   @Unique
+   private static ViewModelModule cnclient$GameRendererMixin$getViewmodel() {
+      return ClientContext.getModule(ViewModelModule.class);
+   }
+   @Unique
+   private static NoBobModule cnclient$GameRendererMixin$getNoBob() {
+      return ClientContext.getModule(NoBobModule.class);
+   }
+   @Unique
+   private static HUDModule cnclient$GameRendererMixin$getHud() {
+      return ClientContext.getModule(HUDModule.class);
    }
 }

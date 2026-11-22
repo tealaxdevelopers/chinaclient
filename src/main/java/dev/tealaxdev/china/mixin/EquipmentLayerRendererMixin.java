@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -38,8 +29,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 @Mixin(EquipmentLayerRenderer.class)
 public class EquipmentLayerRendererMixin {
    @Unique
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   @Unique
    private LayerType currentLayerType;
 
    @Inject(method = "renderLayers(Lnet/minecraft/client/resources/model/EquipmentClientInfo$LayerType;Lnet/minecraft/resources/ResourceKey;Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lnet/minecraft/world/item/ItemStack;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/resources/Identifier;II)V", at = @At("HEAD"))
@@ -68,16 +57,16 @@ public class EquipmentLayerRendererMixin {
       )
    )
    private void applyEquipmentSubmissionOpacity(Args arguments) {
-      if (noRenderModule == null
-         || !noRenderModule.isToggled()
+      if (cnclient$EquipmentLayerRendererMixin$getNoRenderModule() == null
+         || !cnclient$EquipmentLayerRendererMixin$getNoRenderModule().isToggled()
          || this.isNonHumanoidEquipmentLayer()) {
          return;
       }
       Color originalColor = new Color(
          arguments.<Integer>get(6)
       );
-      float opacity = noRenderModule.getArmorOpacity()
-         * noRenderModule.getEntityAlpha();
+      float opacity = cnclient$EquipmentLayerRendererMixin$getNoRenderModule().getArmorOpacity()
+         * cnclient$EquipmentLayerRendererMixin$getNoRenderModule().getEntityAlpha();
       arguments.set(
          6,
          ColorUtils.withAlpha(originalColor, opacity).hashCode()
@@ -91,14 +80,14 @@ public class EquipmentLayerRendererMixin {
    private RenderType applyEquipmentColorOpacity(
       RenderType originalType, @Local(ordinal = 1) Identifier texture
    ) {
-      if (noRenderModule == null
-         || !noRenderModule.isToggled()
+      if (cnclient$EquipmentLayerRendererMixin$getNoRenderModule() == null
+         || !cnclient$EquipmentLayerRendererMixin$getNoRenderModule().isToggled()
          || this.isNonHumanoidEquipmentLayer()) {
          return originalType;
       }
 
-      float opacity = noRenderModule.getArmorOpacity()
-         * noRenderModule.getEntityAlpha();
+      float opacity = cnclient$EquipmentLayerRendererMixin$getNoRenderModule().getArmorOpacity()
+         * cnclient$EquipmentLayerRendererMixin$getNoRenderModule().getEntityAlpha();
       return opacity == 1.0F ? originalType : RenderTypes.entityTranslucent(texture);
    }
 
@@ -107,9 +96,9 @@ public class EquipmentLayerRendererMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/ItemStack;get(Lnet/minecraft/core/component/DataComponentType;)Ljava/lang/Object;")
    )
    private Object suppressArmorTrim(Object originalTrim) {
-      return noRenderModule != null
-            && noRenderModule.isToggled()
-            && noRenderModule.armorTrimSetting.getValue()
+      return cnclient$EquipmentLayerRendererMixin$getNoRenderModule() != null
+            && cnclient$EquipmentLayerRendererMixin$getNoRenderModule().isToggled()
+            && cnclient$EquipmentLayerRendererMixin$getNoRenderModule().armorTrimSetting.getValue()
          ? null
          : originalTrim;
    }
@@ -120,5 +109,9 @@ public class EquipmentLayerRendererMixin {
          ? false
          : this.currentLayerType != LayerType.HUMANOID
             && this.currentLayerType != LayerType.HUMANOID_LEGGINGS;
+   }
+   @Unique
+   private static NoRenderModule cnclient$EquipmentLayerRendererMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

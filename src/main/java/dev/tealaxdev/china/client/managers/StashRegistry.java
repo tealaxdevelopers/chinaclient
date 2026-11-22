@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -60,7 +51,7 @@ public final class StashRegistry extends Registry<StashEntry> implements ClientA
    public JsonElement toJson() {
       JsonArray stashes = new JsonArray();
       JsonObject object = new JsonObject();
-      Iterator<StashEntry> iterator = ClientContext.stashRegistry.getRegistry().iterator();
+      Iterator<StashEntry> iterator = this.getRegistry().iterator();
 
       while (iterator.hasNext()) {
          StashEntry stash = iterator.next();

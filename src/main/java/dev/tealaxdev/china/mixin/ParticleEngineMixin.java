@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
@@ -26,7 +18,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(ParticleEngine.class)
 public abstract class ParticleEngineMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @Shadow
    @Nullable
@@ -46,11 +37,15 @@ public abstract class ParticleEngineMixin {
    private void suppressSelectedParticle(
       ParticleOptions options, double x, double y, double z, double velocityX, double velocityY, double velocityZ, CallbackInfoReturnable<Particle> callback
    ) {
-      if (noRenderModule.shouldHideParticle(
+      if (cnclient$ParticleEngineMixin$getNoRenderModule().shouldHideParticle(
          options
       )) {
          callback.setReturnValue(this.makeParticle(options, x, y, z, velocityX, velocityY, velocityZ));
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoRenderModule cnclient$ParticleEngineMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

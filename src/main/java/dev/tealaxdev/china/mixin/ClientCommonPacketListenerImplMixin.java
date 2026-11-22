@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.misc.NoPacketKickModule;
 import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
@@ -22,14 +14,17 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientCommonPacketListenerImpl.class)
 public abstract class ClientCommonPacketListenerImplMixin implements PacketListener {
-   private static final NoPacketKickModule noPacketKickModule = ClientContext.getModule(NoPacketKickModule.class);
 
    @Inject(method = "onDisconnect", at = @At("HEAD"), cancellable = true)
    public void suppressDecoderExceptionDisconnect(DisconnectionDetails details, CallbackInfo callback) {
-      if (noPacketKickModule.isToggled()
+      if (cnclient$ClientCommonPacketListenerImplMixin$getNoPacketKickModule().isToggled()
          && this.protocol() == ConnectionProtocol.PLAY
          && details.reason().getString().contains("io.netty.handler.codec.DecoderException")) {
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoPacketKickModule cnclient$ClientCommonPacketListenerImplMixin$getNoPacketKickModule() {
+      return ClientContext.getModule(NoPacketKickModule.class);
    }
 }

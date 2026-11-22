@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.authlib.GameProfile;
@@ -39,7 +30,6 @@ public abstract class AbstractClientPlayerMixin extends Player {
    private static final Identifier protectedSkinTexture = Identifier.fromNamespaceAndPath(
       "cnclient-mount", "textures/skin_protect.png"
    );
-   private static final NameProtectModule nameProtectModule = ClientContext.getModule(NameProtectModule.class);
    @Unique
    private static final List<CapeEntry> playerCapes = List.of(
       new CapeEntry("cattyyyn", "pepsi.png"), new CapeEntry("u3o", "tetris.png"), new CapeEntry("asphyxia1337", "suckmy.png")
@@ -58,11 +48,11 @@ public abstract class AbstractClientPlayerMixin extends Player {
       PlayerModelType modelType = originalSkin.model();
       String playerName = this.getGameProfile().name();
       if (localPlayer != null
-         && nameProtectModule.isToggled()
-         && nameProtectModule.skinSetting.getValue()
+         && cnclient$AbstractClientPlayerMixin$getNameProtectModule().isToggled()
+         && cnclient$AbstractClientPlayerMixin$getNameProtectModule().skinSetting.getValue()
          && localPlayer.getGameProfile().name().equals(playerName)) {
          bodyTexture = new ResourceTexture(protectedSkinTexture, protectedSkinTexture);
-         modelType = nameProtectModule.slimSetting.getValue() ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+         modelType = cnclient$AbstractClientPlayerMixin$getNameProtectModule().slimSetting.getValue() ? PlayerModelType.SLIM : PlayerModelType.WIDE;
       }
 
       CapesModule capesModule = ClientAccess.isLocalPlayer(this) ? ClientContext.getModule(CapesModule.class) : null;
@@ -89,5 +79,9 @@ public abstract class AbstractClientPlayerMixin extends Player {
          ClientAccess.eventBus
             .post(new AbstractClientPlayerTickEvent());
       }
+   }
+   @Unique
+   private static NameProtectModule cnclient$AbstractClientPlayerMixin$getNameProtectModule() {
+      return ClientContext.getModule(NameProtectModule.class);
    }
 }

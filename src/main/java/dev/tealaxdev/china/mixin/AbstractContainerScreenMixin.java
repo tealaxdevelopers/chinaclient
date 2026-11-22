@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -52,9 +43,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin implements ClientAccess {
-   private static final ChestSearchBarModule cnclient$chestSearchBar = ClientContext.getModule(ChestSearchBarModule.class);
-   private static final TooltipsModule cnclient$tooltips = ClientContext.getModule(TooltipsModule.class);
-   private static final InventoryTweaksModule cnclient$inventoryTweaks = ClientContext.getModule(InventoryTweaksModule.class);
    @Shadow
    @Nullable
    protected Slot hoveredSlot;
@@ -81,8 +69,8 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    public void cnclient$preventInventoryCloseDuringSearch(
       KeyEvent keyEvent, CallbackInfoReturnable<Boolean> callback
    ) {
-      if (cnclient$chestSearchBar != null
-         && cnclient$chestSearchBar.isToggled()
+      if (cnclient$AbstractContainerScreenMixin$getCnclient$chestSearchBar() != null
+         && cnclient$AbstractContainerScreenMixin$getCnclient$chestSearchBar().isToggled()
          && ChestSearchController.searchBox != null
          && ChestSearchController.searchBox.isFocused()
          && ClientAccess.cnclientMinecraft.options.keyInventory.matches(keyEvent)) {
@@ -128,7 +116,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       double mouseX, double mouseY, CallbackInfoReturnable<Slot> callback
    ) {
       if (this.cnclient$cachedHoveredSlot != null
-         && cnclient$tooltips.shouldInspectContents(
+         && cnclient$AbstractContainerScreenMixin$getCnclient$tooltips().shouldInspectContents(
             this.cnclient$cachedHoveredSlot.getItem()
          )) {
          callback.setReturnValue(this.cnclient$cachedHoveredSlot);
@@ -138,7 +126,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    @ModifyExpressionValue(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;hasClickedOutside(DDII)Z"))
    public boolean cnclient$keepInspectedClickInside(boolean originalInside) {
       return (this.cnclient$cachedHoveredSlot == null
-         || !cnclient$tooltips.shouldInspectContents(this.cnclient$cachedHoveredSlot.getItem()))
+         || !cnclient$AbstractContainerScreenMixin$getCnclient$tooltips().shouldInspectContents(this.cnclient$cachedHoveredSlot.getItem()))
          && originalInside;
    }
 
@@ -149,7 +137,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    private void cnclient$useBundleInspectButton(Args arguments) {
       int mouseButton = arguments.<Integer>get(2);
       if (this.cnclient$cachedHoveredSlot != null
-         && cnclient$tooltips.shouldInspectContents(
+         && cnclient$AbstractContainerScreenMixin$getCnclient$tooltips().shouldInspectContents(
             this.cnclient$cachedHoveredSlot.getItem()
          )
          && mouseButton == 0
@@ -167,8 +155,8 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    private void cnclient$swapBundleReleaseButton(Args arguments) {
       Slot slot = arguments.get(0);
       int mouseButton = arguments.<Integer>get(2);
-      if (cnclient$inventoryTweaks.isToggled()
-         && cnclient$inventoryTweaks.shouldSwapBundleClickButton(
+      if (cnclient$AbstractContainerScreenMixin$getCnclient$inventoryTweaks().isToggled()
+         && cnclient$AbstractContainerScreenMixin$getCnclient$inventoryTweaks().shouldSwapBundleClickButton(
             slot, mouseButton
          )) {
          arguments.set(
@@ -241,8 +229,8 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    private boolean cnclient$shouldRenderSlotItem(
       GuiGraphicsExtractor graphics, ItemStack stack, int itemX, int itemY, int seed
    ) {
-      return !cnclient$tooltips.isToggled()
-         || !cnclient$tooltips.mapOverlaySetting.getValue()
+      return !cnclient$AbstractContainerScreenMixin$getCnclient$tooltips().isToggled()
+         || !cnclient$AbstractContainerScreenMixin$getCnclient$tooltips().mapOverlaySetting.getValue()
          || this.cnclient$slotMapData == null;
    }
 
@@ -253,7 +241,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
    private boolean cnclient$renderMapOverlay(
       GuiGraphicsExtractor graphics, Font font, ItemStack stack, int itemX, int itemY, String countText, @Local(argsOnly = true) Slot slot
    ) {
-      if (!cnclient$tooltips.isToggled() || !cnclient$tooltips.mapOverlaySetting.getValue() || this.cnclient$slotMapData == null) {
+      if (!cnclient$AbstractContainerScreenMixin$getCnclient$tooltips().isToggled() || !cnclient$AbstractContainerScreenMixin$getCnclient$tooltips().mapOverlaySetting.getValue() || this.cnclient$slotMapData == null) {
          return true;
       }
       ContainerTooltipComponent.renderMapOverlay(
@@ -268,5 +256,17 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       }
 
       return false;
+   }
+   @Unique
+   private static ChestSearchBarModule cnclient$AbstractContainerScreenMixin$getCnclient$chestSearchBar() {
+      return ClientContext.getModule(ChestSearchBarModule.class);
+   }
+   @Unique
+   private static TooltipsModule cnclient$AbstractContainerScreenMixin$getCnclient$tooltips() {
+      return ClientContext.getModule(TooltipsModule.class);
+   }
+   @Unique
+   private static InventoryTweaksModule cnclient$AbstractContainerScreenMixin$getCnclient$inventoryTweaks() {
+      return ClientContext.getModule(InventoryTweaksModule.class);
    }
 }

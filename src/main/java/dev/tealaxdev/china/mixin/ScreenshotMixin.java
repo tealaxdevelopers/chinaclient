@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.mojang.blaze3d.platform.NativeImage;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.misc.ExtraScreenshotModule;
@@ -23,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Screenshot.class)
 public class ScreenshotMixin {
-   private static ExtraScreenshotModule extraScreenshotModule = ClientContext.getModule(ExtraScreenshotModule.class);
 
    // 26.1.2 names the screenshot save lambda lambda$grab$1; it runs on the IO
    // pool and closes the NativeImage when it returns, so encode before that.
@@ -31,9 +22,9 @@ public class ScreenshotMixin {
    private static void processExtraScreenshot(
       NativeImage image, File directory, Consumer messageConsumer, CallbackInfo callback
    ) {
-      if (extraScreenshotModule.isToggled()) {
-         extraScreenshotModule.processScreenshot(image);
-         if (extraScreenshotModule.shouldDeleteFile()) {
+      if (cnclient$ScreenshotMixin$getExtraScreenshotModule().isToggled()) {
+         cnclient$ScreenshotMixin$getExtraScreenshotModule().processScreenshot(image);
+         if (cnclient$ScreenshotMixin$getExtraScreenshotModule().shouldDeleteFile()) {
             callback.cancel();
          }
       }
@@ -41,9 +32,13 @@ public class ScreenshotMixin {
 
    @ModifyVariable(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V", at = @At("HEAD"), ordinal = 0, argsOnly = true)
    private static Consumer suppressVanillaScreenshotMessage(Consumer messageConsumer) {
-      return extraScreenshotModule.isToggled()
-            && !extraScreenshotModule.isModeNone()
+      return cnclient$ScreenshotMixin$getExtraScreenshotModule().isToggled()
+            && !cnclient$ScreenshotMixin$getExtraScreenshotModule().isModeNone()
          ? ignoredMessage -> {}
          : messageConsumer;
+   }
+   @Unique
+   private static ExtraScreenshotModule cnclient$ScreenshotMixin$getExtraScreenshotModule() {
+      return ClientContext.getModule(ExtraScreenshotModule.class);
    }
 }

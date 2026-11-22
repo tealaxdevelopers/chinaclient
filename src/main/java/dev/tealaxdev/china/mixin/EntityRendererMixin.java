@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
@@ -31,7 +23,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(EntityRenderer.class)
 public abstract class EntityRendererMixin {
-   private static final NameTagsModule nameTagsModule = ClientContext.getModule(NameTagsModule.class);
 
 
    @Inject(method = "extractRenderState", at = @At("TAIL"))
@@ -67,7 +58,7 @@ public abstract class EntityRendererMixin {
    private void suppressVanillaPlayerNameTag(
       Entity entity, double distanceSquared, CallbackInfoReturnable<Boolean> callback
    ) {
-      if (entity instanceof Player && nameTagsModule.isToggled()) {
+      if (entity instanceof Player && cnclient$EntityRendererMixin$getNameTagsModule().isToggled()) {
          callback.cancel();
          callback.setReturnValue(entity.hasCustomName());
       }
@@ -78,5 +69,9 @@ public abstract class EntityRendererMixin {
       Entity entity, EntityRenderState renderState, float partialTick, CallbackInfo callback
    ) {
       EntityRenderStateAccess.setEntity(renderState, entity);
+   }
+   @Unique
+   private static NameTagsModule cnclient$EntityRendererMixin$getNameTagsModule() {
+      return ClientContext.getModule(NameTagsModule.class);
    }
 }

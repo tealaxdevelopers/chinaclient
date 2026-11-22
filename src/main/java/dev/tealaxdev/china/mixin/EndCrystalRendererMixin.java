@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -40,9 +31,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(EndCrystalRenderer.class)
 public class EndCrystalRendererMixin {
-   private static final AutoCrystalModule autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
-   private static final ChamsModule chamsModule = ClientContext.getModule(ChamsModule.class);
-   private static final AnimationsModule animationsModule = ClientContext.getModule(AnimationsModule.class);
    @Shadow
    @Final
    private static Identifier END_CRYSTAL_LOCATION;
@@ -51,33 +39,33 @@ public class EndCrystalRendererMixin {
 
    @ModifyArgs(method = "submit*", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V", ordinal = 0))
    private void applyCrystalScale(Args arguments) {
-      if (animationsModule.isToggled()
-         && animationsModule.crystalsSetting.getValue()) {
+      if (cnclient$EndCrystalRendererMixin$getAnimationsModule().isToggled()
+         && cnclient$EndCrystalRendererMixin$getAnimationsModule().crystalsSetting.getValue()) {
          arguments.set(
             0,
             arguments.<Float>get(0)
-               * animationsModule.crystalScaleSetting.getValue()
+               * cnclient$EndCrystalRendererMixin$getAnimationsModule().crystalScaleSetting.getValue()
          );
          arguments.set(
             1,
             arguments.<Float>get(1)
-               * animationsModule.crystalScaleSetting.getValue()
+               * cnclient$EndCrystalRendererMixin$getAnimationsModule().crystalScaleSetting.getValue()
          );
          arguments.set(
             2,
             arguments.<Float>get(2)
-               * animationsModule.crystalScaleSetting.getValue()
+               * cnclient$EndCrystalRendererMixin$getAnimationsModule().crystalScaleSetting.getValue()
          );
       }
    }
 
    @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/EndCrystalRenderer;RENDER_TYPE:Lnet/minecraft/client/renderer/rendertype/RenderType;"))
    private RenderType selectCrystalRenderType(RenderType originalType) {
-      return chamsModule.isToggled()
-            && chamsModule.shouldRenderEntityInRange(
+      return cnclient$EndCrystalRendererMixin$getChamsModule().isToggled()
+            && cnclient$EndCrystalRendererMixin$getChamsModule().shouldRenderEntityInRange(
                renderedCrystal
             )
-            && chamsModule.xQZSetting.getValue()
+            && cnclient$EndCrystalRendererMixin$getChamsModule().xQZSetting.getValue()
             && !ClientContext.shaderRegistry.renderingIntoTarget
          ? ClientRenderTypes.armorCutoutNoCull(END_CRYSTAL_LOCATION)
          : originalType;
@@ -100,8 +88,8 @@ public class EndCrystalRendererMixin {
                )
             && renderedCrystal.tickCount
                < 10
-            && autoCrystalModule.isToggled()
-            && (autoCrystalModule.instantSetting
+            && cnclient$EndCrystalRendererMixin$getAutoCrystalModule().isToggled()
+            && (cnclient$EndCrystalRendererMixin$getAutoCrystalModule().instantSetting
                   .getValue())
                .isEnabled()
             && ((EndCrystalState)renderedCrystal).isClientAttacked()) {
@@ -114,20 +102,20 @@ public class EndCrystalRendererMixin {
    private static void applyCrystalBobOffset(
       float age, CallbackInfoReturnable<Float> callback
    ) {
-      if (animationsModule.isToggled()
-         && animationsModule.crystalsSetting.getValue()) {
+      if (cnclient$EndCrystalRendererMixin$getAnimationsModule().isToggled()
+         && cnclient$EndCrystalRendererMixin$getAnimationsModule().crystalsSetting.getValue()) {
          float bobOffset = Mth.sin(age * 0.2F) / 2.0F + 0.5F;
          float floatFactor = 1.0F;
-         if (animationsModule.isToggled()
-            && animationsModule.crystalsSetting.getValue()) {
-            floatFactor = animationsModule.floatFactorSetting.getValue();
+         if (cnclient$EndCrystalRendererMixin$getAnimationsModule().isToggled()
+            && cnclient$EndCrystalRendererMixin$getAnimationsModule().crystalsSetting.getValue()) {
+            floatFactor = cnclient$EndCrystalRendererMixin$getAnimationsModule().floatFactorSetting.getValue();
          }
 
          if (age < 10.0F
-            && autoCrystalModule.isToggled()
-            && animationsModule.floatFactorSetting.getValue()
+            && cnclient$EndCrystalRendererMixin$getAutoCrystalModule().isToggled()
+            && cnclient$EndCrystalRendererMixin$getAnimationsModule().floatFactorSetting.getValue()
                != 0.0F
-            && (autoCrystalModule.instantSetting
+            && (cnclient$EndCrystalRendererMixin$getAutoCrystalModule().instantSetting
                   .getValue())
                .isEnabled()
             && renderedCrystal != null
@@ -142,5 +130,17 @@ public class EndCrystalRendererMixin {
          callback.cancel();
          callback.setReturnValue(bobOffset - 1.4F);
       }
+   }
+   @Unique
+   private static AutoCrystalModule cnclient$EndCrystalRendererMixin$getAutoCrystalModule() {
+      return ClientContext.getModule(AutoCrystalModule.class);
+   }
+   @Unique
+   private static ChamsModule cnclient$EndCrystalRendererMixin$getChamsModule() {
+      return ClientContext.getModule(ChamsModule.class);
+   }
+   @Unique
+   private static AnimationsModule cnclient$EndCrystalRendererMixin$getAnimationsModule() {
+      return ClientContext.getModule(AnimationsModule.class);
    }
 }

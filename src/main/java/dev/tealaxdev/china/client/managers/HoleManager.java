@@ -88,7 +88,11 @@ public final class HoleManager implements ClientAccess {
    static {
       Plane horizontalPlane = Plane.HORIZONTAL;
       horizontalDirections = horizontalPlane.stream().toArray((IntFunction<Direction[]>)Direction[]::new);
-      scanExecutor = Executors.newSingleThreadScheduledExecutor();
+      scanExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+         Thread thread = new Thread(r, "cnclient-hole-scan");
+         thread.setDaemon(true);
+         return thread;
+      });
       classificationCursor = new MutableBlockPos();
    }
 

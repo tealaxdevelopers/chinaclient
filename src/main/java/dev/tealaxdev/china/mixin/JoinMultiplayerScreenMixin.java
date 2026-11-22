@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.exploit.FakeVanillaModule;
 import dev.tealaxdev.china.client.commands.PanicCommand;
@@ -28,8 +20,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(JoinMultiplayerScreen.class)
 public class JoinMultiplayerScreenMixin extends Screen {
-   private static final FakeVanillaModule fakeVanillaModule = ClientContext.getModule(FakeVanillaModule.class);
-   private static final UIModule uiModule = ClientContext.getModule(UIModule.class);
 
    protected JoinMultiplayerScreenMixin(Component title) {
       super(title);
@@ -43,9 +33,9 @@ public class JoinMultiplayerScreenMixin extends Screen {
                2,
                6
             )
-            .selected(fakeVanillaModule.isToggled())
+            .selected(cnclient$JoinMultiplayerScreenMixin$getFakeVanillaModule().isToggled())
             .onValueChange(
-               (checkbox, isSelected) -> fakeVanillaModule.setToggled(
+               (checkbox, isSelected) -> cnclient$JoinMultiplayerScreenMixin$getFakeVanillaModule().setToggled(
                   isSelected
                )
             );
@@ -59,14 +49,22 @@ public class JoinMultiplayerScreenMixin extends Screen {
    ) {
       if (!(this.getFocused() instanceof EditBox)) {
          if (keyEvent.key()
-            == uiModule.getKeybind()
+            == cnclient$JoinMultiplayerScreenMixin$getUiModule().getKeybind()
                .code()) {
             callback.setReturnValue(false);
             callback.cancel();
-            uiModule.enable();
+            cnclient$JoinMultiplayerScreenMixin$getUiModule().enable();
             ClientContext.getClickGui()
                .open();
          }
       }
+   }
+   @Unique
+   private static FakeVanillaModule cnclient$JoinMultiplayerScreenMixin$getFakeVanillaModule() {
+      return ClientContext.getModule(FakeVanillaModule.class);
+   }
+   @Unique
+   private static UIModule cnclient$JoinMultiplayerScreenMixin$getUiModule() {
+      return ClientContext.getModule(UIModule.class);
    }
 }

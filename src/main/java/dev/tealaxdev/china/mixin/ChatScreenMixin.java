@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import net.minecraft.client.gui.components.ChatComponent;
@@ -57,9 +48,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin extends Screen {
-   private static final FontsModule fontsModule = ClientContext.getModule(FontsModule.class);
-   private static final BetterChatModule betterChatModule = ClientContext.getModule(BetterChatModule.class);
-   private static final HUDModule hudModule = ClientContext.getModule(HUDModule.class);
    @Shadow
    protected EditBox input;
    @Shadow
@@ -74,8 +62,8 @@ public abstract class ChatScreenMixin extends Screen {
 
    @Inject(method = "init()V", at = @At("HEAD"))
    private void resetChatLineAnimations(CallbackInfo callback) {
-      if (betterChatModule.alwaysSetting.getValue()
-         && betterChatModule.isAnimationEnabled()) {
+      if (cnclient$ChatScreenMixin$getBetterChatModule().alwaysSetting.getValue()
+         && cnclient$ChatScreenMixin$getBetterChatModule().isAnimationEnabled()) {
          for (Line line : Minecraft.getInstance().gui.getChat().trimmedMessages) {
             ((ChatLineAccess)(Object)line)
                .getProgress()
@@ -103,7 +91,7 @@ public abstract class ChatScreenMixin extends Screen {
    private void chatInputBackgroundFill(
       GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int color, Operation<Void> operation
    ) {
-      float chatInputHeight = hudModule.getChatInputHeight();
+      float chatInputHeight = cnclient$ChatScreenMixin$getHudModule().getChatInputHeight();
       float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
       float screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
       int backgroundArgb = ClientAccess.cnclientMinecraft.options.getBackgroundColor(-2147483648);
@@ -123,7 +111,7 @@ public abstract class ChatScreenMixin extends Screen {
    private boolean allowChatSuperclassRender(
       Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick
    ) {
-      return hudModule.getChatInputOffset()
+      return cnclient$ChatScreenMixin$getHudModule().getChatInputOffset()
             / 12.0F
          > MathConstants.ONE_QUARTER;
    }
@@ -192,8 +180,8 @@ public abstract class ChatScreenMixin extends Screen {
    private Style findCustomFontClickedStyle(
       Style originalStyle, @Local(argsOnly = true) MouseButtonEvent mouseEvent
    ) {
-      if (fontsModule.isToggled()
-         && fontsModule.chatSetting.getValue()) {
+      if (cnclient$ChatScreenMixin$getFontsModule().isToggled()
+         && cnclient$ChatScreenMixin$getFontsModule().chatSetting.getValue()) {
          int screenHeight = this.minecraft.getWindow().getGuiScaledHeight();
          FontActiveTextCollector.ClickableStyleFinder styleFinder = new FontActiveTextCollector.ClickableStyleFinder(mouseEvent.x(), mouseEvent.y(), this.insertionClickMode());
          this.minecraft.gui.getChat().captureClickableText(styleFinder, screenHeight, this.minecraft.gui.getGuiTicks(), ChatComponent.DisplayMode.FOREGROUND);
@@ -238,5 +226,17 @@ public abstract class ChatScreenMixin extends Screen {
 
          nodeChildren = lastNode.getChildren();
       }
+   }
+   @Unique
+   private static FontsModule cnclient$ChatScreenMixin$getFontsModule() {
+      return ClientContext.getModule(FontsModule.class);
+   }
+   @Unique
+   private static BetterChatModule cnclient$ChatScreenMixin$getBetterChatModule() {
+      return ClientContext.getModule(BetterChatModule.class);
+   }
+   @Unique
+   private static HUDModule cnclient$ChatScreenMixin$getHudModule() {
+      return ClientContext.getModule(HUDModule.class);
    }
 }

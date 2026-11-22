@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import net.minecraft.client.renderer.WorldBorderRenderer;
@@ -21,15 +13,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(WorldBorderRenderer.class)
 public class WorldBorderRendererMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @Inject(method = "render", at = @At("HEAD"), cancellable = true)
    private void suppressWorldBorder(
       WorldBorderRenderState borderState, Vec3 cameraPosition, double ignoredRenderDouble1, double ignoredRenderDouble2, CallbackInfo callback
    ) {
-      if (noRenderModule.isToggled()
-         && noRenderModule.worldBorderSetting.getValue()) {
+      if (cnclient$WorldBorderRendererMixin$getNoRenderModule().isToggled()
+         && cnclient$WorldBorderRendererMixin$getNoRenderModule().worldBorderSetting.getValue()) {
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoRenderModule cnclient$WorldBorderRendererMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

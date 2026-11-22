@@ -279,7 +279,11 @@ public class AutoCrystalModule extends Module {
    public LivingEntity previousTarget;
    private Vec3 eyePosition;
    static {
-      calculationExecutor = Executors.newFixedThreadPool(4);
+      calculationExecutor = Executors.newFixedThreadPool(4, r -> {
+         Thread thread = new Thread(r, "cnclient-autocrystal");
+         thread.setDaemon(true);
+         return thread;
+      });
    }
 
    @Override
@@ -361,6 +365,15 @@ public class AutoCrystalModule extends Module {
       }
    }
    private CrystalPlacementResult calculatePlacement(List<LivingEntity> targets) {
+      // Worker-thread snapshot: a single stable eye position and a private
+      // scan position for the whole scan. Overlapping workers previously
+      // shared the mutable field, corrupting reported base/damage.
+      final Vec3 scanEye = this.eyePosition;
+      if (scanEye == null) {
+         return null;
+      }
+      final MutableBlockPos scanPosition = new MutableBlockPos();
+
       float selectedCrystalRange;
       if (this.shouldIgnoreMiningBlock()) {
          selectedCrystalRange = 999.0F;
@@ -420,16 +433,16 @@ public class AutoCrystalModule extends Module {
             offsetY < Math.ceil((this.placeRangeSetting.getValue()).floatValue()); offsetY += 1.0D) {
             for (double offsetZ = -Math.floor((this.placeRangeSetting.getValue()).floatValue());
                offsetZ < Math.ceil((this.placeRangeSetting.getValue()).floatValue()); offsetZ += 1.0D) {
-               if (this.eyePosition == null) {
+               if (scanEye == null) {
                   continue;
                }
-               double scanXSnapshot = this.eyePosition.x + offsetX;
-               double scanYSnapshot = this.eyePosition.y + offsetY;
-               double scanZ = this.eyePosition.z + offsetZ;
+               double scanXSnapshot = scanEye.x + offsetX;
+               double scanYSnapshot = scanEye.y + offsetY;
+               double scanZ = scanEye.z + offsetZ;
 
-               this.scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
+               scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
 
-               boolean hasCrystalBase = this.hasCrystalBase(this.scanPosition);
+               boolean hasCrystalBase = this.hasCrystalBase(scanPosition);
                if (bestPlacement != null) {
                   if (bestPlacement.kind()
                         != CrystalPlacementKind.OBSIDIAN
@@ -438,9 +451,9 @@ public class AutoCrystalModule extends Module {
                   }
                }
 
-               Vec3 distanceEyeSnapshot = this.eyePosition;
+               Vec3 distanceEyeSnapshot = scanEye;
 
-               Vec3 center = this.scanPosition.getCenter();
+               Vec3 center = scanPosition.getCenter();
                double distance = distanceEyeSnapshot.distanceTo(center);
 
                Float distanceLimit = this.placeRangeSetting.getValue();
@@ -448,7 +461,7 @@ public class AutoCrystalModule extends Module {
                   continue;
                }
 
-               if (!placementValidator.canPlace(this.scanPosition)) {
+               if (!placementValidator.canPlace(scanPosition)) {
                   continue;
                }
                boolean visible = true;
@@ -458,8 +471,8 @@ public class AutoCrystalModule extends Module {
                if (!Objects.equals(wallRangeValue, visibleRangeProbeSetting.getValue())) {
                   BlockSampleMode samplingMode = this.multipointSetting.getValue() ? BlockSampleMode.X8 : BlockSampleMode.FAST;
 
-                  List visibilitySamples = samplingMode.sampleBlock(this.scanPosition);
-                  var visibilityEye = this.eyePosition;
+                  List visibilitySamples = samplingMode.sampleBlock(scanPosition);
+                  var visibilityEye = scanEye;
                   visible = WorldUtils.canSeeAny(visibilityEye, visibilitySamples);
                }
 
@@ -471,13 +484,13 @@ public class AutoCrystalModule extends Module {
                }
 
                if (this.strictDirectionSetting.getValue()) {
-                  MutableBlockPos wallRangePosition = this.scanPosition;
+                  MutableBlockPos wallRangePosition = scanPosition;
                   if (BlockInteractionUtils.getStrictDirections(wallRangePosition).isEmpty()) {
                      continue;
                   }
                }
 
-               MutableBlockPos wallRangePosition = this.scanPosition;
+               MutableBlockPos wallRangePosition = scanPosition;
                Vec3 explosionPosition = Vec3.upFromBottomCenterOf(wallRangePosition, 1.0D);
                LocalPlayer selfDamagePlayer = ClientAccess.cnclientMinecraft.player;
                LocalPlayer selfBoundsPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
@@ -485,7 +498,7 @@ public class AutoCrystalModule extends Module {
                   selfBoundsPlayerSnapshot
                );
                var selfDamageIgnoredPositions = Collections.emptyList();
-               var selfDamageScanPosition = this.scanPosition;
+               var selfDamageScanPosition = scanPosition;
                double selfDamage = DamageUtils.getExplosionDamage(
                   explosionPosition,
                   selfDamagePlayer,
@@ -495,7 +508,7 @@ public class AutoCrystalModule extends Module {
                   selfDamageIgnoredPositions,
                   selfDamageScanPosition
                );
-               MutableBlockPos targetDamageBase = this.scanPosition;
+               MutableBlockPos targetDamageBase = scanPosition;
                CrystalTargetDamage candidateTargetDamage = CrystalTargetDamage.calculateForBase(this,
                   targetDamageBase, hasCrystalBase, targets
                );
@@ -518,7 +531,7 @@ public class AutoCrystalModule extends Module {
                CrystalPlacementKind placementKind = CrystalPlacementKind.NONE;
                if (currentTargetDamage != null) {
                   if (!currentPlacement.base()
-                     .equals(this.scanPosition)) {
+                     .equals(scanPosition)) {
                      double previousDamage = currentTargetDamage.damage();
                      double roundedPreviousDamage = Math.round(previousDamage);
                      if (roundedPreviousDamage
@@ -544,13 +557,13 @@ public class AutoCrystalModule extends Module {
 
                   AABB targetBoundsUnion = predictedBounds.minmax(currentBoundsTarget.getBoundingBox());
                   AABB baseBounds = new AABB(
-                     this.scanPosition
+                     scanPosition
                   );
                   if (targetBoundsUnion.intersects(baseBounds)) {
                      continue;
                   }
 
-                  wallRangePosition = this.scanPosition;
+                  wallRangePosition = scanPosition;
                   if (!BlockInteractionUtils.canPlaceAt(
                      wallRangePosition, false
                   )) {
@@ -558,7 +571,7 @@ public class AutoCrystalModule extends Module {
                   }
 
                   if (!this.basePlaceAirSetting.getValue()) {
-                     wallRangePosition = this.scanPosition;
+                     wallRangePosition = scanPosition;
                      boolean supportDirectionMode = BlockInteractionUtils.isStrictDirectionEnabled();
                      if (BlockInteractionUtils.findSupportDirection(
                            wallRangePosition, supportDirectionMode
@@ -576,7 +589,7 @@ public class AutoCrystalModule extends Module {
                }
 
                CrystalPlacementResult newPlacement = new CrystalPlacementResult(
-                  this.scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
+                  scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
                );
 
                bestPlacement = newPlacement.selectBetterPlacement(bestPlacement);

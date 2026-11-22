@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -46,9 +37,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(value = ItemInHandRenderer.class, priority = 9999)
 public abstract class ItemInHandRendererMixin {
-   private static final ViewModelModule viewModel = ClientContext.getModule(ViewModelModule.class);
-   private static final SwingModule swing = ClientContext.getModule(SwingModule.class);
-   private static final NoHitDelayModule noHitDelayModule = ClientContext.getModule(NoHitDelayModule.class);
    @Unique
    private static final Vector3f blockingRotation = new Vector3f(
       120.0F, 15.0F, 100.0F
@@ -96,8 +84,8 @@ public abstract class ItemInHandRendererMixin {
       float offsetY = 0.0F;
       float offsetZ = 0.0F;
       this.itemRotation.set(0.0F);
-      if (noHitDelayModule.isToggled()
-         && noHitDelayModule.hasUseKeyDelayElapsed()
+      if (cnclient$ItemInHandRendererMixin$getNoHitDelayModule().isToggled()
+         && cnclient$ItemInHandRendererMixin$getNoHitDelayModule().hasUseKeyDelayElapsed()
          && hand == InteractionHand.MAIN_HAND
          && (
             !ClientAccess.cnclientMinecraft.player.isUsingItem()
@@ -128,7 +116,7 @@ public abstract class ItemInHandRendererMixin {
          blockingOffsets = true;
       }
 
-      if (viewModel.isToggled()) {
+      if (cnclient$ItemInHandRendererMixin$getViewModel().isToggled()) {
          boolean consumable = itemStack.has(DataComponents.FOOD) || itemStack.getItem() instanceof PotionItem;
          boolean activeItemMatches = ClientAccess.cnclientMinecraft
                .player
@@ -138,43 +126,43 @@ public abstract class ItemInHandRendererMixin {
          if (consumable
             && activeItemMatches
             && ClientAccess.cnclientMinecraft.player.isUsingItem()
-            && !viewModel.eatingSetting.getValue()) {
+            && !cnclient$ItemInHandRendererMixin$getViewModel().eatingSetting.getValue()) {
             return;
          }
 
          if (hand == InteractionHand.MAIN_HAND) {
             offsetX += consumable && activeItemMatches
                ? 0.0F
-               : -viewModel.mainXSetting.getValue();
-            offsetY += viewModel.mainYSetting.getValue();
+               : -cnclient$ItemInHandRendererMixin$getViewModel().mainXSetting.getValue();
+            offsetY += cnclient$ItemInHandRendererMixin$getViewModel().mainYSetting.getValue();
             offsetZ = consumable && activeItemMatches
                ? 0.0F
-               : viewModel.mainZSetting.getValue();
+               : cnclient$ItemInHandRendererMixin$getViewModel().mainZSetting.getValue();
             if (!blockingOffsets) {
                this.itemRotation
                   .set(
-                     viewModel.mainRotateXSetting.getValue(),
-                     viewModel.mainRotateYSetting.getValue(),
-                     viewModel.mainRotateZSetting.getValue()
+                     cnclient$ItemInHandRendererMixin$getViewModel().mainRotateXSetting.getValue(),
+                     cnclient$ItemInHandRendererMixin$getViewModel().mainRotateYSetting.getValue(),
+                     cnclient$ItemInHandRendererMixin$getViewModel().mainRotateZSetting.getValue()
                   );
             }
          } else {
             offsetX += consumable && activeItemMatches
                ? 0.0F
-               : viewModel.offXSetting.getValue();
-            offsetY = viewModel.offYSetting.getValue();
+               : cnclient$ItemInHandRendererMixin$getViewModel().offXSetting.getValue();
+            offsetY = cnclient$ItemInHandRendererMixin$getViewModel().offYSetting.getValue();
             offsetZ = consumable && activeItemMatches
                ? 0.0F
-               : viewModel.offZSetting.getValue();
+               : cnclient$ItemInHandRendererMixin$getViewModel().offZSetting.getValue();
             this.itemRotation
                .set(
-                  viewModel.offRotateXSetting.getValue(),
-                  viewModel.offRotateYSetting.getValue(),
-                  viewModel.offRotateZSetting.getValue()
+                  cnclient$ItemInHandRendererMixin$getViewModel().offRotateXSetting.getValue(),
+                  cnclient$ItemInHandRendererMixin$getViewModel().offRotateYSetting.getValue(),
+                  cnclient$ItemInHandRendererMixin$getViewModel().offRotateZSetting.getValue()
                );
          }
 
-         Vector3f scale = viewModel.getScale(hand);
+         Vector3f scale = cnclient$ItemInHandRendererMixin$getViewModel().getScale(hand);
          pose.scale(scale.x, scale.y, scale.z);
       }
 
@@ -199,9 +187,9 @@ public abstract class ItemInHandRendererMixin {
    private void applyViewModelArmTransform(
       PoseStack pose, SubmitNodeCollector submitNodes, int light, float equipProgress, float swingProgress, HumanoidArm arm, CallbackInfo callback
    ) {
-      if (viewModel.isToggled()
-         && viewModel.armSetting.getValue()) {
-         float offsetX = -viewModel.mainXSetting.getValue();
+      if (cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
+         && cnclient$ItemInHandRendererMixin$getViewModel().armSetting.getValue()) {
+         float offsetX = -cnclient$ItemInHandRendererMixin$getViewModel().mainXSetting.getValue();
          if (ClientAccess.cnclientMinecraft.player.getMainArm()
             == HumanoidArm.LEFT) {
             offsetX = -offsetX;
@@ -209,13 +197,13 @@ public abstract class ItemInHandRendererMixin {
 
          pose.translate(
             offsetX,
-            viewModel.mainYSetting.getValue(),
-            viewModel.mainZSetting.getValue()
+            cnclient$ItemInHandRendererMixin$getViewModel().mainYSetting.getValue(),
+            cnclient$ItemInHandRendererMixin$getViewModel().mainZSetting.getValue()
          );
          pose.scale(
-            viewModel.mainScaleXSetting.getValue(),
-            viewModel.mainScaleYSetting.getValue(),
-            viewModel.mainScaleZSetting.getValue()
+            cnclient$ItemInHandRendererMixin$getViewModel().mainScaleXSetting.getValue(),
+            cnclient$ItemInHandRendererMixin$getViewModel().mainScaleYSetting.getValue(),
+            cnclient$ItemInHandRendererMixin$getViewModel().mainScaleZSetting.getValue()
          );
       }
    }
@@ -233,7 +221,7 @@ public abstract class ItemInHandRendererMixin {
       float originalProgress = arguments.<Float>get(4);
       arguments.set(
          4,
-         viewModel.applySwingProgressOverride(
+         cnclient$ItemInHandRendererMixin$getViewModel().applySwingProgressOverride(
             hand, originalProgress
          )
       );
@@ -253,7 +241,7 @@ public abstract class ItemInHandRendererMixin {
       int packedLight,
       CallbackInfo callback
    ) {
-      if (noHitDelayModule.isToggled()
+      if (cnclient$ItemInHandRendererMixin$getNoHitDelayModule().isToggled()
          && hand == InteractionHand.OFF_HAND
          && stack.is(Items.SHIELD)) {
          callback.cancel();
@@ -262,16 +250,16 @@ public abstract class ItemInHandRendererMixin {
 
    @WrapWithCondition(method = "renderHandsWithItems", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V"))
    private boolean shouldApplyHandSway(PoseStack pose, Quaternionfc rotation) {
-      return !viewModel.isToggled()
-         || !viewModel.noSwaySetting.getValue();
+      return !cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
+         || !cnclient$ItemInHandRendererMixin$getViewModel().noSwaySetting.getValue();
    }
 
    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", ordinal = 2))
    private float overrideMainHandEquipStep(float originalStep) {
-      if (swing.isToggled()
-         && swing.typeSetting.getValue()
+      if (cnclient$ItemInHandRendererMixin$getSwing().isToggled()
+         && cnclient$ItemInHandRendererMixin$getSwing().typeSetting.getValue()
             != SwingModule.TypeChoice.VANILLA) {
-         boolean legacySwing = swing.typeSetting.getValue()
+         boolean legacySwing = cnclient$ItemInHandRendererMixin$getSwing().typeSetting.getValue()
             == SwingModule.TypeChoice.ONE_EIGHT;
          float attackStrength = this.minecraft.player.getAttackStrengthScale(1.0F);
          if (legacySwing) {
@@ -291,17 +279,17 @@ public abstract class ItemInHandRendererMixin {
 
    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(FFF)F", ordinal = 3))
    private float overrideOffHandEquipStep(float originalStep) {
-      if (swing.isToggled()
-         && swing.typeSetting.getValue()
+      if (cnclient$ItemInHandRendererMixin$getSwing().isToggled()
+         && cnclient$ItemInHandRendererMixin$getSwing().typeSetting.getValue()
             != SwingModule.TypeChoice.VANILLA) {
          boolean itemChanged = !ItemStack.isSameItemSameComponents(
             this.offHandItem,
             ClientAccess.cnclientMinecraft.player.getOffhandItem()
          );
-         if (swing.typeSetting.getValue()
+         if (cnclient$ItemInHandRendererMixin$getSwing().typeSetting.getValue()
                == SwingModule.TypeChoice.ONE_TWELVE
-            && swing.shakeSetting.getValue()
-            && swing.consumeShakeTick()) {
+            && cnclient$ItemInHandRendererMixin$getSwing().shakeSetting.getValue()
+            && cnclient$ItemInHandRendererMixin$getSwing().consumeShakeTick()) {
             itemChanged = true;
          }
 
@@ -313,8 +301,8 @@ public abstract class ItemInHandRendererMixin {
 
    @ModifyExpressionValue(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;isAutoSpinAttack()Z"))
    private boolean overrideTridentAnimation(boolean originalSpinAttack) {
-      return viewModel.isToggled()
-            && viewModel.noTridentAnimSetting.getValue()
+      return cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
+            && cnclient$ItemInHandRendererMixin$getViewModel().noTridentAnimSetting.getValue()
          ? false
          : originalSpinAttack;
    }
@@ -323,8 +311,8 @@ public abstract class ItemInHandRendererMixin {
    private void overrideInstantSwapOffset(
       Args arguments, @Local(argsOnly = true) HumanoidArm arm
    ) {
-      if (viewModel.isToggled()
-         && viewModel.instantSwapSetting.getValue()
+      if (cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
+         && cnclient$ItemInHandRendererMixin$getViewModel().instantSwapSetting.getValue()
          && !ClientAccess.cnclientMinecraft
             .player
             .getItemHeldByArm(arm)
@@ -335,11 +323,11 @@ public abstract class ItemInHandRendererMixin {
 
    @ModifyArgs(method = "applyEatTransform", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V", ordinal = 0))
    private void scaleEatingOffset(Args arguments) {
-      if (viewModel.isToggled()) {
+      if (cnclient$ItemInHandRendererMixin$getViewModel().isToggled()) {
          arguments.set(
             1,
             arguments.<Float>get(1)
-               * viewModel.eatMultiplierSetting.getValue()
+               * cnclient$ItemInHandRendererMixin$getViewModel().eatMultiplierSetting.getValue()
          );
       }
    }
@@ -347,5 +335,17 @@ public abstract class ItemInHandRendererMixin {
    @Unique
    private Vector3f mirrorBlockingRotationInPlace(Vector3f rotation) {
       return rotation.set(rotation.x, -rotation.y, -rotation.z);
+   }
+   @Unique
+   private static ViewModelModule cnclient$ItemInHandRendererMixin$getViewModel() {
+      return ClientContext.getModule(ViewModelModule.class);
+   }
+   @Unique
+   private static SwingModule cnclient$ItemInHandRendererMixin$getSwing() {
+      return ClientContext.getModule(SwingModule.class);
+   }
+   @Unique
+   private static NoHitDelayModule cnclient$ItemInHandRendererMixin$getNoHitDelayModule() {
+      return ClientContext.getModule(NoHitDelayModule.class);
    }
 }

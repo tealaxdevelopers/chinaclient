@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.misc.NoNarratorModule;
 import net.minecraft.client.GameNarrator;
@@ -21,19 +13,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(GameNarrator.class)
 public class GameNarratorMixin {
-   private static NoNarratorModule noNarratorModule = ClientContext.getModule(NoNarratorModule.class);
 
    @Inject(method = "getStatus", at = @At("HEAD"), cancellable = true)
    private void forceNarratorOff(CallbackInfoReturnable<NarratorStatus> callback) {
-      if (noNarratorModule.isToggled()) {
+      if (cnclient$GameNarratorMixin$getNoNarratorModule().isToggled()) {
          callback.setReturnValue(NarratorStatus.OFF);
       }
    }
 
    @Inject(method = "updateNarratorStatus", at = @At("HEAD"), cancellable = true)
    private void suppressNarratorStatusUpdate(CallbackInfo callback) {
-      if (noNarratorModule.isToggled()) {
+      if (cnclient$GameNarratorMixin$getNoNarratorModule().isToggled()) {
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoNarratorModule cnclient$GameNarratorMixin$getNoNarratorModule() {
+      return ClientContext.getModule(NoNarratorModule.class);
    }
 }

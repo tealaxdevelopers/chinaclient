@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -53,11 +44,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LocalPlayer.class)
 public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer implements ClientAccess, LocalPlayerTickAccess {
-   private static final SwingModule swingModule = ClientContext.getModule(SwingModule.class);
-   private static final NoSlowModule noSlowModule = ClientContext.getModule(NoSlowModule.class);
-   private static final EntityControlModule entityControlModule = ClientContext.getModule(EntityControlModule.class);
-   private static final SprintModule sprintModule = ClientContext.getModule(SprintModule.class);
-   private static final ReachModule reachModule = ClientContext.getModule(ReachModule.class);
    @Unique
    private LocalPlayerSendPositionEvent sendPositionEvent;
    @Shadow
@@ -78,13 +64,13 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
 
    @Inject(method = "swing(Lnet/minecraft/world/InteractionHand;)V", at = @At("HEAD"), cancellable = true)
    public void applySwingOverride(InteractionHand hand, CallbackInfo callback) {
-      if (swingModule.isToggled()
-         && swingModule.handSetting.getValue()
+      if (cnclient$LocalPlayerMovementMixin$getSwingModule().isToggled()
+         && cnclient$LocalPlayerMovementMixin$getSwingModule().handSetting.getValue()
             != SwingModule.HandChoice.VANILLA) {
-         if (swingModule.handSetting.getValue()
+         if (cnclient$LocalPlayerMovementMixin$getSwingModule().handSetting.getValue()
             != SwingModule.HandChoice.PACKET) {
             super.swing(
-               (swingModule.handSetting
+               (cnclient$LocalPlayerMovementMixin$getSwingModule().handSetting
                      .getValue())
                   .getHand()
             );
@@ -246,13 +232,13 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
 
    @ModifyExpressionValue(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Input;sprint()Z"))
    private boolean overrideSprintInput(boolean vanillaSprint) {
-      return (sprintModule.isToggled() && sprintModule.shouldDeferToVanillaSprinting()) || vanillaSprint;
+      return (cnclient$LocalPlayerMovementMixin$getSprintModule().isToggled() && cnclient$LocalPlayerMovementMixin$getSprintModule().shouldDeferToVanillaSprinting()) || vanillaSprint;
    }
 
    @ModifyArgs(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;setSprinting(Z)V"), require = 0)
    private void forceSprintingWhenAllowed(Args arguments) {
-      if (sprintModule.isToggled()
-         && sprintModule.canStartSprinting()) {
+      if (cnclient$LocalPlayerMovementMixin$getSprintModule().isToggled()
+         && cnclient$LocalPlayerMovementMixin$getSprintModule().canStartSprinting()) {
          arguments.set(0, true);
       }
    }
@@ -279,15 +265,15 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
 
    @Inject(method = "getJumpRidingScale", at = @At("HEAD"), cancellable = true)
    private void maximizeRidingJumpScale(CallbackInfoReturnable<Float> callback) {
-      if (entityControlModule.isToggled()
-         && entityControlModule.horseJumpSetting.getValue()) {
+      if (cnclient$LocalPlayerMovementMixin$getEntityControlModule().isToggled()
+         && cnclient$LocalPlayerMovementMixin$getEntityControlModule().horseJumpSetting.getValue()) {
          callback.setReturnValue(1.0F);
       }
    }
 
    @Inject(method = "handlePortalTransitionEffect", at = @At("HEAD"))
    private void suppressPortalTransitionEffect(CallbackInfo callback) {
-      if (noSlowModule.isToggled() && this.portalProcess != null) {
+      if (cnclient$LocalPlayerMovementMixin$getNoSlowModule().isToggled() && this.portalProcess != null) {
          this.portalProcess.setAsInsidePortalThisTick(false);
       }
    }
@@ -295,18 +281,18 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
    @Inject(method = "isMovingSlowly", at = @At("HEAD"), cancellable = true)
    private void overrideMovingSlowly(CallbackInfoReturnable<Boolean> callback) {
       boolean bypassCrawl = ClientAccess.cnclientMinecraft.player.isVisuallyCrawling()
-         && noSlowModule.crawlSetting.getValue();
+         && cnclient$LocalPlayerMovementMixin$getNoSlowModule().crawlSetting.getValue();
       boolean bypassSneak = !bypassCrawl
          && ClientAccess.cnclientMinecraft.player.isShiftKeyDown()
-         && noSlowModule.sneakSetting.getValue();
-      if (noSlowModule.isToggled() && (bypassCrawl || bypassSneak)) {
+         && cnclient$LocalPlayerMovementMixin$getNoSlowModule().sneakSetting.getValue();
+      if (cnclient$LocalPlayerMovementMixin$getNoSlowModule().isToggled() && (bypassCrawl || bypassSneak)) {
          callback.setReturnValue(false);
       }
    }
 
    @ModifyExpressionValue(method = "isSlowDueToUsingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
    private boolean overrideItemUseForSlowdown(boolean originalUsingItem) {
-      return !(noSlowModule.isToggled() && noSlowModule.itemsSetting.getValue()) && originalUsingItem;
+      return !(cnclient$LocalPlayerMovementMixin$getNoSlowModule().isToggled() && cnclient$LocalPlayerMovementMixin$getNoSlowModule().itemsSetting.getValue()) && originalUsingItem;
    }
 
    @Inject(
@@ -320,7 +306,7 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
    private static void useBlockHitWhenEntityTraceIgnored(
       Entity entity, double blockRange, double entityRange, float partialTick, CallbackInfoReturnable<HitResult> callback, @Local HitResult blockHit
    ) {
-      if (reachModule.shouldIgnoreEntityTrace()) {
+      if (cnclient$LocalPlayerMovementMixin$getReachModule().shouldIgnoreEntityTrace()) {
          callback.setReturnValue(blockHit);
       }
    }
@@ -362,5 +348,25 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
       if (this.getXRot() == this.sendPositionEvent.getCurrentPitch()) {
          this.setXRot(this.sendPositionEvent.getOriginalPitch());
       }
+   }
+   @Unique
+   private static SwingModule cnclient$LocalPlayerMovementMixin$getSwingModule() {
+      return ClientContext.getModule(SwingModule.class);
+   }
+   @Unique
+   private static NoSlowModule cnclient$LocalPlayerMovementMixin$getNoSlowModule() {
+      return ClientContext.getModule(NoSlowModule.class);
+   }
+   @Unique
+   private static EntityControlModule cnclient$LocalPlayerMovementMixin$getEntityControlModule() {
+      return ClientContext.getModule(EntityControlModule.class);
+   }
+   @Unique
+   private static SprintModule cnclient$LocalPlayerMovementMixin$getSprintModule() {
+      return ClientContext.getModule(SprintModule.class);
+   }
+   @Unique
+   private static ReachModule cnclient$LocalPlayerMovementMixin$getReachModule() {
+      return ClientContext.getModule(ReachModule.class);
    }
 }

@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.modules.render.BlurModule;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.CommandRegistry;
@@ -27,8 +19,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Screen.class)
 public abstract class ScreenMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   private static final BlurModule blurModule = ClientContext.getModule(BlurModule.class);
    @Shadow
    @Nullable
    protected Minecraft minecraft;
@@ -50,7 +40,7 @@ public abstract class ScreenMixin {
 
    @Inject(method = "extractTransparentBackground", at = @At("HEAD"), cancellable = true)
    private void suppressScreenTint(GuiGraphicsExtractor graphics, CallbackInfo callback) {
-      if (noRenderModule.shouldHideScreenTint()) {
+      if (cnclient$ScreenMixin$getNoRenderModule().shouldHideScreenTint()) {
          callback.cancel();
       }
    }
@@ -63,11 +53,19 @@ public abstract class ScreenMixin {
    private void replaceBlurredScreenBackground(
       GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
    ) {
-      if (blurModule.isToggled()
+      if (cnclient$ScreenMixin$getBlurModule().isToggled()
          && this.minecraft.level != null
          && this.minecraft.player != null) {
          this.extractMenuBackground(graphics);
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoRenderModule cnclient$ScreenMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
+   @Unique
+   private static BlurModule cnclient$ScreenMixin$getBlurModule() {
+      return ClientContext.getModule(BlurModule.class);
    }
 }

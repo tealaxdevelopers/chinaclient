@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
@@ -34,8 +25,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(FogRenderer.class)
 public abstract class FogRendererMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   private static final SkyboxModule skyboxModule = ClientContext.getModule(SkyboxModule.class);
    @Unique
    private SkyboxModule.FogDistances capturedFogDistances;
 
@@ -61,16 +50,16 @@ public abstract class FogRendererMixin {
    private void applyNoRenderFogSettings(
       Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<FogData> callback, @Local FogData fogData
    ) {
-      if (noRenderModule.isToggled()
-         && noRenderModule.fogSetting.getValue()) {
-         noRenderModule.applyFogSettings(
+      if (cnclient$FogRendererMixin$getNoRenderModule().isToggled()
+         && cnclient$FogRendererMixin$getNoRenderModule().fogSetting.getValue()) {
+         cnclient$FogRendererMixin$getNoRenderModule().applyFogSettings(
             fogData, renderDistance
          );
       }
 
-      if (skyboxModule.isToggled()
-         && skyboxModule.isCurrentDimensionEnabled()) {
-         Color configuredColor = skyboxModule.fogSetting.getValue();
+      if (cnclient$FogRendererMixin$getSkyboxModule().isToggled()
+         && cnclient$FogRendererMixin$getSkyboxModule().isCurrentDimensionEnabled()) {
+         Color configuredColor = cnclient$FogRendererMixin$getSkyboxModule().fogSetting.getValue();
          float red = configuredColor.getRed() / 255.0F;
          float green = configuredColor.getGreen() / 255.0F;
          float blue = configuredColor.getBlue() / 255.0F;
@@ -83,16 +72,16 @@ public abstract class FogRendererMixin {
    private void updateSplitSkyFogBuffer(
       Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<FogData> callback
    ) {
-      if (skyboxModule.isToggled()
-         && skyboxModule.splitFogSetting.getValue()
+      if (cnclient$FogRendererMixin$getSkyboxModule().isToggled()
+         && cnclient$FogRendererMixin$getSkyboxModule().splitFogSetting.getValue()
          && this.capturedFogDistances != null) {
-         Color backgroundColor = skyboxModule.backgroundSetting.getValue();
+         Color backgroundColor = cnclient$FogRendererMixin$getSkyboxModule().backgroundSetting.getValue();
          Vector4f skyColor = new Vector4f(backgroundColor.getRed(), backgroundColor.getGreen(), backgroundColor.getBlue(), backgroundColor.getAlpha()).div(255.0F);
 
          try (MappedView mappedBuffer = RenderSystem.getDevice()
                .createCommandEncoder()
                .mapBuffer(
-                  skyboxModule.getSkyFogBuffer()
+                  cnclient$FogRendererMixin$getSkyboxModule().getSkyFogBuffer()
                      .currentBuffer(),
                   false,
                   true
@@ -120,4 +109,12 @@ public abstract class FogRendererMixin {
 
    @Shadow
    protected abstract void updateBuffer(ByteBuffer buffer, int bufferOffset, Vector4f fogColor, float environmentalStart, float environmentalEnd, float renderDistanceStart, float renderDistanceEnd, float skyEnd, float cloudsEnd);
+   @Unique
+   private static NoRenderModule cnclient$FogRendererMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
+   @Unique
+   private static SkyboxModule cnclient$FogRendererMixin$getSkyboxModule() {
+      return ClientContext.getModule(SkyboxModule.class);
+   }
 }

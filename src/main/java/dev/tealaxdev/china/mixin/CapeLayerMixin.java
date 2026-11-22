@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
@@ -18,7 +10,6 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(CapeLayer.class)
 public class CapeLayerMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @ModifyExpressionValue(
       method = "submit(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;ILnet/minecraft/client/renderer/entity/state/AvatarRenderState;FF)V",
@@ -29,6 +20,10 @@ public class CapeLayerMixin {
       )
    )
    private boolean applyCapeOpacity(boolean hasCapeLayer) {
-      return noRenderModule.getArmorOpacity() != 0.0F && hasCapeLayer;
+      return cnclient$CapeLayerMixin$getNoRenderModule().getArmorOpacity() != 0.0F && hasCapeLayer;
+   }
+   @Unique
+   private static NoRenderModule cnclient$CapeLayerMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

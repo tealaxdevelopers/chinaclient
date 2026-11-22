@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
@@ -20,14 +12,17 @@ import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(HumanoidMobRenderer.class)
 public class HumanoidMobRendererMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @ModifyReturnValue(method = "getEquipmentIfRenderable", at = @At("RETURN"))
    private static ItemStack suppressElytraEquipment(ItemStack originalStack) {
-      return noRenderModule.isToggled()
-            && noRenderModule.elytraSetting.getValue()
+      return cnclient$HumanoidMobRendererMixin$getNoRenderModule().isToggled()
+            && cnclient$HumanoidMobRendererMixin$getNoRenderModule().elytraSetting.getValue()
             && originalStack.is(Items.ELYTRA)
          ? ItemStack.EMPTY
          : originalStack;
+   }
+   @Unique
+   private static NoRenderModule cnclient$HumanoidMobRendererMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

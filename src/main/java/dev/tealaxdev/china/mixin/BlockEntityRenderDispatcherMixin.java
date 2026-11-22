@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.ESPModule;
@@ -25,25 +17,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(BlockEntityRenderDispatcher.class)
 public class BlockEntityRenderDispatcherMixin {
-   private static final ESPModule espModule = ClientContext.getModule(ESPModule.class);
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @Inject(method = "submit", at = @At("HEAD"), cancellable = true)
    private void suppressBlockEntitySubmission(
       BlockEntityRenderState renderState, PoseStack poses, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback
    ) {
-      if (!espModule.isRenderingBlockEntities()) {
-         if (noRenderModule.shouldHideBlockEntityType(
+      if (!cnclient$BlockEntityRenderDispatcherMixin$getEspModule().isRenderingBlockEntities()) {
+         if (cnclient$BlockEntityRenderDispatcherMixin$getNoRenderModule().shouldHideBlockEntityType(
             renderState.blockEntityType
          )) {
             callback.cancel();
          } else {
-            if (noRenderModule.isToggled()
-               && noRenderModule.tileEntitiesSetting.getValue()
+            if (cnclient$BlockEntityRenderDispatcherMixin$getNoRenderModule().isToggled()
+               && cnclient$BlockEntityRenderDispatcherMixin$getNoRenderModule().tileEntitiesSetting.getValue()
                && renderState.blockPos.distSqr(Minecraft.getInstance().gameRenderer.getMainCamera().blockPosition())
-                  > noRenderModule.tileDistanceSetting
+                  > cnclient$BlockEntityRenderDispatcherMixin$getNoRenderModule().tileDistanceSetting
                         .getValue()
-                     * noRenderModule.tileDistanceSetting
+                     * cnclient$BlockEntityRenderDispatcherMixin$getNoRenderModule().tileDistanceSetting
                         .getValue()) {
                callback.cancel();
             }
@@ -51,4 +41,12 @@ public class BlockEntityRenderDispatcherMixin {
       }
    }
 
+   @Unique
+   private static ESPModule cnclient$BlockEntityRenderDispatcherMixin$getEspModule() {
+      return ClientContext.getModule(ESPModule.class);
+   }
+   @Unique
+   private static NoRenderModule cnclient$BlockEntityRenderDispatcherMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
 }

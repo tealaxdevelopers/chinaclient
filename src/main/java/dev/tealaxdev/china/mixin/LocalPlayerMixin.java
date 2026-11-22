@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -23,7 +14,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LocalPlayer.class)
 public class LocalPlayerMixin {
-   private static final SprintModule sprintModule = ClientContext.getModule(SprintModule.class);
    @Unique
    private boolean aiStepInputActive;
    @Unique
@@ -39,8 +29,8 @@ public class LocalPlayerMixin {
          .post(event);
       this.itemUseSlowdownCancelled = event.isCancelled();
       this.aiStepInputActive = true;
-      if (sprintModule.isToggled()
-         && sprintModule.shouldDeferToVanillaSprinting()) {
+      if (cnclient$LocalPlayerMixin$getSprintModule().isToggled()
+         && cnclient$LocalPlayerMixin$getSprintModule().shouldDeferToVanillaSprinting()) {
          SprintModule.forceSprintKeyDown = true;
       }
    }
@@ -61,5 +51,9 @@ public class LocalPlayerMixin {
          && this.aiStepInputActive) {
          callback.setReturnValue(false);
       }
+   }
+   @Unique
+   private static SprintModule cnclient$LocalPlayerMixin$getSprintModule() {
+      return ClientContext.getModule(SprintModule.class);
    }
 }

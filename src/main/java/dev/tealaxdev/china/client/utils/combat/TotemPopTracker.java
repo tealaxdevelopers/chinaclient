@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client.utils.combat;
 
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
@@ -49,6 +40,9 @@ public final class TotemPopTracker implements ClientAccess {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       Iterator players = ClientAccess.cnclientMinecraft.level.players().iterator();
 
       while (players.hasNext()) {
@@ -68,7 +62,6 @@ public final class TotemPopTracker implements ClientAccess {
          }
       }
 
-      String lastExpiredName = null;
       Iterator disconnectIterator = this.disconnectTimes.entrySet().iterator();
 
       while (disconnectIterator.hasNext()) {
@@ -78,13 +71,9 @@ public final class TotemPopTracker implements ClientAccess {
 
          expiresAt += 120000L;
          if (expiresAt < System.currentTimeMillis()) {
-            lastExpiredName = (String)entry.getKey();
+            disconnectIterator.remove();
             this.popCounts.remove(entry.getKey());
          }
-      }
-
-      if (lastExpiredName != null) {
-         this.disconnectTimes.remove(lastExpiredName);
       }
    }
 

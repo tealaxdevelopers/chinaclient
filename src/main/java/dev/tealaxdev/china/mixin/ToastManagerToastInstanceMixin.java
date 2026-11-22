@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,19 +16,22 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(targets = "net/minecraft/client/gui/components/toasts/ToastManager$ToastInstance")
 public class ToastManagerToastInstanceMixin {
-   private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
    @Final
    @Shadow
    private Toast toast;
 
    @Inject(method = "extractRenderState", at = @At("HEAD"), cancellable = true)
    public void suppressSelectedToast(GuiGraphicsExtractor graphics, int screenWidth, CallbackInfo callback) {
-      if (noRenderModule.isToggled()
+      if (cnclient$ToastManagerToastInstanceMixin$getNoRenderModule().isToggled()
          && (
-            this.toast.getToken() == SystemToastId.UNSECURE_SERVER_WARNING && noRenderModule.unsecureServerSetting.getValue()
-               || this.toast instanceof TutorialToast && noRenderModule.tutorialToastSetting.getValue()
+            this.toast.getToken() == SystemToastId.UNSECURE_SERVER_WARNING && cnclient$ToastManagerToastInstanceMixin$getNoRenderModule().unsecureServerSetting.getValue()
+               || this.toast instanceof TutorialToast && cnclient$ToastManagerToastInstanceMixin$getNoRenderModule().tutorialToastSetting.getValue()
          )) {
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoRenderModule cnclient$ToastManagerToastInstanceMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

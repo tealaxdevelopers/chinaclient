@@ -32,7 +32,11 @@ final class EntityControlPathContext {
    private final int minY;
    private final long pointer;
    private long lastCullMillis = System.currentTimeMillis();
-   private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> new Thread(task, "cnclient entity pathfinder"));
+   private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
+         Thread thread = new Thread(task, "cnclient entity pathfinder");
+         thread.setDaemon(true);
+         return thread;
+      });
 
    // shortcut: the bundled Baritone uses the Nether-only native API, adapt this boundary when its distribution changes.
    static boolean isSupported() {

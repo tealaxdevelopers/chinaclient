@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.movement.ElytraFlyModule;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
@@ -23,7 +15,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ElytraOnPlayerSoundInstance.class)
 public abstract class ElytraOnPlayerSoundInstanceMixin extends AbstractTickableSoundInstance {
-   private static ElytraFlyModule elytrafly = ClientContext.getModule(ElytraFlyModule.class);
 
    protected ElytraOnPlayerSoundInstanceMixin(SoundEvent sound, SoundSource source, RandomSource random) {
       super(sound, source, random);
@@ -31,9 +22,13 @@ public abstract class ElytraOnPlayerSoundInstanceMixin extends AbstractTickableS
 
    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
    private void muteElytraFlightSound(CallbackInfo callback) {
-      if (elytrafly.isToggled() && elytrafly.muteElytraSetting.getValue()) {
+      if (cnclient$ElytraOnPlayerSoundInstanceMixin$getElytrafly().isToggled() && cnclient$ElytraOnPlayerSoundInstanceMixin$getElytrafly().muteElytraSetting.getValue()) {
          this.volume = 0.0F;
          callback.cancel();
       }
+   }
+   @Unique
+   private static ElytraFlyModule cnclient$ElytraOnPlayerSoundInstanceMixin$getElytrafly() {
+      return ClientContext.getModule(ElytraFlyModule.class);
    }
 }

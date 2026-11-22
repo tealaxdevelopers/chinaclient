@@ -1,14 +1,6 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
+import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
@@ -29,7 +21,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelMixin {
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @Inject(method = "removeEntity", at = @At(value = "JUMP", shift = Shift.BEFORE, ordinal = 0), cancellable = true)
    private void postRemoveEntityEvent(
@@ -57,7 +48,7 @@ public abstract class ClientLevelMixin {
    private void suppressBreakingBlockEffect(
       BlockPos blockPos, Direction face, CallbackInfo callback
    ) {
-      if (noRenderModule.shouldHideBlockBreakingParticles()) {
+      if (cnclient$ClientLevelMixin$getNoRenderModule().shouldHideBlockBreakingParticles()) {
          callback.cancel();
       }
    }
@@ -66,8 +57,12 @@ public abstract class ClientLevelMixin {
    private void suppressDestroyBlockEffect(
       BlockPos blockPos, BlockState blockState, CallbackInfo callback
    ) {
-      if (noRenderModule.shouldHideBlockBreakingParticles()) {
+      if (cnclient$ClientLevelMixin$getNoRenderModule().shouldHideBlockBreakingParticles()) {
          callback.cancel();
       }
+   }
+   @Unique
+   private static NoRenderModule cnclient$ClientLevelMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
    }
 }

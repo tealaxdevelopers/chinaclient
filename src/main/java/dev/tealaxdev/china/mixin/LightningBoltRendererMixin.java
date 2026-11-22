@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.mixin;
 
 import dev.tealaxdev.china.client.ClientContext;
@@ -26,7 +17,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LightningBoltRenderer.class)
 public final class LightningBoltRendererMixin {
-   private static final KillEffectsModule killEffectsModule = ClientContext.getModule(KillEffectsModule.class);
    @Unique
    private static LightningBolt renderedLightningBolt;
 
@@ -41,9 +31,9 @@ public final class LightningBoltRendererMixin {
    private static void overrideClientLightningTint(Args arguments) {
       if (renderedLightningBolt != null) {
          if (((ClientLightningState)renderedLightningBolt).cnclient$isClient()
-            && killEffectsModule.isToggled()
-            && killEffectsModule.thunderSetting.getValue()) {
-            Color lightningColor = killEffectsModule.colorSetting.getValue();
+            && cnclient$LightningBoltRendererMixin$getKillEffectsModule().isToggled()
+            && cnclient$LightningBoltRendererMixin$getKillEffectsModule().thunderSetting.getValue()) {
+            Color lightningColor = cnclient$LightningBoltRendererMixin$getKillEffectsModule().colorSetting.getValue();
             arguments.set(0, lightningColor.getRed() / 255.0F);
             arguments.set(1, lightningColor.getGreen() / 255.0F);
             arguments.set(
@@ -52,5 +42,9 @@ public final class LightningBoltRendererMixin {
             );
          }
       }
+   }
+   @Unique
+   private static KillEffectsModule cnclient$LightningBoltRendererMixin$getKillEffectsModule() {
+      return ClientContext.getModule(KillEffectsModule.class);
    }
 }

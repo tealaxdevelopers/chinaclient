@@ -1,12 +1,3 @@
-/*
- * ─────────────────────────────────────────────
- * Licensed under the MIT License.
- *
- * cnclient is not affiliated with or endorsed by Mio.
- * Provided "as is", without warranty of any kind.
- * ─────────────────────────────────────────────
- */
-
 package dev.tealaxdev.china.client;
 
 import dev.tealaxdev.china.client.events.bus.EventBus;
@@ -31,7 +22,11 @@ public interface ClientAccess {
       .setPrettyPrinting()
       .create();
    EventBus eventBus = new EventBus();
-   ExecutorService executorService = Executors.newCachedThreadPool();
+   ExecutorService executorService = Executors.newCachedThreadPool(r -> {
+      Thread thread = new Thread(r, "cnclient-worker");
+      thread.setDaemon(true);
+      return thread;
+   });
 
    default boolean isWorldUnavailable() {
       return ClientAccess.cnclientMinecraft.player == null

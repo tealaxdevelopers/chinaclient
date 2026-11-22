@@ -114,7 +114,8 @@ public class DiscordModule extends Module {
          }
          RichPresence presence = presenceBuilder.build();
          ipcClient.sendRichPresence(presence);
-      } catch (Exception ignored) {
+      } catch (Exception failure) {
+         LOGGER.debug("Could not update Discord rich presence", failure);
       }
    }
 
