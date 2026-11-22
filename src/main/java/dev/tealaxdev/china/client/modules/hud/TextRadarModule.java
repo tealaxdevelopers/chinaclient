@@ -112,7 +112,7 @@ public class TextRadarModule extends HudWidgetModule {
          String healthString = roundedHealth + " ";
          MutableComponent healthText = Component.literal(healthString);
          ChatFormatting healthFormatting = this.getHealthFormatting(health);
-         healthText.withStyle(healthFormatting);
+         healthText = healthText.withStyle(healthFormatting);
          text.append(healthText);
       }
       GameProfile profile = player.getGameProfile();
@@ -140,7 +140,7 @@ public class TextRadarModule extends HudWidgetModule {
          MutableComponent popText = Component.literal(popString);
 
          int popColor = NameTagsModule.getTotemPopColor(totemPops);
-         popText.withColor(popColor);
+         popText = popText.withColor(popColor);
          if (totemPops > 0) {
             text.append(popText);
          }
@@ -154,7 +154,7 @@ public class TextRadarModule extends HudWidgetModule {
          String distanceString = " " + distanceMeters + "m";
          MutableComponent distanceText = Component.literal(distanceString);
          ChatFormatting distanceFormatting = ChatFormatting.WHITE;
-         distanceText.withStyle(distanceFormatting);
+         distanceText = distanceText.withStyle(distanceFormatting);
          text.append(distanceText);
       }
 
@@ -183,7 +183,7 @@ public class TextRadarModule extends HudWidgetModule {
             String armorString = " [" + armorMarker + "]";
             MutableComponent armorText = Component.literal(armorString);
             ChatFormatting armorFormatting = ChatFormatting.WHITE;
-            armorText.withStyle(armorFormatting);
+            armorText = armorText.withStyle(armorFormatting);
             text.append(armorText);
          }
       }

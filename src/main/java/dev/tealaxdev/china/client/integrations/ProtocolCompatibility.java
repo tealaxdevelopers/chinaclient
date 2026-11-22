@@ -44,7 +44,11 @@ public final class ProtocolCompatibility {
       if (ProtocolCompatibility.getTargetVersion().olderEq_1_21_5()) {
          LegacyPackets.setSneaking(sneaking);
       } else {
-         Input input = Minecraft.getInstance().player.input.keyPresses;
+         LocalPlayer player = Minecraft.getInstance().player;
+         if (player == null || player.input == null || player.input.keyPresses == null) {
+            return;
+         }
+         Input input = player.input.keyPresses;
          input = new Input(input.forward(), input.backward(), input.left(), input.right(), input.jump(), sneaking, input.sprint());
          ServerboundPlayerInputPacket packet = new ServerboundPlayerInputPacket(input);
          PacketSender.send(packet);
@@ -58,10 +62,13 @@ public final class ProtocolCompatibility {
    private static final class LegacyPackets {
       private static void setSneaking(boolean sneaking) {
          UserConnection connection = ProtocolTranslator.getPlayNetworkUserConnection();
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (connection == null || player == null) {
+            return;
+         }
          PacketType packetType = ServerboundPackets1_21_5.PLAYER_COMMAND;
          PacketWrapper packet = PacketWrapper.create(packetType, connection);
          VarIntType entityIdType = Types.VAR_INT;
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          int entityId = player.getId();
          Integer boxedEntityId = Integer.valueOf(entityId);
          packet.write(entityIdType, boxedEntityId);

@@ -32,9 +32,15 @@ public final class LegacySocialMigration implements ClientAccess {
       String friendsText = FileUtils.readUtf8(friendsPath);
       JsonObject friendsRoot = JsonParser.parseString(friendsText).getAsJsonObject();
       JsonArray friends = friendsRoot.getAsJsonArray("friends");
+      if (friends == null) {
+         return;
+      }
       Iterator<JsonElement> friendIterator = friends.iterator();
       while (friendIterator.hasNext()) {
          JsonElement friend = friendIterator.next();
+         if (!friend.isJsonPrimitive() || !friend.getAsJsonPrimitive().isString()) {
+            continue;
+         }
          SocialRegistry registry = ClientContext.socialRegistry;
          String name = friend.getAsString();
          registry.addFriend(name);

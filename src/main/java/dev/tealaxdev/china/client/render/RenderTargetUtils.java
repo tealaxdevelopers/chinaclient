@@ -58,11 +58,15 @@ public final class RenderTargetUtils implements ClientAccess {
    }
 
    public static String readShaderSource(String resourcePath) {
-      try {
-         InputStream stream = BaseShaderPass.class.getResourceAsStream("/assets/cnclient/shaders/" + resourcePath);
-         assert stream != null;
+      // getResourceAsStream returns null for a missing shader. The old assert
+      // was compiled out at runtime, so that path threw an uncaught NPE and
+      // the stream was never closed on any path.
+      try (InputStream stream = BaseShaderPass.class.getResourceAsStream("/assets/cnclient/shaders/" + resourcePath)) {
+         if (stream == null) {
+            return "";
+         }
          return IOUtils.toString(stream, StandardCharsets.UTF_8);
-      } catch (IOException | AssertionError failure) {
+      } catch (IOException failure) {
          failure.printStackTrace();
          return "";
       }

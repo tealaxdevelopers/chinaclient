@@ -74,6 +74,9 @@ public final class KitRegistry extends dev.tealaxdev.china.client.managers.Regis
       if (!json.isJsonObject()) {
          return;
       }
+      // Config is loaded again after custom item registries bind; replace the
+      // entries resolved from the earlier load instead of keeping stale item ids.
+      this.entries.clear();
       JsonObject root = json.getAsJsonObject();
       if (root.has("current")) {
          this.setCurrentKitName(root.get("current").getAsString());

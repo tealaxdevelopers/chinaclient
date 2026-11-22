@@ -302,8 +302,10 @@ public final class UIModule extends Module {
          LanguageTable tableCapture = ClientContext.languageTable;
          Setting<LanguageChoice> language = this.languageSetting;
          UIModule.LanguageChoice selectedLanguage = language.getValue();
-         InputStream languageStream = selectedLanguage.openStream();
-         tableCapture.load(languageStream);
+         try (InputStream languageStream = selectedLanguage.openStream()) {
+            tableCapture.load(languageStream);
+         } catch (java.io.IOException ignored) {
+         }
          if (selectedLanguage == LanguageChoice.CHINESE && FontsModule.INSTANCE.isToggled()) {
             FontsModule.INSTANCE.validateFont(false);
          }

@@ -160,13 +160,19 @@ public final class BindCommand extends Command {
    @EventHandler
    private void onInputPress(InputPressEvent event) {
 
+      Module moduleForBind = this.pendingModule;
+      EventBus eventBus = ClientAccess.eventBus;
+      if (moduleForBind == null) {
+         // Stale capture subscription: drop it instead of leaking a listener
+         // that throws on every subsequent key press.
+         eventBus.unsubscribe(this);
+         return;
+      }
       Keybind keybind = new Keybind(
          readInputCode(event), readPendingMode(), event.isMouse()
       );
-      Module moduleForBind = this.pendingModule;
       this.applyKeybind(moduleForBind, keybind);
       this.pendingModule = null;
-      EventBus eventBus = ClientAccess.eventBus;
       eventBus.unsubscribe(this);
    }
 

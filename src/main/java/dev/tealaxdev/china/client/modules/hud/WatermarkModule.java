@@ -64,7 +64,7 @@ public class WatermarkModule extends HudWidgetModule {
       Boolean useWhiteVersion = versionColorOption.getValue();
       if (useWhiteVersion) {
          ChatFormatting versionColor = ChatFormatting.WHITE;
-         versionComponent.withStyle(versionColor);
+         versionComponent = versionComponent.withStyle(versionColor);
       }
 
       String clientName = this.getClientName();

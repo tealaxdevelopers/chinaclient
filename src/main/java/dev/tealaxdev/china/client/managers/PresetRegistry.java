@@ -17,7 +17,6 @@ import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
 import java.util.Iterator;
 import java.util.Collection;
-import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -197,7 +196,10 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
          try {
             File directoryFile = this.directory.toFile();
             File[] files = directoryFile.listFiles();
-            for (File file : Objects.requireNonNull(files)) {
+            if (files == null) {
+               return;
+            }
+            for (File file : files) {
                String fileName = file.getName();
                if (fileName.endsWith(".json") && file.length() > 0L) {
                   try {
@@ -205,7 +207,7 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
                      JsonObject contents = JsonParser.parseString(jsonText).getAsJsonObject();
                      if (contents != null) {
                         Collection<PresetData> loadedPresets = this.entries;
-                        loadedPresets.add(new PresetData(file.getName().replace(".json", ""), contents));
+                        loadedPresets.add(new PresetData(fileName.substring(0, fileName.length() - ".json".length()), contents));
                      }
                   } catch (Throwable entryFailure) {
                      entryFailure.printStackTrace();
@@ -219,6 +221,9 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
    }
 
    public boolean copyPreset(String sourceName, String targetName) {
+      if (!isValidPresetName(targetName)) {
+         return false;
+      }
       if (this.getPreset(targetName) != null) {
          return false;
       }

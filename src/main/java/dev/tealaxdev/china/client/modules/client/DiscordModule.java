@@ -25,6 +25,7 @@ public class DiscordModule extends Module {
    private static final String ICON_URL = "https://cdn.discordapp.com/app-icons/1055222411819241572/22387af3b091639d90c2335d52cf11b7.png";
    private final Setting<Boolean> serverSetting;
    private volatile CompletableFuture<IPCClient> connectionFuture;
+   private volatile boolean connectionCancelled;
    private long startTimestamp;
    private final ElapsedTimer updateTimer;
 
@@ -41,6 +42,7 @@ public class DiscordModule extends Module {
    public void onEnable() {
       this.startTimestamp = System.currentTimeMillis();
       this.closeClient();
+      this.connectionCancelled = false;
       CompletableFuture<IPCClient> pending = CompletableFuture.supplyAsync(() -> {
          IPCClient client = new IPCClient(1055222411819241572L);
          try {
@@ -58,6 +60,10 @@ public class DiscordModule extends Module {
             ClientAccess.cnclientMinecraft.execute(() -> {
                if (this.connectionFuture == pending && this.isToggled()) this.toggle();
             });
+         } else if (client != null && this.connectionCancelled) {
+            try { client.close(); } catch (Exception cleanup) {
+               LOGGER.debug("Could not close cancelled Discord connection", cleanup);
+            }
          }
       });
    }
@@ -120,6 +126,7 @@ public class DiscordModule extends Module {
    }
 
    public void closeClient() {
+      this.connectionCancelled = true;
       CompletableFuture<IPCClient> pending = this.connectionFuture;
       this.connectionFuture = null;
       if (pending == null) return;

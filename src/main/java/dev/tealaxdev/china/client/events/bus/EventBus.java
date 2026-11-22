@@ -29,6 +29,11 @@ public class EventBus implements EventDispatcher {
    @Override
    public void unsubscribe(Object subscriber) {
       this.unsubscribeListeners(this.getOrCreateListeners(subscriber.getClass(), subscriber), false);
+      // Drop the cached listeners so unsubscribed (and possibly short-lived)
+      // subscribers are not retained forever by the identity-keyed cache.
+      synchronized (this.instanceListenerCache) {
+         this.instanceListenerCache.remove(subscriber);
+      }
    }
 
    @Override
@@ -39,6 +44,7 @@ public class EventBus implements EventDispatcher {
    @Override
    public void unsubscribeStatic(Class<?> listenerClass) {
       this.unsubscribeListeners(this.getOrCreateListeners(listenerClass, null), true);
+      this.staticListenerCache.remove(listenerClass);
    }
 
    private List<EventListener> getOrCreateListeners(Class<?> listenerClass, Object subscriber) {
@@ -105,7 +111,11 @@ public class EventBus implements EventDispatcher {
    public void unsubscribeListener(EventListener listener) {
       List<EventListener> listeners = this.listenersByEventClass.get(listener.getEventType());
       if (listeners != null) {
-         listeners.remove(listener);
+         // subscribeListener computes an insertion index under this same lock;
+         // matching it here prevents a concurrent remove from invalidating that index.
+         synchronized (listeners) {
+            listeners.remove(listener);
+         }
       }
    }
 

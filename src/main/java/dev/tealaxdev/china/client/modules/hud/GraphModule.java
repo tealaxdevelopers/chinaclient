@@ -30,7 +30,7 @@ public class GraphModule extends HudWidgetModule {
    @Override
    public void onEnable() {
       this.speedSamples.clear();
-      for (int sampleIndex = 0; sampleIndex < 150; sampleIndex++) {
+      for (int sampleIndex = 0; sampleIndex < this.widthSetting.getValue(); sampleIndex++) {
          this.speedSamples.add(0.0D);
       }
    }

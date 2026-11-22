@@ -121,8 +121,8 @@ public class StringSettingComponent extends SettingComponent<String> {
    public void beginEditing() {
       if (!this.editing) {
          this.editing = true;
-         this.editingText = this.setting
-            .getValue();
+         String value = this.setting.getValue();
+         this.editingText = value == null ? "" : value;
       }
    }
 
@@ -316,8 +316,8 @@ public class StringSettingComponent extends SettingComponent<String> {
                .setEditingSetting(null);
          }
 
-         this.editingText = this.setting
-            .getValue();
+         String value = this.setting.getValue();
+         this.editingText = value == null ? "" : value;
          if (this.editingText != null
             && !this.editingText.isEmpty()) {
             this.cursorIndex = this.editingText

@@ -19,7 +19,7 @@ public class KeybindComponent extends AbstractComponent {
 
    @Override
    public void keyPressed(int keyCode) {
-      if (!this.listening) {
+      if (!this.listening || !this.moduleRow.isOpen()) {
          return;
       }
 

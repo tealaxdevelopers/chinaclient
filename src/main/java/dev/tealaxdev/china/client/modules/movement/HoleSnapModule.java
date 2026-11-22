@@ -67,6 +67,10 @@ public class HoleSnapModule extends Module {
    @Override
    public void onToggle() {
       this.targetTimeoutTimer.clear();
+      this.stepPauseTimer.clear();
+      this.alignmentTarget = null;
+      this.forwardOverrideActive = false;
+      this.wasInHole = false;
    }
 
    @EventHandler(priority = -100)

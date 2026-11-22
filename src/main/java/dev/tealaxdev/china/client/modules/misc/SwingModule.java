@@ -24,6 +24,14 @@ public class SwingModule extends Module {
    private long nextShakeTimeMillis;
    private int shakeTicksRemaining;
 
+   @Override
+   public void onToggle() {
+      // Leftover shake frames from a previous session must not leak into a
+      // fresh enable; the shake budget is consumed only while toggled.
+      this.nextShakeTimeMillis = 0L;
+      this.shakeTicksRemaining = 0;
+   }
+
    public boolean consumeShakeTick() {
       if (this.shakeTicksRemaining > 0) {
          this.shakeTicksRemaining--;

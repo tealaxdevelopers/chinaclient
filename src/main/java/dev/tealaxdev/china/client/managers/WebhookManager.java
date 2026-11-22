@@ -35,7 +35,7 @@ public final class WebhookManager implements JsonConfigurable {
    public void fromJson(JsonElement json) {
       JsonObject object = json.getAsJsonObject();
       Destination target = parseUrl(object.has("url") && !object.get("url").isJsonNull() ? object.get("url").getAsString() : "");
-      if (target.telegram() && object.has("telegramChatId")) {
+      if (target.telegram() && object.has("telegramChatId") && !object.get("telegramChatId").isJsonNull()) {
          String chatId = object.get("telegramChatId").getAsString();
          if (!chatId.isEmpty()) validateChatId(chatId);
          target = new Destination(target.uri(), chatId);

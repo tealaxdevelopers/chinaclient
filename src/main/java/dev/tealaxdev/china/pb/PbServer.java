@@ -31,6 +31,7 @@ public final class PbServer {
       try {
          instance.start();
       } catch (Throwable failure) {
+         instance.stop();
          instance = null;
          dev.tealaxdev.china.client.CNClient.LOGGER.warn("PingBypass server mode failed to start", failure);
       }

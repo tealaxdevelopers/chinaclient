@@ -81,28 +81,34 @@ public final class SocialRegistry extends Registry<SocialEntry> implements Clien
       if (root.has("socials")) {
          root = json.getAsJsonObject();
 
-         JsonArray socials = root.getAsJsonArray("socials");
+         JsonElement socialsElement = root.get("socials");
+         if (socialsElement == null || !socialsElement.isJsonArray()) {
+            return;
+         }
+         JsonArray socials = socialsElement.getAsJsonArray();
          Iterator socialsIterator = socials.iterator();
 
          while (socialsIterator.hasNext()) {
             JsonElement entryElement = (JsonElement)socialsIterator.next();
+            if (entryElement == null || !entryElement.isJsonObject()) {
+               continue;
+            }
             JsonObject entryObject = entryElement.getAsJsonObject();
 
-            if (entryObject.has("name")) {
-               if (entryObject.has("role")) {
-                  JsonElement nameElement = entryObject.get("name");
-                  String name = nameElement.getAsString();
-                  EnumJsonConverter<SocialRole> capturedConverter = roleConverter;
-
-                  JsonElement roleElement = entryObject.get("role");
-                  SocialRole role = (SocialRole)capturedConverter.fromJson(
-                     roleElement
-                  );
-                  SocialEntry allocatedSocial = new SocialEntry(name, role);
-
-                  this.registerSocial(allocatedSocial);
-               }
+            JsonElement nameElement = entryObject.get("name");
+            JsonElement roleElement = entryObject.get("role");
+            if (nameElement == null || nameElement.isJsonNull()
+               || roleElement == null || roleElement.isJsonNull()) {
+               continue;
             }
+            String name = nameElement.getAsString();
+            EnumJsonConverter<SocialRole> capturedConverter = roleConverter;
+            SocialRole role = (SocialRole)capturedConverter.fromJson(
+               roleElement
+            );
+            SocialEntry allocatedSocial = new SocialEntry(name, role);
+
+            this.registerSocial(allocatedSocial);
          }
       }
    }
@@ -118,6 +124,9 @@ public final class SocialRegistry extends Registry<SocialEntry> implements Clien
          JsonObject entryObject = new JsonObject();
 
          String name = social.getName();
+         if (name == null || social.role() == null) {
+            continue;
+         }
          entryObject.addProperty("name", name);
 
          EnumJsonConverter<SocialRole> capturedConverter = roleConverter;

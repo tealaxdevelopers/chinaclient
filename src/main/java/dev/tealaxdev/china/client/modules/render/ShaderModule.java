@@ -204,7 +204,10 @@ public class ShaderModule extends Module {
 
          float distanceBeyondFade = distanceAlpha - fadeStart;
 
-         float fadeProgressValue = distanceBeyondFade / (1.0F - fadeStart);
+         float fadeSpan = 1.0F - fadeStart;
+         float fadeProgressValue = fadeSpan <= 0.0F
+            ? (distanceBeyondFade > 0.0F ? 1.0F : 0.0F)
+            : distanceBeyondFade / fadeSpan;
 
          float fadeProgress = fadeProgressValue;
          distanceAlpha = 1.0F - Mth.clamp(fadeProgress, 0.0F, 1.0F);
@@ -272,6 +275,7 @@ public class ShaderModule extends Module {
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          event.getPoseStack().popPose();
+         EntityCullingOverrides.restoreCulling();
          return;
       }
       Vec3 cameraPosition = gameRenderer.getMainCamera().position();

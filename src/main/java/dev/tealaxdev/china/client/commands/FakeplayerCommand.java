@@ -231,13 +231,16 @@ public final class FakeplayerCommand extends Command {
             if (targetPlayer != null && targetPlayer.getId() == attackPacket.entityId()) {
                {
                   if (this.fakePlayer.hurtTime == 0) {
+                     // Capture the validated target: the deferred task may run after
+                     // disconnect/kill has cleared this.fakePlayer.
+                     FakeplayerCommand.SimulatedPlayer attackedPlayer = targetPlayer;
                      ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
                            FakeplayerCommand.SimulatedPlayer hurtPlayer;
-                           FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = this.fakePlayer;
+                           FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = attackedPlayer;
                            float hurtYaw = hurtPlayer.getYRot();
                            capturedPlayer.animateHurt(hurtYaw);
                            FakeplayerCommand.SimulatedPlayer healthPlayer;
-                           capturedPlayer = healthPlayer = this.fakePlayer;
+                           capturedPlayer = healthPlayer = attackedPlayer;
                            float previousHealth = healthPlayer.getHealth();
 
                            float newHealth = previousHealth - 2.0F;

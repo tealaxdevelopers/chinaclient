@@ -82,6 +82,9 @@ public final class XaeroWaypointAdapter implements WaypointAdapter {
       }
 
       MinimapWorldManager worldManager = session.getWorldManager();
+      if (worldManager == null) {
+         return null;
+      }
       return worldManager.getCurrentWorld();
    }
 

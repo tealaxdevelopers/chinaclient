@@ -52,7 +52,7 @@ public class NotificationsModule extends Module {
    private final Setting<Boolean> onlyEnemiesSetting;
    private final Setting<Boolean> randomSetting;
    private final Setting<Boolean> refreshSetting;
-   private int totemMessageIndex;
+   private volatile int totemMessageIndex;
    private final List<String> totemMessages;
    private final Random totemRandom;
 

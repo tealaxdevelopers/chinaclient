@@ -40,15 +40,15 @@ public final class ColorSetting extends Setting<Color> {
    }
 
    public boolean isRainbow() {
-      if (this == colorsModule.themeColorSetting) {
+      if (colorsModule != null && this == colorsModule.themeColorSetting) {
          return this.rainbow;
       }
 
       if (!this.rainbow) {
          if (this.isSynced()) {
-            ColorSetting themeSetting = (ColorSetting)colorsModule.themeColorSetting;
+            ColorSetting themeSetting = colorsModule == null ? null : (ColorSetting)colorsModule.themeColorSetting;
 
-            if (themeSetting.isRainbow()) {
+            if (themeSetting != null && themeSetting.isRainbow()) {
                return true;
             }
          }
@@ -60,7 +60,7 @@ public final class ColorSetting extends Setting<Color> {
    }
 
    public boolean isThemeColor() {
-      return this == colorsModule.themeColorSetting;
+      return colorsModule != null && this == colorsModule.themeColorSetting;
    }
 
    public void setColor(Color color) {
@@ -115,7 +115,7 @@ public final class ColorSetting extends Setting<Color> {
       float rainbowPeriodFactor = MathConstants.FULL_TURN_DEGREES;
       ColorsModule colorsSnapshot = colorsModule;
 
-      int rainbowPeriod = (int)(rainbowPeriodFactor * colorsSnapshot.getRainbowPeriod());
+      int rainbowPeriod = colorsSnapshot == null ? (int)rainbowPeriodFactor : (int)(rainbowPeriodFactor * colorsSnapshot.getRainbowPeriod());
       float saturation = hsb[1];
 
       float brightness = hsb[2];
@@ -127,7 +127,7 @@ public final class ColorSetting extends Setting<Color> {
 
    public Color getColor() {
       Color color = super.getValue();
-      if (this.synced) {
+      if (this.synced && colorsModule != null) {
          Setting<Color> themeSetting = colorsModule.themeColorSetting;
          Color themeColor = themeSetting.getValue();
 

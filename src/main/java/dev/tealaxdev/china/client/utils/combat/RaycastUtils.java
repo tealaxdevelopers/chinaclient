@@ -161,7 +161,7 @@ public final class RaycastUtils implements ClientAccess {
 
          double sampleY = bounds.minY + (bounds.maxY - bounds.minY) * heightFraction;
          List samplePoints = BoundingBoxUtils.getCornersByDistance(bounds, sampleY);
-         for (int pointIndex = 0; pointIndex < samplePoints.size() - 1; pointIndex++) {
+         for (int pointIndex = 0; pointIndex < samplePoints.size(); pointIndex++) {
             Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
             Vec3 endPoint = (Vec3)samplePoints.get(pointIndex);
             if (isLineVisible(eyePosition, endPoint)) {

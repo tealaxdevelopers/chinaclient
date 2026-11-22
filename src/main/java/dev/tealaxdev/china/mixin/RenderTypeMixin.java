@@ -28,7 +28,7 @@ public class RenderTypeMixin {
       this.glintPipeline = ClientRenderPipelines.isGlint(setup.pipeline);
    }
 
-   @Inject(method = "draw", at = @At("TAIL"))
+   @Inject(method = "draw", at = @At("HEAD"))
    private void captureGlintTextureOverride(CallbackInfo callback) {
       if (this.glintPipeline) {
          RenderTypeDrawEvent event = new RenderTypeDrawEvent(EventStage.Pre);

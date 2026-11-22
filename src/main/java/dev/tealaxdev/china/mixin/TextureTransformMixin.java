@@ -25,7 +25,8 @@ public class TextureTransformMixin {
 
    @ModifyArgs(method = "setupGlintTexturing", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4f;translation(FFF)Lorg/joml/Matrix4f;", remap = false))
    private static void applyGlintProgressTranslation(Args arguments) {
-      if (chamsModule.speedSetting
+      if (chamsModule != null
+         && chamsModule.speedSetting
             .isAtMinimum()
          && ChamsModule.renderingGlintBatch) {
          float progress = (chamsModule.progressSetting.getValue())

@@ -173,8 +173,11 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
       if (goal instanceof IGoalRenderPos renderGoal) {
          return renderGoal.getGoalPos();
       } else if (goal instanceof GoalXZ horizontalGoal) {
-         double x = horizontalGoal.getX();
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return null;
+         }
+         double x = horizontalGoal.getX();
          double y = player.getY();
          double z = horizontalGoal.getZ();
          return BlockPos.containing(x, y, z);
@@ -237,8 +240,12 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
 
    @Override
    public void pathForward() {
-      Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
-      float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      Vec3 playerPosition = player.position();
+      float playerYaw = player.getYRot();
       GoalXZ goal = GoalXZ.fromDirection(playerPosition, playerYaw, 5.0D);
       BaritoneAPI.getProvider().getPrimaryBaritone().getCustomGoalProcess().setGoalAndPath(goal);
    }

@@ -318,14 +318,14 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
 
    @Override
    public void mouseReleased(double mouseX, double mouseY, int button) {
+      this.draggingSaturationBrightness = false;
+      this.draggingHue = false;
+      this.draggingAlpha = false;
       if (this.isUnavailable()) {
          return;
       }
       this.controls.forEach(control -> control.mouseReleased(mouseX, mouseY, button));
       super.mouseReleased(mouseX, mouseY, button);
-      this.draggingSaturationBrightness = false;
-      this.draggingHue = false;
-      this.draggingAlpha = false;
    }
 
    private void updateHsbFromColor(Color color) {

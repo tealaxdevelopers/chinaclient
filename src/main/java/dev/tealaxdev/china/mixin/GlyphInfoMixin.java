@@ -12,8 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public interface GlyphInfoMixin {
    @Inject(method = "getShadowOffset", at = @At("HEAD"), cancellable = true)
    default void modifyTextShadowOffset(CallbackInfoReturnable<Float> callback) {
-      NoRenderModule noRenderModule = (NoRenderModule)ClientContext.moduleRegistry
-         .getModule(NoRenderModule.class);
+      NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+      if (noRenderModule == null) {
+         return;
+      }
       if (noRenderModule.isToggled() && noRenderModule.textShadowSetting.getValue()) {
          callback.setReturnValue(0.6F);
       } else {

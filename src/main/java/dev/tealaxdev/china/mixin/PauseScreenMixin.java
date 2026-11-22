@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin extends Screen {
    @Unique
-   private static boolean disconnectConfirmed;
+   private boolean disconnectConfirmed;
 
    protected PauseScreenMixin(Component title) {
       super(title);
@@ -37,10 +37,10 @@ public abstract class PauseScreenMixin extends Screen {
          }));
          callback.cancel();
       } else {
-         if (cnclient$PauseScreenMixin$getİllegalDisconnectModule().isToggled()
+         if (cnclient$PauseScreenMixin$getIllegalDisconnectModule().isToggled()
             && client.player != null
             && !client.isLocalServer()) {
-            cnclient$PauseScreenMixin$getİllegalDisconnectModule().requestDisconnect();
+            cnclient$PauseScreenMixin$getIllegalDisconnectModule().requestDisconnect();
             callback.cancel();
          }
       }
@@ -50,7 +50,7 @@ public abstract class PauseScreenMixin extends Screen {
       return ClientContext.getModule(AntiQuitModule.class);
    }
    @Unique
-   private static IllegalDisconnectModule cnclient$PauseScreenMixin$getİllegalDisconnectModule() {
+   private static IllegalDisconnectModule cnclient$PauseScreenMixin$getIllegalDisconnectModule() {
       return ClientContext.getModule(IllegalDisconnectModule.class);
    }
 }

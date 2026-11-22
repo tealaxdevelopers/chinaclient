@@ -322,9 +322,11 @@ public final class GuiDrawUtils implements ClientAccess {
             }
          } catch (Throwable failure) {
             throw new ReportedException(CrashReport.forThrowable(failure, "Rendering item"));
+         } finally {
+            // A failed submit rethrows above; popPose must still run or the
+            // caller's MatrixStack stays unbalanced for the rest of the frame.
+            poseStack.popPose();
          }
-
-         poseStack.popPose();
       }
    }
 

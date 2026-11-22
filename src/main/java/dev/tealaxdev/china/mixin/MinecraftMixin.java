@@ -93,7 +93,9 @@ public class MinecraftMixin {
       if (!shutdownSaveStarted
          && ClientContext.configurationManager != null) {
          shutdownSaveStarted = true;
-         uiModule.disable();
+         if (uiModule != null) {
+            uiModule.disable();
+         }
          ClientContext.configurationManager
             .save();
       }

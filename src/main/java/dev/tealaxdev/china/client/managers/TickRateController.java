@@ -5,15 +5,17 @@ import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.ModuleToggleEvent;
 import dev.tealaxdev.china.client.modules.Module;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import net.minecraft.util.Mth;
 
 public class TickRateController implements ClientAccess {
-   private final ConcurrentHashMap<Module, Boolean> moduleReleaseStates = new ConcurrentHashMap<>();
-   private float multiplier;
+   private final Object requestLock = new Object();
+   // Insertion order is the request order; the newest still-active request wins.
+   private final LinkedHashMap<Module, Float> activeRequests = new LinkedHashMap<>();
+   private volatile float multiplier = 1.0F;
 
    public TickRateController() {
-      this.multiplier = 1.0F;
       ClientAccess.eventBus.subscribe(this);
    }
 
@@ -27,8 +29,11 @@ public class TickRateController implements ClientAccess {
    }
 
    public void requestMultiplier(Module module, float requestedMultiplier) {
-      this.moduleReleaseStates.compute(module, (keyModule, previousReleased) -> false);
-      this.multiplier = requestedMultiplier;
+      synchronized (this.requestLock) {
+         this.activeRequests.remove(module);
+         this.activeRequests.put(module, requestedMultiplier);
+         this.multiplier = requestedMultiplier;
+      }
    }
 
    public float getMultiplier() {
@@ -36,12 +41,20 @@ public class TickRateController implements ClientAccess {
    }
 
    public void releaseMultiplier(Module module) {
-      this.moduleReleaseStates.compute(module, (keyModule, previousReleased) -> {
-         if (Boolean.FALSE.equals(previousReleased)) {
-            this.multiplier = 1.0F;
+      synchronized (this.requestLock) {
+         if (this.activeRequests.remove(module) == null) {
+            return;
          }
-         return true;
-      });
+         if (this.activeRequests.isEmpty()) {
+            this.multiplier = 1.0F;
+         } else {
+            Map.Entry<Module, Float> latestRequest = null;
+            for (Map.Entry<Module, Float> request : this.activeRequests.entrySet()) {
+               latestRequest = request;
+            }
+            this.multiplier = latestRequest.getValue();
+         }
+      }
    }
 
    public static class PlayerTicks extends TickRateController {

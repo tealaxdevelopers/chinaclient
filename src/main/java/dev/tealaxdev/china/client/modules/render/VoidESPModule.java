@@ -161,7 +161,8 @@ public class VoidESPModule extends Module {
                   double distancePastFadeStart = distance - fadeStartValue.floatValue();
                   float renderRadius = (this.radiusSetting.getValue()).intValue();
                   Float fadeRangeStartValue = this.fadeRadiusSetting.getValue();
-                  double fadeProgress = distancePastFadeStart / (renderRadius - fadeRangeStartValue);
+                  double fadeSpan = Math.max((double)renderRadius - fadeRangeStartValue.doubleValue(), 1.0D);
+                  double fadeProgress = distancePastFadeStart / fadeSpan;
 
                   float alphaFactor = 1.0F - (float)Mth.clamp(fadeProgress, 0.0D, 1.0D);
                   Color fillAlphaSource = fillColor;

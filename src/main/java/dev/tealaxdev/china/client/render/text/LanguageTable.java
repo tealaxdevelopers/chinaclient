@@ -19,10 +19,13 @@ public final class LanguageTable {
    }
 
    public void load(InputStream input) {
-      try {
+      // Both callers pass a freshly opened resource stream and never reuse it;
+      // IOUtils.toString does not close it, so every language switch leaked a
+      // file handle. Close the stream here after the full read.
+      try (InputStream stream = input) {
          Map<String, String> targetTranslations = this.translations;
          Charset encoding = StandardCharsets.UTF_8;
-         parseInto(targetTranslations, IOUtils.toString(input, encoding));
+         parseInto(targetTranslations, IOUtils.toString(stream, encoding));
       } catch (Throwable ignoredFailure) {
       }
    }

@@ -98,6 +98,12 @@ public final class FireworksModule extends Module {
    public void onToggle() {
       this.removeFakeRocket();
       ClientContext.tickRateController.releaseMultiplier(this);
+      // Transient launch/swap state must not survive a toggle: a stale
+      // countdown would auto-launch and a stale swap-back would swap on re-enable.
+      this.fastLaunchTicksRemaining = 0;
+      this.fastLaunchWasActive = false;
+      this.swapBackPending = false;
+      this.ceilingFlightTicks = 0;
    }
 
    public boolean canFastLaunch(boolean requireAirborne) {

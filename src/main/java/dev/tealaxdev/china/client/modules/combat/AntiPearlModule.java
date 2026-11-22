@@ -251,6 +251,17 @@ public class AntiPearlModule extends PlacementModule {
 
       ArrayList<BlockPos> positions = new ArrayList<>();
 
+      // Drop expired predictions before collecting their positions. Collecting
+      // first and pruning afterwards left expired placements in this cycle's
+      // output, so they were still placed for one extra cycle past their TTL.
+      Collection<PendingPlacement> expiryEntries = this.pendingPlacementByPearlId.values();
+      Predicate<AntiPearlModule.PendingPlacement> isExpired = pendingPlacement -> {
+         long now = System.currentTimeMillis();
+         AntiPearlModule.PendingPlacement pendingArgument = pendingPlacement;
+         return now > pendingArgument.expiresAtMillis();
+      };
+      expiryEntries.removeIf(isExpired);
+
       Collection<PendingPlacement> placementEntries = this.pendingPlacementByPearlId.values();
       Consumer<AntiPearlModule.PendingPlacement> appendPositions = pendingPlacement -> {
          AntiPearlModule.PendingPlacement pendingArgument = pendingPlacement;
@@ -259,13 +270,6 @@ public class AntiPearlModule extends PlacementModule {
       };
       placementEntries.forEach(appendPositions);
 
-      Collection<PendingPlacement> expiryEntries = this.pendingPlacementByPearlId.values();
-      Predicate<AntiPearlModule.PendingPlacement> isExpired = pendingPlacement -> {
-         long now = System.currentTimeMillis();
-         AntiPearlModule.PendingPlacement pendingArgument = pendingPlacement;
-         return now > pendingArgument.expiresAtMillis();
-      };
-      expiryEntries.removeIf(isExpired);
       Collection<Long> placementExpiries = this.placementExpiryByPosition.values();
       placementExpiries.removeIf(expiresAt -> System.currentTimeMillis() > expiresAt);
       Predicate<BlockPos> isUnavailable = position -> {

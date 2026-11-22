@@ -43,6 +43,9 @@ public abstract class AbstractClientPlayerMixin extends Player {
    private void overridePlayerSkin(CallbackInfoReturnable<PlayerSkin> callback) {
       LocalPlayer localPlayer = Minecraft.getInstance().player;
       PlayerSkin originalSkin = callback.getReturnValue();
+      if (originalSkin == null) {
+         return;
+      }
       Texture bodyTexture = originalSkin.body();
       Texture capeTexture = originalSkin.cape();
       PlayerModelType modelType = originalSkin.model();

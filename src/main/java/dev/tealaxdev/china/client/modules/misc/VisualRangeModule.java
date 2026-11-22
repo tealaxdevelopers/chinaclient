@@ -138,7 +138,7 @@ public class VisualRangeModule extends Module {
             };
             notification = notification.withStyle(colorStyle);
             Vec3 position = player.position();
-            this.addPositionInteractions(notification, position);
+            notification = this.addPositionInteractions(notification, position);
             int nameHash = playerName.hashCode();
             int messageId = Math.abs(nameHash) * -1;
             messageId /= (2);
@@ -160,7 +160,7 @@ public class VisualRangeModule extends Module {
       }
    }
 
-   private void addPositionInteractions(MutableComponent message, Vec3 position) {
+   private MutableComponent addPositionInteractions(MutableComponent message, Vec3 position) {
       Object[] formatArguments = new Object[(3)];
       double x = position.x();
       formatArguments[0] = x;
@@ -176,14 +176,14 @@ public class VisualRangeModule extends Module {
          HoverEvent hoverEvent = new ShowText(hoverText);
          return style.withHoverEvent(hoverEvent);
       };
-      message.withStyle(hoverStyle);
+      message = message.withStyle(hoverStyle);
       UnaryOperator<Style> clickStyle = style -> {
          String highlightCoordinates = coordinates.replace(",", "");
          String highlightCommand = "highlight " + highlightCoordinates;
          ClickEvent clickEvent = ChatUtils.suggestCommand(highlightCommand);
          return style.withClickEvent(clickEvent);
       };
-      message.withStyle(clickStyle);
+      return message.withStyle(clickStyle);
    }
 
    @EventHandler
@@ -218,7 +218,7 @@ public class VisualRangeModule extends Module {
       };
       notification = notification.withStyle(colorStyle);
       Vec3 position = player.position();
-      this.addPositionInteractions(notification, position);
+      notification = this.addPositionInteractions(notification, position);
       int nameHash = playerName.hashCode();
       int messageId = Math.abs(nameHash) * -1;
       messageId /= (2);
@@ -269,7 +269,7 @@ public class VisualRangeModule extends Module {
                notification.withStyle(colorStyle);
                BlockPos signPosition = sign.getBlockPos();
                Vec3 position = signPosition.getCenter();
-               this.addPositionInteractions(notification, position);
+               notification = this.addPositionInteractions(notification, position);
 
                MessageSignature signature = ChatUtils.createSignature(signMessageId);
                ChatUtils.printChat(notification, signature);
@@ -298,7 +298,7 @@ public class VisualRangeModule extends Module {
       }
       MutableComponent notification = Component.literal(("Ender Pearl entered visual range."));
       Vec3 position = new Vec3(packet.getX(), packet.getY(), packet.getZ());
-      this.addPositionInteractions(notification, position);
+      notification = this.addPositionInteractions(notification, position);
       MessageSignature signature = ChatUtils.createSignature((enderPearlMessageId));
       ChatUtils.MessagePriority priority = ChatUtils.MessagePriority.MID;
       ChatUtils.printChat(notification, signature, priority);

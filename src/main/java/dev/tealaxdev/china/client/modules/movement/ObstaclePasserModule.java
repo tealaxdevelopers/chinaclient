@@ -327,6 +327,9 @@ public final class ObstaclePasserModule extends Module {
    @Override
    public void onDisable() {
       ClientContext.baritoneBridge.cancelPathing();
+      // isElytraPassActive() stayed true forever after the first completed
+      // pass because this flag was only ever set, never cleared.
+      this.elytraPassActive = false;
       if (this.pathWasActive) {
          if (autoArmor.isToggled()) {
             autoArmor.elytraSetting.setValue(true);

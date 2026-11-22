@@ -122,8 +122,9 @@ public final class ViewModelEditorScreen extends ClientScreen {
          } else if (this.getEditMode()
             == ViewModelEditMode.SCALE) {
             if (KeyUtils.isShiftDown()) {
-               horizontalDelta = Math.abs(Math.max(horizontalDelta, verticalDelta)) * Math.signum(horizontalDelta);
-               verticalDelta = Math.abs(Math.max(horizontalDelta, verticalDelta)) * Math.signum(verticalDelta);
+               float lockedMagnitude = Math.abs(Math.max(horizontalDelta, verticalDelta));
+               horizontalDelta = lockedMagnitude * Math.signum(horizontalDelta);
+               verticalDelta = lockedMagnitude * Math.signum(verticalDelta);
             }
 
             horizontalDelta = -horizontalDelta;
@@ -359,7 +360,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
    @Override
    public void renderBackgroundOverlay(PoseStack poseStack) {
       float screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
-      float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getScreenHeight();
+      float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
       dev.tealaxdev.china.client.render.GuiDrawUtils
          .fillRect(
             poseStack,

@@ -23,27 +23,21 @@ public final class EnumJsonConverter<E extends Enum<E>> {
    }
 
    public static int findSelectableIndex(Enum value) {
-      int index = 0;
+      int selectableIndex = 0;
 
-      while (true) {
-         Class classForLength = value.getDeclaringClass();
-         if (index >= ((Enum[])classForLength.getEnumConstants()).length) {
-            return -1;
+      for (Enum candidate : (Enum[])value.getDeclaringClass().getEnumConstants()) {
+         if (ExperimentalFeatures.isEnumConstantHidden(candidate)) {
+            continue;
          }
 
-         Class classForRead = value.getDeclaringClass();
-         Enum candidate = ((Enum[])classForRead.getEnumConstants())[index];
-
-         if (!ExperimentalFeatures.isEnumConstantHidden(candidate)) {
-            String candidateName = candidate.name();
-            String valueName = value.name();
-            if (candidateName.equalsIgnoreCase(valueName)) {
-               return index;
-            }
+         if (candidate.name().equalsIgnoreCase(value.name())) {
+            return selectableIndex;
          }
 
-         index++;
+         selectableIndex++;
       }
+
+      return -1;
    }
 
    public E fromJson(JsonElement json) {
@@ -65,25 +59,30 @@ public final class EnumJsonConverter<E extends Enum<E>> {
    }
 
    public static Enum nextValue(Enum value) {
-      int currentIndex = findSelectableIndex(value);
-      int index = 0;
+      Enum[] constants = (Enum[])value.getDeclaringClass().getEnumConstants();
+      Enum firstSelectable = null;
+      boolean currentFound = false;
 
-      while (true) {
-         Class classForLength = value.getDeclaringClass();
-         if (index >= classForLength.getEnumConstants().length) {
-            Class classForFallback = value.getDeclaringClass();
-            return (Enum)classForFallback.getEnumConstants()[0];
+      for (Enum candidate : constants) {
+         if (ExperimentalFeatures.isEnumConstantHidden(candidate)) {
+            continue;
          }
 
-         Class classForRead = value.getDeclaringClass();
-         Enum candidate = (Enum)classForRead.getEnumConstants()[index];
-
-         if (!ExperimentalFeatures.isEnumConstantHidden(candidate) && index > currentIndex) {
-            return candidate;
+         if (firstSelectable == null) {
+            firstSelectable = candidate;
          }
 
-         index++;
+         if (!currentFound) {
+            if (candidate.name().equalsIgnoreCase(value.name())) {
+               currentFound = true;
+            }
+            continue;
+         }
+
+         return candidate;
       }
+
+      return firstSelectable != null ? firstSelectable : constants[0];
    }
 
    public static String getName(Enum value) {

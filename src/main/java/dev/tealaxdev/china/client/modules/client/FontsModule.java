@@ -244,7 +244,9 @@ public class FontsModule extends Module {
          String key = chinese ? (japanese ? "Both" : "Chinese") : "Japanese";
          String characters = chinese ? (japanese ? "Chinese and Japanese" : "Chinese") : "Japanese";
          String fallback = "Your font has been changed to \"%s\" because your old font does not support " + characters + " characters.";
-         String message = ClientContext.languageTable.getTranslationOrDefault("fonts." + key + "Unsupported", fallback);
+         String message = ClientContext.languageTable != null
+             ? ClientContext.languageTable.getTranslationOrDefault("fonts." + key + "Unsupported", fallback)
+             : fallback;
          ChatUtils.printChat(Component.literal(message.formatted(replacement)), ChatUtils.objectSignature(this), ChatUtils.MessagePriority.MID);
          this.fontSetting.setValue(replacement);
       } else if (reload) {

@@ -16,16 +16,16 @@ public final class ColorJsonConverter {
          JsonArray array = json.getAsJsonArray();
          if (array.size() >= 4) {
             return new Color(
-               array.get(0).getAsInt(),
-               array.get(1).getAsInt(),
-               array.get(2).getAsInt(),
-               array.get(3).getAsInt()
+               clamp(array.get(0).getAsInt()),
+               clamp(array.get(1).getAsInt()),
+               clamp(array.get(2).getAsInt()),
+               clamp(array.get(3).getAsInt())
             );
          } else if (array.size() >= 3) {
             return new Color(
-               array.get(0).getAsInt(),
-               array.get(1).getAsInt(),
-               array.get(2).getAsInt(),
+               clamp(array.get(0).getAsInt()),
+               clamp(array.get(1).getAsInt()),
+               clamp(array.get(2).getAsInt()),
                255
             );
          }
@@ -38,7 +38,7 @@ public final class ColorJsonConverter {
          int g = getInt(obj, 255, "green", "g");
          int b = getInt(obj, 255, "blue", "b");
          int a = getInt(obj, 255, "alpha", "a");
-         return new Color(r, g, b, a);
+         return new Color(clamp(r), clamp(g), clamp(b), clamp(a));
       } else if (json.isJsonPrimitive()) {
          var prim = json.getAsJsonPrimitive();
          if (prim.isNumber()) {
@@ -60,6 +60,10 @@ public final class ColorJsonConverter {
          }
       }
       return Color.WHITE;
+   }
+
+   private static int clamp(int component) {
+      return Math.max(0, Math.min(255, component));
    }
 
    private static int getInt(com.google.gson.JsonObject obj, int fallback, String... keys) {

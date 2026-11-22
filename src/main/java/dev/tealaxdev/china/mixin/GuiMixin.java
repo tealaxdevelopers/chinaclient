@@ -128,6 +128,10 @@ public class GuiMixin {
    private void restoreScoreboardPose(
       GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
    ) {
+      if (cnclient$GuiMixin$getNoRenderModule().isToggled()
+         && cnclient$GuiMixin$getNoRenderModule().scoreBoardSetting.getValue()) {
+         return;
+      }
       graphics.pose().popMatrix();
    }
 

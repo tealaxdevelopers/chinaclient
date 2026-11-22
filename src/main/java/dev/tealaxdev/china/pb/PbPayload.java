@@ -18,7 +18,16 @@ public record PbPayload(PbPayload.Kind kind, String value) implements CustomPack
    }
 
    private PbPayload(FriendlyByteBuf buffer) {
-      this(Kind.values()[buffer.readVarInt()], buffer.readUtf(32767));
+      this(readKind(buffer), buffer.readUtf(32767));
+   }
+
+   private static Kind readKind(FriendlyByteBuf buffer) {
+      Kind[] kinds = Kind.values();
+      int ordinal = buffer.readVarInt();
+      if (ordinal < 0 || ordinal >= kinds.length) {
+         throw new IllegalArgumentException("Unknown PingBypass payload kind: " + ordinal);
+      }
+      return kinds[ordinal];
    }
 
    private void write(FriendlyByteBuf buffer) {

@@ -203,6 +203,10 @@ public abstract class GameRendererMixin {
    private void restoreHandRendering(
       CameraRenderState ignoredCameraState, float ignoredPartialTick, Matrix4fc projectionMatrixBase, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix
    ) {
+      // prepareHandRendering cancels before storing the backup when freecam hides hands.
+      if (backupMatrix.get() == null) {
+         return;
+      }
       Matrix4f projectionMatrix = (Matrix4f)(Object)projectionMatrixBase;
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
       if (cnclient$GameRendererMixin$getViewmodel().isToggled() && cnclient$GameRendererMixin$getViewmodel().lighterSetting.getValue()) {

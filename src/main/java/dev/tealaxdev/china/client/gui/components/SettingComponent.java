@@ -110,7 +110,8 @@ public abstract class SettingComponent<T> extends AbstractComponent {
       );
       float scrollOffset = -this.textScrollAnimation
          .getValue();
-      boolean scissorRequired = scrollOffset != 0.0F && !(this instanceof EnumSettingComponent<?>);
+      boolean scissorRequired = scrollOffset != 0.0F && !(this instanceof EnumSettingComponent<?>)
+         && this.parentCloseState instanceof ModuleComponent;
       if (scissorRequired) {
          ModuleComponent parentModule = (ModuleComponent)this.parentCloseState;
          GuiDrawUtils.flush();

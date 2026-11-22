@@ -85,8 +85,9 @@ public final class ConfigurationManager implements ClientAccess {
       }
 
       for (PresetCategory presetCategory : PresetCategory.values()) {
-         PresetRegistry presetRegistry = new PresetRegistry(presetCategory);
-         this.presetRegistries.put(presetCategory, presetRegistry);
+         // Keep the same instances across the deferred reload: preset undo
+         // actions hold references to the registry that created them.
+         PresetRegistry presetRegistry = this.presetRegistries.computeIfAbsent(presetCategory, category -> new PresetRegistry(category));
 
          presetRegistry.loadPresets();
       }

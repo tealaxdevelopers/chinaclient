@@ -43,12 +43,15 @@ public final class NumberSetting<N extends Number> extends Setting<N> implements
 
    @Override
    public void setValueFromText(String text) {
-      if (this.getValue() instanceof Double) {
-         this.setNumber(Double.parseDouble(text));
-      } else if (this.getValue() instanceof Integer) {
-         this.setNumber(Integer.parseInt(text));
-      } else if (this.getValue() instanceof Float) {
-         this.setNumber(Float.parseFloat(text));
+      try {
+         if (this.getValue() instanceof Double) {
+            this.setNumber(Double.parseDouble(text));
+         } else if (this.getValue() instanceof Integer) {
+            this.setNumber(Integer.parseInt(text));
+         } else if (this.getValue() instanceof Float) {
+            this.setNumber(Float.parseFloat(text));
+         }
+      } catch (NumberFormatException invalidNumber) {
       }
    }
 

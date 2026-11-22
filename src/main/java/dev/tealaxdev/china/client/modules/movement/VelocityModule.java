@@ -62,6 +62,11 @@ public class VelocityModule extends Module {
    @Override
    public void onDisable() {
       this.modeHandlers.getSelected().onDisable();
+      // A STAB packet with Lunge sets this, but it is cleared only when the
+      // matching motion packet arrives. If the attack misses or the module is
+      // toggled off first, the stale flag would exempt one unrelated knockback
+      // from velocity modification after a later re-enable.
+      this.lungeMotionPending = false;
    }
 
    public boolean isLungeMotionPending() {

@@ -96,7 +96,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          );
          byte maximumOffset = 0;
          int framesPerSecond = ClientContext.frameTiming.getFramesPerSecond();
-         float recoveryDivisor = framesPerSecond / SCROLL_RECOVERY_FPS_BASE
+         float recoveryDivisor = Math.max(framesPerSecond, 1) / SCROLL_RECOVERY_FPS_BASE
             * SCROLL_RECOVERY_SPEED;
          if (framesPerSecond <= SLOW_FRAME_RATE) {
             recoveryDivisor /= 2.0F;

@@ -84,6 +84,12 @@ public class LongJumpModule extends Module {
    public void onEnable() {
       this.jumpRequested = false;
       this.spearUses = 0;
+      // A fresh enable must start a fresh plain-jump sequence; stage/motion
+      // left over from an interrupted jump corrupted the first tick.
+      this.movementStage = 4;
+      this.moveSpeed = 0.0D;
+      this.previousHorizontalDistance = 0.0D;
+      this.alternateBoost = false;
    }
 
    @EventHandler

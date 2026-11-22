@@ -310,18 +310,21 @@ public class ChamsModule extends Module {
          double previousSpeed = ((Double)optionSnapshot.get());
          OptionInstance glintStrengthOption = ClientAccess.cnclientMinecraft.options.glintStrength();
          double previousStrength = ((Double)glintStrengthOption.get());
-         OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
-         double requestedSpeed = (this.speedSetting.getValue()).doubleValue();
-         GameOptionsOverrides.forceSetOptionValue(speedOption, requestedSpeed);
-         double capturedStrength = (this.strengthSetting.getValue()).floatValue();
-         this.updateGlobalGlintStrength(capturedStrength);
-         renderingGlintBatch = true;
-         MeshDrawContext.setRenderType(ClientRenderTypes.shineGlint());
-         buffer.draw();
-         renderingGlintBatch = false;
-         this.updateGlobalGlintStrength(previousStrength);
-         speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
-         speedOption.set(previousSpeed);
+         try {
+            OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+            double requestedSpeed = (this.speedSetting.getValue()).doubleValue();
+            GameOptionsOverrides.forceSetOptionValue(speedOption, requestedSpeed);
+            double capturedStrength = (this.strengthSetting.getValue()).floatValue();
+            this.updateGlobalGlintStrength(capturedStrength);
+            renderingGlintBatch = true;
+            MeshDrawContext.setRenderType(ClientRenderTypes.shineGlint());
+            buffer.draw();
+         } finally {
+            renderingGlintBatch = false;
+            this.updateGlobalGlintStrength(previousStrength);
+            OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+            speedOption.set(previousSpeed);
+         }
       }
    }
 
@@ -442,7 +445,10 @@ public class ChamsModule extends Module {
          return 1.0F;
       } else {
          relativeDistance -= fadeStart;
-         double unclampedFade = relativeDistance / (1.0F - fadeStart);
+         double fadeSpan = 1.0D - fadeStart;
+         double unclampedFade = fadeSpan <= 0.0D
+            ? (relativeDistance > 0.0D ? 1.0D : 0.0D)
+            : relativeDistance / fadeSpan;
          double fadeFraction = unclampedFade;
          return (float)(1.0D - Mth.clamp(fadeFraction, 0.0D, 1.0D));
       }

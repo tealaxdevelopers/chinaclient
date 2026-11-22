@@ -37,12 +37,14 @@ public class RenderTypeColorMixin {
    private Vector4fc applyRenderColorModifiers(Vector4fc originalColor) {
       Vector4f mutableColor = new Vector4f(originalColor);
       if (ClientRenderPipelines.isGlint(this.state.pipeline)
+         && glintModule != null
          && glintModule.isToggled()) {
          mutableColor.mul(glintModule.getGlintColor());
       }
 
       if (ClientRenderPipelines.isGlint(this.state.pipeline)
-         && ChamsModule.renderingGlintBatch) {
+         && ChamsModule.renderingGlintBatch
+         && chamsGlintModule != null) {
          mutableColor.set(
             chamsGlintModule.getGlintColor(),
             1.0F

@@ -114,6 +114,23 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
       this.previousSelectedHotbarSlot = this.previousReplacementSlot = -1;
    }
 
+   @Override
+   public void onDisable() {
+      // A temporary gapple selection is restored by the tick handler while the
+      // module is enabled. If it is disabled mid-selection, restore it here so
+      // the player is not left holding the gapple and the original slot is not
+      // lost when onEnable() resets previousSelectedHotbarSlot to -1.
+      if (this.temporaryHotbarSelection) {
+         this.temporaryHotbarSelection = false;
+         int originalSlot = this.previousSelectedHotbarSlot;
+         this.previousSelectedHotbarSlot = -1;
+         if (originalSlot >= 0 && originalSlot < 9 && !this.isWorldUnavailable()) {
+            InventoryUtils.selectHotbarSlotForPlacement(originalSlot);
+         }
+      }
+      this.previousReplacementSlot = -1;
+   }
+
    private boolean shouldTemporarilySelectGapple() {
       ItemStack mainhandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
 
@@ -240,6 +257,12 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
       if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) {
          if (!ClientAccess.cnclientMinecraft.player.getMainHandItem().is(getGappleItem())) {
             int gappleSlot = InventoryUtils.findHotbarSlot(getGappleItem());
+            if (gappleSlot < 0) {
+               // No gapple to hold: selecting slot -1 is a no-op, but setting the
+               // flag would make the tick handler return early forever and stop
+               // totem replacement. Leave the flag unchanged so normal flow resumes.
+               return;
+            }
             this.previousSelectedHotbarSlot = InventoryUtils.getSelectedSlot();
             InventoryUtils.selectHotbarSlotForPlacement(gappleSlot);
             this.temporaryHotbarSelection = true;

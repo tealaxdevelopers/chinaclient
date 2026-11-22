@@ -89,7 +89,7 @@ public class InventoryCommand extends Command {
          message.append("Failed to click in inventory due to: ");
          if (failure instanceof ReportedException) {
             Throwable cause = failure.getCause();
-            String causeMessage = cause.getMessage();
+            String causeMessage = cause != null ? cause.getMessage() : failure.getMessage();
             message.append(causeMessage);
          } else {
             String failureMessage = failure.getMessage();

@@ -99,7 +99,8 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
 
    @Override
    public void init() {
-      this.setSelectedIndex((this.setting.getValue()).ordinal());
+      int selectableIndex = EnumJsonConverter.findSelectableIndex(this.setting.getValue());
+      this.setSelectedIndex(Math.max(selectableIndex, 0));
    }
 
    public int getY() {
@@ -293,7 +294,7 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
             this.selectedIndex = (
                   this.selectedIndex + 1
                )
-               % this.selectableValueCount;
+               % Math.max(this.selectableValueCount, 1);
          }
 
          if (button == 1) {

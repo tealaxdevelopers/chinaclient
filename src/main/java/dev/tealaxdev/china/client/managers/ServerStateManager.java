@@ -268,7 +268,7 @@ public final class ServerStateManager implements ClientAccess {
       if (event.getPacket() instanceof ClientboundSetTimePacket) {
          if (this.lastTimeUpdateMillis != 0L) {
             int sampleCount = this.tickRateSamples.size();
-            if (sampleCount > (20)) {
+            if (sampleCount >= (20)) {
                this.tickRateSamples.poll();
             }
 
