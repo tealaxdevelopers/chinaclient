@@ -153,6 +153,15 @@ PORT_ONLY
   # The legacy CriticalsModule still read it, so overlay the cleaned variant.
   cp "$fixes/CriticalsModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/combat/CriticalsModule.java"
 
+  # Round 4 switched attack detection to the 26.1.2 ServerboundAttackPacket.
+  # 1.21.11 still uses ServerboundInteractPacket — overlay the legacy variant.
+  cp "$fixes/AntiWeaknessModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/combat/AntiWeaknessModule.java"
+  cp "$fixes/MoreKBModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/combat/MoreKBModule.java"
+
+  # Round 4 updated WindowMixin for the 26.1.2 GpuBackend ctor. 1.21.11 keeps
+  # ScreenManager — overlay the pre-refactor variant.
+  cp "$fixes/WindowMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/WindowMixin.java"
+
   for f in build.gradle gradle.properties settings.gradle .gitignore; do
     if [ -f "$store/$f" ]; then
       cp "$store/$f" "$wt/$f"
