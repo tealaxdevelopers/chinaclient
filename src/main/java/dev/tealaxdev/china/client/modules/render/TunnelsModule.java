@@ -29,7 +29,6 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
 import net.minecraft.core.Direction;
@@ -193,8 +192,9 @@ public class TunnelsModule extends Module {
                AtomicBoolean busyFlag = this.mergeInProgress;
                busyFlag.set(busy);
                ArrayList<Tunnel> snapshot = new ArrayList<>(this.tunnels);
+               Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
                ClientAccess.executorService.submit(
-                  (Runnable)() -> this.mergePendingTunnels(snapshot)
+                  (Runnable)() -> this.mergePendingTunnels(snapshot, eyePosition)
                );
             }
          }
@@ -330,7 +330,7 @@ public class TunnelsModule extends Module {
       return merged;
    }
 
-   private void mergePendingTunnels(List<Tunnel> snapshot) {
+   private void mergePendingTunnels(List<Tunnel> snapshot, Vec3 eyePosition) {
       try {
          boolean changed = false;
 
@@ -361,8 +361,6 @@ public class TunnelsModule extends Module {
             snapshot.removeAll(merged);
          }
 
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-         Vec3 eyePosition = player.getEyePosition();
          snapshot.removeIf((Predicate<TunnelsModule.Tunnel>)tunnel -> {
             double distanceSquared = tunnel.distanceToCenterSquared(eyePosition);
 

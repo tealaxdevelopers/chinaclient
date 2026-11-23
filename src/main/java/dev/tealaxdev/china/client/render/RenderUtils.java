@@ -63,9 +63,21 @@ public final class RenderUtils implements ClientAccess {
 
    public static boolean isVulkan() {
       if (vulkanActive == null) {
-         vulkanActive = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod");
+         // The mod list may not be complete this early; class presence is a
+         // reliable second signal.
+         vulkanActive = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")
+            || isClassPresent("vulkanmod.VulkanMod");
       }
       return vulkanActive;
+   }
+
+   private static boolean isClassPresent(String name) {
+      try {
+         Class.forName(name, false, RenderUtils.class.getClassLoader());
+         return true;
+      } catch (ClassNotFoundException | LinkageError ignored) {
+         return false;
+      }
    }
 
    public static void setLineSmoothing(boolean enabled) {
@@ -121,6 +133,9 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void clearColor(RenderTarget target, Color color) {
+      if (isVulkan()) {
+         return;
+      }
       int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
       RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), clearColor);
    }
@@ -194,6 +209,9 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void blitToMain(RenderTarget target, RenderPipeline pipeline, FilterMode filter) {
+      if (isVulkan()) {
+         return;
+      }
       GpuTextureView outputTexture = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTextureView();
 
       try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", outputTexture, OptionalInt.empty())) {

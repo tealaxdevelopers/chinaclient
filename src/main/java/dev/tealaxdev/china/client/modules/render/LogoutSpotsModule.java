@@ -176,6 +176,7 @@ public class LogoutSpotsModule extends Module {
    public void onToggle() {
       Object2ObjectOpenHashMap<String, LogoutSpot> spots = this.spotsByName;
       spots.clear();
+      renderingTexturedModel = false;
    }
 
    public void putSpot(
@@ -388,23 +389,26 @@ public class LogoutSpotsModule extends Module {
                      Boolean textured = this.texturedSetting.getValue();
                      if (textured) {
                         renderingTexturedModel = true;
+                        try {
+                           Float alpha = this.alphaSetting.getValue();
+                           RenderUtils.setRenderColor(
+                              1.0F, 1.0F, 1.0F, alpha
+                           );
+                           RenderUtils modelRenderer = RenderUtils.INSTANCE;
 
-                        Float alpha = this.alphaSetting.getValue();
-                        RenderUtils.setRenderColor(
-                           1.0F, 1.0F, 1.0F, alpha
-                        );
-                        RenderUtils modelRenderer = RenderUtils.INSTANCE;
-
-                        RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
-                        modelRenderer.renderEntity(
-                           playerModel, 1.0F, poses, renderBuffers.bufferSource()
-                        );
-                        RenderUtils.INSTANCE
-                           .flushEntities();
-
-                        RenderUtils.setRenderColor(
-                           1.0F, 1.0F, 1.0F,1.0F);
-                        renderingTexturedModel = false;
+                           RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
+                           modelRenderer.renderEntity(
+                              playerModel, 1.0F, poses, renderBuffers.bufferSource()
+                           );
+                           RenderUtils.INSTANCE
+                              .flushEntities();
+                        } finally {
+                           RenderUtils.setRenderColor(
+                              1.0F, 1.0F, 1.0F,1.0F);
+                           // A leaked flag makes ChamsModule.shouldRenderEntity
+                           // reject every entity for the rest of the session.
+                           renderingTexturedModel = false;
+                        }
                      }
 
                      Float modelWidth = this.modelWidthSetting.getValue();

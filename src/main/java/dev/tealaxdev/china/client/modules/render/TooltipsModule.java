@@ -284,11 +284,13 @@ public class TooltipsModule extends Module {
                      TypedEntityData entityData = beeOccupant.entityData();
                      CompoundTag beeTag = entityData.copyTagWithoutId();
 
-                     String flowerCheckKey = "FlowerPos";
+                     String flowerCheckKey = beeTag.contains("flower_pos")
+                        ? "flower_pos"
+                        : "FlowerPos";
                      if (beeTag.contains(flowerCheckKey)) {
 
                         Codec<BlockPos> flowerPositionCodec = BlockPos.CODEC;
-                        Optional<BlockPos> flowerResult = beeTag.read("flower_pos", flowerPositionCodec);
+                        Optional<BlockPos> flowerResult = beeTag.read(flowerCheckKey, flowerPositionCodec);
                         BlockPos flowerPosition = flowerResult.orElse(null);
                         if (flowerPosition != null) {
                            List<ClientTooltipComponent> flowerTooltipComponents = event.getTooltipComponents();

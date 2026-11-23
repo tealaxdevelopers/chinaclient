@@ -248,7 +248,11 @@ public class StashFinderModule extends Module {
                candidateCoordinate = candidate.getZ();
 
                if (candidateCoordinate == stash.getZ()) {
-                  return true;
+                  // Stashes live in one global registry across every server
+                  // and dimension. Matching only X/Z hides a real stash that
+                  // happens to share coordinates in another world.
+                  return java.util.Objects.equals(candidate.getDimension(), stash.getDimension())
+                     && java.util.Objects.equals(candidate.getServer(), stash.getServer());
                }
             }
 

@@ -70,17 +70,20 @@ public class EventBus implements EventDispatcher {
       return List.copyOf(listeners);
    }
 
-   private void subscribeListeners(List<EventListener> listeners, boolean staticOnly) {
+   private void subscribeListeners(List<EventListener> listeners, boolean staticListeners) {
       for (EventListener listener : listeners) {
-         if (!staticOnly || listener.isStatic()) {
+         // subscribe(Object) and subscribeStatic(Class) build separate listener
+         // objects for the same static handler, so each path must claim only its
+         // own kind or the handler runs twice while an instance is subscribed.
+         if (staticListeners == listener.isStatic()) {
             this.subscribeListener(listener);
          }
       }
    }
 
-   private void unsubscribeListeners(List<EventListener> listeners, boolean staticOnly) {
+   private void unsubscribeListeners(List<EventListener> listeners, boolean staticListeners) {
       for (EventListener listener : listeners) {
-         if (!staticOnly || listener.isStatic()) {
+         if (staticListeners == listener.isStatic()) {
             this.unsubscribeListener(listener);
          }
       }

@@ -12,13 +12,13 @@ import net.minecraft.client.Minecraft;
 
 public final class MaskShaderRenderer implements ClientAccess {
    public static final RenderTarget MASK_TARGET = RenderTargetRegistry.createRenderTarget(
-      "zio_blur"
+      "cnclient_blur"
    );
    public static final RenderTarget HORIZONTAL_TARGET = RenderTargetRegistry.createRenderTarget(
-      "zio_blur_horizontal"
+      "cnclient_blur_horizontal"
    );
    public static final RenderTarget VERTICAL_TARGET = RenderTargetRegistry.createRenderTarget(
-      "zio_blur_vertical"
+      "cnclient_blur_vertical"
    );
    private static float blurWidth;
    private static float bloom;

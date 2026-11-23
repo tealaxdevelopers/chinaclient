@@ -45,8 +45,8 @@ public final class ClientRenderPipelines {
    public static final Snippet POSITION_TEX_COLOR_SNIPPET = RenderPipeline.builder(
          RenderPipelines.GUI_TEXTURED_SNIPPET
       )
-      .withVertexShader("core/zio_pos_tex_color")
-      .withFragmentShader("core/zio_pos_tex_color")
+      .withVertexShader("core/cnclient_pos_tex_color")
+      .withFragmentShader("core/cnclient_pos_tex_color")
       .buildSnippet();
    public static final Snippet GUI_LINES_SNIPPET = RenderPipeline.builder(
          RenderPipelines.GUI_SNIPPET
@@ -59,8 +59,8 @@ public final class ClientRenderPipelines {
    public static final Snippet WORLD_LINES_SNIPPET = RenderPipeline.builder(
          RenderPipelines.GUI_SNIPPET
       )
-      .withVertexShader("core/zio_lines_smooth")
-      .withFragmentShader("core/zio_lines_smooth")
+      .withVertexShader("core/cnclient_lines_smooth")
+      .withFragmentShader("core/cnclient_lines_smooth")
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
       .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, Mode.LINES)
       .withCull(false)
@@ -86,14 +86,14 @@ public final class ClientRenderPipelines {
       )
       .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, Mode.QUADS)
       .withDepthStencilState(LEQUAL_DEPTH_STENCIL)
-      .withLocation("pipeline/zio_pos_tex_color")
+      .withLocation("pipeline/cnclient_pos_tex_color")
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
       .build();
    // Fix upstream 2fec97aa (inconsistencias del font renderer mio): pipeline dedicado para la
    // fuente, derivado de GUI_TEXTURED_SNIPPET y sin cull, con sampler clamp-to-edge resuelto
    // via RenderSystem.getSamplerCache() (antes GUI_TEXTURED + textureSampler(linearFiltering)).
    public static final RenderPipeline FONT = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
-      .withLocation("pipeline/zio_font")
+      .withLocation("pipeline/cnclient_font")
       .withCull(false)
       .build();
    public static final RenderPipeline ENTITY_SOLID_TRANSLUCENT = RenderPipeline.builder(
@@ -149,7 +149,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline WORLD_TAG_QUADS = RenderPipeline.builder(
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
-      .withLocation("pipeline/zio_world_tag_quads")
+      .withLocation("pipeline/cnclient_world_tag_quads")
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
       .withCull(false)
@@ -263,9 +263,9 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline AMBIENCE = RenderPipeline.builder(
 
       )
-      .withLocation("pipeline/zio_ambience")
+      .withLocation("pipeline/cnclient_ambience")
       .withVertexShader("core/screenquad")
-      .withFragmentShader("core/zio_lightmap")
+      .withFragmentShader("core/cnclient_lightmap")
       .withUniform("LightmapInfo", UniformType.UNIFORM_BUFFER)
       .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
       .withDepthStencilState(NO_DEPTH_STENCIL)
@@ -273,9 +273,9 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline OCCLUSION = RenderPipeline.builder(
 
       )
-      .withLocation("pipeline/zio_occlusion")
+      .withLocation("pipeline/cnclient_occlusion")
       .withVertexShader("core/screenquad")
-      .withFragmentShader("core/zio_occlusion")
+      .withFragmentShader("core/cnclient_occlusion")
       .withUniform("LightmapInfo", UniformType.UNIFORM_BUFFER)
       .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
       .withDepthStencilState(NO_DEPTH_STENCIL)
@@ -285,7 +285,7 @@ public final class ClientRenderPipelines {
          RenderPipelines.FOG_SNIPPET,
          RenderPipelines.GLOBALS_SNIPPET
       )
-      .withLocation("pipeline/zio_shine_glint")
+      .withLocation("pipeline/cnclient_shine_glint")
       .withVertexShader("core/glint")
       .withFragmentShader("core/glint")
       .withSampler("Sampler0")
@@ -297,7 +297,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline NAMETAG_ITEM = RenderPipeline.builder(
          RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET
       )
-      .withLocation("pipeline/zio_nametag_item")
+      .withLocation("pipeline/cnclient_nametag_item")
       .withVertexShader(new Identifier("cnclient", "core/item_nolight"))
       .withFragmentShader("core/item")
       .withSampler("Sampler0")
@@ -310,7 +310,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline NAMETAG_ITEM_CUTOUT = RenderPipeline.builder(
          RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET
       )
-      .withLocation("pipeline/zio_nametag_item_cutout")
+      .withLocation("pipeline/cnclient_nametag_item_cutout")
       // Replica 1:1 del ITEM_CUTOUT vanilla 26.1.2 (ITEM_SNIPPET + ALPHA_CUTOUT
       // 0.1F, sin color target propio => sin blend, depth DEFAULT).
       .withVertexShader(new Identifier("cnclient", "core/item_nolight"))
@@ -324,7 +324,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline NAMETAG_ITEM_TRANSLUCENT = RenderPipeline.builder(
          RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET
       )
-      .withLocation("pipeline/zio_nametag_item_translucent")
+      .withLocation("pipeline/cnclient_nametag_item_translucent")
       // Replica del ITEM_TRANSLUCENT vanilla 26.1.2: ITEM_SNIPPET + ALPHA_CUTOUT
       // + blend TRANSLUCENT + depth LEQUAL sin write.
       .withVertexShader(new Identifier("cnclient", "core/item_nolight"))
@@ -339,7 +339,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline NAMETAG_ITEM_ENTITY = RenderPipeline.builder(
          RenderPipelines.ENTITY_SNIPPET
       )
-      .withLocation("pipeline/zio_nametag_item_entity")
+      .withLocation("pipeline/cnclient_nametag_item_entity")
       .withShaderDefine("ALPHA_CUTOUT", 0.1F)
       .withSampler("Sampler1")
       .withColorTargetState(ColorTargetState.DEFAULT)
@@ -349,7 +349,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline NAMETAG_ITEM_ENTITY_TRANSLUCENT = RenderPipeline.builder(
          RenderPipelines.ENTITY_SNIPPET
       )
-      .withLocation("pipeline/zio_nametag_item_entity_translucent")
+      .withLocation("pipeline/cnclient_nametag_item_entity_translucent")
       .withShaderDefine("ALPHA_CUTOUT", 0.1F)
       .withSampler("Sampler1")
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
@@ -361,7 +361,7 @@ public final class ClientRenderPipelines {
          RenderPipelines.FOG_SNIPPET,
          RenderPipelines.GLOBALS_SNIPPET
       )
-      .withLocation("pipeline/zio_nametag_item_glint")
+      .withLocation("pipeline/cnclient_nametag_item_glint")
       .withVertexShader("core/glint")
       .withFragmentShader("core/glint")
       .withSampler("Sampler0")

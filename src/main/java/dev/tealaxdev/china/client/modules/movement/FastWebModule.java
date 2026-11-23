@@ -55,6 +55,14 @@ public class FastWebModule extends Module {
       this.setDrawn(false);
    }
 
+   @Override
+   public void onDisable() {
+      // TimerModule reads usingStrictTimer. reset() only runs from FastWeb's
+      // move handler, which is unsubscribed while disabled, so a stale true
+      // flag would block TimerModule permanently after a toggle.
+      this.reset();
+   }
+
    public void reset() {
       ClientContext.playerTickController.releaseMultiplier(this);
       this.usingStrictTimer = false;

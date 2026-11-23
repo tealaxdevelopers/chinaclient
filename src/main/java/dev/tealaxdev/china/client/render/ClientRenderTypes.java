@@ -20,7 +20,7 @@ import net.minecraft.util.Util;
 
 public final class ClientRenderTypes {
    private static final RenderType SHINE_GLINT = RenderType.create(
-      "zio_shine_glint",
+      "cnclient_shine_glint",
       RenderSetup.builder(ClientRenderPipelines.SHINE_GLINT)
          .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR)
          .setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
@@ -36,7 +36,7 @@ public final class ClientRenderTypes {
             return original;
          }
          return RenderType.create(
-            "zio_nametag_item",
+            "cnclient_nametag_item",
             new RenderSetup(
                pipeline, state.textures, state.useLightmap, state.useOverlay,
                state.layeringTransform, OutputTarget.MAIN_TARGET, state.textureTransform,
@@ -67,7 +67,7 @@ public final class ClientRenderTypes {
          RenderSetup renderSetup = RenderSetup.builder(ClientRenderPipelines.FONT)
             .withTexture("Sampler0", texture, () -> RenderSystem.getSamplerCache().getClampToEdge(filter, true))
             .createRenderSetup();
-         return RenderType.create("zio_font", renderSetup);
+         return RenderType.create("cnclient_font", renderSetup);
       }
    );
    private static final BiFunction<Identifier, Boolean, RenderType> IMAGE = Util.memoize(
@@ -75,7 +75,7 @@ public final class ClientRenderTypes {
          RenderSetup renderSetup = RenderSetup.builder(RenderPipelines.GUI_TEXTURED)
             .withTexture("Sampler0", texture, textureSampler(linearFiltering))
             .createRenderSetup();
-         return RenderType.create("zio_image", renderSetup);
+         return RenderType.create("cnclient_image", renderSetup);
       }
    );
    private static final RenderType GUI_LINES = RenderType.create(
@@ -130,7 +130,7 @@ public final class ClientRenderTypes {
       "gui", setup(RenderPipelines.DEBUG_QUADS)
    );
    private static final RenderType WORLD_TAG_QUADS = create(
-      "zio_world_tag_quads", ClientRenderPipelines.WORLD_TAG_QUADS
+      "cnclient_world_tag_quads", ClientRenderPipelines.WORLD_TAG_QUADS
    );
    private static final RenderType GUI_TRIANGLES = RenderType.create(
       "gui_trig",
@@ -145,7 +145,7 @@ public final class ClientRenderTypes {
       )
    );
    private static final RenderType BLOCK_ATLAS_IMAGE = RenderType.create(
-      "zio_image",
+      "cnclient_image",
       RenderSetup.builder(RenderPipelines.GUI_TEXTURED)
          .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS)
          .createRenderSetup()
@@ -266,7 +266,7 @@ public final class ClientRenderTypes {
    public static RenderType itemAtlasBlit() {
       if (itemAtlasBlit == null) {
          itemAtlasBlit = RenderType.create(
-            "zio_item_atlas_blit",
+            "cnclient_item_atlas_blit",
             RenderSetup.builder(RenderPipelines.GUI_TEXTURED_PREMULTIPLIED_ALPHA)
                .withTexture(
                   "Sampler0",

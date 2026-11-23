@@ -68,7 +68,7 @@ prepare_legacy() {
   # GuiItemAtlasTexture / MaterialInfo / RegistryDataCollector API. Their
   # functionality is provided on 1.21.11 by MaterialMixin,
   # ItemBlockRenderTypesMixin and MeshDrawContext (all in the legacy store).
-  # The zio_* / item_nolight shaders are superseded by the cnclient_* twins.
+  # The item_nolight shader is superseded by the cnclient_* twins.
   # Everything else shared between the two versions is compiled from HEAD.
   while IFS= read -r path; do
     rm -f "$wt/$path"
@@ -87,12 +87,6 @@ src/main/java/dev/tealaxdev/china/mixin/MaterialInfoMixin.java
 src/main/java/dev/tealaxdev/china/mixin/MaterialInfoModuleBindings.java
 src/main/java/dev/tealaxdev/china/mixin/RegistryDataCollectorMixin.java
 src/main/resources/assets/cnclient/shaders/core/item_nolight.vsh
-src/main/resources/assets/minecraft/shaders/core/zio_lightmap.fsh
-src/main/resources/assets/minecraft/shaders/core/zio_lines_smooth.fsh
-src/main/resources/assets/minecraft/shaders/core/zio_lines_smooth.vsh
-src/main/resources/assets/minecraft/shaders/core/zio_occlusion.fsh
-src/main/resources/assets/minecraft/shaders/core/zio_pos_tex_color.fsh
-src/main/resources/assets/minecraft/shaders/core/zio_pos_tex_color.vsh
 PORT_ONLY
 
   # Minimal version-specific overlay. The 166 listed files use 26.1.2-only APIs;
@@ -154,12 +148,12 @@ PORT_ONLY
   cp "$fixes/CriticalsModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/combat/CriticalsModule.java"
 
   # Round 4 switched attack detection to the 26.1.2 ServerboundAttackPacket.
-  # 1.21.11 still uses ServerboundInteractPacket — overlay the legacy variant.
+  # 1.21.11 still uses ServerboundInteractPacket Ã¢â‚¬â€ overlay the legacy variant.
   cp "$fixes/AntiWeaknessModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/combat/AntiWeaknessModule.java"
   cp "$fixes/MoreKBModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/combat/MoreKBModule.java"
 
   # Round 4 updated WindowMixin for the 26.1.2 GpuBackend ctor. 1.21.11 keeps
-  # ScreenManager — overlay the pre-refactor variant.
+  # ScreenManager Ã¢â‚¬â€ overlay the pre-refactor variant.
   cp "$fixes/WindowMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/WindowMixin.java"
 
   for f in build.gradle gradle.properties settings.gradle .gitignore; do

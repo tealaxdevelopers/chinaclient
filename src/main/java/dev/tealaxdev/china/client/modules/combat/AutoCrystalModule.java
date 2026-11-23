@@ -2135,7 +2135,14 @@ public class AutoCrystalModule extends Module {
          }
       }
 
-      if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket) {
+      if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
+         // The kill packet is broadcast for every player death. ForceSuicide is
+         // auto-disabled only after our own death; reacting to any player's death
+         // silently turns the setting off the first time someone else dies.
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null || killPacket.playerId() != player.getId()) {
+            return;
+         }
          Setting<Boolean> suicideSettingSnapshot = this.forceSuicideSetting;
          Boolean disabledValue = false;
          suicideSettingSnapshot.setValue(disabledValue);
