@@ -99,6 +99,8 @@ import org.joml.Matrix4fc;
 public class ESPModule extends Module {
 
    private static ColorsModule colorsModule;
+   private static final Comparator<BlockEntityRenderEntry> BLOCK_ENTITY_DISTANCE_COMPARATOR =
+      Comparator.comparingDouble(BlockEntityRenderEntry::negativeDistanceSquared);
    protected final Setting<Boolean> entitiesSetting;
    protected final Setting<Boolean> entityDrawSetting;
    final Setting<EntityMode> entityModeSetting;
@@ -183,7 +185,7 @@ public class ESPModule extends Module {
             }
          }
       }
-      this.visibleBlockEntities.sort(Comparator.comparingDouble(BlockEntityRenderEntry::negativeDistanceSquared));
+      this.visibleBlockEntities.sort(BLOCK_ENTITY_DISTANCE_COMPARATOR);
    }
 
    public boolean isRenderingBlockEntities() {

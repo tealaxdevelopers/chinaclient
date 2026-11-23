@@ -80,6 +80,17 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
       this.numberSetting = setting;
    }
 
+   @Override
+   public void resetViewState() {
+      super.resetViewState();
+      // A close mid-drag never delivers mouseReleased; stale dragging would
+      // mutate the setting from the cursor position on the next reopen.
+      this.dragging = false;
+      this.inputText = "";
+      this.cursorVisible = false;
+      this.cursorBlinkTimer.reset();
+   }
+
    static {
       NUMBER_FORMAT = NumberFormat.getNumberInstance();
       NUMBER_FORMAT.setMinimumFractionDigits(1);

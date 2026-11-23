@@ -110,6 +110,10 @@ jobs:
             echo "attempt $attempt: $STATUS"
             case "$STATUS" in
               ok) exit 0 ;;
+              # No PR-triggered workflow exists in this repo, so the filtered
+              # check list is empty on a clean runner. Waiting here makes the
+              # job time out and the squash step never runs.
+              empty) echo "No external CI checks to wait for."; exit 0 ;;
               failed) echo "CI checks failed; not merging." >&2; exit 1 ;;
             esac
             sleep 10

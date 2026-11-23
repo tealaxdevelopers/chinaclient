@@ -14,6 +14,7 @@ import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -36,11 +37,15 @@ public class AntiWeaknessModule extends Module {
       if (this.isWorldUnavailable() || this.reentrant) {
          return;
       }
-      if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
-         return;
-      }
-      if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
-         return;
+      // 26.1.2 carries ATTACK in its own packet; older mappings keep it on the interact packet.
+      boolean dedicatedAttackPacket = event.getPacket() instanceof ServerboundAttackPacket;
+      if (!dedicatedAttackPacket) {
+         if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
+            return;
+         }
+         if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
+            return;
+         }
       }
       if (!this.swapTimer.hasElapsed(this.delaySetting.getValue().longValue())) {
          return;

@@ -213,16 +213,6 @@ public final class FakeplayerCommand extends Command {
       PacketEvent.Send event
    ) {
       if (this.fakePlayer != null) {
-         sessionReset: {
-            if (!(event.getPacket() instanceof ClientboundDisconnectPacket)) {
-               if (!(event.getPacket() instanceof ClientboundPlayerCombatKillPacket)) {
-                  break sessionReset;
-               }
-            }
-
-            this.fakePlayer = null;
-         }
-
          if (event.getPacket() instanceof ServerboundAttackPacket attackPacket) {
             // el ATTACK 26.1.2 solo lleva entityId (la accion ya no viaja en el
             // record interact; el backend server-side la procesa como packet
@@ -333,6 +323,15 @@ public final class FakeplayerCommand extends Command {
    private static Vec3 recordingPosition() {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       return player.position();
+   }
+
+   @EventHandler
+   private void resetOnSessionEnd(PacketEvent.Receive event) {
+      // Disconnect/death are serverbound->client; they arrive on Receive, not Send.
+      if (event.getPacket() instanceof ClientboundDisconnectPacket
+         || event.getPacket() instanceof ClientboundPlayerCombatKillPacket) {
+         this.fakePlayer = null;
+      }
    }
 
    @EventHandler

@@ -103,14 +103,16 @@ public final class PacketSender implements ClientAccess {
    public static void sendPlayerAction(
       Action action, BlockPos position, Direction direction
    ) {
-      int sequenceSnapshot;
-      if (action == Action.ABORT_DESTROY_BLOCK) {
-         sequenceSnapshot = 0;
+      // 26.1.2: only the destroy-block handshake carries a prediction sequence.
+      // Vanilla sends START/STOP_DESTROY_BLOCK with the 4-arg constructor and
+      // every other action (ABORT, RELEASE_USE_ITEM, SWAP, STAB, drops) with the
+      // 3-arg constructor (seq = 0). Consuming a slot elsewhere desyncs the
+      // global counter shared with movement packets.
+      if (action == Action.START_DESTROY_BLOCK || action == Action.STOP_DESTROY_BLOCK) {
+         send(new ServerboundPlayerActionPacket(action, position, direction, nextPredictionSequence()));
       } else {
-         sequenceSnapshot = nextPredictionSequence();
+         send(new ServerboundPlayerActionPacket(action, position, direction));
       }
-
-      send(new ServerboundPlayerActionPacket(action, position, direction, sequenceSnapshot));
    }
 
    public static void markImportant(Packet packet) {

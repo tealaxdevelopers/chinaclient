@@ -59,6 +59,11 @@ public final class ColorSetting extends Setting<Color> {
       }
    }
 
+   /** Raw user-set flag; isRainbow() folds in the synced theme's state. */
+   public boolean isRainbowRaw() {
+      return this.rainbow;
+   }
+
    public boolean isThemeColor() {
       return colorsModule != null && this == colorsModule.themeColorSetting;
    }
@@ -100,7 +105,7 @@ public final class ColorSetting extends Setting<Color> {
       ColorJsonConverter codec = this.colorCodec;
       Color color = this.getColor();
       json.add("rgba", codec.toJson(color));
-      json.addProperty("rainbow", this.isRainbow());
+      json.addProperty("rainbow", this.isRainbowRaw());
       json.addProperty("sync", this.isSynced());
       return json;
    }

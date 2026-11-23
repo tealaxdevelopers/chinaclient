@@ -308,6 +308,9 @@ public final class AuraModule extends Module {
          EventBus capturedPreBus = ClientAccess.eventBus;
          AuraAttackEvent preEvent = new AuraAttackEvent(EventStage.Pre, targetSnapshot.getId());
          capturedPreBus.post(preEvent);
+         if (preEvent.isCancelled()) {
+            return;
+         }
          Entity capturedAttackTarget = this.target;
          this.sendAttack(capturedAttackTarget);
 

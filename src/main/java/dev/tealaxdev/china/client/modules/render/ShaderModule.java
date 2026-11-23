@@ -73,6 +73,8 @@ public class ShaderModule extends Module {
    private static NameTagsModule nameTagsModule;
    private static FreecamModule freecamModule;
    private static NoRenderModule noRenderModule;
+   private static final Comparator<RenderTargetEntry> DISTANCE_COMPARATOR =
+      Comparator.comparingDouble(RenderTargetEntry::negativeDistanceSquared);
    public final Setting<ShaderChoice> shaderSetting;
    private final Setting<Integer> rangeSetting;
    public final Setting<Float> fadeSetting;
@@ -289,7 +291,7 @@ public class ShaderModule extends Module {
          }
       }
 
-      this.renderTargets.sort(Comparator.comparingDouble(RenderTargetEntry::negativeDistanceSquared));
+      this.renderTargets.sort(DISTANCE_COMPARATOR);
       Boolean handsEnabled = this.handsSetting.getValue();
       if (handsEnabled) {
          Boolean optimizedHands = this.optimizedSetting.getValue();
