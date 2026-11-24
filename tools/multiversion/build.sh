@@ -156,6 +156,9 @@ PORT_ONLY
   # ScreenManager Ã¢â‚¬â€ overlay the pre-refactor variant.
   cp "$fixes/WindowMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/WindowMixin.java"
 
+  # Self setting added to WebAura — overlay the legacy variant with the new guard.
+  cp "$fixes/WebAuraModule.java" "$wt/src/main/java/dev/tealaxdev/china/client/modules/combat/WebAuraModule.java"
+
   for f in build.gradle gradle.properties settings.gradle .gitignore; do
     if [ -f "$store/$f" ]; then
       cp "$store/$f" "$wt/$f"

@@ -62,6 +62,7 @@ public class WebAuraModule extends PlacementModule {
    private final Setting<Boolean> ignoreNakedsSetting;
    private final Setting<Boolean> ignoreHoleSetting;
    private final Setting<Boolean> onlyFishSetting;
+   private final Setting<Boolean> selfSetting;
    private final Setting<Boolean> selfSafetySetting;
    private final Setting<Boolean> extrapolationSetting;
    private final Setting<Integer> ticksSetting;
@@ -106,11 +107,16 @@ public class WebAuraModule extends PlacementModule {
    }
 
    private boolean isSafeForSelf(BlockPos position) {
+      // Self off: never place into a position that intersects our own player,
+      // even when the legacy SelfSafety extrapolation check is disabled.
+      AABB placementBounds = new AABB(position);
+      if (!this.selfSetting.getValue()) {
+         return !ClientAccess.cnclientMinecraft.player.getBoundingBox().intersects(placementBounds);
+      }
+
       if (!this.selfSafetySetting.getValue()) {
          return true;
       }
-
-      AABB placementBounds = new AABB(position);
 
       AABB boundsSnapshot = ClientAccess.cnclientMinecraft.player.getBoundingBox();
       boolean intersectsSelf = boundsSnapshot.intersects(placementBounds);
@@ -293,6 +299,7 @@ public class WebAuraModule extends PlacementModule {
       this.ignoreNakedsSetting = this.add(new BooleanSetting("IgnoreNakeds", false));
       this.ignoreHoleSetting = this.add(new BooleanSetting("IgnoreHole", false));
       this.onlyFishSetting = this.add(new BooleanSetting("OnlyFish", false));
+      this.selfSetting = this.add(new BooleanSetting("Self", false));
       this.selfSafetySetting = this.add(new BooleanSetting("SelfSafety", false));
       this.extrapolationSetting = this.add(new BooleanSetting("Extrapolation", true).markVisibilityDependency());
       this.ticksSetting = this.add(new NumberSetting<>("Ticks", 4, 0, 8)

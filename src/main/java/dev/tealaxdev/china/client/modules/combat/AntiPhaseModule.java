@@ -31,6 +31,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
@@ -39,7 +40,9 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BannerItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.AbstractBannerBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
@@ -60,6 +63,8 @@ public class AntiPhaseModule extends Module {
    protected final Setting<Boolean> rotateSetting;
    protected final Setting<Boolean> noCrawlSetting;
    protected final Setting<Boolean> smartSetting;
+   protected final Setting<Boolean> selfSetting;
+   protected final Setting<Boolean> blockerSetting;
    protected final Setting<Boolean> renderSetting;
    protected final Setting<Color> fillSetting;
    protected final Setting<Color> outlineSetting;
@@ -101,7 +106,14 @@ public class AntiPhaseModule extends Module {
    }
 
    protected boolean isValidTarget(Player target) {
-      if (target.isAlive() && ClientAccess.cnclientMinecraft.player != target) {
+      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      if (target.isAlive() && localPlayer != target) {
+         // "Self" off: never work on our own player. The identity check above
+         // already covers the target itself; this also blocks any caller that
+         // could pass the local player through a different code path.
+         if (!this.selfSetting.getValue() && target == localPlayer) {
+            return false;
+         }
          if (!target.isSwimming()) {
             if (ClientContext.socialRegistry.isFriendPlayer(target)) {
                return false;
@@ -213,6 +225,53 @@ public class AntiPhaseModule extends Module {
       return true;
    }
 
+   /**
+    * Blocker mode: destroy the enemy's own anti-phase blocks (ladder, vine,
+    * scaffolding, item frame) so their pearl-phase protection is defeated.
+    * Runs before our own placement in the same tick.
+    */
+   private void breakEnemyAntiPhaseBlocks(Player target) {
+      if (!this.blockerSetting.getValue()) {
+         return;
+      }
+
+      Set<BlockPos> occupiedPositions = PlayerStateUtils.getOccupiedBlockPositions(target);
+      boolean brokeAny = false;
+
+      for (BlockPos position : occupiedPositions) {
+         net.minecraft.world.level.block.Block block = WorldUtils.getBlock(position);
+         if (block == null || block instanceof net.minecraft.world.level.block.AirBlock) {
+            continue;
+         }
+
+         boolean isEnemyAntiPhaseBlock = block instanceof net.minecraft.world.level.block.LadderBlock
+            || block instanceof net.minecraft.world.level.block.ScaffoldingBlock
+            || this.hasItemFrame(position);
+
+         if (!isEnemyAntiPhaseBlock) {
+            continue;
+         }
+
+         PacketSender.sendPlayerAction(
+            net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
+            position,
+            Direction.UP
+         );
+         PacketSender.sendPlayerAction(
+            net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK,
+            position,
+            Direction.UP
+         );
+         brokeAny = true;
+      }
+
+      if (brokeAny) {
+         ClientContext.swingManager.swingPacket(
+            InteractionHand.MAIN_HAND, SwingAction.MINING
+         );
+      }
+   }
+
    protected boolean hasItemFrame(BlockPos position) {
       AABB boundsSnapshot = new AABB(position);
 
@@ -249,6 +308,9 @@ public class AntiPhaseModule extends Module {
                );
 
                if (this.isValidTarget(target)) {
+                  // Blocker: defeat the target's own anti-phase protection first.
+                  this.breakEnemyAntiPhaseBlocks(target);
+
                   AntiPhasePlacement placement = this.selectPlacementPlanner().findPlacement(target);
                   if (placement != null) {
                      if (this.placeMaterial(placement)) {
@@ -310,6 +372,8 @@ public class AntiPhaseModule extends Module {
       this.rotateSetting = this.add(new BooleanSetting("Rotate", false));
       this.noCrawlSetting = this.add(new BooleanSetting("NoCrawl", false));
       this.smartSetting = this.add(new BooleanSetting("Smart", false));
+      this.selfSetting = this.add(new BooleanSetting("Self", false));
+      this.blockerSetting = this.add(new BooleanSetting("Blocker", false));
       this.renderSetting = this.add(new BooleanSetting("Render", false).markVisibilityDependency());
       Predicate fillVisibility = unused -> this.renderSetting.isExpanded();
       this.fillSetting = this.add(new ColorSetting("Fill", new Color(146643455, true), fillVisibility));
