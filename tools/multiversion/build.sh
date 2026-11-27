@@ -60,7 +60,14 @@ materialize() {
     cp "$cfg/gradle/wrapper/gradle-wrapper.properties" "$wt/gradle/wrapper/gradle-wrapper.properties"
     mkdir -p "$wt/libs"
     cp -R "$cfg/libs/." "$wt/libs/"
-    cp -R "$cfg/resources/." "$wt/src/main/resources/"
+    # Copy the three root resources explicitly - a stale repository copy would
+    # make Loom see the wrong access-widener namespace.
+    for f in cnclient.accesswidener cnclient.mixins.json fabric.mod.json; do
+      cp -f "$cfg/resources/src/main/resources/$f" "$wt/src/main/resources/$f"
+    done
+    cp -R "$cfg/resources/assets/." "$wt/src/main/resources/assets/"
+    grep -q '^accessWidener ' "$wt/src/main/resources/cnclient.accesswidener" \
+      || { echo "RESOURCE OVERLAY FAILED: access widener missing" >&2; exit 1; }
   fi
 }
 
