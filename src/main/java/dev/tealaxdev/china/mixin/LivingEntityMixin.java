@@ -41,6 +41,12 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.efly;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noJumpDelayModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.jesusModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.swing;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.fastClimbModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.highJumpModule;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity implements ServerSideDeathState, ForcedEntityLayers {
@@ -62,12 +68,6 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
    private float travelYawO;
    @Unique
    private float travelPitchO;
-   private static ElytraFlyModule efly = ClientContext.getModule(ElytraFlyModule.class);
-   private static NoJumpDelayModule noJumpDelayModule = ClientContext.getModule(NoJumpDelayModule.class);
-   private static JesusModule jesusModule = ClientContext.getModule(JesusModule.class);
-   private static SwingModule swing = ClientContext.getModule(SwingModule.class);
-   private static FastClimbModule fastClimbModule = ClientContext.getModule(FastClimbModule.class);
-   private static HighJumpModule highJumpModule = ClientContext.getModule(HighJumpModule.class);
 
    public LivingEntityMixin(EntityType entityType, Level level) {
       super(entityType, level);
@@ -385,20 +385,4 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
       }
    }
 
-   public static void cnclient$bindLivingEntityModules(ModuleRegistry moduleRegistry) {
-      efly = (ElytraFlyModule)moduleRegistry.getModule(ElytraFlyModule.class);
-      noJumpDelayModule = (NoJumpDelayModule)moduleRegistry.getModule(
-         NoJumpDelayModule.class
-      );
-      jesusModule = (JesusModule)moduleRegistry.getModule(
-         JesusModule.class
-      );
-      swing = (SwingModule)moduleRegistry.getModule(SwingModule.class);
-      fastClimbModule = (FastClimbModule)moduleRegistry.getModule(
-         FastClimbModule.class
-      );
-      highJumpModule = (HighJumpModule)moduleRegistry.getModule(
-         HighJumpModule.class
-      );
-   }
 }

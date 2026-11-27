@@ -197,23 +197,6 @@ public final class ModuleDependencies {
    }
 
    private static void bindMinecraftHooks(ModuleRegistry registry) {
-      // Direct calls into the mixin classes; no Mixin @Invoker indirection.
-      BlockMixin.cnclient$bindBlockModules(registry);
-      LiquidBlockMixin.cnclient$bindLiquidBlockModules(registry);
-      WebBlockMixin.cnclient$bindWebBlockModules(registry);
-      SlimeBlockMixin.cnclient$bindSlimeBlockModules(registry);
-      SweetBerryBushBlockMixin.cnclient$bindSweetBerryBushBlockModules(registry);
-      HoneyBlockMixin.cnclient$bindHoneyBlockModules(registry);
-      MinecraftMixin.cnclient$bindMinecraftModules(registry);
-      BundleContentsMixin.cnclient$bindBundleContentsModules(registry);
-      LevelMixin.cnclient$bindLevelModules(registry);
-      EntityMixin.cnclient$bindEntityModules(registry);
-      LivingEntityMixin.cnclient$bindLivingEntityModules(registry);
-      TridentItemMixin.cnclient$bindTridentItemModules(registry);
-      TextureTransformMixin.cnclient$bindTextureTransformModules(registry);
-      RenderTypeColorMixin.cnclient$bindRenderTypeColorModules(registry);
-      MaterialMixin.cnclient$bindMaterialModules(registry);
-      MobMixin.cnclient$bindMobModules(registry);
-      PlayerMixin.cnclient$bindPlayerModules(registry);
+      MixinModuleBindings.bind(registry);
    }
 }

@@ -25,13 +25,13 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noRenderModule;
 
 @Mixin(Material.class)
 public class MaterialMixin {
    @Shadow
    @Final
    private Identifier atlasLocation;
-   private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @Inject(method = "renderType", at = @At("HEAD"), cancellable = true)
    private void applyTranslucentHandMaterial(Function renderTypeFactory, CallbackInfoReturnable<RenderType> callback) {
@@ -44,9 +44,4 @@ public class MaterialMixin {
       }
    }
 
-   public static void cnclient$bindMaterialModules(ModuleRegistry moduleRegistry) {
-      noRenderModule = (NoRenderModule)moduleRegistry.getModule(
-         NoRenderModule.class
-      );
-   }
 }

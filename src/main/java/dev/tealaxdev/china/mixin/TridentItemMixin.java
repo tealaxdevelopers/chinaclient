@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.tridentModule;
 
 @Mixin(TridentItem.class)
 public class TridentItemMixin {
-   private static TridentModule tridentModule = ClientContext.getModule(TridentModule.class);
 
    @ModifyExpressionValue(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"))
    private boolean allowRiptideOnRelease(boolean inWaterOrRain) {
@@ -51,9 +51,4 @@ public class TridentItemMixin {
       return tridentModule.isToggled() ? 0 : originalChargeTime;
    }
 
-   public static void cnclient$bindTridentItemModules(ModuleRegistry moduleRegistry) {
-      tridentModule = (TridentModule)moduleRegistry.getModule(
-         TridentModule.class
-      );
-   }
 }

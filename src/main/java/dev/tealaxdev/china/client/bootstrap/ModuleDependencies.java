@@ -188,28 +188,6 @@ public final class ModuleDependencies {
    }
 
    private static void bindMinecraftHooks(ModuleRegistry registry) {
-      // Module bindings live as public static methods on the mixin classes.
-      // Calling them directly removes the Invoker indirection (and the
-      // tiny-remapper "Cannot remap cnclient$bindXXXModules" warnings) while
-      // keeping the exact same field assignments as before.
-      BlockMixin.cnclient$bindBlockModules(registry);
-      LiquidBlockMixin.cnclient$bindLiquidBlockModules(registry);
-      WebBlockMixin.cnclient$bindWebBlockModules(registry);
-      SlimeBlockMixin.cnclient$bindSlimeBlockModules(registry);
-      SweetBerryBushBlockMixin.cnclient$bindSweetBerryBushBlockModules(registry);
-      HoneyBlockMixin.cnclient$bindHoneyBlockModules(registry);
-      MinecraftMixin.cnclient$bindMinecraftModules(registry);
-      BundleContentsMixin.cnclient$bindBundleContentsModules(registry);
-      LevelMixin.cnclient$bindLevelModules(registry);
-      EntityMixin.cnclient$bindEntityModules(registry);
-      LivingEntityMixin.cnclient$bindLivingEntityModules(registry);
-      TridentItemMixin.cnclient$bindTridentItemModules(registry);
-      TextureTransformMixin.cnclient$bindTextureTransformModules(registry);
-      RenderTypeColorMixin.cnclient$bindRenderTypeColorModules(registry);
-      // MC 26.1.2: material render type now lives in BakedQuad$MaterialInfo.of
-      // (bake time); bound in MaterialInfoMixin.
-      MaterialInfoMixin.cnclient$bindMaterialInfoModules(registry);
-      MobMixin.cnclient$bindMobModules(registry);
-      PlayerMixin.cnclient$bindPlayerModules(registry);
+      MixinModuleBindings.bind(registry);
    }
 }

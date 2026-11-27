@@ -41,15 +41,15 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noSlowModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.elytraFlyModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.freecamModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.velocityModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.freelook;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noRenderModule;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin implements EntityMotionAccess {
-   private static NoSlowModule noSlowModule = ClientContext.getModule(NoSlowModule.class);
-   private static ElytraFlyModule elytraFlyModule = ClientContext.getModule(ElytraFlyModule.class);
-   private static FreecamModule freecamModule = ClientContext.getModule(FreecamModule.class);
-   private static VelocityModule velocityModule = ClientContext.getModule(VelocityModule.class);
-   private static FreeLookModule freelook = ClientContext.getModule(FreeLookModule.class);
-   private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
    @Unique
    private float cameraPitch;
    @Unique
@@ -232,20 +232,4 @@ public abstract class EntityMixin implements EntityMotionAccess {
       return this.previousVelocity;
    }
 
-   public static void cnclient$bindEntityModules(ModuleRegistry moduleRegistry) {
-      noSlowModule = (NoSlowModule)moduleRegistry.getModule(
-         NoSlowModule.class
-      );
-      elytraFlyModule = (ElytraFlyModule)moduleRegistry.getModule(
-         ElytraFlyModule.class
-      );
-      freecamModule = (FreecamModule)moduleRegistry.getModule(
-         FreecamModule.class
-      );
-      velocityModule = (VelocityModule)moduleRegistry.getModule(
-         VelocityModule.class
-      );
-      freelook = (FreeLookModule)moduleRegistry.getModule(FreeLookModule.class);
-      noRenderModule = (NoRenderModule)moduleRegistry.getModule(NoRenderModule.class);
-   }
 }

@@ -16,17 +16,14 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import dev.tealaxdev.china.client.bootstrap.MixinModuleBindings;
 
 @Mixin(Level.class)
 public class LevelMixin {
-   private static AmbienceModule ambience;
 
    @Unique
    private static AmbienceModule getAmbience() {
-      if (ambience == null) {
-         ambience = AmbienceModule.getInstance();
-      }
-      return ambience;
+      return MixinModuleBindings.getAmbienceModule();
    }
 
    @Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
@@ -76,7 +73,4 @@ public class LevelMixin {
       }
    }
 
-   public static void cnclient$bindLevelModules(ModuleRegistry moduleRegistry) {
-      ambience = (AmbienceModule)moduleRegistry.getModule(AmbienceModule.class);
-   }
 }

@@ -18,6 +18,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noRenderModule;
 
 /**
  * Reemplazo de <b>MaterialMixin</b> para MC 26.1.2.
@@ -35,7 +36,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  */
 @Mixin(BakedQuad.MaterialInfo.class)
 public class MaterialInfoMixin {
-   private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @Inject(method = "of", at = @At("HEAD"), cancellable = true)
    private static void cnclient$applyHandOpacity(
@@ -63,9 +63,4 @@ public class MaterialInfoMixin {
       return new BakedQuad.MaterialInfo(material.sprite(), layer, renderType, tintIndex, shade, lightEmission);
    }
 
-   public static void cnclient$bindMaterialInfoModules(ModuleRegistry moduleRegistry) {
-      noRenderModule = (NoRenderModule)moduleRegistry.getModule(
-         NoRenderModule.class
-      );
-   }
 }

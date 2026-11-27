@@ -17,11 +17,11 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.glintModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.chamsGlintModule;
 
 @Mixin(value = RenderType.class, priority = 1500)
 public class RenderTypeColorMixin {
-   private static GlintModule glintModule = ClientContext.getModule(GlintModule.class);
-   private static ChamsModule chamsGlintModule = ClientContext.getModule(ChamsModule.class);
    @Shadow
    @Final
    public RenderSetup state;
@@ -69,12 +69,4 @@ public class RenderTypeColorMixin {
       return mutableColor;
    }
 
-   public static void cnclient$bindRenderTypeColorModules(ModuleRegistry moduleRegistry) {
-      glintModule = (GlintModule)moduleRegistry.getModule(
-         GlintModule.class
-      );
-      chamsGlintModule = (ChamsModule)moduleRegistry.getModule(
-         ChamsModule.class
-      );
-   }
 }

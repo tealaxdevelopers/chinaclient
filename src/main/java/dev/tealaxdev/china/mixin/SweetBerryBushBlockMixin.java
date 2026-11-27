@@ -11,10 +11,10 @@ import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noSlowModule;
 
 @Mixin(SweetBerryBushBlock.class)
 public class SweetBerryBushBlockMixin {
-   private static NoSlowModule noSlowModule = ClientContext.getModule(NoSlowModule.class);
 
    @WrapWithCondition(
       method = "entityInside",
@@ -27,9 +27,4 @@ public class SweetBerryBushBlockMixin {
          || !noSlowModule.berryBushSetting.getValue();
    }
 
-   public static void cnclient$bindSweetBerryBushBlockModules(ModuleRegistry moduleRegistry) {
-      noSlowModule = (NoSlowModule)moduleRegistry.getModule(
-         NoSlowModule.class
-      );
-   }
 }

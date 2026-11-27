@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.fastWebModule;
 
 @Mixin(WebBlock.class)
 public class WebBlockMixin {
-   private static FastWebModule fastWebModule = ClientContext.getModule(FastWebModule.class);
 
    @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true)
    private void cancelGrimWebEffects(
@@ -28,9 +28,4 @@ public class WebBlockMixin {
       }
    }
 
-   public static void cnclient$bindWebBlockModules(ModuleRegistry moduleRegistry) {
-      fastWebModule = (FastWebModule)moduleRegistry.getModule(
-         FastWebModule.class
-      );
-   }
 }

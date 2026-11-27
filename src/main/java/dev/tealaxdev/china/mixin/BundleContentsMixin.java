@@ -10,10 +10,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.tooltipsModule;
 
 @Mixin(BundleContents.class)
 public abstract class BundleContentsMixin {
-   private static TooltipsModule tooltipsModule = ClientContext.getModule(TooltipsModule.class);
 
    @Shadow
    public abstract int size();
@@ -26,9 +26,4 @@ public abstract class BundleContentsMixin {
       }
    }
 
-   public static void cnclient$bindBundleContentsModules(ModuleRegistry moduleRegistry) {
-      tooltipsModule = (TooltipsModule)moduleRegistry.getModule(
-         TooltipsModule.class
-      );
-   }
 }

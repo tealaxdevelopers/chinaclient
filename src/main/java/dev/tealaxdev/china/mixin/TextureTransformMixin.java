@@ -11,10 +11,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.chamsModule;
 
 @Mixin(TextureTransform.class)
 public class TextureTransformMixin {
-   private static ChamsModule chamsModule = ClientContext.getModule(ChamsModule.class);
 
    @ModifyArgs(method = "setupGlintTexturing", at = @At(value = "INVOKE", target = "Lorg/joml/Matrix4f;scale(F)Lorg/joml/Matrix4f;", remap = false))
    private static void modifyGlintScale(Args arguments) {
@@ -37,9 +37,4 @@ public class TextureTransformMixin {
       }
    }
 
-   public static void cnclient$bindTextureTransformModules(ModuleRegistry moduleRegistry) {
-      chamsModule = (ChamsModule)moduleRegistry.getModule(
-         ChamsModule.class
-      );
-   }
 }

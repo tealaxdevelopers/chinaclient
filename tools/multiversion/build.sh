@@ -134,9 +134,9 @@ PORT_ONLY
   cp "$fixes/ModuleRegistry.java" "$wt/src/main/java/dev/tealaxdev/china/client/managers/ModuleRegistry.java"
   cp "$fixes/CommandRegistry.java" "$wt/src/main/java/dev/tealaxdev/china/client/managers/CommandRegistry.java"
 
-  # Module binding refactor: the legacy store still carries the @Invoker-based
-  # bindings. Overlay the refactored variants so 1.21.11 calls the mixin static
-  # methods directly and produces no "Cannot remap cnclient$bindXXX" warnings.
+  # Module binding refactor: the legacy store still carries static bind methods
+  # on the mixin classes, which Mixin 0.8.7 rejects as non-private statics.
+  # Overlay the variants that use MixinModuleBindings instead.
   cp "$fixes/ModuleDependencies.java" "$wt/src/main/java/dev/tealaxdev/china/client/bootstrap/ModuleDependencies.java"
   cp "$fixes/LevelMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/LevelMixin.java"
   cp "$fixes/MinecraftMixin.java" "$wt/src/main/java/dev/tealaxdev/china/mixin/MinecraftMixin.java"

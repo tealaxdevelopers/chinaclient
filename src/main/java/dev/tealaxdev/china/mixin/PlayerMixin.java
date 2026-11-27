@@ -42,13 +42,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.scaffoldModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.sprintModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.reachModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noSlowModule;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements PlayerState {
-   private static ScaffoldModule scaffoldModule = ClientContext.getModule(ScaffoldModule.class);
-   private static SprintModule sprintModule = ClientContext.getModule(SprintModule.class);
-   private static ReachModule reachModule = ClientContext.getModule(ReachModule.class);
-   private static NoSlowModule noSlowModule = ClientContext.getModule(NoSlowModule.class);
    @Unique
    private long lastCrawlingTime;
    @Unique
@@ -270,18 +270,4 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
       this.lastAttackedTicksServer = 0;
    }
 
-   public static void cnclient$bindPlayerModules(ModuleRegistry moduleRegistry) {
-      scaffoldModule = (ScaffoldModule)moduleRegistry.getModule(
-         ScaffoldModule.class
-      );
-      sprintModule = (SprintModule)moduleRegistry.getModule(
-         SprintModule.class
-      );
-      reachModule = (ReachModule)moduleRegistry.getModule(
-         ReachModule.class
-      );
-      noSlowModule = (NoSlowModule)moduleRegistry.getModule(
-         NoSlowModule.class
-      );
-   }
 }

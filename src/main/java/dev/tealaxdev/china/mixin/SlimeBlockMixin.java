@@ -13,10 +13,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noslow;
 
 @Mixin(SlimeBlock.class)
 public class SlimeBlockMixin {
-   private static NoSlowModule noslow = ClientContext.getModule(NoSlowModule.class);
 
    @Inject(method = "stepOn", at = @At("HEAD"), cancellable = true)
    private void suppressSlimeStepEffect(
@@ -34,7 +34,4 @@ public class SlimeBlockMixin {
       }
    }
 
-   public static void cnclient$bindSlimeBlockModules(ModuleRegistry moduleRegistry) {
-      noslow = (NoSlowModule)moduleRegistry.getModule(NoSlowModule.class);
-   }
 }

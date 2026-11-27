@@ -21,10 +21,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.reach;
 
 @Mixin(LiquidBlock.class)
 public class LiquidBlockMixin {
-   private static ReachModule reach = ClientContext.getModule(ReachModule.class);
 
    @Inject(method = "getShape", at = @At("HEAD"), cancellable = true)
    private void overrideLiquidSelectionShape(
@@ -62,7 +62,4 @@ public class LiquidBlockMixin {
       }
    }
 
-   public static void cnclient$bindLiquidBlockModules(ModuleRegistry moduleRegistry) {
-      reach = (ReachModule)moduleRegistry.getModule(ReachModule.class);
-   }
 }

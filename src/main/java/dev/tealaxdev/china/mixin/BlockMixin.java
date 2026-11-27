@@ -14,10 +14,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noslow;
 
 @Mixin(Block.class)
 public class BlockMixin {
-   private static NoSlowModule noslow = ClientContext.getModule(NoSlowModule.class);
 
    @Inject(method = "shouldRenderFace", at = @At("HEAD"), cancellable = true)
    private static void overrideXrayFaceVisibility(
@@ -56,7 +56,4 @@ public class BlockMixin {
       }
    }
 
-   public static void cnclient$bindBlockModules(ModuleRegistry moduleRegistry) {
-      noslow = (NoSlowModule)moduleRegistry.getModule(NoSlowModule.class);
-   }
 }
