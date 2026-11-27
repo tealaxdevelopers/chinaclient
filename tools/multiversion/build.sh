@@ -65,7 +65,7 @@ materialize() {
     for f in cnclient.accesswidener cnclient.mixins.json fabric.mod.json; do
       cp -f "$cfg/resources/src/main/resources/$f" "$wt/src/main/resources/$f"
     done
-    cp -R "$cfg/resources/assets/." "$wt/src/main/resources/assets/"
+    cp -R "$cfg/resources/src/main/resources/assets/." "$wt/src/main/resources/assets/"
     grep -q '^accessWidener ' "$wt/src/main/resources/cnclient.accesswidener" \
       || { echo "RESOURCE OVERLAY FAILED: access widener missing" >&2; exit 1; }
   fi
