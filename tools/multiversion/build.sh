@@ -109,6 +109,7 @@ build_version() {
   fi
   echo "Manifest OK: Minecraft $expected_mc, Java $expected_java"
 
+  mkdir -p "$ROOT/release"
   cp "$wt/build/libs/$jar" "$ROOT/release/"
   WT=""
 }
