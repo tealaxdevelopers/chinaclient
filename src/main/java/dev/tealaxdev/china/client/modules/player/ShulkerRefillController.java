@@ -26,11 +26,14 @@ public class ShulkerRefillController extends ChestStealerController {
       super(module);
    }
 
+//#if MC_1_21_11
+//#else
    public void reset() {
       this.pendingClose = false;
       this.savedSelectedSlot = -1;
    }
 
+//#endif
    private RefillSelection findBestShulker(ChestMenu menu, Kit profile) {
       int bestSlot = -1;
       float bestScore = 0.001F;
@@ -53,7 +56,11 @@ public class ShulkerRefillController extends ChestStealerController {
       }
 
       ArrayList<ItemStack> contentStacks = new ArrayList<>();
+//#if MC_1_21_11
+      for (ItemStack contentStack : contents.nonEmptyItems()) {
+//#else
       for (ItemStack contentStack : contents.nonEmptyItemCopyStream().toList()) {
+//#endif
          contentStacks.add(contentStack);
       }
 
@@ -144,3 +151,4 @@ public class ShulkerRefillController extends ChestStealerController {
    record RefillSelection(int slotIndex, float score) {
    }
 }
+

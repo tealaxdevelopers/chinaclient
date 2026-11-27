@@ -14,7 +14,10 @@ import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiProjectionUtils;
 import dev.tealaxdev.china.client.gui.ScissorStack;
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.renderer.RenderPipelines;
+//#endif
 import dev.tealaxdev.china.client.render.GuiScaleUtils;
 import dev.tealaxdev.china.client.modules.client.UIModule;
 import dev.tealaxdev.china.client.modules.render.BlurModule;
@@ -26,7 +29,11 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
@@ -281,7 +288,11 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
    public void renderContents(
+//#if MC_1_21_11
+      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#else
       GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#endif
    ) {
    }
 
@@ -362,11 +373,19 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
    @Override
+//#if MC_1_21_11
+   public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+//#else
    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+//#endif
    }
 
    @Override
+//#if MC_1_21_11
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+//#else
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+//#endif
       PoseStack poseStack = GuiProjectionUtils.toPoseStack(graphics);
       this.hoverMouseX
          .setTarget(mouseX);
@@ -409,7 +428,11 @@ public class ClientScreen extends Screen implements ClientAccess {
       this.tooltipText = "";
       this.renderBackgroundOverlay(poseStack);
       if (UI.aeroSetting.getValue()) {
+//#if MC_1_21_11
+         this.renderAeroPanels(poseStack);
+//#else
          this.renderAeroPanels(poseStack, graphics);
+//#endif
       }
 
       float blurStrength = BLUR.getRadius()
@@ -496,21 +519,47 @@ public class ClientScreen extends Screen implements ClientAccess {
                )
                * tooltipLines.length;
          MaskShaderRenderer.renderBlur(
+//#if MC_1_21_11
+            () -> RenderUtils.INSTANCE
+               .fillRect(
+//#else
             () -> {
                GuiDrawUtils.fillRect(
+//#endif
                   poseStack,
                   blurLeft,
+//#if MC_1_21_11
+                  blurY
+                     - 1.0F,
+//#else
                   blurY - 1.0F,
+//#endif
                   blurRight,
                   tooltipBottom,
                   ColorUtils.packArgb(10, 10, 10, 140)
+//#if MC_1_21_11
+               ),
+//#else
                );
                GuiDrawUtils.flush();
             },
+//#endif
             6.0F
          );
          poseStack.pushPose();
          poseStack.translate(0.0F, 0.0F, TOOLTIP_BACKGROUND_DEPTH);
+//#if MC_1_21_11
+         RenderUtils.INSTANCE
+            .fillRect(
+               poseStack,
+               tooltipLeft,
+               hoverY
+                  - 1.0F,
+               tooltipRight,
+               tooltipBottom,
+               new Color(10, 10, 10, 80)
+            );
+//#else
          GuiDrawUtils.fillRect(
             poseStack,
             tooltipLeft,
@@ -519,6 +568,7 @@ public class ClientScreen extends Screen implements ClientAccess {
             tooltipBottom,
             new Color(10, 10, 10, 80)
          );
+//#endif
          int lineIndex = 0;
 
          for (String tooltipLine : tooltipLines) {
@@ -616,6 +666,9 @@ public class ClientScreen extends Screen implements ClientAccess {
       }
    }
 
+//#if MC_1_21_11
+   public void renderAeroPanels(PoseStack poseStack) {
+//#else
    // 26.1.2: la ruta inmediata (ClientRenderTypes.image + bufferSource + endBatch) ya no pinta en el
    // pase gui, asi que el quad del aero nunca llegaba a pantalla. Se reescribe con la ruta vanilla
    // 26.1.2 de GuiGraphicsExtractor: enableScissor + blit(RenderPipelines.GUI_TEXTURED, id, x, y,
@@ -626,10 +679,14 @@ public class ClientScreen extends Screen implements ClientAccess {
    // asi que se replica el mismo scaleMultiplier ahi. NOTA: enableScissor 26.1.2 es (x0, y0, x1, y1)
    // (bytecode: ScreenRectangle(x, x1-x, y, y1-y)), NO (x, y, w, h).
    public void renderAeroPanels(PoseStack poseStack, GuiGraphicsExtractor graphics) {
+//#endif
       int textureAlpha = RenderUtils.getRenderColor()[3]
          / (2);
       int textureColor = ARGB.color(textureAlpha, -1);
+//#if MC_1_21_11
+//#else
       float scaleMultiplier = (float)GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
+//#endif
 
       for (Panel panel : this.getPanels()) {
          int outlinePadding = UI.lineSetting.getValue() ? 2 : 0;
@@ -648,35 +705,69 @@ public class ClientScreen extends Screen implements ClientAccess {
          }
 
          contentHeight *= expansion;
+//#if MC_1_21_11
+         poseStack.pushPose();
+         poseStack.translate(panelX, panelY, 0.0F);
+         ScissorStack.push(
+//#else
          graphics.pose().pushMatrix();
          graphics.pose().scale(scaleMultiplier, scaleMultiplier);
          graphics.enableScissor(
+//#endif
             panelX,
             panelY,
+//#if MC_1_21_11
+            (int)panelWidth,
+            (int)Math.floor(
+//#else
             panelX + (int)panelWidth,
             panelY + (int)Math.floor(
+//#endif
                panel.getHeaderHeight()
                   + contentHeight
                   + outlinePadding
             )
          );
+//#if MC_1_21_11
+         GuiDrawUtils.drawTexture(
+            poseStack,
+//#else
          graphics.blit(
             RenderPipelines.GUI_TEXTURED,
+//#endif
             AERO_TEXTURE,
+//#if MC_1_21_11
+            (int)(
+               -300.0F + panelX / 3.0F
+            ),
+            0,
+//#else
             panelX + (-300 + (int)((float)panelX / 3.0F)),
             panelY,
+//#endif
             0.0F,
             0.0F,
             600,
             450,
+//#if MC_1_21_11
+            600,
+            450,
+//#else
             1920,
             1440,
             1920,
             1440,
+//#endif
             textureColor
          );
+//#if MC_1_21_11
+         RenderUtils.getEntityBuffers().endBatch();
+         ScissorStack.pop();
+         poseStack.popPose();
+//#else
          graphics.disableScissor();
          graphics.pose().popMatrix();
+//#endif
       }
    }
 
@@ -705,3 +796,4 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
 }
+

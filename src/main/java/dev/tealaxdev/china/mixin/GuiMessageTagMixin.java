@@ -3,7 +3,11 @@ package dev.tealaxdev.china.mixin;
 import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import java.awt.Color;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessageTag;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+//#endif
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -26,3 +30,4 @@ public class GuiMessageTagMixin {
       }
    }
 }
+

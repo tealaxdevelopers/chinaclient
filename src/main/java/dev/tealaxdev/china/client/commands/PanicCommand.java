@@ -16,7 +16,11 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Predicate;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessage.Line;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
+//#endif
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
@@ -99,3 +103,4 @@ public final class PanicCommand extends Command {
       builder.executes(command);
    }
 }
+

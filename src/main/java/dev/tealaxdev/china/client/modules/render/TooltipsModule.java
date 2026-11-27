@@ -33,7 +33,11 @@ import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip;
@@ -178,7 +182,11 @@ public class TooltipsModule extends Module {
             DataComponentType<ItemContainerContents> containerComponentType = DataComponents.CONTAINER;
             ItemContainerContents containedItems = hoveredStack.get(containerComponentType);
             if (containedItems != null) {
+//#if MC_1_21_11
+               List<ItemStack> contentList = containedItems.stream().toList();
+//#else
                List<ItemStack> contentList = containedItems.allItemsCopyStream().toList();
+//#endif
 
                int slotCount = Math.min(contentList.size(), containerItems.size());
                for (int contentIndex = 0; contentIndex < slotCount; contentIndex++) {
@@ -284,13 +292,21 @@ public class TooltipsModule extends Module {
                      TypedEntityData entityData = beeOccupant.entityData();
                      CompoundTag beeTag = entityData.copyTagWithoutId();
 
+//#if MC_1_21_11
+                     String flowerCheckKey = "FlowerPos";
+//#else
                      String flowerCheckKey = beeTag.contains("flower_pos")
                         ? "flower_pos"
                         : "FlowerPos";
+//#endif
                      if (beeTag.contains(flowerCheckKey)) {
 
                         Codec<BlockPos> flowerPositionCodec = BlockPos.CODEC;
+//#if MC_1_21_11
+                        Optional<BlockPos> flowerResult = beeTag.read("flower_pos", flowerPositionCodec);
+//#else
                         Optional<BlockPos> flowerResult = beeTag.read(flowerCheckKey, flowerPositionCodec);
+//#endif
                         BlockPos flowerPosition = flowerResult.orElse(null);
                         if (flowerPosition != null) {
                            List<ClientTooltipComponent> flowerTooltipComponents = event.getTooltipComponents();
@@ -330,14 +346,22 @@ public class TooltipsModule extends Module {
       }
    }
 
+//#if MC_1_21_11
+   public void renderItemPreview(GuiGraphics graphics, ItemStack stack, float x, float y) {
+//#else
    public void renderItemPreview(GuiGraphicsExtractor graphics, ItemStack stack, float x, float y) {
+//#endif
       Matrix3x2fStack pose = graphics.pose();
       pose.pushMatrix();
       pose.scale(ITEM_PREVIEW_SCALE, ITEM_PREVIEW_SCALE);
       pose.translate(ITEM_PREVIEW_OFFSET_X, 0.0F);
       int itemX = (int)(x / ITEM_PREVIEW_SCALE);
       int itemY = (int)(y / ITEM_PREVIEW_SCALE);
+//#if MC_1_21_11
+      graphics.renderItem(stack, itemX, itemY);
+//#else
       graphics.item(stack, itemX, itemY);
+//#endif
       pose.popMatrix();
    }
 
@@ -400,13 +424,19 @@ public class TooltipsModule extends Module {
 
    private void readLegacyContainerItems(ItemStack stack, List<ItemStack> slots) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+//#else
       if (player == null) {
          return;
       }
+//#endif
       Provider registries = player.registryAccess();
+//#if MC_1_21_11
+//#else
       if (registries == null) {
          return;
       }
+//#endif
       RegistryOps registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
       CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
       if (customData == null) {
@@ -467,3 +497,4 @@ public class TooltipsModule extends Module {
       this.setDrawn(false);
    }
 }
+

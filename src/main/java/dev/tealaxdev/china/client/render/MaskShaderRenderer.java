@@ -51,6 +51,8 @@ public final class MaskShaderRenderer implements ClientAccess {
    }
 
    public static void renderBlur(Runnable drawMask, float width) {
+//#if MC_1_21_11
+//#else
       renderBlur(drawMask, width, false);
    }
 
@@ -64,7 +66,10 @@ public final class MaskShaderRenderer implements ClientAccess {
    }
 
    private static void renderBlur(Runnable drawMask, float width, boolean beforeGui) {
+//#endif
       blurWidth = width;
+//#if MC_1_21_11
+//#else
       if (GuiDeferredDraws.deferEnabled) {
          // MC 26.1.2: mientras la fase extract no pinta al main target, la
          // secuencia mascarar->efecto se graba en la cola diferida (quads de
@@ -87,10 +92,13 @@ public final class MaskShaderRenderer implements ClientAccess {
          return;
       }
 
+//#endif
       captureMask(drawMask);
       renderEffect("blur_mask");
    }
 
+//#if MC_1_21_11
+//#else
    private static void executeMaskCaptureSetup(Color clearColor, Color fallback) {
       RenderUtils.clearColor(
          MASK_TARGET,
@@ -109,12 +117,15 @@ public final class MaskShaderRenderer implements ClientAccess {
          .render("blur_mask", () -> {});
    }
 
+//#endif
    public static void captureMask(Runnable drawMask) {
       captureMask(drawMask, Color.WHITE);
    }
 
    public static void captureMask(Runnable drawMask, Color clearColor) {
       RenderSystem.assertOnRenderThread();
+//#if MC_1_21_11
+//#else
       if (GuiDeferredDraws.deferEnabled) {
          // grabar: los quads de la mascara van a una sublista y el setup
          // (clear + swap) se ejecuta cuando el drenaje alcanza la tarea.
@@ -132,6 +143,7 @@ public final class MaskShaderRenderer implements ClientAccess {
          return;
       }
 
+//#endif
       RenderTarget mainTarget = Minecraft.getInstance().getMainRenderTarget();
       if (drawMask != null) {
          RenderUtils.clearColor(
@@ -143,15 +155,22 @@ public final class MaskShaderRenderer implements ClientAccess {
          RenderTargetUtils.setMainRenderTarget(
             MASK_TARGET
          );
+//#if MC_1_21_11
+         drawMask.run();
+         RenderTargetUtils.setMainRenderTarget(mainTarget);
+//#else
          try {
             drawMask.run();
          } finally {
             RenderTargetUtils.setMainRenderTarget(mainTarget);
          }
+//#endif
       }
    }
 
    public static void renderEffect(String effectId) {
+//#if MC_1_21_11
+//#else
       // MC 26.1.2: en fase extract el composite difiere con la cola (ver
       // GuiDeferredDraws); fuera de esa fase queda inmediato como en
       // 1.21.11 (rutas de mundo como ChamsModule).
@@ -159,8 +178,10 @@ public final class MaskShaderRenderer implements ClientAccess {
    }
 
    private static void renderEffectImmediate(String effectId) {
+//#endif
       ClientContext.shaderRegistry
          .render(effectId, () -> {});
    }
 
 }
+

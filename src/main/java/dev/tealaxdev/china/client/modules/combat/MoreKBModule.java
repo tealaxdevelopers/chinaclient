@@ -15,7 +15,10 @@ import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 
 import net.minecraft.client.player.LocalPlayer;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 
@@ -35,6 +38,10 @@ public class MoreKBModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
+//#if MC_1_21_11
+      if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
+         return;
+//#else
       // 26.1.2 carries ATTACK in its own packet; older mappings keep it on the interact packet.
       boolean dedicatedAttackPacket = event.getPacket() instanceof ServerboundAttackPacket;
       if (!dedicatedAttackPacket) {
@@ -44,7 +51,14 @@ public class MoreKBModule extends Module {
          if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
             return;
          }
+//#endif
       }
+//#if MC_1_21_11
+      if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
+         return;
+      }
+//#else
+//#endif
       if (Math.random() * 100.0D >= this.chanceSetting.getValue()) {
          return;
       }
@@ -96,3 +110,4 @@ public class MoreKBModule extends Module {
       }
    }
 }
+

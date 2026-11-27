@@ -43,7 +43,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -122,11 +126,19 @@ public class AutoTradeModule extends Module {
    private boolean isTradeExperienceOrb(Entity entity) {
       if (entity.getType() == EntityType.EXPERIENCE_ORB
          && this.villagerId != -1) {
+//#if MC_1_21_11
+         AABB orbBounds = entity.getBoundingBox();
+
+         Vec3 position = entity.position();
+
+         return orbBounds.contains(position);
+//#else
          AbstractVillager villager = this.getCurrentVillager();
          Vec3 anchor = villager != null
             ? villager.position()
             : ClientAccess.cnclientMinecraft.player.position();
          return entity.position().distanceToSqr(anchor) <= 64.0D;
+//#endif
       } else {
          return false;
       }
@@ -140,7 +152,12 @@ public class AutoTradeModule extends Module {
          if (InteractPacketUtils.getEntity(interactPacket) instanceof Villager) {
             if (InteractPacketUtils.getAction(interactPacket)
                == InteractPacketUtils.Action.INTERACT) {
+//#if MC_1_21_11
+               this.villagerId = ((ServerboundInteractPacketAccessor)interactPacket)
+                  .getEntityId();
+//#else
                this.villagerId = interactPacket.entityId();
+//#endif
             }
          }
       }
@@ -181,13 +198,20 @@ public class AutoTradeModule extends Module {
          if (!this.canAffordOffer(cachedOffer)) {
             continue;
          }
+//#if MC_1_21_11
+         int selectedIndex = offerIndices.get(
+//#else
          Integer selectedIndex = offerIndices.get(
+//#endif
             TradeItemKey.fromCachedOffer(cachedOffer)
          );
+//#if MC_1_21_11
+//#else
          if (selectedIndex == null) {
             // The cached offer is no longer present in this merchant menu.
             continue;
          }
+//#endif
 
          this.selectTrade(selectedIndex);
 
@@ -195,7 +219,11 @@ public class AutoTradeModule extends Module {
 
          ItemStack expectedResult = cachedOffer.result();
 
+//#if MC_1_21_11
+         if (ItemStack.isSameItem(outputStack, expectedResult)) {
+//#else
          if (ItemStack.matches(outputStack, expectedResult)) {
+//#endif
             int containerId = menu.containerId;
             this.collectTradeResult(containerId);
          }
@@ -256,9 +284,13 @@ public class AutoTradeModule extends Module {
       if (this.closeQuietTimer.hasElapsed(closeDelayMillis)) {
          if (this.closeSetting.getValue()) {
             Screen screen = ClientAccess.cnclientMinecraft.screen;
+//#if MC_1_21_11
+            screen.onClose();
+//#else
             if (screen != null) {
                screen.onClose();
             }
+//#endif
          }
       }
    }
@@ -302,18 +334,34 @@ public class AutoTradeModule extends Module {
          MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
 
          LocalPlayer dropPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         ClickType dropClick = ClickType.THROW;
+//#else
          ContainerInput dropClick = ContainerInput.THROW;
+//#endif
          byte dropButton = 0;
 
+//#if MC_1_21_11
+         gameMode.handleInventoryMouseClick(containerId, 2, dropButton, dropClick, dropPlayer);
+//#else
          gameMode.handleContainerInput(containerId, 2, dropButton, dropClick, dropPlayer);
+//#endif
       } else {
          MultiPlayerGameMode quickMoveGameMode = ClientAccess.cnclientMinecraft.gameMode;
 
          LocalPlayer movePlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         ClickType moveClick = ClickType.QUICK_MOVE;
+//#else
          ContainerInput moveClick = ContainerInput.QUICK_MOVE;
+//#endif
          byte moveButton = 0;
 
+//#if MC_1_21_11
+         quickMoveGameMode.handleInventoryMouseClick(containerId, 2, moveButton, moveClick, movePlayer);
+//#else
          quickMoveGameMode.handleContainerInput(containerId, 2, moveButton, moveClick, movePlayer);
+//#endif
       }
    }
 
@@ -458,3 +506,4 @@ public class AutoTradeModule extends Module {
    }
 
 }
+

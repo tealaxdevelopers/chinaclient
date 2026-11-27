@@ -74,7 +74,11 @@ public final class EntityUtils implements ClientAccess {
          Identifier currentTexture = wolf.getTexture();
          Holder<WolfVariant> variantHolder = wolf.getVariant();
          WolfVariant variant = variantHolder.value();
+//#if MC_1_21_11
+         AssetInfo assets = variant.assetInfo();
+//#else
          AssetInfo assets = variant.adultInfo();
+//#endif
          ResourceTexture angryTexture = assets.angry();
          return currentTexture == angryTexture.texturePath();
       }
@@ -205,3 +209,4 @@ public final class EntityUtils implements ClientAccess {
    }
 
 }
+

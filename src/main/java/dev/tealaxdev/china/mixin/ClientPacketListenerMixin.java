@@ -16,13 +16,19 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundOpenSignEditorPacket;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
+//#endif
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.world.level.block.entity.SignBlockEntity;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
+//#if MC_1_21_11
+//#else
 import org.spongepowered.asm.mixin.Unique;
+//#endif
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At.Shift;
@@ -30,8 +36,13 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerMixin {
+//#if MC_1_21_11
+   private static final FastLatencyModule vanillaPingModule = ClientContext.getModule(FastLatencyModule.class);
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+//#else
    @Unique
    private static boolean cnclient$rewritingMotion;
+//#endif
 
    @Inject(
       method = "handleExplosion",
@@ -69,45 +80,68 @@ public class ClientPacketListenerMixin {
       cancellable = true
    )
    private void handleEntityMotion(ClientboundSetEntityMotionPacket packet, CallbackInfo callback) {
+//#if MC_1_21_11
+//#else
       if (cnclient$rewritingMotion) {
          return;
       }
 
+//#endif
       ClientPacketListenerHandleSetEntityMotionEvent event = new ClientPacketListenerHandleSetEntityMotionEvent(packet);
       ClientAccess.eventBus
          .post(event);
       if (event.isCancelled()) {
          callback.cancel();
       } else if (event.isVelocityModified()) {
+//#if MC_1_21_11
+         ClientboundSetEntityMotionPacketAccessor packetAccess = (ClientboundSetEntityMotionPacketAccessor)packet;
+         packetAccess.setVelocity(
+//#else
          // 26.1.2 made the packet an immutable record; replay the handler with the
          // rewritten velocity instead of mutating the original packet instance.
          callback.cancel();
          ClientboundSetEntityMotionPacket rewritten = new ClientboundSetEntityMotionPacket(
             packet.id(),
+//#endif
             new Vec3(
                event.getVelocityX(),
                event.getVelocityY(),
                event.getVelocityZ()
             )
          );
+//#if MC_1_21_11
+//#else
          cnclient$rewritingMotion = true;
          try {
             rewritten.handle((ClientGamePacketListener)this);
          } finally {
             cnclient$rewritingMotion = false;
          }
+//#endif
       }
    }
 
    @Inject(method = "handleAddEntity", at = @At("HEAD"), cancellable = true)
    private void suppressRemovedEntitySpawn(ClientboundAddEntityPacket packet, CallbackInfo callback) {
+//#if MC_1_21_11
+      if (noRenderModule.isToggled()) {
+//#else
       if (cnclient$ClientPacketListenerMixin$getNoRenderModule().isToggled()) {
+//#endif
          if (packet != null
             && packet.getType() != null
+//#if MC_1_21_11
+            && noRenderModule.shouldHideEntityType(
+//#else
             && cnclient$ClientPacketListenerMixin$getNoRenderModule().shouldHideEntityType(
+//#endif
                packet.getType()
             )
+//#if MC_1_21_11
+            && noRenderModule.removalSetting.getValue()
+//#else
             && cnclient$ClientPacketListenerMixin$getNoRenderModule().removalSetting.getValue()
+//#endif
                == NoRenderModule.RemovalChoice.FULL) {
             callback.cancel();
          }
@@ -156,10 +190,16 @@ public class ClientPacketListenerMixin {
 
    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/DebugScreenOverlay;showNetworkCharts()Z"))
    private boolean shouldShowNetworkCharts(boolean originalVisible) {
+//#if MC_1_21_11
+      return vanillaPingModule.isVanillaPingEnabled()
+//#else
       return cnclient$ClientPacketListenerMixin$getVanillaPingModule().isVanillaPingEnabled()
+//#endif
          ? false
          : originalVisible;
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static FastLatencyModule cnclient$ClientPacketListenerMixin$getVanillaPingModule() {
       return ClientContext.getModule(FastLatencyModule.class);
@@ -168,4 +208,6 @@ public class ClientPacketListenerMixin {
    private static NoRenderModule cnclient$ClientPacketListenerMixin$getNoRenderModule() {
       return ClientContext.getModule(NoRenderModule.class);
    }
+//#endif
 }
+

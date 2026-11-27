@@ -41,15 +41,26 @@ import java.util.function.Supplier;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ProjectionMatrixBuffer;
+//#endif
 import net.minecraft.client.multiplayer.ClientLevel;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.CachedPerspectiveProjectionMatrixBuffer;
+//#else
 import net.minecraft.client.renderer.Projection;
+//#endif
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.state.CameraRenderState;
+//#else
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//#endif
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -70,11 +81,17 @@ import org.joml.Quaternionf;
 
 public class ShaderModule extends Module {
 
+//#if MC_1_21_11
+   private static NameTagsModule nameTagsModule = (NameTagsModule)ClientContext.getModule(NameTagsModule.class);
+   private static FreecamModule freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
+   private static NoRenderModule noRenderModule = (NoRenderModule)ClientContext.getModule(NoRenderModule.class);
+//#else
    private static NameTagsModule nameTagsModule;
    private static FreecamModule freecamModule;
    private static NoRenderModule noRenderModule;
    private static final Comparator<RenderTargetEntry> DISTANCE_COMPARATOR =
       Comparator.comparingDouble(RenderTargetEntry::negativeDistanceSquared);
+//#endif
    public final Setting<ShaderChoice> shaderSetting;
    private final Setting<Integer> rangeSetting;
    public final Setting<Float> fadeSetting;
@@ -154,15 +171,25 @@ public class ShaderModule extends Module {
       DeltaTracker deltaTracker = ClientAccess.cnclientMinecraft.getDeltaTracker();
       float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+//#if MC_1_21_11
+      CachedPerspectiveProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
+//#else
       ProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
+//#endif
       int width = (ClientAccess.cnclientMinecraft.getWindow()).getWidth();
       int height = (ClientAccess.cnclientMinecraft.getWindow()).getHeight();
+//#if MC_1_21_11
+      float fov = ClientAccess.cnclientMinecraft.gameRenderer
+         .getFov(camera, partialTick, false);
+      return projectionBuffer.getBuffer(width, height, fov);
+//#else
       CameraRenderState cameraState =
          ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
       Projection projection = new Projection();
       // 26.1.2: same values the vanilla 3D-HUD path feeds into Projection.setupPerspective
       projection.setupPerspective(0.05F, 100.0F, cameraState.hudFov, width, height);
       return projectionBuffer.getBuffer(projection);
+//#endif
    }
 
    @Override
@@ -180,7 +207,11 @@ public class ShaderModule extends Module {
       }
 
       PoseStack poseStack = event.getPoseStack();
+//#if MC_1_21_11
+      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+//#else
       CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+//#endif
       Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
       float partialTick = event.getPartialTick();
       double xPartialTick = partialTick;
@@ -206,10 +237,14 @@ public class ShaderModule extends Module {
 
          float distanceBeyondFade = distanceAlpha - fadeStart;
 
+//#if MC_1_21_11
+         float fadeProgressValue = distanceBeyondFade / (1.0F - fadeStart);
+//#else
          float fadeSpan = 1.0F - fadeStart;
          float fadeProgressValue = fadeSpan <= 0.0F
             ? (distanceBeyondFade > 0.0F ? 1.0F : 0.0F)
             : distanceBeyondFade / fadeSpan;
+//#endif
 
          float fadeProgress = fadeProgressValue;
          distanceAlpha = 1.0F - Mth.clamp(fadeProgress, 0.0F, 1.0F);
@@ -249,9 +284,12 @@ public class ShaderModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+//#if MC_1_21_11
+//#else
       if (this.isWorldUnavailable()) {
          return;
       }
+//#endif
       Optional<Float> minimumAlphaCandidate = this.renderTargets.stream()
          .map(this::getTargetClusterAlpha)
          .min(Comparator.naturalOrder());
@@ -261,9 +299,12 @@ public class ShaderModule extends Module {
 
    @EventHandler(priority = -1000)
    private void onWorldRender(WorldRenderEvent.Overlay event) {
+//#if MC_1_21_11
+//#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
          return;
       }
+//#endif
 
       EntityCullingOverrides.disableCulling();
       (event.getPoseStack()).pushPose();
@@ -274,6 +315,8 @@ public class ShaderModule extends Module {
       ObjectArrayList<RenderTargetEntry> targetsToClear = this.renderTargets;
       targetsToClear.clear();
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+//#if MC_1_21_11
+//#else
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          event.getPoseStack().popPose();
@@ -281,8 +324,13 @@ public class ShaderModule extends Module {
          return;
       }
       Vec3 cameraPosition = gameRenderer.getMainCamera().position();
+//#endif
       for (Entity entity : level.entitiesForRendering()) {
          if (this.isShaderTarget(entity)) {
+//#if MC_1_21_11
+            Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+//#else
+//#endif
             Vec3 entityPosition = entity.position();
             double negativeDistanceSquared = -cameraPosition.distanceToSqr(entityPosition);
             ObjectArrayList<RenderTargetEntry> targetsForAdd = this.renderTargets;
@@ -291,7 +339,11 @@ public class ShaderModule extends Module {
          }
       }
 
+//#if MC_1_21_11
+      this.renderTargets.sort(Comparator.comparingDouble(RenderTargetEntry::negativeDistanceSquared));
+//#else
       this.renderTargets.sort(DISTANCE_COMPARATOR);
+//#endif
       Boolean handsEnabled = this.handsSetting.getValue();
       if (handsEnabled) {
          Boolean optimizedHands = this.optimizedSetting.getValue();
@@ -469,10 +521,14 @@ public class ShaderModule extends Module {
       Quaternionf inverseCameraRotation = cameraRotation.conjugate(inverseRotationDestination);
       Matrix4f viewMatrix = new Matrix4f();
       viewMatrix.rotation(inverseCameraRotation);
+//#if MC_1_21_11
+      ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(event.getPartialTick(), cameraSleeping, viewMatrix);
+//#else
       CameraRenderState cameraRenderState =
          ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
       // 26.1.2: no sleeping flag in renderItemInHand anymore; the camera render state
       ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(cameraRenderState, event.getPartialTick(), viewMatrix);
+//#endif
       RenderSystem.restoreProjectionMatrix();
    }
 
@@ -675,3 +731,4 @@ public class ShaderModule extends Module {
 
    }
 }
+

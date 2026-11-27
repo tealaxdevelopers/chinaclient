@@ -20,7 +20,11 @@ import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.regex.Pattern;
 import net.minecraft.ChatFormatting;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessageTag;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+//#endif
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.ClickEvent.SuggestCommand;
@@ -141,7 +145,11 @@ public final class ChatUtils implements ClientAccess {
    public static void printChat(Component message, MessageSignature signature) {
       ClientAccess.cnclientMinecraft.execute(() -> {
          try {
+//#if MC_1_21_11
+            ClientAccess.cnclientMinecraft.gui.getChat().addMessage(
+//#else
             ClientAccess.cnclientMinecraft.gui.getChat().addPlayerMessage(
+//#endif
                Component.empty().append(createPrefix()).append(" ").append(message), signature, MESSAGE_TAG);
          } catch (RuntimeException failure) {
             LOGGER.warn("Could not display chat message", failure);
@@ -174,3 +182,4 @@ public final class ChatUtils implements ClientAccess {
       public abstract Color getColor();
    }
 }
+

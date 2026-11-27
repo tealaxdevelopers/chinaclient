@@ -1,5 +1,12 @@
 package dev.tealaxdev.china.client.modules.movement;
 
+//#if MC_1_21_11
+import baritone.api.BaritoneAPI;
+import baritone.api.IBaritone;
+import baritone.api.behavior.IPathingBehavior;
+import baritone.api.process.IElytraProcess;
+//#else
+//#endif
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
@@ -161,9 +168,17 @@ public class ElytraFollowerModule extends Module {
    @Override
    public void onEnable() {
       if (this.savedTightSpaces == null) {
+//#if MC_1_21_11
+         this.savedTightSpaces = elytraTightSpaces();
+//#else
          this.savedTightSpaces = ClientContext.baritoneBridge.getElytraTightSpaces();
+//#endif
       }
+//#if MC_1_21_11
+      setElytraTightSpaces(this.tightSpacesSetting.getValue());
+//#else
       ClientContext.baritoneBridge.setElytraTightSpaces(this.tightSpacesSetting.getValue());
+//#endif
       this.flownWhileActive = false;
       this.ignoredTarget = null;
    }
@@ -173,11 +188,20 @@ public class ElytraFollowerModule extends Module {
       this.resetFollow();
       AutoArmorModule autoArmor = this.autoArmor();
       if (autoArmor != null) {
+//#if MC_1_21_11
+         invokeAutoArmor(autoArmor, "setFollowFlightActive", false);
+         invokeAutoArmor(autoArmor, "requestElytra", false);
+//#else
          autoArmor.setFollowFlightActive(false);
          autoArmor.requestElytra(false);
+//#endif
       }
       if (this.savedTightSpaces != null) {
+//#if MC_1_21_11
+         setElytraTightSpaces(this.savedTightSpaces);
+//#else
          ClientContext.baritoneBridge.setElytraTightSpaces(this.savedTightSpaces);
+//#endif
          this.savedTightSpaces = null;
       }
       this.baritoneBlocked = false;
@@ -340,7 +364,11 @@ public class ElytraFollowerModule extends Module {
       if (!this.routeSetting.getValue()) {
          return;
       }
+//#if MC_1_21_11
+      List<? extends BlockPos> path = elytraPath();
+//#else
       List<? extends BlockPos> path = ClientContext.baritoneBridge.getElytraPath();
+//#endif
       if (path == null || path.size() < 2) {
          return;
       }
@@ -433,15 +461,31 @@ public class ElytraFollowerModule extends Module {
          return;
       }
       boolean playerTarget = this.target instanceof Player;
+//#if MC_1_21_11
+      invokeAutoArmor(autoArmor, "setFollowFlightActive", 
+//#else
       autoArmor.setFollowFlightActive(
+//#endif
          this.landSwapSetting.getValue() && this.flownWhileActive && playerTarget
       );
       if (player.isFallFlying()) {
+//#if MC_1_21_11
+         invokeAutoArmor(autoArmor, "requestElytra", false);
+//#else
          autoArmor.requestElytra(false);
+//#endif
       } else if (this.takeOffSetting.getValue() && this.shouldTakeOff(player, followPoint, chasingPearl)) {
+//#if MC_1_21_11
+         invokeAutoArmor(autoArmor, "requestElytra", true);
+//#else
          autoArmor.requestElytra(true);
+//#endif
       } else {
+//#if MC_1_21_11
+         invokeAutoArmor(autoArmor, "requestElytra", false);
+//#else
          autoArmor.requestElytra(false);
+//#endif
       }
    }
 
@@ -451,7 +495,11 @@ public class ElytraFollowerModule extends Module {
       }
       AutoArmorModule autoArmor = this.autoArmor();
       if (autoArmor != null) {
+//#if MC_1_21_11
+         invokeAutoArmor(autoArmor, "requestElytra", true);
+//#else
          autoArmor.requestElytra(true);
+//#endif
       }
       return false;
    }
@@ -680,10 +728,18 @@ public class ElytraFollowerModule extends Module {
       if (!this.walkPathStarted) {
          return false;
       }
+//#if MC_1_21_11
+      if (hasGroundPath()) {
+//#else
       if (ClientContext.baritoneBridge.hasGroundPath()) {
+//#endif
          return true;
       }
+//#if MC_1_21_11
+      if (groundPathCalculating() && !this.walkStartTimer.hasElapsed(4000L)) {
+//#else
       if (ClientContext.baritoneBridge.isGroundPathCalculating() && !this.walkStartTimer.hasElapsed(4000L)) {
+//#endif
          return true;
       }
       boolean reached = this.lastWalkGoal != null
@@ -788,17 +844,29 @@ public class ElytraFollowerModule extends Module {
          return false;
       }
       this.applyTightSpaces();
+//#if MC_1_21_11
+      if (!elytraReady()) {
+//#else
       if (!ClientContext.baritoneBridge.isElytraReady()) {
+//#endif
          if (!this.baritoneBlocked) {
             this.baritoneBlocked = true;
             this.cancelBaritonePath();
          }
          // An external elytra path (for example from the /elytra command)
          // still owns the movement; do not fight it with manual steering.
+//#if MC_1_21_11
+         return elytraActive();
+//#else
          return ClientContext.baritoneBridge.isElytraActive();
+//#endif
       }
       this.baritoneBlocked = false;
+//#if MC_1_21_11
+      if (this.baritonePathStarted && !elytraActive()) {
+//#else
       if (this.baritonePathStarted && !ClientContext.baritoneBridge.isElytraActive()) {
+//#endif
          this.baritonePathStarted = false;
          this.baritoneOwned = false;
       }
@@ -807,28 +875,49 @@ public class ElytraFollowerModule extends Module {
       if (!this.baritonePathStarted) {
          if (this.repathTimer.hasElapsed(this.repathSetting.getValue())) {
             this.repathTimer.reset();
+//#if MC_1_21_11
+            this.baritonePathStarted = pathElytra(goal);
+//#else
             this.baritonePathStarted = ClientContext.baritoneBridge.pathElytraTo(goal);
+//#endif
             this.baritoneOwned = this.baritonePathStarted;
          }
          return this.baritonePathStarted;
       }
 
+//#if MC_1_21_11
+      BlockPos destination = elytraDestination();
+//#else
       BlockPos destination = ClientContext.baritoneBridge.getElytraDestination();
+//#endif
       if ((destination == null || destination.distSqr(goal) > 64.0D)
          && this.repathTimer.hasElapsed(this.repathSetting.getValue())) {
          this.repathTimer.reset();
+//#if MC_1_21_11
+         pathElytra(goal);
+//#else
          ClientContext.baritoneBridge.pathElytraTo(goal);
+//#endif
       }
       return true;
    }
 
    private void applyTightSpaces() {
       if (this.savedTightSpaces == null) {
+//#if MC_1_21_11
+         this.savedTightSpaces = elytraTightSpaces();
+//#else
          this.savedTightSpaces = ClientContext.baritoneBridge.getElytraTightSpaces();
+//#endif
       }
       boolean desired = this.tightSpacesSetting.getValue();
+//#if MC_1_21_11
+      if (elytraTightSpaces() != desired) {
+         setElytraTightSpaces(desired);
+//#else
       if (ClientContext.baritoneBridge.getElytraTightSpaces() != desired) {
          ClientContext.baritoneBridge.setElytraTightSpaces(desired);
+//#endif
       }
    }
 
@@ -851,7 +940,11 @@ public class ElytraFollowerModule extends Module {
 
    private void cancelBaritonePath() {
       if (this.baritoneOwned) {
+//#if MC_1_21_11
+         cancelElytra();
+//#else
          ClientContext.baritoneBridge.cancelElytraProcess();
+//#endif
          this.baritoneOwned = false;
       }
       this.baritonePathStarted = false;
@@ -959,6 +1052,105 @@ public class ElytraFollowerModule extends Module {
       return RaycastUtils.hasVisibleEntitySample(entity);
    }
 
+//#if MC_1_21_11
+   // ---- 1.21.11 Baritone compatibility -----------------------------------
+   // The 1.21.11 BaritoneBridge exposes only the ground-path subset of the
+   // 26.1.2 API, so elytra state is read from Baritone directly.
+
+   private static IBaritone baritone() {
+      try {
+         return BaritoneAPI.getProvider().getPrimaryBaritone();
+      } catch (Throwable failure) {
+         return null;
+      }
+   }
+
+   private static IElytraProcess elytraProcess() {
+      IBaritone instance = baritone();
+      return instance == null ? null : instance.getElytraProcess();
+   }
+
+   private static IPathingBehavior pathingBehavior() {
+      IBaritone instance = baritone();
+      return instance == null ? null : instance.getPathingBehavior();
+   }
+
+   private boolean elytraReady() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      return player != null && PlayerStateUtils.isLocalWearingElytra();
+   }
+
+   private boolean elytraActive() {
+      IElytraProcess process = elytraProcess();
+      return process != null && process.isActive();
+   }
+
+   private boolean pathElytra(BlockPos goal) {
+      IElytraProcess process = elytraProcess();
+      if (process == null) {
+         return false;
+      }
+      try {
+         process.pathTo(goal);
+         return process.isActive();
+      } catch (RuntimeException failure) {
+         return false;
+      }
+   }
+
+   private BlockPos elytraDestination() {
+      IElytraProcess process = elytraProcess();
+      return process == null ? null : process.currentDestination();
+   }
+
+   private void cancelElytra() {
+      IElytraProcess process = elytraProcess();
+      if (process != null && process.isActive()) {
+         process.onLostControl();
+      }
+   }
+
+   private List<? extends BlockPos> elytraPath() {
+      IBaritone instance = baritone();
+      if (instance == null || !this.elytraActive()) {
+         return null;
+      }
+      return instance.getPathingBehavior().getPath()
+         .map(path -> path.positions()).orElse(null);
+   }
+
+   private boolean hasGroundPath() {
+      IPathingBehavior pathing = pathingBehavior();
+      return pathing != null && (pathing.hasPath() || pathing.isPathing());
+   }
+
+   private boolean groundPathCalculating() {
+      IPathingBehavior pathing = pathingBehavior();
+      return pathing != null && pathing.getInProgress().isPresent();
+   }
+
+   // 1.21.11 Baritone has no elytraAllowTightSpaces setting.
+   private boolean elytraTightSpaces() {
+      return false;
+   }
+
+   private void setElytraTightSpaces(boolean allowed) {
+      // No-op on 1.21.11: the setting does not exist.
+   }
+
+   private static void invokeAutoArmor(AutoArmorModule module, String method, boolean value) {
+      if (module == null) {
+         return;
+      }
+      try {
+         java.lang.reflect.Method target = module.getClass().getMethod(method, boolean.class);
+         target.invoke(module, value);
+      } catch (ReflectiveOperationException ignored) {
+         // 1.21.11 AutoArmorModule has no follow-flight hooks. No-op.
+      }
+   }
+//#else
+//#endif
    @Override
    public String getInfo() {
       return this.target == null ? null : this.target.getName().getString();
@@ -981,3 +1173,4 @@ public class ElytraFollowerModule extends Module {
       }
    }
 }
+

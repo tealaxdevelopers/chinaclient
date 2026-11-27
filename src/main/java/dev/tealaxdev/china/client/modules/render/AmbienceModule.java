@@ -35,6 +35,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 
 public class AmbienceModule extends Module {
+//#if MC_1_21_11
+//#else
    private static AmbienceModule instance;
 
    public static AmbienceModule getInstance() {
@@ -44,6 +46,7 @@ public class AmbienceModule extends Module {
       return instance;
    }
 
+//#endif
    public final Setting<BrightnessChoice> brightnessSetting;
    public final Setting<Color> colorSetting;
    public final Setting<Boolean> occlusionSetting;
@@ -65,17 +68,29 @@ public class AmbienceModule extends Module {
 
    @Override
    public void onEnable() {
+//#if MC_1_21_11
+//#else
       instance = this;
+//#endif
       Options options = ClientAccess.cnclientMinecraft.options;
+//#if MC_1_21_11
+      OptionInstance<Double> gammaOption = options.gamma();
+      this.savedGamma = gammaOption.get();
+//#else
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
          if (gammaOption != null) {
             this.savedGamma = gammaOption.get();
          }
       }
+//#endif
       if (ClientAccess.cnclientMinecraft.level != null) {
          this.serverTimeSnapshot = new ServerTimeSnapshot(
+//#if MC_1_21_11
+            ClientAccess.cnclientMinecraft.level.getGameTime(), ClientAccess.cnclientMinecraft.level.getDayTime()
+//#else
             ClientAccess.cnclientMinecraft.level.getGameTime(), ClientAccess.cnclientMinecraft.level.getOverworldClockTime()
+//#endif
          );
       } else {
          this.serverTimeSnapshot = null;
@@ -105,10 +120,21 @@ public class AmbienceModule extends Module {
       }
 
       if (this.serverTimeSnapshot != null && ClientAccess.cnclientMinecraft.level != null) {
+//#if MC_1_21_11
+         ClientAccess.cnclientMinecraft.level.setTimeFromServer(
+            this.serverTimeSnapshot.gameTime(), this.serverTimeSnapshot.dayTime(), true
+         );
+//#else
          ClientAccess.cnclientMinecraft.level.setTimeFromServer(this.serverTimeSnapshot.dayTime());
+//#endif
       }
 
       Options options = ClientAccess.cnclientMinecraft.options;
+//#if MC_1_21_11
+      OptionInstance<Double> gammaOption = options.gamma();
+      double gammaToRestore = this.savedGamma;
+      GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
+//#else
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
          if (gammaOption != null) {
@@ -116,6 +142,7 @@ public class AmbienceModule extends Module {
             GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
          }
       }
+//#endif
    }
 
    public void updateServerTimeSnapshot(long gameTime, long dayTime) {
@@ -159,18 +186,39 @@ public class AmbienceModule extends Module {
          return;
       }
       Setting<Boolean> worldTimeOption = this.worldTimeSetting;
+//#if MC_1_21_11
+      if (worldTimeOption.getValue()) {
+
+//#else
       if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.cnclientMinecraft.level != null) {
+//#endif
          long worldTime = this.getWorldTime();
          DimensionTypeAccessor dimensionType = (DimensionTypeAccessor)(Object)ClientAccess.cnclientMinecraft.level.dimensionType();
+//#if MC_1_21_11
+         ClientAccess.cnclientMinecraft.level.setTimeFromServer(worldTime, worldTime, false);
+//#else
          ClientAccess.cnclientMinecraft.level.setTimeFromServer(worldTime);
+//#endif
          if (dimensionType != null) {
             dimensionType.cnclient$setFixedTime(false);
          }
       }
 
       Setting<BrightnessChoice> gammaBrightnessOption = this.brightnessSetting;
+//#if MC_1_21_11
+      if (gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.GAMMA) {
+//#else
       if (gammaBrightnessOption != null && gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.GAMMA) {
+//#endif
          Options options = ClientAccess.cnclientMinecraft.options;
+//#if MC_1_21_11
+         OptionInstance<Double> gammaOption = options.gamma();
+         GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
+      } else {
+         Setting<BrightnessChoice> potionBrightnessOption = this.brightnessSetting;
+         if (potionBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.POTION) {
+            LocalPlayer playerToCheck = ClientAccess.cnclientMinecraft.player;
+//#else
          if (options != null) {
             OptionInstance<Double> gammaOption = options.gamma();
             if (gammaOption != null) {
@@ -180,12 +228,21 @@ public class AmbienceModule extends Module {
       } else if (gammaBrightnessOption != null && gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.POTION) {
          LocalPlayer playerToCheck = ClientAccess.cnclientMinecraft.player;
          if (playerToCheck != null) {
+//#endif
             Holder effectToCheck = MobEffects.NIGHT_VISION;
             if (!playerToCheck.hasEffect(effectToCheck)) {
+//#if MC_1_21_11
+               LocalPlayer effectPlayerCapture = ClientAccess.cnclientMinecraft.player;
+//#else
+//#endif
                MobEffectInstance nightVisionEffect = new MobEffectInstance(
                   MobEffects.NIGHT_VISION, -1, getNightVisionAmplifier()
                );
+//#if MC_1_21_11
+               effectPlayerCapture.addEffect(nightVisionEffect);
+//#else
                playerToCheck.addEffect(nightVisionEffect);
+//#endif
             }
          }
       }
@@ -198,15 +255,30 @@ public class AmbienceModule extends Module {
    @EventHandler(priority = 10)
    public void onBeforeDepthClear(WorldRenderEvent.BeforeDepthClear event) {
       Setting<Boolean> depthOption = this.fieldDepthSetting;
+//#if MC_1_21_11
+      if (depthOption.getValue()) {
+//#else
       if (depthOption != null && depthOption.getValue()) {
+//#endif
          this.depthRenderTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+//#if MC_1_21_11
+         RenderUtils renderUtils = RenderUtils.INSTANCE;
+         renderUtils.fillRect(
+            event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
+         );
+//#else
          if (event != null && event.getPoseStack() != null) {
             RenderUtils renderUtils = RenderUtils.INSTANCE;
             renderUtils.fillRect(
                event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
             );
          }
+//#endif
          ShaderRegistry registry = ClientContext.shaderRegistry;
+//#if MC_1_21_11
+         if (registry == null) {
+            return;
+//#else
          if (registry != null) {
             String shaderName = "dof";
             ShaderPass depthPass = registry.getPass(shaderName);
@@ -214,17 +286,34 @@ public class AmbienceModule extends Module {
                Runnable depthDraw = () -> {};
                depthPass.render(depthDraw);
             }
+//#endif
          }
+//#if MC_1_21_11
+         String shaderName = "dof";
+         ShaderPass depthPass = registry.getPass(shaderName);
+         if (depthPass == null) {
+            return;
+         }
+         Runnable depthDraw = () -> {};
+         depthPass.render(depthDraw);
+//#else
+//#endif
       }
    }
 
    public Object withWeatherOverrideSuppressed(Supplier supplier) {
       this.weatherOverrideSuppressed = true;
+//#if MC_1_21_11
+      Object result = supplier.get();
+      this.weatherOverrideSuppressed = false;
+      return result;
+//#else
       try {
          return supplier.get();
       } finally {
          this.weatherOverrideSuppressed = false;
       }
+//#endif
    }
 
    public AmbienceModule() {
@@ -234,7 +323,10 @@ public class AmbienceModule extends Module {
          ModuleCategory.RENDER,
          new String[]{"fullbright"}
       );
+//#if MC_1_21_11
+//#else
       instance = this;
+//#endif
       this.brightnessSetting = this.add(new EnumSetting<>("Brightness", AmbienceModule.BrightnessChoice.GAMMA));
       Predicate<Object> screenColorVisibility = ignored -> this.brightnessSetting.getValue() == AmbienceModule.BrightnessChoice.SCREEN;
       this.colorSetting = this.add(new ColorSetting("Color", new Color(-1, true), screenColorVisibility));
@@ -256,10 +348,21 @@ public class AmbienceModule extends Module {
       Runnable brightnessChangeCallback = () -> {
          AmbienceModule.BrightnessChoice previousBrightnessCapture = this.previousBrightness;
          Setting<BrightnessChoice> changedBrightnessOption = this.brightnessSetting;
+//#if MC_1_21_11
+//#else
          Options options = ClientAccess.cnclientMinecraft.options;
+//#endif
          if (previousBrightnessCapture != changedBrightnessOption.getValue()
             && this.previousBrightness
                == AmbienceModule.BrightnessChoice.GAMMA) {
+//#if MC_1_21_11
+            OptionInstance<Double> restoreGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
+            double gammaToRestore = this.savedGamma;
+            GameOptionsOverrides.forceSetOptionValue(restoreGammaOption, gammaToRestore);
+         } else {
+            OptionInstance<Double> captureGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
+            this.savedGamma = captureGammaOption.get();
+//#else
             if (options != null) {
                OptionInstance<Double> restoreGammaOption = options.gamma();
                if (restoreGammaOption != null) {
@@ -272,6 +375,7 @@ public class AmbienceModule extends Module {
             if (captureGammaOption != null) {
                this.savedGamma = captureGammaOption.get();
             }
+//#endif
          }
 
          this.previousBrightness = this.brightnessSetting.getValue();
@@ -301,7 +405,13 @@ public class AmbienceModule extends Module {
             return;
          }
          if (this.serverTimeSnapshot != null && ClientAccess.cnclientMinecraft.level != null) {
+//#if MC_1_21_11
+            ClientAccess.cnclientMinecraft.level.setTimeFromServer(
+               this.serverTimeSnapshot.gameTime(), this.serverTimeSnapshot.dayTime(), false
+            );
+//#else
             ClientAccess.cnclientMinecraft.level.setTimeFromServer(this.serverTimeSnapshot.dayTime());
+//#endif
             this.serverTimeSnapshot = null;
          }
       };
@@ -365,3 +475,4 @@ public class AmbienceModule extends Module {
       }
    }
 }
+

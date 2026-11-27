@@ -5,7 +5,10 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
+//#endif
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.events.MouseHandlerOnScrollEvent;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
@@ -31,7 +34,11 @@ import org.joml.Vector2f;
 
 public class FreeLookModule extends Module {
 
+//#if MC_1_21_11
+   private static FreecamModule freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
+//#else
    private static FreecamModule freecamModule;
+//#endif
    private final InterpolatedFloat cameraDistanceAnimation;
    private final Vector2f cameraRotation;
    private CameraType cameraType;
@@ -71,13 +78,19 @@ public class FreeLookModule extends Module {
    @Override
    public void onDisable() {
       GameOptionsOverrides.unregisterCameraOverride(this);
+//#if MC_1_21_11
+//#else
       // Do not restore a stale third-person type: it leaves the local body
       // visible right after FreeLook is disabled.
       ClientAccess.cnclientMinecraft.options.setCameraType(CameraType.FIRST_PERSON);
+//#endif
       LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+//#else
       if (yawPlayer == null) {
          return;
       }
+//#endif
       Vector2f yawRotation = this.cameraRotation;
       float yaw = yawRotation.x();
       yawPlayer.setYRot(yaw);
@@ -98,11 +111,15 @@ public class FreeLookModule extends Module {
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       LocalPlayer cameraPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+      camera.setup(level, cameraPlayer, false, false, 1.0F);
+//#else
       // 26.1.2 removed Camera.setup; the equivalent is entity + update(DeltaTracker).
       // The player rotation/bob fields were just overwritten above, so the update pass
       // picks them up exactly like the old setup(..., 1.0F) did.
       camera.setEntity(cameraPlayer);
       camera.update(ClientAccess.cnclientMinecraft.getDeltaTracker());
+//#endif
    }
 
    public float getCameraDistanceOffset() {
@@ -144,11 +161,14 @@ public class FreeLookModule extends Module {
    }
 
    @EventHandler
+//#if MC_1_21_11
+//#else
    private void onDisconnect(MinecraftDisconnectEvent event) {
       this.disable();
    }
 
    @EventHandler
+//#endif
    private void onMinecraftSetScreenEvent(
       ScreenChangeEvent.Before event
    ) {
@@ -190,3 +210,4 @@ public class FreeLookModule extends Module {
    }
 
 }
+

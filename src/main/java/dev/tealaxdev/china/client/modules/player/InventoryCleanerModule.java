@@ -26,7 +26,11 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -123,7 +127,11 @@ public class InventoryCleanerModule extends Module {
             }
          }
 
+//#if MC_1_21_11
+         ClickType clickType = ClickType.THROW;
+//#else
          ContainerInput clickType = ContainerInput.THROW;
+//#endif
          byte throwButton = 1;
          int throwSlot = slot.index;
          InventoryUtils.clickSlot(throwSlot, throwButton, clickType);
@@ -153,3 +161,4 @@ public class InventoryCleanerModule extends Module {
       this.cleaningTimer = new ElapsedTimer();
    }
 }
+

@@ -8,7 +8,11 @@ import dev.tealaxdev.china.client.render.TradePanelMode;
 import dev.tealaxdev.china.client.render.TradePanelRequest;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 
 public final class TradeManagerScreen extends ClientScreen {
    private final TradeListPanel tradeListPanel = new TradeListPanel(this);
@@ -26,7 +30,11 @@ public final class TradeManagerScreen extends ClientScreen {
 
    @Override
    public void renderContents(
+//#if MC_1_21_11
+      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#else
       GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#endif
    ) {
       if (this.pendingPanelRequest != null) {
          this.tradeListPanel
@@ -56,3 +64,4 @@ public final class TradeManagerScreen extends ClientScreen {
    }
 
 }
+

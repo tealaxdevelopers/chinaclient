@@ -10,26 +10,39 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.BlockCollisionShapeEvent;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.events.BlockUpdateAppliedEvent;
 import dev.tealaxdev.china.client.events.ClientChunkCacheReplaceWithPacketDataEvent;
+//#endif
 import dev.tealaxdev.china.client.events.SelectedSlotChangeEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
 import dev.tealaxdev.china.client.modules.exploit.GhostBlockModule;
+//#endif
 import dev.tealaxdev.china.client.settings.options.DimensionType;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.utils.entity.SwingAction;
 import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
+//#endif
 import dev.tealaxdev.china.mixin.BlockBehaviourAccessor;
 import dev.tealaxdev.china.mixin.ClientLevelAccessor;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+//#if MC_1_21_11
+import java.util.Iterator;
+//#else
+//#endif
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -45,35 +58,59 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
+//#endif
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheRadiusPacket;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
+//#endif
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.entity.player.Player;
+//#endif
 import net.minecraft.world.entity.projectile.arrow.Arrow;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ChunkPos;
+//#endif
 import net.minecraft.world.level.block.Block;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.level.block.Blocks;
+//#endif
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.entity.BlockEntity;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.level.chunk.LevelChunk;
+//#endif
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.phys.Vec3;
+//#endif
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -84,12 +121,15 @@ public final class WorldStateManager implements ClientAccess {
 
    private final Map<BlockPos, PendingPlacement> pendingPlacements = Collections.synchronizedMap(new HashMap<>());
 
+//#if MC_1_21_11
+//#else
    private final Map<BlockPos, Long> serverAirPositions = Collections.synchronizedMap(new HashMap<>());
 
    private final Map<BlockPos, BlockState> ghostBlocks = Collections.synchronizedMap(new HashMap<>());
 
    private final Map<BlockPos, GhostPlacement> pendingGhostPlacements = Collections.synchronizedMap(new HashMap<>());
 
+//#endif
    private final Set<BlockPos> confirmedPlacements = Collections.synchronizedSet(new HashSet<>());
 
    private final Set<BlockPos> currentTickPlacements = Collections.synchronizedSet(new HashSet<>());
@@ -120,6 +160,10 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    public int nextPredictionSequence() {
+//#if MC_1_21_11
+      BlockStatePredictionHandler handler = ((ClientLevelAccessor)ClientAccess.cnclientMinecraft.level)
+         .getPendingUpdateManager();
+//#else
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       if (level == null) {
          return 0;
@@ -128,6 +172,7 @@ public final class WorldStateManager implements ClientAccess {
       if (handler == null) {
          return 0;
       }
+//#endif
       BlockStatePredictionHandler prediction = handler.startPredicting();
       prediction.close();
       return prediction.currentSequence();
@@ -154,12 +199,17 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    private void refreshHandSnapshots() {
+//#if MC_1_21_11
+      this.mainHandSnapshot = ClientAccess.cnclientMinecraft.player.getMainHandItem().copy();
+      this.offHandSnapshot = ClientAccess.cnclientMinecraft.player.getOffhandItem().copy();
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return;
       }
       this.mainHandSnapshot = player.getMainHandItem().copy();
       this.offHandSnapshot = player.getOffhandItem().copy();
+//#endif
    }
 
    public boolean hasActiveGlassUpdate(BlockPos position) {
@@ -179,6 +229,8 @@ public final class WorldStateManager implements ClientAccess {
       antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
    }
 
+//#if MC_1_21_11
+//#else
    /**
     * Returns whether the server should currently see this position as air.
     * Pending placements and breaks are compared by their timestamps so a
@@ -295,6 +347,7 @@ public final class WorldStateManager implements ClientAccess {
       this.pendingGhostPlacements.remove(position.immutable());
    }
 
+//#endif
    public boolean isPlacementOccupied(BlockPos position) {
       if (this.hasActiveGlassUpdate(position) && RotationManager.isMovementSyncEnabled()) {
          return false;
@@ -303,9 +356,12 @@ public final class WorldStateManager implements ClientAccess {
          return false;
       }
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+//#if MC_1_21_11
+//#else
       if (level == null) {
          return false;
       }
+//#endif
       BlockState state = level.getBlockState(position);
       return !state.canBeReplaced()
          || this.currentTickPlacements.contains(position);
@@ -330,7 +386,10 @@ public final class WorldStateManager implements ClientAccess {
    @EventHandler(priority = -200)
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
       this.currentTickPlacements.clear();
+//#if MC_1_21_11
+//#else
       this.enforceGhostBlocks();
+//#endif
       if (this.unconfirmedBreakTimer.hasElapsed(150L)) {
          this.unconfirmedBreak = null;
       }
@@ -339,13 +398,36 @@ public final class WorldStateManager implements ClientAccess {
       }
       this.confirmedPlacements.removeIf(position -> {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         BlockPos playerPosition = player.blockPosition();
+         return !position.closerThan(playerPosition, 128.0D);
+//#else
          return player == null || !position.closerThan(player.blockPosition(), 128.0D);
+//#endif
       });
+//#if MC_1_21_11
+//#else
       int latencyMillis = ClientContext.serverStateManager != null
          ? ClientContext.serverStateManager.getLatencyMillis()
          : 0;
       long placementLifetimeMillis = Math.min(2000L, Math.max(300L, latencyMillis + 150L));
+//#endif
       synchronized (this.pendingPlacements) {
+//#if MC_1_21_11
+         List<BlockPos> expiredPlacements = new ArrayList<>();
+         Iterator<Entry<BlockPos, PendingPlacement>> placementsIterator = this.pendingPlacements.entrySet().iterator();
+         while (placementsIterator.hasNext()) {
+            Entry<BlockPos, PendingPlacement> placementEntry = placementsIterator.next();
+            long now = System.currentTimeMillis();
+            long createdAtMillis = placementEntry.getValue().createdAtMillis();
+            if (now > createdAtMillis + 250L) {
+               expiredPlacements.add(placementEntry.getKey());
+            }
+         }
+         for (BlockPos expiredPosition : expiredPlacements) {
+            this.pendingPlacements.remove(expiredPosition);
+         }
+//#else
          long now = System.currentTimeMillis();
          this.pendingPlacements.entrySet().removeIf(
             entry -> now > entry.getValue().createdAtMillis() + placementLifetimeMillis
@@ -360,6 +442,7 @@ public final class WorldStateManager implements ClientAccess {
          this.pendingGhostPlacements.entrySet().removeIf(
             entry -> now - entry.getValue().createdAtMillis() > 5000L
          );
+//#endif
       }
       synchronized (this.getBlockEntities()) {
          this.blockEntities.clear();
@@ -383,12 +466,17 @@ public final class WorldStateManager implements ClientAccess {
       this.glassUpdateWindows.values().removeIf(GlassUpdateWindow::hasExpired);
    }
 
+//#if MC_1_21_11
+//#else
    /**
     * Vanilla applies block updates at the tail of handleBlockUpdate and
     * handleChunkBlocksUpdate, so re-hiding here removes the one-tick flicker
     * that a section update would otherwise cause.
     */
+//#endif
    @EventHandler
+//#if MC_1_21_11
+//#else
    private void onBlockUpdateApplied(BlockUpdateAppliedEvent event) {
       this.enforceGhostBlocks();
    }
@@ -425,9 +513,12 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    @EventHandler
+//#endif
    private void onConnectionSendPacketEvent(
       PacketEvent.Send event
    ) {
+//#if MC_1_21_11
+//#else
       if (event.getPacket() instanceof ServerboundPlayerActionPacket actionPacket) {
          // A STOP means the client finished breaking the block. The server will
          // remove it before it sends the block update back, so keep the position
@@ -457,6 +548,7 @@ public final class WorldStateManager implements ClientAccess {
          && this.retargetGhostCrystalUse(event, useItemPacket)) {
          return;
       }
+//#endif
       if (!(event.getPacket() instanceof ServerboundUseItemOnPacket packet)) {
          return;
       }
@@ -487,13 +579,18 @@ public final class WorldStateManager implements ClientAccess {
             return;
          }
       }
+//#if MC_1_21_11
+//#else
       this.serverAirPositions.remove(placementPosition);
+//#endif
       this.pendingPlacements.put(placementPosition, new PendingPlacement(System.currentTimeMillis(), block));
       if (!replacesClickedBlock) {
          this.currentTickPlacements.add(placementPosition);
       }
    }
 
+//#if MC_1_21_11
+//#else
    /**
     * When a manual crystal click lands on a block that only exists on the
     * client (it was just broken), the server sees air there and rejects the
@@ -685,6 +782,7 @@ public final class WorldStateManager implements ClientAccess {
       return false;
    }
 
+//#endif
    @EventHandler
    private void onHandSnapshotEvent(SelectedSlotChangeEvent event) {
       this.refreshHandSnapshots();
@@ -707,7 +805,11 @@ public final class WorldStateManager implements ClientAccess {
          }
          AABB blockBounds = new AABB(event.getPos());
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         if (player.getBoundingBox().intersects(blockBounds)) {
+//#else
          if (player != null && player.getBoundingBox().intersects(blockBounds)) {
+//#endif
             return;
          }
          if (!((BlockBehaviourAccessor)placement.block())
@@ -715,9 +817,12 @@ public final class WorldStateManager implements ClientAccess {
             return;
          }
          ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+//#if MC_1_21_11
+//#else
          if (entityLevel == null) {
             return;
          }
+//#endif
          Class<Entity> entityClass = Entity.class;
          Predicate<Entity> collisionEntityFilter = entity -> !(entity instanceof ThrownExperienceBottle)
             && !(entity instanceof ItemEntity)
@@ -729,8 +834,16 @@ public final class WorldStateManager implements ClientAccess {
          }
          Block block = placement.block();
          BlockState defaultState = block.defaultBlockState();
+//#if MC_1_21_11
+         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+//#else
+//#endif
          BlockPos shapePosition = event.getPos();
+//#if MC_1_21_11
+         VoxelShape shape = defaultState.getShape(level, shapePosition);
+//#else
          VoxelShape shape = defaultState.getShape(entityLevel, shapePosition);
+//#endif
          event.setShape(shape);
       }
       if (RotationManager.isMovementSyncEnabled()) {
@@ -745,20 +858,33 @@ public final class WorldStateManager implements ClientAccess {
 
    @EventHandler
    private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+//#if MC_1_21_11
+      this.pendingPlacements.clear();
+      this.confirmedPlacements.clear();
+      this.blockEntities.clear();
+      this.rollbackBlocks.clear();
+//#else
       this.clearWorldState();
+//#endif
    }
 
    @EventHandler(priority = 200)
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
       this.currentTickPlacements.clear();
+//#if MC_1_21_11
+      this.dimension = WorldUtils.getDimension();
+//#else
       DimensionType currentDimension = WorldUtils.getDimension();
       if (currentDimension != this.dimension) {
          this.clearWorldState();
       }
       this.dimension = currentDimension;
+//#endif
       this.refreshHandSnapshots();
    }
 
+//#if MC_1_21_11
+//#else
    private void clearWorldState() {
       this.pendingPlacements.clear();
       this.serverAirPositions.clear();
@@ -814,6 +940,7 @@ public final class WorldStateManager implements ClientAccess {
       }
    }
 
+//#endif
    private void trackGlassUpdate(BlockPos position, BlockState state) {
       if (!BlockInteractionUtils.isGlass(state)) {
          return;
@@ -844,6 +971,10 @@ public final class WorldStateManager implements ClientAccess {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundBlockUpdatePacket blockUpdate) {
+//#if MC_1_21_11
+         this.rollbackBlocks.remove(blockUpdate.getPos());
+         BlockState state = blockUpdate.getBlockState();
+//#else
          BlockPos updatePosition = blockUpdate.getPos();
          BlockState updateState = blockUpdate.getBlockState();
          GhostPlacement ghostPlacement = this.pendingGhostPlacements.remove(updatePosition);
@@ -861,6 +992,7 @@ public final class WorldStateManager implements ClientAccess {
          this.rollbackBlocks.remove(updatePosition);
          this.serverAirPositions.remove(updatePosition);
          BlockState state = updateState;
+//#endif
          if (state.isAir()) {
             this.confirmedPlacements.remove(blockUpdate.getPos());
             Map<BlockPos, PendingPlacement> pending = this.pendingPlacements;
@@ -873,12 +1005,19 @@ public final class WorldStateManager implements ClientAccess {
                this.confirmedPlacements.add(blockUpdate.getPos());
             }
          }
+//#if MC_1_21_11
+         BlockPos updatePosition = blockUpdate.getPos();
+         BlockState updateState = blockUpdate.getBlockState();
+//#else
+//#endif
          this.trackGlassUpdate(updatePosition, updateState);
       }
       if (event.getPacket() instanceof ClientboundSectionBlocksUpdatePacket sectionUpdate) {
          synchronized (this.rollbackBlocks) {
             BiConsumer<BlockPos, BlockState> sectionUpdates = (position, state) -> {
                this.rollbackBlocks.remove(position);
+//#if MC_1_21_11
+//#else
                this.serverAirPositions.remove(position);
                GhostPlacement ghostPlacement = this.pendingGhostPlacements.remove(position);
                if (ghostPlacement != null) {
@@ -891,6 +1030,7 @@ public final class WorldStateManager implements ClientAccess {
                      this.ghostBlocks.remove(position);
                   }
                }
+//#endif
                if (state.isAir()) {
                   Map<BlockPos, GlassUpdateWindow> windows = this.glassUpdateWindows;
                   windows.remove(position.immutable());
@@ -901,6 +1041,8 @@ public final class WorldStateManager implements ClientAccess {
             sectionUpdate.runUpdates(sectionUpdates);
          }
       }
+//#if MC_1_21_11
+//#else
       if (event.getPacket() instanceof ClientboundForgetLevelChunkPacket forgetPacket) {
          ChunkPos chunk = forgetPacket.pos();
          int chunkX = chunk.x();
@@ -913,6 +1055,7 @@ public final class WorldStateManager implements ClientAccess {
             );
          }
       }
+//#endif
       if (event.getPacket() instanceof ClientboundLoginPacket login) {
          this.chunkRadius = login.chunkRadius();
       }
@@ -929,9 +1072,12 @@ public final class WorldStateManager implements ClientAccess {
       }
    }
 
+//#if MC_1_21_11
+//#else
    private record GhostPlacement(long createdAtMillis, Block block) {
    }
 
+//#endif
    private record GlassUpdateWindow(
       long activeUntilMillis,
       long expiresAtMillis
@@ -944,3 +1090,4 @@ public final class WorldStateManager implements ClientAccess {
       }
    }
 }
+

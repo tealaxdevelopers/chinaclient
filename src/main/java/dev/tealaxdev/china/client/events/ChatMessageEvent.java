@@ -2,8 +2,13 @@ package dev.tealaxdev.china.client.events;
 
 import dev.tealaxdev.china.client.events.EventStage;
 
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessage.Line;
+import net.minecraft.client.GuiMessageTag;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 
@@ -73,3 +78,4 @@ public final class ChatMessageEvent extends CancellableEvent {
       this.message = message;
    }
 }
+

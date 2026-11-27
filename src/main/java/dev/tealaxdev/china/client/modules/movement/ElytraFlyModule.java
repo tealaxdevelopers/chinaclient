@@ -43,7 +43,10 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.settings.options.NoSlowModeChoice;
+//#endif
 import dev.tealaxdev.china.client.settings.Setting;
 
 import dev.tealaxdev.china.mixin.MinecraftAccessor;
@@ -57,7 +60,11 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Input;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
@@ -109,7 +116,10 @@ public class ElytraFlyModule extends Module {
    public final Setting<StopMotionChoice> stopMotionSetting;
    public final Setting<Boolean> fallChestplateSetting;
    public final Setting<Boolean> responsiveDescendSetting;
+//#if MC_1_21_11
+//#else
    public final Setting<Boolean> jumpSetting;
+//#endif
    public final Setting<Boolean> muteElytraSetting;
    public final Setting<InfDurabilityChoice> infDurabilitySetting;
    private final EnumSelectionMap<ElytraFlyModeHandler> modeHandlers;
@@ -264,10 +274,18 @@ public class ElytraFlyModule extends Module {
       int originalMenuSlot = elytraSlot;
       if (inventorySwapRequired) {
          elytraSlot = 0;
+//#if MC_1_21_11
+         InventoryUtils.clickSlot(originalMenuSlot, 0, ClickType.SWAP);
+//#else
          InventoryUtils.clickSlot(originalMenuSlot, 0, ContainerInput.SWAP);
+//#endif
       }
 
+//#if MC_1_21_11
+      InventoryUtils.clickSlot(6, elytraSlot, ClickType.SWAP);
+//#else
       InventoryUtils.clickSlot(6, elytraSlot, ContainerInput.SWAP);
+//#endif
       try {
          this.startFallFlyingWithPacket();
          if (this.fireworkUsePending && this.fireworkUseTimer.hasElapsedAndReset(150L)) {
@@ -285,9 +303,17 @@ public class ElytraFlyModule extends Module {
             this.durabilitySwapTimer.reset();
          }
       } finally {
+//#if MC_1_21_11
+         InventoryUtils.clickSlot(6, elytraSlot, ClickType.SWAP);
+//#else
          InventoryUtils.clickSlot(6, elytraSlot, ContainerInput.SWAP);
+//#endif
          if (inventorySwapRequired) {
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(originalMenuSlot, 0, ClickType.SWAP);
+//#else
             InventoryUtils.clickSlot(originalMenuSlot, 0, ContainerInput.SWAP);
+//#endif
          }
       }
    }
@@ -314,6 +340,10 @@ public class ElytraFlyModule extends Module {
    }
 
    public boolean isItemUseSlowingFlight() {
+//#if MC_1_21_11
+      return !antiCheatModule.is2b2tEnabled() && ClientAccess.cnclientMinecraft.player.isUsingItem()
+         && (!noSlowModule.isToggled() || !noSlowModule.itemsSetting.getValue());
+//#else
       if (antiCheatModule.is2b2tEnabled()) return false;
       LocalPlayer itemPlayer = ClientAccess.cnclientMinecraft.player;
       if (!itemPlayer.isUsingItem()) return false;
@@ -322,6 +352,7 @@ public class ElytraFlyModule extends Module {
       // fall-flying to avoid a Grim no-slow flag; flight must skip compensation.
       return noSlowModule.modeSetting.getValue() == NoSlowModeChoice.GRIMV3
          && itemPlayer.isFallFlying();
+//#endif
    }
 
    public boolean canStartFlightFromJump() {
@@ -608,7 +639,10 @@ public class ElytraFlyModule extends Module {
       this.stopMotionSetting = this.add(new EnumSetting<>("StopMotion", ElytraFlyModule.StopMotionChoice.NONE, newGrimVisibility));
       this.fallChestplateSetting = this.add(new BooleanSetting("FallChestplate", false, newGrimVisibility));
       this.responsiveDescendSetting = this.add(new BooleanSetting("ResponsiveDescend", false, newGrimVisibility));
+//#if MC_1_21_11
+//#else
       this.jumpSetting = this.add(new BooleanSetting("Jump", false, newGrimVisibility));
+//#endif
       this.muteElytraSetting = this.add(new BooleanSetting("MuteElytra", false));
       Predicate<Object> elytraFlyInfDurabilityPredicate = ignored -> this.modeSetting.getValue() == ModeChoice.BOOST
          || this.modeSetting.getValue() == ModeChoice.NEWGRIM
@@ -735,3 +769,4 @@ public class ElytraFlyModule extends Module {
       }
    }
 }
+

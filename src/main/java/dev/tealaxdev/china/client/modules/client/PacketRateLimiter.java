@@ -14,7 +14,10 @@ import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
@@ -65,7 +68,11 @@ public final class PacketRateLimiter {
          return false;
       }
       RotationManager rotationManager = ClientContext.rotationManager;
+//#if MC_1_21_11
+      if (rotationManager.isExecutingAction()) {
+//#else
       if (rotationManager != null && rotationManager.isExecutingAction()) {
+//#endif
          return false;
       }
       this.lock.lock();
@@ -112,14 +119,21 @@ public final class PacketRateLimiter {
    }
 
    private static boolean isInteractPacket(Packet packet) {
+//#if MC_1_21_11
+      return packet instanceof ServerboundInteractPacket || packet instanceof ServerboundPlayerActionPacket;
+//#else
       return packet instanceof ServerboundInteractPacket
          || packet instanceof ServerboundAttackPacket
          || packet instanceof ServerboundPlayerActionPacket;
+//#endif
    }
 
    private static boolean isGlobalPacket(Packet packet) {
       return packet instanceof ServerboundInteractPacket
+//#if MC_1_21_11
+//#else
          || packet instanceof ServerboundAttackPacket
+//#endif
          || packet instanceof ServerboundUseItemPacket
          || packet instanceof ServerboundUseItemOnPacket
          || packet instanceof ServerboundPlayerActionPacket
@@ -144,3 +158,4 @@ public final class PacketRateLimiter {
       }
    }
 }
+

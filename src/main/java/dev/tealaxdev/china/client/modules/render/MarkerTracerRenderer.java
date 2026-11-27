@@ -207,8 +207,13 @@ public final class MarkerTracerRenderer extends TracerRenderer {
          if (!RenderUtils.isVulkan()) {
             GL11C.glEnable(2881);
          }
+//#if MC_1_21_11
+         MeshDrawContext.getBuffer().draw(ClientRenderTypes.guiTriangles());
+
+//#else
          MeshDrawContext.setRenderType(ClientRenderTypes.guiTriangles());
          MeshDrawContext.getBuffer().draw();
+//#endif
          if (!RenderUtils.isVulkan()) {
             GL11C.glDisable(2881);
          }
@@ -217,12 +222,16 @@ public final class MarkerTracerRenderer extends TracerRenderer {
 
    private static float[] getCameraAngles() {
       Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
+//#if MC_1_21_11
+      if (!cameraEntity.equals(ClientAccess.cnclientMinecraft.player)) {
+//#else
       // 26.1.2: durante el teardown del disconnect (clearClientLevel ->
       // setScreenAndShow -> extractGui) getCameraEntity puede ser null mientras
       // renderClientHud sigue posteeando HudRenderEvent; antes explotaba
       // (cameraEntity.equals -> NPE) y arrastraba el NPE de gameMode.tick del
       // re-join. Sin camara no hay angulos que protegir.
       if (cameraEntity != null && !cameraEntity.equals(ClientAccess.cnclientMinecraft.player)) {
+//#endif
 
          float[] entityAngles = new float[2];
          float yawTickDelta = RenderUtils.getPartialTick();
@@ -245,3 +254,4 @@ public final class MarkerTracerRenderer extends TracerRenderer {
       }
    }
 }
+

@@ -9,7 +9,10 @@ import java.util.Iterator;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.entity.ExperienceOrb;
+//#endif
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -29,9 +32,12 @@ public final class CrystalPlacementValidator implements ClientAccess {
    private boolean expandMovingPlayers;
    private boolean ignoreBaseBlock;
    private boolean ignoreYoungItems;
+//#if MC_1_21_11
+//#else
    private boolean ignorePlayers;
    private boolean exactServerHitbox;
    private boolean useServerBlocks;
+//#endif
    private int predictionTicks;
    private float ignoredCrystalRangeSquared;
    public CrystalPlacementValidator() {
@@ -39,33 +45,53 @@ public final class CrystalPlacementValidator implements ClientAccess {
    }
 
    public boolean canPlace(BlockPos base) {
+//#if MC_1_21_11
+//#else
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {
          return false;
       }
+//#endif
       if (!this.ignoreBaseBlock) {
+//#if MC_1_21_11
+         if (!WorldUtils.isBedrockOrObsidian(base)) {
+//#else
          boolean hasBase = this.useServerBlocks
             ? ClientContext.worldStateManager.isServerBedrockOrObsidian(base)
             : WorldUtils.isBedrockOrObsidian(base);
          if (!hasBase) {
+//#endif
             return false;
          }
       }
 
       BlockPos crystalSpace = base.offset(0, 1, 0);
 
+//#if MC_1_21_11
+      BlockState spaceState = ClientAccess.cnclientMinecraft.level.getBlockState(crystalSpace);
+//#else
       BlockState spaceState = this.useServerBlocks
          ? ClientContext.worldStateManager.getServerBlockState(crystalSpace)
          : ClientAccess.cnclientMinecraft.level.getBlockState(crystalSpace);
+//#endif
       Block spaceBlock = spaceState.getBlock();
       boolean clearSpace;
+//#if MC_1_21_11
+      if (spaceBlock instanceof AirBlock) {
+         clearSpace = true;
+//#else
       if (this.useServerBlocks) {
          clearSpace = ClientContext.worldStateManager.isServerAir(crystalSpace)
             || (crystalSpace.equals(ClientContext.worldStateManager.getUnconfirmedBreak())
                 && spaceBlock != Blocks.BEDROCK
                 && spaceBlock != Blocks.OBSIDIAN);
+//#endif
       } else {
+//#if MC_1_21_11
+         clearSpace = crystalSpace.equals(ClientContext.worldStateManager.getUnconfirmedBreak());
+//#else
          clearSpace = spaceBlock instanceof AirBlock;
+//#endif
       }
 
       FluidState fluid = spaceState.getFluidState();
@@ -84,6 +110,10 @@ public final class CrystalPlacementValidator implements ClientAccess {
       if (this.requireUpperAir) {
          ClientLevel upperLevel = ClientAccess.cnclientMinecraft.level;
          BlockPos upperSpace = base.offset(0, 2, 0);
+//#if MC_1_21_11
+         BlockState upperState = upperLevel.getBlockState(upperSpace);
+         if (!(upperState.getBlock() instanceof AirBlock)) {
+//#else
          boolean upperClear;
          if (this.useServerBlocks) {
             upperClear = ClientContext.worldStateManager.isServerAir(upperSpace);
@@ -92,6 +122,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
             upperClear = upperState.getBlock() instanceof AirBlock;
          }
          if (!upperClear) {
+//#endif
             return false;
          }
       }
@@ -99,7 +130,11 @@ public final class CrystalPlacementValidator implements ClientAccess {
       AABB spaceBounds = new AABB(crystalSpace);
       int spaceY = crystalSpace.getY();
       int hitboxHeight;
+//#if MC_1_21_11
+      if (this.lowerHitbox) {
+//#else
       if (this.lowerHitbox || this.exactServerHitbox) {
+//#endif
          hitboxHeight = 1;
       } else {
          hitboxHeight = 2;
@@ -121,6 +156,9 @@ public final class CrystalPlacementValidator implements ClientAccess {
          }
 
          AABB entityBounds = entity.getBoundingBox();
+//#if MC_1_21_11
+         if (entity instanceof Player && entity != ClientAccess.cnclientMinecraft.player) {
+//#else
          if (this.ignorePlayers
             && entity instanceof Player
             && entity != ClientAccess.cnclientMinecraft.player) {
@@ -141,6 +179,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
                continue;
             }
          } else if (entity instanceof Player && entity != ClientAccess.cnclientMinecraft.player) {
+//#endif
             entityBounds = BoundingBoxUtils.getInterpolationBounds(((LivingEntity)entity));
             if (this.expandMovingPlayers) {
                if (!((PlayerState)entity).cnclient$isNextToWall()) {
@@ -224,6 +263,8 @@ public final class CrystalPlacementValidator implements ClientAccess {
       return this;
    }
 
+//#if MC_1_21_11
+//#else
    public CrystalPlacementValidator ignorePlayers(boolean enabled) {
       this.ignorePlayers = enabled;
       return this;
@@ -239,6 +280,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
       return this;
    }
 
+//#endif
    public CrystalPlacementValidator predictionTicks(int ticks) {
       this.predictionTicks = ticks;
       return this;
@@ -249,3 +291,4 @@ public final class CrystalPlacementValidator implements ClientAccess {
       return this;
    }
 }
+

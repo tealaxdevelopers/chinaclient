@@ -1,7 +1,10 @@
 package dev.tealaxdev.china.client.modules.hud;
 
 import dev.tealaxdev.china.client.ClientAccess;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.render.GuiDeferredDraws;
+//#endif
 import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.PostProcessShaderPass;
@@ -19,7 +22,11 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.state.CameraRenderState;
+//#else
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//#endif
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -56,6 +63,9 @@ public class PlayerModelModule extends HudWidgetModule {
          float x = 25.0F;
          float y = 40.0F;
          float scaleArgument = 35.0F;
+//#if MC_1_21_11
+         renderEntityPreview(poses, x, y, scaleArgument, modelTranslation, rotation, player);
+//#else
          // The player preview renders into POST_TARGET and is blitted later;
          // in the GUI extract phase the submit/blit order is reversed, so
          // queue the whole sequence for the deferred drain.
@@ -67,6 +77,7 @@ public class PlayerModelModule extends HudWidgetModule {
                deferredPose, x, y, scaleArgument, modelTranslation, rotation, player
             )
          );
+//#endif
       }
    }
 
@@ -96,16 +107,23 @@ public class PlayerModelModule extends HudWidgetModule {
       Entry entityLightingEntry = Entry.ENTITY_IN_UI;
       lighting.setupFor(entityLightingEntry);
       SubmitNodeStorage submitNodes = ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage();
+//#if MC_1_21_11
+      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+//#else
       CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+//#endif
       Minecraft clientForEntityRenderer = Minecraft.getInstance();
       EntityRenderDispatcher entityRenderer = clientForEntityRenderer.getEntityRenderDispatcher();
       float partialTick = RenderUtils.getPartialTick();
       EntityRenderState entityState = entityRenderer.extractEntity(entity, partialTick);
       entityState.shadowPieces.clear();
+//#if MC_1_21_11
+//#else
       // The preview must not draw the name tag or the scoreboard line ("----")
       // that servers put under the player's name; they end up above the model.
       entityState.nameTag = null;
       entityState.scoreText = null;
+//#endif
       entityRenderer.submit(entityState, cameraState, 0.0, 0.0, 0.0, poses, submitNodes);
       RenderUtils.INSTANCE
          .flushEntities();
@@ -124,3 +142,4 @@ public class PlayerModelModule extends HudWidgetModule {
    }
 
 }
+

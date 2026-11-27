@@ -21,10 +21,13 @@ import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
 import dev.tealaxdev.china.client.modules.combat.NoHitDelayModule;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.modules.client.UIModule;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.utils.LockUtils;
 import dev.tealaxdev.china.client.utils.math.Vec3Utils;
 import dev.tealaxdev.china.client.modules.player.FreecamModule;
 import dev.tealaxdev.china.client.modules.render.FreeLookModule;
+//#endif
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
@@ -47,13 +50,18 @@ import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.arrowsMod
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.autoCrystalModule;
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noRenderModule;
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.discordModule;
+//#if MC_1_21_11
+//#else
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.freecam;
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.freelook;
+//#endif
 
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
    @Unique
    private Screen previousScreen;
+//#if MC_1_21_11
+//#else
 
    @Unique
    private boolean pickingFromFreecam = false;
@@ -63,7 +71,10 @@ public class MinecraftMixin {
     * Migrado desde GameRendererMixin para conservar el comportamiento de
     * Freecam (raycast desde la posicion de la camara fantasma) y FreeLook.
     */
+//#endif
    @Shadow
+//#if MC_1_21_11
+//#else
    private void pick(float partialTick) {
       throw new UnsupportedOperationException("Shadow stub (target private method)");
    }
@@ -74,6 +85,7 @@ public class MinecraftMixin {
    }
 
    @Shadow
+//#endif
    public int missTime;
    @Shadow
    @Nullable
@@ -93,9 +105,13 @@ public class MinecraftMixin {
       if (!shutdownSaveStarted
          && ClientContext.configurationManager != null) {
          shutdownSaveStarted = true;
+//#if MC_1_21_11
+         uiModule.disable();
+//#else
          if (uiModule != null) {
             uiModule.disable();
          }
+//#endif
          ClientContext.configurationManager
             .save();
       }
@@ -220,6 +236,8 @@ public class MinecraftMixin {
       discordModule.closeClient();
    }
 
+//#if MC_1_21_11
+//#else
 
    /**
     * MC 26.1.2: migrado desde GameRendererMixin. El picking de crosshair vive
@@ -286,4 +304,6 @@ public class MinecraftMixin {
          callback.cancel();
       }
    }
+//#endif
 }
+

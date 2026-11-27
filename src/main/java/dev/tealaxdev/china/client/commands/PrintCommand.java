@@ -6,7 +6,11 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessageTag;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+//#endif
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.network.chat.Component;
@@ -33,7 +37,11 @@ public final class PrintCommand extends Command {
          int signatureId = (int)(random * 10000.0D);
          MessageSignature signature = ChatUtils.createSignature(signatureId);
          GuiMessageTag tag = ChatUtils.MESSAGE_TAG;
+//#if MC_1_21_11
+         chat.addMessage(component, signature, tag);
+//#else
          chat.addPlayerMessage(component, signature, tag);
+//#endif
          return 1;
       };
       ArgumentBuilder messageCommand = messageArgument.executes(printMessage);
@@ -49,3 +57,4 @@ public final class PrintCommand extends Command {
       commandWithMessage.executes(missingMessage);
    }
 }
+

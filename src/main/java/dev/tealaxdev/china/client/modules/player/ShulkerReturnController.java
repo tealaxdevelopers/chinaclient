@@ -28,7 +28,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ChestMenu;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -88,17 +92,29 @@ public class ShulkerReturnController extends ChestStealerController {
             ItemStack clickedStack = slot.getItem();
             TagKey shulkerTag = ItemTags.SHULKER_BOXES;
             if (clickedStack.is(shulkerTag)) {
+//#if MC_1_21_11
+               if (event.getClickType() == ClickType.SWAP) {
+//#else
                if (event.getContainerInput() == ContainerInput.SWAP) {
+//#endif
                   if (event.getButton() < (9)) {
                      this.pendingShulkers.add(trackedShulker);
                   }
                }
 
+//#if MC_1_21_11
+               if (event.getClickType() == ClickType.QUICK_MOVE) {
+//#else
                if (event.getContainerInput() == ContainerInput.QUICK_MOVE) {
+//#endif
                   this.pendingShulkers.add(trackedShulker);
                }
 
+//#if MC_1_21_11
+               if (event.getClickType() == ClickType.PICKUP) {
+//#else
                if (event.getContainerInput() == ContainerInput.PICKUP) {
+//#endif
                   this.pendingShulkers.poll();
                }
 
@@ -250,3 +266,4 @@ public class ShulkerReturnController extends ChestStealerController {
 
    }
 }
+

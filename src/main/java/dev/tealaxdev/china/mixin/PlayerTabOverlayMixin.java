@@ -1,6 +1,9 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_11
+//#else
 import org.spongepowered.asm.mixin.Unique;
+//#endif
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReceiver;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -17,7 +20,11 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 import net.minecraft.client.Minecraft;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.components.PlayerTabOverlay;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
@@ -42,9 +49,19 @@ public class PlayerTabOverlayMixin {
    @Shadow
    @Final
    private Minecraft minecraft;
+//#if MC_1_21_11
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+   private static final ExtraTabModule extraTabModule = ClientContext.getModule(ExtraTabModule.class);
+   private static final NameProtectModule nameProtectModule = ClientContext.getModule(NameProtectModule.class);
+//#else
+//#endif
 
    private static boolean extraTabEnabled() {
+//#if MC_1_21_11
+      return extraTabModule != null && extraTabModule.isToggled();
+//#else
       return cnclient$PlayerTabOverlayMixin$getExtraTabModule() != null && cnclient$PlayerTabOverlayMixin$getExtraTabModule().isToggled();
+//#endif
    }
 
    @ModifyReceiver(
@@ -53,7 +70,11 @@ public class PlayerTabOverlayMixin {
    )
    private Stream<PlayerInfo> filterTabPlayers(Stream<PlayerInfo> players, Comparator<PlayerInfo> comparator) {
       if (!extraTabEnabled()
+//#if MC_1_21_11
+         || extraTabModule.displaySetting.getValue() != ExtraTabModule.DisplayChoice.SOCIALS) {
+//#else
          || cnclient$PlayerTabOverlayMixin$getExtraTabModule().displaySetting.getValue() != ExtraTabModule.DisplayChoice.SOCIALS) {
+//#endif
          return players;
       }
 
@@ -71,8 +92,13 @@ public class PlayerTabOverlayMixin {
 
    @ModifyExpressionValue(method = "getPlayerInfos", at = @At(value = "FIELD", target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;PLAYER_COMPARATOR:Ljava/util/Comparator;"))
    private Comparator<PlayerInfo> overridePlayerComparator(Comparator<PlayerInfo> originalComparator) {
+//#if MC_1_21_11
+      return extraTabEnabled() && extraTabModule.sortSetting.getValue()
+         ? extraTabModule.createPlayerComparator()
+//#else
       return extraTabEnabled() && cnclient$PlayerTabOverlayMixin$getExtraTabModule().sortSetting.getValue()
          ? cnclient$PlayerTabOverlayMixin$getExtraTabModule().createPlayerComparator()
+//#endif
          : originalComparator;
    }
 
@@ -81,14 +107,30 @@ public class PlayerTabOverlayMixin {
       if (!extraTabEnabled()) {
          return originalLimit;
       }
+//#if MC_1_21_11
+      return extraTabModule.limitSetting.isAtMaximum()
+//#else
       return cnclient$PlayerTabOverlayMixin$getExtraTabModule().limitSetting.isAtMaximum()
+//#endif
          ? Long.MAX_VALUE
+//#if MC_1_21_11
+         : extraTabModule.limitSetting.getValue().longValue();
+//#else
          : cnclient$PlayerTabOverlayMixin$getExtraTabModule().limitSetting.getValue().longValue();
+//#endif
    }
 
+//#if MC_1_21_11
+   @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerInfo;showHat()Z"))
+//#else
    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerInfo;showHat()Z"))
+//#endif
    private boolean enablePlayerHatLayer(boolean originalHatVisible) {
+//#if MC_1_21_11
+      return extraTabEnabled() && extraTabModule.betterSkinSetting.getValue()
+//#else
       return extraTabEnabled() && cnclient$PlayerTabOverlayMixin$getExtraTabModule().betterSkinSetting.getValue()
+//#endif
          ? true
          : originalHatVisible;
    }
@@ -97,7 +139,11 @@ public class PlayerTabOverlayMixin {
    private void highlightPlayerName(
       PlayerInfo playerInfo, CallbackInfoReturnable<Component> callback
    ) {
+//#if MC_1_21_11
+      if (!extraTabEnabled() || !extraTabModule.highlightSetting.getValue()) {
+//#else
       if (!extraTabEnabled() || !cnclient$PlayerTabOverlayMixin$getExtraTabModule().highlightSetting.getValue()) {
+//#endif
          return;
       }
 
@@ -118,10 +164,18 @@ public class PlayerTabOverlayMixin {
       }
 
       if (this.minecraft.getUser().getName().equals(profileName)) {
+//#if MC_1_21_11
+         return rgb(extraTabModule.selfSetting.getValue());
+//#else
          return rgb(cnclient$PlayerTabOverlayMixin$getExtraTabModule().selfSetting.getValue());
+//#endif
       }
 
+//#if MC_1_21_11
+      if (!extraTabModule.socialSetting.getValue()) {
+//#else
       if (!cnclient$PlayerTabOverlayMixin$getExtraTabModule().socialSetting.getValue()) {
+//#endif
          return null;
       }
       SocialRegistry socials = ClientContext.socialRegistry;
@@ -134,17 +188,32 @@ public class PlayerTabOverlayMixin {
 
    private static final int MAX_TAB_ROWS = 40;
 
+//#if MC_1_21_11
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
+//#else
    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
+//#endif
    private void updateTabLayout(
+//#if MC_1_21_11
+      GuiGraphics graphics,
+//#else
       GuiGraphicsExtractor graphics,
+//#endif
       int screenWidth,
       Scoreboard scoreboard,
       Objective objective,
       CallbackInfo callback,
+//#if MC_1_21_11
+      @Local(index = 10) LocalIntRef playerCountRef,
+      @Local(index = 11) LocalIntRef rowCountRef,
+      @Local(index = 12) LocalIntRef columnCountRef,
+      @Local(index = 5) List<PlayerInfo> players
+//#else
       @Local(ordinal = 4) LocalIntRef playerCountRef,
       @Local(ordinal = 5) LocalIntRef rowCountRef,
       @Local(ordinal = 6) LocalIntRef columnCountRef,
       @Local(ordinal = 0) List<PlayerInfo> players
+//#endif
    ) {
       if (!extraTabEnabled()) {
          return;
@@ -159,15 +228,27 @@ public class PlayerTabOverlayMixin {
       columnCountRef.set(columnCount);
    }
 
+//#if MC_1_21_11
+   @Inject(method = "renderPingIcon", at = @At("HEAD"), cancellable = true)
+//#else
    @Inject(method = "extractPingIcon", at = @At("HEAD"), cancellable = true)
+//#endif
    private void renderCustomLatency(
+//#if MC_1_21_11
+      GuiGraphics graphics, int entryWidth, int entryX, int entryY, PlayerInfo playerInfo, CallbackInfo callback
+//#else
       GuiGraphicsExtractor graphics, int entryWidth, int entryX, int entryY, PlayerInfo playerInfo, CallbackInfo callback
+//#endif
    ) {
       if (!extraTabEnabled()) {
          return;
       }
 
+//#if MC_1_21_11
+      ExtraTabModule.LatencyChoice choice = extraTabModule.latencySetting.getValue();
+//#else
       ExtraTabModule.LatencyChoice choice = cnclient$PlayerTabOverlayMixin$getExtraTabModule().latencySetting.getValue();
+//#endif
       if (choice == ExtraTabModule.LatencyChoice.NONE) {
          callback.cancel();
          return;
@@ -177,105 +258,218 @@ public class PlayerTabOverlayMixin {
       }
 
       int latency = playerInfo.getLatency();
+//#if MC_1_21_11
+      int latencyColor = extraTabModule.coloredSetting.getValue()
+//#else
       int latencyColor = cnclient$PlayerTabOverlayMixin$getExtraTabModule().coloredSetting.getValue()
+//#endif
          ? rgb(ColorUtils.getLatencyColor(latency))
          : 0xFFFF55;
       MutableComponent latencyText = Component.literal(Integer.toString(latency)).withColor(latencyColor);
       int textLeft = entryX + entryWidth - this.minecraft.font.width(latencyText);
+//#if MC_1_21_11
+      graphics.drawString(this.minecraft.font, latencyText, textLeft, entryY, -1);
+//#else
       graphics.text(this.minecraft.font, latencyText, textLeft, entryY, -1);
+//#endif
       callback.cancel();
    }
 
+//#if MC_1_21_11
+   @ModifyExpressionValue(method = "render", at = @At(value = "CONSTANT", args = "intValue=13"))
+//#else
    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "CONSTANT", args = "intValue=13"))
+//#endif
    private int overridePingIconWidth(int originalWidth) {
       return extraTabEnabled()
+//#if MC_1_21_11
+            && extraTabModule.latencySetting.getValue() != ExtraTabModule.LatencyChoice.VANILLA
+//#else
             && cnclient$PlayerTabOverlayMixin$getExtraTabModule().latencySetting.getValue() != ExtraTabModule.LatencyChoice.VANILLA
+//#endif
          ? 0
          : originalWidth;
    }
 
+//#if MC_1_21_11
+   @ModifyArgs(method = "render", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I", ordinal = 0))
+//#else
    @ModifyArgs(method = "extractRenderState", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I", ordinal = 0))
+//#endif
    private void includeLatencyTextInEntryWidth(Args arguments, @Local PlayerInfo playerInfo) {
       if (extraTabEnabled()
+//#if MC_1_21_11
+         && extraTabModule.latencySetting.getValue() == ExtraTabModule.LatencyChoice.TEXT) {
+//#else
          && cnclient$PlayerTabOverlayMixin$getExtraTabModule().latencySetting.getValue() == ExtraTabModule.LatencyChoice.TEXT) {
+//#endif
          arguments.set(1, arguments.<Integer>get(1) + this.minecraft.font.width(" " + playerInfo.getLatency()));
       }
    }
 
    @ModifyArg(
+//#if MC_1_21_11
+      method = "render",
+//#else
       method = "extractRenderState",
+//#endif
       at = @At(
          value = "INVOKE",
+//#if MC_1_21_11
+         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;renderTablistScore(Lnet/minecraft/world/scores/Objective;ILnet/minecraft/client/gui/components/PlayerTabOverlay$ScoreDisplayEntry;IILjava/util/UUID;Lnet/minecraft/client/gui/GuiGraphics;)V"
+//#else
          target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractTablistScore(Lnet/minecraft/world/scores/Objective;ILnet/minecraft/client/gui/components/PlayerTabOverlay$ScoreDisplayEntry;IILjava/util/UUID;Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
+//#endif
       ),
       index = 3
    )
+//#if MC_1_21_11
+   private int reserveLatencyTextInLeftScoreBound(int originalBound, @Local PlayerInfo playerInfo) {
+      return originalBound - this.latencyTextReserve(playerInfo);
+//#else
    private int reserveLatencyTextInLeftScoreBound(int originalBound) {
       return originalBound - this.latencyTextReserve();
+//#endif
    }
 
    @ModifyArg(
+//#if MC_1_21_11
+      method = "render",
+//#else
       method = "extractRenderState",
+//#endif
       at = @At(
          value = "INVOKE",
+//#if MC_1_21_11
+         target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;renderTablistScore(Lnet/minecraft/world/scores/Objective;ILnet/minecraft/client/gui/components/PlayerTabOverlay$ScoreDisplayEntry;IILjava/util/UUID;Lnet/minecraft/client/gui/GuiGraphics;)V"
+//#else
          target = "Lnet/minecraft/client/gui/components/PlayerTabOverlay;extractTablistScore(Lnet/minecraft/world/scores/Objective;ILnet/minecraft/client/gui/components/PlayerTabOverlay$ScoreDisplayEntry;IILjava/util/UUID;Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"
+//#endif
       ),
       index = 4
    )
+//#if MC_1_21_11
+   private int reserveLatencyTextInRightScoreBound(int originalBound, @Local PlayerInfo playerInfo) {
+      return originalBound - this.latencyTextReserve(playerInfo);
+//#else
    private int reserveLatencyTextInRightScoreBound(int originalBound) {
       return originalBound - this.latencyTextReserve();
+//#endif
    }
 
+//#if MC_1_21_11
+   private int latencyTextReserve(PlayerInfo playerInfo) {
+//#else
    // The score bounds are adjusted from extractRenderState, where the entry's
    // PlayerInfo is not a stable local. Reserve the widest plausible latency
    // text (four digits) instead of resolving the per-player value.
    private int latencyTextReserve() {
+//#endif
       if (!extraTabEnabled()
+//#if MC_1_21_11
+         || extraTabModule.latencySetting.getValue() != ExtraTabModule.LatencyChoice.TEXT) {
+//#else
          || cnclient$PlayerTabOverlayMixin$getExtraTabModule().latencySetting.getValue() != ExtraTabModule.LatencyChoice.TEXT) {
+//#endif
          return 0;
       }
+//#if MC_1_21_11
+      return this.minecraft.font.width(Integer.toString(playerInfo.getLatency())) + 2;
+//#else
       return this.minecraft.font.width("9999") + 2;
+//#endif
    }
 
+//#if MC_1_21_11
+   @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+//#else
    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+//#endif
    private boolean suppressTabIcons(boolean originalVisible) {
       return originalVisible
+//#if MC_1_21_11
+         && (noRenderModule == null || !noRenderModule.shouldHideTabIcons());
+//#else
          && (cnclient$PlayerTabOverlayMixin$getNoRenderModule() == null || !cnclient$PlayerTabOverlayMixin$getNoRenderModule().shouldHideTabIcons());
+//#endif
    }
 
+//#if MC_1_21_11
+   @Inject(method = "render", at = @At("HEAD"))
+//#else
    @Inject(method = "extractRenderState", at = @At("HEAD"))
+//#endif
    private void applyTabScale(
+//#if MC_1_21_11
+      GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback
+//#else
       GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback
+//#endif
    ) {
+//#if MC_1_21_11
+      float scale = extraTabModule == null ? 1.0F : extraTabModule.getTabScale();
+//#else
       float scale = cnclient$PlayerTabOverlayMixin$getExtraTabModule() == null ? 1.0F : cnclient$PlayerTabOverlayMixin$getExtraTabModule().getTabScale();
+//#endif
       if (scale != 1.0F) {
          graphics.pose().pushMatrix();
          graphics.pose().scale(scale, scale);
       }
    }
 
+//#if MC_1_21_11
+   @Inject(method = "render", at = @At("TAIL"))
+//#else
    @Inject(method = "extractRenderState", at = @At("TAIL"))
+//#endif
    private void restoreTabScale(
+//#if MC_1_21_11
+      GuiGraphics graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback
+//#else
       GuiGraphicsExtractor graphics, int screenWidth, Scoreboard scoreboard, Objective objective, CallbackInfo callback
+//#endif
    ) {
+//#if MC_1_21_11
+      float scale = extraTabModule == null ? 1.0F : extraTabModule.getTabScale();
+//#else
       float scale = cnclient$PlayerTabOverlayMixin$getExtraTabModule() == null ? 1.0F : cnclient$PlayerTabOverlayMixin$getExtraTabModule().getTabScale();
+//#endif
       if (scale != 1.0F) {
          graphics.pose().popMatrix();
       }
    }
 
+//#if MC_1_21_11
+   @ModifyVariable(method = "render", at = @At("HEAD"), argsOnly = true)
+//#else
    @ModifyVariable(method = "extractRenderState", at = @At("HEAD"), argsOnly = true)
+//#endif
    private int adjustTabWidthForScale(int originalWidth) {
+//#if MC_1_21_11
+      float scale = extraTabModule == null ? 1.0F : extraTabModule.getTabScale();
+//#else
       float scale = cnclient$PlayerTabOverlayMixin$getExtraTabModule() == null ? 1.0F : cnclient$PlayerTabOverlayMixin$getExtraTabModule().getTabScale();
+//#endif
       return scale == 1.0F ? originalWidth : (int)(originalWidth / scale);
    }
 
+//#if MC_1_21_11
+   // Mojang leaves the player name lookup lambda unnamed.
+   @Inject(method = "method_46511(Lnet/minecraft/client/multiplayer/PlayerInfo;)Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
+   private static void protectPlayerName(
+      PlayerInfo playerInfo, CallbackInfoReturnable<String> callback
+//#else
    // 26.1.2 replaced the name-lookup lambda with public getNameForDisplay(PlayerInfo).
    @Inject(method = "getNameForDisplay", at = @At("HEAD"), cancellable = true)
    private void protectPlayerName(
       PlayerInfo playerInfo, CallbackInfoReturnable<Component> callback
+//#endif
    ) {
+//#if MC_1_21_11
+      NameProtectModule nameProtect = nameProtectModule;
+//#else
       NameProtectModule nameProtect = cnclient$PlayerTabOverlayMixin$getNameProtectModule();
+//#endif
       if (nameProtect == null || !nameProtect.isToggled()) {
          return;
       }
@@ -288,11 +482,21 @@ public class PlayerTabOverlayMixin {
       GameProfile localProfile = localPlayer.getGameProfile();
       GameProfile profile = playerInfo.getProfile();
       if (profile.id() != null && profile.id().equals(localProfile.id())) {
+//#if MC_1_21_11
+         callback.setReturnValue(nameProtect.getProtectedName());
+//#else
          callback.setReturnValue(Component.literal(nameProtect.getProtectedName()));
+//#endif
       } else if (nameProtect.othersSetting.getValue()) {
+//#if MC_1_21_11
+         callback.setReturnValue("redacted");
+//#else
          callback.setReturnValue(Component.literal("redacted"));
+//#endif
       }
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static NoRenderModule cnclient$PlayerTabOverlayMixin$getNoRenderModule() {
       return ClientContext.getModule(NoRenderModule.class);
@@ -305,4 +509,6 @@ public class PlayerTabOverlayMixin {
    private static NameProtectModule cnclient$PlayerTabOverlayMixin$getNameProtectModule() {
       return ClientContext.getModule(NameProtectModule.class);
    }
+//#endif
 }
+

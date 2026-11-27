@@ -57,7 +57,10 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.EnchantmentTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
+//#if MC_1_21_11
+//#else
 import net.minecraft.core.registries.BuiltInRegistries;
+//#endif
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -65,7 +68,11 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.piglin.Piglin;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -80,6 +87,8 @@ import net.minecraft.world.phys.Vec3;
 public class AutoArmorModule extends Module {
    private static ElytraFlyModule elytraFlyModule;
    private static NoSlowModule noSlowModule;
+//#if MC_1_21_11
+//#else
 
    private static ElytraFlyModule getElytraFly() {
       if (elytraFlyModule == null) {
@@ -94,6 +103,7 @@ public class AutoArmorModule extends Module {
       }
       return noSlowModule;
    }
+//#endif
    private final Setting<Integer> frequencySetting;
    private final Setting<Integer> delaySetting;
    public final Setting<Boolean> alternativeSetting;
@@ -123,10 +133,15 @@ public class AutoArmorModule extends Module {
    private boolean previousSafetyPredicate;
    private boolean previousHeightPredicate;
    private boolean skipNextArmorUpdate;
+//#if MC_1_21_11
+//#else
    private boolean followFlightActive;
    private boolean followElytraRequested;
+//#endif
    private double nearestAdultPiglinDistance;
 
+//#if MC_1_21_11
+//#else
    /**
     * While ElytraFollower is active it lets AutoArmor decide between elytra and
     * chestplate instead of clicking slots itself.
@@ -139,11 +154,20 @@ public class AutoArmorModule extends Module {
       this.followElytraRequested = requested;
    }
 
+//#endif
    private boolean shouldPreferGoldenHelmet() {
       return (this.helmetSetting.getValue()).isGold() && this.isPiglinWithinRange();
    }
 
    private boolean shouldPreferElytraForCurrentFlight() {
+//#if MC_1_21_11
+      if (elytraFlyModule.isToggled()) {
+         Setting<ModeChoice> modeOption = elytraFlyModule.modeSetting;
+         if (modeOption.getValue() == ElytraFlyModule.ModeChoice.BOUNCE) {
+            Setting<InfDurabilityChoice> durabilityOption = elytraFlyModule.infDurabilitySetting;
+
+            return (durabilityOption.getValue()).isDisabled();
+//#else
       if (this.followElytraRequested) {
          return true;
       }
@@ -155,6 +179,7 @@ public class AutoArmorModule extends Module {
             if (durabilityOption != null) {
                return (durabilityOption.getValue()).isDisabled();
             }
+//#endif
          }
       }
 
@@ -174,10 +199,13 @@ public class AutoArmorModule extends Module {
          }
       }
 
+//#if MC_1_21_11
+//#else
       if (this.followFlightActive) {
          return true;
       }
 
+//#endif
       return this.jumpToggleActive;
    }
 
@@ -291,6 +319,14 @@ public class AutoArmorModule extends Module {
       this.skipNextArmorUpdate = true;
    }
 
+//#if MC_1_21_11
+   static {
+      elytraFlyModule = (ElytraFlyModule)ClientContext.getModule(ElytraFlyModule.class);
+      noSlowModule = (NoSlowModule)ClientContext.getModule(NoSlowModule.class);
+   }
+
+//#else
+//#endif
    private void performArmorUpdates() {
       if (this.skipNextArmorUpdate) {
          this.skipNextArmorUpdate = false;
@@ -321,10 +357,14 @@ public class AutoArmorModule extends Module {
       }
       int appliedChanges = 0;
 
+//#if MC_1_21_11
+      noSlowModule.prepareForInventoryAction();
+//#else
       NoSlowModule ns = getNoSlow();
       if (ns != null) {
          ns.prepareForInventoryAction();
       }
+//#endif
       for (ArmorSwapAction change : armorChanges) {
          change.execute();
          appliedChanges++;
@@ -433,7 +473,11 @@ public class AutoArmorModule extends Module {
       if (stack.is(elytraItem) && armorKind == ArmorSlot.CHESTPLATE) {
          // Elytra modülü kapalıyken elytra asla giyilmemeli; aksi hâlde
          // AutoArmor boş göğüslüğe bile elytra takıyordu.
+//#if MC_1_21_11
+         if (!this.elytraSetting.getValue()) {
+//#else
          if (!this.elytraSetting.getValue() && !this.followFlightActive && !this.followElytraRequested) {
+//#endif
             return -1.0D;
          }
          if (DamageUtils.getDurabilityPercent(stack) <= 1) {
@@ -442,7 +486,11 @@ public class AutoArmorModule extends Module {
          double elytraScore = 1.0D;
 
          elytraPreference:
+//#if MC_1_21_11
+         if (this.onlyAirSetting.getValue()) {
+//#else
          if (this.onlyAirSetting.getValue() || this.followFlightActive) {
+//#endif
             if (!this.shouldPreferElytraForCurrentFlight()) break elytraPreference;
          }
          elytraScore *= 9999.0D;
@@ -453,8 +501,12 @@ public class AutoArmorModule extends Module {
             elytraScore += EnchantmentUtils.getLevel(mending, stack);
          }
 
+//#if MC_1_21_11
+         if (elytraFlyModule.getActiveMode() instanceof NewGrimElytraFlyHandler flightMode) {
+//#else
          ElytraFlyModule ef = getElytraFly();
          if (ef != null && ef.getActiveMode() instanceof NewGrimElytraFlyHandler flightMode) {
+//#endif
             if (flightMode.shouldFallWithChestplate()) {
                return -1.0D;
             }
@@ -465,7 +517,11 @@ public class AutoArmorModule extends Module {
       Object equippableComponent = stack.get(equippableType);
       if (equippableComponent instanceof Equippable equippable) {
          EntityType playerType = EntityType.PLAYER;
+//#if MC_1_21_11
+         if (equippable.canBeEquippedBy(playerType)) {
+//#else
          if (equippable.canBeEquippedBy(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(playerType))) {
+//#endif
             if (!(stack.getItem() instanceof BlockItem)) {
                EquipmentSlot equipmentSlot = equippable.slot();
                int equipmentIndex = equipmentSlot.getIndex();
@@ -584,8 +640,13 @@ public class AutoArmorModule extends Module {
                   }
 
                   ClientContext.taskScheduler.scheduleRotationTask(() -> {
+//#if MC_1_21_11
+                     InventoryUtils.clickSlot(0, 0, ClickType.PICKUP);
+                     InventoryUtils.clickSlot(0, 0, ClickType.PICKUP);
+//#else
                      InventoryUtils.clickSlot(0, 0, ContainerInput.PICKUP);
                      InventoryUtils.clickSlot(0, 0, ContainerInput.PICKUP);
+//#endif
                   }, 0);
                }
             }
@@ -674,3 +735,4 @@ public class AutoArmorModule extends Module {
       this.helmetSetting.setChangeCallback(this.swapDelayTimer::clear);
    }
 }
+

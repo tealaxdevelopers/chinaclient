@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 package dev.tealaxdev.china.client.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -183,3 +184,4 @@ public final class GuiDeferredDraws {
       maskCapture = null;
    }
 }
+//#endif

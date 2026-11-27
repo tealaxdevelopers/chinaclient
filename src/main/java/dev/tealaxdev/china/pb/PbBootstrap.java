@@ -28,10 +28,17 @@ public final class PbBootstrap {
    public static void initRegistry() {
       try {
          PbConfig.get().load();
+//#if MC_1_21_11
+         PayloadTypeRegistry.configurationS2C().register(PbPayload.ID, PbPayload.CODEC);
+         PayloadTypeRegistry.configurationC2S().register(PbPayload.ID, PbPayload.CODEC);
+         PayloadTypeRegistry.playS2C().register(PbPayload.ID, PbPayload.CODEC);
+         PayloadTypeRegistry.playC2S().register(PbPayload.ID, PbPayload.CODEC);
+//#else
          PayloadTypeRegistry.clientboundConfiguration().register(PbPayload.ID, PbPayload.CODEC);
          PayloadTypeRegistry.serverboundConfiguration().register(PbPayload.ID, PbPayload.CODEC);
          PayloadTypeRegistry.clientboundPlay().register(PbPayload.ID, PbPayload.CODEC);
          PayloadTypeRegistry.serverboundPlay().register(PbPayload.ID, PbPayload.CODEC);
+//#endif
       } catch (Throwable failure) {
          CNClient.LOGGER.error("PingBypass registry failed", failure);
       }
@@ -61,7 +68,11 @@ public final class PbBootstrap {
          return;
       }
       if (PbConfig.get().isServer()) {
+//#if MC_1_21_11
+         Minecraft.getInstance().noRender = true;
+//#else
          CNClient.LOGGER.info("PingBypass server mode enabled; skipping render initialization is handled by the bootstrap.");
+//#endif
       }
       CNClient.LOGGER.info("PingBypass target {} (server={})", target, PbServer.isRunning());
       ClientTickEvents.END_CLIENT_TICK.register(PbBootstrap::tick);
@@ -165,3 +176,4 @@ public final class PbBootstrap {
       }
    }
 }
+

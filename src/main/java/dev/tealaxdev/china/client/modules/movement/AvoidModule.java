@@ -61,7 +61,11 @@ public class AvoidModule extends Module {
       ChunkPos playerChunk = ClientAccess.cnclientMinecraft.player.chunkPosition();
       for (int x = -1; x <= 1; x++) {
          for (int z = -1; z <= 1; z++) {
+//#if MC_1_21_11
+            if (!chunks.hasChunk(playerChunk.x + x, playerChunk.z + z)) {
+//#else
             if (!chunks.hasChunk(playerChunk.x() + x, playerChunk.z() + z)) {
+//#endif
                return false;
             }
          }
@@ -130,3 +134,4 @@ public class AvoidModule extends Module {
       }
    }
 }
+

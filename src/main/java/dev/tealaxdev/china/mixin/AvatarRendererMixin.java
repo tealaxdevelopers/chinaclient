@@ -26,7 +26,11 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.state.CameraRenderState;
+//#else
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//#endif
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
@@ -41,6 +45,12 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(AvatarRenderer.class)
 public abstract class AvatarRendererMixin extends LivingEntityRenderer {
+//#if MC_1_21_11
+   private static final AnimationsModule avatarAnimationsModule = ClientContext.getModule(AnimationsModule.class);
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+   private static final ElytraFlyModule elytraFlyModule = ClientContext.getModule(ElytraFlyModule.class);
+//#else
+//#endif
    @Unique
    AbstractClientPlayer cachedScalingPlayer;
 
@@ -52,7 +62,11 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private void applyRemotePlayerSneakOffset(
       AvatarRenderState renderState, CallbackInfoReturnable<Vec3> callback
    ) {
+//#if MC_1_21_11
+      if (avatarAnimationsModule.isSneakingAnimationEnabled()
+//#else
       if (cnclient$AvatarRendererMixin$getAvatarAnimationsModule().isSneakingAnimationEnabled()
+//#endif
          && !ClientAccess.isLocalPlayer(
             EntityRenderStateAccess.getEntity(renderState)
          )) {
@@ -73,27 +87,48 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private void applyPlayerScaleAndSneakState(
       Args arguments, @Local(argsOnly = true) AvatarRenderState renderState
    ) {
+//#if MC_1_21_11
+      if (avatarAnimationsModule.isToggled()
+         && avatarAnimationsModule.isPlayerScalingEnabled()
+//#else
       if (cnclient$AvatarRendererMixin$getAvatarAnimationsModule().isToggled()
          && cnclient$AvatarRendererMixin$getAvatarAnimationsModule().isPlayerScalingEnabled()
+//#endif
          && this.cachedScalingPlayer != Minecraft.getInstance().player) {
          arguments.set(
             0,
             arguments.<Float>get(0)
+//#if MC_1_21_11
+               * avatarAnimationsModule.playerScaleSetting.getValue()
+//#else
                * cnclient$AvatarRendererMixin$getAvatarAnimationsModule().playerScaleSetting.getValue()
+//#endif
          );
          arguments.set(
             1,
             arguments.<Float>get(1)
+//#if MC_1_21_11
+               * avatarAnimationsModule.playerScaleSetting.getValue()
+//#else
                * cnclient$AvatarRendererMixin$getAvatarAnimationsModule().playerScaleSetting.getValue()
+//#endif
          );
          arguments.set(
             2,
             arguments.<Float>get(2)
+//#if MC_1_21_11
+               * avatarAnimationsModule.playerScaleSetting.getValue()
+//#else
                * cnclient$AvatarRendererMixin$getAvatarAnimationsModule().playerScaleSetting.getValue()
+//#endif
          );
       }
 
+//#if MC_1_21_11
+      if (avatarAnimationsModule.isSneakingAnimationEnabled()
+//#else
       if (cnclient$AvatarRendererMixin$getAvatarAnimationsModule().isSneakingAnimationEnabled()
+//#endif
          && !ClientAccess.isLocalPlayer(
             this.cachedScalingPlayer
          )) {
@@ -104,12 +139,23 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
 
    @ModifyArgs(method = "setupRotations", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V"))
    private void applySilentElytraPitch(Args arguments) {
+//#if MC_1_21_11
+      if (elytraFlyModule.isToggled()) {
+         if (elytraFlyModule.modeSetting.getValue()
+//#else
       if (cnclient$AvatarRendererMixin$getElytraFlyModule().isToggled()) {
          if (cnclient$AvatarRendererMixin$getElytraFlyModule().modeSetting.getValue()
+//#endif
                == ElytraFlyModule.ModeChoice.BOUNCE
+//#if MC_1_21_11
+            && elytraFlyModule.canStartFlightFromJump()
+            && elytraFlyModule.pitchLockSetting.getValue()
+            && elytraFlyModule.silentSetting.getValue()) {
+//#else
             && cnclient$AvatarRendererMixin$getElytraFlyModule().canStartFlightFromJump()
             && cnclient$AvatarRendererMixin$getElytraFlyModule().pitchLockSetting.getValue()
             && cnclient$AvatarRendererMixin$getElytraFlyModule().silentSetting.getValue()) {
+//#endif
             arguments.set(
                0,
                Axis.XP
@@ -126,8 +172,13 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private RenderType applyAvatarHandShaderType(
       RenderType originalType, @Local(argsOnly = true) Identifier texture
    ) {
+//#if MC_1_21_11
+      return noRenderModule.isToggled()
+            && noRenderModule.handsSetting.getValue()
+//#else
       return cnclient$AvatarRendererMixin$getNoRenderModule().isToggled()
             && cnclient$AvatarRendererMixin$getNoRenderModule().handsSetting.getValue()
+//#endif
             && ClientContext.shaderRegistry.renderingIntoTarget
          ? RenderTypes.entitySolid(texture)
          : originalType;
@@ -140,12 +191,21 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private RenderType applyAvatarHandOpacity(
       RenderType originalType, @Local(argsOnly = true) Identifier texture
    ) {
+//#if MC_1_21_11
+      return noRenderModule.getHandOpacity()
+//#else
       return cnclient$AvatarRendererMixin$getNoRenderModule().getHandOpacity()
+//#endif
             != 1.0F
          ? ClientRenderTypes.entitySolid(texture)
          : originalType;
    }
 
+//#if MC_1_21_11
+   @Inject(method = "submitNameTag(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
+   private void onAvatarNameTag(
+      AvatarRenderState renderState, PoseStack poses, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback
+//#else
 
    @Inject(
       method = "extractRenderState(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/client/renderer/entity/state/EntityRenderState;F)V",
@@ -153,16 +213,31 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    )
    private void suppressAvatarVanillaNameTag(
       Entity entity, EntityRenderState renderState, float partialTick, CallbackInfo callback
+//#endif
    ) {
+//#if MC_1_21_11
+      if (ClientContext.shaderRegistry.renderingIntoTarget) {
+         callback.cancel();
+         return;
+//#else
       boolean hide = ClientContext.shaderRegistry.renderingIntoTarget;
       if (!hide) {
          NameTagRenderEvent event = new NameTagRenderEvent(null, entity);
          ClientAccess.eventBus.post(event);
          hide = event.isCancelled();
+//#endif
       }
 
+//#if MC_1_21_11
+      Entity entity = EntityRenderStateAccess.getEntity(renderState);
+      NameTagRenderEvent event = new NameTagRenderEvent(poses, entity);
+      ClientAccess.eventBus.post(event);
+      if (event.isCancelled()) {
+         callback.cancel();
+//#else
       if (hide) {
          renderState.nameTag = null;
+//#endif
       }
    }
 
@@ -170,6 +245,8 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    protected float getShadowRadius(EntityRenderState renderState) {
       return super.getShadowRadius((LivingEntityRenderState)renderState);
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static AnimationsModule cnclient$AvatarRendererMixin$getAvatarAnimationsModule() {
       return ClientContext.getModule(AnimationsModule.class);
@@ -182,4 +259,6 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private static ElytraFlyModule cnclient$AvatarRendererMixin$getElytraFlyModule() {
       return ClientContext.getModule(ElytraFlyModule.class);
    }
+//#endif
 }
+

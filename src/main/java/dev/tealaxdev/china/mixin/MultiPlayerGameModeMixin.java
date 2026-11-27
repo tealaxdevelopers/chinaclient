@@ -7,7 +7,11 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -22,9 +26,17 @@ public class MultiPlayerGameModeMixin {
    @Final
    private Minecraft minecraft;
 
+//#if MC_1_21_11
+   @Inject(method = "handleInventoryMouseClick", at = @At("HEAD"), cancellable = true)
+//#else
    @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
+//#endif
    private void onInventoryMouseClickHead(
+//#if MC_1_21_11
+      int containerId, int slotId, int mouseButton, ClickType clickType, Player actingPlayer, CallbackInfo callback
+//#else
       int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer, CallbackInfo callback
+//#endif
    ) {
       if (this.minecraft.player == actingPlayer) {
          MultiPlayerGameModeHandleInventoryMouseClickEvent event = new MultiPlayerGameModeHandleInventoryMouseClickEvent(containerId, slotId, mouseButton, clickType);
@@ -36,9 +48,17 @@ public class MultiPlayerGameModeMixin {
       }
    }
 
+//#if MC_1_21_11
+   @Inject(method = "handleInventoryMouseClick", at = @At("TAIL"), cancellable = true)
+//#else
    @Inject(method = "handleContainerInput", at = @At("TAIL"), cancellable = true)
+//#endif
    private void onInventoryMouseClickTail(
+//#if MC_1_21_11
+      int containerId, int slotId, int mouseButton, ClickType clickType, Player actingPlayer, CallbackInfo callback
+//#else
       int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer, CallbackInfo callback
+//#endif
    ) {
       if (this.minecraft.player == actingPlayer) {
          MultiPlayerGameModeHandleInventoryMouseClickEvent.After event = new MultiPlayerGameModeHandleInventoryMouseClickEvent.After(
@@ -53,7 +73,11 @@ public class MultiPlayerGameModeMixin {
    }
 
    @Inject(
+//#if MC_1_21_11
+      method = "handleInventoryMouseClick",
+//#else
       method = "handleContainerInput",
+//#endif
       at = @At(
          value = "INVOKE",
          target = "Lnet/minecraft/network/HashedStack;create(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/network/HashedPatchMap$HashGenerator;)Lnet/minecraft/network/HashedStack;",
@@ -62,7 +86,11 @@ public class MultiPlayerGameModeMixin {
       cancellable = true
    )
    private void onInventoryMouseClickAfterStackHash(
+//#if MC_1_21_11
+      int containerId, int slotId, int mouseButton, ClickType clickType, Player actingPlayer, CallbackInfo callback
+//#else
       int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer, CallbackInfo callback
+//#endif
    ) {
       if (this.minecraft.player == actingPlayer) {
          MultiPlayerGameModeHandleInventoryMouseClickEvent.AfterStackHash event = new MultiPlayerGameModeHandleInventoryMouseClickEvent.AfterStackHash(
@@ -77,11 +105,20 @@ public class MultiPlayerGameModeMixin {
    }
 
    @WrapWithCondition(
+//#if MC_1_21_11
+      method = "handleInventoryMouseClick",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;clicked(IILnet/minecraft/world/inventory/ClickType;Lnet/minecraft/world/entity/player/Player;)V")
+//#else
       method = "handleContainerInput",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/inventory/AbstractContainerMenu;clicked(IILnet/minecraft/world/inventory/ContainerInput;Lnet/minecraft/world/entity/player/Player;)V")
+//#endif
    )
    private boolean shouldApplyContainerClick(
+//#if MC_1_21_11
+      AbstractContainerMenu menu, int slotId, int mouseButton, ClickType clickType, Player actingPlayer
+//#else
       AbstractContainerMenu menu, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer
+//#endif
    ) {
       if (this.minecraft.player == actingPlayer) {
          MultiPlayerGameModeHandleInventoryMouseClickEvent.BeforeContainerClick event = new MultiPlayerGameModeHandleInventoryMouseClickEvent.BeforeContainerClick();
@@ -93,3 +130,4 @@ public class MultiPlayerGameModeMixin {
       }
    }
 }
+

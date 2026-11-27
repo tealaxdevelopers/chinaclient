@@ -18,7 +18,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,6 +31,9 @@ import net.minecraft.world.item.equipment.Equippable;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class InventoryUtils implements ClientAccess {
+//#if MC_1_21_11
+   private static final ItemSaverModule itemSaver;
+//#else
    private static ItemSaverModule itemSaver;
    private static ItemSaverModule getItemSaver() {
       if (itemSaver == null) {
@@ -34,6 +41,7 @@ public final class InventoryUtils implements ClientAccess {
       }
       return itemSaver;
    }
+//#endif
    private static final Component enderChestScreenTitle;
 
    private InventoryUtils() {
@@ -51,7 +59,11 @@ public final class InventoryUtils implements ClientAccess {
 
    public static void swapWithHotbarSlot(int menuSlot, int hotbarSlot) {
       if (menuSlot >= 0 && hotbarSlot >= 0) {
+//#if MC_1_21_11
+         ClickType clickType = ClickType.SWAP;
+//#else
          ContainerInput clickType = ContainerInput.SWAP;
+//#endif
          clickSlot(menuSlot, hotbarSlot, clickType);
       }
    }
@@ -61,11 +73,21 @@ public final class InventoryUtils implements ClientAccess {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null || player.containerMenu != player.inventoryMenu) return;
       if (firstSlot < 36 || firstSlot > 44) {
+//#if MC_1_21_11
+         clickSlot(firstSlot, 0, ClickType.SWAP);
+         clickSlot(secondSlot, 0, ClickType.SWAP);
+         clickSlot(firstSlot, 0, ClickType.SWAP);
+//#else
          clickSlot(firstSlot, 0, ContainerInput.SWAP);
          clickSlot(secondSlot, 0, ContainerInput.SWAP);
          clickSlot(firstSlot, 0, ContainerInput.SWAP);
+//#endif
       } else {
+//#if MC_1_21_11
+         clickSlot(secondSlot, firstSlot - 36, ClickType.SWAP);
+//#else
          clickSlot(secondSlot, firstSlot - 36, ContainerInput.SWAP);
+//#endif
       }
    }
 
@@ -73,27 +95,52 @@ public final class InventoryUtils implements ClientAccess {
       if (firstSlot != -1 && secondSlot != -1) {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          if (player == null || player.containerMenu != player.inventoryMenu) return;
+//#if MC_1_21_11
+         clickSlot(firstSlot, 0, ClickType.PICKUP);
+         clickSlot(secondSlot, 0, ClickType.PICKUP);
+//#else
          clickSlot(firstSlot, 0, ContainerInput.PICKUP);
          clickSlot(secondSlot, 0, ContainerInput.PICKUP);
+//#endif
          ItemStack carriedStack = ClientAccess.cnclientMinecraft.player.containerMenu.getCarried();
          if (!carriedStack.isEmpty()) {
+//#if MC_1_21_11
+            clickSlot(firstSlot, 0, ClickType.PICKUP);
+//#else
             clickSlot(firstSlot, 0, ContainerInput.PICKUP);
+//#endif
          }
       }
    }
 
+//#if MC_1_21_11
+   public static void clickSlot(int slot, int button, ClickType clickType) {
+//#else
    public static void clickSlot(int slot, int button, ContainerInput clickType) {
+//#endif
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+//#if MC_1_21_11
+      ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(
+//#else
       ClientAccess.cnclientMinecraft.gameMode.handleContainerInput(
+//#endif
          containerId, slot, button, clickType, ClientAccess.cnclientMinecraft.player
       );
    }
 
+//#if MC_1_21_11
+   public static void clickSlot(int containerId, int slot, int button, ClickType clickType) {
+//#else
    public static void clickSlot(int containerId, int slot, int button, ContainerInput clickType) {
+//#endif
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
 
+//#if MC_1_21_11
+      gameMode.handleInventoryMouseClick(containerId, slot, button, clickType, player);
+//#else
       gameMode.handleContainerInput(containerId, slot, button, clickType, player);
+//#endif
    }
 
    public static int getSelectedSlot() {
@@ -254,8 +301,12 @@ public final class InventoryUtils implements ClientAccess {
       double bestSpeed = -1.0;
       for (int slot = 0; slot < (includeInventory ? 36 : 9); slot++) {
          ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot);
+//#if MC_1_21_11
+         if (itemSaver.isToggled() && !ItemSaverModule.isSafeToUse(stack)) continue;
+//#else
          ItemSaverModule saver = getItemSaver();
          if (saver != null && saver.isToggled() && !ItemSaverModule.isSafeToUse(stack)) continue;
+//#endif
          if (ClientAccess.cnclientMinecraft.player.isCreative() && stack.is(ItemTags.SWORDS)) continue;
          double speed = stack.getDestroySpeed(state);
          if (speed > bestSpeed || speed == bestSpeed && slot == selected) {
@@ -315,6 +366,10 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    static {
+//#if MC_1_21_11
+      itemSaver = (ItemSaverModule)ClientContext.getModule(ItemSaverModule.class);
+//#else
+//#endif
       enderChestScreenTitle = Component.translatable("container.enderchest");
    }
 
@@ -344,3 +399,4 @@ public final class InventoryUtils implements ClientAccess {
       }
    }
 }
+

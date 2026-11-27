@@ -28,7 +28,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -84,12 +88,15 @@ public class LongJumpModule extends Module {
    public void onEnable() {
       this.jumpRequested = false;
       this.spearUses = 0;
+//#if MC_1_21_11
+//#else
       // A fresh enable must start a fresh plain-jump sequence; stage/motion
       // left over from an interrupted jump corrupted the first tick.
       this.movementStage = 4;
       this.moveSpeed = 0.0D;
       this.previousHorizontalDistance = 0.0D;
       this.alternateBoost = false;
+//#endif
    }
 
    @EventHandler
@@ -149,7 +156,11 @@ public class LongJumpModule extends Module {
       if (weapon.hand() == InteractionHand.OFF_HAND) {
          int containerSlot = InventoryUtils.toMenuSlot(selectedSlot);
 
+//#if MC_1_21_11
+         InventoryUtils.clickSlot(containerSlot, 40, ClickType.SWAP);
+//#else
          InventoryUtils.clickSlot(containerSlot, 40, ContainerInput.SWAP);
+//#endif
       } else {
          InventoryUtils.swapTo(weapon);
       }
@@ -160,7 +171,11 @@ public class LongJumpModule extends Module {
       if (weapon.hand() == InteractionHand.OFF_HAND) {
          int convertedRestoreSlot = InventoryUtils.toMenuSlot(selectedSlot);
 
+//#if MC_1_21_11
+         InventoryUtils.clickSlot(convertedRestoreSlot, 40, ClickType.SWAP);
+//#else
          InventoryUtils.clickSlot(convertedRestoreSlot, 40, ContainerInput.SWAP);
+//#endif
       } else {
          InventoryUtils.swapBack(selectedSlot, weapon);
       }
@@ -305,3 +320,4 @@ public class LongJumpModule extends Module {
       }
    }
 }
+

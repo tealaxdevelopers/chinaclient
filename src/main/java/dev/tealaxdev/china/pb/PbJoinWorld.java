@@ -119,7 +119,11 @@ public final class PbJoinWorld {
       session.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
       session.send(new ClientboundPlayerAbilitiesPacket(player.getAbilities()));
       session.send(new ClientboundSetHeldSlotPacket(player.getInventory().getSelectedSlot()));
+//#if MC_1_21_11
+      session.send(new ClientboundSetTimePacket(level.getGameTime(), level.getDayTime(), true));
+//#else
       session.send(new ClientboundSetTimePacket(level.getGameTime(), java.util.Map.of()));
+//#endif
       session.send(new ClientboundSetHealthPacket(
          player.getHealth(),
          player.getFoodData().getFoodLevel(),
@@ -197,7 +201,11 @@ public final class PbJoinWorld {
       }
 
       GameProfile self = connection.getLocalGameProfile();
+//#if MC_1_21_11
+      if (!entries.containsKey(self.id())) {
+//#else
       if (self != null && !entries.containsKey(self.id())) {
+//#endif
          GameType mode = gameMode.getPlayerMode();
          entries.put(self.id(), new ClientboundPlayerInfoUpdatePacket.Entry(
             self.id(), self, true, 0, mode, null, true, 0, null
@@ -396,3 +404,4 @@ public final class PbJoinWorld {
       }
    }
 }
+

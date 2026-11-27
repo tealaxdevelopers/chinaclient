@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.blaze3d.platform.Transparency;
@@ -64,3 +65,4 @@ public class MaterialInfoMixin {
    }
 
 }
+//#endif

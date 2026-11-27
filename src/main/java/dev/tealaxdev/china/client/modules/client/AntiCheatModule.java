@@ -46,13 +46,21 @@ import net.minecraft.network.protocol.game.ClientboundSetPlayerInventoryPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.item.ItemStack;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.item.ItemStackTemplate;
+//#endif
 import net.minecraft.world.item.component.BundleContents;
 import net.minecraft.world.item.component.ItemContainerContents;
 
 public class AntiCheatModule extends PermanentModule {
+//#if MC_1_21_11
+   public static SpeedMineModule speedMineModule;
+   public static VelocityModule velocityModule;
+//#else
    public static volatile SpeedMineModule speedMineModule;
    public static volatile VelocityModule velocityModule;
+//#endif
    public static final float ROTATION_JITTER_STEP;
    public final Setting<Boolean> value2b2tSetting;
    private final Setting<Boolean> limiterSetting;
@@ -121,9 +129,12 @@ public class AntiCheatModule extends PermanentModule {
          return false;
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+//#else
       if (player == null) {
          return false;
       }
+//#endif
       if (player.isShiftKeyDown()) {
          return false;
       }
@@ -158,29 +169,48 @@ public class AntiCheatModule extends PermanentModule {
       if (ProtocolCompatibility.getTargetVersion().olderEq_1_20_6() || this.silentRotationWarningShown) {
          return;
       }
+//#if MC_1_21_11
+      String message = ClientContext.languageTable.getTranslationOrDefault(
+         "anticheat.SilentRotationsWarning",
+         "Rotations mode \"Silent\" works only when you have ViaFabric(Plus) set to version 1.17 - 1.20.6."
+      );
+//#else
       String fallbackMessage = "Rotations mode \"Silent\" works only when you have ViaFabric(Plus) set to version 1.17 - 1.20.6.";
       String message = ClientContext.languageTable != null
          ? ClientContext.languageTable.getTranslationOrDefault("anticheat.SilentRotationsWarning", fallbackMessage)
          : fallbackMessage;
+//#endif
       ChatUtils.printChat(Component.literal(message), ChatUtils.DEFAULT_SIGNATURE, ChatUtils.MessagePriority.HIGH);
       this.silentRotationWarningShown = true;
    }
 
+//#if MC_1_21_11
+   static {
+//#else
    public static SpeedMineModule getSpeedMineModule() {
       if (speedMineModule == null) {
          speedMineModule = ClientContext.getModule(SpeedMineModule.class);
       }
       return speedMineModule;
    }
+//#endif
 
+//#if MC_1_21_11
+      speedMineModule = ClientContext.getModule(SpeedMineModule.class);
+      velocityModule = ClientContext.getModule(VelocityModule.class);
+//#else
    public static VelocityModule getVelocityModule() {
       if (velocityModule == null) {
          velocityModule = ClientContext.getModule(VelocityModule.class);
       }
       return velocityModule;
    }
+//#endif
 
+//#if MC_1_21_11
+//#else
    static {
+//#endif
       double exponent = 3.0D;
       double base = 0.20000000298023224D;
       double basePower = Math.pow(base, exponent);
@@ -204,23 +234,45 @@ public class AntiCheatModule extends PermanentModule {
             DataComponentType<ItemContainerContents> containerType = DataComponents.CONTAINER;
             ItemContainerContents containerContents = stack.get(containerType);
             if (bundleContents != null) {
+//#if MC_1_21_11
+               List<ItemStack> items = bundleContents.items;
+//#else
                // 26.1.2: BundleContents stores ItemStackTemplates; reverse via live copies
                // (same visible behavior: bundles inside are flipped, then order reversed).
                List<ItemStack> copiedItems = bundleContents.itemCopyStream().toList();
+//#endif
                Consumer<ItemStack> action = this::reverseBundleContents;
+//#if MC_1_21_11
+               items.forEach(action);
+               Stream<ItemStack> itemCopies = bundleContents.itemCopyStream();
+               List<ItemStack> copiedItems = itemCopies.toList();
+//#else
                copiedItems.forEach(action);
+//#endif
                List<ItemStack> reversedItems = copiedItems.reversed();
                DataComponentType<BundleContents> replacementType = DataComponents.BUNDLE_CONTENTS;
+//#if MC_1_21_11
+               BundleContents replacement = new BundleContents(reversedItems);
+//#else
                BundleContents replacement = new BundleContents(
                   reversedItems.stream().map(ItemStackTemplate::fromNonEmptyStack).toList()
                );
+//#endif
                stack.set(replacementType, replacement);
             } else if (containerContents != null) {
+//#if MC_1_21_11
+               net.minecraft.core.NonNullList<ItemStack> items = containerContents.items;
+//#else
                List<ItemStack> copiedItems = containerContents.allItemsCopyStream().toList();
+//#endif
                Consumer<ItemStack> action = this::reverseBundleContents;
+//#if MC_1_21_11
+               items.forEach(action);
+//#else
                copiedItems.forEach(action);
                List<ItemStack> reversedItems = copiedItems.reversed();
                stack.set(containerType, ItemContainerContents.fromItems(reversedItems));
+//#endif
             }
 
             return;
@@ -240,13 +292,23 @@ public class AntiCheatModule extends PermanentModule {
          this.sneakResyncTicks--;
          if (this.sneakResyncTicks == 0) {
             PlayerStateTracker playerStateSnapshot = ClientContext.playerStateTracker;
+//#if MC_1_21_11
+
+            playerStateSnapshot.setSneaking(true);
+//#else
             if (playerStateSnapshot != null) {
                playerStateSnapshot.setSneaking(true);
             }
+//#endif
             playerStateSnapshot = ClientContext.playerStateTracker;
+//#if MC_1_21_11
+
+            playerStateSnapshot.setSneaking(false);
+//#else
             if (playerStateSnapshot != null) {
                playerStateSnapshot.setSneaking(false);
             }
+//#endif
          }
       }
 
@@ -391,10 +453,19 @@ public class AntiCheatModule extends PermanentModule {
    }
 
    public static void bindReferencedModules(ModuleRegistry modules) {
+//#if MC_1_21_11
+      speedMineModule = (SpeedMineModule)modules.getModule(
+         SpeedMineModule.class
+      );
+      velocityModule = (VelocityModule)modules.getModule(
+         VelocityModule.class
+      );
+//#else
       if (modules != null) {
          speedMineModule = (SpeedMineModule)modules.getModule(SpeedMineModule.class);
          velocityModule = (VelocityModule)modules.getModule(VelocityModule.class);
       }
+//#endif
    }
 
    public AntiCheatModule() {
@@ -432,3 +503,4 @@ public class AntiCheatModule extends PermanentModule {
    }
 
 }
+

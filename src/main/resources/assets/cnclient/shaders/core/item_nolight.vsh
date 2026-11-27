@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 #version 330
 
 #moj_import <minecraft:fog.glsl>
@@ -35,3 +36,4 @@ void main() {
 
     texCoord0 = UV0;
 }
+//#endif

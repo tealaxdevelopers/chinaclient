@@ -6,7 +6,10 @@ import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//#endif
 import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -24,7 +27,11 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.state.CameraRenderState;
+//#else
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//#endif
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -36,6 +43,9 @@ import org.lwjgl.opengl.GL32C;
 public final class RenderUtils implements ClientAccess {
    public static final RenderUtils INSTANCE = new RenderUtils();
    public static final Matrix4f WORLD_PROJECTION_MATRIX = new Matrix4f();
+//#if MC_1_21_11
+   private static final int[] renderColor = new int[4];
+//#else
    // MC 26.1.2: renderColor DEBE iniciarse en blanco opaco. El estado zeros
    // (arranque sin setear) hacia que RenderTypeColorMixin multiplicara el
    // color de TODO RenderType.draw por alpha 0: el bake de los slots del
@@ -43,6 +53,7 @@ public final class RenderUtils implements ClientAccess {
    // cacheado para siempre. Los paths que setean/restauran el color no
    // cambian su semantica con este default.
    private static final int[] renderColor = {255, 255, 255, 255};
+//#endif
    private static float partialTick;
    private static boolean inverseViewBobbing;
 
@@ -59,23 +70,44 @@ public final class RenderUtils implements ClientAccess {
       return ClientAccess.cnclientMinecraft.renderBuffers().bufferSource();
    }
 
+//#if MC_1_21_11
+//#else
    private static Boolean vulkanActive = null;
 
+//#endif
    public static boolean isVulkan() {
+//#if MC_1_21_11
+      // Mod listesi bu noktada henüz tamamlanmamış olabiliyor; class varlığı
+      // kesin bir ikinci sinyal.
+      if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")) {
+         return true;
+//#else
       if (vulkanActive == null) {
          // The mod list may not be complete this early; class presence is a
          // reliable second signal.
          vulkanActive = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")
             || isClassPresent("vulkanmod.VulkanMod");
+//#endif
       }
+//#if MC_1_21_11
+//#else
       return vulkanActive;
    }
 
    private static boolean isClassPresent(String name) {
+//#endif
       try {
+//#if MC_1_21_11
+         Class.forName("net.vulkanmod.Initializer", false, RenderUtils.class.getClassLoader());
+//#else
          Class.forName(name, false, RenderUtils.class.getClassLoader());
+//#endif
          return true;
+//#if MC_1_21_11
+      } catch (Throwable ignored) {
+//#else
       } catch (ClassNotFoundException | LinkageError ignored) {
+//#endif
          return false;
       }
    }
@@ -120,7 +152,11 @@ public final class RenderUtils implements ClientAccess {
       double entityY = Mth.lerp(partialTick, entity.yOld, entity.getY());
       double entityZ = Mth.lerp(partialTick, entity.zOld, entity.getZ());
       EntityRenderState renderState = dispatcher.extractEntity(entity, partialTick);
+//#if MC_1_21_11
+      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+//#else
       CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+//#endif
       dispatcher.submit(
          renderState,
          cameraRenderState,
@@ -192,13 +228,20 @@ public final class RenderUtils implements ClientAccess {
    public static void applyInverseViewBobbing(PoseStack poses, float partialTick) {
       inverseViewBobbing = true;
       if (ClientAccess.cnclientMinecraft.options.bobView().get()) {
+//#if MC_1_21_11
+//#else
          // MC 26.1.2: bobView consume CameraRenderState (interpolacion y
          // walk distance viven en el estado extraido); el partialTick del
          // argumento persiste por paridad de API pero ya no se reubica.
          CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer
             .getGameRenderState().levelRenderState.cameraRenderState;
+//#endif
          ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
+//#if MC_1_21_11
+            .cnclient$bobView(poses, partialTick);
+//#else
             .cnclient$bobView(cameraState, poses);
+//#endif
       }
 
       inverseViewBobbing = false;
@@ -380,6 +423,8 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public void flushEntities() {
+//#if MC_1_21_11
+//#else
       // 26.1.2: durante extractGui el pintado real ocurre en el dren; si hay
       // deferral activo, el flush se rejugua como TaskAction para conservar el
       // orden frente a quads/texto del dren (los items quedaban bajo el fondo
@@ -393,6 +438,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    private void doFlushEntities() {
+//#endif
       ClientAccess.cnclientMinecraft.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
       ClientAccess.cnclientMinecraft.renderBuffers().bufferSource().endBatch();
    }
@@ -442,3 +488,4 @@ public final class RenderUtils implements ClientAccess {
    }
 
 }
+

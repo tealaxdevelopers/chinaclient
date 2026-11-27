@@ -134,8 +134,20 @@ public class ChamsModule extends Module {
    private boolean renderingBaseModel;
 
    static {
+//#if MC_1_21_11
+
+//#else
+//#endif
       SHINE_TEXTURE = Identifier.fromNamespaceAndPath("cnclient-mount", "textures/shine.png");
       GLINT_COLOR_VECTOR = new Vector3f(1.0F, 1.0F, 1.0F);
+//#if MC_1_21_11
+      autoCrystalModule = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+      noRenderModule = (NoRenderModule)ClientContext.getModule(NoRenderModule.class);
+      animationsModule = (AnimationsModule)ClientContext.getModule(AnimationsModule.class);
+      freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
+      colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
+//#else
+//#endif
       renderingShineModels = false;
       renderingGlintBatch = false;
    }
@@ -201,9 +213,12 @@ public class ChamsModule extends Module {
 
    @EventHandler(priority = -1000)
    private void onWorldRenderFinished(WorldRenderEvent.Main event) {
+//#if MC_1_21_11
+//#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
          return;
       }
+//#endif
       Boolean bloomValue = this.bloomSetting.getValue();
       if (bloomValue || this.blendSetting.getValue()) {
          EntityChamsRenderer.flush();
@@ -310,6 +325,20 @@ public class ChamsModule extends Module {
          double previousSpeed = ((Double)optionSnapshot.get());
          OptionInstance glintStrengthOption = ClientAccess.cnclientMinecraft.options.glintStrength();
          double previousStrength = ((Double)glintStrengthOption.get());
+//#if MC_1_21_11
+         OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+         double requestedSpeed = (this.speedSetting.getValue()).doubleValue();
+         GameOptionsOverrides.forceSetOptionValue(speedOption, requestedSpeed);
+         double capturedStrength = (this.strengthSetting.getValue()).floatValue();
+         this.updateGlobalGlintStrength(capturedStrength);
+         renderingGlintBatch = true;
+         MeshDrawContext.setRenderType(ClientRenderTypes.shineGlint());
+         buffer.draw();
+         renderingGlintBatch = false;
+         this.updateGlobalGlintStrength(previousStrength);
+         speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+         speedOption.set(previousSpeed);
+//#else
          try {
             OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
             double requestedSpeed = (this.speedSetting.getValue()).doubleValue();
@@ -325,6 +354,7 @@ public class ChamsModule extends Module {
             OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
             speedOption.set(previousSpeed);
          }
+//#endif
       }
    }
 
@@ -341,9 +371,12 @@ public class ChamsModule extends Module {
    }
 
    public boolean shouldRenderEntity(Entity entity, boolean checkRange) {
+//#if MC_1_21_11
+//#else
       if (entity == null) {
          return false;
       }
+//#endif
       if (LogoutSpotsModule.isRenderingTexturedModel()) {
          return false;
       }
@@ -418,9 +451,12 @@ public class ChamsModule extends Module {
    }
 
    public boolean shouldRenderThroughWalls(Entity entity) {
+//#if MC_1_21_11
+//#else
       if (entity == null) {
          return false;
       }
+//#endif
       if (this.isToggled()) {
          Boolean xQZValue = this.xQZSetting.getValue();
          if (xQZValue) {
@@ -431,9 +467,12 @@ public class ChamsModule extends Module {
    }
 
    public float getDistanceFade(Entity entity) {
+//#if MC_1_21_11
+//#else
       if (entity == null) {
          return 1.0F;
       }
+//#endif
       float fadePercent = (this.fadeRadiusSetting.getValue()).intValue();
       float fadeStart = fadePercent / 1e+02F;
       Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
@@ -445,10 +484,14 @@ public class ChamsModule extends Module {
          return 1.0F;
       } else {
          relativeDistance -= fadeStart;
+//#if MC_1_21_11
+         double unclampedFade = relativeDistance / (1.0F - fadeStart);
+//#else
          double fadeSpan = 1.0D - fadeStart;
          double unclampedFade = fadeSpan <= 0.0D
             ? (relativeDistance > 0.0D ? 1.0D : 0.0D)
             : relativeDistance / fadeSpan;
+//#endif
          double fadeFraction = unclampedFade;
          return (float)(1.0D - Mth.clamp(fadeFraction, 0.0D, 1.0D));
       }
@@ -467,7 +510,11 @@ public class ChamsModule extends Module {
       OptionInstance filteringOption = ClientAccess.cnclientMinecraft.options.textureFiltering();
       boolean rgssFiltering = filteringOption.get() == TextureFilteringMethod.RGSS;
       Options currentOptions = ClientAccess.cnclientMinecraft.options;
+//#if MC_1_21_11
+      globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness(), camera, rgssFiltering);
+//#else
       globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness(), camera.position(), rgssFiltering);
+//#endif
    }
 
    private static Setting<ChamsStyle> getStyleSetting(ChamsModule owner, Entity entity) {
@@ -627,7 +674,11 @@ public class ChamsModule extends Module {
             relationColorSetting = colorsModule.enemyColorSetting;
             break;
          default:
+//#if MC_1_21_11
+            throw new MatchException(null, null);
+//#else
             throw new IllegalStateException("unexpected");
+//#endif
       }
       Setting<Color> colorSetting = relationColorSetting;
       Boolean friendsValue = this.friendsSetting.getValue();
@@ -714,9 +765,12 @@ public class ChamsModule extends Module {
 
    @EventHandler(priority = 200)
    private void onWorldRenderStarted(WorldRenderEvent.BeforeBufferSource event) {
+//#if MC_1_21_11
+//#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
          return;
       }
+//#endif
       EntityCullingOverrides.disableCulling();
       Iterator<Entity> entityIterator = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
       while (entityIterator.hasNext()) {
@@ -725,6 +779,22 @@ public class ChamsModule extends Module {
             Boolean shineValue = this.shineSetting.getValue();
             if (shineValue) {
                renderingShineModels = true;
+//#if MC_1_21_11
+               (event.getPoseStack()).pushPose();
+               RenderUtils.setRenderColor(
+                  1.0F, 1.0F, 1.0F,1.0F);
+               RenderUtils.applyCameraRotation(
+                  event.getPoseStack()
+               );
+               EntityChamsRenderer.setRelation(
+                  this.getEntityRelation(entity)
+               );
+               EntityChamsRenderer.renderEntity(
+                  event.getPoseStack(), entity
+               );
+               (event.getPoseStack()).popPose();
+               renderingShineModels = false;
+//#else
                event.getPoseStack().pushPose();
                try {
                   RenderUtils.setRenderColor(
@@ -744,6 +814,7 @@ public class ChamsModule extends Module {
                   // render layer, which hides armor and held items globally.
                   renderingShineModels = false;
                }
+//#endif
             }
          }
       }
@@ -769,12 +840,15 @@ public class ChamsModule extends Module {
       ChamsColorProvider.bindModuleRegistry(modules);
    }
 
+//#if MC_1_21_11
+//#else
    @Override
    public void onDisable() {
       renderingShineModels = false;
       renderingGlintBatch = false;
    }
 
+//#endif
    public ChamsModule() {
       super("Chams", "Wallhack on entities.", ModuleCategory.RENDER, new String[0]);
       this.cullingSetting = this.add(new BooleanSetting("Culling", false));
@@ -845,3 +919,4 @@ public class ChamsModule extends Module {
    }
 
 }
+

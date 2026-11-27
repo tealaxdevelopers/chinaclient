@@ -130,8 +130,13 @@ public final class ObstaclePasserModule extends Module {
       ChunkPos capturedChunk = ClientAccess.cnclientMinecraft.player.chunkPosition();
 
       if (!ChunkPos.rangeClosed(capturedChunk, 2).allMatch(chunk -> {
+//#if MC_1_21_11
+         int chunkZ = chunk.z;
+         int chunkX = chunk.x;
+//#else
          int chunkZ = chunk.z();
          int chunkX = chunk.x();
+//#endif
          return chunkSource.hasChunk(chunkX, chunkZ);
       })) {
          if (this.onlyLoadedSetting.getValue()) {
@@ -327,9 +332,12 @@ public final class ObstaclePasserModule extends Module {
    @Override
    public void onDisable() {
       ClientContext.baritoneBridge.cancelPathing();
+//#if MC_1_21_11
+//#else
       // isElytraPassActive() stayed true forever after the first completed
       // pass because this flag was only ever set, never cleared.
       this.elytraPassActive = false;
+//#endif
       if (this.pathWasActive) {
          if (autoArmor.isToggled()) {
             autoArmor.elytraSetting.setValue(true);
@@ -490,3 +498,4 @@ public final class ObstaclePasserModule extends Module {
       this.alignSetting.setChangeCallback(() -> this.alignmentDirection = null);
    }
 }
+

@@ -21,7 +21,11 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.Type;
@@ -36,10 +40,15 @@ public class InventoryTweaksModule extends Module {
    public final Setting<Boolean> fastArmorSetting;
    public final Setting<Boolean> bundleTweaksSetting;
    public final Setting<Boolean> xCarryTweaksSetting;
+//#if MC_1_21_11
+//#else
    private final Setting<Boolean> noOffhandSwapSetting;
+//#endif
    private int lastQuickMovedSlotId;
 
    @EventHandler
+//#if MC_1_21_11
+//#else
    private void onSwapOffhandKey(InputPressEvent event) {
       if (!this.noOffhandSwapSetting.getValue() || this.isWorldUnavailable() || event.isMouse()) return;
       if (ClientAccess.cnclientMinecraft.screen != null) return;
@@ -49,6 +58,7 @@ public class InventoryTweaksModule extends Module {
    }
 
    @EventHandler
+//#endif
    private void onDropKey(InputPressEvent event) {
       if (!this.lockSlotSetting.getValue() || this.isWorldUnavailable() || event.isMouse()) return;
       var dropKey = ((KeyMappingAccessor)ClientAccess.cnclientMinecraft.options.keyDrop).getKey();
@@ -127,9 +137,17 @@ public class InventoryTweaksModule extends Module {
          MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
          int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
          int clickedSlotId = this.getClickSlotId(focusedSlot);
+//#if MC_1_21_11
+         ClickType clickType = ClickType.QUICK_MOVE;
+//#else
          ContainerInput clickType = ContainerInput.QUICK_MOVE;
+//#endif
          LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         gameMode.handleInventoryMouseClick(containerId, clickedSlotId, mouseButton, clickType, clickPlayer);
+//#else
          gameMode.handleContainerInput(containerId, clickedSlotId, mouseButton, clickType, clickPlayer);
+//#endif
          this.lastQuickMovedSlotId = this.getClickSlotId(focusedSlot);
       }
    }
@@ -145,7 +163,11 @@ public class InventoryTweaksModule extends Module {
       this.fastArmorSetting = this.add(new BooleanSetting("FastArmor", false));
       this.bundleTweaksSetting = this.add(new BooleanSetting("BundleTweaks", false));
       this.xCarryTweaksSetting = this.add(new BooleanSetting("XCarryTweaks", true));
+//#if MC_1_21_11
+//#else
       this.noOffhandSwapSetting = this.add(new BooleanSetting("NoOffhandSwap", false));
+//#endif
    }
 
 }
+

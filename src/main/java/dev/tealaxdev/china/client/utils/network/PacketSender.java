@@ -10,8 +10,12 @@ import net.minecraft.core.Direction;
 import net.minecraft.network.Connection;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.protocol.Packet;
+//#if MC_1_21_11
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+//#else
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Pos;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.PosRot;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.Rot;
@@ -92,17 +96,33 @@ public final class PacketSender implements ClientAccess {
    }
 
    public static void sendAttack(int entityId) {
+//#if MC_1_21_11
+      FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+      buffer.writeVarInt(entityId);
+      buffer.writeVarInt(1);
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      boolean sneaking = player.isShiftKeyDown();
+      buffer.writeBoolean(sneaking);
+      ServerboundInteractPacket packet = new ServerboundInteractPacket(buffer);
+      send(packet);
+//#else
       // 26.1.2: ATTACK es un packet dedicado ServerboundAttackPacket(entityId).
       // El record interact (hand/location) solo cubre interact/interact-at; su
       // codec no acepta nulls, asi que el viejo attack "aplanado" con hand=null
       // lanzaba EncoderException al codificar y el servidor integrado cerraba
       // la conexion (kick "Internal Exception ... serverbound/minecraft:interact").
       send(new ServerboundAttackPacket(entityId));
+//#endif
    }
 
    public static void sendPlayerAction(
       Action action, BlockPos position, Direction direction
    ) {
+//#if MC_1_21_11
+      int sequenceSnapshot;
+      if (action == Action.ABORT_DESTROY_BLOCK) {
+         sequenceSnapshot = 0;
+//#else
       // 26.1.2: only the destroy-block handshake carries a prediction sequence.
       // Vanilla sends START/STOP_DESTROY_BLOCK with the 4-arg constructor and
       // every other action (ABORT, RELEASE_USE_ITEM, SWAP, STAB, drops) with the
@@ -110,9 +130,19 @@ public final class PacketSender implements ClientAccess {
       // global counter shared with movement packets.
       if (action == Action.START_DESTROY_BLOCK || action == Action.STOP_DESTROY_BLOCK) {
          send(new ServerboundPlayerActionPacket(action, position, direction, nextPredictionSequence()));
+//#endif
       } else {
+//#if MC_1_21_11
+         sequenceSnapshot = nextPredictionSequence();
+//#else
          send(new ServerboundPlayerActionPacket(action, position, direction));
+//#endif
       }
+//#if MC_1_21_11
+
+      send(new ServerboundPlayerActionPacket(action, position, direction, sequenceSnapshot));
+//#else
+//#endif
    }
 
    public static void markImportant(Packet packet) {
@@ -147,11 +177,15 @@ public final class PacketSender implements ClientAccess {
    }
 
    public static void send(Packet packet) {
+//#if MC_1_21_11
+      ClientAccess.cnclientMinecraft.player.connection.send(packet);
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (packet == null || player == null || player.connection == null) {
          return;
       }
       player.connection.send(packet);
+//#endif
    }
 
    public static int nextPredictionSequence() {
@@ -160,6 +194,16 @@ public final class PacketSender implements ClientAccess {
 
    public static void sendDirect(Packet packet) {
       if (packet != null) {
+//#if MC_1_21_11
+         Connection connection = ClientAccess.cnclientMinecraft.player.connection.getConnection();
+         if (connection.isConnected()) {
+            connection.sentPackets++;
+            if (connection.channel.eventLoop().inEventLoop()) {
+               connection.channel.writeAndFlush(packet);
+            } else {
+               connection.channel.eventLoop().execute(() -> connection.channel.writeAndFlush(packet));
+            }
+//#else
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          if (player == null || player.connection == null) {
             return;
@@ -173,6 +217,7 @@ public final class PacketSender implements ClientAccess {
             connection.channel.writeAndFlush(packet);
          } else {
             connection.channel.eventLoop().execute(() -> connection.channel.writeAndFlush(packet));
+//#endif
          }
       }
    }
@@ -211,3 +256,4 @@ public final class PacketSender implements ClientAccess {
    }
 
 }
+

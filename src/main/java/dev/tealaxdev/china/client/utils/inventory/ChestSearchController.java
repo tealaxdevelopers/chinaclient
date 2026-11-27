@@ -17,7 +17,11 @@ import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
@@ -69,8 +73,13 @@ public class ChestSearchController {
       if (query == null || query.isEmpty() || stack.isEmpty()) return false;
       if (!stack.getItem().getDescriptionId().contains("shulker_box")) return false;
       ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
+//#if MC_1_21_11
+      if (contents == null || contents.stream().toList().size() != 27) return false;
+      for (ItemStack containedStack : contents.stream().toList()) {
+//#else
       if (contents == null || contents.allItemsCopyStream().toList().size() != 27) return false;
       for (ItemStack containedStack : contents.allItemsCopyStream().toList()) {
+//#endif
          if (!namesMatch(containedStack, query)) return false;
       }
       return true;
@@ -121,7 +130,11 @@ public class ChestSearchController {
    private static boolean matchesContainerContents(ItemStack stack, String query) {
       ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
       if (contents != null) {
+//#if MC_1_21_11
+         for (ItemStack containedStack : contents.nonEmptyItems()) {
+//#else
          for (ItemStack containedStack : contents.nonEmptyItemCopyStream().toList()) {
+//#endif
             if (namesMatch(containedStack, query)) return true;
          }
       }
@@ -131,7 +144,11 @@ public class ChestSearchController {
    private static boolean matchesBundleContents(ItemStack stack, String query) {
       BundleContents contents = stack.get(DataComponents.BUNDLE_CONTENTS);
       if (contents != null) {
+//#if MC_1_21_11
+         for (ItemStack containedStack : contents.itemsCopy()) {
+//#else
          for (ItemStack containedStack : contents.itemCopyStream().toList()) {
+//#endif
             if (namesMatch(containedStack, query)) return true;
          }
       }
@@ -145,7 +162,11 @@ public class ChestSearchController {
       return predicate.test(searchableName, query);
    }
 
+//#if MC_1_21_11
+   public void onDrawGui(GuiGraphics graphics, Screen screen, PoseStack poseStack, float mouseX, float mouseY, float partialTick) {
+//#else
    public void onDrawGui(GuiGraphicsExtractor graphics, Screen screen, PoseStack poseStack, float mouseX, float mouseY, float partialTick) {
+//#endif
       if (!chestSearchBarModule.isToggled() || searchBox == null) return;
       poseStack.pushPose();
       graphics.nextStratum();
@@ -176,12 +197,23 @@ public class ChestSearchController {
          searchBox.setTextColor(-1);
       }
       graphics.fill(searchBox.getX() + 2, searchBox.getY(), searchBox.getRight(), searchBox.getBottom(), BACKGROUND_COLOR);
+//#if MC_1_21_11
+      graphics.hLine(searchBox.getX() + 2, searchBox.getRight(), searchBox.getBottom(), -1);
+      graphics.vLine(searchBox.getRight(), searchBox.getY(), searchBox.getBottom(), -1);
+//#else
       graphics.horizontalLine(searchBox.getX() + 2, searchBox.getRight(), searchBox.getBottom(), -1);
       graphics.verticalLine(searchBox.getRight(), searchBox.getY(), searchBox.getBottom(), -1);
+//#endif
       graphics.nextStratum();
+//#if MC_1_21_11
+      graphics.hLine(searchBox.getX() + 2, searchBox.getRight(), searchBox.getY(), BORDER_COLOR);
+      graphics.vLine(searchBox.getX() + 2, searchBox.getY(), searchBox.getBottom() + 1, BORDER_COLOR);
+      searchBox.render(graphics, (int)mouseX, (int)mouseY, partialTick);
+//#else
       graphics.horizontalLine(searchBox.getX() + 2, searchBox.getRight(), searchBox.getY(), BORDER_COLOR);
       graphics.verticalLine(searchBox.getX() + 2, searchBox.getY(), searchBox.getBottom() + 1, BORDER_COLOR);
       searchBox.extractWidgetRenderState(graphics, (int)mouseX, (int)mouseY, partialTick);
+//#endif
       poseStack.popPose();
    }
 
@@ -215,7 +247,12 @@ public class ChestSearchController {
          searchBox.setMaxLength(32);
          searchBox.setBordered(true);
          searchBox.setResponder(newText -> text = newText);
+//#if MC_1_21_11
+         Screens.getButtons(screen).add(searchBox);
+//#else
          Screens.getWidgets(screen).add(searchBox);
+//#endif
       }
    }
 }
+

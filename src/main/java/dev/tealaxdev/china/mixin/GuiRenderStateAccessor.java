@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 package dev.tealaxdev.china.mixin;
 
 import java.util.Set;
@@ -10,3 +11,4 @@ public interface GuiRenderStateAccessor {
    @Accessor("itemModelIdentities")
    Set<Object> getItemModelIdentities();
 }
+//#endif

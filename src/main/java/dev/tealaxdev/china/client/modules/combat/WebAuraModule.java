@@ -11,7 +11,10 @@ import dev.tealaxdev.china.client.managers.HoleManager;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.managers.MovementPredictionManager;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.utils.movement.LandingPredictor;
+//#endif
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
@@ -43,6 +46,8 @@ import net.minecraft.world.phys.Vec3;
 public class WebAuraModule extends PlacementModule {
    private static MultiTaskModule multiTask;
    private static SpeedMineModule speedMine;
+//#if MC_1_21_11
+//#else
 
    private static MultiTaskModule getMultiTask() {
       if (multiTask == null) {
@@ -57,6 +62,7 @@ public class WebAuraModule extends PlacementModule {
       }
       return speedMine;
    }
+//#endif
    private final Setting<Float> rangeSetting;
    private final Setting<Boolean> alternativeSetting;
    private final Setting<Boolean> ignoreNakedsSetting;
@@ -66,7 +72,10 @@ public class WebAuraModule extends PlacementModule {
    private final Setting<Boolean> selfSafetySetting;
    private final Setting<Boolean> extrapolationSetting;
    private final Setting<Integer> ticksSetting;
+//#if MC_1_21_11
+//#else
    private final Setting<Boolean> landingSetting;
+//#endif
    private final Setting<Boolean> positionsSetting;
    private final Setting<Boolean> headSetting;
    private final Setting<Boolean> legsSetting;
@@ -97,6 +106,14 @@ public class WebAuraModule extends PlacementModule {
       return InventoryUtils.findSwapSlot(Items.COBWEB, this.alternativeSetting.getValue());
    }
 
+//#if MC_1_21_11
+   static {
+      multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
+      speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+   }
+
+//#else
+//#endif
    @Override
    public String getInfo() {
       if (this.target != null) {
@@ -107,8 +124,11 @@ public class WebAuraModule extends PlacementModule {
    }
 
    private boolean isSafeForSelf(BlockPos position) {
+//#if MC_1_21_11
+//#else
       // Self off: never place into a position that intersects our own player,
       // even when the legacy SelfSafety extrapolation check is disabled.
+//#endif
       AABB placementBounds = new AABB(position);
       if (!this.selfSetting.getValue()) {
          return !ClientAccess.cnclientMinecraft.player.getBoundingBox().intersects(placementBounds);
@@ -139,10 +159,19 @@ public class WebAuraModule extends PlacementModule {
    }
 
    @Override
+//#if MC_1_21_11
+
+//#else
+//#endif
    protected void onPlacementAttempt(BlockPos position, boolean ignoredResult) {
+//#if MC_1_21_11
+      if (position.equals(speedMine.getRebreakPos())) {
+         SpeedMineModule.clearRebreakAndReset(speedMine);
+//#else
       SpeedMineModule sm = getSpeedMine();
       if (sm != null && position != null && position.equals(sm.getRebreakPos())) {
          SpeedMineModule.clearRebreakAndReset(sm);
+//#endif
       }
    }
 
@@ -213,17 +242,29 @@ public class WebAuraModule extends PlacementModule {
    }
 
    @Override
+//#if MC_1_21_11
+
+//#else
+//#endif
    public List getPlacementPositions() {
+//#if MC_1_21_11
+//#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
          return Collections.emptyList();
       }
+//#endif
       this.target = this.findNearestTarget();
       if (this.target != null) {
+//#if MC_1_21_11
+         if (!multiTask.shouldPauseModule(this)) {
+            ArrayList positions = new ArrayList();
+//#else
          MultiTaskModule mt = getMultiTask();
          if (mt != null && mt.shouldPauseModule(this)) {
             return Collections.emptyList();
          }
          ArrayList positions = new ArrayList();
+//#endif
 
             AABB bounds = this.target.getBoundingBox();
 
@@ -237,6 +278,11 @@ public class WebAuraModule extends PlacementModule {
                bounds = extrapolatorSnapshot.getPredictedBoundingBox(targetSnapshot, extrapolationTicks);
             }
 
+//#if MC_1_21_11
+            BlockPos basePosition = BlockPos.containing(
+               BoundingBoxUtils.getBottomCenter(bounds)
+            );
+//#else
             BlockPos landingPosition = null;
             if (this.landingSetting.getValue() && (!this.target.onGround() || this.target.isFallFlying())) {
                landingPosition = LandingPredictor.predictFeetBlock(this.target);
@@ -244,16 +290,27 @@ public class WebAuraModule extends PlacementModule {
             BlockPos basePosition = landingPosition != null
                ? landingPosition
                : BlockPos.containing(BoundingBoxUtils.getBottomCenter(bounds));
+//#endif
 
             if (this.legsSetting.getValue()) {
+//#if MC_1_21_11
+               double minimumY = bounds.minY;
+               if (minimumY - basePosition.getY()
+                  <= MathConstants.ONE_HALF) {
+                  positions.add(basePosition.below());
+//#else
                if (landingPosition != null) {
+//#endif
                   positions.add(basePosition);
+//#if MC_1_21_11
+//#else
                } else {
                   double minimumY = bounds.minY;
                   if (minimumY - basePosition.getY() <= MathConstants.ONE_HALF) {
                      positions.add(basePosition.below());
                      positions.add(basePosition);
                   }
+//#endif
                }
             }
 
@@ -273,16 +330,28 @@ public class WebAuraModule extends PlacementModule {
 
                return true;
             });
+//#if MC_1_21_11
+//#else
             Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
             positions.removeIf((Predicate<BlockPos>)candidatePosition ->
                !WorldUtils.canSee(eyePosition, candidatePosition.getCenter())
             );
+//#endif
             return positions;
          }
+//#if MC_1_21_11
+//#else
 
          return Collections.emptyList();
+//#endif
       }
 
+//#if MC_1_21_11
+      return Collections.emptyList();
+   }
+
+//#else
+//#endif
    public static void bindModules(ModuleRegistry modules) {
       multiTask = (MultiTaskModule)modules.getModule(
          MultiTaskModule.class
@@ -304,7 +373,10 @@ public class WebAuraModule extends PlacementModule {
       this.extrapolationSetting = this.add(new BooleanSetting("Extrapolation", true).markVisibilityDependency());
       this.ticksSetting = this.add(new NumberSetting<>("Ticks", 4, 0, 8)
          .setBoundaryLabel("Auto", SettingLabelCondition.MIN).dependsOn(this.extrapolationSetting));
+//#if MC_1_21_11
+//#else
       this.landingSetting = this.add(new BooleanSetting("Landing", true));
+//#endif
       this.positionsSetting = this.add(new BooleanSetting("Positions", false).markAsGroup());
       this.headSetting = this.add(new BooleanSetting("Head", false).dependsOn(this.positionsSetting));
       this.legsSetting = this.add(new BooleanSetting("Legs", true).dependsOn(this.positionsSetting));
@@ -317,3 +389,4 @@ public class WebAuraModule extends PlacementModule {
       this.unregister(this.placementAttackSetting);
    }
 }
+

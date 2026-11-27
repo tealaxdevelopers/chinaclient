@@ -66,10 +66,18 @@ import java.util.Map.Entry;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+//#else
+//#endif
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.state.CameraRenderState;
+//#else
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//#endif
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -88,6 +96,10 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+//#if MC_1_21_11
+import net.minecraft.world.level.block.Block;
+//#else
+//#endif
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.lighting.LayerLightEventListener;
@@ -98,9 +110,13 @@ import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 public class ESPModule extends Module {
 
+//#if MC_1_21_11
+   private static ColorsModule colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
+//#else
    private static ColorsModule colorsModule;
    private static final Comparator<BlockEntityRenderEntry> BLOCK_ENTITY_DISTANCE_COMPARATOR =
       Comparator.comparingDouble(BlockEntityRenderEntry::negativeDistanceSquared);
+//#endif
    protected final Setting<Boolean> entitiesSetting;
    protected final Setting<Boolean> entityDrawSetting;
    final Setting<EntityMode> entityModeSetting;
@@ -168,6 +184,10 @@ public class ESPModule extends Module {
    private final ElapsedTimer blockRefreshTimer;
    public final ESPRenderHelper renderHelper;
    private final LootedStorageTracker lootedStorage;
+//#if MC_1_21_11
+   private Block currentlyRenderingBlock;
+//#else
+//#endif
    private void refreshBlockEntityCache() {
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
       this.visibleBlockEntities.clear();
@@ -185,9 +205,21 @@ public class ESPModule extends Module {
             }
          }
       }
+//#if MC_1_21_11
+      this.visibleBlockEntities.sort(Comparator.comparingDouble(BlockEntityRenderEntry::negativeDistanceSquared));
+//#else
       this.visibleBlockEntities.sort(BLOCK_ENTITY_DISTANCE_COMPARATOR);
+//#endif
    }
 
+//#if MC_1_21_11
+   public boolean isRenderingBlock(Block block) {
+      return this.isRenderingBlockEntities()
+         && block == this.currentlyRenderingBlock;
+   }
+
+//#else
+//#endif
    public boolean isRenderingBlockEntities() {
       return this.renderingBlockEntities;
    }
@@ -222,9 +254,13 @@ public class ESPModule extends Module {
 
    @EventHandler
    private void expireChorusPositions(LocalPlayerTickEvent event) {
+//#if MC_1_21_11
+      this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
+//#else
       synchronized (this.chorusPositions) {
          this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
       }
+//#endif
    }
 
    private void renderGroupedItemLabels(WorldRenderEvent event, List<ESPItemGroup> groups) {
@@ -338,6 +374,17 @@ public class ESPModule extends Module {
                      );
                   }
                   poses.pushPose();
+//#if MC_1_21_11
+                  double relativeX = position.getX() - cameraPosition.x;
+                  double relativeY = position.getY() - cameraPosition.y;
+                  relativeY += 1.02D;
+                  double translateZ = position.getZ() - cameraPosition.z;
+                  poses.translate(relativeX, relativeY, translateZ);
+                  Pose markerPose = poses.last();
+                  VertexGeometry.appendLine(lineBuffer, markerPose, 0.25F, 0.0F, 0.25F, 0.75F, 0.0F, 0.75F, 1.0F, markerRgba);
+                  VertexGeometry.appendLine(lineBuffer, markerPose, 0.75F, 0.0F, 0.25F, 0.25F, 0.0F, 0.75F, 1.0F, markerRgba);
+                  poses.popPose();
+//#else
                   try {
                      double relativeX = position.getX() - cameraPosition.x;
                      double relativeY = position.getY() - cameraPosition.y;
@@ -350,6 +397,7 @@ public class ESPModule extends Module {
                   } finally {
                      poses.popPose();
                   }
+//#endif
                }
             }
          }
@@ -499,11 +547,19 @@ public class ESPModule extends Module {
    ) {
       if (event.getPacket() instanceof ClientboundSoundPacket soundPacket) {
          if (((SoundEvent)soundPacket.getSound().value()).equals(SoundEvents.CHORUS_FRUIT_TELEPORT)) {
+//#if MC_1_21_11
+            Map<Vec3, Long> chorusPositionMap = this.chorusPositions;
+//#else
+//#endif
             Vec3 teleportPosition = new Vec3(soundPacket.getX(), soundPacket.getY(), soundPacket.getZ());
             long receivedAtMillis = System.currentTimeMillis();
+//#if MC_1_21_11
+            chorusPositionMap.put(teleportPosition, receivedAtMillis);
+//#else
             synchronized (this.chorusPositions) {
                this.chorusPositions.put(teleportPosition, receivedAtMillis);
             }
+//#endif
          }
       }
 
@@ -535,6 +591,25 @@ public class ESPModule extends Module {
 
    private void renderBlockEntities(WorldRenderEvent event) {
       (event.getPoseStack()).pushPose();
+//#if MC_1_21_11
+
+      this.renderingBlockEntities = true;
+      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+      ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
+      EntityCullingOverrides.disableCulling();
+      if (this.blockRefreshTimer.hasElapsedAndReset(10L)) {
+         this.refreshBlockEntityCache();
+      }
+      for (BlockEntityRenderEntry entry : this.visibleBlockEntities) {
+         BlockEntity blockEntity = entry.blockEntity();
+         ESPRenderHelper colorHelperSnapshot = this.renderHelper;
+         Color highlightColor = colorHelperSnapshot.getBlockEntityColor(blockEntity);
+         Boolean configuredLooted = this.lootedSetting.getValue();
+         if (configuredLooted) {
+            if (this.lootedStorage.isLooted(blockEntity)) {
+               highlightColor = LootedStorageTracker.getLootedColor();
+//#else
       try {
          this.renderingBlockEntities = true;
          CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
@@ -553,9 +628,43 @@ public class ESPModule extends Module {
                if (this.lootedStorage.isLooted(blockEntity)) {
                   highlightColor = LootedStorageTracker.getLootedColor();
                }
+//#endif
             }
+//#if MC_1_21_11
+         }
+         blockRender: {
+//#else
             blockRender: {
+//#endif
 
+//#if MC_1_21_11
+            Color opaqueColor = new Color(
+               (colorsModule.schemeSetting.getValue()).transform(highlightColor).hashCode(), false
+            );
+            BlockPos xPosition = blockEntity.getBlockPos();
+            double relativeX = xPosition.getX() - cameraPosition.x;
+            BlockPos yPosition = blockEntity.getBlockPos();
+            double relativeY = yPosition.getY() - cameraPosition.y;
+            BlockPos zPosition = blockEntity.getBlockPos();
+            double relativeZ = zPosition.getZ() - cameraPosition.z;
+            (event.getPoseStack()).pushPose();
+            (event.getPoseStack()).translate(relativeX, relativeY, relativeZ);
+            ColorSubmitNodeStorage colorBuffer = ShaderRegistry.getSubmitNodes();
+            colorBuffer.setColorArgb(opaqueColor.hashCode());
+            renderTarget.setColorArgb(opaqueColor.hashCode());
+            BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+            float partialTick = event.getPartialTick();
+            BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null);
+            if (blockRenderState != null) {
+               BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+               if (rendererLookupDispatcherSnapshot.getRenderer(blockRenderState) != null) {
+                  BlockEntityRenderDispatcher submitDispatcher = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+                  PoseStack submitPoses = event.getPoseStack();
+                  ColorSubmitNodeStorage submitNodes = ShaderRegistry.getSubmitNodes();
+                  submitDispatcher.submit(blockRenderState, submitPoses, submitNodes, cameraRenderState);
+                  ShaderRegistry.finishFeatureRendering();
+                  break blockRender;
+//#else
                Color opaqueColor = new Color(
                   (colorsModule.schemeSetting.getValue()).transform(highlightColor).hashCode(), false
                );
@@ -587,15 +696,36 @@ public class ESPModule extends Module {
                   }
                } finally {
                   (event.getPoseStack()).popPose();
+//#endif
                }
             }
+//#if MC_1_21_11
+            BlockState fallbackState = blockEntity.getBlockState();
+            this.currentlyRenderingBlock = fallbackState.getBlock();
+            BlockRenderDispatcher fallbackRenderer = ClientAccess.cnclientMinecraft.getBlockRenderer();
+            BlockState fallbackDrawState = blockEntity.getBlockState();
+            PoseStack fallbackPoses = event.getPoseStack();
+            fallbackRenderer.renderSingleBlock(fallbackDrawState, fallbackPoses, renderTarget, 16711935, 0);
+            this.currentlyRenderingBlock = null;
+//#else
+//#endif
          }
+//#if MC_1_21_11
+//#else
          ShaderRegistry.finishFeatureRendering();
       } finally {
          EntityCullingOverrides.restoreCulling();
          this.renderingBlockEntities = false;
+//#endif
          (event.getPoseStack()).popPose();
       }
+//#if MC_1_21_11
+      ShaderRegistry.finishFeatureRendering();
+      EntityCullingOverrides.restoreCulling();
+      this.renderingBlockEntities = false;
+      (event.getPoseStack()).popPose();
+//#else
+//#endif
    }
 
    public static void bindModules(ModuleRegistry modules) {
@@ -626,12 +756,15 @@ public class ESPModule extends Module {
          && this.entitiesSetting.isExpanded() && this.itemsSetting.isExpanded();
    }
 
+//#if MC_1_21_11
+//#else
    @Override
    public void onDisable() {
       this.renderEntities.clear();
       this.visibleBlockEntities.clear();
    }
 
+//#endif
    public ESPModule() {
       super("ESP", "Highlights entities through walls.", ModuleCategory.RENDER, new String[0]);
       this.entitiesSetting = this.add(new BooleanSetting("Entities", true).markAsGroup().markVisibilityDependency());
@@ -780,3 +913,4 @@ public class ESPModule extends Module {
       double negativeDistanceSquared
    ) {}
 }
+

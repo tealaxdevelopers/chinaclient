@@ -53,7 +53,11 @@ class ChestStealerScreenInitializer implements ClientAccess, AfterInit {
 
                   buttonBuilder.bounds(buttonX, buttonY, buttonWidth, 15);
                   buttonY += 17;
+//#if MC_1_21_11
+                  Screens.getButtons(screen).add(buttonBuilder.build());
+//#else
                   Screens.getWidgets(screen).add(buttonBuilder.build());
+//#endif
                }
 
                return;
@@ -63,3 +67,4 @@ class ChestStealerScreenInitializer implements ClientAccess, AfterInit {
    }
 
 }
+

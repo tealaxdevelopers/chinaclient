@@ -5,6 +5,10 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.CNClient;
 import dev.tealaxdev.china.client.events.ClientInitializationEvent;
 import dev.tealaxdev.china.client.integrations.baritone.BaritoneAdapter;
+//#if MC_1_21_11
+import dev.tealaxdev.china.client.integrations.baritone.BaritoneAdapter;
+//#else
+//#endif
 import dev.tealaxdev.china.client.integrations.baritone.DisabledBaritoneBridge;
 import dev.tealaxdev.china.client.integrations.xaero.DisabledWaypointAdapter;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
@@ -53,16 +57,27 @@ import net.fabricmc.loader.api.FabricLoader;
 public final class ClientInitializer {
    private boolean managersInitialized;
    private boolean clientInitialized;
+//#if MC_1_21_11
+//#else
    private boolean deferredReloadDone;
+//#endif
 
    public void initialize() {
+//#if MC_1_21_11
+      System.setProperty("java.awt.headless", "true");
+//#else
+//#endif
       requireEnvironment();
       if (this.managersInitialized) {
          return;
       }
       // Constructors publish services in dependency order before modules bind to them.
+//#if MC_1_21_11
+      ClientContext.baritoneBridge = FabricLoader.getInstance().isModLoaded("baritone-meteor")
+//#else
       ClientContext.baritoneBridge = FabricLoader.getInstance().isModLoaded("baritone")
          || FabricLoader.getInstance().isModLoaded("baritone-meteor")
+//#endif
          ? new BaritoneAdapter() : new DisabledBaritoneBridge();
       ClientContext.waypointAdapter = new DisabledWaypointAdapter();
       // FontSupport uses AWT font enumeration; the headless client does not need it.
@@ -117,7 +132,10 @@ public final class ClientInitializer {
       }
       ModuleDependencies.bind(ClientContext.moduleRegistry);
       ClientAccess.eventBus.post(new ClientInitializationEvent());
+//#if MC_1_21_11
+//#else
       ItemComponentsBootstrapper.bindItemComponents();
+//#endif
       ClientContext.soundManager.reload();
       ClientContext.configurationManager = new ConfigurationManager();
       ConfigurationManager configuration = ClientContext.configurationManager;
@@ -127,6 +145,8 @@ public final class ClientInitializer {
       CNClient.LOGGER.info("cnclient client initialization completed.");
    }
 
+//#if MC_1_21_11
+//#else
    /**
     * MC 26.1.2: called by RegistryDataCollectorMixin after vanilla binds data
     * components (first world join). Finishes pending custom-registry installation
@@ -152,16 +172,28 @@ public final class ClientInitializer {
       ClientContext.configurationManager.load();
    }
 
+//#endif
    private static void requireEnvironment() {
       FabricLoader fabric = FabricLoader.getInstance();
+//#if MC_1_21_11
+      if (fabric.getEnvironmentType() != EnvType.CLIENT || Runtime.version().feature() < 21) {
+         throw new IllegalStateException("cnclient requires the Fabric client environment and Java 21 or newer.");
+//#else
       if (fabric.getEnvironmentType() != EnvType.CLIENT || Runtime.version().feature() < 25) {
          throw new IllegalStateException("cnclient requires the Fabric client environment and Java 25 or newer.");
+//#endif
       }
       String minecraft = fabric.getModContainer("minecraft")
          .orElseThrow(() -> new IllegalStateException("Minecraft mod container is missing."))
          .getMetadata().getVersion().getFriendlyString();
+//#if MC_1_21_11
+      if (!"1.21.11".equals(minecraft)) {
+         throw new IllegalStateException("cnclient requires Minecraft 1.21.11; found " + minecraft);
+//#else
       if (!"26.1.2".equals(minecraft)) {
          throw new IllegalStateException("cnclient requires Minecraft 26.1.2; found " + minecraft);
+//#endif
       }
    }
 }
+

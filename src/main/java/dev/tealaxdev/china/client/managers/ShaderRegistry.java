@@ -23,9 +23,17 @@ import dev.tealaxdev.china.client.render.SolidShaderPass;
 import dev.tealaxdev.china.client.ClientAccess;
 
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+//#else
 import net.minecraft.client.resources.model.ModelManager;
+//#endif
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+//#if MC_1_21_11
+import net.minecraft.client.resources.model.AtlasManager;
+//#else
 import net.minecraft.client.resources.model.sprite.AtlasManager;
+//#endif
 
 public final class ShaderRegistry implements ClientAccess {
    private static final ColorSubmitNodeStorage submitNodes;
@@ -39,21 +47,34 @@ public final class ShaderRegistry implements ClientAccess {
       if (featureDispatcher == null) {
          featureDispatcher = new FeatureRenderDispatcher(
             submitNodes,
+//#if MC_1_21_11
+            readBlockRenderer(),
+//#else
             readModelManager(),
+//#endif
             new ColorOutlineBufferSource.SuppliedBufferSource(ShaderRegistry::getBufferSource),
             readAtlasManager(),
             NoOpOutlineBufferSource.INSTANCE,
             DiscardingBufferSource.INSTANCE,
+//#if MC_1_21_11
+            ClientAccess.cnclientMinecraft.font
+//#else
             ClientAccess.cnclientMinecraft.font,
             ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState()
+//#endif
          );
       }
 
       return featureDispatcher;
    }
 
+//#if MC_1_21_11
+   private static BlockRenderDispatcher readBlockRenderer() {
+      return ClientAccess.cnclientMinecraft.getBlockRenderer();
+//#else
    private static ModelManager readModelManager() {
       return ClientAccess.cnclientMinecraft.getModelManager();
+//#endif
    }
 
    private static AtlasManager readAtlasManager() {
@@ -147,3 +168,4 @@ public final class ShaderRegistry implements ClientAccess {
    }
 
 }
+

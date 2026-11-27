@@ -1,6 +1,9 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_11
+//#else
 import org.spongepowered.asm.mixin.Unique;
+//#endif
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -25,7 +28,11 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.entity.state.WardenRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer.CrumblingOverlay;
 import net.minecraft.client.renderer.rendertype.RenderType;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.state.CameraRenderState;
+//#else
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//#endif
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
@@ -42,9 +49,18 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityRendererMixin implements ClientAccess {
    @Shadow
    protected EntityModel model;
+//#if MC_1_21_11
+   private static final AnimationsModule animationsModule = ClientContext.getModule(AnimationsModule.class);
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+//#else
+//#endif
 
    @WrapWithCondition(
+//#if MC_1_21_11
+      method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V",
+//#else
       method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
+//#endif
       at = @At(
          value = "INVOKE",
          target = "Lnet/minecraft/client/renderer/SubmitNodeCollector;submitModel(Lnet/minecraft/client/model/Model;Ljava/lang/Object;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/rendertype/RenderType;IIILnet/minecraft/client/renderer/texture/TextureAtlasSprite;ILnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;)V"
@@ -109,7 +125,11 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
       }
    }
 
+//#if MC_1_21_11
+   @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;layers:Ljava/util/List;"))
+//#else
    @ModifyExpressionValue(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;layers:Ljava/util/List;"))
+//#endif
    private List filterShineRenderLayers(List originalLayers) {
       return ChamsModule.renderingShineModels ? Collections.emptyList() : originalLayers;
    }
@@ -118,7 +138,11 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
    public boolean isPassengerForPlayerAnimation(
       boolean originalPassenger, @Local(argsOnly = true) LivingEntity entity
    ) {
+//#if MC_1_21_11
+      return animationsModule.isStaticPlayerAnimationEnabled()
+//#else
       return cnclient$LivingEntityRendererMixin$getAnimationsModule().isStaticPlayerAnimationEnabled()
+//#endif
             && entity instanceof Player
          ? true
          : entity.isPassenger();
@@ -139,15 +163,28 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
       renderState.yRot = Mth.wrapDegrees(headYaw - renderState.bodyRot);
    }
 
+//#if MC_1_21_11
+   @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
+//#else
    @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("HEAD"), cancellable = true)
+//#endif
    private void limitWardenRendering(
       LivingEntityRenderState renderState, PoseStack poses, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback
    ) {
+//#if MC_1_21_11
+      int maximumDistance = noRenderModule.wardenDistanceSetting.getValue();
+//#else
       int maximumDistance = cnclient$LivingEntityRendererMixin$getNoRenderModule().wardenDistanceSetting.getValue();
+//#endif
       Minecraft client = Minecraft.getInstance();
       if (renderState instanceof WardenRenderState
+//#if MC_1_21_11
+         && noRenderModule.isToggled()
+         && noRenderModule.wardensSetting.getValue()
+//#else
          && cnclient$LivingEntityRendererMixin$getNoRenderModule().isToggled()
          && cnclient$LivingEntityRendererMixin$getNoRenderModule().wardensSetting.getValue()
+//#endif
          && new Vec3(renderState.x, renderState.y, renderState.z).distanceToSqr(client.gameRenderer.getMainCamera().position()) > maximumDistance * maximumDistance) {
          callback.cancel();
       }
@@ -155,11 +192,18 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
 
    @ModifyExpressionValue(method = "getOverlayCoords", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/texture/OverlayTexture;v(Z)I"))
    private static int suppressHurtOverlay(int originalOverlay) {
+//#if MC_1_21_11
+      return noRenderModule.isToggled()
+            && noRenderModule.hurtSetting.getValue()
+//#else
       return cnclient$LivingEntityRendererMixin$getNoRenderModule().isToggled()
             && cnclient$LivingEntityRendererMixin$getNoRenderModule().hurtSetting.getValue()
+//#endif
          ? 10
          : originalOverlay;
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static AnimationsModule cnclient$LivingEntityRendererMixin$getAnimationsModule() {
       return ClientContext.getModule(AnimationsModule.class);
@@ -168,4 +212,6 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
    private static NoRenderModule cnclient$LivingEntityRendererMixin$getNoRenderModule() {
       return ClientContext.getModule(NoRenderModule.class);
    }
+//#endif
 }
+

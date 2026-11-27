@@ -12,7 +12,11 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.stream.Stream;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 
@@ -40,7 +44,11 @@ public class ArmorSwapAction implements ClientAccess {
          int armorContainerSlot = 8;
          ArmorSlot armorKindForRemoval = this.armorKind;
          armorContainerSlot -= armorKindForRemoval.getArmorIndex();
+//#if MC_1_21_11
+         ClickType quickMoveClick = ClickType.QUICK_MOVE;
+//#else
          ContainerInput quickMoveClick = ContainerInput.QUICK_MOVE;
+//#endif
          InventoryUtils.clickSlot(armorContainerSlot, 0, quickMoveClick);
          return;
       }
@@ -87,10 +95,15 @@ public class ArmorSwapAction implements ClientAccess {
       Optional<Slot> destination = candidates.min(slotOrder);
       Consumer<Slot> pickup = slot -> {
          int slotIndex = slot.index;
+//#if MC_1_21_11
+         ClickType pickupClick = ClickType.PICKUP;
+//#else
          ContainerInput pickupClick = ContainerInput.PICKUP;
+//#endif
          InventoryUtils.clickSlot(slotIndex, 0, pickupClick);
       };
       destination.ifPresent(pickup);
       return destination.isPresent();
    }
 }
+

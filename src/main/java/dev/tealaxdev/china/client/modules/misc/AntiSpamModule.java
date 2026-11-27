@@ -12,22 +12,34 @@ import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
+//#if MC_1_21_11
+import java.util.HashMap;
+//#else
 import java.util.LinkedHashMap;
+//#endif
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessage.Line;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
+//#endif
 import net.minecraft.network.chat.Component;
 
 public class AntiSpamModule extends Module {
     private static final Pattern URL_PATTERN = Pattern.compile("(https?://)?([\\w\\-])+\\.{1}([a-zA-Z]{2,63})([/\\w-]*)*/?\\??([^#\\n\\r]*)?#?([^\\n\\r]*)");
     private static final Pattern INVITE_PATTERN = Pattern.compile("gg/([a-zA-Z0-9]*)");
+//#if MC_1_21_11
+    private final Map<String, MessageStack> messageStacks = new HashMap<>();
+//#else
     private final Map<String, MessageStack> messageStacks = new LinkedHashMap<>(256, 0.75F, false) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, MessageStack> eldest) {
             return size() > 512;
         }
     };
+//#endif
     public final Setting<Boolean> indicatorSetting;
     private final Setting<Boolean> linksSetting;
     private String pendingMessage;
@@ -91,3 +103,4 @@ public class AntiSpamModule extends Module {
 
     private record MessageStack(long count, Line line) {}
 }
+

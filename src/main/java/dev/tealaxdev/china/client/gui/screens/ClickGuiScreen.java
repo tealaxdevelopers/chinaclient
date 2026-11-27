@@ -34,7 +34,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import net.minecraft.ChatFormatting;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -249,7 +253,11 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
 
    @Override
    public void renderContents(
+//#if MC_1_21_11
+      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#else
       GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#endif
    ) {
       this.searchFocusAnimation
          .setTarget(
@@ -400,6 +408,8 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
+//#if MC_1_21_11
+//#else
    public void open() {
       this.editingSetting = null;
       this.openModuleComponents.clear();
@@ -411,6 +421,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
+//#endif
    public void closeWithTransition() {
       super.closeWithTransition();
       ClientAccess.executorService.submit(
@@ -424,3 +435,4 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
 }
+

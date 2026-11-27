@@ -47,13 +47,23 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
 
    private void registerPathfindingModules() {
       BaritoneBridge bridge = ClientContext.baritoneBridge;
+//#if MC_1_21_11
+//#else
       if (!bridge.isAvailable()) {
          return;
       }
+//#endif
       BaritoneModule baritoneModule = new BaritoneModule();
       this.registerModule(baritoneModule);
+//#if MC_1_21_11
+      if (bridge.isAvailable()) {
+         ObstaclePasserModule obstaclePasserModule = new ObstaclePasserModule();
+         this.registerModule(obstaclePasserModule);
+      }
+//#else
       ObstaclePasserModule obstaclePasserModule = new ObstaclePasserModule();
       this.registerModule(obstaclePasserModule);
+//#endif
    }
 
    public ModuleRegistry() {
@@ -76,7 +86,10 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AntiWeaknessModule())) throw new IllegalStateException("Registration rejected AntiWeaknessModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.ArmorAlertModule())) throw new IllegalStateException("Registration rejected ArmorAlertModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AntiSpamModule())) throw new IllegalStateException("Registration rejected AntiSpamModule");
+//#if MC_1_21_11
+//#else
        if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.IgnoreModule())) throw new IllegalStateException("Registration rejected IgnoreModule");
+//#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.AntiVanishModule())) throw new IllegalStateException("Registration rejected AntiVanishModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.AvoidModule())) throw new IllegalStateException("Registration rejected AvoidModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.ArrowsModule())) throw new IllegalStateException("Registration rejected ArrowsModule");
@@ -95,6 +108,10 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.AutoFishModule())) throw new IllegalStateException("Registration rejected AutoFishModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AutoLogModule())) throw new IllegalStateException("Registration rejected AutoLogModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AutoMaceModule())) throw new IllegalStateException("Registration rejected AutoMaceModule");
+//#if MC_1_21_11
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AutoMLGModule())) throw new IllegalStateException("Registration rejected AutoMLGModule");
+//#else
+//#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AutoMineModule())) throw new IllegalStateException("Registration rejected AutoMineModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.AutoMountModule())) throw new IllegalStateException("Registration rejected AutoMountModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.AutoNameTagModule())) throw new IllegalStateException("Registration rejected AutoNameTagModule");
@@ -132,7 +149,10 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.WebhookNotifsModule())) throw new IllegalStateException("Registration rejected WebhookNotifsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.ESPModule())) throw new IllegalStateException("Registration rejected ESPModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraFlyModule())) throw new IllegalStateException("Registration rejected ElytraFlyModule");
+//#if MC_1_21_11
+//#else
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraFollowerModule())) throw new IllegalStateException("Registration rejected ElytraFollowerModule");
+//#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.EntityControlModule())) throw new IllegalStateException("Registration rejected EntityControlModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.ExtraScreenshotModule())) throw new IllegalStateException("Registration rejected ExtraScreenshotModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.ExtraTabModule())) throw new IllegalStateException("Registration rejected ExtraTabModule");
@@ -149,6 +169,10 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FireworksModule())) throw new IllegalStateException("Registration rejected FireworksModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.FishTrapModule())) throw new IllegalStateException("Registration rejected FishTrapModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FlightModule())) throw new IllegalStateException("Registration rejected FlightModule");
+//#if MC_1_21_11
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FollowerModule())) throw new IllegalStateException("Registration rejected FollowerModule");
+//#else
+//#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.FontsModule())) throw new IllegalStateException("Registration rejected FontsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.FreeLookModule())) throw new IllegalStateException("Registration rejected FreeLookModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.FreecamModule())) throw new IllegalStateException("Registration rejected FreecamModule");
@@ -163,7 +187,10 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.HoleFillModule())) throw new IllegalStateException("Registration rejected HoleFillModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.HoleSnapModule())) throw new IllegalStateException("Registration rejected HoleSnapModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.IllegalDisconnectModule())) throw new IllegalStateException("Registration rejected IllegalDisconnectModule");
+//#if MC_1_21_11
+//#else
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.ItemFrameDupeModule())) throw new IllegalStateException("Registration rejected ItemFrameDupeModule");
+//#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventoryCleanerModule())) throw new IllegalStateException("Registration rejected InventoryCleanerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventorySorterModule())) throw new IllegalStateException("Registration rejected InventorySorterModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventoryTweaksModule())) throw new IllegalStateException("Registration rejected InventoryTweaksModule");
@@ -258,12 +285,23 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.XCarryModule())) throw new IllegalStateException("Registration rejected XCarryModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.XrayModule())) throw new IllegalStateException("Registration rejected XrayModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.ZoomModule())) throw new IllegalStateException("Registration rejected ZoomModule");
+//#if MC_1_21_11
+//#else
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.GhostBlockModule())) throw new IllegalStateException("Registration rejected GhostBlockModule");
+//#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.GrimDisablerModule())) throw new IllegalStateException("Registration rejected GrimDisablerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AimAssistModule())) throw new IllegalStateException("Registration rejected AimAssistModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.TriggerModule())) throw new IllegalStateException("Registration rejected TriggerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.SpiralModule())) throw new IllegalStateException("Registration rejected SpiralModule");
 
+//#if MC_1_21_11
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.IgnoreModule())) throw new IllegalStateException("Registration rejected IgnoreModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.ItemFrameDupeModule())) throw new IllegalStateException("Registration rejected ItemFrameDupeModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.GhostBlockModule())) throw new IllegalStateException("Registration rejected GhostBlockModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraFollowerModule())) throw new IllegalStateException("Registration rejected ElytraFollowerModule");
+
+//#else
+//#endif
       this.registerPathfindingModules();
       List<Module> registeredModules = (List<Module>)this.entries;
       registeredModules.sort(Comparator.comparing((Function<Module, String>)NamedFeature::getName));
@@ -301,9 +339,12 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
                JsonObject configObject = config.getAsJsonObject();
                String moduleConfigName = module.getConfigName();
                JsonElement moduleConfig = dev.tealaxdev.china.client.config.LegacyBranding.findModuleConfig(configObject, moduleConfigName);
+//#if MC_1_21_11
+//#else
                if (moduleConfig == null || moduleConfig.isJsonNull()) {
                   continue;
                }
+//#endif
                module.fromJson(moduleConfig);
             } catch (Exception ignoredFailure) {
             }
@@ -336,6 +377,8 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       return config;
    }
 
+//#if MC_1_21_11
+//#else
    public JsonElement toPresetJson() {
       JsonObject config = new JsonObject();
       config.addProperty("client", "cnclient-fabric");
@@ -351,6 +394,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       return config;
    }
 
+//#endif
    @Override
    public String getConfigName() {
 
@@ -464,3 +508,4 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
    }
 
 }
+

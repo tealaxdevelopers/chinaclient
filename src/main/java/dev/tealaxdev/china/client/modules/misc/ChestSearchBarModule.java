@@ -12,7 +12,11 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.item.ItemStack;
@@ -58,7 +62,11 @@ public class ChestSearchBarModule extends Module {
    @EventHandler
    private void onRender(AbstractContainerScreenEvent event) {
       ChestSearchController searchControllerSnapshot = ChestSearchController.INSTANCE;
+//#if MC_1_21_11
+      GuiGraphics graphicsSnapshot = event.getGraphics();
+//#else
       GuiGraphicsExtractor graphicsSnapshot = event.getGraphics();
+//#endif
       Screen screenSnapshot = event.getScreen();
       PoseStack poseSnapshot = event.getPoseStack();
       float mouseXSnapshot = event.getMouseX();
@@ -85,7 +93,11 @@ public class ChestSearchBarModule extends Module {
    }
 
    public ChestSearchBarModule() {
+//#if MC_1_21_11
+      super("ChestSearchBar", "Highlights items in chests and shulker boxes.", ModuleCategory.MISC, new String[0]);
+//#else
       super("ChestSearchBar", "Highlights items in chests and shulker boxes.", ModuleCategory.RENDER, new String[0]);
+//#endif
       Boolean highlightFullDefault = false;
       this.highlightFullSetting = this.add(new BooleanSetting(("HighlightFull"), highlightFullDefault));
       Boolean chestStealerDefault = false;
@@ -102,3 +114,4 @@ public class ChestSearchBarModule extends Module {
    }
 
 }
+

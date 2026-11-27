@@ -1,17 +1,46 @@
 package dev.tealaxdev.china.client.access;
 
+//#if MC_1_21_11
+import dev.tealaxdev.china.client.ClientAccess;
+
+//#else
+//#endif
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+//#if MC_1_21_11
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
+//#endif
 
+//#if MC_1_21_11
+public final class TooltipComponentCapture implements ClientAccess {
+   private static boolean captureEnabled;
+   private static List capturedComponents;
+
+//#else
 public final class TooltipComponentCapture {
+//#endif
    private TooltipComponentCapture() {
       throw new AssertionError();
    }
 
+//#if MC_1_21_11
+   public static List captureComponents(
+      GuiGraphics graphics, List text, Optional tooltipComponent
+   ) {
+      captureEnabled = true;
+      Font font = ClientAccess.cnclientMinecraft.font;
+      graphics.setTooltipForNextFrame(font, text, tooltipComponent, 0, 0);
+      captureEnabled = false;
+      return capturedComponents == null
+         ? new ArrayList()
+         : new ArrayList(capturedComponents);
+//#else
    public static List captureComponents(List text, Optional tooltipComponent) {
       List<ClientTooltipComponent> components = new ArrayList<>(text.size() + 1);
       for (Object line : text) {
@@ -21,5 +50,22 @@ public final class TooltipComponentCapture {
          component -> components.add(ClientTooltipComponent.create((TooltipComponent)component))
       );
       return components;
+//#endif
    }
+//#if MC_1_21_11
+
+   public static boolean isCaptureEnabled() {
+      return captureEnabled;
+   }
+
+   public static void setCapturedComponents(List components) {
+      capturedComponents = components;
+   }
+
+   static {
+      captureEnabled = false;
+   }
+//#else
+//#endif
 }
+

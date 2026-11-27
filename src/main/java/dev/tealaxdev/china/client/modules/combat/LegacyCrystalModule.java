@@ -24,7 +24,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemOnPacket;
 import net.minecraft.world.InteractionHand;
@@ -138,15 +141,29 @@ public class LegacyCrystalModule extends Module {
          }
       }
 
+//#if MC_1_21_11
+      if (event.getPacket() instanceof ServerboundInteractPacket interaction) {
+//#else
       if (event.getPacket() instanceof ServerboundAttackPacket attackPacket) {
          // 26.1.2: ATTACK en packet dedicado (antes ServerboundInteractPacket
          // con action byte/record aplanado).
+//#endif
          if (this.optimizerSetting.getValue()) {
+//#if MC_1_21_11
+            if (InteractPacketUtils.getAction(interaction) == InteractPacketUtils.Action.ATTACK) {
+               if (InteractPacketUtils.getEntity(interaction) instanceof EndCrystal) {
+                  Entity crystal = InteractPacketUtils.getEntity(interaction);
+                  RemovalReason reason = RemovalReason.KILLED;
+                  crystal.setRemoved(reason);
+               }
+//#else
             Entity crystal = InteractPacketUtils.getEntity(attackPacket.entityId());
             if (crystal instanceof EndCrystal) {
                crystal.setRemoved(RemovalReason.KILLED);
+//#endif
             }
          }
       }
    }
 }
+

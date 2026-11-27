@@ -1,6 +1,9 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_11
+//#else
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+//#endif
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.CommandEncoder;
@@ -8,6 +11,10 @@ import com.mojang.blaze3d.textures.GpuTexture;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.audio.BuiltinSound;
 import dev.tealaxdev.china.client.render.LoadingOverlayRenderer;
+//#if MC_1_21_11
+import dev.tealaxdev.china.client.render.RenderUtils;
+//#else
+//#endif
 import dev.tealaxdev.china.client.render.LoadingOverlayTheme;
 import dev.tealaxdev.china.client.modules.client.SettingsModule;
 import dev.tealaxdev.china.client.utils.collections.NamedIdentifier;
@@ -16,7 +23,11 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.function.Consumer;
 import net.minecraft.client.Minecraft;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.Overlay;
 import net.minecraft.resources.Identifier;
@@ -35,6 +46,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin extends Overlay {
+//#if MC_1_21_11
+   private static final SettingsModule settingsModule = ClientContext.getModule(SettingsModule.class);
+//#else
+//#endif
    @Shadow
    private long fadeOutStart;
    @Shadow
@@ -80,9 +95,17 @@ public abstract class LoadingOverlayMixin extends Overlay {
       return 0;
    }
 
+//#if MC_1_21_11
+   @Inject(method = "render", at = @At("HEAD"))
+//#else
    @Inject(method = "extractRenderState", at = @At("HEAD"))
+//#endif
    private void handleStartupEffects(
+//#if MC_1_21_11
+      GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+//#else
       GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+//#endif
    ) {
       if (!startupSoundPlayed
          && loadingRenderStarted) {
@@ -93,7 +116,11 @@ public abstract class LoadingOverlayMixin extends Overlay {
             }
          }
 
+//#if MC_1_21_11
+         NamedIdentifier startupSound = settingsModule.getStartupSound();
+//#else
          NamedIdentifier startupSound = cnclient$LoadingOverlayMixin$getSettingsModule().getStartupSound();
+//#endif
          Calendar calendar = Calendar.getInstance();
          calendar.setTime(new Date());
          if (calendar.get(Calendar.MONTH) == Calendar.OCTOBER
@@ -108,30 +135,74 @@ public abstract class LoadingOverlayMixin extends Overlay {
       loadingRenderStarted = true;
    }
 
+//#if MC_1_21_11
+   @WrapWithCondition(
+      method = "render",
+      at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearColorTexture(Lcom/mojang/blaze3d/textures/GpuTexture;I)V")
+//#else
    @ModifyExpressionValue(
       method = "extractRenderState",
       at = @At(value = "INVOKE", target = "Ljava/util/function/IntSupplier;getAsInt()I", ordinal = 2)
+//#endif
    )
+//#if MC_1_21_11
+   private boolean replaceDefaultThemeClear(
+      CommandEncoder encoder, GpuTexture texture, int originalColor
+   ) {
+      if (RenderUtils.isVulkan()) {
+         return true;
+      }
+      if (this.loadingTheme == LoadingOverlayTheme.DEFAULT) {
+         encoder.clearColorTexture(
+            texture,
+            1644825
+         );
+         return false;
+      } else {
+         return true;
+      }
+//#else
    private int replaceDefaultThemeClear(int originalColor) {
       return this.loadingTheme == LoadingOverlayTheme.DEFAULT ? 1644825 : originalColor;
+//#endif
    }
 
+//#if MC_1_21_11
+   @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"))
+//#else
    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"))
+//#endif
    private boolean allowVanillaBackgroundFill(
+//#if MC_1_21_11
+      GuiGraphics graphics, int left, int top, int right, int bottom, int color
+//#else
       GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int color
+//#endif
    ) {
       return this.loadingTheme != LoadingOverlayTheme.DEFAULT;
    }
 
    @WrapWithCondition(
+//#if MC_1_21_11
+      method = "render",
+//#else
       method = "extractRenderState",
+//#endif
       at = @At(
          value = "INVOKE",
+//#if MC_1_21_11
+         target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"
+//#else
          target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"
+//#endif
       )
    )
    private boolean allowVanillaLogoBlit(
+//#if MC_1_21_11
+      GuiGraphics graphics,
+//#else
       GuiGraphicsExtractor graphics,
+//#endif
       RenderPipeline pipeline,
       Identifier texture,
       int x,
@@ -150,16 +221,28 @@ public abstract class LoadingOverlayMixin extends Overlay {
    }
 
    @Inject(
+//#if MC_1_21_11
+      method = "render",
+//#else
       method = "extractRenderState",
+//#endif
       at = @At(
          value = "INVOKE",
+//#if MC_1_21_11
+         target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V",
+//#else
          target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V",
+//#endif
          ordinal = 0,
          shift = Shift.BEFORE
       )
    )
    private void renderLoadingThemeBackground(
+//#if MC_1_21_11
+      GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+//#else
       GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+//#endif
    ) {
       int screenWidth = this.minecraft.getWindow().getGuiScaledWidth();
       int screenHeight = this.minecraft.getWindow().getGuiScaledHeight();
@@ -213,9 +296,17 @@ public abstract class LoadingOverlayMixin extends Overlay {
       }
    }
 
+//#if MC_1_21_11
+   @Inject(method = "drawProgressBar", at = @At("HEAD"), cancellable = true)
+//#else
    @Inject(method = "extractProgressBar", at = @At("HEAD"), cancellable = true)
+//#endif
    private void renderDefaultThemeProgressBar(
+//#if MC_1_21_11
+      GuiGraphics graphics, int left, int top, int right, int bottom, float opacity, CallbackInfo callback
+//#else
       GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, float opacity, CallbackInfo callback
+//#endif
    ) {
       if (this.loadingTheme == LoadingOverlayTheme.DEFAULT) {
          int foregroundColor = replaceAlpha(
@@ -243,8 +334,12 @@ public abstract class LoadingOverlayMixin extends Overlay {
          callback.cancel();
       }
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static SettingsModule cnclient$LoadingOverlayMixin$getSettingsModule() {
       return ClientContext.getModule(SettingsModule.class);
    }
+//#endif
 }
+

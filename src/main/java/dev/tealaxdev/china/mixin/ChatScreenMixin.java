@@ -1,36 +1,59 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.gui.components.ChatComponent;
+//#endif
 import dev.tealaxdev.china.client.utils.math.MathConstants;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+//#if MC_1_21_11
+//#else
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+//#endif
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
 import dev.tealaxdev.china.client.modules.misc.BetterChatModule;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.ClientAccess;
+//#endif
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.access.ChatLineAccess;
 import dev.tealaxdev.china.client.gui.screens.PresetImportScreen;
 import dev.tealaxdev.china.client.render.FontActiveTextCollector;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.render.ColorUtils;
+//#endif
 import dev.tealaxdev.china.client.managers.CommandRegistry;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.modules.client.HUDModule;
+//#if MC_1_21_11
+//#else
 import java.awt.Color;
+//#endif
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessage.Line;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
+//#endif
 import net.minecraft.client.Minecraft;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
@@ -48,6 +71,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatScreen.class)
 public abstract class ChatScreenMixin extends Screen {
+//#if MC_1_21_11
+   private static final FontsModule fontsModule = ClientContext.getModule(FontsModule.class);
+   private static final BetterChatModule betterChatModule = ClientContext.getModule(BetterChatModule.class);
+   private static final HUDModule hudModule = ClientContext.getModule(HUDModule.class);
+//#else
+//#endif
    @Shadow
    protected EditBox input;
    @Shadow
@@ -62,8 +91,13 @@ public abstract class ChatScreenMixin extends Screen {
 
    @Inject(method = "init()V", at = @At("HEAD"))
    private void resetChatLineAnimations(CallbackInfo callback) {
+//#if MC_1_21_11
+      if (betterChatModule.alwaysSetting.getValue()
+         && betterChatModule.isAnimationEnabled()) {
+//#else
       if (cnclient$ChatScreenMixin$getBetterChatModule().alwaysSetting.getValue()
          && cnclient$ChatScreenMixin$getBetterChatModule().isAnimationEnabled()) {
+//#endif
          for (Line line : Minecraft.getInstance().gui.getChat().trimmedMessages) {
             ((ChatLineAccess)(Object)line)
                .getProgress()
@@ -75,6 +109,11 @@ public abstract class ChatScreenMixin extends Screen {
       }
    }
 
+//#if MC_1_21_11
+   @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"))
+   private boolean allowChatInputBackgroundFill(
+      GuiGraphics graphics, int left, int top, int right, int bottom, int color
+//#else
    // 26.1.2: el handler viejo suprimia este fill sin condicion y el fondo de cnclient se dibujaba desde
    // ChatInputOverlay (dren del HUD); como el dren corre DESPUES del pase gui, ese fondo quedaba
    // ENCIMA del texto del EditBox y toda la barra de input desaparecia. Se reproduce aqui el mismo
@@ -90,7 +129,11 @@ public abstract class ChatScreenMixin extends Screen {
    )
    private void chatInputBackgroundFill(
       GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int color, Operation<Void> operation
+//#endif
    ) {
+//#if MC_1_21_11
+      return false;
+//#else
       float chatInputHeight = cnclient$ChatScreenMixin$getHudModule().getChatInputHeight();
       float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
       float screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
@@ -105,23 +148,45 @@ public abstract class ChatScreenMixin extends Screen {
          (int)screenHeight - 2,
          ColorUtils.toArgb(backgroundColor, backgroundColor.getAlpha() / 255.0F)
       );
+//#endif
    }
 
+//#if MC_1_21_11
+   @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;render(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
+//#else
    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V"))
+//#endif
    private boolean allowChatSuperclassRender(
+//#if MC_1_21_11
+      Screen screen, GuiGraphics graphics, int mouseX, int mouseY, float partialTick
+//#else
       Screen screen, GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick
+//#endif
    ) {
+//#if MC_1_21_11
+      return hudModule.getChatInputOffset()
+//#else
       return cnclient$ChatScreenMixin$getHudModule().getChatInputOffset()
+//#endif
             / 12.0F
          > MathConstants.ONE_QUARTER;
    }
 
    @Inject(
+//#if MC_1_21_11
+      method = "render",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/CommandSuggestions;render(Lnet/minecraft/client/gui/GuiGraphics;II)V", shift = Shift.BEFORE)
+//#else
       method = "extractRenderState",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/CommandSuggestions;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;II)V", shift = Shift.BEFORE)
+//#endif
    )
    private void updateInlineCommandSuggestion(
+//#if MC_1_21_11
+      GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+//#else
       GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
+//#endif
    ) {
       String commandInput = this.input.getValue();
       if (!commandInput.startsWith(CommandRegistry.getPrefix())) {
@@ -180,11 +245,20 @@ public abstract class ChatScreenMixin extends Screen {
    private Style findCustomFontClickedStyle(
       Style originalStyle, @Local(argsOnly = true) MouseButtonEvent mouseEvent
    ) {
+//#if MC_1_21_11
+      if (fontsModule.isToggled()
+         && fontsModule.chatSetting.getValue()) {
+//#else
       if (cnclient$ChatScreenMixin$getFontsModule().isToggled()
          && cnclient$ChatScreenMixin$getFontsModule().chatSetting.getValue()) {
+//#endif
          int screenHeight = this.minecraft.getWindow().getGuiScaledHeight();
          FontActiveTextCollector.ClickableStyleFinder styleFinder = new FontActiveTextCollector.ClickableStyleFinder(mouseEvent.x(), mouseEvent.y(), this.insertionClickMode());
+//#if MC_1_21_11
+         this.minecraft.gui.getChat().captureClickableText(styleFinder, screenHeight, this.minecraft.gui.getGuiTicks(), true);
+//#else
          this.minecraft.gui.getChat().captureClickableText(styleFinder, screenHeight, this.minecraft.gui.getGuiTicks(), ChatComponent.DisplayMode.FOREGROUND);
+//#endif
          return styleFinder.result();
       } else {
          return originalStyle;
@@ -227,6 +301,8 @@ public abstract class ChatScreenMixin extends Screen {
          nodeChildren = lastNode.getChildren();
       }
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static FontsModule cnclient$ChatScreenMixin$getFontsModule() {
       return ClientContext.getModule(FontsModule.class);
@@ -239,4 +315,6 @@ public abstract class ChatScreenMixin extends Screen {
    private static HUDModule cnclient$ChatScreenMixin$getHudModule() {
       return ClientContext.getModule(HUDModule.class);
    }
+//#endif
 }
+

@@ -1,8 +1,11 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_11
+//#else
 import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.world.clock.WorldClocks;
+//#endif
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.tealaxdev.china.client.modules.render.AmbienceModule;
 import dev.tealaxdev.china.client.ClientAccess;
@@ -11,7 +14,10 @@ import dev.tealaxdev.china.client.events.ClientPacketListenerHandleMoveVehicleEv
 import dev.tealaxdev.china.client.events.ClientPacketListenerSendChatEvent;
 import dev.tealaxdev.china.client.managers.CommandRegistry;
 import dev.tealaxdev.china.client.modules.exploit.FastLatencyModule;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.modules.misc.BetterChatModule;
+//#endif
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
@@ -29,6 +35,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ClientPacketListener.class)
 public class ClientPacketListenerChatTimeMixin {
+//#if MC_1_21_11
+   private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
+   private static final FastLatencyModule fastLatencyModule = ClientContext.getModule(FastLatencyModule.class);
+//#else
    @Unique
    private static AmbienceModule getAmbience() {
       AmbienceModule instance = AmbienceModule.getInstance();
@@ -40,6 +50,7 @@ public class ClientPacketListenerChatTimeMixin {
       return ClientContext.getModule(FastLatencyModule.class);
    }
 
+//#endif
    @Shadow
    private ClientLevel level;
    @Unique
@@ -53,6 +64,8 @@ public class ClientPacketListenerChatTimeMixin {
       }
    }
 
+//#if MC_1_21_11
+//#else
    @ModifyVariable(method = "sendCommand", at = @At("HEAD"), argsOnly = true)
    private String rewriteReplyCommand(String command) {
       BetterChatModule betterChat = BetterChatModule.getInstance();
@@ -62,6 +75,7 @@ public class ClientPacketListenerChatTimeMixin {
       return betterChat.rewriteOutgoingCommand(command);
    }
 
+//#endif
    @ModifyVariable(
       method = "sendChat",
       at = @At(value = "INVOKE", target = "Ljava/time/Instant;now()Ljava/time/Instant;", shift = Shift.BEFORE),
@@ -94,6 +108,11 @@ public class ClientPacketListenerChatTimeMixin {
       cancellable = true
    )
    private void overrideServerTimeForAmbience(ClientboundSetTimePacket packet, CallbackInfo callback) {
+//#if MC_1_21_11
+      if (ambienceModule.isToggled() && ambienceModule.worldTimeSetting.getValue()) {
+         ambienceModule.updateServerTimeSnapshot(packet.gameTime(), packet.dayTime());
+         this.level.setTimeFromServer(ambienceModule.getWorldTime(), ambienceModule.getWorldTime(), false);
+//#else
       AmbienceModule ambience = getAmbience();
       if (ambience != null && ambience.isToggled() && ambience.worldTimeSetting != null && ambience.worldTimeSetting.getValue()) {
          long overworldDayTime = packet.gameTime();
@@ -109,6 +128,7 @@ public class ClientPacketListenerChatTimeMixin {
          if (this.level != null) {
             this.level.setTimeFromServer(ambience.getWorldTime());
          }
+//#endif
          callback.cancel();
       }
    }
@@ -125,10 +145,18 @@ public class ClientPacketListenerChatTimeMixin {
 
    @WrapWithCondition(method = "applyPlayerInfoUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/PlayerInfo;setLatency(I)V"))
    private boolean allowPlayerInfoLatencyUpdate(PlayerInfo playerInfo, int latencyMillis) {
+//#if MC_1_21_11
+//#else
       FastLatencyModule fastLatency = getFastLatency();
+//#endif
       return ClientAccess.cnclientMinecraft.player == null
+//#if MC_1_21_11
+         || !fastLatencyModule.isToggled()
+//#else
          || fastLatency == null
          || !fastLatency.isToggled()
+//#endif
          || !playerInfo.getProfile().id().equals(ClientAccess.cnclientMinecraft.player.getUUID());
    }
 }
+

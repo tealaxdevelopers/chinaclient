@@ -1,6 +1,9 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_11
+//#else
 import org.spongepowered.asm.mixin.Unique;
+//#endif
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
@@ -23,7 +26,10 @@ import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemOnEvent;
 import dev.tealaxdev.china.client.modules.player.NoInteractModule;
 import dev.tealaxdev.china.client.modules.player.SpeedMineModule;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.modules.exploit.XCarryModule;
+//#endif
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
@@ -41,7 +47,11 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -59,6 +69,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MultiPlayerGameMode.class)
 public abstract class MultiPlayerGameModeInteractionMixin implements ClientAccess, BlockBreakingState {
+//#if MC_1_21_11
+   private static final AutoToolModule autoToolModule = ClientContext.getModule(AutoToolModule.class);
+   private static final AutoClickerModule autoClickerModule = ClientContext.getModule(AutoClickerModule.class);
+   private static final NoInteractModule noInteractModule = ClientContext.getModule(NoInteractModule.class);
+   private static final InventoryTweaksModule inventoryTweaksModule = ClientContext.getModule(InventoryTweaksModule.class);
+   private static final AntiCheatModule antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
+   private static SpeedMineModule speedmine = ClientContext.getModule(SpeedMineModule.class);
+//#else
+//#endif
    @Shadow
    private boolean isDestroying;
    @Shadow
@@ -69,7 +88,11 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    private int destroyDelay;
 
    @Shadow
+//#if MC_1_21_11
+   public abstract void handleInventoryMouseClick(int containerId, int slotId, int mouseButton, ClickType clickType, Player actingPlayer);
+//#else
    public abstract void handleContainerInput(int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer);
+//#endif
 
    @Shadow
    protected abstract void startPrediction(ClientLevel level, PredictiveAction action);
@@ -102,15 +125,35 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
       }
    }
 
+//#if MC_1_21_11
+   @Inject(method = "handleInventoryMouseClick", at = @At("HEAD"), cancellable = true)
+//#else
    @Inject(method = "handleContainerInput", at = @At("HEAD"), cancellable = true)
+//#endif
    public void applyInventoryClickTweaks(
+//#if MC_1_21_11
+      int containerId, int slotId, int mouseButton, ClickType clickType, Player actingPlayer, CallbackInfo callback
+//#else
       int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer, CallbackInfo callback
+//#endif
    ) {
+//#if MC_1_21_11
+      if (inventoryTweaksModule.isToggled()) {
+//#else
       if (cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().isToggled()) {
+//#endif
          AbstractContainerMenu menu = actingPlayer.containerMenu;
+//#if MC_1_21_11
+         if (inventoryTweaksModule.fastArmorSetting.getValue()
+//#else
          if (cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().fastArmorSetting.getValue()
+//#endif
             && mouseButton == 1
+//#if MC_1_21_11
+            && clickType == ClickType.QUICK_MOVE) {
+//#else
             && clickType == ContainerInput.QUICK_MOVE) {
+//#endif
             Slot clickedSlot = menu.getSlot(slotId);
             if (clickedSlot.getItem().has(DataComponents.EQUIPPABLE) || clickedSlot.getItem().is(Items.ELYTRA)) {
                InventoryUtils.swapSlotsWithPickup(
@@ -124,8 +167,46 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
                return;
             }
          }
+//#if MC_1_21_11
+//#else
       }
+//#endif
 
+//#if MC_1_21_11
+         if (inventoryTweaksModule.xCarryTweaksSetting.getValue()
+            && mouseButton == 1
+            && clickType == ClickType.QUICK_MOVE
+            && slotId > 4
+            && menu instanceof InventoryMenu) {
+            for (int craftingSlotIndex = 0;
+               craftingSlotIndex
+                  < 4;
+               craftingSlotIndex++
+            ) {
+               ItemStack craftingStack = ClientAccess.cnclientMinecraft.player
+                  .inventoryMenu
+                  .getCraftSlots()
+                  .getItems()
+                  .get(craftingSlotIndex);
+               if (craftingStack.isEmpty()) {
+                  this.handleInventoryMouseClick(
+                     containerId,
+                     slotId,
+                     0,
+                     ClickType.PICKUP,
+                     ClientAccess.cnclientMinecraft.player
+                  );
+                  this.handleInventoryMouseClick(
+                     containerId,
+                     craftingSlotIndex + 1,
+                     0,
+                     ClickType.PICKUP,
+                     ClientAccess.cnclientMinecraft.player
+                  );
+                  callback.cancel();
+                  return;
+               }
+//#else
       boolean xCarryQuickMove = cnclient$MultiPlayerGameModeInteractionMixin$getXCarryModule().isToggled()
          || cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().isToggled() && cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().xCarryTweaksSetting.getValue();
       if (xCarryQuickMove
@@ -160,6 +241,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
                );
                callback.cancel();
                return;
+//#endif
             }
          }
       }
@@ -182,12 +264,24 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
             .getItemInHand(
                NoInteractModule.selectUsableHand()
             );
+//#if MC_1_21_11
+         if (noInteractModule.shouldBlockInteraction(
+//#else
          if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldBlockInteraction(
+//#endif
             heldStack, hit.getBlockPos()
          )) {
+//#if MC_1_21_11
+            if (noInteractModule.modeSetting.getValue()
+//#else
             if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().modeSetting.getValue()
+//#endif
                == NoInteractModule.ModeChoice.SHIFT) {
+//#if MC_1_21_11
+               noInteractModule.shouldStopSneaking = !ClientContext.serverStateManager.isServerSneaking();
+//#else
                cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking = !ClientContext.serverStateManager.isServerSneaking();
+//#endif
                ClientContext.playerStateTracker
                   .setSneaking(true);
             } else {
@@ -202,7 +296,11 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    }
 
    // Mojang leaves the use-on packet prediction lambda unnamed.
+//#if MC_1_21_11
+   @ModifyReturnValue(method = "method_41933(Lorg/apache/commons/lang3/mutable/MutableObject;Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;I)Lnet/minecraft/network/protocol/Packet;", at = @At("RETURN"))
+//#else
    @ModifyReturnValue(method = "lambda$useItemOn$0(Lorg/apache/commons/lang3/mutable/MutableObject;Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;I)Lnet/minecraft/network/protocol/Packet;", at = @At("RETURN"))
+//#endif
    private Packet<?> markImportantUseItemOnPacket(
       Packet<?> packet, @Local(argsOnly = true) LocalPlayer actingPlayer
    ) {
@@ -213,7 +311,11 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    }
 
    // Mojang leaves the use-item packet prediction lambda unnamed.
+//#if MC_1_21_11
+   @Inject(method = "method_41929(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At("TAIL"))
+//#else
    @Inject(method = "lambda$useItem$0(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At("TAIL"))
+//#endif
    private void markImportantUseItemPacket(
       InteractionHand hand, Player actingPlayer, MutableObject result, int sequence, CallbackInfoReturnable<Packet<?>> callback, @Local ServerboundUseItemPacket packet
    ) {
@@ -226,12 +328,20 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    private void restoreSneakingAfterUseItemOn(
       LocalPlayer actingPlayer, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> callback
    ) {
+//#if MC_1_21_11
+      if (noInteractModule.shouldStopSneaking
+//#else
       if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking
+//#endif
          )
        {
          ClientContext.playerStateTracker
             .setSneaking(false);
+//#if MC_1_21_11
+         noInteractModule.shouldStopSneaking = false;
+//#else
          cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking = false;
+//#endif
       }
    }
 
@@ -264,7 +374,11 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    private void protectFriendsFromAttack(
       Player actingPlayer, Entity attackedEntity, CallbackInfo callback
    ) {
+//#if MC_1_21_11
+      if (autoClickerModule.shouldProtectFriend(
+//#else
       if (cnclient$MultiPlayerGameModeInteractionMixin$getAutoClickerModule().shouldProtectFriend(
+//#endif
             attackedEntity)
          && actingPlayer == ClientAccess.cnclientMinecraft.player) {
          callback.cancel();
@@ -273,20 +387,32 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
 
    @WrapWithCondition(method = "stopDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
    private boolean allowStopDestroyBlockPacket(ClientPacketListener connection, Packet packet) {
+//#if MC_1_21_11
+      return !speedmine.isToggled();
+//#else
       return !cnclient$MultiPlayerGameModeInteractionMixin$getSpeedmine().isToggled();
+//#endif
    }
 
    @Inject(method = "continueDestroyBlock", at = @At("HEAD"))
    private void clearDestroyDelayForSpeedMine(
       BlockPos blockPos, Direction face, CallbackInfoReturnable<Boolean> callback
    ) {
+//#if MC_1_21_11
+      if (speedmine.isToggled()) {
+//#else
       if (cnclient$MultiPlayerGameModeInteractionMixin$getSpeedmine().isToggled()) {
+//#endif
          this.destroyDelay = 0;
       }
    }
 
    // Mojang leaves the use-item packet prediction lambda unnamed.
+//#if MC_1_21_11
+   @ModifyExpressionValue(method = "method_41929(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "NEW", target = "(Lnet/minecraft/world/InteractionHand;IFF)Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;"))
+//#else
    @ModifyExpressionValue(method = "lambda$useItem$0(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "NEW", target = "(Lnet/minecraft/world/InteractionHand;IFF)Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;"))
+//#endif
    private ServerboundUseItemPacket modifyPredictedUseItemPacket(ServerboundUseItemPacket packet) {
       GameModeUseItemPacketEvent event = new GameModeUseItemPacketEvent(packet);
       ClientAccess.eventBus.post(
@@ -297,16 +423,30 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
 
    @ModifyExpressionValue(method = "continueDestroyBlock", at = @At(value = "CONSTANT", args = "floatValue=1.0"), require = 0)
    private float modifyContinueDestroyBlockDamageThreshold(float originalThreshold) {
+//#if MC_1_21_11
+      return autoToolModule.isBlockDamageOverrideActive()
+         ? autoToolModule.blockDamageSetting.getValue()
+//#else
       return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()
          ? cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue()
+//#endif
          : originalThreshold;
    }
 
    // Mojang leaves the block-break prediction lambda unnamed.
+//#if MC_1_21_11
+   @ModifyExpressionValue(method = "method_41930(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "CONSTANT", args = "floatValue=1.0"), require = 0)
+//#else
    @ModifyExpressionValue(method = "lambda$startDestroyBlock$1(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "CONSTANT", args = "floatValue=1.0"), require = 0)
+//#endif
    private float modifyPredictedBlockDamageThreshold(float originalThreshold) {
+//#if MC_1_21_11
+      return autoToolModule.isBlockDamageOverrideActive()
+         ? autoToolModule.blockDamageSetting.getValue()
+//#else
       return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()
          ? cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue()
+//#endif
          : originalThreshold;
    }
 
@@ -322,8 +462,13 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    private void finishBlockAfterStartPrediction(
       BlockPos blockPos, Direction face, CallbackInfoReturnable<Boolean> callback, @Local BlockState blockState
    ) {
+//#if MC_1_21_11
+      float damageThreshold = autoToolModule.blockDamageSetting.getValue();
+      if (autoToolModule.isBlockDamageOverrideActive()) {
+//#else
       float damageThreshold = cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue();
       if (cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()) {
+//#endif
          if (blockState.getDestroyProgress(
                   ClientAccess.cnclientMinecraft.player,
                   ClientAccess.cnclientMinecraft.player.level(),
@@ -335,7 +480,11 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
                ClientAccess.cnclientMinecraft.level,
                sequence -> new ServerboundPlayerActionPacket(Action.STOP_DESTROY_BLOCK, blockPos, face, sequence)
             );
+//#if MC_1_21_11
+            if (antiCheatModule.is2b2tEnabled()) {
+//#else
             if (cnclient$MultiPlayerGameModeInteractionMixin$getAntiCheatModule().is2b2tEnabled()) {
+//#endif
                this.startPrediction(
                   ClientAccess.cnclientMinecraft.level,
                   sequence -> new ServerboundPlayerActionPacket(Action.ABORT_DESTROY_BLOCK, blockPos, face, sequence)
@@ -347,8 +496,13 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
 
    @ModifyExpressionValue(method = "continueDestroyBlock", at = @At(value = "FIELD", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;destroyDelay:I", ordinal = 0))
    private int modifyDestroyDelayForAutoTool(int originalDelay) {
+//#if MC_1_21_11
+      return autoToolModule.isToggled()
+            && autoToolModule.noBreakDelaySetting.getValue()
+//#else
       return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isToggled()
             && cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().noBreakDelaySetting.getValue()
+//#endif
          ? 0
          : originalDelay;
    }
@@ -382,6 +536,8 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    public void setCurrentBreakingBlock(BlockPos blockPos) {
       this.destroyBlockPos = blockPos;
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static AutoToolModule cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule() {
       return ClientContext.getModule(AutoToolModule.class);
@@ -410,4 +566,6 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
    private static SpeedMineModule cnclient$MultiPlayerGameModeInteractionMixin$getSpeedmine() {
       return ClientContext.getModule(SpeedMineModule.class);
    }
+//#endif
 }
+

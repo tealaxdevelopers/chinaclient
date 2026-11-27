@@ -87,7 +87,11 @@ import dev.tealaxdev.china.mixin.HoneyBlockMixin;
 import dev.tealaxdev.china.mixin.LevelMixin;
 import dev.tealaxdev.china.mixin.LiquidBlockMixin;
 import dev.tealaxdev.china.mixin.LivingEntityMixin;
+//#if MC_1_21_11
+import dev.tealaxdev.china.mixin.MaterialMixin;
+//#else
 import dev.tealaxdev.china.mixin.MaterialInfoMixin;
+//#endif
 import dev.tealaxdev.china.mixin.MinecraftMixin;
 import dev.tealaxdev.china.mixin.MobMixin;
 import dev.tealaxdev.china.mixin.PlayerMixin;
@@ -191,3 +195,4 @@ public final class ModuleDependencies {
       MixinModuleBindings.bind(registry);
    }
 }
+

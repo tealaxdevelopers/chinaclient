@@ -26,7 +26,10 @@ public class ChunkScanner implements ClientAccess {
    private ExecutorService executor;
 
    public void start() {
+//#if MC_1_21_11
+//#else
       this.stop();
+//#endif
       int requestedWorkers = this.workerCount;
 
       this.executor = createExecutor(requestedWorkers);
@@ -48,9 +51,13 @@ public class ChunkScanner implements ClientAccess {
    }
 
    public void restartExecutor() {
+//#if MC_1_21_11
+      this.executor.shutdownNow();
+//#else
       if (this.executor != null) {
          this.executor.shutdownNow();
       }
+//#endif
       int requestedWorkers = this.workerCount;
 
       this.executor = createExecutor(requestedWorkers);
@@ -128,10 +135,19 @@ public class ChunkScanner implements ClientAccess {
                   throw new MatchException(extractionFailure.toString(), extractionFailure);
                }
 
+//#if MC_1_21_11
+               ChunkPos copiedChunkPosition = new ChunkPos(extractedChunkPosition.x, extractedChunkPosition.z);
+               int chunkZ = copiedChunkPosition.z;
+               int chunkX = copiedChunkPosition.x;
+//#else
                ChunkPos copiedChunkPosition = new ChunkPos(extractedChunkPosition.x(), extractedChunkPosition.z());
                int chunkZ = copiedChunkPosition.z();
                int chunkX = copiedChunkPosition.x();
+//#endif
                ClientLevel level = ClientAccess.cnclientMinecraft.level;
+//#if MC_1_21_11
+               LevelChunk chunk = level.getChunk(chunkX, chunkZ);
+//#else
                if (level == null) {
                   return;
                }
@@ -139,6 +155,7 @@ public class ChunkScanner implements ClientAccess {
                if (chunk == null) {
                   return;
                }
+//#endif
                this.dispatch(() -> this.chunkUnloadCallback.accept(copiedChunkPosition, chunk));
             }
          }
@@ -146,7 +163,11 @@ public class ChunkScanner implements ClientAccess {
    }
 
    private void dispatch(Runnable action) {
+//#if MC_1_21_11
+      if (this.workerCount == 0) {
+//#else
       if (this.workerCount == 0 || this.executor == null) {
+//#endif
          action.run();
       } else {
          this.executor.execute(action);
@@ -155,10 +176,15 @@ public class ChunkScanner implements ClientAccess {
 
    public void stop() {
       ClientAccess.eventBus.unsubscribe(this);
+//#if MC_1_21_11
+      this.executor.shutdownNow();
+      this.executor = null;
+//#else
       if (this.executor != null) {
          this.executor.shutdownNow();
          this.executor = null;
       }
+//#endif
    }
 
    private static ExecutorService createExecutor(int requestedWorkers) {
@@ -174,3 +200,4 @@ public class ChunkScanner implements ClientAccess {
       void onBlockUpdated(BlockPos position, BlockState state);
    }
 }
+

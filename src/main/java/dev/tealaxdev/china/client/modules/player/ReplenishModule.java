@@ -33,7 +33,11 @@ import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.player.Inventory;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -55,6 +59,16 @@ public class ReplenishModule extends Module {
    private final Setting<Boolean> fallingSetting;
    private final List<RememberedStack> rememberedHotbar;
    private final ElapsedTimer replenishTimer;
+//#if MC_1_21_11
+
+   static {
+      multiTaskModule = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
+      xCarryModule = (XCarryModule)ClientContext.getModule(XCarryModule.class);
+      autoCrystalModule = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+   }
+
+//#else
+//#endif
    private boolean replenishStack(int hotbarSlot) {
       Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
       ItemStack target = inventory.getItem(hotbarSlot);
@@ -87,13 +101,27 @@ public class ReplenishModule extends Module {
       ClientContext.inventoryStateManager.setClickBatching(true);
       try {
          if (this.sortSetting.getValue() && count != 1 && target.getMaxStackSize() - target.getCount() > count) {
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(sourceSlot, 0, ClickType.PICKUP);
+            InventoryUtils.clickSlot(sourceSlot, 1, ClickType.PICKUP);
+            InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(hotbarSlot), 0, ClickType.PICKUP);
+//#else
             InventoryUtils.clickSlot(sourceSlot, 0, ContainerInput.PICKUP);
             InventoryUtils.clickSlot(sourceSlot, 1, ContainerInput.PICKUP);
             InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(hotbarSlot), 0, ContainerInput.PICKUP);
+//#endif
          } else if (InventoryUtils.isHotbarFull()) {
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(sourceSlot, 0, ClickType.QUICK_MOVE);
+//#else
             InventoryUtils.clickSlot(sourceSlot, 0, ContainerInput.QUICK_MOVE);
+//#endif
          } else if (useSwap) {
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(sourceSlot, hotbarSlot, ClickType.SWAP);
+//#else
             InventoryUtils.clickSlot(sourceSlot, hotbarSlot, ContainerInput.SWAP);
+//#endif
          } else {
             InventoryUtils.swapSlotsWithPickup(sourceSlot, InventoryUtils.toMenuSlot(hotbarSlot));
          }
@@ -164,19 +192,35 @@ public class ReplenishModule extends Module {
 
             return false;
          };
+//#if MC_1_21_11
+         sourceSlot = InventoryUtils.findInventorySlot(fallbackPredicate, true);
+//#else
          int fallbackInventorySlot = InventoryUtils.findInventorySlot(fallbackPredicate, true);
          sourceSlot = fallbackInventorySlot == -1 ? -1 : InventoryUtils.toMenuSlot(fallbackInventorySlot);
+//#endif
       }
 
+//#if MC_1_21_11
+      if (sourceSlot < 36 && sourceSlot != -1) {
+//#else
       if (sourceSlot >= 0) {
+//#endif
          if (this.areOtherScannedSlotsOccupied(hotbarSlot)) {
             MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
             int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
             int clickSourceSlot = sourceSlot;
             byte mouseButton = 0;
+//#if MC_1_21_11
+            ClickType quickMove = ClickType.QUICK_MOVE;
+//#else
             ContainerInput quickMove = ContainerInput.QUICK_MOVE;
+//#endif
             LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+            gameMode.handleInventoryMouseClick(containerId, clickSourceSlot, mouseButton, quickMove, clickPlayer);
+//#else
             gameMode.handleContainerInput(containerId, clickSourceSlot, mouseButton, quickMove, clickPlayer);
+//#endif
          } else {
             int conversionHotbarSlot = hotbarSlot;
             int targetSlot = InventoryUtils.toMenuSlot(conversionHotbarSlot);
@@ -238,3 +282,4 @@ public class ReplenishModule extends Module {
 
    }
 }
+

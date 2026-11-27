@@ -23,17 +23,27 @@ import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import it.unimi.dsi.fastutil.objects.ObjectSet;
 import it.unimi.dsi.fastutil.objects.ObjectSets;
 import java.util.List;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessageTag;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+//#endif
 import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+//#if MC_1_21_11
+//#else
 import net.minecraft.core.NonNullList;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+//#endif
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -41,6 +51,9 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
    private final ObjectSet<NamedFeature> pauseRequests = ObjectSets.synchronize(new ObjectOpenHashSet<>());
 
    @Override
+//#if MC_1_21_11
+   public void pathElytraTo(BlockPos position) {
+//#else
    public boolean pathElytraTo(BlockPos position) {
       IElytraProcess process = BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess();
       try {
@@ -53,7 +66,11 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
 
    @Override
    public void cancelElytraProcess() {
+//#endif
       IElytraProcess process = BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess();
+//#if MC_1_21_11
+      process.pathTo(position);
+//#else
       if (process.isActive()) {
          // resetState() in Baritone restarts the previous elytra goal instead of
          // stopping it, so cancel through the process lifecycle hook.
@@ -115,6 +132,7 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
    @Override
    public void setElytraTightSpaces(boolean allowed) {
       BaritoneAPI.getSettings().elytraAllowTightSpaces.value = allowed;
+//#endif
    }
 
    @Override
@@ -126,6 +144,9 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
    @Override
    public boolean isPathingOrCalculating() {
       IPathingBehavior pathing = BaritoneAPI.getProvider().getPrimaryBaritone().getPathingBehavior();
+//#if MC_1_21_11
+      return pathing.isPathing() || pathing.getInProgress().isPresent();
+//#else
       return pathing.isPathing() || pathing.getInProgress().isPresent()
          || BaritoneAPI.getProvider().getPrimaryBaritone().getElytraProcess().isActive();
    }
@@ -139,6 +160,7 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
    @Override
    public boolean isGroundPathCalculating() {
       return BaritoneAPI.getProvider().getPrimaryBaritone().getPathingBehavior().getInProgress().isPresent();
+//#endif
    }
 
    @Override
@@ -173,11 +195,18 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
       if (goal instanceof IGoalRenderPos renderGoal) {
          return renderGoal.getGoalPos();
       } else if (goal instanceof GoalXZ horizontalGoal) {
+//#if MC_1_21_11
+//#else
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          if (player == null) {
             return null;
          }
+//#endif
          double x = horizontalGoal.getX();
+//#if MC_1_21_11
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#else
+//#endif
          double y = player.getY();
          double z = horizontalGoal.getZ();
          return BlockPos.containing(x, y, z);
@@ -220,7 +249,11 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
          Gui gui = ClientAccess.cnclientMinecraft.gui;
          ChatComponent chat = gui.getChat();
          GuiMessageTag tag = ChatUtils.MESSAGE_TAG;
+//#if MC_1_21_11
+         chat.addMessage(copiedMessage, null, tag);
+//#else
          chat.addPlayerMessage(copiedMessage, null, tag);
+//#endif
       };
    }
 
@@ -240,12 +273,17 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
 
    @Override
    public void pathForward() {
+//#if MC_1_21_11
+      Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+      float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return;
       }
       Vec3 playerPosition = player.position();
       float playerYaw = player.getYRot();
+//#endif
       GoalXZ goal = GoalXZ.fromDirection(playerPosition, playerYaw, 5.0D);
       BaritoneAPI.getProvider().getPrimaryBaritone().getCustomGoalProcess().setGoalAndPath(goal);
    }
@@ -287,3 +325,4 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
       }
    }
 }
+
