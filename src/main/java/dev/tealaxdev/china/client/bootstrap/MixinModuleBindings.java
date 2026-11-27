@@ -121,7 +121,7 @@ public final class MixinModuleBindings {
 
    public static AmbienceModule getAmbienceModule() {
       if (ambience == null) {
-         ambience = AmbienceModule.getInstance();
+         ambience = ClientContext.getModule(AmbienceModule.class);
       }
       return ambience;
    }
