@@ -207,7 +207,7 @@
     "BatchableBufferSourceMixin",
     "LocalPlayerMixin",
     "MultiPlayerGameModeMixin",
-    "KeyMappingMixin",
+    "KeyMappingMixin"
   ],
   "injectors": {
     "defaultRequire": 0,

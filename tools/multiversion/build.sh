@@ -11,14 +11,18 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TOOLS="$ROOT/tools/multiversion"
 
-if [ -n "${GRADLE_USER_HOME:-}" ]; then
-  case "$GRADLE_USER_HOME" in
-    /*) ;;
-    *) GRADLE_USER_HOME="$(cd "$ROOT" && pwd -P)/$GRADLE_USER_HOME" ;;
-  esac
-  export GRADLE_USER_HOME
-  mkdir -p "$GRADLE_USER_HOME"
+# Pin the Gradle cache to the repository so every temporary worktree shares it.
+# gradlew's own default is relative to its current APP_HOME, which is a fresh
+# mktemp directory for each build here.
+if [ -z "${GRADLE_USER_HOME:-}" ]; then
+  GRADLE_USER_HOME="$ROOT/work/gradle-user-home"
 fi
+case "$GRADLE_USER_HOME" in
+  /*) ;;
+  *) GRADLE_USER_HOME="$(cd "$ROOT" && pwd -P)/$GRADLE_USER_HOME" ;;
+esac
+export GRADLE_USER_HOME
+mkdir -p "$GRADLE_USER_HOME"
 
 JAR_LEGACY="cnclient-fabric-2.4.5-1.21.11.jar"
 JAR_PORT="cnclient-fabric-2.4.5.jar"
@@ -69,6 +73,12 @@ materialize() {
     grep -q '^accessWidener ' "$wt/src/main/resources/cnclient.accesswidener" \
       || { echo "RESOURCE OVERLAY FAILED: access widener missing" >&2; exit 1; }
   fi
+
+  # A trailing comma or other JSON typo in an overlaid resource would only
+  # surface at client launch; fail the build while the worktree still exists.
+  node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){try{JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){console.error("INVALID JSON: "+f+": "+e.message);process.exit(1)}}' \
+    "$wt/src/main/resources/fabric.mod.json" \
+    "$wt/src/main/resources/cnclient.mixins.json"
 }
 
 build_version() {
@@ -118,6 +128,12 @@ build_version() {
 
   mkdir -p "$ROOT/release"
   cp "$wt/build/libs/$jar" "$ROOT/release/"
+
+  # Remove each worktree immediately: the EXIT trap only sees the last one when
+  # build.sh is called with "all", so relying on it alone leaks temp worktrees.
+  if ! git -C "$ROOT" worktree remove --force "$wt"; then
+    echo "WARNING: could not remove temporary worktree $wt" >&2
+  fi
   WT=""
 }
 

@@ -27,6 +27,10 @@ jobs:
   build-and-release:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      # Absolute and job-wide: setup-java's Gradle cache and every build step
+      # must resolve the same cache path (the script runs inside a worktree).
+      GRADLE_USER_HOME: ${{ github.workspace }}/.gradle
 
     steps:
       - name: Checkout
@@ -57,9 +61,6 @@ jobs:
       - name: Build Both Versions (26.1.2 and 1.21.11)
         id: build
         shell: bash
-        env:
-          # Must be absolute: the script runs Gradle inside a temp worktree.
-          GRADLE_USER_HOME: ${{ github.workspace }}/.gradle
         run: |
           set -euo pipefail
           chmod +x gradlew tools/multiversion/build.sh

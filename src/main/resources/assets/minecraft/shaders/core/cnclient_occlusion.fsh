@@ -4,6 +4,7 @@ layout(std140) uniform LightmapInfo {
     float AmbientLightFactor;
     float SkyFactor;
     float BlockFactor;
+    int UseBrightLightmap;
     float NightVisionFactor;
     float DarknessScale;
     float DarkenWorldFactor;

@@ -57,7 +57,7 @@ Optional integration mods go in the same `mods` directory. Libraries bundled ins
 
 ## Build from source
 
-There is **one authoritative `src/` tree** used by both Minecraft versions. Minecraft-specific API differences are inline `//#if MC_1_21_11` guards; the build script materializes one variant into a temporary git worktree, so the repository source is never modified. Git and Node.js must be installed; the Gradle wrapper downloads Gradle and the project dependencies.
+There is **one authoritative `src/` tree** used by both Minecraft versions. Minecraft-specific API differences are inline `//#if MC_1_21_11` guards; the build script materializes one variant into a temporary git worktree, so the repository source is never modified. Git (with worktree support), Node.js 12+, `unzip` and a JDK 25 toolchain must be installed; the Gradle wrapper downloads Gradle and the project dependencies, and Foojay resolves missing JDKs.
 
 On Windows, run the script with Git Bash (`bash tools/multiversion/build.sh all`).
 
@@ -76,7 +76,7 @@ On Windows, run the script with Git Bash (`bash tools/multiversion/build.sh all`
 
 Both artifacts are written to `release/`. A plain `./gradlew build` in the repository root builds the 26.1.2 target only — it does not run the version preprocessor.
 
-Building requires the **Java 25** and **Java 21** toolchains; Gradle downloads missing ones automatically.
+Building uses the **Java 25** toolchain and JDK 21 for the 1.21.11 build; Gradle/Foojay resolve missing ones automatically. `JAVA_21_HOME` / `JAVA_25_HOME` override the JDK per build.
 
 ### Running the development client
 

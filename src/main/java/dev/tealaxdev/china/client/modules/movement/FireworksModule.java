@@ -111,6 +111,11 @@ public final class FireworksModule extends Module {
       this.swapBackPending = false;
       this.ceilingFlightTicks = 0;
 //#endif
+      // Both branches: transient state must not survive a toggle.
+      this.fastLaunchTicksRemaining = 0;
+      this.fastLaunchWasActive = false;
+      this.swapBackPending = false;
+      this.ceilingFlightTicks = 0;
    }
 
    public boolean canFastLaunch(boolean requireAirborne) {

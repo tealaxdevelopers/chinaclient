@@ -14,9 +14,12 @@ no module is duplicated per version.
 
 On Windows use Git Bash: `bash tools/multiversion/build.sh all`.
 
-Requires Git, Node.js (for the preprocessor), Java 21 and Java 25. The Gradle
-wrapper fetches Gradle and dependencies. `JAVA_21_HOME` / `JAVA_25_HOME` select
-the JDK per build.
+Requires Git with worktree support, Node.js 12+ (for the preprocessor), `unzip`
+(to inspect the produced jars), and a JDK 25 toolchain (Gradle 9 and Loom run on
+it). JDK 21 is used to launch the 1.21.11 build; its bytecode targets Java 21.
+The Gradle wrapper fetches Gradle and dependencies, and the Foojay resolver in
+`settings.gradle` fetches missing JDKs. `JAVA_21_HOME` / `JAVA_25_HOME` override
+the JDK per build; `GRADLE_USER_HOME` selects a shared Gradle cache.
 
 ## How version differences are represented
 
@@ -57,6 +60,10 @@ Only files that cannot be expressed as source guards live in
 - **Version-only feature:** guard the whole file and keep it in the same
   source tree.
 - **Build metadata:** edit the matching `config/<version>/` file.
+
+Guards may be nested; a nested block is emitted only when every enclosing
+branch is active. Unbalanced or duplicated guard markers fail with a file:line
+error rather than producing a silently broken source copy.
 
 Both artifacts are written to `release/`:
 

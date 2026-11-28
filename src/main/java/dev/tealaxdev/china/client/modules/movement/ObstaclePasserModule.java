@@ -338,6 +338,8 @@ public final class ObstaclePasserModule extends Module {
       // pass because this flag was only ever set, never cleared.
       this.elytraPassActive = false;
 //#endif
+      // Both branches: the flag is only ever set on arrival, never cleared on disable.
+      this.elytraPassActive = false;
       if (this.pathWasActive) {
          if (autoArmor.isToggled()) {
             autoArmor.elytraSetting.setValue(true);

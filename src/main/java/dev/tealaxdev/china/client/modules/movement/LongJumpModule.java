@@ -97,6 +97,11 @@ public class LongJumpModule extends Module {
       this.previousHorizontalDistance = 0.0D;
       this.alternateBoost = false;
 //#endif
+      // Both branches: start a fresh sequence on every re-enable.
+      this.movementStage = 4;
+      this.moveSpeed = 0.0D;
+      this.previousHorizontalDistance = 0.0D;
+      this.alternateBoost = false;
    }
 
    @EventHandler
