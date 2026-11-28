@@ -137,6 +137,7 @@ public final class PistonCrystalModule extends Module {
       this.plan = nextPlan;
       if (this.pistonPlaced && this.crystalPlaced && this.powerPlaced && this.cycleTimer.hasElapsed(this.delaySetting.getValue())) {
          this.resetStages();
+         return;
       }
       if (this.isBlocked()) {
          this.attackCrystals(true);

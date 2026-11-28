@@ -13,6 +13,7 @@ import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
+import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
@@ -72,8 +73,17 @@ public class IgnoreModule extends Module {
         if (senderName == null) {
             return;
         }
-        if (ignored.contains(senderName.toLowerCase(Locale.ROOT))) {
-            event.cancel();
+        // StringSetSetting.parseEntry() lowercases values added through the
+        // GUI, but fromJson() loads config entries verbatim. Normalize here
+        // too, otherwise a name saved as "Tealax" never matches the packet's
+        // lowercase sender name.
+        String lowerSender = senderName.toLowerCase(Locale.ROOT);
+        for (String ignoredName : ignored) {
+            if (ignoredName != null
+                && ignoredName.toLowerCase(Locale.ROOT).trim().equals(lowerSender)) {
+                event.cancel();
+                return;
+            }
         }
     }
 
@@ -92,7 +102,10 @@ public class IgnoreModule extends Module {
             return;
         }
 
-        boolean isWhisper = lower.contains("whispers") || lower.contains("whisper to") || lower.startsWith("/msg");
+        // Use the shared whisper matcher instead of scanning for the word
+        // "whispers" anywhere in the text: that flagged ordinary public chat
+        // mentioning whispers as a DM and routed it through the wrong setting.
+        boolean isWhisper = ChatUtils.isIncomingWhisper(text);
         boolean ignoreMessages = messagesSetting.getValue();
         boolean ignoreMsg = msgSetting.getValue();
 

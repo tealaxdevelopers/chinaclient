@@ -29,6 +29,7 @@ import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import java.util.function.UnaryOperator;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.BlockPos;
@@ -218,15 +219,12 @@ public class StashFinderModule extends Module {
    public StashEntry createStash(String description, ChunkPos chunk) {
 
       DimensionType dimensionOption = WorldUtils.getDimension();
-      String dimension = dimensionOption.name();
-      ClientPacketListener serverCheckConnection = ClientAccess.cnclientMinecraft.player.connection;
-      String serverAddress;
-      if (serverCheckConnection.getServerData() == null) {
-
-         serverAddress = "singleplayer";
-      } else {
-         ClientPacketListener serverReadConnection = ClientAccess.cnclientMinecraft.player.connection;
-         serverAddress = serverReadConnection.getServerData().ip;
+      String dimension = dimensionOption == null ? "unknown" : dimensionOption.name();
+      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      ClientPacketListener serverCheckConnection = localPlayer == null ? null : localPlayer.connection;
+      String serverAddress = "singleplayer";
+      if (serverCheckConnection != null && serverCheckConnection.getServerData() != null) {
+         serverAddress = serverCheckConnection.getServerData().ip;
       }
 
       String server = serverAddress;

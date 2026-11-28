@@ -288,8 +288,13 @@ public class SkeletonModule extends Module {
       RenderTargetUtils.setMainRenderTarget(
          MaskShaderRenderer.MASK_TARGET
       );
-      LineMeshRenderer.draw();
-      RenderTargetUtils.setMainRenderTarget(mainTarget);
+      try {
+         LineMeshRenderer.draw();
+      } finally {
+         // Restore the real framebuffer even if the mesh draw throws; leaving
+         // MASK_TARGET as the main target corrupts every following render pass.
+         RenderTargetUtils.setMainRenderTarget(mainTarget);
+      }
       RenderUtils.blitToMain(
          MaskShaderRenderer.MASK_TARGET
       );

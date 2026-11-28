@@ -233,7 +233,6 @@ public final class PbBridge {
       return packet instanceof net.minecraft.network.protocol.game.ServerboundClientTickEndPacket
          || packet instanceof net.minecraft.network.protocol.game.ServerboundPlayerLoadedPacket
          || packet instanceof net.minecraft.network.protocol.common.ServerboundClientInformationPacket
-         || packet instanceof net.minecraft.network.protocol.common.ServerboundPongPacket
          || packet instanceof net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket
          || packet instanceof net.minecraft.network.protocol.game.ServerboundContainerClosePacket
          || packet instanceof net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;

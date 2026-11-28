@@ -147,8 +147,12 @@ public final class PacketSender implements ClientAccess {
    ) {
 //#if MC_1_21_11
       int sequenceSnapshot;
-      if (action == Action.ABORT_DESTROY_BLOCK) {
-         sequenceSnapshot = 0;
+      // Only START/STOP_DESTROY_BLOCK are predicted actions. Vanilla sends
+      // ABORT, RELEASE_USE_ITEM, SWAP, STAB and drops with sequence 0; taking
+      // a slot for them desyncs the global counter shared with use-item and
+      // movement predictions.
+      if (action == Action.START_DESTROY_BLOCK || action == Action.STOP_DESTROY_BLOCK) {
+         sequenceSnapshot = nextPredictionSequence();
 //#else
       // 26.1.2: only the destroy-block handshake carries a prediction sequence.
       // Vanilla sends START/STOP_DESTROY_BLOCK with the 4-arg constructor and
@@ -160,7 +164,7 @@ public final class PacketSender implements ClientAccess {
 //#endif
       } else {
 //#if MC_1_21_11
-         sequenceSnapshot = nextPredictionSequence();
+         sequenceSnapshot = 0;
 //#else
          send(new ServerboundPlayerActionPacket(action, position, direction));
 //#endif

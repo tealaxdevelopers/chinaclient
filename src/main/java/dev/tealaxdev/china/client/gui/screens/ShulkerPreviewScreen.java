@@ -30,12 +30,15 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //#endif
       renderingPreview = true;
+      try {
 //#if MC_1_21_11
-      super.render(graphics, mouseX, mouseY, partialTick);
+         super.render(graphics, mouseX, mouseY, partialTick);
 //#else
-      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
 //#endif
-      renderingPreview = false;
+      } finally {
+         renderingPreview = false;
+      }
    }
 
    public boolean rejectMouseClick(double mouseX, double mouseY, int button) {

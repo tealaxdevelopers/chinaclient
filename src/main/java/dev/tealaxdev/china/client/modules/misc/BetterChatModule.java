@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ClientPacketListenerSendChatEvent;
 import dev.tealaxdev.china.client.events.ChatMessageEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
@@ -136,9 +137,18 @@ public class BetterChatModule extends Module {
    @Override
    public void onDisable() {
       this.replyTarget = null;
+      this.outgoingMessagePending = false;
    }
 
 //#endif
+
+   @EventHandler
+   private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // A sent-chat packet sets this flag; if the client disconnects before the
+      // echoed message arrives it stays true and suppresses the mention sound
+      // on the first message of the next session.
+      this.outgoingMessagePending = false;
+   }
    public FormattedText highlightNames(FormattedText text) {
       if (!this.isToggled() || !this.highlightSetting.getValue()) return text;
       List<NameHighlight> names = new ArrayList<>();
@@ -332,6 +342,12 @@ public class BetterChatModule extends Module {
 
    @EventHandler
    private void onClientPacketListenerSendChatEvent(ClientPacketListenerSendChatEvent event) {
+      // The send-chat event is cancellable (ClientPacketListenerChatTimeMixin
+      // aborts the send when a handler cancels it); do not decorate a message
+      // that is never going to be sent.
+      if (event.isCancelled()) {
+         return;
+      }
       String message = event.getMessage();
       Pattern numericPattern = NUMERIC_MESSAGE_PATTERN;
       Matcher numericMessage = numericPattern.matcher(message);

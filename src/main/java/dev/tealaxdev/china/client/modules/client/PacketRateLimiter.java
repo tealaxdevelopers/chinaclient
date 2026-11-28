@@ -120,11 +120,18 @@ public final class PacketRateLimiter {
 
    private static boolean isInteractPacket(Packet packet) {
 //#if MC_1_21_11
-      return packet instanceof ServerboundInteractPacket || packet instanceof ServerboundPlayerActionPacket;
+      // Swing packets are checked against this window in shouldCancelPacket(),
+      // so they have to be recorded here too; otherwise that check only fires
+      // when other interactions already saturated the window and swings
+      // themselves are never limited.
+      return packet instanceof ServerboundInteractPacket
+         || packet instanceof ServerboundPlayerActionPacket
+         || packet instanceof ServerboundSwingPacket;
 //#else
       return packet instanceof ServerboundInteractPacket
          || packet instanceof ServerboundAttackPacket
-         || packet instanceof ServerboundPlayerActionPacket;
+         || packet instanceof ServerboundPlayerActionPacket
+         || packet instanceof ServerboundSwingPacket;
 //#endif
    }
 

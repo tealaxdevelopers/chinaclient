@@ -194,9 +194,14 @@ public class FlightModule extends Module {
                event.setY(verticalSpeed);
                player.setDeltaMovement(player.getDeltaMovement().with(Axis.Y, verticalSpeed));
             } else if (player.input.keyPresses.shift()) {
+               // jumpTicks is only reset at 21 while jump stays held. Releasing
+               // jump mid-cycle must clear it or the next press inherits the
+               // old count and antiKick fires immediately.
+               this.jumpTicks = 0;
                event.setY(-verticalSpeed);
                player.setDeltaMovement(player.getDeltaMovement().with(Axis.Y, -verticalSpeed));
             } else {
+               this.jumpTicks = 0;
                float idleY = (float)(player.onGround() ? player.getDeltaMovement().y : 0.0);
                event.setY(idleY);
                player.setDeltaMovement(player.getDeltaMovement().with(Axis.Y, idleY));

@@ -88,16 +88,8 @@ public class LongJumpModule extends Module {
    public void onEnable() {
       this.jumpRequested = false;
       this.spearUses = 0;
-//#if MC_1_21_11
-//#else
       // A fresh enable must start a fresh plain-jump sequence; stage/motion
       // left over from an interrupted jump corrupted the first tick.
-      this.movementStage = 4;
-      this.moveSpeed = 0.0D;
-      this.previousHorizontalDistance = 0.0D;
-      this.alternateBoost = false;
-//#endif
-      // Both branches: start a fresh sequence on every re-enable.
       this.movementStage = 4;
       this.moveSpeed = 0.0D;
       this.previousHorizontalDistance = 0.0D;
@@ -216,6 +208,9 @@ public class LongJumpModule extends Module {
       if (this.modeSetting.getValue() != ModeChoice.PLAIN || this.collidesWithSuffocatingColumn()
          || this.isLiquidBlocked() || ClientAccess.cnclientMinecraft.player.isFallFlying()
          || ClientAccess.cnclientMinecraft.player.isSpectator()) {
+         // The timer is requested below only in this handler; when the mode or
+         // the movement state changes, no later branch releases it.
+         ClientContext.tickRateController.releaseMultiplier(this);
          return;
       }
       double motionY = event.getY();

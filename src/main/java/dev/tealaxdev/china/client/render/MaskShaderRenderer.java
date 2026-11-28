@@ -155,16 +155,13 @@ public final class MaskShaderRenderer implements ClientAccess {
          RenderTargetUtils.setMainRenderTarget(
             MASK_TARGET
          );
-//#if MC_1_21_11
-         drawMask.run();
-         RenderTargetUtils.setMainRenderTarget(mainTarget);
-//#else
          try {
             drawMask.run();
          } finally {
+            // Same restore on both branches: a failing mask draw must never
+            // leave MASK_TARGET bound as the main framebuffer.
             RenderTargetUtils.setMainRenderTarget(mainTarget);
          }
-//#endif
       }
    }
 

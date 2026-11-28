@@ -41,6 +41,9 @@ public final class StrictStrafeSpeedHandler extends SpeedModeHandler {
    @Override
    public void onMove(LocalPlayerMoveEvent event) {
       if (this.shouldPauseStrictStrafe()) {
+         // Same owner/skip shape as StrafeSpeedHandler: the pause guard sits
+         // above the request/release pair, so release here too.
+         ClientContext.tickRateController.releaseMultiplier(this.speedModule);
          return;
       }
       if (this.speedModule.useTimerSetting.getValue()

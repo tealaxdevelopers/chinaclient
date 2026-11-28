@@ -125,7 +125,7 @@ public class FreecamModule extends Module {
       // third-person type left the local body visible right after disabling.
       ClientAccess.cnclientMinecraft.options.setCameraType(CameraType.FIRST_PERSON);
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player == null) {
+      if (player == null || this.savedPlayerRotation == null) {
          return;
       }
       player.setYRot(this.savedPlayerRotation[0]);

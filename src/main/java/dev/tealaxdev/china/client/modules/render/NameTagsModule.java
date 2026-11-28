@@ -741,8 +741,8 @@ public class NameTagsModule extends Module {
       }
       OptionInstance glintOptionSnapshot = ClientAccess.cnclientMinecraft.options.glintStrength();
       double originalGlint = (Double)glintOptionSnapshot.get();
-      double reducedGlint = originalGlint * 0.5D;
-      glintOptionSnapshot.set(reducedGlint);
+      glintOptionSnapshot.set(originalGlint * 0.5D);
+      try {
       if (this.overlayMesh
          .isBuilding()) {
          RenderType overlayRenderTypeSnapshot = ClientRenderTypes.image(
@@ -767,10 +767,15 @@ public class NameTagsModule extends Module {
 //#endif
       if (shaderSnapshot.includesNameTags()) {
          RenderTargetUtils.overrideRenderTargets(renderTarget);
-         RenderUtils.clearColor(renderTarget);
-         RenderUtils.clearDepth(renderTarget);
-         NameTagItemRenderer.flush();
-         RenderTargetUtils.restoreRenderTargets();
+         try {
+            RenderUtils.clearColor(renderTarget);
+            RenderUtils.clearDepth(renderTarget);
+            NameTagItemRenderer.flush();
+         } finally {
+            // A throwing item flush must not leave the name-tag target bound
+            // as the main framebuffer for the rest of the frame.
+            RenderTargetUtils.restoreRenderTargets();
+         }
       } else {
          NameTagItemRenderer.flush();
       }
@@ -781,10 +786,13 @@ public class NameTagsModule extends Module {
       lightingSnapshot = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry levelLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.LEVEL;
       lightingSnapshot.setupFor(levelLightingEntry);
-      originalGlint = (Double)glintOptionSnapshot.get();
-      double restoredGlint = originalGlint * 2.0D;
-      glintOptionSnapshot.set(restoredGlint);
       GuiDrawUtils.flush(ClientRenderTypes.worldTagQuads(), true);
+      } finally {
+         // Restore the exact value captured before the override. Re-reading
+         // and doubling the live option compounds any change made during the
+         // flush and leaks the reduced strength if a draw throws.
+         glintOptionSnapshot.set(originalGlint);
+      }
    }
    @EventHandler
    private void refreshVisibleEntities(MinecraftRunTickEvent event) {

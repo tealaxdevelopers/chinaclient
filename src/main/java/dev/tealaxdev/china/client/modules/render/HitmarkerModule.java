@@ -127,6 +127,9 @@ public class HitmarkerModule extends Module {
          return;
       }
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return;
+      }
       Camera camera = gameRenderer.getMainCamera();
       if (camera.isDetached()) {
          return;

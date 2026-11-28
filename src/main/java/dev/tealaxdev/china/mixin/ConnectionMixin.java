@@ -50,7 +50,7 @@ public class ConnectionMixin {
    public void onPacketReceive(
       ChannelHandlerContext context, Packet packet, CallbackInfo callback
    ) {
-      if (this.channel.isOpen() && packet != null) {
+      if (this.receiving == PacketFlow.CLIENTBOUND && this.channel.isOpen() && packet != null) {
          try {
             if (PbBridge.answerCommonPacket((Connection)(Object)this, packet)) {
                callback.cancel();

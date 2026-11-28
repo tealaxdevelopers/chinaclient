@@ -133,4 +133,9 @@ public class ShulkerOpenController extends ChestStealerController {
       this.pendingOpen = true;
    }
 
+   /** Drops a queued open so a disable/re-enable cycle starts clean. */
+   public void reset() {
+      this.pendingOpen = false;
+   }
+
 }

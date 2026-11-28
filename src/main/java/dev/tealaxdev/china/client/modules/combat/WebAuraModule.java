@@ -165,7 +165,7 @@ public class WebAuraModule extends PlacementModule {
 //#endif
    protected void onPlacementAttempt(BlockPos position, boolean ignoredResult) {
 //#if MC_1_21_11
-      if (position.equals(speedMine.getRebreakPos())) {
+      if (speedMine != null && position != null && position.equals(speedMine.getRebreakPos())) {
          SpeedMineModule.clearRebreakAndReset(speedMine);
 //#else
       SpeedMineModule sm = getSpeedMine();

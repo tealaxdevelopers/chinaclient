@@ -3,7 +3,9 @@ package dev.tealaxdev.china.client.utils;
 import java.util.concurrent.TimeUnit;
 
 public final class ElapsedTimer {
-    long lastResetMillis;
+    // Reset from Netty packet handlers and read from the client tick in several
+    // managers (ServerStateManager setback/ack timers among them).
+    volatile long lastResetMillis;
 
     public ElapsedTimer() {
         lastResetMillis = -1L;

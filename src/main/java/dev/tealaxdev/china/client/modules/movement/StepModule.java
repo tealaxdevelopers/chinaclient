@@ -65,6 +65,11 @@ public class StepModule extends Module {
    @EventHandler
    private void onStepHeight(StepHeightEvent event) {
       if (holeSnap.shouldPauseStep()) {
+         // The timer is requested only in the Post branch below, so a pause
+         // must drop the request from an earlier tick just like the other
+         // early-return guards in this handler do.
+         TickRateController timer = ClientContext.tickRateController;
+         timer.releaseMultiplier(this);
          return;
       }
       if (!ClientAccess.cnclientMinecraft.player.onGround() || PlayerStateUtils.getTrackedFallDistance() > 0.0F
@@ -91,6 +96,9 @@ public class StepModule extends Module {
       }
 
       if (this.modeSetting.getValue() == StepModule.ModeChoice.VANILLA) {
+         // Switching from NORMAL to VANILLA while a step timer is active left
+         // the request in the controller with no later branch to release it.
+         ClientContext.tickRateController.releaseMultiplier(this);
          this.stepCount++;
          return;
       }

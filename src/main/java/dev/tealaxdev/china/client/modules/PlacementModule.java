@@ -608,6 +608,14 @@ public abstract class PlacementModule extends Module {
       }
       if (this.placementAttackSetting.getValue() && event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
          if (spawnPacket.getType() == EntityType.END_CRYSTAL && this.shouldHandleCrystalSpawn()) {
+            // PacketEvent.Receive is posted from the Netty channel thread
+            // (ConnectionMixin.channelRead0). Everything below reads chunks,
+            // entities, inventory and render state, so it must run on the
+            // client thread - same as the 26.1.2 handler further down.
+            if (!ClientAccess.cnclientMinecraft.isSameThread()) {
+               ClientAccess.cnclientMinecraft.execute(() -> this.onInboundPacket(event));
+               return;
+            }
             if (OffhandModule.isRecentSwapWindowActive()) {
                return;
             }
@@ -995,6 +1003,7 @@ public abstract class PlacementModule extends Module {
       HashSet placedPositions = new HashSet();
 
 //#if MC_1_21_11
+      try {
       while (retryPlacement) {
          retryPlacement = false;
          Iterator positionIterator = positions.iterator();
@@ -1107,6 +1116,12 @@ public abstract class PlacementModule extends Module {
             }
          }
 //#if MC_1_21_11
+      }
+      } finally {
+         if (this.inventoryPrepared) {
+            InventoryUtils.swapBack(previousSlot, blockSlot);
+            this.inventoryPrepared = false;
+         }
 //#else
       } finally {
          // Never leave the obsidian selected if a placement throws. A stale

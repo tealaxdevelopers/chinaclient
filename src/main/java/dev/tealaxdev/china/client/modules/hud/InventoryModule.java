@@ -67,6 +67,9 @@ public class InventoryModule extends HudWidgetModule {
    private Collection getSlotStacks() {
       ArrayList stacks = new ArrayList();
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return stacks;
+      }
       Inventory inventory = player.getInventory();
       NonNullList inventorySlots = inventory.getNonEquipmentItems();
       int index = 0;
@@ -87,6 +90,9 @@ public class InventoryModule extends HudWidgetModule {
    private Collection getSelectedItemTotals() {
       HashMap itemCounts = new HashMap();
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return itemCounts;
+      }
       Iterator stacks = player.getInventory().iterator();
 
       while (stacks.hasNext()) {
@@ -279,29 +285,35 @@ public class InventoryModule extends HudWidgetModule {
       RenderUtils.clearDepth(
          PostProcessShaderPass.POST_TARGET
       );
-      RenderTargetUtils.overrideRenderTargets(
-         PostProcessShaderPass.POST_TARGET
-      );
-      poses.pushPose();
-      float contentDepth = 0.0F;
-      poses.translate(contentPadding, contentPadding, contentDepth);
-      int displayIndex = 0;
+      try {
+         RenderTargetUtils.overrideRenderTargets(
+            PostProcessShaderPass.POST_TARGET
+         );
+         poses.pushPose();
+         try {
+            float contentDepth = 0.0F;
+            poses.translate(contentPadding, contentPadding, contentDepth);
+            int displayIndex = 0;
 
-      for (Iterator stacks = this.getDisplayedStacks().iterator();
-         stacks.hasNext();
-         displayIndex++
-      ) {
-         ItemStack stack = (ItemStack)stacks.next();
-         int x = displayIndex % columns * slotStride;
-         int y = displayIndex / columns * slotStride;
+            for (Iterator stacks = this.getDisplayedStacks().iterator();
+               stacks.hasNext();
+               displayIndex++
+            ) {
+               ItemStack stack = (ItemStack)stacks.next();
+               int x = displayIndex % columns * slotStride;
+               int y = displayIndex / columns * slotStride;
 
-         String countText = this.formatStackCount(stack);
-         this.renderStack(poses, stack, countText, x, y);
+               String countText = this.formatStackCount(stack);
+               this.renderStack(poses, stack, countText, x, y);
+            }
+         } finally {
+            poses.popPose();
+         }
+         RenderUtils.INSTANCE
+            .flushEntities();
+      } finally {
+         RenderTargetUtils.restoreRenderTargets();
       }
-      poses.popPose();
-      RenderUtils.INSTANCE
-         .flushEntities();
-      RenderTargetUtils.restoreRenderTargets();
       RenderUtils.clearDepth(
          PostProcessShaderPass.POST_TARGET
       );

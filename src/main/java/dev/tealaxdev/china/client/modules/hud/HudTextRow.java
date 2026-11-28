@@ -28,7 +28,8 @@ public class HudTextRow {
 
    public void updateVisibility() {
       int frameRate = ClientContext.frameTiming.getFramesPerSecond();
-      float visibilityStep = 1.0F / (frameRate >> 2);
+      int visibilityDivisor = Math.max(frameRate >> 2, 1);
+      float visibilityStep = 1.0F / visibilityDivisor;
       if (this.isDrawn()) {
          this.visibility += visibilityStep;
       } else {

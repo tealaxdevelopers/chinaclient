@@ -39,6 +39,7 @@ import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Entry;
+import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -300,7 +301,12 @@ public class AnnouncerModule extends Module {
    private void resetDelayAfterChat(
       PacketEvent.Send event
    ) {
-      if (event.getPacket() instanceof ServerboundChatPacket) {
+      // Manual chat AND manual commands both count as recent player activity;
+      // commands travel as ServerboundChatCommandPacket (see
+      // ChatUtils.sendChatOrCommand), so checking only ServerboundChatPacket
+      // let the announcement timer fire immediately after a typed command.
+      if (event.getPacket() instanceof ServerboundChatPacket
+         || event.getPacket() instanceof ServerboundChatCommandPacket) {
          this.announcementTimer.reset();
       }
    }

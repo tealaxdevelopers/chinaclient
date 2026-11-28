@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.managers.InputOverrideManager;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
@@ -153,6 +154,26 @@ public class MiddleClickModule extends Module {
 
          InventoryUtils.selectHotbarSlotForPlacement(hotbarSlot);
       }
+   }
+
+   @Override
+   public void onDisable() {
+      // The second launch is armed from the ground-click branch and consumed on
+      // the next pre-tick. Disabling in between used to leave it armed, so the
+      // first tick after re-enabling (possibly on another server) fired a
+      // firework nobody asked for. Keep middleButtonHeld alone: it mirrors the
+      // physical button and must not re-trigger a click on re-enable.
+      this.launchAgainNextTick = false;
+   }
+
+   @EventHandler
+   private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // The same armed second launch survives a disconnect too: modules stay
+      // enabled across sessions, so onDisable() alone cannot clear it. Without
+      // this the first pre-tick on the next server consumes the stale flag and
+      // fires an unsolicited firework. middleButtonHeld still mirrors the
+      // physical button and is deliberately left alone here.
+      this.launchAgainNextTick = false;
    }
 
    @EventHandler

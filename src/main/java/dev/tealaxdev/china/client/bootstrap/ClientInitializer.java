@@ -170,7 +170,10 @@ public final class ClientInitializer {
    }
 
    private synchronized void reloadDeferredConfiguration() {
-      if (!this.clientInitialized || this.deferredReloadDone) {
+       // A retry can still fail before vanilla finishes binding every data
+       // component. Keep the flag clear so a later world join retries the
+       // reload once the custom registries actually hold their contents.
+      if (!this.clientInitialized || this.deferredReloadDone || CustomItemRegistries.hasPendingInstall()) {
          return;
       }
 

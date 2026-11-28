@@ -148,6 +148,31 @@ public class ShulkerReturnController extends ChestStealerController {
       return this.returnedThisTick;
    }
 
+   private void swapSlotsInContainerMenu(int firstSlot, int secondSlot) {
+      // InventoryUtils.swapSlotsWithPickup() bails out while a container
+      // screen is open; the return flow is exactly that case.
+//#if MC_1_21_11
+      ClickType pickupType = ClickType.PICKUP;
+//#else
+      ContainerInput pickupType = ContainerInput.PICKUP;
+//#endif
+      InventoryUtils.clickSlot(firstSlot, 0, pickupType);
+      InventoryUtils.clickSlot(secondSlot, 0, pickupType);
+      if (!InventoryUtils.getCarriedStack().isEmpty()) {
+         InventoryUtils.clickSlot(firstSlot, 0, pickupType);
+      }
+   }
+
+   /** Drops in-flight return tracking and the pending reopen on disable. */
+   public void reset() {
+      this.trackedShulkers.clear();
+      this.pendingShulkers.clear();
+      this.reopenRequested = false;
+      this.handlingReturnClick = false;
+      this.returnedThisTick = false;
+      this.leftEnderChest = false;
+   }
+
    public void reopenRequestedShulker() {
       if (!this.reopenRequested) {
          return;
@@ -235,7 +260,7 @@ public class ShulkerReturnController extends ChestStealerController {
                            InventoryUtils.swapWithHotbarSlot(originalSlot, hotbarSlot);
                         } else {
                            int originalSlot = selectedShulker.slotIndex();
-                           InventoryUtils.swapSlotsWithPickup(matchingSlot, originalSlot);
+                           this.swapSlotsInContainerMenu(matchingSlot, originalSlot);
                         }
 
                         this.returnedThisTick = true;

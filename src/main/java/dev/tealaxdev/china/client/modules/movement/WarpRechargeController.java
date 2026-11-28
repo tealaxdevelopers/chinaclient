@@ -13,10 +13,35 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 public class WarpRechargeController implements ClientAccess {
    protected final Queue<ServerboundPongPacket> pendingPongs = new LinkedList<>();
    private final WarpModule warp;
+   private boolean releasing;
 
    public WarpRechargeController(WarpModule warp) {
       ClientAccess.eventBus.subscribe(this);
       this.warp = warp;
+   }
+
+   /**
+    * Sends one stored pong back to the server.
+    *
+    * <p>{@code connection.send()} re-enters the packet-send event handler.
+    * Without the {@code releasing} marker the blanket cancel below would drop
+    * every released pong while any charge remains, leaving only the final one
+    * to reach the server.
+    *
+    * @return true when a pong was released, false when the queue was empty
+    */
+   public boolean releaseNextPong() {
+      ServerboundPongPacket pong = this.pendingPongs.poll();
+      if (pong == null) {
+         return false;
+      }
+      this.releasing = true;
+      try {
+         ClientAccess.cnclientMinecraft.player.connection.send(pong);
+      } finally {
+         this.releasing = false;
+      }
+      return true;
    }
 
    @EventHandler
@@ -31,7 +56,7 @@ public class WarpRechargeController implements ClientAccess {
 
    @EventHandler
    private void onConnectionSendPacketEvent(PacketEvent.Send event) {
-      if (this.isWorldUnavailable()) {
+      if (this.isWorldUnavailable() || this.releasing) {
          return;
       }
 

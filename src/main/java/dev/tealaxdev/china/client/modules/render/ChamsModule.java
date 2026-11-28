@@ -177,26 +177,14 @@ public class ChamsModule extends Module {
       RenderTargetUtils.setMainRenderTarget(
          MaskShaderRenderer.MASK_TARGET
       );
-      EntityChamsRenderer.flush();
-      Boolean blendEnabled = this.blendSetting.getValue();
-      if (blendEnabled) {
-         RenderUtils.blitToMain(
-            MaskShaderRenderer.MASK_TARGET,
-            ClientRenderPipelines.BLIT_LIGHTNING
-         );
-      } else {
-         RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
-         GpuTextureView mainColorView = mainTarget.getColorTextureView();
-         maskTarget.blitAndBlendToTexture(mainColorView);
+      try {
+         // Only the chams capture needs the mask bound. Both blitToMain() and
+         // the bloom pipeline resolve their output through getMainRenderTarget(),
+         // so compositing/effects must run after the real framebuffer returns.
+         EntityChamsRenderer.flush();
+      } finally {
+         RenderTargetUtils.setMainRenderTarget(mainTarget);
       }
-      float bloomRadius = (this.radiusSetting.getValue());
-      Float factorValue = this.factorSetting.getValue();
-      float bloomFactor = factorValue;
-      Setting<Float> overlapSettingSnapshot = this.overlapSetting;
-      Float overlapValue = overlapSettingSnapshot.getValue();
-      MaskShaderRenderer.setParameters(bloomRadius, bloomFactor, maskOpacity, overlapValue);
-      MaskShaderRenderer.renderEffect("bloom_mask");
-      RenderTargetUtils.setMainRenderTarget(mainTarget);
       Setting<Boolean> compositeBlendOption = this.blendSetting;
       Boolean compositeBlendEnabled = compositeBlendOption.getValue();
       if (compositeBlendEnabled) {
@@ -209,6 +197,13 @@ public class ChamsModule extends Module {
          GpuTextureView finalColorView = mainTarget.getColorTextureView();
          finalMaskTarget.blitAndBlendToTexture(finalColorView);
       }
+      float bloomRadius = (this.radiusSetting.getValue());
+      Float factorValue = this.factorSetting.getValue();
+      float bloomFactor = factorValue;
+      Setting<Float> overlapSettingSnapshot = this.overlapSetting;
+      Float overlapValue = overlapSettingSnapshot.getValue();
+      MaskShaderRenderer.setParameters(bloomRadius, bloomFactor, maskOpacity, overlapValue);
+      MaskShaderRenderer.renderEffect("bloom_mask");
    }
 
    @EventHandler(priority = -1000)
@@ -243,18 +238,24 @@ public class ChamsModule extends Module {
                         Integer opacityValue = this.opacitySetting.getValue();
                         if (opacityValue > 0) {
                            this.renderingBaseModel = true;
-                           float baseOpacity = (this.opacitySetting.getValue()).intValue();
-                           RenderUtils.setRenderColor(
-                              1.0F, 1.0F, 1.0F, baseOpacity / 1e+02F
-                           );
-                           RenderUtils renderer = RenderUtils.INSTANCE;
-                           float partialTick = event.getPartialTick();
-                           PoseStack poseStackSnapshot = event.getPoseStack();
-                           RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
-                           renderer.renderEntity(
-                              entity, partialTick, poseStackSnapshot, renderBuffers.bufferSource()
-                           );
-                           this.renderingBaseModel = false;
+                           try {
+                              float baseOpacity = (this.opacitySetting.getValue()).intValue();
+                              RenderUtils.setRenderColor(
+                                 1.0F, 1.0F, 1.0F, baseOpacity / 1e+02F
+                              );
+                              RenderUtils renderer = RenderUtils.INSTANCE;
+                              float partialTick = event.getPartialTick();
+                              PoseStack poseStackSnapshot = event.getPoseStack();
+                              RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
+                              renderer.renderEntity(
+                                 entity, partialTick, poseStackSnapshot, renderBuffers.bufferSource()
+                              );
+                           } finally {
+                              // Same leak class as renderingShineModels: a
+                              // stuck flag stops onEntityRender from cancelling
+                              // the vanilla model for every entity.
+                              this.renderingBaseModel = false;
+                           }
                         }
                      }
                   }

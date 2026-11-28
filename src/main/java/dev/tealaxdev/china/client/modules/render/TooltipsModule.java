@@ -293,7 +293,7 @@ public class TooltipsModule extends Module {
                      CompoundTag beeTag = entityData.copyTagWithoutId();
 
 //#if MC_1_21_11
-                     String flowerCheckKey = "FlowerPos";
+                     String flowerCheckKey = "flower_pos";
 //#else
                      String flowerCheckKey = beeTag.contains("flower_pos")
                         ? "flower_pos"

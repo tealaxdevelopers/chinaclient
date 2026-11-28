@@ -51,7 +51,7 @@ public class PlayerModelModule extends HudWidgetModule {
    @Override
    public void renderContent(PoseStack poses) {
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      if (camera.position() != null) {
+      if (camera.position() != null && ClientAccess.cnclientMinecraft.player != null) {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          Quaternionf quaternion = new Quaternionf();
 
@@ -84,55 +84,65 @@ public class PlayerModelModule extends HudWidgetModule {
    public static void renderEntityPreview(
       PoseStack poses, float x, float y, float scale, Vector3f modelTranslation, Quaternionf rotation, LivingEntity entity
    ) {
+      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return;
+      }
       RenderUtils.clearColor(
          PostProcessShaderPass.POST_TARGET, Color.black
       );
       RenderUtils.clearDepth(
          PostProcessShaderPass.POST_TARGET
       );
-      RenderTargetUtils.overrideRenderTargets(
-         PostProcessShaderPass.POST_TARGET
-      );
-      poses.pushPose();
-      poses.translate(x, y, 50.0D);
-      float scaleZ = -scale;
-      poses.scale(scale, scale, scaleZ);
+      try {
+         RenderTargetUtils.overrideRenderTargets(
+            PostProcessShaderPass.POST_TARGET
+         );
+         Lighting lighting = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
+         poses.pushPose();
+         try {
+            poses.translate(x, y, 50.0D);
+            float scaleZ = -scale;
+            poses.scale(scale, scale, scaleZ);
 
-      float modelZ = modelTranslation.z;
-      float modelY = modelTranslation.y;
-      float modelX = modelTranslation.x;
-      poses.translate(modelX, modelY, modelZ);
-      poses.mulPose(rotation);
-      Lighting lighting = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
-      Entry entityLightingEntry = Entry.ENTITY_IN_UI;
-      lighting.setupFor(entityLightingEntry);
-      SubmitNodeStorage submitNodes = ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage();
+            float modelZ = modelTranslation.z;
+            float modelY = modelTranslation.y;
+            float modelX = modelTranslation.x;
+            poses.translate(modelX, modelY, modelZ);
+            poses.mulPose(rotation);
+            Entry entityLightingEntry = Entry.ENTITY_IN_UI;
+            lighting.setupFor(entityLightingEntry);
+            SubmitNodeStorage submitNodes = ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage();
 //#if MC_1_21_11
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+            CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
 //#else
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+            CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
 //#endif
-      Minecraft clientForEntityRenderer = Minecraft.getInstance();
-      EntityRenderDispatcher entityRenderer = clientForEntityRenderer.getEntityRenderDispatcher();
-      float partialTick = RenderUtils.getPartialTick();
-      EntityRenderState entityState = entityRenderer.extractEntity(entity, partialTick);
-      entityState.shadowPieces.clear();
+            Minecraft clientForEntityRenderer = Minecraft.getInstance();
+            EntityRenderDispatcher entityRenderer = clientForEntityRenderer.getEntityRenderDispatcher();
+            float partialTick = RenderUtils.getPartialTick();
+            EntityRenderState entityState = entityRenderer.extractEntity(entity, partialTick);
+            entityState.shadowPieces.clear();
 //#if MC_1_21_11
 //#else
-      // The preview must not draw the name tag or the scoreboard line ("----")
-      // that servers put under the player's name; they end up above the model.
-      entityState.nameTag = null;
-      entityState.scoreText = null;
+            // The preview must not draw the name tag or the scoreboard line ("----")
+            // that servers put under the player's name; they end up above the model.
+            entityState.nameTag = null;
+            entityState.scoreText = null;
 //#endif
-      entityRenderer.submit(entityState, cameraState, 0.0, 0.0, 0.0, poses, submitNodes);
-      RenderUtils.INSTANCE
-         .flushEntities();
-      poses.popPose();
-      GameRenderer rendererForItemLighting = ClientAccess.cnclientMinecraft.gameRenderer;
-      lighting = rendererForItemLighting.getLighting();
-      Entry itemLightingEntry = Entry.ITEMS_FLAT;
-      lighting.setupFor(itemLightingEntry);
-      RenderTargetUtils.restoreRenderTargets();
+            entityRenderer.submit(entityState, cameraState, 0.0, 0.0, 0.0, poses, submitNodes);
+            RenderUtils.INSTANCE
+               .flushEntities();
+         } finally {
+            poses.popPose();
+         }
+         GameRenderer rendererForItemLighting = ClientAccess.cnclientMinecraft.gameRenderer;
+         lighting = rendererForItemLighting.getLighting();
+         Entry itemLightingEntry = Entry.ITEMS_FLAT;
+         lighting.setupFor(itemLightingEntry);
+      } finally {
+         RenderTargetUtils.restoreRenderTargets();
+      }
       RenderUtils.clearDepth(
          PostProcessShaderPass.POST_TARGET
       );

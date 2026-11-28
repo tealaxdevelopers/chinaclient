@@ -30,8 +30,10 @@ public class AutoRespawnModule extends Module {
          ElapsedTimer timer = this.respawnTimer;
          if (timer.hasElapsed(100L)) {
             LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-            player.respawn();
-            this.respawnTimer.reset();
+            if (player != null) {
+               player.respawn();
+               this.respawnTimer.reset();
+            }
          }
       }
    }
@@ -44,6 +46,12 @@ public class AutoRespawnModule extends Module {
          if (say) {
             TaskScheduler scheduler = ClientContext.taskScheduler;
             Runnable sendMessage = () -> {
+               // Rotation tasks survive a disconnect; sendChatOrCommand() derefs
+               // player.connection without a null check.
+               LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+               if (player == null || player.connection == null) {
+                  return;
+               }
                Setting<String> messageSnapshot = this.messageSetting;
                String message = messageSnapshot.getValue();
                ChatUtils.sendChatOrCommand(message);

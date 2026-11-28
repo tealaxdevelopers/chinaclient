@@ -137,7 +137,7 @@ public class HoleESPModule extends Module {
                switch (configuredFill.ordinal()) {
                   case 1:
                      PoseStack solidFillPoses = event.getPoseStack();
-                     AABB solidFillBounds = hole.bounds();
+                     AABB solidFillBounds = new AABB(hole.bounds());
                      BlockPos solidFillPosition = hole.pos();
                      float solidFillBaseY = solidFillPosition.getY();
                      Float configuredHeight = this.heightSetting.getValue();
@@ -149,7 +149,7 @@ public class HoleESPModule extends Module {
                      break;
                   case 2:
                      PoseStack gradientFillPoses = event.getPoseStack();
-                     AABB gradientFillBounds = hole.bounds();
+                     AABB gradientFillBounds = new AABB(hole.bounds());
                      BlockPos gradientFillPosition = hole.pos();
                      double gradientFillMaxY = gradientFillPosition.getY() + 1;
                      WorldBoxRenderer.fillFadingBox(
@@ -159,7 +159,7 @@ public class HoleESPModule extends Module {
                if (this.lineSetting.getValue() != HoleESPModule.DrawMode.NONE) {
                   float lineWidth = (this.lineWidthSetting.getValue());
                   if (this.lineSetting.getValue() == HoleESPModule.DrawMode.GRADIENT) {
-                     AABB gradientLineBounds = hole.bounds();
+                     AABB gradientLineBounds = new AABB(hole.bounds());
                      BlockPos gradientLinePosition = hole.pos();
                      double gradientLineMaxY = gradientLinePosition.getY() + 1;
                      AABB gradientOutlineBounds = gradientLineBounds.setMaxY(gradientLineMaxY);
@@ -178,7 +178,7 @@ public class HoleESPModule extends Module {
                         outlineColor, 0.15F
                      );
                      PoseStack bloomPoses = event.getPoseStack();
-                     AABB bloomBounds = hole.bounds();
+                     AABB bloomBounds = new AABB(hole.bounds());
                      BlockPos bloomPosition = hole.pos();
                      float bloomBaseY = bloomPosition.getY();
                      Float configuredHeight2 = this.heightSetting.getValue();
@@ -187,7 +187,7 @@ public class HoleESPModule extends Module {
                         bloomPoses, bloomBounds.setMaxY(bloomMaxY), bloomColor, bloomLineWidth
                      );
                      if (this.lineSetting.getValue() == HoleESPModule.DrawMode.GRADIENT) {
-                        AABB bloomGradientBounds = hole.bounds();
+                        AABB bloomGradientBounds = new AABB(hole.bounds());
                         BlockPos bloomGradientPosition = hole.pos();
                         double bloomGradientMaxY = bloomGradientPosition.getY() + 1;
                         AABB bloomGradientOutlineBounds = bloomGradientBounds.setMaxY(bloomGradientMaxY);
@@ -198,7 +198,7 @@ public class HoleESPModule extends Module {
                      }
                   }
                   PoseStack outlinePoses = event.getPoseStack();
-                  AABB outlineBounds = hole.bounds();
+                  AABB outlineBounds = new AABB(hole.bounds());
                   BlockPos outlinePosition = hole.pos();
                   float outlineBaseY = outlinePosition.getY();
                   Float configuredHeight3 = this.heightSetting.getValue();

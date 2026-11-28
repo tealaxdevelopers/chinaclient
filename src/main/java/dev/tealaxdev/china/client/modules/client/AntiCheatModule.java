@@ -93,7 +93,8 @@ public class AntiCheatModule extends PermanentModule {
 
    public boolean isPacketLimiterActive() {
       return this.is2b2tEnabled()
-         && this.isMovementSyncEnabled()
+         // Mirrors onPacketSend(): the limiter is gated by 2b2t + Limiter only.
+          // MovementSync does not gate enforcement, so it must not gate this query.
          && this.limiterSetting.getValue();
    }
 

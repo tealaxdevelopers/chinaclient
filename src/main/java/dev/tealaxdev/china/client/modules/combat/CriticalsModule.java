@@ -327,6 +327,14 @@ public class CriticalsModule extends Module {
 //#if MC_1_21_11
       return false;
 //#else
+      // Match the 1.21.11 path: Aura already schedules its own critical
+      // timing (AuraAttackReadiness), so do not inject extra position
+      // packets for Aura's attack packets.
+      if (auraModule != null
+         && auraModule.isToggled()
+         && this.modeSetting.getValue() != CriticalsModule.ModeChoice.GRIM) {
+         return false;
+      }
       return target != null && target.isAlive() && !(target instanceof EndCrystal);
 //#endif
    }

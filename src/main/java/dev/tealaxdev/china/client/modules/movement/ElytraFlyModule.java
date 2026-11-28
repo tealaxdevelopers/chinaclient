@@ -162,6 +162,13 @@ public class ElytraFlyModule extends Module {
       } finally {
          ClientContext.tickRateController.releaseMultiplier(this);
          this.fireworkUseTimer.reset();
+         // The jump-phase machine is advanced only by the keyboard handler,
+         // which is unsubscribed while the module is disabled. A phase left at
+         // PRESS/FINISH would inject a stale jump after the next re-enable.
+         this.takeoffJumpPhase = null;
+         this.takeoffRequested = false;
+         this.jumpPressed = false;
+         this.sneakPressed = false;
       }
    }
 
@@ -204,6 +211,9 @@ public class ElytraFlyModule extends Module {
 
    private void processTakeoff() {
       if (this.modeSetting.getValue() == ModeChoice.BOUNCE) {
+         // Switching CONTROL+STRICT -> BOUNCE mid-takeoff leaves the 0.1F
+         // request behind; BOUNCE never reaches the release branches below.
+         ClientContext.tickRateController.releaseMultiplier(this);
          return;
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
@@ -215,10 +225,17 @@ public class ElytraFlyModule extends Module {
          return;
       }
       if (player.isInWater()) {
+         // The STRICT takeoff multiplier is requested below; entering water
+         // must drop it or the client stays slowed until the module is toggled.
+         ClientContext.tickRateController.releaseMultiplier(this);
          return;
       }
       if (this.takeoffSetting.getValue() == TakeoffChoice.STRICT) {
          ClientContext.tickRateController.requestMultiplier(this, 0.1F);
+      } else {
+         // Switching STRICT -> PLAIN/NONE mid-takeoff must drop the 0.1F
+         // request; otherwise the slowdown survives until a later guard.
+         ClientContext.tickRateController.releaseMultiplier(this);
       }
       long deployDelayMillis = this.modeSetting.getValue() == ModeChoice.STRICT
          ? this.deployTimeSetting.getValue() : 100L;
@@ -341,7 +358,6 @@ public class ElytraFlyModule extends Module {
    }
 
    public boolean isItemUseSlowingFlight() {
-//#if MC_1_21_11
       if (antiCheatModule.is2b2tEnabled()) return false;
       LocalPlayer itemPlayer = ClientAccess.cnclientMinecraft.player;
       if (!itemPlayer.isUsingItem()) return false;
@@ -350,16 +366,6 @@ public class ElytraFlyModule extends Module {
       // fall-flying to avoid a Grim no-slow flag; flight must skip compensation.
       return noSlowModule.modeSetting.getValue() == NoSlowModeChoice.GRIMV3
          && itemPlayer.isFallFlying();
-//#else
-      if (antiCheatModule.is2b2tEnabled()) return false;
-      LocalPlayer itemPlayer = ClientAccess.cnclientMinecraft.player;
-      if (!itemPlayer.isUsingItem()) return false;
-      if (!noSlowModule.isToggled() || !noSlowModule.itemsSetting.getValue()) return true;
-      // NoSlow's "Slow" (GRIMV3) mode deliberately keeps item slowdown while
-      // fall-flying to avoid a Grim no-slow flag; flight must skip compensation.
-      return noSlowModule.modeSetting.getValue() == NoSlowModeChoice.GRIMV3
-         && itemPlayer.isFallFlying();
-//#endif
    }
 
    public boolean canStartFlightFromJump() {
@@ -499,6 +505,9 @@ public class ElytraFlyModule extends Module {
       this.jumpPressed = event.getInput().keyPresses.jump();
       this.sneakPressed = event.getInput().keyPresses.shift();
       if (!this.isElytraEquipped()) {
+         // processTakeoff() owns the STRICT takeoff release but is skipped
+         // here, so drop the request when the elytra is removed mid-takeoff.
+         ClientContext.tickRateController.releaseMultiplier(this);
          return;
       }
       if (this.modeSetting.getValue() != ModeChoice.PACKET

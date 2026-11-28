@@ -26,6 +26,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.protocol.game.ServerboundChatCommandPacket;
 import net.minecraft.network.protocol.game.ServerboundChatPacket;
 import org.apache.commons.io.FileUtils;
 
@@ -93,7 +94,12 @@ public class SpammerModule extends Module {
    private void onConnectionSendPacketEvent(
       PacketEvent.Send event
    ) {
-      if (event.getPacket() instanceof ServerboundChatPacket) {
+      // ChatUtils.sendChatOrCommand routes any line starting with "/" through
+      // sendCommand(), which emits ServerboundChatCommandPacket instead of
+      // ServerboundChatPacket. Without this branch SmartDelay never resets for
+      // command lines (or for a manually typed command).
+      if (event.getPacket() instanceof ServerboundChatPacket
+         || event.getPacket() instanceof ServerboundChatCommandPacket) {
          Setting<Boolean> smartDelaySnapshot = this.smartDelaySetting;
          Boolean smartDelayEnabled = smartDelaySnapshot.getValue();
          if (smartDelayEnabled) {

@@ -59,6 +59,7 @@ public class FontsModule extends Module {
    private final Setting<Boolean> japaneseSetting;
    private static final AtomicBoolean reloadRequested = new AtomicBoolean(false);
    private static int reloadCooldownTicks;
+   private boolean validatedAfterFontScan;
    private final Vector2f transformedPosition;
    private final List<QueuedDraw> queuedDraws;
 
@@ -152,6 +153,17 @@ public class FontsModule extends Module {
 
    @EventHandler
    private static void onMinecraftTick(MinecraftTickEvent event) {
+      // Config values are applied after the constructor kicks off the async
+      // family scan, so a fallback evaluated during config load sees empty
+      // lists and silently leaves an unsupported CJK font selected. Re-run
+      // validation once, on the client thread, after the scan publishes its
+      // results.
+      FontsModule module = INSTANCE;
+      if (module != null && !module.validatedAfterFontScan && FontSupport.isScanComplete()) {
+         module.validatedAfterFontScan = true;
+         module.validateFont(true);
+      }
+
       Minecraft minecraft = ClientAccess.cnclientMinecraft;
       Window window = minecraft.getWindow();
       long windowHandle = (long)(window.handle());
@@ -179,6 +191,11 @@ public class FontsModule extends Module {
 
    public FontsModule() {
       super("Fonts", "Manages the client's font renderer.", ModuleCategory.CLIENT, new String[0]);
+      // validateFont() asks FontSupport which installed families cover CJK.
+      // Without this kickoff those lists stay empty forever and the automatic
+      // font fallback never fires (the atlas is still built with CJK ranges,
+      // so the glyphs simply come out blank).
+      FontSupport.initialize();
       this.fontSetting = this.add(new StringSetting("Font", "Arial"));
       FontsStyleChoice defaultStyle = FontsStyleChoice.PLAIN;
       this.styleSetting = this.add(new EnumSetting<>("Style", defaultStyle));
@@ -222,6 +239,13 @@ public class FontsModule extends Module {
       boolean japanese = this.japaneseSetting.getValue();
       if (!chinese && !japanese || FontSupport.supports(this.fontSetting.getValue(), chinese, japanese)) {
          if (reload) RELOAD_RENDERER.run();
+         return;
+      }
+      // The family lists are filled by FontSupport's background scan; config
+      // load and the language callback run while that scan is still in flight,
+      // so an incomplete list must not be used to judge a font unsupported.
+      // The tick handler re-runs validation once the scan publishes its result.
+      if (!FontSupport.isScanComplete()) {
          return;
       }
       String replacement = null;

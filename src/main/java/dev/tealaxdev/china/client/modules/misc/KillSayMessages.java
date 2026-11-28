@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.client.modules.misc;
 
+import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.TaskScheduler;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
@@ -20,6 +21,7 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.UnaryOperator;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
@@ -86,7 +88,13 @@ public final class KillSayMessages {
 
             String messageToSend = message;
             Runnable sendMessage = () -> {
-
+               // Deferred rotation tasks can outlive the server connection.
+               // sendChatOrCommand() derefs player.connection without a null
+               // check, so mirror AutoRespawn's guard here.
+               LocalPlayer activePlayer = ClientAccess.cnclientMinecraft.player;
+               if (activePlayer == null || activePlayer.connection == null) {
+                  return;
+               }
                ChatUtils.sendChatOrCommand(messageToSend);
             };
             Setting<Float> delayOptionSnapshot = this.module.delaySetting;

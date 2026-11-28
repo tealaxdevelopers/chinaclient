@@ -134,6 +134,9 @@ public class ChestStealerModule extends Module {
       this.slotCooldowns.clear();
       this.idleCloseTimer.reset();
       this.refillController.reset();
+      this.openController.reset();
+      this.returnController.reset();
+      this.cleanupController.reset();
    }
 
    public ChestStealerModeChoice getRequestedMode() {

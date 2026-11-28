@@ -79,10 +79,11 @@ public class FastFallModule extends Module {
    }
 
    private void releaseStrictTimer() {
-      if (this.isStrictMode()) {
-         this.strictTimerArmed = false;
-         ClientContext.playerTickController.releaseMultiplier(this);
-      }
+      // Release unconditionally: switching Mode STRICT -> PLAIN/INSTANT makes
+      // canUseStrictTimer() false and routes here, but isStrictMode() is then
+      // false too and would skip the release, leaving 2.0F behind.
+      this.strictTimerArmed = false;
+      ClientContext.playerTickController.releaseMultiplier(this);
    }
 
    private boolean isUnsupportedAtEdge() {
@@ -193,6 +194,12 @@ public class FastFallModule extends Module {
    public void onToggle() {
       this.suppressSprint = false;
       this.hasFastFallen = false;
+      // Strict-timer state is transient like the two flags above: an armed
+      // pulse left from the previous session would fire on the first fall
+      // after re-enable without re-arming on the ground.
+      this.strictTimerArmed = false;
+      this.strictTimerPulse = false;
+      this.strictPulseTimer.reset();
    }
 
    private boolean isStrictMode() {

@@ -60,14 +60,17 @@ public final class RenderStateManager {
    private static boolean active;
 
    public static void reset() {
+      try {
 //#if MC_1_21_11
 //#else
-      if (active) {
-         applyRegistered(false);
-      }
+         if (active) {
+            applyRegistered(false);
+         }
 //#endif
-      registeredStates.clear();
-      active = false;
+      } finally {
+         registeredStates.clear();
+         active = false;
+      }
    }
 
    public static void runWithStates(
@@ -79,7 +82,18 @@ public final class RenderStateManager {
       // to every later draw (the leaked-post-process-state black screen path).
       try {
          draw.run();
-      } finally {
+      }
+//#if MC_1_21_11
+      catch (RuntimeException | Error failure) {
+         // A TAIL inject never runs when the draw throws; this branch's reset()
+         // only clears the registry, so restore here to keep the saved program
+         // and texture binding from leaking into every later draw.
+         applyRegistered(false);
+         throw failure;
+      }
+//#else
+//#endif
+      finally {
          reset();
       }
    }

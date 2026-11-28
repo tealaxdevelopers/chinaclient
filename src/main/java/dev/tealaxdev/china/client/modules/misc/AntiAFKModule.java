@@ -113,6 +113,15 @@ public class AntiAFKModule extends Module {
       this.actionTimer.reset();
    }
 
+   @Override
+   public void onDisable() {
+      // A queued jump/sneak request is consumed on the next local-player tick.
+      // If the module is turned off before that tick the flag stays set and
+      // fires as soon as the module is enabled again.
+      this.jumpActionPending = false;
+      this.sneakActionPending = false;
+   }
+
    @EventHandler
    private void onInputActivity(InputPressEvent event) {
       this.idleTimer.reset();
@@ -193,8 +202,13 @@ public class AntiAFKModule extends Module {
 
       BlockableEventLoop<?> replyClient = ClientAccess.cnclientMinecraft;
       Runnable replyAction = () -> {
-         ClientPacketListener replyConnectionCapture = ClientAccess.cnclientMinecraft.player.connection;
+         // executeIfPossible() defers this to the client thread; the player can
+         // disconnect between the chat event and the actual reply.
          LocalPlayer replyPlayer = ClientAccess.cnclientMinecraft.player;
+         if (replyPlayer == null || replyPlayer.connection == null) {
+            return;
+         }
+         ClientPacketListener replyConnectionCapture = replyPlayer.connection;
          String playerName = replyPlayer.getName().getString();
          double randomSample = Math.random();
          double replySuffixValue = randomSample * 10000.0D;

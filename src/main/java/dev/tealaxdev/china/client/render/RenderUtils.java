@@ -144,6 +144,13 @@ public final class RenderUtils implements ClientAccess {
    public void renderEntity(
       Entity entity, float partialTick, PoseStack poses, MultiBufferSource buffers
    ) {
+      // Other render modules guard this explicitly before touching the
+      // submit-node storage; world-available checks alone do not cover a
+      // gameRenderer that is being torn down during a reload/logout frame.
+      if (ClientAccess.cnclientMinecraft.gameRenderer == null
+         || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+         return;
+      }
       EntityRenderDispatcher dispatcher = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer
          .getMainCamera()

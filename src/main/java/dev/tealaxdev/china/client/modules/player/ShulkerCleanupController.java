@@ -60,4 +60,9 @@ public class ShulkerCleanupController extends ChestStealerController {
       this.wasShulkerScreenOpen = shulkerScreenOpen;
    }
 
+   /** Clears the screen-edge state so re-enable cannot break a nearby shulker. */
+   public void reset() {
+      this.wasShulkerScreenOpen = false;
+   }
+
 }

@@ -988,7 +988,8 @@ public class AutoCrystalModule extends Module {
          // disabled Factor almost permanently; a stale prediction has to be
          // rejected per ID instead.
          if (level.getEntity(predictedCrystalId) != null) {
-            return;
+            attackIndex++;
+            continue;
          }
          PacketSender.sendAttack(predictedCrystalId);
          InteractionHand hand = InteractionHand.MAIN_HAND;
@@ -1770,13 +1771,13 @@ public class AutoCrystalModule extends Module {
             return ItemUtils.isShulkerBox(heldItemSnapshot);
          };
       boolean holdingShulker = heldItemPlayer.isHolding(shulkerPredicate);
-      if (!holdingShulker) {
+      // Calculation must stay live while crystals are held; only a shulker in
+      // hand (inventory juggling) is a reason to suspend placement scanning.
+      if (holdingShulker) {
          if (this.crystalHoldingTimer.hasElapsed(50L)) {
             return false;
          }
-      }
-
-      if (holdingShulker) {
+      } else {
          this.crystalHoldingTimer.reset();
       }
 

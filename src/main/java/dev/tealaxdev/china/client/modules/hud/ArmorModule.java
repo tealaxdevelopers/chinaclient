@@ -189,7 +189,8 @@ public class ArmorModule extends HudWidgetModule {
          RenderUtils.clearDepth(
             PostProcessShaderPass.POST_TARGET
          );
-         RenderTargetUtils.overrideRenderTargets(
+         try {
+           RenderTargetUtils.overrideRenderTargets(
             PostProcessShaderPass.POST_TARGET
          );
          LocalPlayer playerForArmor = ClientAccess.cnclientMinecraft.player;
@@ -320,7 +321,9 @@ public class ArmorModule extends HudWidgetModule {
 
          RenderUtils.INSTANCE
             .flushEntities();
-         RenderTargetUtils.restoreRenderTargets();
+         } finally {
+            RenderTargetUtils.restoreRenderTargets();
+         }
          RenderUtils.clearDepth(
             PostProcessShaderPass.POST_TARGET
          );

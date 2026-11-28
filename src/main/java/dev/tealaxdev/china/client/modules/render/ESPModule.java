@@ -651,6 +651,7 @@ public class ESPModule extends Module {
             BlockPos zPosition = blockEntity.getBlockPos();
             double relativeZ = zPosition.getZ() - cameraPosition.z;
             (event.getPoseStack()).pushPose();
+            try {
             (event.getPoseStack()).translate(relativeX, relativeY, relativeZ);
             ColorSubmitNodeStorage colorBuffer = ShaderRegistry.getSubmitNodes();
             colorBuffer.setColorArgb(opaqueColor.hashCode());
@@ -710,11 +711,13 @@ public class ESPModule extends Module {
             PoseStack fallbackPoses = event.getPoseStack();
             fallbackRenderer.renderSingleBlock(fallbackDrawState, fallbackPoses, renderTarget, 16711935, 0);
             this.currentlyRenderingBlock = null;
+            } finally {
+               (event.getPoseStack()).popPose();
+            }
 //#else
 //#endif
          }
 //#if MC_1_21_11
-         (event.getPoseStack()).popPose();
       }
          ShaderRegistry.finishFeatureRendering();
       } finally {

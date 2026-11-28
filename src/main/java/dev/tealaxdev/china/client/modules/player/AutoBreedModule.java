@@ -57,6 +57,12 @@ public class AutoBreedModule extends Module {
       this.breedingCooldowns.clear();
    }
 
+   @Override
+   public void onDisable() {
+      // Each cooldown holds a strong reference to a LivingEntity for ~5 min.
+      this.breedingCooldowns.clear();
+   }
+
    private static Predicate<ItemStack> getBreedingFoodPredicate(Entity entity) {
       if (entity instanceof Allay) {
          return stack -> {

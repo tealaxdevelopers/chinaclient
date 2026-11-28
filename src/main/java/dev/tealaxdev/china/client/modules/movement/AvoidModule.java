@@ -110,7 +110,6 @@ public class AvoidModule extends Module {
          stopPlayer.setDeltaMovement(stoppedVelocity);
          ClientAccess.cnclientMinecraft.player.setOnGround(true);
       }
-      return;
    }
    public AvoidModule() {
       super("Avoid", "Prevents you from getting into dangerous situations.", ModuleCategory.MOVEMENT, "AntiVoid");

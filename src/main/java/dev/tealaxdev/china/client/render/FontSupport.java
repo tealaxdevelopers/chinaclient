@@ -7,16 +7,23 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class FontSupport {
    private static final List<String> chineseFonts = new CopyOnWriteArrayList<>();
    private static final List<String> japaneseFonts = new CopyOnWriteArrayList<>();
    private static final List<String> bothFonts = new CopyOnWriteArrayList<>();
+   private static final AtomicBoolean scanComplete = new AtomicBoolean(false);
 
    private FontSupport() {
    }
 
+   public static boolean isScanComplete() {
+      return scanComplete.get();
+   }
+
    public static void initialize() {
+      scanComplete.set(false);
       Set<Character> chinese = new HashSet<>();
       Set<Character> japanese = new HashSet<>();
       FontLanguage.CHINESE.getRange().forEachCharacter(chinese::add);
@@ -33,6 +40,9 @@ public final class FontSupport {
                if (supportsChinese && supportsJapanese) bothFonts.add(family);
             }
          }
+         // Published only after every family list is filled, so a consumer on
+         // the client thread cannot observe a half-populated scan result.
+         scanComplete.set(true);
       });
    }
 

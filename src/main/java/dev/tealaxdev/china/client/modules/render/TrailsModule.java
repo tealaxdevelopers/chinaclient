@@ -218,18 +218,22 @@ public class TrailsModule extends Module {
             RenderTargetUtils.setMainRenderTarget(
                MaskShaderRenderer.MASK_TARGET
             );
-            for (Entry<Integer, List<TrailPoint>> entry : this.trailsByEntityId.entrySet()) {
-               int pointCount = entry.getValue().size();
+            try {
+               for (Entry<Integer, List<TrailPoint>> entry : this.trailsByEntityId.entrySet()) {
+                  int pointCount = entry.getValue().size();
 
-               if (pointCount > 2) {
-                  PoseStack poseStack = event.getPoseStack();
-                  List<TrailPoint> points = entry.getValue();
-                  Float width = this.lineWidthSetting.getValue();
-                  this.renderTrail(poseStack, points, width);
+                  if (pointCount > 2) {
+                     PoseStack poseStack = event.getPoseStack();
+                     List<TrailPoint> points = entry.getValue();
+                     Float width = this.lineWidthSetting.getValue();
+                     this.renderTrail(poseStack, points, width);
+                  }
                }
+            } finally {
+               // A failing trail draw must not leave the mask bound as main
+               // framebuffer for the rest of the world render.
+               RenderTargetUtils.setMainRenderTarget(mainTarget);
             }
-
-            RenderTargetUtils.setMainRenderTarget(mainTarget);
             RenderUtils.blitToMain(
                MaskShaderRenderer.MASK_TARGET
             );

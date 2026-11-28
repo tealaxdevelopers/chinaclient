@@ -160,5 +160,11 @@ public class InventoryTweaksModule extends Module {
       this.noOffhandSwapSetting = this.add(new BooleanSetting("NoOffhandSwap", false));
    }
 
+   @Override
+   public void onDisable() {
+      this.lastQuickMovedSlotId = -1;
+      this.dropTimer.reset();
+   }
+
 }
 

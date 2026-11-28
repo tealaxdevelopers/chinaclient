@@ -361,13 +361,10 @@ public final class GuiDrawUtils implements ClientAccess {
             }
          } catch (Throwable failure) {
             throw new ReportedException(CrashReport.forThrowable(failure, "Rendering item"));
-//#if MC_1_21_11
-//#else
          } finally {
             // A failed submit rethrows above; popPose must still run or the
             // caller's MatrixStack stays unbalanced for the rest of the frame.
             poseStack.popPose();
-//#endif
          }
 //#if MC_1_21_11
 //#else
@@ -376,7 +373,7 @@ public final class GuiDrawUtils implements ClientAccess {
 //#endif
 
 //#if MC_1_21_11
-         poseStack.popPose();
+         // popPose() runs in the shared finally above (both branches).
 //#else
    private static void drawItemDeferred(
       PoseStack poseStack, ItemStack stack, float x, float y, float z, boolean flushItemBuffers

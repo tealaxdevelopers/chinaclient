@@ -107,11 +107,10 @@ public class AntiPhaseModule extends Module {
 
    protected boolean isValidTarget(Player target) {
       LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
-      if (target.isAlive() && localPlayer != target) {
-         // "Self" off: never work on our own player. The identity check above
-         // already covers the target itself; this also blocks any caller that
-         // could pass the local player through a different code path.
-         if (!this.selfSetting.getValue() && target == localPlayer) {
+      if (target.isAlive()) {
+         // Self off: never work on our own player. Self on makes the local
+         // player an explicit target, so the identity guard is conditional.
+         if (target == localPlayer && !this.selfSetting.getValue()) {
             return false;
          }
          if (!target.isSwimming()) {
@@ -231,6 +230,12 @@ public class AntiPhaseModule extends Module {
     * Runs before our own placement in the same tick.
     */
    private void breakEnemyAntiPhaseBlocks(Player target) {
+      // Enemy-only by design. With Self enabled the local player is also a
+      // valid placement target; never tear down our own protective blocks.
+      if (target == ClientAccess.cnclientMinecraft.player) {
+         return;
+      }
+
       if (!this.blockerSetting.getValue()) {
          return;
       }

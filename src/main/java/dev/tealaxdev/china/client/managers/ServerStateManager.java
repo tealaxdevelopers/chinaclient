@@ -48,17 +48,20 @@ public final class ServerStateManager implements ClientAccess {
    private final ElapsedTimer teleportAckTimer;
    private final ElapsedTimer packetFlowTimer;
    private final ElapsedTimer peakLatencyTimer;
-   private float latestTickRate;
-   private float averageTickRate;
-   private long lastPacketMillis;
-   private long lastEntityPacketMillis;
+   // PacketEvent handlers run on the Netty channel thread; the tick handler and
+   // the public getters run on the client thread. Every field crossing that
+   // boundary is volatile so stale values never reach movement/combat modules.
+   private volatile float latestTickRate;
+   private volatile float averageTickRate;
+   private volatile long lastPacketMillis;
+   private volatile long lastEntityPacketMillis;
    private long lastTimeUpdateMillis;
-   private int teleportId;
-   private boolean serverSprinting;
-   private boolean serverSneaking;
-   private boolean inEnd;
+   private volatile int teleportId;
+   private volatile boolean serverSprinting;
+   private volatile boolean serverSneaking;
+   private volatile boolean inEnd;
    private ServerData serverData;
-   private int footerLatencyMillis;
+   private volatile int footerLatencyMillis;
    private int peakLatencyMillis;
    public boolean autoLogged;
 

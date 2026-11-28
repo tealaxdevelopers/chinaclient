@@ -55,7 +55,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -126,19 +125,11 @@ public class AutoTradeModule extends Module {
    private boolean isTradeExperienceOrb(Entity entity) {
       if (entity.getType() == EntityType.EXPERIENCE_ORB
          && this.villagerId != -1) {
-//#if MC_1_21_11
-         AABB orbBounds = entity.getBoundingBox();
-
-         Vec3 position = entity.position();
-
-         return orbBounds.contains(position);
-//#else
          AbstractVillager villager = this.getCurrentVillager();
          Vec3 anchor = villager != null
             ? villager.position()
             : ClientAccess.cnclientMinecraft.player.position();
          return entity.position().distanceToSqr(anchor) <= 64.0D;
-//#endif
       } else {
          return false;
       }
@@ -198,21 +189,13 @@ public class AutoTradeModule extends Module {
          if (!this.canAffordOffer(cachedOffer)) {
             continue;
          }
-//#if MC_1_21_11
-         int selectedIndex = offerIndices.get(
-//#else
          Integer selectedIndex = offerIndices.get(
-//#endif
             TradeItemKey.fromCachedOffer(cachedOffer)
          );
-//#if MC_1_21_11
-//#else
          if (selectedIndex == null) {
             // The cached offer is no longer present in this merchant menu.
             continue;
          }
-//#endif
-
          this.selectTrade(selectedIndex);
 
          ItemStack outputStack = menu.getSlot(2).getItem();
@@ -433,7 +416,7 @@ public class AutoTradeModule extends Module {
             ItemCost secondCost = (ItemCost)offer.secondCost().get();
 
             if (secondCost.test(stack)) {
-               secondCostCount += secondCost.count();
+               secondCostCount += stack.getCount();
             }
          }
       }
@@ -505,6 +488,18 @@ public class AutoTradeModule extends Module {
       this.openTimer = new ElapsedTimer();
       this.cacheRefreshTimer = new ElapsedTimer();
       this.villagerId = -1;
+   }
+
+   @Override
+   public void onDisable() {
+      // A stale villager ID can misroute the next session's cached offers.
+      this.villagerId = -1;
+      this.tradedInMenu = false;
+      this.resetOpenTimer = false;
+      this.tradeDelayTimer.clear();
+      this.closeQuietTimer.clear();
+      this.openTimer.clear();
+      this.cacheRefreshTimer.clear();
    }
 
 }

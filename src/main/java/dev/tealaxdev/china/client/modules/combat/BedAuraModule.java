@@ -228,9 +228,7 @@ public final class BedAuraModule extends Module {
    }
 
    private static Direction selectInteractionDirection(BlockPos position, Direction fallbackDirection) {
-
-      BlockInteractionUtils.getStrictDirections(position);
-      return fallbackDirection;
+      return BlockInteractionUtils.getStrictDirectionsOrFallback(position, fallbackDirection).getFirst();
    }
 
    @EventHandler
@@ -289,7 +287,7 @@ public final class BedAuraModule extends Module {
             Vec3 hitPoint = placementHit.getLocation();
             if (hitPoint == null) {
                BlockPos fallbackFoot = placement.foot();
-               fallbackFoot.getCenter();
+               hitPoint = fallbackFoot.getCenter();
             }
 
             Boolean rotate = this.rotateSetting.getValue();
