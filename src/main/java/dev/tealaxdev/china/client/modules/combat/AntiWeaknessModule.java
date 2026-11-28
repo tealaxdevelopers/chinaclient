@@ -27,10 +27,7 @@ import net.minecraft.world.item.ItemStack;
 public class AntiWeaknessModule extends Module {
    private final Setting<Integer> delaySetting;
    private final ElapsedTimer swapTimer;
-//#if MC_1_21_11
-//#else
    private boolean reentrant;
-//#endif
 
    public AntiWeaknessModule() {
       super("AntiWeakness", "Swaps to a weapon when weakness would reduce your damage.", ModuleCategory.COMBAT, new String[0]);
@@ -40,11 +37,7 @@ public class AntiWeaknessModule extends Module {
 
    @EventHandler
    private void onAttack(PacketEvent.Send event) {
-//#if MC_1_21_11
-      if (this.isWorldUnavailable()) {
-//#else
       if (this.isWorldUnavailable() || this.reentrant) {
-//#endif
          return;
       }
 //#if MC_1_21_11
@@ -88,22 +81,11 @@ public class AntiWeaknessModule extends Module {
       }
 
       InventoryUtils.SwapSlot weaponSlot = InventoryUtils.findSwapSlot(this::isWeapon, false);
-//#if MC_1_21_11
-      if (!weaponSlot.isFound()) {
-//#else
       if (!weaponSlot.isFound() || weaponSlot.hand() == net.minecraft.world.InteractionHand.OFF_HAND) {
-//#endif
          return;
       }
 
       int previousSlot = player.getInventory().getSelectedSlot();
-//#if MC_1_21_11
-      InventoryUtils.swapTo(weaponSlot);
-      PacketSender.send(event.getPacket());
-      InventoryUtils.swapBack(previousSlot, weaponSlot);
-      this.swapTimer.reset();
-      event.cancel();
-//#else
       this.reentrant = true;
       try {
          InventoryUtils.swapTo(weaponSlot);
@@ -117,7 +99,6 @@ public class AntiWeaknessModule extends Module {
          InventoryUtils.swapBack(previousSlot, weaponSlot);
          this.reentrant = false;
       }
-//#endif
    }
 
    private boolean isWeapon(ItemStack stack) {

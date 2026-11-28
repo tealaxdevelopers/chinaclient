@@ -120,7 +120,9 @@ public class ChestStealerModule extends Module {
 
    static {
       chestSearchBar = (ChestSearchBarModule)ClientContext.getModule(ChestSearchBarModule.class);
-//#else
+   }
+//#endif
+
    @Override
    public void onDisable() {
       this.requestedMode = null;
@@ -132,7 +134,6 @@ public class ChestStealerModule extends Module {
       this.slotCooldowns.clear();
       this.idleCloseTimer.reset();
       this.refillController.reset();
-//#endif
    }
 
    public ChestStealerModeChoice getRequestedMode() {

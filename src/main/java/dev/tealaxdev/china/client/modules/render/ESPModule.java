@@ -375,15 +375,18 @@ public class ESPModule extends Module {
                   }
                   poses.pushPose();
 //#if MC_1_21_11
-                  double relativeX = position.getX() - cameraPosition.x;
-                  double relativeY = position.getY() - cameraPosition.y;
-                  relativeY += 1.02D;
-                  double translateZ = position.getZ() - cameraPosition.z;
-                  poses.translate(relativeX, relativeY, translateZ);
-                  Pose markerPose = poses.last();
-                  VertexGeometry.appendLine(lineBuffer, markerPose, 0.25F, 0.0F, 0.25F, 0.75F, 0.0F, 0.75F, 1.0F, markerRgba);
-                  VertexGeometry.appendLine(lineBuffer, markerPose, 0.75F, 0.0F, 0.25F, 0.25F, 0.0F, 0.75F, 1.0F, markerRgba);
-                  poses.popPose();
+                  try {
+                     double relativeX = position.getX() - cameraPosition.x;
+                     double relativeY = position.getY() - cameraPosition.y;
+                     relativeY += 1.02D;
+                     double translateZ = position.getZ() - cameraPosition.z;
+                     poses.translate(relativeX, relativeY, translateZ);
+                     Pose markerPose = poses.last();
+                     VertexGeometry.appendLine(lineBuffer, markerPose, 0.25F, 0.0F, 0.25F, 0.75F, 0.0F, 0.75F, 1.0F, markerRgba);
+                     VertexGeometry.appendLine(lineBuffer, markerPose, 0.75F, 0.0F, 0.25F, 0.25F, 0.0F, 0.75F, 1.0F, markerRgba);
+                  } finally {
+                     poses.popPose();
+                  }
 //#else
                   try {
                      double relativeX = position.getX() - cameraPosition.x;
@@ -592,8 +595,8 @@ public class ESPModule extends Module {
    private void renderBlockEntities(WorldRenderEvent event) {
       (event.getPoseStack()).pushPose();
 //#if MC_1_21_11
-
-      this.renderingBlockEntities = true;
+      try {
+         this.renderingBlockEntities = true;
       CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
       ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
@@ -711,20 +714,21 @@ public class ESPModule extends Module {
 //#endif
          }
 //#if MC_1_21_11
+         (event.getPoseStack()).popPose();
+      }
+         ShaderRegistry.finishFeatureRendering();
+      } finally {
+         EntityCullingOverrides.restoreCulling();
+         this.renderingBlockEntities = false;
+         (event.getPoseStack()).popPose();
+      }
 //#else
          ShaderRegistry.finishFeatureRendering();
       } finally {
          EntityCullingOverrides.restoreCulling();
          this.renderingBlockEntities = false;
-//#endif
          (event.getPoseStack()).popPose();
       }
-//#if MC_1_21_11
-      ShaderRegistry.finishFeatureRendering();
-      EntityCullingOverrides.restoreCulling();
-      this.renderingBlockEntities = false;
-      (event.getPoseStack()).popPose();
-//#else
 //#endif
    }
 

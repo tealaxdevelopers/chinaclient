@@ -64,7 +64,14 @@ public final class ClientInitializer {
 
    public void initialize() {
 //#if MC_1_21_11
-      System.setProperty("java.awt.headless", "true");
+      // Only Linux needs AWT forced into headless mode here (font enumeration
+      // probes the X server before a display exists). Forcing it on Windows
+      // kills ExtraScreenshot's COPY mode: GraphicsEnvironment.isHeadless()
+      // then downgrades the default Mode.COPY to Mode.NONE for the whole session.
+      // MainMixin already sets the per-OS value at Main.main entry; keep it.
+      if (System.getProperty("os.name", "").startsWith("Linux")) {
+         System.setProperty("java.awt.headless", "true");
+      }
 //#else
 //#endif
       requireEnvironment();

@@ -44,6 +44,7 @@ import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 //#if MC_1_21_11
+import dev.tealaxdev.china.client.settings.options.NoSlowModeChoice;
 //#else
 import dev.tealaxdev.china.client.settings.options.NoSlowModeChoice;
 //#endif
@@ -341,8 +342,14 @@ public class ElytraFlyModule extends Module {
 
    public boolean isItemUseSlowingFlight() {
 //#if MC_1_21_11
-      return !antiCheatModule.is2b2tEnabled() && ClientAccess.cnclientMinecraft.player.isUsingItem()
-         && (!noSlowModule.isToggled() || !noSlowModule.itemsSetting.getValue());
+      if (antiCheatModule.is2b2tEnabled()) return false;
+      LocalPlayer itemPlayer = ClientAccess.cnclientMinecraft.player;
+      if (!itemPlayer.isUsingItem()) return false;
+      if (!noSlowModule.isToggled() || !noSlowModule.itemsSetting.getValue()) return true;
+      // NoSlow's "Slow" (GRIMV3) mode deliberately keeps item slowdown while
+      // fall-flying to avoid a Grim no-slow flag; flight must skip compensation.
+      return noSlowModule.modeSetting.getValue() == NoSlowModeChoice.GRIMV3
+         && itemPlayer.isFallFlying();
 //#else
       if (antiCheatModule.is2b2tEnabled()) return false;
       LocalPlayer itemPlayer = ClientAccess.cnclientMinecraft.player;

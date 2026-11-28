@@ -152,12 +152,13 @@ public class MapModule extends HudWidgetModule {
          float centerY = mapHeight / 2.0F;
          poses.pushPose();
 //#if MC_1_21_11
-         float mapDepth = 0.0F;
-         poses.translate(centerX, centerY, mapDepth);
-         NewChunksModule dungeonSource = newChunks;
-         if (dungeonSource == null) {
-            return;
-         }
+         try {
+            float mapDepth = 0.0F;
+            poses.translate(centerX, centerY, mapDepth);
+            NewChunksModule dungeonSource = newChunks;
+            if (dungeonSource == null) {
+               return;
+            }
 //#else
          try {
             float mapDepth = 0.0F;
@@ -279,14 +280,14 @@ public class MapModule extends HudWidgetModule {
                }
             }
 //#if MC_1_21_11
+         }
+         } finally {
+            poses.popPose();
+         }
 //#else
          } finally {
             poses.popPose();
-//#endif
          }
-//#if MC_1_21_11
-         poses.popPose();
-//#else
 //#endif
          ScissorStack.push(
             (int)this.renderer
@@ -322,8 +323,9 @@ public class MapModule extends HudWidgetModule {
       float offsetZ = scaledOffsetZ - 8.0F;
       poses.pushPose();
 //#if MC_1_21_11
-      float markerDepth = 0.0F;
-      poses.translate(offsetX, offsetZ, markerDepth);
+      try {
+         float markerDepth = 0.0F;
+         poses.translate(offsetX, offsetZ, markerDepth);
 //#else
       try {
          float markerDepth = 0.0F;
@@ -337,10 +339,12 @@ public class MapModule extends HudWidgetModule {
 //#endif
 
 //#if MC_1_21_11
-      GuiDrawUtils.fillRect(
-         poses, 0.0F, 0.0F, markerWidth, 8.0F, color
-      );
-      poses.popPose();
+         GuiDrawUtils.fillRect(
+            poses, 0.0F, 0.0F, markerWidth, 8.0F, color
+         );
+      } finally {
+         poses.popPose();
+      }
 //#else
          GuiDrawUtils.fillRect(
             poses, 0.0F, 0.0F, markerWidth, 8.0F, color
@@ -354,11 +358,12 @@ public class MapModule extends HudWidgetModule {
    private void renderPointer(PoseStack poses, float centerX, float centerY) {
       poses.pushPose();
 //#if MC_1_21_11
-      float pointerDepth = 0.0F;
-      poses.translate(centerX, centerY, pointerDepth);
-      Setting<PointerMode> dotModeOption = this.pointerModeSetting;
-      if (dotModeOption.getValue() == MapModule.PointerMode.DOT) {
-         RenderUtils dotRenderer = RenderUtils.INSTANCE;
+      try {
+         float pointerDepth = 0.0F;
+         poses.translate(centerX, centerY, pointerDepth);
+         Setting<PointerMode> dotModeOption = this.pointerModeSetting;
+         if (dotModeOption.getValue() == MapModule.PointerMode.DOT) {
+            RenderUtils dotRenderer = RenderUtils.INSTANCE;
 //#else
       try {
          float pointerDepth = 0.0F;
@@ -498,14 +503,14 @@ public class MapModule extends HudWidgetModule {
 //#endif
          }
 //#if MC_1_21_11
+         }
+      } finally {
+         poses.popPose();
+      }
 //#else
       } finally {
          poses.popPose();
-//#endif
       }
-//#if MC_1_21_11
-      poses.popPose();
-//#else
 //#endif
    }
 

@@ -387,16 +387,19 @@ public class NameTagsModule extends Module {
          this.hasEquipmentItem = true;
          poses.pushPose();
 //#if MC_1_21_11
-         float itemPoseX = x * scale;
-         float itemPoseY = y * scale;
-         poses.translate(itemPoseX, itemPoseY, 0.0F);
-         float itemPoseScaleY = -scale;
-         poses.scale(itemPoseScaleX, itemPoseScaleY, itemPoseScaleZ);
-         ItemStackRenderState itemRenderState = new ItemStackRenderState();
-         SubmitNodeStorage itemBuffers = NameTagItemRenderer.getSubmitNodes();
-         ClientAccess.cnclientMinecraft.getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.cnclientMinecraft.level, null, 0);
-         itemRenderState.submit(poses, itemBuffers, 15728880, OverlayTexture.NO_OVERLAY, 0);
-         poses.popPose();
+         try {
+            float itemPoseX = x * scale;
+            float itemPoseY = y * scale;
+            poses.translate(itemPoseX, itemPoseY, 0.0F);
+            float itemPoseScaleY = -scale;
+            poses.scale(itemPoseScaleX, itemPoseScaleY, itemPoseScaleZ);
+            ItemStackRenderState itemRenderState = new ItemStackRenderState();
+            SubmitNodeStorage itemBuffers = NameTagItemRenderer.getSubmitNodes();
+            ClientAccess.cnclientMinecraft.getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.cnclientMinecraft.level, null, 0);
+            itemRenderState.submit(poses, itemBuffers, 15728880, OverlayTexture.NO_OVERLAY, 0);
+         } finally {
+            poses.popPose();
+         }
 //#else
          try {
             float itemPoseX = x * scale;
@@ -709,15 +712,18 @@ public class NameTagsModule extends Module {
          Vec3 renderOffset = entityRenderer.getRenderOffset(renderState);
          (event.getPoseStack()).pushPose();
 //#if MC_1_21_11
-         PoseStack translatePosesSnapshot = event.getPoseStack();
-         double translatedXSnapshot = relativeX + renderOffset.x();
-         double translatedYSnapshot = relativeY + renderOffset.y();
-         double translatedZ = relativeZ + renderOffset.z();
-         translatePosesSnapshot.translate(translatedXSnapshot, translatedYSnapshot, translatedZ);
-         PoseStack tagPosesSnapshot = event.getPoseStack();
-         LivingEntity tagEntity = (LivingEntity)entity;
-         this.renderTag(tagPosesSnapshot, tagEntity);
-         (event.getPoseStack()).popPose();
+         try {
+            PoseStack translatePosesSnapshot = event.getPoseStack();
+            double translatedXSnapshot = relativeX + renderOffset.x();
+            double translatedYSnapshot = relativeY + renderOffset.y();
+            double translatedZ = relativeZ + renderOffset.z();
+            translatePosesSnapshot.translate(translatedXSnapshot, translatedYSnapshot, translatedZ);
+            PoseStack tagPosesSnapshot = event.getPoseStack();
+            LivingEntity tagEntity = (LivingEntity)entity;
+            this.renderTag(tagPosesSnapshot, tagEntity);
+         } finally {
+            (event.getPoseStack()).popPose();
+         }
 //#else
          try {
             PoseStack translatePosesSnapshot = event.getPoseStack();
@@ -834,7 +840,8 @@ public class NameTagsModule extends Module {
    ) {
       poses.pushPose();
 //#if MC_1_21_11
-      poses.translate(x, y, 0.0F);
+      try {
+         poses.translate(x, y, 0.0F);
 //#else
       try {
          poses.translate(x, y, 0.0F);
@@ -876,7 +883,9 @@ public class NameTagsModule extends Module {
 //#endif
       }
 //#if MC_1_21_11
-      poses.popPose();
+      } finally {
+         poses.popPose();
+      }
 //#else
 //#endif
    }
@@ -905,10 +914,11 @@ public class NameTagsModule extends Module {
       );
       poses.pushPose();
 //#if MC_1_21_11
-      float scaleAboveOrigin = tagScale - 1.0F;
-      float scaleHeightOffset = scaleAboveOrigin * 0.25F;
-      float tagAnchorY = anchorHeight + scaleHeightOffset;
-      poses.translate(0.0F, tagAnchorY, 0.0F);
+      try {
+         float scaleAboveOrigin = tagScale - 1.0F;
+         float scaleHeightOffset = scaleAboveOrigin * 0.25F;
+         float tagAnchorY = anchorHeight + scaleHeightOffset;
+         poses.translate(0.0F, tagAnchorY, 0.0F);
       Camera dispatcherCamera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
       poses.mulPose(dispatcherCamera.rotation());
       float poseScaleX = tagScale * 0.025F;
@@ -1057,7 +1067,9 @@ public class NameTagsModule extends Module {
 //#endif
       }
 //#if MC_1_21_11
-      poses.popPose();
+      } finally {
+         poses.popPose();
+      }
 //#else
 //#endif
    }

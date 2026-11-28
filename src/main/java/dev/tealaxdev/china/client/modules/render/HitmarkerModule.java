@@ -183,9 +183,10 @@ public class HitmarkerModule extends Module {
       PoseStack poseStackForPush = event.getPoseStack();
       poseStackForPush.pushPose();
 //#if MC_1_21_11
-      CrosshairModule crosshairForTranslation = crosshair;
-      if (crosshairForTranslation.isToggled()) {
-         PoseStack translationStackCapture = event.getPoseStack();
+      try {
+         CrosshairModule crosshairForTranslation = crosshair;
+         if (crosshairForTranslation.isToggled()) {
+            PoseStack translationStackCapture = event.getPoseStack();
 //#else
       try {
          CrosshairModule crosshairForTranslation = crosshair;
@@ -292,8 +293,10 @@ public class HitmarkerModule extends Module {
       drawMarkerLine(
          bottomRightStackCapture, buffer, markerColor, bottomRightInnerX, lineYCapture, lineXCapture, bottomRightEndY
       );
-      PoseStack poseStackForPop = event.getPoseStack();
-      poseStackForPop.popPose();
+      } finally {
+         PoseStack poseStackForPop = event.getPoseStack();
+         poseStackForPop.popPose();
+      }
 //#else
          lineYCapture = centerY + 2.0F;
          lineXCapture = centerX + outerOffset;

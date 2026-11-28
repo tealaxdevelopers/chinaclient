@@ -342,22 +342,15 @@ public class BlockerModule extends PlacementModule {
 
 //#endif
    private boolean isTargetTriggered(BlockPos position) {
-//#if MC_1_21_11
-//#else
       if (position == null) {
          return false;
       }
-//#endif
       switch (this.modeSetting.getValue()) {
          case DAMAGE:
             BlockBreakTracker breakManagerSnapshot = ClientContext.blockBreakTracker;
-//#if MC_1_21_11
-
-//#else
             if (breakManagerSnapshot == null) {
                return false;
             }
-//#endif
             float blockDamage = breakManagerSnapshot.getBreakProgress(position);
             Float minimumDamage = this.blockDamageSetting.getValue();
             return blockDamage >= minimumDamage;

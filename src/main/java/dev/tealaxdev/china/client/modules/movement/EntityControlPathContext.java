@@ -36,7 +36,11 @@ final class EntityControlPathContext {
    private final long pointer;
    private long lastCullMillis = System.currentTimeMillis();
 //#if MC_1_21_11
-   private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> new Thread(task, "cnclient entity pathfinder"));
+   private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
+         Thread thread = new Thread(task, "cnclient entity pathfinder");
+         thread.setDaemon(true);
+         return thread;
+      });
 //#else
    private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
          Thread thread = new Thread(task, "cnclient entity pathfinder");

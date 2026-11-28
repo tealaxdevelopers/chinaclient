@@ -329,18 +329,24 @@ public class ChamsModule extends Module {
          OptionInstance glintStrengthOption = ClientAccess.cnclientMinecraft.options.glintStrength();
          double previousStrength = ((Double)glintStrengthOption.get());
 //#if MC_1_21_11
-         OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
-         double requestedSpeed = (this.speedSetting.getValue()).doubleValue();
-         GameOptionsOverrides.forceSetOptionValue(speedOption, requestedSpeed);
-         double capturedStrength = (this.strengthSetting.getValue()).floatValue();
-         this.updateGlobalGlintStrength(capturedStrength);
-         renderingGlintBatch = true;
-         MeshDrawContext.setRenderType(ClientRenderTypes.shineGlint());
-         buffer.draw();
-         renderingGlintBatch = false;
-         this.updateGlobalGlintStrength(previousStrength);
-         speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
-         speedOption.set(previousSpeed);
+         try {
+            OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+            double requestedSpeed = (this.speedSetting.getValue()).doubleValue();
+            GameOptionsOverrides.forceSetOptionValue(speedOption, requestedSpeed);
+            double capturedStrength = (this.strengthSetting.getValue()).floatValue();
+            this.updateGlobalGlintStrength(capturedStrength);
+            renderingGlintBatch = true;
+            MeshDrawContext.setRenderType(ClientRenderTypes.shineGlint());
+            buffer.draw();
+         } finally {
+            // A throw inside buffer.draw() used to leave the global glint
+            // speed/strength and the batch flag changed for the rest of the
+            // session (the 26.1.2 branch already restores them here).
+            renderingGlintBatch = false;
+            this.updateGlobalGlintStrength(previousStrength);
+            OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+            speedOption.set(previousSpeed);
+         }
 //#else
          try {
             OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
@@ -787,19 +793,24 @@ public class ChamsModule extends Module {
                renderingShineModels = true;
 //#if MC_1_21_11
                (event.getPoseStack()).pushPose();
-               RenderUtils.setRenderColor(
-                  1.0F, 1.0F, 1.0F,1.0F);
-               RenderUtils.applyCameraRotation(
-                  event.getPoseStack()
-               );
-               EntityChamsRenderer.setRelation(
-                  this.getEntityRelation(entity)
-               );
-               EntityChamsRenderer.renderEntity(
-                  event.getPoseStack(), entity
-               );
-               (event.getPoseStack()).popPose();
-               renderingShineModels = false;
+               try {
+                  RenderUtils.setRenderColor(
+                     1.0F, 1.0F, 1.0F,1.0F);
+                  RenderUtils.applyCameraRotation(
+                     event.getPoseStack()
+                  );
+                  EntityChamsRenderer.setRelation(
+                     this.getEntityRelation(entity)
+                  );
+                  EntityChamsRenderer.renderEntity(
+                     event.getPoseStack(), entity
+                  );
+               } finally {
+                  (event.getPoseStack()).popPose();
+                  // A leaked flag makes LivingEntityRendererMixin filter every
+                  // render layer, which hides armor and held items globally.
+                  renderingShineModels = false;
+               }
 //#else
                event.getPoseStack().pushPose();
                try {
