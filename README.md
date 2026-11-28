@@ -57,7 +57,7 @@ Optional integration mods go in the same `mods` directory. Libraries bundled ins
 
 ## Build from source
 
-There is a **single canonical `src/` tree** (Minecraft 26.1.2). The build script materializes each version into a temporary git worktree, so the repository is never modified. Git must be installed; the Gradle wrapper downloads Gradle and the project dependencies.
+There is **one authoritative `src/` tree** used by both Minecraft versions. Minecraft-specific API differences are inline `//#if MC_1_21_11` guards; the build script materializes one variant into a temporary git worktree, so the repository source is never modified. Git and Node.js must be installed; the Gradle wrapper downloads Gradle and the project dependencies.
 
 On Windows, run the script with Git Bash (`bash tools/multiversion/build.sh all`).
 
@@ -74,7 +74,7 @@ On Windows, run the script with Git Bash (`bash tools/multiversion/build.sh all`
 ./tools/multiversion/build.sh 1.21.11
 ```
 
-Both artifacts are written to `release/`. A plain `./gradlew build` in the repository root builds the canonical 26.1.2 version only.
+Both artifacts are written to `release/`. A plain `./gradlew build` in the repository root builds the 26.1.2 target only — it does not run the version preprocessor.
 
 Building requires the **Java 25** and **Java 21** toolchains; Gradle downloads missing ones automatically.
 
@@ -88,6 +88,6 @@ The optional `runClient` task supports a local Prism Launcher instance. Set `pri
 
 ## Notes
 
-- `src/` is the canonical 26.1.2 source; the 1.21.11 build restores its verified source set from git history inside a temporary worktree. See [tools/multiversion/README.md](tools/multiversion/README.md).
+- `src/` is the single source of truth for both versions. Version-specific lines are guarded in place; only build configuration and resources that cannot contain comments are kept under `tools/multiversion/config/1.21.11/`. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
 - Optional integrations are not all required to launch the client.
 - This repository is under active development, so behavior and compatibility may change between commits.
