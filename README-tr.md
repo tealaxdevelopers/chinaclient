@@ -107,6 +107,10 @@ bash tools/multiversion/build.sh all
 .\gradlew.bat runClient -PprismMinecraftDir="D:/Path/To/Prism/instance/minecraft" -PprismAccountsPath="D:/Path/To/Prism/accounts.json"
 ```
 
+## Lisans
+
+Bu proje [MIT Lisansı](LICENSE) altında lisanslıdır. İçine paketlenen üçüncü taraf kütüphaneler kendi lisanslarını korur.
+
 ## Notlar
 
 - `src/` iki sürüm için de tek kaynaktır; ikinci bir kaynak ağacı tutulmaz.

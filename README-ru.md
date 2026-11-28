@@ -107,6 +107,10 @@ bash tools/multiversion/build.sh all
 .\gradlew.bat runClient -PprismMinecraftDir="D:/Path/To/Prism/instance/minecraft" -PprismAccountsPath="D:/Path/To/Prism/accounts.json"
 ```
 
+## Лицензия
+
+Проект распространяется по [лицензии MIT](LICENSE). Встроенные сторонние библиотеки сохраняют свои лицензии.
+
 ## Примечания
 
 - `src/` — единственный источник для обеих версий; второе дерево исходников не поддерживается.

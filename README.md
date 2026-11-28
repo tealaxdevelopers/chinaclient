@@ -107,6 +107,10 @@ The optional `runClient` task supports a local Prism Launcher instance. Set `pri
 .\gradlew.bat runClient -PprismMinecraftDir="D:/Path/To/Prism/instance/minecraft" -PprismAccountsPath="D:/Path/To/Prism/accounts.json"
 ```
 
+## License
+
+This project is licensed under the [MIT License](LICENSE). Bundled third-party libraries keep their own licenses.
+
 ## Notes
 
 - `src/` is the single source of truth for both versions; no second source tree is maintained.
