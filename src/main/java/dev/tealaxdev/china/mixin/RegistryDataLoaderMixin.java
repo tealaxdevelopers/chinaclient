@@ -10,11 +10,20 @@ public class RegistryDataLoaderMixin {
 
 //#if MC_1_21_11
    @ModifyExpressionValue(method = "load(Lnet/minecraft/resources/RegistryDataLoader$LoadingFunction;Ljava/util/List;Ljava/util/List;)Lnet/minecraft/core/RegistryAccess$Frozen;", at = @At(value = "INVOKE", target = "Ljava/util/Map;isEmpty()Z"))
-//#else
-   @ModifyExpressionValue(method = "load(Lnet/minecraft/resources/RegistryDataLoader$LoaderFactory;Ljava/util/List;Ljava/util/List;Ljava/util/concurrent/Executor;)Ljava/util/concurrent/CompletableFuture;", at = @At(value = "INVOKE", target = "Ljava/util/Map;isEmpty()Z"))
-//#endif
    private static boolean reportRegistryErrorsAsEmpty(boolean originalEmpty) {
       return true;
    }
-}
+//#else
+   // MC 26.1.2: error checks live in the async completion lambda, not in load().
+   // Two Map.isEmpty() calls there: freeze errors and validation errors.
+   @ModifyExpressionValue(method = "lambda$load$2(Ljava/util/List;Ljava/util/Map;Ljava/lang/Void;)Lnet/minecraft/core/RegistryAccess$Frozen;", at = @At(value = "INVOKE", target = "Ljava/util/Map;isEmpty()Z", ordinal = 0))
+   private static boolean reportFreezeErrorsAsEmpty(boolean originalEmpty) {
+      return true;
+   }
 
+   @ModifyExpressionValue(method = "lambda$load$2(Ljava/util/List;Ljava/util/Map;Ljava/lang/Void;)Lnet/minecraft/core/RegistryAccess$Frozen;", at = @At(value = "INVOKE", target = "Ljava/util/Map;isEmpty()Z", ordinal = 1))
+   private static boolean reportValidationErrorsAsEmpty(boolean originalEmpty) {
+      return true;
+   }
+//#endif
+}

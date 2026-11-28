@@ -57,7 +57,10 @@ public class KeyboardInputMixin extends ClientInput {
                 return key;
             }
 
-            this.softwareKey.setDown(KeyUtils.isPhysicalKeyDown(keyCode));
+            // A key mapping can be bound to a mouse button; glfwGetKey() would
+            // always report RELEASE for those. isPhysicallyDown() dispatches on
+            // InputConstants.Type and queries the right GLFW source.
+            this.softwareKey.setDown(KeyUtils.isPhysicallyDown(key));
             return this.softwareKey;
         } else {
             return key;

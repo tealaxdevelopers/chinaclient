@@ -62,7 +62,9 @@ public abstract class HudWidgetModule extends Module {
    @Override
    public void fromJson(JsonElement json) {
       super.fromJson(json);
-      JsonObject config = json.getAsJsonObject();
+      if (!(json instanceof JsonObject config)) {
+         return;
+      }
       if (config.has("hud")) {
          JsonElement hudElement = config.get("hud");
          if (!(hudElement instanceof JsonObject hudConfig)) {
