@@ -347,7 +347,7 @@ public final class ServerStateManager implements ClientAccess {
       if (event.getPacket() instanceof ClientboundTabListPacket tabListPacket) {
 //#if MC_1_21_11
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-         if (player == null) {
+         if (player == null || player.connection == null) {
 //#else
          if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
 //#endif

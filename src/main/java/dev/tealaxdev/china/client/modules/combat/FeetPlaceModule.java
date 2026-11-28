@@ -90,13 +90,19 @@ public class FeetPlaceModule extends PlacementModule {
    @Override
    protected BlockPos getPlacementOrigin() {
 
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         // No local player during a world transition. getPlacementPositions()
+         // already returns an empty list in that window; this is a safe
+         // fallback for any other caller instead of an NPE.
+         return BlockPos.ZERO;
+      }
+      if (!EntityUtils.hasCollisionBelow(player)) {
+         double x = player.getX();
 
-      if (!EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)) {
-         double x = ClientAccess.cnclientMinecraft.player.getX();
+         double y = player.getY();
 
-         double y = ClientAccess.cnclientMinecraft.player.getY();
-
-         double z = ClientAccess.cnclientMinecraft.player.getZ();
+         double z = player.getZ();
          return BlockPos.containing(x, y, z);
       } else {
          return super.getPlacementOrigin();
@@ -583,7 +589,9 @@ public class FeetPlaceModule extends PlacementModule {
 
    @Override
    public List getPlacementPositions() {
-
+      if (this.isWorldUnavailable()) {
+         return Collections.emptyList();
+      }
 
       Boolean fireworkValue = this.fireworkSetting.getValue();
       Set<BlockPos> trackedPositions;
@@ -621,6 +629,9 @@ public class FeetPlaceModule extends PlacementModule {
    private void observeSurroundPackets(
       PacketEvent.Receive event
    ) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket positionPacket) {
          Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
 
@@ -646,7 +657,12 @@ public class FeetPlaceModule extends PlacementModule {
                BlockPos crystalPosition = BlockPos.containing(spawnX, spawnY, spawnZ);
                Minecraft client = ClientAccess.cnclientMinecraft;
                Runnable countSpawnedCrystal = () -> {
-                  Set<BlockPos> spawnSurroundPositions = PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player);
+                   // Deferred to the client thread; the player may be gone by then.
+                   LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+                   if (localPlayer == null) {
+                      return;
+                   }
+                   Set<BlockPos> spawnSurroundPositions = PlayerStateUtils.getSurroundPositions(localPlayer);
                   BlockPos crystalBase = crystalPosition.below();
                   if (spawnSurroundPositions.contains(crystalBase)) {
                      this.nearbyCrystalCount++;

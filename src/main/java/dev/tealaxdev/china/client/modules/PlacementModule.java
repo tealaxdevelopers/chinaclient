@@ -600,6 +600,12 @@ public abstract class PlacementModule extends Module {
    private void onInboundPacket(
       PacketEvent.Receive event
    ) {
+      // Receive is dispatched off the client thread. During login/logout the
+      // packet can arrive before the player/level exist; every placement
+      // helper below dereferences both, so bail out before touching them.
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (this.placementAttackSetting.getValue() && event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
          if (spawnPacket.getType() == EntityType.END_CRYSTAL && this.shouldHandleCrystalSpawn()) {
             if (OffhandModule.isRecentSwapWindowActive()) {
@@ -705,6 +711,11 @@ public abstract class PlacementModule extends Module {
    private void onInboundPacket(
       PacketEvent.Receive event
    ) {
+      // Same lifecycle window as the 1.21.11 handler: no player/level means
+      // there is no placement to compute and every helper below would NPE.
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (this.placementAttackSetting.getValue() && event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
          if (spawnPacket.getType() == EntityType.END_CRYSTAL && this.shouldHandleCrystalSpawn()) {
             // PacketEvent.Receive is dispatched from the Netty channel thread.
@@ -916,6 +927,11 @@ public abstract class PlacementModule extends Module {
    }
 
    protected void filterPlacementPositions(InventoryUtils.SwapSlot blockSlot, List candidates) {
+      if (this.isWorldUnavailable()) {
+         // Never keep candidates that cannot be validated or placed.
+         candidates.clear();
+         return;
+      }
       this.deduplicatePlacementPositions(candidates);
       ArrayList rejectedPositions = new ArrayList();
       Block placementBlock = null;
@@ -954,6 +970,9 @@ public abstract class PlacementModule extends Module {
    }
 
    protected void placePositions(List positions) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
 //#if MC_1_21_11
 //#else
       // Crystals blocking a target position must be destroyed first; the

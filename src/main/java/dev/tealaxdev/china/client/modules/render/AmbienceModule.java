@@ -77,14 +77,14 @@ public class AmbienceModule extends Module {
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
          if (gammaOption != null) {
-            this.savedGamma = gammaOption.get();
+            this.savedGamma = captureSafeGamma(gammaOption);
          }
       }
 //#else
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
          if (gammaOption != null) {
-            this.savedGamma = gammaOption.get();
+            this.savedGamma = captureSafeGamma(gammaOption);
          }
       }
 //#endif
@@ -151,6 +151,46 @@ public class AmbienceModule extends Module {
          }
       }
 //#endif
+   }
+
+   /**
+    * The fullbright override (1000.0) is deliberately outside the vanilla
+    * gamma slider range. It must never become the value we later restore as
+    * the player's own brightness, otherwise disabling the module would leave
+    * fullbright active (and the saved value would keep failing to serialize).
+    */
+   private static double captureSafeGamma(OptionInstance<Double> gammaOption) {
+      double capturedGamma = gammaOption.get();
+      return capturedGamma >= 0.0D && capturedGamma <= 1.0D ? capturedGamma : 0.5D;
+   }
+
+   /**
+    * Applies the fullbright gamma every render frame in addition to the local
+    * player tick. A window focus change can pause/stall local ticks while the
+    * renderer keeps running; without this the lightmap uniform can briefly
+    * fall back to a stale, non-fullbright gamma and produce the periodic
+    * flash seen on the Vulkan instance. Idempotent, no callback side effects.
+    */
+   public void applyGammaOverride() {
+      if (this.isWorldUnavailable()
+         || this.brightnessSetting.getValue() != AmbienceModule.BrightnessChoice.GAMMA) {
+         return;
+      }
+      Options options = ClientAccess.cnclientMinecraft.options;
+      if (options == null) {
+         return;
+      }
+      OptionInstance<Double> gammaOption = options.gamma();
+      if (gammaOption != null) {
+         GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
+      }
+   }
+
+   public static void applyGammaOverrideFromRender() {
+      AmbienceModule ambience = ClientContext.getModule(AmbienceModule.class);
+      if (ambience != null) {
+         ambience.applyGammaOverride();
+      }
    }
 
    public void updateServerTimeSnapshot(long gameTime, long dayTime) {
@@ -376,7 +416,7 @@ public class AmbienceModule extends Module {
          } else if (ClientAccess.cnclientMinecraft.options != null) {
             OptionInstance<Double> captureGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
             if (captureGammaOption != null) {
-               this.savedGamma = captureGammaOption.get();
+               this.savedGamma = captureSafeGamma(captureGammaOption);
             }
 //#else
             if (options != null) {
@@ -389,7 +429,7 @@ public class AmbienceModule extends Module {
          } else if (options != null) {
             OptionInstance<Double> captureGammaOption = options.gamma();
             if (captureGammaOption != null) {
-               this.savedGamma = captureGammaOption.get();
+               this.savedGamma = captureSafeGamma(captureGammaOption);
             }
 //#endif
          }

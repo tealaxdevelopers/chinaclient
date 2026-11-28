@@ -145,6 +145,9 @@ public final class InventoryUtils implements ClientAccess {
 
    public static int getSelectedSlot() {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return -1;
+      }
       return player.getInventory().getSelectedSlot();
    }
 
@@ -189,6 +192,10 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static int findInventorySlot(Predicate<ItemStack> predicate, boolean excludeHotbar) {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return -1;
+      }
       for (int slot = 35; slot >= (excludeHotbar ? 9 : 0); slot--) {
          ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot);
          if (predicate.test(stack)) return slot;
@@ -218,6 +225,9 @@ public final class InventoryUtils implements ClientAccess {
 
    public static int findHotbarSlot(Predicate<ItemStack> predicate) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return -1;
+      }
       if (predicate.test(player.getMainHandItem())) return player.getInventory().getSelectedSlot();
       for (int slot = 0; slot < 9; slot++) {
          if (predicate.test(player.getInventory().getItem(slot))) return slot;
@@ -318,7 +328,11 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static ItemStack getCarriedStack() {
-      return ClientAccess.cnclientMinecraft.player.containerMenu.getCarried();
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || player.containerMenu == null) {
+         return ItemStack.EMPTY;
+      }
+      return player.containerMenu.getCarried();
    }
 
    public static InventoryUtils.SwapSlot findSwapSlot(
@@ -329,7 +343,13 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static InventoryUtils.SwapSlot findSwapSlot(Predicate<ItemStack> predicate, boolean includeInventory) {
-      if (predicate.test(ClientAccess.cnclientMinecraft.player.getOffhandItem())) {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         // A packet may arrive before the local player is attached. Report
+         // "not found" so placement callers simply skip instead of throwing.
+         return new SwapSlot(-1, true, InteractionHand.MAIN_HAND);
+      }
+      if (predicate.test(player.getOffhandItem())) {
          return new SwapSlot(-2, false, InteractionHand.OFF_HAND);
       }
       int foundSlot = findHotbarSlot(predicate);
@@ -383,10 +403,13 @@ public final class InventoryUtils implements ClientAccess {
       }
 
       public ItemStack getStack() {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return ItemStack.EMPTY;
+         }
          if (this.hand == InteractionHand.OFF_HAND) {
-            return ClientAccess.cnclientMinecraft.player.getOffhandItem();
+            return player.getOffhandItem();
          } else {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
             Inventory inventory = player.getInventory();
             int inventorySlot = this.slot;
             return inventory.getItem(inventorySlot);

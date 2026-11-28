@@ -28,6 +28,7 @@ import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.render.GuiProjectionUtils;
 import dev.tealaxdev.china.client.utils.LockUtils;
 import dev.tealaxdev.china.client.modules.render.FreeLookModule;
+import dev.tealaxdev.china.client.modules.render.AmbienceModule;
 import dev.tealaxdev.china.client.modules.player.FreecamModule;
 import dev.tealaxdev.china.client.modules.client.HUDModule;
 import dev.tealaxdev.china.client.modules.player.NameProtectModule;
@@ -712,6 +713,12 @@ public abstract class GameRendererMixin {
    private void updateFrameTimingAndChatHeight(
       DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback
    ) {
+      // Ambience fullbright is normally driven by the local player tick. When
+      // the window loses focus that tick can stall (pause / dynamic_fps) while
+      // rendering continues, leaving the lightmap gamma stale for a frame and
+      // producing the periodic red flash on the Vulkan instance. Re-apply the
+      // override here, once per rendered frame; it is an idempotent field write.
+      AmbienceModule.applyGammaOverrideFromRender();
 //#if MC_1_21_11
       hud.updateChatInputHeight(
 //#else

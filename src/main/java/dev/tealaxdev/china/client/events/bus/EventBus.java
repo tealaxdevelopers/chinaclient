@@ -14,6 +14,12 @@ import org.slf4j.LoggerFactory;
 
 public class EventBus implements EventDispatcher {
    private static final Logger LOGGER = LoggerFactory.getLogger(EventBus.class);
+   private static final long FAILURE_LOG_WINDOW_MILLIS = 30_000L;
+
+   // Repeated packet-driven failures used to emit one full stack trace per
+   // packet. Keyed failures are logged in full once per window and throttled
+   // in between; nothing is swallowed silently.
+   private final Map<String, FailureLogState> failureLogStates = new ConcurrentHashMap<>();
 
    private final Map<Object, List<EventListener>> instanceListenerCache =
       Collections.synchronizedMap(new IdentityHashMap<>());
@@ -135,13 +141,66 @@ public class EventBus implements EventDispatcher {
    /**
     * A single failing listener must never abort the whole event: render and tick
     * events fan out to every module, so an exception here would otherwise take
-    * the game down with it. Failures are logged and the remaining listeners run.
+    * the game down with it. JVM/Linker level errors are the exception: those
+    * are rethrown instead of being hidden. Repeated identical failures are
+    * throttled in the log, but always remain visible at DEBUG level.
     */
    private void dispatch(EventListener listener, Object event) {
       try {
          listener.call(event);
       } catch (Throwable failure) {
-         LOGGER.error("Event listener {} failed while handling {}", listener, event.getClass().getName(), failure);
+         if (failure instanceof VirtualMachineError
+            || failure instanceof ThreadDeath
+            || failure instanceof LinkageError) {
+            LOGGER.error("Fatal failure in event listener {} while handling {}", listener, event.getClass().getName(), failure);
+            throw failure;
+         }
+         this.logListenerFailure(listener, event, failure);
+      }
+   }
+
+   private void logListenerFailure(EventListener listener, Object event, Throwable failure) {
+      StackTraceElement[] trace = failure.getStackTrace();
+      String origin = trace.length > 0 ? trace[0].toString() : "<no stack>";
+      String key = System.identityHashCode(listener) + "|"
+         + event.getClass().getName() + "|"
+         + failure.getClass().getName() + "|" + origin;
+      FailureLogState state = this.failureLogStates.computeIfAbsent(key, ignored -> new FailureLogState());
+      FailureLogDecision decision = state.record(System.currentTimeMillis());
+      if (decision.logFull()) {
+         if (decision.suppressed() == 0L) {
+            LOGGER.error("Event listener {} failed while handling {}", listener, event.getClass().getName(), failure);
+         } else {
+            LOGGER.warn(
+               "Event listener {} failed {} more times while handling {} (latest failure below)",
+               listener, decision.suppressed(), event.getClass().getName(), failure
+            );
+         }
+      } else if (LOGGER.isDebugEnabled()) {
+         LOGGER.debug(
+            "Event listener {} failed while handling {}: {}",
+            listener, event.getClass().getName(), failure.toString()
+         );
+      }
+   }
+
+   private record FailureLogDecision(boolean logFull, long suppressed) {
+   }
+
+   private static final class FailureLogState {
+      private long lastLogMillis;
+      private long suppressed;
+
+      synchronized FailureLogDecision record(long now) {
+         if (this.lastLogMillis == 0L
+            || now - this.lastLogMillis >= FAILURE_LOG_WINDOW_MILLIS) {
+            long count = this.suppressed;
+            this.suppressed = 0L;
+            this.lastLogMillis = now;
+            return new FailureLogDecision(true, count);
+         }
+         this.suppressed++;
+         return new FailureLogDecision(false, this.suppressed);
       }
    }
 }

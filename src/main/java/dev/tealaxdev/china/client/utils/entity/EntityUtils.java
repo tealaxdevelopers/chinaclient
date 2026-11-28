@@ -155,7 +155,15 @@ public final class EntityUtils implements ClientAccess {
    }
 
    public static boolean hasCollisionBelow(LivingEntity entity) {
+      // Packets can be dispatched while the client is logging in/out, before
+      // the local player exists or after the level has been torn down.
+      if (entity == null) {
+         return false;
+      }
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return false;
+      }
       AABB boundsSnapshot = entity.getBoundingBox();
       AABB expandedBounds = boundsSnapshot.expandTowards(0.0D, -0.1D, 0.0D);
       return !level.noBlockCollision(entity, expandedBounds);
