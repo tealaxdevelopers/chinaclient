@@ -91,7 +91,7 @@ public class InventoryModule extends HudWidgetModule {
       HashMap itemCounts = new HashMap();
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
-         return itemCounts;
+         return new ArrayList<>();
       }
       Iterator stacks = player.getInventory().iterator();
 
