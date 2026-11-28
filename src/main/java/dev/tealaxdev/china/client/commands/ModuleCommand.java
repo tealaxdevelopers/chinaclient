@@ -31,6 +31,7 @@ import java.awt.Color;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Consumer;
@@ -449,7 +450,7 @@ public final class ModuleCommand extends Command {
 
             String commandPrefix = CommandRegistry.getPrefix();
             String moduleName = this.module.getName();
-            String lowercaseModuleName = moduleName.toLowerCase();
+            String lowercaseModuleName = moduleName.toLowerCase(Locale.ROOT);
 
             String settingCommand = String.valueOf(commandPrefix) + String.valueOf(lowercaseModuleName) + " " + String.valueOf(setting.getName()) + " ";
             UnaryOperator<Style> overviewSuggestionStyle = suggestionStyle -> {

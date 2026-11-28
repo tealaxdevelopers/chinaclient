@@ -2274,6 +2274,9 @@ public class AutoCrystalModule extends Module {
                         this.target = calculatedPlacement.target();
                      }
                   } catch (InterruptedException | ExecutionException failure) {
+                     if (failure instanceof InterruptedException) {
+                        Thread.currentThread().interrupt();
+                     }
                      failure.printStackTrace();
                   }
                }

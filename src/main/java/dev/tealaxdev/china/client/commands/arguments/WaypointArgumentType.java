@@ -11,7 +11,6 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -54,24 +53,19 @@ public class WaypointArgumentType implements ArgumentType<Waypoint> {
    public <S> CompletableFuture<Suggestions> listSuggestions(
       CommandContext<S> context, SuggestionsBuilder builder
    ) {
-      ArrayList<Waypoint> invalidWaypoints = new ArrayList<>();
-      WaypointRegistry registryForSuggestionScan = ClientContext.waypointRegistry;
-      Iterator<Waypoint> waypointIterator = ((List<Waypoint>)registryForSuggestionScan.getRegistry()).iterator();
-      while (waypointIterator.hasNext()) {
-         Waypoint waypoint = waypointIterator.next();
-         if (waypoint != null && (waypoint.getServer() == null || waypoint.getDimension() == null || waypoint.getName() == null)) {
-            invalidWaypoints.add(waypoint);
-         }
-      }
-
-      waypointIterator = invalidWaypoints.iterator();
-      while (waypointIterator.hasNext()) {
-         Waypoint invalidWaypoint = waypointIterator.next();
-         ClientContext.waypointRegistry.unregisterWaypoint(invalidWaypoint);
-      }
-
+      // Suggestions can run off the client thread: never mutate the registry
+      // here. Snapshot it and suggest only well-formed waypoint names instead.
       WaypointRegistry suggestionRegistry = ClientContext.waypointRegistry;
-      Stream<String> waypointNames = ((List<Waypoint>)suggestionRegistry.getRegistry()).stream().map(Waypoint::getName);
+      List<Waypoint> validWaypoints;
+      synchronized (suggestionRegistry.getRegistry()) {
+         validWaypoints = ((List<Waypoint>)suggestionRegistry.getRegistry()).stream()
+            .filter(waypoint -> waypoint != null
+               && waypoint.getServer() != null
+               && waypoint.getDimension() != null
+               && waypoint.getName() != null)
+            .toList();
+      }
+      Stream<String> waypointNames = validWaypoints.stream().map(Waypoint::getName);
       return SharedSuggestionProvider.suggest(waypointNames, builder);
    }
 }

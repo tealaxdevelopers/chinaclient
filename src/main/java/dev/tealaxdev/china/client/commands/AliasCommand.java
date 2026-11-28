@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
+import java.util.Locale;
 import net.minecraft.network.chat.Component;
 
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -29,7 +30,7 @@ public final class AliasCommand extends Command {
 
    private ArgumentBuilder buildTargetCommands(AliasCommand.AliasTarget targetKind) {
       String targetKindName = targetKind.name();
-      String targetLiteral = targetKindName.toLowerCase();
+      String targetLiteral = targetKindName.toLowerCase(Locale.ROOT);
       LiteralArgumentBuilder targetCommands = Command.literal(targetLiteral);
 
       LiteralArgumentBuilder operationCommands = Command.literal("set");

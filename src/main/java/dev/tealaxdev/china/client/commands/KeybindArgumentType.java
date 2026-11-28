@@ -78,7 +78,7 @@ public class KeybindArgumentType implements ArgumentType {
       int mouseIndex = 0;
       while (mouseIndex < (5)) {
          String mouseName = "MOUSE" + String.valueOf(mouseIndex);
-         if (SharedSuggestionProvider.matchesSubStr(remaining, mouseName)) {
+         if (SharedSuggestionProvider.matchesSubStr(remaining.toUpperCase(Locale.ROOT), mouseName)) {
             builder.suggest(uppercaseSuggestions ? mouseName : mouseName.toLowerCase(Locale.ROOT));
          }
          mouseIndex++;

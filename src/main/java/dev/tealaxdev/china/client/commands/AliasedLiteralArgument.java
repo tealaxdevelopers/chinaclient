@@ -9,6 +9,7 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.SharedSuggestionProvider;
 
@@ -23,7 +24,7 @@ public class AliasedLiteralArgument implements ArgumentType<String> {
    public String parse(StringReader reader) throws CommandSyntaxException {
       String input = reader.readString();
       for (String alias : this.aliases) {
-         if (alias.equals(input)) {
+         if (alias.equalsIgnoreCase(input)) {
             return alias;
          }
       }
@@ -39,7 +40,7 @@ public class AliasedLiteralArgument implements ArgumentType<String> {
    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
       String remaining = builder.getRemaining();
       for (String alias : this.aliases) {
-         if (alias.equals(remaining)) {
+         if (alias.equalsIgnoreCase(remaining)) {
             builder.suggest(alias);
             return builder.buildFuture();
          }
@@ -47,7 +48,9 @@ public class AliasedLiteralArgument implements ArgumentType<String> {
 
       String remainingInput = builder.getRemaining();
       String primaryAlias = this.aliases[0];
-      if (SharedSuggestionProvider.matchesSubStr(remainingInput, primaryAlias)) {
+      if (SharedSuggestionProvider.matchesSubStr(
+         remainingInput.toUpperCase(Locale.ROOT), primaryAlias.toUpperCase(Locale.ROOT)
+      )) {
          String primarySuggestion = this.aliases[0];
          builder.suggest(primarySuggestion);
       }
