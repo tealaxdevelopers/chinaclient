@@ -16,6 +16,8 @@ A client-side Fabric mod for **Minecraft 26.1.2** and **Minecraft 1.21.11** — 
 | Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
 | Environment | Client only | Client only |
 
+> **Note:** Minecraft 1.21.11 support is still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
+
 Both targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
 
 ## Features

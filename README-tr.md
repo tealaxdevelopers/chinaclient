@@ -16,6 +16,8 @@
 | Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
 | Ortam | Sadece istemci | Sadece istemci |
 
+> **Not:** Minecraft 1.21.11 desteği hâlâ aktif geliştirme aşamasındadır. En iyi deneyim için **Minecraft 26.1.2** kullanmanızı öneririz.
+
 İki hedef de **tek bir `src/` ağacından** derlenir. Sürüme özel API farkları satır içi korumalarla izole edilmiştir; eski bir kaynak ağacından kod geri getirilmez. Detaylar: [tools/multiversion/README.md](tools/multiversion/README.md) ve [sürüme özel dosya listesi](tools/multiversion/VERSION-SPECIFIC.md).
 
 ## Özellikler
