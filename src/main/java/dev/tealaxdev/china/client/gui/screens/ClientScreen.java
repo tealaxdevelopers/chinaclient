@@ -165,6 +165,52 @@ public class ClientScreen extends Screen implements ClientAccess {
       this.tooltipText = text;
    }
 
+   /** Wraps long descriptions so tooltips never extend past the screen edges. */
+   private static List<String> wrapTooltipLines(String text, float maxWidth) {
+      List<String> wrapped = new ArrayList<>();
+      for (String rawLine : text.split("\n")) {
+         if (rawLine.isBlank()) {
+            wrapped.add("");
+            continue;
+         }
+         String current = "";
+         for (String word : rawLine.split(" ")) {
+            if (word.isEmpty()) {
+               continue;
+            }
+            String candidate = current.isEmpty() ? word : current + " " + word;
+            if (FontRenderer.INSTANCE.getWidth(candidate) <= maxWidth) {
+               current = candidate;
+               continue;
+            }
+            if (!current.isEmpty()) {
+               wrapped.add(current);
+               current = "";
+            }
+            if (FontRenderer.INSTANCE.getWidth(word) <= maxWidth) {
+               current = word;
+               continue;
+            }
+            StringBuilder chunk = new StringBuilder();
+            for (int charIndex = 0; charIndex < word.length(); charIndex++) {
+               char next = word.charAt(charIndex);
+               chunk.append(next);
+               if (chunk.length() > 1
+                  && FontRenderer.INSTANCE.getWidth(chunk.toString()) > maxWidth) {
+                  wrapped.add(chunk.substring(0, chunk.length() - 1));
+                  chunk.setLength(0);
+                  chunk.append(next);
+               }
+            }
+            current = chunk.toString();
+         }
+         if (!current.isEmpty()) {
+            wrapped.add(current);
+         }
+      }
+      return wrapped.isEmpty() ? List.of("") : wrapped;
+   }
+
    @Override
    public void tick() {
       if (this.closing
@@ -482,7 +528,9 @@ public class ClientScreen extends Screen implements ClientAccess {
 
       if (!this.tooltipText.isBlank()) {
          GuiDrawUtils.flush();
-         String[] tooltipLines = this.tooltipText.split("\n");
+         float scaledWidth = GuiScaleUtils.getScaledWidth();
+         float maxTooltipWidth = Math.max(90.0F, Math.min(180.0F, scaledWidth * 0.45F));
+         List<String> tooltipLines = wrapTooltipLines(this.tooltipText, maxTooltipWidth);
          float tooltipWidth = 0.0F;
 
          for (String tooltipLine : tooltipLines) {
@@ -493,31 +541,27 @@ public class ClientScreen extends Screen implements ClientAccess {
             }
          }
 
-         float tooltipLeft = hoverX
-            + 9.0F;
-         float tooltipRight = hoverX
-            + tooltipWidth
-            + 10.0F;
-         if (tooltipRight
-            > GuiScaleUtils.getScaledWidth()) {
-            tooltipLeft = hoverX
-               - tooltipWidth
-               - 2.0F;
-            tooltipRight = hoverX
-               - 1.0F;
+         float tooltipLeft = hoverX + 9.0F;
+         if (tooltipLeft + tooltipWidth + 10.0F > scaledWidth) {
+            tooltipLeft = hoverX - tooltipWidth - 2.0F;
          }
+         if (tooltipLeft < 2.0F) {
+            tooltipLeft = 2.0F;
+         }
+         float tooltipRight = Math.min(scaledWidth - 2.0F, tooltipLeft + tooltipWidth + 10.0F);
 
          float blurLeft = tooltipLeft;
          float blurRight = tooltipRight;
-         int blurY = (int)hoverY;
-         float tooltipBottom = hoverY
-            - 1.0F
-            + (
-                  FontRenderer.INSTANCE
-                        .getHeight()
-                     + 1.0F
-               )
-               * tooltipLines.length;
+         float lineHeight = FontRenderer.INSTANCE.getHeight() + 1.0F;
+         float tooltipTop = hoverY - 1.0F;
+         float tooltipBottom = tooltipTop + lineHeight * tooltipLines.size();
+         float maxTooltipY = GuiScaleUtils.getScaledHeight() - 2.0F;
+         if (tooltipBottom > maxTooltipY) {
+            tooltipTop = Math.max(2.0F, tooltipTop - (tooltipBottom - maxTooltipY));
+            tooltipBottom = tooltipTop + lineHeight * tooltipLines.size();
+         }
+         int blurY = (int)tooltipTop;
+         final float blurBottom = tooltipBottom;
          MaskShaderRenderer.renderBlur(
 //#if MC_1_21_11
             () -> RenderUtils.INSTANCE
@@ -535,7 +579,7 @@ public class ClientScreen extends Screen implements ClientAccess {
                   blurY - 1.0F,
 //#endif
                   blurRight,
-                  tooltipBottom,
+                  blurBottom,
                   ColorUtils.packArgb(10, 10, 10, 140)
 //#if MC_1_21_11
                ),
@@ -553,8 +597,7 @@ public class ClientScreen extends Screen implements ClientAccess {
             .fillRect(
                poseStack,
                tooltipLeft,
-               hoverY
-                  - 1.0F,
+               tooltipTop,
                tooltipRight,
                tooltipBottom,
                new Color(10, 10, 10, 80)
@@ -563,7 +606,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          GuiDrawUtils.fillRect(
             poseStack,
             tooltipLeft,
-            hoverY - 1.0F,
+            tooltipTop,
             tooltipRight,
             tooltipBottom,
             new Color(10, 10, 10, 80)
@@ -578,7 +621,7 @@ public class ClientScreen extends Screen implements ClientAccess {
                   tooltipLine,
                   tooltipLeft
                      + 1.0F,
-                  hoverY
+                  tooltipTop
                      + (
                            FontRenderer.INSTANCE
                                  .getHeight()
