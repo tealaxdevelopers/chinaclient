@@ -181,18 +181,15 @@ public class SkyRendererMixin {
          MaskShaderRenderer.MASK_TARGET
       );
       hook = true;
-//#if MC_1_21_11
-      this.renderStars(brightness, poses);
-      hook = false;
-      RenderTargetUtils.setMainRenderTarget(previousTarget);
-//#else
+      // Both branches must restore the render target and the re-entrancy flag
+      // even when the nested star draw throws; otherwise every later frame
+      // keeps drawing into MASK_TARGET and the world/GUI disappear.
       try {
          this.renderStars(brightness, poses);
       } finally {
          hook = false;
          RenderTargetUtils.setMainRenderTarget(previousTarget);
       }
-//#endif
       MaskShaderRenderer.setParameters(4.0F, 1.5F, 1.0F, 2.0F);
       MaskShaderRenderer.renderEffect("bloom_mask");
    }

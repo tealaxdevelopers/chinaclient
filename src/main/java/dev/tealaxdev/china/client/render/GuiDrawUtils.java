@@ -36,15 +36,15 @@ import net.minecraft.client.gui.render.DynamicAtlasAllocator;
 import net.minecraft.client.gui.render.TextureSetup;
 //#endif
 import net.minecraft.client.player.LocalPlayer;
-//#if MC_1_21_11
-//#else
 import net.minecraft.client.renderer.RenderPipelines;
-//#endif
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 //#if MC_1_21_11
 //#else
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+//#endif
+//#if MC_1_21_11
+import net.minecraft.client.renderer.rendertype.RenderSetup;
 //#endif
 import net.minecraft.client.renderer.rendertype.RenderType;
 //#if MC_1_21_11
@@ -70,6 +70,15 @@ public final class GuiDrawUtils implements ClientAccess {
    static final MeshBuffer quadBuffer = MeshBuffer.create();
    static final MeshBuffer lineBuffer = MeshBuffer.create();
 //#if MC_1_21_11
+   // 1.21.11 GUI quads are submitted before the vanilla GuiRenderer pass. The
+   // DEBUG_QUADS pipeline used previously keeps LEQUAL depth testing, so any
+   // depth value left by the world hides the whole Click GUI/HUD. Vanilla GUI
+   // uses RenderPipelines.GUI (NO_DEPTH_TEST + translucent blend); mirror that
+   // here instead of depending on the manual RenderUtils.clearDepth call.
+   private static final RenderType GUI_QUADS = RenderType.create(
+      "cnclient_gui_quads",
+      RenderSetup.builder(RenderPipelines.GUI).createRenderSetup()
+   );
 //#else
    private static final MeshBuffer itemBlitBuffer = MeshBuffer.create();
 //#endif
@@ -665,7 +674,11 @@ public final class GuiDrawUtils implements ClientAccess {
    }
 
    public static void flush(boolean flushText) {
+//#if MC_1_21_11
+      flush(GUI_QUADS, flushText);
+//#else
       flush(ClientRenderTypes.gui(), flushText);
+//#endif
    }
 
    public static void flush(RenderType quadRenderType, boolean flushText) {

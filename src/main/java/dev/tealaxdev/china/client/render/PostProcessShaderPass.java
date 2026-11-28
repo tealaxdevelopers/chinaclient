@@ -82,15 +82,19 @@ public class PostProcessShaderPass extends BaseShaderPass {
       this.renderToTarget(draw);
       if (buffers.hasColor()) {
 //#if MC_1_21_11
-         buffers.reset();
-         this.prepareOutput();
-         GlTexture postGlTexture = (GlTexture)POST_TARGET.getColorTexture();
-         int postTextureId = postGlTexture.glId();
-         ShaderPassRenderState renderState = ShaderPassRenderState.INSTANCE;
-         renderState.configure(this, postTextureId);
-         RenderStateManager.addStates(
-            ShaderPassRenderState.INSTANCE
-         );
+         // A throw here used to skip RenderStateManager.reset(), leaving
+         // ShaderPassRenderState registered; GlCommandEncoderMixin then applied
+         // the post-process program/texture to every later draw (black GUI).
+         try {
+            buffers.reset();
+            this.prepareOutput();
+            GlTexture postGlTexture = (GlTexture)POST_TARGET.getColorTexture();
+            int postTextureId = postGlTexture.glId();
+            ShaderPassRenderState renderState = ShaderPassRenderState.INSTANCE;
+            renderState.configure(this, postTextureId);
+            RenderStateManager.addStates(
+               ShaderPassRenderState.INSTANCE
+            );
 //#else
          try {
             buffers.reset();
@@ -105,9 +109,11 @@ public class PostProcessShaderPass extends BaseShaderPass {
 //#endif
 
 //#if MC_1_21_11
-         PostProcessShaderPass passForQuad = this;
-         passForQuad.drawFullscreenQuad();
-         RenderStateManager.reset();
+            PostProcessShaderPass passForQuad = this;
+            passForQuad.drawFullscreenQuad();
+         } finally {
+            RenderStateManager.reset();
+         }
 //#else
             PostProcessShaderPass passForQuad = this;
             passForQuad.drawFullscreenQuad();
@@ -128,10 +134,19 @@ public class PostProcessShaderPass extends BaseShaderPass {
       );
       ClientContext.shaderRegistry.renderingIntoTarget = true;
 //#if MC_1_21_11
-      draw.run();
-      buffers.endBatchAndClean();
-      ClientContext.shaderRegistry.renderingIntoTarget = false;
-      RenderTargetUtils.restoreRenderTargets();
+      // Without finally an exception left POST_TARGET bound as the main
+      // framebuffer and renderingIntoTarget stuck true for the rest of the
+      // session, which blanks world and GUI rendering on 1.21.11.
+      try {
+         draw.run();
+      } finally {
+         try {
+            buffers.endBatchAndClean();
+         } finally {
+            ClientContext.shaderRegistry.renderingIntoTarget = false;
+            RenderTargetUtils.restoreRenderTargets();
+         }
+      }
 //#else
       try {
          draw.run();

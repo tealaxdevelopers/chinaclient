@@ -433,6 +433,14 @@ public class ClientScreen extends Screen implements ClientAccess {
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //#endif
       PoseStack poseStack = GuiProjectionUtils.toPoseStack(graphics);
+//#if MC_1_21_11
+      // 1.21.11 draws this screen straight into the main target with our own
+      // ortho projection. GameRendererMixin normally arms it; keeping the
+      // begin/restore pair here makes the screen self-contained and keeps the
+      // pose/depth state balanced if that hook is skipped.
+      GuiProjectionUtils.beginGuiProjection();
+//#else
+//#endif
       this.hoverMouseX
          .setTarget(mouseX);
       this.hoverMouseY
@@ -563,46 +571,21 @@ public class ClientScreen extends Screen implements ClientAccess {
          int blurY = (int)tooltipTop;
          final float blurBottom = tooltipBottom;
          MaskShaderRenderer.renderBlur(
-//#if MC_1_21_11
-            () -> RenderUtils.INSTANCE
-               .fillRect(
-//#else
             () -> {
                GuiDrawUtils.fillRect(
-//#endif
                   poseStack,
                   blurLeft,
-//#if MC_1_21_11
-                  blurY
-                     - 1.0F,
-//#else
                   blurY - 1.0F,
-//#endif
                   blurRight,
                   blurBottom,
                   ColorUtils.packArgb(10, 10, 10, 140)
-//#if MC_1_21_11
-               ),
-//#else
                );
                GuiDrawUtils.flush();
             },
-//#endif
             6.0F
          );
          poseStack.pushPose();
          poseStack.translate(0.0F, 0.0F, TOOLTIP_BACKGROUND_DEPTH);
-//#if MC_1_21_11
-         RenderUtils.INSTANCE
-            .fillRect(
-               poseStack,
-               tooltipLeft,
-               tooltipTop,
-               tooltipRight,
-               tooltipBottom,
-               new Color(10, 10, 10, 80)
-            );
-//#else
          GuiDrawUtils.fillRect(
             poseStack,
             tooltipLeft,
@@ -611,7 +594,6 @@ public class ClientScreen extends Screen implements ClientAccess {
             tooltipBottom,
             new Color(10, 10, 10, 80)
          );
-//#endif
          int lineIndex = 0;
 
          for (String tooltipLine : tooltipLines) {
@@ -654,6 +636,10 @@ public class ClientScreen extends Screen implements ClientAccess {
          0.0F,
          -SCREEN_CONTENT_DEPTH
       );
+//#if MC_1_21_11
+      GuiProjectionUtils.restoreProjection();
+//#else
+//#endif
    }
 
    public void open() {

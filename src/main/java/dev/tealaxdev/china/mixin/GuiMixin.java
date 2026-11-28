@@ -238,6 +238,15 @@ public class GuiMixin {
          return;
       }
 //#endif
+//#if MC_1_21_11
+      // The HEAD hook cancels the whole sidebar, so it never pushes a pose.
+      // TAIL injectors still fire on cancelled methods: popping here would
+      // unbalance Matrix3x2fStack and break the rest of Gui.render().
+      if (noRenderModule.isToggled()
+         && noRenderModule.scoreBoardSetting.getValue()) {
+         return;
+      }
+//#endif
       graphics.pose().popMatrix();
    }
 
@@ -352,4 +361,3 @@ public class GuiMixin {
    }
 //#endif
 }
-

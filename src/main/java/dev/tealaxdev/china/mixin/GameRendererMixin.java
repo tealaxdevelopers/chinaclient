@@ -610,7 +610,12 @@ public abstract class GameRendererMixin {
    }
 
 //#if MC_1_21_11
-   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;incrementFrameNumber()V", shift = Shift.AFTER))
+   // 1.21.11: GuiRenderer.render(GpuBufferSlice) drains GuiRenderState and calls
+   // renderState.reset() before returning. Anchoring the HUD at incrementFrameNumber
+   // (which runs AFTER that call) put every queued HUD quad/glyph into a state that
+   // was reset on the next frame, so the in-game HUD never reached the screen.
+   // Draw BEFORE GuiRenderer.render instead, same stage as vanilla GUI submission.
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = Shift.BEFORE))
 //#else
    // MC 26.1.2: el ancla incrementFrameNumber en GameRenderer.render ya no
    // existe; renderHudWithoutScreen se re-ancla al TAIL de extractGui donde el

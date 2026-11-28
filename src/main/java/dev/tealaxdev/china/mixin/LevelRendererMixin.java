@@ -403,7 +403,9 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
    ) {
       if (noRenderModule.isToggled()
          && noRenderModule.blindnessSetting.getValue()) {
-         callback.setReturnValue(null);
+         // doesMobEffectBlockSky(Camera) returns a primitive boolean; a null
+         // Boolean is unboxed by Mixin and throws every frame while active.
+         callback.setReturnValue(false);
       }
    }
 //#else
