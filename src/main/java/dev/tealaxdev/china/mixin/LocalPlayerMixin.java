@@ -19,9 +19,13 @@ public class LocalPlayerMixin {
    @Unique
    private boolean itemUseSlowdownCancelled;
 
+   // 0-based ordinal 3 = the 4th GETFIELD of LocalPlayer.input in aiStep ("this.input.tick()").
+   // The sprint key override must be live before KeyboardInput.tick() samples keySprint;
+   // ordinal 4 lands on Tutorial.onInput(this.input), after the sample and before the
+   // mayfly anchor clears the flag in the same tick.
    @Inject(
       method = "aiStep",
-      at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/ClientInput;", ordinal = 4)
+      at = @At(value = "FIELD", target = "Lnet/minecraft/client/player/LocalPlayer;input:Lnet/minecraft/client/player/ClientInput;", ordinal = 3)
    )
    private void onAiStepBeforeInput(CallbackInfo callback) {
       ItemUseEvent.Slowdown event = new ItemUseEvent.Slowdown();
