@@ -223,7 +223,7 @@ public final class MarkerTracerRenderer extends TracerRenderer {
    private static float[] getCameraAngles() {
       Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
 //#if MC_1_21_11
-      if (!cameraEntity.equals(ClientAccess.cnclientMinecraft.player)) {
+      if (cameraEntity != null && !cameraEntity.equals(ClientAccess.cnclientMinecraft.player)) {
 //#else
       // 26.1.2: durante el teardown del disconnect (clearClientLevel ->
       // setScreenAndShow -> extractGui) getCameraEntity puede ser null mientras

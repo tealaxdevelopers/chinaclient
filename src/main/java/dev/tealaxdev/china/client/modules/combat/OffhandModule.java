@@ -565,8 +565,12 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          }
       }
 //#if MC_1_21_11
-      if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket) {
-         ItemStack offhandStackAtDeath = ClientAccess.cnclientMinecraft.player.getOffhandItem();
+      if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null || killPacket.playerId() != player.getId()) {
+            return;
+         }
+         ItemStack offhandStackAtDeath = player.getOffhandItem();
 //#else
       if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
          // The kill packet is broadcast for every player death. Only the local

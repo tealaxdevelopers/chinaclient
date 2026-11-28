@@ -165,7 +165,10 @@ public abstract class PlacementModule extends Module {
 
    protected boolean disableForHeightChange() {
 //#if MC_1_21_11
-      if (!this.placementHeightSetting.getValue()) {
+      if (!this.placementAutoDisableSetting.getValue() || !this.placementHeightSetting.getValue()) {
+         return false;
+      }
+      if (ClientAccess.cnclientMinecraft.player == null) {
 //#else
       if (!this.placementAutoDisableSetting.getValue() || !this.placementHeightSetting.getValue()) {
          return false;
@@ -206,6 +209,9 @@ public abstract class PlacementModule extends Module {
 
    protected boolean disableForJumpOrSleep() {
 //#if MC_1_21_11
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return false;
+      }
       double heightSinceBaseline = ClientAccess.cnclientMinecraft.player.getY() - this.placementBaselineY;
 //#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
@@ -722,6 +728,9 @@ public abstract class PlacementModule extends Module {
 
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket correctionPacket) {
 //#if MC_1_21_11
+         if (ClientAccess.cnclientMinecraft.player == null) {
+            return;
+         }
 //#else
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          if (player == null) {
@@ -1274,6 +1283,9 @@ public abstract class PlacementModule extends Module {
 //#endif
    protected void attackCrystalsAtPositions(List positions) {
 //#if MC_1_21_11
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       Iterator positionIterator = positions.iterator();
 //#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
@@ -1374,6 +1386,9 @@ public abstract class PlacementModule extends Module {
                this.pendingAttackEntity
             );
             RotationManager rotationManagerSnapshot = ClientContext.rotationManager;
+            if (rotationManagerSnapshot == null) {
+               continue;
+            }
             int rotationPriority = this.getPlacementRotationPriority() + 1;
             rotationManagerSnapshot.requestRotation(targetAngles, rotationPriority);
          }

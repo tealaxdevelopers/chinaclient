@@ -130,6 +130,9 @@ public class AntiCheatModule extends PermanentModule {
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
 //#if MC_1_21_11
+      if (player == null) {
+         return false;
+      }
 //#else
       if (player == null) {
          return false;
@@ -293,8 +296,9 @@ public class AntiCheatModule extends PermanentModule {
          if (this.sneakResyncTicks == 0) {
             PlayerStateTracker playerStateSnapshot = ClientContext.playerStateTracker;
 //#if MC_1_21_11
-
-            playerStateSnapshot.setSneaking(true);
+            if (playerStateSnapshot != null) {
+               playerStateSnapshot.setSneaking(true);
+            }
 //#else
             if (playerStateSnapshot != null) {
                playerStateSnapshot.setSneaking(true);
@@ -302,8 +306,9 @@ public class AntiCheatModule extends PermanentModule {
 //#endif
             playerStateSnapshot = ClientContext.playerStateTracker;
 //#if MC_1_21_11
-
-            playerStateSnapshot.setSneaking(false);
+            if (playerStateSnapshot != null) {
+               playerStateSnapshot.setSneaking(false);
+            }
 //#else
             if (playerStateSnapshot != null) {
                playerStateSnapshot.setSneaking(false);

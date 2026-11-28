@@ -74,8 +74,12 @@ public class AmbienceModule extends Module {
 //#endif
       Options options = ClientAccess.cnclientMinecraft.options;
 //#if MC_1_21_11
-      OptionInstance<Double> gammaOption = options.gamma();
-      this.savedGamma = gammaOption.get();
+      if (options != null) {
+         OptionInstance<Double> gammaOption = options.gamma();
+         if (gammaOption != null) {
+            this.savedGamma = gammaOption.get();
+         }
+      }
 //#else
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
@@ -131,9 +135,13 @@ public class AmbienceModule extends Module {
 
       Options options = ClientAccess.cnclientMinecraft.options;
 //#if MC_1_21_11
-      OptionInstance<Double> gammaOption = options.gamma();
-      double gammaToRestore = this.savedGamma;
-      GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
+      if (options != null) {
+         OptionInstance<Double> gammaOption = options.gamma();
+         if (gammaOption != null) {
+            double gammaToRestore = this.savedGamma;
+            GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
+         }
+      }
 //#else
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
@@ -187,7 +195,7 @@ public class AmbienceModule extends Module {
       }
       Setting<Boolean> worldTimeOption = this.worldTimeSetting;
 //#if MC_1_21_11
-      if (worldTimeOption.getValue()) {
+      if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.cnclientMinecraft.level != null) {
 
 //#else
       if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.cnclientMinecraft.level != null) {
@@ -256,16 +264,18 @@ public class AmbienceModule extends Module {
    public void onBeforeDepthClear(WorldRenderEvent.BeforeDepthClear event) {
       Setting<Boolean> depthOption = this.fieldDepthSetting;
 //#if MC_1_21_11
-      if (depthOption.getValue()) {
+      if (depthOption != null && depthOption.getValue()) {
 //#else
       if (depthOption != null && depthOption.getValue()) {
 //#endif
          this.depthRenderTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
 //#if MC_1_21_11
-         RenderUtils renderUtils = RenderUtils.INSTANCE;
-         renderUtils.fillRect(
-            event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
-         );
+         if (event != null && event.getPoseStack() != null) {
+            RenderUtils renderUtils = RenderUtils.INSTANCE;
+            renderUtils.fillRect(
+               event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
+            );
+         }
 //#else
          if (event != null && event.getPoseStack() != null) {
             RenderUtils renderUtils = RenderUtils.INSTANCE;
@@ -356,12 +366,18 @@ public class AmbienceModule extends Module {
             && this.previousBrightness
                == AmbienceModule.BrightnessChoice.GAMMA) {
 //#if MC_1_21_11
-            OptionInstance<Double> restoreGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
-            double gammaToRestore = this.savedGamma;
-            GameOptionsOverrides.forceSetOptionValue(restoreGammaOption, gammaToRestore);
-         } else {
+            if (ClientAccess.cnclientMinecraft.options != null) {
+               OptionInstance<Double> restoreGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
+               if (restoreGammaOption != null) {
+                  double gammaToRestore = this.savedGamma;
+                  GameOptionsOverrides.forceSetOptionValue(restoreGammaOption, gammaToRestore);
+               }
+            }
+         } else if (ClientAccess.cnclientMinecraft.options != null) {
             OptionInstance<Double> captureGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
-            this.savedGamma = captureGammaOption.get();
+            if (captureGammaOption != null) {
+               this.savedGamma = captureGammaOption.get();
+            }
 //#else
             if (options != null) {
                OptionInstance<Double> restoreGammaOption = options.gamma();

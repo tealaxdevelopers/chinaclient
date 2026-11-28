@@ -985,7 +985,8 @@ public class NameTagsModule extends Module {
          textColor = this.sneakSetting.getValue();
       }
       if (entity.isInvisible()) {
-         textColor = this.invisiblesSetting.getValue();
+         Color invisibleColor = this.invisiblesSetting.getValue();
+         textColor = invisibleColor.getAlpha() > 0 ? invisibleColor : this.textSetting.getValue();
       }
       SocialRegistry friendCheckManager = ClientContext.socialRegistry;
       if (friendCheckManager.isFriendEntity(entity)) {
@@ -1139,6 +1140,12 @@ public class NameTagsModule extends Module {
       );
    }
 //#if MC_1_21_11
+   @Override
+   public void onDisable() {
+      this.visibleEntities.clear();
+      this.equipmentItems.clear();
+   }
+
 //#else
    @Override
    public void onDisable() {

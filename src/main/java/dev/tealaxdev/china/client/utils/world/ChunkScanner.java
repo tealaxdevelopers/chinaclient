@@ -52,7 +52,9 @@ public class ChunkScanner implements ClientAccess {
 
    public void restartExecutor() {
 //#if MC_1_21_11
-      this.executor.shutdownNow();
+      if (this.executor != null) {
+         this.executor.shutdownNow();
+      }
 //#else
       if (this.executor != null) {
          this.executor.shutdownNow();
@@ -146,6 +148,9 @@ public class ChunkScanner implements ClientAccess {
 //#endif
                ClientLevel level = ClientAccess.cnclientMinecraft.level;
 //#if MC_1_21_11
+               if (level == null) {
+                  return;
+               }
                LevelChunk chunk = level.getChunk(chunkX, chunkZ);
 //#else
                if (level == null) {

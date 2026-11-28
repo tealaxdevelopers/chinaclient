@@ -153,6 +153,10 @@ public class AutoExpModule extends Module {
 
    private static void performMending(AutoExpModule owner) {
 //#if MC_1_21_11
+      LocalPlayer mendPlayer = ClientAccess.cnclientMinecraft.player;
+      if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {
+         return;
+      }
 //#else
       LocalPlayer mendPlayer = ClientAccess.cnclientMinecraft.player;
       if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {

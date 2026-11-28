@@ -238,6 +238,9 @@ public final class BlockInteractionUtils implements ClientAccess {
       BlockPos crystalPosition = basePosition.offset(0, 1, 0);
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
 //#if MC_1_21_11
+      if (level == null || !level.isLoaded(basePosition) || !level.isLoaded(crystalPosition)) {
+         return false;
+      }
       Block crystalBlock = level.getBlockState(crystalPosition).getBlock();
 //#else
       if (level == null || !level.isLoaded(basePosition) || !level.isLoaded(crystalPosition)) {
@@ -412,6 +415,9 @@ public final class BlockInteractionUtils implements ClientAccess {
 //#endif
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
 //#if MC_1_21_11
+      if (level == null) {
+         return null;
+      }
 //#else
       if (level == null) {
          return null;
@@ -529,6 +535,9 @@ public final class BlockInteractionUtils implements ClientAccess {
 
    public static void attackEntity(Entity entity) {
 //#if MC_1_21_11
+      if (entity == null) {
+         return;
+      }
 //#else
       if (entity == null) {
          return;
@@ -536,6 +545,9 @@ public final class BlockInteractionUtils implements ClientAccess {
 //#endif
       CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
 //#if MC_1_21_11
+      if (attackManagerSnapshot == null) {
+         return;
+      }
 //#else
       if (attackManagerSnapshot == null) {
          return;
@@ -545,10 +557,8 @@ public final class BlockInteractionUtils implements ClientAccess {
 
       if (attackManagerSnapshot.attackEntity(entityId)) {
 //#if MC_1_21_11
-         if (killEffects.isToggled() && entity instanceof Player) {
-            KillEffectsModule effectsSnapshot = killEffects;
-            Player targetPlayer = (Player)entity;
-            effectsSnapshot.trackTarget(targetPlayer);
+         if (killEffects != null && killEffects.isToggled() && entity instanceof Player targetPlayer) {
+            killEffects.trackTarget(targetPlayer);
 //#else
          if (killEffects != null && killEffects.isToggled() && entity instanceof Player targetPlayer) {
             killEffects.trackTarget(targetPlayer);
@@ -557,7 +567,9 @@ public final class BlockInteractionUtils implements ClientAccess {
 
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
 //#if MC_1_21_11
-         player.resetOnlyAttackStrengthTicker();
+         if (player != null) {
+            player.resetOnlyAttackStrengthTicker();
+         }
 //#else
          if (player != null) {
             player.resetOnlyAttackStrengthTicker();
@@ -568,6 +580,9 @@ public final class BlockInteractionUtils implements ClientAccess {
 
    public static void interactWithEntity(Entity entity, InteractionHand hand) {
 //#if MC_1_21_11
+      if (entity == null) {
+         return;
+      }
 //#else
       if (entity == null) {
          return;
@@ -576,6 +591,9 @@ public final class BlockInteractionUtils implements ClientAccess {
       MultiPlayerGameMode gameModeSnapshot = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
 //#if MC_1_21_11
+      if (gameModeSnapshot == null || playerSnapshot == null) {
+         return;
+      }
 //#else
       if (gameModeSnapshot == null || playerSnapshot == null) {
          return;

@@ -248,6 +248,9 @@ public class WebAuraModule extends PlacementModule {
 //#endif
    public List getPlacementPositions() {
 //#if MC_1_21_11
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return Collections.emptyList();
+      }
 //#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
          return Collections.emptyList();
@@ -256,7 +259,7 @@ public class WebAuraModule extends PlacementModule {
       this.target = this.findNearestTarget();
       if (this.target != null) {
 //#if MC_1_21_11
-         if (!multiTask.shouldPauseModule(this)) {
+         if (multiTask == null || !multiTask.shouldPauseModule(this)) {
             ArrayList positions = new ArrayList();
 //#else
          MultiTaskModule mt = getMultiTask();

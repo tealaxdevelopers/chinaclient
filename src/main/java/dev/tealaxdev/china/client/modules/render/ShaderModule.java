@@ -238,7 +238,10 @@ public class ShaderModule extends Module {
          float distanceBeyondFade = distanceAlpha - fadeStart;
 
 //#if MC_1_21_11
-         float fadeProgressValue = distanceBeyondFade / (1.0F - fadeStart);
+         float fadeSpan = 1.0F - fadeStart;
+         float fadeProgressValue = fadeSpan <= 0.0F
+            ? (distanceBeyondFade > 0.0F ? 1.0F : 0.0F)
+            : distanceBeyondFade / fadeSpan;
 //#else
          float fadeSpan = 1.0F - fadeStart;
          float fadeProgressValue = fadeSpan <= 0.0F
@@ -300,6 +303,9 @@ public class ShaderModule extends Module {
    @EventHandler(priority = -1000)
    private void onWorldRender(WorldRenderEvent.Overlay event) {
 //#if MC_1_21_11
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+         return;
+      }
 //#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
          return;
@@ -316,6 +322,12 @@ public class ShaderModule extends Module {
       targetsToClear.clear();
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
 //#if MC_1_21_11
+      var gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         event.getPoseStack().popPose();
+         EntityCullingOverrides.restoreCulling();
+         return;
+      }
 //#else
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
@@ -323,14 +335,10 @@ public class ShaderModule extends Module {
          EntityCullingOverrides.restoreCulling();
          return;
       }
-      Vec3 cameraPosition = gameRenderer.getMainCamera().position();
 //#endif
       for (Entity entity : level.entitiesForRendering()) {
          if (this.isShaderTarget(entity)) {
-//#if MC_1_21_11
             Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
-//#else
-//#endif
             Vec3 entityPosition = entity.position();
             double negativeDistanceSquared = -cameraPosition.distanceToSqr(entityPosition);
             ObjectArrayList<RenderTargetEntry> targetsForAdd = this.renderTargets;

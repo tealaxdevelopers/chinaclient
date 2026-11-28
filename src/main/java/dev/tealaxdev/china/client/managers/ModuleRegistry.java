@@ -340,6 +340,9 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
                String moduleConfigName = module.getConfigName();
                JsonElement moduleConfig = dev.tealaxdev.china.client.config.LegacyBranding.findModuleConfig(configObject, moduleConfigName);
 //#if MC_1_21_11
+               if (moduleConfig == null || moduleConfig.isJsonNull()) {
+                  continue;
+               }
 //#else
                if (moduleConfig == null || moduleConfig.isJsonNull()) {
                   continue;

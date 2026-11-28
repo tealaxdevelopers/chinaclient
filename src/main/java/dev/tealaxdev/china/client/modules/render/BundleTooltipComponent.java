@@ -121,8 +121,8 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
       MapDataCache mapCache = ClientContext.mapDataCache;
       MapItemSavedData mapData = mapId == -1 ? null : mapCache.getMapData(item, mapId);
 //#if MC_1_21_11
-      Setting<Boolean> mapOverlay = TOOLTIPS.mapOverlaySetting;
-      if (mapOverlay.getValue() && mapData != null) {
+      Setting<Boolean> mapOverlay = TOOLTIPS != null ? TOOLTIPS.mapOverlaySetting : null;
+      if (mapOverlay != null && mapOverlay.getValue() && mapData != null) {
 //#else
       Setting<Boolean> mapOverlay = getTooltips() != null ? getTooltips().mapOverlaySetting : null;
       if (mapOverlay != null && mapOverlay.getValue() && mapData != null) {

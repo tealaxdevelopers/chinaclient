@@ -36,7 +36,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          # The build resolves version-specific files from the port commit.
+          # Full history is for release notes; both targets are built from
+          # this checkout's HEAD via temporary git worktrees.
           fetch-depth: 0
 
       - name: Set up JDK 21

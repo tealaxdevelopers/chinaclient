@@ -205,6 +205,9 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
          double x = horizontalGoal.getX();
 //#if MC_1_21_11
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return null;
+         }
 //#else
 //#endif
          double y = player.getY();

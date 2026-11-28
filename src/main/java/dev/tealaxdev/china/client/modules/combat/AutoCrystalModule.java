@@ -337,6 +337,7 @@ public class AutoCrystalModule extends Module {
       this.updateEyePosition();
       this.lastAttackedCrystalId = -1;
 //#if MC_1_21_11
+      this.previousPlacement = null;
 //#else
       this.previousPlacement = null;
 //#endif
@@ -2373,7 +2374,11 @@ public class AutoCrystalModule extends Module {
       }
 
 //#if MC_1_21_11
-      if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket) {
+      if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null || killPacket.playerId() != player.getId()) {
+            return;
+         }
 //#else
       if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
          // The kill packet is broadcast for every player death. ForceSuicide is

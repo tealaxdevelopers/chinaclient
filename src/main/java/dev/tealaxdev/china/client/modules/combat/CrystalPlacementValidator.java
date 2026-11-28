@@ -46,6 +46,10 @@ public final class CrystalPlacementValidator implements ClientAccess {
 
    public boolean canPlace(BlockPos base) {
 //#if MC_1_21_11
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {
+         return false;
+      }
 //#else
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {

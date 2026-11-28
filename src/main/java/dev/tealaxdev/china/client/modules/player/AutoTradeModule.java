@@ -285,7 +285,9 @@ public class AutoTradeModule extends Module {
          if (this.closeSetting.getValue()) {
             Screen screen = ClientAccess.cnclientMinecraft.screen;
 //#if MC_1_21_11
-            screen.onClose();
+            if (screen != null) {
+               screen.onClose();
+            }
 //#else
             if (screen != null) {
                screen.onClose();

@@ -167,7 +167,7 @@ public class ArmorModule extends HudWidgetModule {
       }
 //#if MC_1_21_11
       HUDModule hudForEnabledCheck = hudModule;
-      if (hudForEnabledCheck.isToggled() || this.isInHudEditor()) {
+      if ((hudForEnabledCheck != null && hudForEnabledCheck.isToggled()) || this.isInHudEditor()) {
          GuiGraphics graphicsForWidth = event.getGuiGraphics();
 //#else
       HUDModule hudForEnabledCheck = getHud();
@@ -240,8 +240,8 @@ public class ArmorModule extends HudWidgetModule {
                      }
 
 //#if MC_1_21_11
-                     Setting<ColorsSchemeChoice> colorSchemeOption = colorsModule.schemeSetting;
-                     ColorsSchemeChoice colorScheme = colorSchemeOption.getValue();
+                     Setting<ColorsSchemeChoice> colorSchemeOption = colorsModule != null ? colorsModule.schemeSetting : null;
+                     ColorsSchemeChoice colorScheme = colorSchemeOption != null ? colorSchemeOption.getValue() : ColorsSchemeChoice.NORMAL;
 //#else
                      ColorsModule colors = getColors();
                      Setting<ColorsSchemeChoice> colorSchemeOption = colors != null ? colors.schemeSetting : null;

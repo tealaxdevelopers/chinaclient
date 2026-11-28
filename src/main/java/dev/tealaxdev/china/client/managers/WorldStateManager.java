@@ -206,8 +206,12 @@ public final class WorldStateManager implements ClientAccess {
 
    private void refreshHandSnapshots() {
 //#if MC_1_21_11
-      this.mainHandSnapshot = ClientAccess.cnclientMinecraft.player.getMainHandItem().copy();
-      this.offHandSnapshot = ClientAccess.cnclientMinecraft.player.getOffhandItem().copy();
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
+      this.mainHandSnapshot = player.getMainHandItem().copy();
+      this.offHandSnapshot = player.getOffhandItem().copy();
 //#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
@@ -363,6 +367,9 @@ public final class WorldStateManager implements ClientAccess {
       }
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
 //#if MC_1_21_11
+      if (level == null) {
+         return false;
+      }
 //#else
       if (level == null) {
          return false;
@@ -405,6 +412,9 @@ public final class WorldStateManager implements ClientAccess {
       this.confirmedPlacements.removeIf(position -> {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
 //#if MC_1_21_11
+         if (player == null) {
+            return false;
+         }
          BlockPos playerPosition = player.blockPosition();
          return !position.closerThan(playerPosition, 128.0D);
 //#else
@@ -824,6 +834,9 @@ public final class WorldStateManager implements ClientAccess {
          }
          ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
 //#if MC_1_21_11
+         if (entityLevel == null) {
+            return;
+         }
 //#else
          if (entityLevel == null) {
             return;
@@ -869,6 +882,10 @@ public final class WorldStateManager implements ClientAccess {
       this.confirmedPlacements.clear();
       this.blockEntities.clear();
       this.rollbackBlocks.clear();
+      this.currentTickPlacements.clear();
+      this.glassUpdateWindows.clear();
+      this.unconfirmedBreak = null;
+      this.extraBreak = null;
 //#else
       this.clearWorldState();
 //#endif
@@ -878,7 +895,17 @@ public final class WorldStateManager implements ClientAccess {
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
       this.currentTickPlacements.clear();
 //#if MC_1_21_11
-      this.dimension = WorldUtils.getDimension();
+      DimensionType currentDimension = WorldUtils.getDimension();
+      if (currentDimension != this.dimension) {
+         this.pendingPlacements.clear();
+         this.confirmedPlacements.clear();
+         this.rollbackBlocks.clear();
+         this.glassUpdateWindows.clear();
+         this.blockEntities.clear();
+         this.unconfirmedBreak = null;
+         this.extraBreak = null;
+      }
+      this.dimension = currentDimension;
 //#else
       DimensionType currentDimension = WorldUtils.getDimension();
       if (currentDimension != this.dimension) {

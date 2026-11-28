@@ -86,6 +86,9 @@ public class FreeLookModule extends Module {
 //#endif
       LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
 //#if MC_1_21_11
+      if (yawPlayer == null) {
+         return;
+      }
 //#else
       if (yawPlayer == null) {
          return;

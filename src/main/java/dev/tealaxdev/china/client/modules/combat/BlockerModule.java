@@ -25,10 +25,7 @@ import dev.tealaxdev.china.client.settings.options.BlockerTargetOffsets;
 
 import java.util.ArrayList;
 import java.util.Collection;
-//#if MC_1_21_11
-//#else
 import java.util.Collections;
-//#endif
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -87,7 +84,7 @@ public class BlockerModule extends PlacementModule {
 
    private boolean shouldProtectBelow() {
 //#if MC_1_21_11
-      if (!this.fishSetting.getValue()) {
+      if (!this.fishSetting.getValue() || ClientAccess.cnclientMinecraft.player == null) {
 //#else
       if (!this.fishSetting.getValue() || ClientAccess.cnclientMinecraft.player == null) {
 //#endif
@@ -136,6 +133,9 @@ public class BlockerModule extends PlacementModule {
    private List<BlockPos> getTargetOffsets() {
       ArrayList<BlockPos> offsets = new ArrayList<>();
 //#if MC_1_21_11
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return offsets;
+      }
       Collection<BlockPos> surroundPositions = PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player);
 //#else
       if (ClientAccess.cnclientMinecraft.player == null) {
@@ -183,6 +183,9 @@ public class BlockerModule extends PlacementModule {
    @Override
    public List<BlockPos> getPlacementPositions() {
 //#if MC_1_21_11
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+         return Collections.emptyList();
+      }
 //#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
          return Collections.emptyList();

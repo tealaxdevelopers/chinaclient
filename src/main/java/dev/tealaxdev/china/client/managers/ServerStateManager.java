@@ -88,6 +88,10 @@ public final class ServerStateManager implements ClientAccess {
 
    public int getPlayerLatencyMillis(Player player) {
 //#if MC_1_21_11
+      if (player == null || ClientAccess.cnclientMinecraft.player == null
+         || ClientAccess.cnclientMinecraft.player.connection == null) {
+         return 0;
+      }
 //#else
       if (player == null || ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
          return 0;

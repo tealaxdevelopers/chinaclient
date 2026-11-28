@@ -155,6 +155,9 @@ public class MapModule extends HudWidgetModule {
          float mapDepth = 0.0F;
          poses.translate(centerX, centerY, mapDepth);
          NewChunksModule dungeonSource = newChunks;
+         if (dungeonSource == null) {
+            return;
+         }
 //#else
          try {
             float mapDepth = 0.0F;

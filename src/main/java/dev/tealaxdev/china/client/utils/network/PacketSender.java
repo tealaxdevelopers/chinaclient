@@ -118,17 +118,20 @@ public final class PacketSender implements ClientAccess {
 
    public static void sendAttack(int entityId) {
 //#if MC_1_21_11
-      FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
-      buffer.writeVarInt(entityId);
-      buffer.writeVarInt(1);
       LocalPlayer player = currentPlayer();
       if (player == null) {
          return;
       }
-      boolean sneaking = player.isShiftKeyDown();
-      buffer.writeBoolean(sneaking);
-      ServerboundInteractPacket packet = new ServerboundInteractPacket(buffer);
-      send(packet);
+      FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+      try {
+         buffer.writeVarInt(entityId);
+         buffer.writeVarInt(1);
+         buffer.writeBoolean(player.isShiftKeyDown());
+         send(new ServerboundInteractPacket(buffer));
+      } finally {
+         // The interact constructor copies the fields; the temporary buffer is ours.
+         buffer.release();
+      }
 //#else
       // 26.1.2: ATTACK es un packet dedicado ServerboundAttackPacket(entityId).
       // El record interact (hand/location) solo cubre interact/interact-at; su
@@ -211,7 +214,11 @@ public final class PacketSender implements ClientAccess {
          return;
       }
 //#if MC_1_21_11
-      ClientAccess.cnclientMinecraft.player.connection.send(packet);
+      LocalPlayer player = currentPlayer();
+      if (player == null || player.connection == null) {
+         return;
+      }
+      player.connection.send(packet);
 //#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (packet == null || player == null || player.connection == null) {
@@ -233,7 +240,7 @@ public final class PacketSender implements ClientAccess {
             return;
          }
          Connection connection = player.connection.getConnection();
-         if (connection != null && connection.isConnected()) {
+         if (connection != null && connection.channel != null && connection.isConnected()) {
             connection.sentPackets++;
             if (connection.channel.eventLoop().inEventLoop()) {
                connection.channel.writeAndFlush(packet);

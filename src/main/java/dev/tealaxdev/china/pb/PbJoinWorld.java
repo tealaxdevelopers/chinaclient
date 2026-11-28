@@ -202,7 +202,7 @@ public final class PbJoinWorld {
 
       GameProfile self = connection.getLocalGameProfile();
 //#if MC_1_21_11
-      if (!entries.containsKey(self.id())) {
+      if (self != null && !entries.containsKey(self.id())) {
 //#else
       if (self != null && !entries.containsKey(self.id())) {
 //#endif

@@ -69,7 +69,7 @@ public final class PacketRateLimiter {
       }
       RotationManager rotationManager = ClientContext.rotationManager;
 //#if MC_1_21_11
-      if (rotationManager.isExecutingAction()) {
+      if (rotationManager != null && rotationManager.isExecutingAction()) {
 //#else
       if (rotationManager != null && rotationManager.isExecutingAction()) {
 //#endif

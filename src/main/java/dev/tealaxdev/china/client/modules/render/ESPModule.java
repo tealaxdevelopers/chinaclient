@@ -757,6 +757,12 @@ public class ESPModule extends Module {
    }
 
 //#if MC_1_21_11
+   @Override
+   public void onDisable() {
+      this.renderEntities.clear();
+      this.visibleBlockEntities.clear();
+   }
+
 //#else
    @Override
    public void onDisable() {

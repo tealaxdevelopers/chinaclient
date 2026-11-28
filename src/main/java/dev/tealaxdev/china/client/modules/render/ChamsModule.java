@@ -214,6 +214,9 @@ public class ChamsModule extends Module {
    @EventHandler(priority = -1000)
    private void onWorldRenderFinished(WorldRenderEvent.Main event) {
 //#if MC_1_21_11
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+         return;
+      }
 //#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
          return;
@@ -485,7 +488,10 @@ public class ChamsModule extends Module {
       } else {
          relativeDistance -= fadeStart;
 //#if MC_1_21_11
-         double unclampedFade = relativeDistance / (1.0F - fadeStart);
+         double fadeSpan = 1.0D - fadeStart;
+         double unclampedFade = fadeSpan <= 0.0D
+            ? (relativeDistance > 0.0D ? 1.0D : 0.0D)
+            : relativeDistance / fadeSpan;
 //#else
          double fadeSpan = 1.0D - fadeStart;
          double unclampedFade = fadeSpan <= 0.0D
