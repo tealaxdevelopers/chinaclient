@@ -12,6 +12,7 @@ import dev.tealaxdev.china.client.utils.inventory.ContainerTooltipComponent;
 import dev.tealaxdev.china.client.access.TooltipComponentCapture;
 import dev.tealaxdev.china.client.utils.KeyUtils;
 import dev.tealaxdev.china.client.utils.inventory.ChestSearchController;
+import dev.tealaxdev.china.client.utils.world.MapDataCache;
 import dev.tealaxdev.china.client.modules.player.InventoryTweaksModule;
 import dev.tealaxdev.china.client.modules.render.TooltipsModule;
 import java.util.List;
@@ -32,7 +33,6 @@ import net.minecraft.tags.ItemTags;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Mixin;
@@ -309,7 +309,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       this.cnclient$slotMapData = null;
       ItemStack stack = slot.getItem();
       if (stack.is(Items.FILLED_MAP)) {
-         int mapId = stack.getOrDefault(DataComponents.MAP_ID, new MapId(-1)).id();
+         int mapId = stack.getOrDefault(DataComponents.MAP_ID, MapDataCache.MISSING_MAP_ID).id();
          if (mapId != -1) {
             this.cnclient$slotMapId = mapId;
             this.cnclient$slotMapData = ClientContext.mapDataCache

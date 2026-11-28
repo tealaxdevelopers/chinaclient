@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.AbstractContainerScreenRenderTooltipEvent;
 import dev.tealaxdev.china.client.modules.render.TooltipsModule;
+import dev.tealaxdev.china.client.utils.world.MapDataCache;
 
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -70,7 +71,7 @@ public record ContainerTooltipComponent(List<ItemStack> items)
          }
 
          DataComponentType<MapId> mapIdType = DataComponents.MAP_ID;
-         MapId missingMapId = new MapId(-1);
+         MapId missingMapId = MapDataCache.MISSING_MAP_ID;
          int mapId = (((DataComponentHolder)item).getOrDefault(mapIdType, missingMapId)).id();
          MapItemSavedData mapData = ClientContext.mapDataCache.getMapData(item, mapId);
          if ((tooltips.mapOverlaySetting.getValue()) && mapId != -1 && mapData != null) {

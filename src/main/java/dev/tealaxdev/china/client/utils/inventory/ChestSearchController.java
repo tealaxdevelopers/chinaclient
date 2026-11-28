@@ -8,6 +8,7 @@ import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.mixin.AbstractContainerScreenAccessor;
 import it.unimi.dsi.fastutil.objects.Object2IntMap.Entry;
 import java.awt.Color;
+import java.util.List;
 import java.util.Locale;
 import java.util.function.BiPredicate;
 import java.util.regex.Pattern;
@@ -74,11 +75,15 @@ public class ChestSearchController {
       if (!stack.getItem().getDescriptionId().contains("shulker_box")) return false;
       ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
 //#if MC_1_21_11
-      if (contents == null || contents.stream().toList().size() != 27) return false;
-      for (ItemStack containedStack : contents.stream().toList()) {
+      if (contents == null) return false;
+      List<ItemStack> contentsList = contents.stream().toList();
+      if (contentsList.size() != 27) return false;
+      for (ItemStack containedStack : contentsList) {
 //#else
-      if (contents == null || contents.allItemsCopyStream().toList().size() != 27) return false;
-      for (ItemStack containedStack : contents.allItemsCopyStream().toList()) {
+      if (contents == null) return false;
+      List<ItemStack> contentsList = contents.allItemsCopyStream().toList();
+      if (contentsList.size() != 27) return false;
+      for (ItemStack containedStack : contentsList) {
 //#endif
          if (!namesMatch(containedStack, query)) return false;
       }
@@ -100,7 +105,8 @@ public class ChestSearchController {
       }
       if (query.length() >= 3 && query.startsWith("/") && query.endsWith("/")) {
          query = query.substring(1, query.length() - 1);
-         predicate = (candidate, expression) -> Pattern.compile(expression).matcher(candidate).find();
+         Pattern searchPattern = Pattern.compile(query);
+         predicate = (candidate, expression) -> searchPattern.matcher(candidate).find();
       }
       ItemEnchantments storedEnchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
       if (storedEnchantments != null) {

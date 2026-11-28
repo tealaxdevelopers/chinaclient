@@ -28,7 +28,6 @@ import net.minecraft.client.GuiMessageTag;
 //#else
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 //#endif
-import net.minecraft.client.gui.Gui;
 import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -244,18 +243,21 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
       baritone.api.Settings.Setting messageTagSetting = BaritoneAPI.getSettings().useMessageTag;
       messageTagSetting.value = false;
       BaritoneAPI.getSettings().logger.value = message -> {
+         // Baritone logs from its path-calculation worker as well as the game
+         // thread; chat queue mutation must happen on the client thread.
+         if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.gui == null) {
+            return;
+         }
          MutableComponent copiedMessage = message.copy();
          List<Component> siblings = copiedMessage.getSiblings();
          siblings.addFirst(Component.literal(" "));
-         siblings = copiedMessage.getSiblings();
          siblings.addFirst(ChatUtils.createPrefix());
-         Gui gui = ClientAccess.cnclientMinecraft.gui;
-         ChatComponent chat = gui.getChat();
+         ChatComponent chat = ClientAccess.cnclientMinecraft.gui.getChat();
          GuiMessageTag tag = ChatUtils.MESSAGE_TAG;
 //#if MC_1_21_11
-         chat.addMessage(copiedMessage, null, tag);
+         ClientAccess.cnclientMinecraft.execute(() -> chat.addMessage(copiedMessage, null, tag));
 //#else
-         chat.addPlayerMessage(copiedMessage, null, tag);
+         ClientAccess.cnclientMinecraft.execute(() -> chat.addPlayerMessage(copiedMessage, null, tag));
 //#endif
       };
    }

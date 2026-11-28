@@ -83,11 +83,17 @@ public final class WorldUtils implements ClientAccess {
    public static List<LevelChunk> getLoadedChunks() {
       List<LevelChunk> chunks = new ArrayList<>();
       int distance = ClientAccess.cnclientMinecraft.options.renderDistance().get();
+      // Integer division truncates toward zero, so (int)getX()/16 mapped block
+      // coordinates -16..-1 onto chunk 0 instead of chunk -1. Every other chunk
+      // lookup in this client uses x >> 4 (floor division). Use the player's
+      // floored block position and the same shift so negative coordinates scan
+      // the real surrounding chunks instead of a mirror image at the origin.
+      BlockPos playerBlockPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
       for (int x = -distance; x <= distance; x++) {
          for (int z = -distance; z <= distance; z++) {
             LevelChunk chunk = ClientAccess.cnclientMinecraft.level.getChunkSource().getChunkNow(
-               (int)ClientAccess.cnclientMinecraft.player.getX() / 16 + x,
-               (int)ClientAccess.cnclientMinecraft.player.getZ() / 16 + z
+               (playerBlockPosition.getX() >> 4) + x,
+               (playerBlockPosition.getZ() >> 4) + z
             );
             if (chunk != null) chunks.add(chunk);
          }
