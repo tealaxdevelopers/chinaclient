@@ -62,16 +62,16 @@ Make sure Git is installed. The Gradle wrapper downloads the required Gradle dis
 **Windows**
 
 ```powershell
-git clone https://github.com/tealaxinprivetisleri/chinaclientontop.git
-cd chinaclientontop
+git clone https://github.com/tealaxdevelopers/chinaclient.git
+cd chinaclient
 .\gradlew.bat build
 ```
 
 **Linux / macOS**
 
 ```bash
-git clone https://github.com/tealaxinprivetisleri/chinaclientontop.git
-cd chinaclientontop
+git clone https://github.com/tealaxdevelopers/chinaclient.git
+cd chinaclient
 ./gradlew build
 ```
 
