@@ -49,6 +49,11 @@ public final class ColorJsonConverter {
                if (s.startsWith("#")) {
                   s = s.substring(1);
                }
+               // Match ColorUtils.parseHexColor: #RGB is shorthand for #RRGGBB.
+               // Without expansion 0xFFF becomes RGB 0x000FFF instead of white.
+               if (s.length() == 3) {
+                  s = "" + s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
+               }
                long val = Long.parseLong(s, 16);
                if (s.length() <= 6) {
                   return new Color((int) val, false);
