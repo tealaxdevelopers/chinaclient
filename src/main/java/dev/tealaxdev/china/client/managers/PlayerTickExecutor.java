@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.access.LocalPlayerTickAccess;
 import dev.tealaxdev.china.client.ClientAccess;
 
 import dev.tealaxdev.china.mixin.LivingEntityAccessor;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.phys.Vec3;
 
 public final class PlayerTickExecutor implements ClientAccess {
@@ -17,52 +18,59 @@ public final class PlayerTickExecutor implements ClientAccess {
    }
 
    public static void runExtraTick() {
+      // An extra tick can still be scheduled while the client is leaving a
+      // world. Without a player there is nothing to tick; bail out instead of
+      // dereferencing a null player across the whole method body.
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
       boolean previousRunningExtraTick = runningExtraTick;
       runningExtraTick = true;
       try {
-         int useItemRemainingTicks = ClientAccess.cnclientMinecraft.player.getUseItemRemainingTicks();
-         float moveDistance = ClientAccess.cnclientMinecraft.player.moveDist;
-         float walkAnimationSpeed = ClientAccess.cnclientMinecraft.player.walkAnimation.speed();
-         float walkDistance = ClientAccess.cnclientMinecraft.player.avatarState().walkDist;
-         float previousWalkDistance = ClientAccess.cnclientMinecraft.player.avatarState().walkDistO;
-         float verticalBob = ClientAccess.cnclientMinecraft.player.yBob;
-         float previousVerticalBob = ClientAccess.cnclientMinecraft.player.yBobO;
-         float horizontalBob = ClientAccess.cnclientMinecraft.player.xBob;
-         float previousHorizontalBob = ClientAccess.cnclientMinecraft.player.xBobO;
+         int useItemRemainingTicks = player.getUseItemRemainingTicks();
+         float moveDistance = player.moveDist;
+         float walkAnimationSpeed = player.walkAnimation.speed();
+         float walkDistance = player.avatarState().walkDist;
+         float previousWalkDistance = player.avatarState().walkDistO;
+         float verticalBob = player.yBob;
+         float previousVerticalBob = player.yBobO;
+         float horizontalBob = player.xBob;
+         float previousHorizontalBob = player.xBobO;
          Vec3 previousPosition = new Vec3(
-            ClientAccess.cnclientMinecraft.player.xo,
-            ClientAccess.cnclientMinecraft.player.yo,
-            ClientAccess.cnclientMinecraft.player.zo
+            player.xo,
+            player.yo,
+            player.zo
          );
-         int attackStrengthTicks = ClientAccess.cnclientMinecraft.player.attackStrengthTicker;
-         int swingTime = ClientAccess.cnclientMinecraft.player.swingTime;
-         float previousAttackAnimation = ClientAccess.cnclientMinecraft.player.oAttackAnim;
-         float attackAnimation = ClientAccess.cnclientMinecraft.player.attackAnim;
-         LocalPlayerTickAccess baseTickPlayer = (LocalPlayerTickAccess)ClientAccess.cnclientMinecraft.player;
+         int attackStrengthTicks = player.attackStrengthTicker;
+         int swingTime = player.swingTime;
+         float previousAttackAnimation = player.oAttackAnim;
+         float attackAnimation = player.attackAnim;
+         LocalPlayerTickAccess baseTickPlayer = (LocalPlayerTickAccess)player;
          baseTickPlayer.superTick();
-         LocalPlayerTickAccess eventResetPlayer = (LocalPlayerTickAccess)ClientAccess.cnclientMinecraft.player;
+         LocalPlayerTickAccess eventResetPlayer = (LocalPlayerTickAccess)player;
          eventResetPlayer.resetEvent();
-         ClientAccess.cnclientMinecraft.player.attackStrengthTicker = attackStrengthTicks;
-         ((LivingEntityAccessor)ClientAccess.cnclientMinecraft.player)
+         player.attackStrengthTicker = attackStrengthTicks;
+         ((LivingEntityAccessor)player)
             .setItemUseTimeLeft(useItemRemainingTicks);
-         ClientAccess.cnclientMinecraft.player.moveDist = moveDistance;
-         ClientAccess.cnclientMinecraft.player.walkAnimation.setSpeed(walkAnimationSpeed);
-         ClientAccess.cnclientMinecraft.player.avatarState().walkDist = walkDistance;
-         ClientAccess.cnclientMinecraft.player.avatarState().walkDistO = previousWalkDistance;
-         ClientAccess.cnclientMinecraft.player.yBob = verticalBob;
-         ClientAccess.cnclientMinecraft.player.yBobO = previousVerticalBob;
-         ClientAccess.cnclientMinecraft.player.xBob = horizontalBob;
-         ClientAccess.cnclientMinecraft.player.xBobO = previousHorizontalBob;
-         ClientAccess.cnclientMinecraft.player.swingTime = swingTime;
-         ClientAccess.cnclientMinecraft.player.oAttackAnim = previousAttackAnimation;
-         ClientAccess.cnclientMinecraft.player.attackAnim = attackAnimation;
-         LocalPlayerTickAccess movementPacketPlayer = (LocalPlayerTickAccess)ClientAccess.cnclientMinecraft.player;
+         player.moveDist = moveDistance;
+         player.walkAnimation.setSpeed(walkAnimationSpeed);
+         player.avatarState().walkDist = walkDistance;
+         player.avatarState().walkDistO = previousWalkDistance;
+         player.yBob = verticalBob;
+         player.yBobO = previousVerticalBob;
+         player.xBob = horizontalBob;
+         player.xBobO = previousHorizontalBob;
+         player.swingTime = swingTime;
+         player.oAttackAnim = previousAttackAnimation;
+         player.attackAnim = attackAnimation;
+         LocalPlayerTickAccess movementPacketPlayer = (LocalPlayerTickAccess)player;
          movementPacketPlayer.sendMovementPacketsWrapper();
-         LocalPlayerTickAccess rotationResetPlayer = (LocalPlayerTickAccess)ClientAccess.cnclientMinecraft.player;
+         LocalPlayerTickAccess rotationResetPlayer = (LocalPlayerTickAccess)player;
          rotationResetPlayer.resetRotations();
-         ClientAccess.cnclientMinecraft.player.xo = previousPosition.x;
-         ClientAccess.cnclientMinecraft.player.yo = previousPosition.y;
-         ClientAccess.cnclientMinecraft.player.zo = previousPosition.z;
+         player.xo = previousPosition.x;
+         player.yo = previousPosition.y;
+         player.zo = previousPosition.z;
       } finally {
          runningExtraTick = previousRunningExtraTick;
       }

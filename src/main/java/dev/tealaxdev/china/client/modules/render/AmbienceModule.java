@@ -171,9 +171,15 @@ public class AmbienceModule extends Module {
     * fall back to a stale, non-fullbright gamma and produce the periodic
     * flash seen on the Vulkan instance. Idempotent, no callback side effects.
     */
+   private boolean usesGammaOverride() {
+      AmbienceModule.BrightnessChoice brightness = this.brightnessSetting.getValue();
+      return brightness == AmbienceModule.BrightnessChoice.GAMMA
+         || (brightness == AmbienceModule.BrightnessChoice.SCREEN && RenderUtils.isVulkan());
+   }
+
    public void applyGammaOverride() {
       if (this.isWorldUnavailable()
-         || this.brightnessSetting.getValue() != AmbienceModule.BrightnessChoice.GAMMA) {
+         || !this.usesGammaOverride()) {
          return;
       }
       Options options = ClientAccess.cnclientMinecraft.options;
@@ -254,7 +260,7 @@ public class AmbienceModule extends Module {
 
       Setting<BrightnessChoice> gammaBrightnessOption = this.brightnessSetting;
 //#if MC_1_21_11
-      if (gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.GAMMA) {
+      if (this.usesGammaOverride()) {
 //#else
       if (gammaBrightnessOption != null && gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.GAMMA) {
 //#endif
@@ -354,8 +360,14 @@ public class AmbienceModule extends Module {
    public Object withWeatherOverrideSuppressed(Supplier supplier) {
       this.weatherOverrideSuppressed = true;
 //#if MC_1_21_11
-      Object result = supplier.get();
-      this.weatherOverrideSuppressed = false;
+      Object result;
+      try {
+         result = supplier.get();
+      } finally {
+         // A throw must not leave weather override suppressed for the rest
+         // of the session (the 26.1.2 branch already used try/finally).
+         this.weatherOverrideSuppressed = false;
+      }
       return result;
 //#else
       try {
@@ -403,8 +415,9 @@ public class AmbienceModule extends Module {
          Options options = ClientAccess.cnclientMinecraft.options;
 //#endif
          if (previousBrightnessCapture != changedBrightnessOption.getValue()
-            && this.previousBrightness
-               == AmbienceModule.BrightnessChoice.GAMMA) {
+            && (this.previousBrightness
+               == AmbienceModule.BrightnessChoice.GAMMA
+               || (this.previousBrightness == AmbienceModule.BrightnessChoice.SCREEN && RenderUtils.isVulkan()))) {
 //#if MC_1_21_11
             if (ClientAccess.cnclientMinecraft.options != null) {
                OptionInstance<Double> restoreGammaOption = ClientAccess.cnclientMinecraft.options.gamma();

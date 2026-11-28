@@ -469,9 +469,13 @@ public final class WorldStateManager implements ClientAccess {
          this.rollbackBlocks.forEach((position, snapshot) -> {
             if (snapshot.hasExpired()) {
                ClientLevel level = ClientAccess.cnclientMinecraft.level;
-               BlockPos savedPosition = snapshot.position();
-               BlockState savedState = snapshot.state();
-               level.setBlockAndUpdate(savedPosition, savedState);
+               // The level can be gone while an extra tick is still draining
+               // after a disconnect or dimension change; skip the restore then.
+               if (level != null) {
+                  BlockPos savedPosition = snapshot.position();
+                  BlockState savedState = snapshot.state();
+                  level.setBlockAndUpdate(savedPosition, savedState);
+               }
             }
          });
          this.rollbackBlocks.entrySet().removeIf(entry -> {

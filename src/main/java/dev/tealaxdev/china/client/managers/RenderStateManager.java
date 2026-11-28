@@ -74,16 +74,14 @@ public final class RenderStateManager {
       Runnable draw, RenderState... states
    ) {
       addStates(states);
-//#if MC_1_21_11
-      draw.run();
-      reset();
-//#else
+      // reset() must run even when the draw throws. Otherwise active stays true,
+      // registeredStates keeps the state, and GlCommandEncoderMixin applies it
+      // to every later draw (the leaked-post-process-state black screen path).
       try {
          draw.run();
       } finally {
          reset();
       }
-//#endif
    }
 
    public static void addStates(RenderState... states) {

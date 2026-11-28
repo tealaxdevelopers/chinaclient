@@ -41,15 +41,15 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 
-public class LegacyCrystalModule extends Module {
+public class LegitCrystalModule extends Module {
    private final Setting<Integer> delaySetting;
    private final Setting<Boolean> optimizerSetting;
    private final Map<BlockPos, Long> placementTimes;
    private final ElapsedTimer attackTimer;
    private long attackDelayMillis;
 
-   public LegacyCrystalModule() {
-      super("LegacyCrystal", "Legit auto crystal (crystal aura).", ModuleCategory.COMBAT, new String[0]);
+   public LegitCrystalModule() {
+      super("LegitCrystal", "Legit auto crystal (crystal aura).", ModuleCategory.COMBAT, new String[0]);
       this.delaySetting = this.add(new NumberSetting<>("Delay", 150, 0, 250));
       this.optimizerSetting = this.add(new BooleanSetting("Optimizer", false));
       this.placementTimes = new HashMap<>();

@@ -117,8 +117,11 @@ public final class ServerStateManager implements ClientAccess {
          return 0;
       }
       FastLatencyModule fastLatencyModule = fastLatency;
-      if (fastLatencyModule.isToggled()) {
-         return fastLatency.getLatencyMillis();
+      // The static binding may not have happened yet (early tick before
+      // ModuleDependencies.bind), so a null module must fall through to the
+      // normal tab-list/player latency path instead of failing every tick.
+      if (fastLatencyModule != null && fastLatencyModule.isToggled()) {
+         return fastLatencyModule.getLatencyMillis();
       }
       LocalPlayer latencyPlayer = ClientAccess.cnclientMinecraft.player;
       int playerLatency = this.getPlayerLatencyMillis(latencyPlayer);

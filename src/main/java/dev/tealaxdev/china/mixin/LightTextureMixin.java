@@ -114,7 +114,7 @@ public class LightTextureMixin {
             == AmbienceModule.BrightnessChoice.SCREEN
          ? ambienceModule.colorSetting.getValue()
          : ambienceModule.occlusionColorSetting.getValue();
-      if (ambienceModule.isToggled() && tintEnabled) {
+      if (ambienceModule.isToggled() && tintEnabled && tintColor != null) {
 //#else
       AmbienceModule ambience = getAmbience();
       if (ambience == null || !ambience.isToggled()) {

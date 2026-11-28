@@ -198,6 +198,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.JesusModule())) throw new IllegalStateException("Registration rejected JesusModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.KeyPearlModule())) throw new IllegalStateException("Registration rejected KeyPearlModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.KillEffectsModule())) throw new IllegalStateException("Registration rejected KillEffectsModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.LegitCrystalModule())) throw new IllegalStateException("Registration rejected LegitCrystalModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.LogoutSpotsModule())) throw new IllegalStateException("Registration rejected LogoutSpotsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.LongJumpModule())) throw new IllegalStateException("Registration rejected LongJumpModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.MainhandModule())) throw new IllegalStateException("Registration rejected MainhandModule");
