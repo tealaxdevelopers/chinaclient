@@ -233,7 +233,7 @@ public final class FakeplayerCommand extends Command {
                Entity target = InteractPacketUtils.getEntity(interactionPacket);
                int attackedEntityId = target.getId();
                FakeplayerCommand.SimulatedPlayer targetPlayer = this.fakePlayer;
-               if (attackedEntityId == targetPlayer.getId()) {
+               if (targetPlayer != null && attackedEntityId == targetPlayer.getId()) {
 //#else
          if (event.getPacket() instanceof ServerboundAttackPacket attackPacket) {
             // el ATTACK 26.1.2 solo lleva entityId (la accion ya no viaja en el
@@ -243,7 +243,7 @@ public final class FakeplayerCommand extends Command {
             if (targetPlayer != null && targetPlayer.getId() == attackPacket.entityId()) {
                {
 //#endif
-                  if (this.fakePlayer.hurtTime == 0) {
+                  if (targetPlayer.hurtTime == 0) {
 //#if MC_1_21_11
 //#else
                      // Capture the validated target: the deferred task may run after
@@ -253,7 +253,7 @@ public final class FakeplayerCommand extends Command {
                      ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
                            FakeplayerCommand.SimulatedPlayer hurtPlayer;
 //#if MC_1_21_11
-                           FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = this.fakePlayer;
+                           FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = targetPlayer;
 //#else
                            FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = attackedPlayer;
 //#endif
@@ -261,7 +261,7 @@ public final class FakeplayerCommand extends Command {
                            capturedPlayer.animateHurt(hurtYaw);
                            FakeplayerCommand.SimulatedPlayer healthPlayer;
 //#if MC_1_21_11
-                           capturedPlayer = healthPlayer = this.fakePlayer;
+                           capturedPlayer = healthPlayer = targetPlayer;
 //#else
                            capturedPlayer = healthPlayer = attackedPlayer;
 //#endif

@@ -1766,12 +1766,14 @@ public class AutoCrystalModule extends Module {
             Item heldItemSnapshot = heldStack.getItem();
             return ItemUtils.isShulkerBox(heldItemSnapshot);
          };
+      // isHolding() covers both hands: a shulker in the offhand with a crystal
+      // in the main hand is the standard crystal-PvP layout, not juggling.
       boolean holdingShulker = heldItemPlayer.isHolding(shulkerPredicate);
       // Calculation must stay live while crystals are held; only a shulker in
       // hand (inventory juggling) is a reason to suspend placement scanning.
       // The return value means "scanning allowed", so the caller must run the
       // publish/schedule pipeline on true, not on false.
-      if (holdingShulker) {
+      if (holdingShulker && !heldItemPlayer.isHolding(Items.END_CRYSTAL)) {
          if (this.crystalHoldingTimer.hasElapsed(50L)) {
             // Abort a stale scan while juggling so it cannot publish a
             // placement computed from an outdated target snapshot.
