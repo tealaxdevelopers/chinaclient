@@ -274,7 +274,7 @@ public class AutoSignModule extends Module {
       this.line1Setting = this.add(new StringSetting("Line1", "get cnclient"));
       this.line2Setting = this.add(new StringSetting("Line2", "at"));
       this.line3Setting = this.add(new StringSetting("Line3", "github.com/"));
-      this.line4Setting = this.add(new StringSetting("Line4", "spectrumdevs/cnclient"));
+      this.line4Setting = this.add(new StringSetting("Line4", "tealaxdevelopers/chinaclient"));
       this.pendingSigns = new ArrayDeque<>();
       String formattedDescription = "Puts stuff on your signs automatically\n%sMacros: <date> <name> <input>\n".formatted(ChatFormatting.YELLOW);
       this.setDescription(formattedDescription);

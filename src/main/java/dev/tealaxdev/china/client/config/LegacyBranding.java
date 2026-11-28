@@ -91,11 +91,11 @@ public final class LegacyBranding {
                 replaceDefault(settings, "Line1", "get mioclient", "get cnclient");
                 replaceDefault(settings, "Line1", "get Zio", "get cnclient");
                 replaceDefault(settings, "Line1", "get zio", "get cnclient");
-                replaceDefault(settings, "Line4", "spectrumdevs/zio", "spectrumdevs/cnclient");
+                replaceDefault(settings, "Line4", "spectrumdevs/zio", "tealaxdevelopers/chinaclient");
                 if (equalsString(settings.get("Line3"), "www.mioclient.me")) {
                     if (equalsString(settings.get("Line4"), ":p")) {
                         settings.addProperty("Line3", "github.com/");
-                        settings.addProperty("Line4", "spectrumdevs/cnclient");
+                        settings.addProperty("Line4", "tealaxdevelopers/chinaclient");
                     } else {
                         settings.addProperty("Line3", CNClient.PROJECT_URL);
                     }

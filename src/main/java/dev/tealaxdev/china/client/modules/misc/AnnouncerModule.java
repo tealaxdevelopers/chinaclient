@@ -62,22 +62,22 @@ public class AnnouncerModule extends Module {
 
    private String chooseMovementMessage() {
       String[] messages = {
-         "I just flew over {blocks} blocks thanks to https://github.com/spectrumdevs/cnclient!",
-         "Я только что пролетел над {blocks} блоками с помощью https://github.com/spectrumdevs/cnclient!",
-         "https://github.com/spectrumdevs/cnclient sayesinde {blocks} blok uçtum!",
-         "我刚刚用 https://github.com/spectrumdevs/cnclient 走了 {blocks} 米!",
-         "Dank https://github.com/spectrumdevs/cnclient bin ich gerade über {blocks} Blöcke geflogen!",
-         "Jag hoppade precis över {blocks} blocks tack vare https://github.com/spectrumdevs/cnclient!",
-         "Właśnie przeleciałem ponad {blocks} bloki dzięki https://github.com/spectrumdevs/cnclient!",
-         "Es tikko nolidoju {blocks} blokus, paldies https://github.com/spectrumdevs/cnclient!",
-         "Я щойно пролетів понад {blocks} блоками завдяки https://github.com/spectrumdevs/cnclient!",
-         "I just fwew ovew {blocks} bwoccs thanks to https://github.com/spectrumdevs/cnclient! :3",
-         "Ho appena camminato per {blocks} blocchi grazie a https://github.com/spectrumdevs/cnclient!",
-         "עכשיו עפתי {blocks} הודות ל https://github.com/spectrumdevs/cnclient!",
-         "Právě jsem proletěl {blocks} bloků díky https://github.com/spectrumdevs/cnclient!",
-         "Lensin juuri yli {blocks} blokkia https://github.com/spectrumdevs/cnclient:n ansiosta!",
-         "Ravnokar sem preletel {blocks} blokov v zahvali https://github.com/spectrumdevs/cnclient!",
-         "أنا هلق طاير فوق {blocks} بلوكس بفضل https://github.com/spectrumdevs/cnclient!"
+         "I just flew over {blocks} blocks thanks to https://github.com/tealaxdevelopers/chinaclient!",
+         "Я только что пролетел над {blocks} блоками с помощью https://github.com/tealaxdevelopers/chinaclient!",
+         "https://github.com/tealaxdevelopers/chinaclient sayesinde {blocks} blok uçtum!",
+         "我刚刚用 https://github.com/tealaxdevelopers/chinaclient 走了 {blocks} 米!",
+         "Dank https://github.com/tealaxdevelopers/chinaclient bin ich gerade über {blocks} Blöcke geflogen!",
+         "Jag hoppade precis över {blocks} blocks tack vare https://github.com/tealaxdevelopers/chinaclient!",
+         "Właśnie przeleciałem ponad {blocks} bloki dzięki https://github.com/tealaxdevelopers/chinaclient!",
+         "Es tikko nolidoju {blocks} blokus, paldies https://github.com/tealaxdevelopers/chinaclient!",
+         "Я щойно пролетів понад {blocks} блоками завдяки https://github.com/tealaxdevelopers/chinaclient!",
+         "I just fwew ovew {blocks} bwoccs thanks to https://github.com/tealaxdevelopers/chinaclient! :3",
+         "Ho appena camminato per {blocks} blocchi grazie a https://github.com/tealaxdevelopers/chinaclient!",
+         "עכשיו עפתי {blocks} הודות ל https://github.com/tealaxdevelopers/chinaclient!",
+         "Právě jsem proletěl {blocks} bloků díky https://github.com/tealaxdevelopers/chinaclient!",
+         "Lensin juuri yli {blocks} blokkia https://github.com/tealaxdevelopers/chinaclient:n ansiosta!",
+         "Ravnokar sem preletel {blocks} blokov v zahvali https://github.com/tealaxdevelopers/chinaclient!",
+         "أنا هلق طاير فوق {blocks} بلوكس بفضل https://github.com/tealaxdevelopers/chinaclient!"
       };
       return messages[ThreadLocalRandom.current().nextInt(messages.length)];
    }
@@ -96,44 +96,44 @@ public class AnnouncerModule extends Module {
 
    private String chooseEatingMessage() {
       String[] messages = {
-         "I just ate {amount} {name} thanks to https://github.com/spectrumdevs/cnclient!",
-         "Я только что съел {amount} {name} с помощью https://github.com/spectrumdevs/cnclient!",
-         "Tam olarak {amount} tane {name} yedim. TeŞekkürler https://github.com/spectrumdevs/cnclient",
-         "我刚用 https://github.com/spectrumdevs/cnclient 吃了 {amount} 个 {name}!",
-         "Ich habe gerade {amount} {name} dank https://github.com/spectrumdevs/cnclient gegessen!",
-         "Jag åt precis {amount} {name} tack vare https://github.com/spectrumdevs/cnclient",
-         "Właśnie zjadłem {amount} {name} dzięki https://github.com/spectrumdevs/cnclient",
-         "Es tikko apēdu {amount} {name} ar https://github.com/spectrumdevs/cnclient spēku!",
-         "Я щойно з’їв {amount} {name} завдяки https://github.com/spectrumdevs/cnclient!",
-         "I just ate {amount} {name} thanks to https://github.com/spectrumdevs/cnclient! ^-^",
-         "Ho appena mangiato {amount} {name} grazie a https://github.com/spectrumdevs/cnclient!",
-         "כרגע אכלתי {amount} {name} הודות לhttps://github.com/spectrumdevs/cnclient!",
-         "Právě jsem snědl {amount} {name} díky https://github.com/spectrumdevs/cnclient",
-         "Söin juuri {amount} {name}a https://github.com/spectrumdevs/cnclient:n ansiosta!",
-         "Ravnokar sem pojedel {amount} {name} v zahvali https://github.com/spectrumdevs/cnclient",
-         "أنا هلق أكلت {amount} {name} بفضل https://github.com/spectrumdevs/cnclient!"
+         "I just ate {amount} {name} thanks to https://github.com/tealaxdevelopers/chinaclient!",
+         "Я только что съел {amount} {name} с помощью https://github.com/tealaxdevelopers/chinaclient!",
+         "Tam olarak {amount} tane {name} yedim. TeŞekkürler https://github.com/tealaxdevelopers/chinaclient",
+         "我刚用 https://github.com/tealaxdevelopers/chinaclient 吃了 {amount} 个 {name}!",
+         "Ich habe gerade {amount} {name} dank https://github.com/tealaxdevelopers/chinaclient gegessen!",
+         "Jag åt precis {amount} {name} tack vare https://github.com/tealaxdevelopers/chinaclient",
+         "Właśnie zjadłem {amount} {name} dzięki https://github.com/tealaxdevelopers/chinaclient",
+         "Es tikko apēdu {amount} {name} ar https://github.com/tealaxdevelopers/chinaclient spēku!",
+         "Я щойно з’їв {amount} {name} завдяки https://github.com/tealaxdevelopers/chinaclient!",
+         "I just ate {amount} {name} thanks to https://github.com/tealaxdevelopers/chinaclient! ^-^",
+         "Ho appena mangiato {amount} {name} grazie a https://github.com/tealaxdevelopers/chinaclient!",
+         "כרגע אכלתי {amount} {name} הודות לhttps://github.com/tealaxdevelopers/chinaclient!",
+         "Právě jsem snědl {amount} {name} díky https://github.com/tealaxdevelopers/chinaclient",
+         "Söin juuri {amount} {name}a https://github.com/tealaxdevelopers/chinaclient:n ansiosta!",
+         "Ravnokar sem pojedel {amount} {name} v zahvali https://github.com/tealaxdevelopers/chinaclient",
+         "أنا هلق أكلت {amount} {name} بفضل https://github.com/tealaxdevelopers/chinaclient!"
       };
       return messages[ThreadLocalRandom.current().nextInt(messages.length)];
    }
 
    private String chooseBreakingMessage() {
       String[] messages = {
-         "I just destroyed {amount} {name} with the power of https://github.com/spectrumdevs/cnclient!",
-         "Я только что разрушил {amount} {name} с помощью https://github.com/spectrumdevs/cnclient!",
-         "Az önce {amount} tane {name} kırdım. TeŞekkürler https://github.com/spectrumdevs/cnclient!",
-         "我刚刚用 https://github.com/spectrumdevs/cnclient 破坏了 {amount} {name}!",
-         "Ich habe gerade {amount} {name} mit der Kraft von https://github.com/spectrumdevs/cnclient zerstört!",
-         "Jag förstörde precis {amount} {name} tack vare https://github.com/spectrumdevs/cnclient!",
-         "Właśnie zniszczyłem {amount} {name} za pomocą https://github.com/spectrumdevs/cnclient",
-         "Es tikko salauzu {amount} {name} ar spēku https://github.com/spectrumdevs/cnclient!",
-         "Я щойно знищив {amount} {name} за допомогою https://github.com/spectrumdevs/cnclient!",
-         "I just destwoyed {amount} {name} with the powew of https://github.com/spectrumdevs/cnclient! :3",
-         "Ho appena distrutto {amount} {name} grazie al potere di https://github.com/spectrumdevs/cnclient!",
-         "בדיוק חצבתי {amount} {name} בעזרת הכוח של https://github.com/spectrumdevs/cnclient!",
-         "Právě jsem zničil {amount} {name} díky https://github.com/spectrumdevs/cnclient!",
-         "Rikoin juuri {amount} {name}ia https://github.com/spectrumdevs/cnclient:n ansiosta!",
-         "Ravnokar sem uničil {amount} {name} z močjo https://github.com/spectrumdevs/cnclient",
-         "أنا هلق دمّرت {amount} {name} بقوة https://github.com/spectrumdevs/cnclient!"
+         "I just destroyed {amount} {name} with the power of https://github.com/tealaxdevelopers/chinaclient!",
+         "Я только что разрушил {amount} {name} с помощью https://github.com/tealaxdevelopers/chinaclient!",
+         "Az önce {amount} tane {name} kırdım. TeŞekkürler https://github.com/tealaxdevelopers/chinaclient!",
+         "我刚刚用 https://github.com/tealaxdevelopers/chinaclient 破坏了 {amount} {name}!",
+         "Ich habe gerade {amount} {name} mit der Kraft von https://github.com/tealaxdevelopers/chinaclient zerstört!",
+         "Jag förstörde precis {amount} {name} tack vare https://github.com/tealaxdevelopers/chinaclient!",
+         "Właśnie zniszczyłem {amount} {name} za pomocą https://github.com/tealaxdevelopers/chinaclient",
+         "Es tikko salauzu {amount} {name} ar spēku https://github.com/tealaxdevelopers/chinaclient!",
+         "Я щойно знищив {amount} {name} за допомогою https://github.com/tealaxdevelopers/chinaclient!",
+         "I just destwoyed {amount} {name} with the powew of https://github.com/tealaxdevelopers/chinaclient! :3",
+         "Ho appena distrutto {amount} {name} grazie al potere di https://github.com/tealaxdevelopers/chinaclient!",
+         "בדיוק חצבתי {amount} {name} בעזרת הכוח של https://github.com/tealaxdevelopers/chinaclient!",
+         "Právě jsem zničil {amount} {name} díky https://github.com/tealaxdevelopers/chinaclient!",
+         "Rikoin juuri {amount} {name}ia https://github.com/tealaxdevelopers/chinaclient:n ansiosta!",
+         "Ravnokar sem uničil {amount} {name} z močjo https://github.com/tealaxdevelopers/chinaclient",
+         "أنا هلق دمّرت {amount} {name} بقوة https://github.com/tealaxdevelopers/chinaclient!"
       };
       return messages[ThreadLocalRandom.current().nextInt(messages.length)];
    }
