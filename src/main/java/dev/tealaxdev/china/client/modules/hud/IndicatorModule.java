@@ -84,6 +84,9 @@ public class IndicatorModule extends HudWidgetModule {
          else selected.add(settings.get("Display"));
          JsonObject migratedSettings = migrated.getAsJsonObject("settings");
          migratedSettings.remove("Indicators");
+         // Keep the migration idempotent: leaving the legacy key makes every
+         // later load re-apply it and overwrite the user's current indicators.
+         migratedSettings.remove("Display");
          for (DisplayMode mode : DisplayMode.values()) {
             migratedSettings.addProperty(mode.getName(), false);
          }

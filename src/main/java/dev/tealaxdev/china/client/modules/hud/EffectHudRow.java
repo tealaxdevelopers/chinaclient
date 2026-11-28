@@ -20,6 +20,9 @@ public class EffectHudRow extends HudTextRow implements ClientAccess {
       super(
          () -> {
             LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            if (player == null) {
+               return Component.empty();
+            }
             MobEffectInstance effectInstance = (MobEffectInstance)player.getActiveEffectsMap().get(holder);
             if (effectInstance == null) {
                return Component.empty();
