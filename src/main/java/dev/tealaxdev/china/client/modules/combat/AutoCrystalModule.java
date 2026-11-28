@@ -400,8 +400,6 @@ public class AutoCrystalModule extends Module {
       }
    }
    private CrystalPlacementResult calculatePlacement(List<LivingEntity> targets) {
-//#if MC_1_21_11
-//#else
       // Worker-thread snapshot: a single stable eye position and a private
       // scan position for the whole scan. Overlapping workers previously
       // shared the mutable field, corrupting reported base/damage.
@@ -410,8 +408,6 @@ public class AutoCrystalModule extends Module {
          return null;
       }
       final MutableBlockPos scanPosition = new MutableBlockPos();
-
-//#endif
       float selectedCrystalRange;
       if (this.shouldIgnoreMiningBlock()) {
          selectedCrystalRange = 999.0F;
@@ -497,16 +493,16 @@ public class AutoCrystalModule extends Module {
             for (double offsetZ = -Math.floor((this.placeRangeSetting.getValue()).floatValue());
                offsetZ < Math.ceil((this.placeRangeSetting.getValue()).floatValue()); offsetZ += 1.0D) {
 //#if MC_1_21_11
-               if (this.eyePosition == null) {
+               if (scanEye == null) {
 //#else
                if (scanEye == null) {
 //#endif
                   continue;
                }
 //#if MC_1_21_11
-               double scanXSnapshot = this.eyePosition.x + offsetX;
-               double scanYSnapshot = this.eyePosition.y + offsetY;
-               double scanZ = this.eyePosition.z + offsetZ;
+               double scanXSnapshot = scanEye.x + offsetX;
+               double scanYSnapshot = scanEye.y + offsetY;
+               double scanZ = scanEye.z + offsetZ;
 //#else
                double scanXSnapshot = scanEye.x + offsetX;
                double scanYSnapshot = scanEye.y + offsetY;
@@ -514,13 +510,13 @@ public class AutoCrystalModule extends Module {
 //#endif
 
 //#if MC_1_21_11
-               this.scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
+               scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
 //#else
                scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
 //#endif
 
 //#if MC_1_21_11
-               boolean hasCrystalBase = WorldUtils.isBedrockOrObsidian(this.scanPosition);
+               boolean hasCrystalBase = WorldUtils.isBedrockOrObsidian(scanPosition);
 //#else
                boolean hasCrystalBase = this.hasCrystalBase(scanPosition);
 //#endif
@@ -533,13 +529,13 @@ public class AutoCrystalModule extends Module {
                }
 
 //#if MC_1_21_11
-               Vec3 distanceEyeSnapshot = this.eyePosition;
+               Vec3 distanceEyeSnapshot = scanEye;
 //#else
                Vec3 distanceEyeSnapshot = scanEye;
 //#endif
 
 //#if MC_1_21_11
-               Vec3 center = this.scanPosition.getCenter();
+               Vec3 center = scanPosition.getCenter();
 //#else
                Vec3 center = scanPosition.getCenter();
 //#endif
@@ -551,7 +547,7 @@ public class AutoCrystalModule extends Module {
                }
 
 //#if MC_1_21_11
-               if (!placementValidator.canPlace(this.scanPosition)) {
+               if (!placementValidator.canPlace(scanPosition)) {
 //#else
                if (!placementValidator.canPlace(scanPosition)) {
 //#endif
@@ -565,8 +561,8 @@ public class AutoCrystalModule extends Module {
                   BlockSampleMode samplingMode = this.multipointSetting.getValue() ? BlockSampleMode.X8 : BlockSampleMode.FAST;
 
 //#if MC_1_21_11
-                  List visibilitySamples = samplingMode.sampleBlock(this.scanPosition);
-                  var visibilityEye = this.eyePosition;
+                  List visibilitySamples = samplingMode.sampleBlock(scanPosition);
+                  var visibilityEye = scanEye;
 //#else
                   List visibilitySamples = samplingMode.sampleBlock(scanPosition);
                   var visibilityEye = scanEye;
@@ -583,7 +579,7 @@ public class AutoCrystalModule extends Module {
 
                if (this.strictDirectionSetting.getValue()) {
 //#if MC_1_21_11
-                  MutableBlockPos wallRangePosition = this.scanPosition;
+                  MutableBlockPos wallRangePosition = scanPosition;
 //#else
                   MutableBlockPos wallRangePosition = scanPosition;
 //#endif
@@ -593,7 +589,7 @@ public class AutoCrystalModule extends Module {
                }
 
 //#if MC_1_21_11
-               MutableBlockPos wallRangePosition = this.scanPosition;
+               MutableBlockPos wallRangePosition = scanPosition;
 //#else
                MutableBlockPos wallRangePosition = scanPosition;
 //#endif
@@ -605,7 +601,7 @@ public class AutoCrystalModule extends Module {
                );
                var selfDamageIgnoredPositions = Collections.emptyList();
 //#if MC_1_21_11
-               var selfDamageScanPosition = this.scanPosition;
+               var selfDamageScanPosition = scanPosition;
 //#else
                var selfDamageScanPosition = scanPosition;
 //#endif
@@ -619,7 +615,7 @@ public class AutoCrystalModule extends Module {
                   selfDamageScanPosition
                );
 //#if MC_1_21_11
-               MutableBlockPos targetDamageBase = this.scanPosition;
+               MutableBlockPos targetDamageBase = scanPosition;
 //#else
                MutableBlockPos targetDamageBase = scanPosition;
 //#endif
@@ -646,7 +642,7 @@ public class AutoCrystalModule extends Module {
                if (currentTargetDamage != null) {
                   if (!currentPlacement.base()
 //#if MC_1_21_11
-                     .equals(this.scanPosition)) {
+                     .equals(scanPosition)) {
 //#else
                      .equals(scanPosition)) {
 //#endif
@@ -676,7 +672,7 @@ public class AutoCrystalModule extends Module {
                   AABB targetBoundsUnion = predictedBounds.minmax(currentBoundsTarget.getBoundingBox());
                   AABB baseBounds = new AABB(
 //#if MC_1_21_11
-                     this.scanPosition
+                     scanPosition
 //#else
                      scanPosition
 //#endif
@@ -686,7 +682,7 @@ public class AutoCrystalModule extends Module {
                   }
 
 //#if MC_1_21_11
-                  wallRangePosition = this.scanPosition;
+                  wallRangePosition = scanPosition;
 //#else
                   wallRangePosition = scanPosition;
 //#endif
@@ -698,7 +694,7 @@ public class AutoCrystalModule extends Module {
 
                   if (!this.basePlaceAirSetting.getValue()) {
 //#if MC_1_21_11
-                     wallRangePosition = this.scanPosition;
+                     wallRangePosition = scanPosition;
 //#else
                      wallRangePosition = scanPosition;
 //#endif
@@ -720,7 +716,7 @@ public class AutoCrystalModule extends Module {
 
                CrystalPlacementResult newPlacement = new CrystalPlacementResult(
 //#if MC_1_21_11
-                  this.scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
+                  scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
 //#else
                   scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
 //#endif
@@ -1773,18 +1769,17 @@ public class AutoCrystalModule extends Module {
       boolean holdingShulker = heldItemPlayer.isHolding(shulkerPredicate);
       // Calculation must stay live while crystals are held; only a shulker in
       // hand (inventory juggling) is a reason to suspend placement scanning.
+      // The return value means "scanning allowed", so the caller must run the
+      // publish/schedule pipeline on true, not on false.
       if (holdingShulker) {
          if (this.crystalHoldingTimer.hasElapsed(50L)) {
+            // Abort a stale scan while juggling so it cannot publish a
+            // placement computed from an outdated target snapshot.
+            this.completeCalculation();
             return false;
          }
       } else {
          this.crystalHoldingTimer.reset();
-      }
-
-      if (this.calculationFuture != null) {
-         if (!this.calculationFuture.isDone()) {
-            this.completeCalculation();
-         }
       }
 
       return true;
@@ -1902,7 +1897,7 @@ public class AutoCrystalModule extends Module {
 
       if (this.instantSetting.getValue() == AutoCrystalInstantChoice.STRICT
 //#if MC_1_21_11
-         && this.previousPlacement.equals(crystalPosition)) {
+         && crystalPosition.equals(this.previousPlacement)) {
 //#else
          && crystalPosition.equals(this.previousPlacement)) {
 //#endif
@@ -2262,7 +2257,7 @@ public class AutoCrystalModule extends Module {
    @EventHandler
    private void onMinecraftRunTickEvent(MinecraftRunTickEvent event) {
       if (!this.isWorldUnavailable()) {
-         if (!this.prepareCalculation()) {
+         if (this.prepareCalculation()) {
             // Publish a completed scan before scheduling another one with a fresh target snapshot.
             if (this.calculationFuture != null) {
                if (this.calculationFuture.isDone()) {
