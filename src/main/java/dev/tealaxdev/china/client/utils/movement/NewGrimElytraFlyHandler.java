@@ -19,7 +19,10 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.RotationRequestEvent;
 import dev.tealaxdev.china.client.events.FireworkRocketEntityTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerMoveEvent;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
+//#endif
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
@@ -34,9 +37,15 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.entity.EquipmentSlot;
+//#endif
 import net.minecraft.world.entity.player.Input;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.item.Items;
+//#endif
 import net.minecraft.world.phys.Vec3;
 
 public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
@@ -89,6 +98,8 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    @Override
+//#if MC_1_21_11
+//#else
    public void handlePrePlayerTick(LocalPlayerPreTickEvent event) {
       if (!this.module.jumpSetting.getValue() || this.isWorldUnavailable()) {
          return;
@@ -134,6 +145,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    @Override
+//#endif
    public void handleClientTick(MinecraftRunTickEvent event) {
       ElytraFlyModule moduleForTimerRelease = this.module;
       TickRateController timerControllerForRelease = ClientContext.tickRateController;
@@ -166,6 +178,8 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
    @Override
    public void handleRotationManagerEvent(RotationRequestEvent event) {
       if (!EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)) {
+//#if MC_1_21_11
+//#else
          if (this.module.jumpSetting.getValue() && PlayerStateUtils.isFallFlying()) {
             // The original ElytraJump module keeps the visual/packet pitch at 0
             // while the vertical motion boost does the climbing.
@@ -176,6 +190,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
             ClientContext.rotationManager.forceRotationOverride();
             return;
          }
+//#endif
          if (autoMaceModule.isToggled()) {
             if (autoMaceModule.isFlightControlActive()) {
                return;
@@ -339,3 +354,4 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
       autoMaceModule = (AutoMaceModule)registry.getModule(AutoMaceModule.class);
    }
 }
+

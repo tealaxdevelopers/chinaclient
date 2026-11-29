@@ -28,13 +28,25 @@ public class ShaderPassRenderState implements RenderState {
 
    @Override
    public void apply(boolean entering) {
+//#if MC_1_21_11
+      if (RenderUtils.isVulkan()) {
+         return;
+      }
+//#else
+//#endif
       if (entering) {
+//#if MC_1_21_11
+//#else
          CompiledShaderProgram capturedProgram = this.pass == null ? null : this.pass.getProgram();
          if (capturedProgram == null) {
             return;
          }
+//#endif
 
+//#if MC_1_21_11
+//#else
 
+//#endif
          this.savedProgram = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
 
          GL13C.glActiveTexture(GL13C.GL_TEXTURE15);
@@ -54,6 +66,10 @@ public class ShaderPassRenderState implements RenderState {
 
          GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, GL13C.GL_CLAMP_TO_EDGE);
          ShaderPass passForProgram = this.pass;
+//#if MC_1_21_11
+         CompiledShaderProgram capturedProgram = passForProgram.getProgram();
+//#else
+//#endif
          int programId = capturedProgram.programId();
          GL20C.glUseProgram(programId);
          ShaderPass passForUniforms = this.pass;
@@ -77,3 +93,4 @@ public class ShaderPassRenderState implements RenderState {
    }
 
 }
+

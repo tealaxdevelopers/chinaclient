@@ -1,0 +1,34 @@
+Compiled from "CollisionGetter.java"
+public interface net.minecraft.world.level.CollisionGetter extends net.minecraft.world.level.BlockGetter {
+  public abstract net.minecraft.world.level.border.WorldBorder getWorldBorder();
+  public abstract net.minecraft.world.level.BlockGetter getChunkForCollisions(int, int);
+  public default boolean isUnobstructed(net.minecraft.world.entity.Entity, net.minecraft.world.phys.shapes.VoxelShape);
+  public default boolean isUnobstructed(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  public default boolean isUnobstructed(net.minecraft.world.entity.Entity);
+  public default boolean noCollision(net.minecraft.world.phys.AABB);
+  public default boolean noCollision(net.minecraft.world.entity.Entity);
+  public default boolean noCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default boolean noCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB, boolean);
+  public default boolean noBlockCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default boolean noBlockCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB, boolean);
+  public default boolean noEntityCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default boolean noBorderCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public abstract java.util.List<net.minecraft.world.phys.shapes.VoxelShape> getEntityCollisions(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.lang.Iterable<net.minecraft.world.phys.shapes.VoxelShape> getCollisions(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.lang.Iterable<net.minecraft.world.phys.shapes.VoxelShape> getPreMoveCollisions(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB, net.minecraft.world.phys.Vec3);
+  public default java.lang.Iterable<net.minecraft.world.phys.shapes.VoxelShape> getBlockCollisions(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.lang.Iterable<net.minecraft.world.phys.shapes.VoxelShape> getBlockAndLiquidCollisions(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  private java.lang.Iterable<net.minecraft.world.phys.shapes.VoxelShape> getBlockCollisionsFromContext(net.minecraft.world.phys.shapes.CollisionContext, net.minecraft.world.phys.AABB);
+  private net.minecraft.world.phys.shapes.VoxelShape borderCollision(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default net.minecraft.world.phys.BlockHitResult clipIncludingBorder(net.minecraft.world.level.ClipContext);
+  public default boolean collidesWithSuffocatingBlock(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.util.Optional<net.minecraft.core.BlockPos> findSupportingBlock(net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB);
+  public default java.util.Optional<net.minecraft.world.phys.Vec3> findFreePosition(net.minecraft.world.entity.Entity, net.minecraft.world.phys.shapes.VoxelShape, net.minecraft.world.phys.Vec3, double, double, double);
+  private static net.minecraft.world.phys.AABB method_39451(double, double, double, net.minecraft.world.phys.AABB);
+  private static java.util.stream.Stream method_39452(net.minecraft.world.phys.shapes.VoxelShape);
+  private boolean method_39453(net.minecraft.world.phys.shapes.VoxelShape);
+  private static net.minecraft.core.BlockPos method_51715(net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape);
+  private static net.minecraft.world.phys.shapes.VoxelShape method_51716(net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape);
+  private java.util.Iterator method_71397(net.minecraft.world.phys.shapes.CollisionContext, net.minecraft.world.phys.AABB);
+  private static net.minecraft.world.phys.shapes.VoxelShape method_71398(net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape);
+}

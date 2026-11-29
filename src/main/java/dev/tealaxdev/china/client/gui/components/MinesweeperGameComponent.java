@@ -202,51 +202,57 @@ public class MinesweeperGameComponent extends GridGameComponent {
       RenderStateManager.addStates(
          RenderStateManager.THROUGH_WALLS
       );
-      SPRITE_BUFFER.begin(
-         Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR
-      );
-      this.drawCellSprite(
-         poseStack,
-         MinesweeperSprite.FLAG_NO_BG,
-         this.gridColumns
-            - 1,
-         0
-      );
+      // Always clear the registered state. If the buffer build or draw throws
+      // (window resize / focus change), leaving THROUGH_WALLS registered makes
+      // GlCommandEncoderMixin apply it to every later draw.
+      try {
+         SPRITE_BUFFER.begin(
+            Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR
+         );
+         this.drawCellSprite(
+            poseStack,
+            MinesweeperSprite.FLAG_NO_BG,
+            this.gridColumns
+               - 1,
+            0
+         );
 
-      for (int column = 0;
-         column
-            < this.gridColumns;
-         column++
-      ) {
-         for (int displayRow = 1;
-            displayRow
-               < this.gridRows;
-            displayRow++
+         for (int column = 0;
+            column
+               < this.gridColumns;
+            column++
          ) {
-            int opacity = this.isCellHovered(column, displayRow, mouseX, mouseY)
-               ? 210 : 255;
-            if (this.won) {
-               opacity = 150;
+            for (int displayRow = 1;
+               displayRow
+                  < this.gridRows;
+               displayRow++
+            ) {
+               int opacity = this.isCellHovered(column, displayRow, mouseX, mouseY)
+                  ? 210 : 255;
+               if (this.won) {
+                  opacity = 150;
+               }
+
+               this.drawCellSprite(
+                  poseStack,
+                  this.board[displayRow - 1][column]
+                     .getSprite(),
+                  column,
+                  displayRow,
+                  opacity
+               );
             }
-
-            this.drawCellSprite(
-               poseStack,
-               this.board[displayRow - 1][column]
-                  .getSprite(),
-               column,
-               displayRow,
-               opacity
-            );
          }
-      }
 
-      MeshDrawContext.setRenderType(
-         ClientRenderTypes.image(
-            SPRITE_ATLAS, false
-         )
-      );
-      SPRITE_BUFFER.draw();
-      RenderStateManager.reset();
+         MeshDrawContext.setRenderType(
+            ClientRenderTypes.image(
+               SPRITE_ATLAS, false
+            )
+         );
+         SPRITE_BUFFER.draw();
+      } finally {
+         RenderStateManager.reset();
+      }
    }
 
    private void renderWinOverlay(PoseStack poseStack) {

@@ -28,6 +28,10 @@ public class StrafeSpeedHandler extends SpeedModeHandler {
       if (this.speedModule.shouldPauseInBlocks() || this.speedModule.shouldPauseInLiquid()
          || PlayerStateUtils.isHungerLimited() || player.isFallFlying() || player.isSpectator()
          || longJumpModule.isToggled()) {
+         // The 1.0888F request below is owned by speedModule. A pause skips
+         // the release branch, so drop it here or the timer stays boosted
+         // until the module itself is toggled off.
+         ClientContext.tickRateController.releaseMultiplier(this.speedModule);
          return;
       }
 

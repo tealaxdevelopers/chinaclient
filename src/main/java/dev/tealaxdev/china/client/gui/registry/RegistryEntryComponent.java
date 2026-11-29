@@ -113,6 +113,8 @@ class RegistryEntryComponent<E> extends ButtonComponent {
          float iconOffset = 0.0F;
          if (this.iconItem != null
             && this.iconItem != Items.AIR) {
+//#if MC_1_21_11
+//#else
             ScissorStack.pushIntersection(
                (int)this.panel
                   .getX(),
@@ -125,6 +127,7 @@ class RegistryEntryComponent<E> extends ButtonComponent {
                   .getWidth(),
                this.getHeight()
             );
+//#endif
             GuiDrawUtils.drawItem(
                poseStack,
                this.iconStack,
@@ -140,7 +143,10 @@ class RegistryEntryComponent<E> extends ButtonComponent {
                ),
                0.0F
             );
+//#if MC_1_21_11
+//#else
             ScissorStack.pop();
+//#endif
             iconOffset = 2e+01F;
          }
 
@@ -233,7 +239,11 @@ class RegistryEntryComponent<E> extends ButtonComponent {
             return Items.STICK.getDefaultInstance();
          }
 
+//#if MC_1_21_11
+         SpawnEggItem spawnEgg = SpawnEggItem.byId(entityType);
+//#else
          Item spawnEgg = SpawnEggItem.byId(entityType).map(Holder::value).orElse(null);
+//#endif
          if (spawnEgg != null) {
             return spawnEgg.getDefaultInstance();
          }
@@ -254,3 +264,4 @@ class RegistryEntryComponent<E> extends ButtonComponent {
    }
 
 }
+

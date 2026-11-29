@@ -1,0 +1,16 @@
+Compiled from "GrowingPlantBlock.java"
+public abstract class net.minecraft.world.level.block.GrowingPlantBlock extends net.minecraft.world.level.block.Block {
+  protected final net.minecraft.core.Direction growthDirection;
+  protected final boolean scheduleFluidTicks;
+  protected final net.minecraft.world.phys.shapes.VoxelShape shape;
+  protected net.minecraft.world.level.block.GrowingPlantBlock(net.minecraft.world.level.block.state.BlockBehaviour$Properties, net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape, boolean);
+  protected abstract com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.GrowingPlantBlock> codec();
+  public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext);
+  public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.util.RandomSource);
+  protected boolean canSurvive(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos);
+  protected void tick(net.minecraft.world.level.block.state.BlockState, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.util.RandomSource);
+  protected boolean canAttachTo(net.minecraft.world.level.block.state.BlockState);
+  protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  protected abstract net.minecraft.world.level.block.GrowingPlantHeadBlock getHeadBlock();
+  protected abstract net.minecraft.world.level.block.Block getBodyBlock();
+}

@@ -29,7 +29,11 @@ public record ShulkerBoxItemPreview(
       }
 
       Map<Item, Integer> occupiedSlotCounts = new HashMap<>();
+//#if MC_1_21_11
+      Iterator<ItemStack> stacksIterator = contents.stream().toList().iterator();
+//#else
       Iterator<ItemStack> stacksIterator = contents.allItemsCopyStream().toList().iterator();
+//#endif
 
       while (stacksIterator.hasNext()) {
          ItemStack containedStack = stacksIterator.next();
@@ -54,3 +58,4 @@ public record ShulkerBoxItemPreview(
       return new ShulkerBoxItemPreview(stack, selectedEntry.getKey().getDefaultInstance());
    }
 }
+

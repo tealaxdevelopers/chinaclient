@@ -1,0 +1,33 @@
+Compiled from "BlockableEventLoop.java"
+public abstract class net.minecraft.util.thread.BlockableEventLoop<R extends java.lang.Runnable> implements net.minecraft.util.profiling.metrics.ProfilerMeasured, net.minecraft.util.thread.TaskScheduler<R>, java.util.concurrent.Executor {
+  public static final long BLOCK_TIME_NANOS;
+  private final java.lang.String name;
+  private static final org.slf4j.Logger LOGGER;
+  private final java.util.Queue<R> pendingRunnables;
+  private int blockingCount;
+  protected net.minecraft.util.thread.BlockableEventLoop(java.lang.String);
+  protected abstract boolean shouldRun(R);
+  public boolean isSameThread();
+  protected abstract java.lang.Thread getRunningThread();
+  protected boolean scheduleExecutables();
+  public int getPendingTasksCount();
+  public java.lang.String name();
+  public <V> java.util.concurrent.CompletableFuture<V> submit(java.util.function.Supplier<V>);
+  private java.util.concurrent.CompletableFuture<java.lang.Void> submitAsync(java.lang.Runnable);
+  public java.util.concurrent.CompletableFuture<java.lang.Void> submit(java.lang.Runnable);
+  public void executeBlocking(java.lang.Runnable);
+  public void schedule(R);
+  public void execute(java.lang.Runnable);
+  public void executeIfPossible(java.lang.Runnable);
+  protected void dropAllTasks();
+  protected void runAllTasks();
+  protected boolean shouldRunAllTasks();
+  public boolean pollTask();
+  public void managedBlock(java.util.function.BooleanSupplier);
+  protected void waitForTasks();
+  protected void doRunTask(R);
+  public java.util.List<net.minecraft.util.profiling.metrics.MetricSampler> profiledMetrics();
+  public static boolean isNonRecoverable(java.lang.Throwable);
+  private static java.lang.Void method_5386(java.lang.Runnable);
+  static {};
+}

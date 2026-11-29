@@ -1,0 +1,13 @@
+Compiled from "WorldBorderRenderState.java"
+public class net.minecraft.client.renderer.state.level.WorldBorderRenderState implements net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState {
+  public double minX;
+  public double maxX;
+  public double minZ;
+  public double maxZ;
+  public int tint;
+  public double alpha;
+  public net.minecraft.client.renderer.state.level.WorldBorderRenderState();
+  public java.util.List<net.minecraft.client.renderer.state.level.WorldBorderRenderState$DistancePerDirection> closestBorder(double, double);
+  public void reset();
+  private static double lambda$closestBorder$0(net.minecraft.client.renderer.state.level.WorldBorderRenderState$DistancePerDirection);
+}

@@ -1,0 +1,25 @@
+Compiled from "TypedEntityData.java"
+public final class net.minecraft.world.item.component.TypedEntityData<IdType> implements net.minecraft.world.item.component.TooltipProvider {
+  private static final org.slf4j.Logger LOGGER;
+  private static final java.lang.String TYPE_TAG;
+  private final IdType type;
+  private final net.minecraft.nbt.CompoundTag tag;
+  public static <T> com.mojang.serialization.Codec<net.minecraft.world.item.component.TypedEntityData<T>> codec(com.mojang.serialization.Codec<T>);
+  public static <B extends io.netty.buffer.ByteBuf, T> net.minecraft.network.codec.StreamCodec<B, net.minecraft.world.item.component.TypedEntityData<T>> streamCodec(net.minecraft.network.codec.StreamCodec<B, T>);
+  private net.minecraft.world.item.component.TypedEntityData(IdType, net.minecraft.nbt.CompoundTag);
+  public static <T> net.minecraft.world.item.component.TypedEntityData<T> of(T, net.minecraft.nbt.CompoundTag);
+  private static net.minecraft.nbt.CompoundTag stripId(net.minecraft.nbt.CompoundTag);
+  public IdType type();
+  public boolean contains(java.lang.String);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+  public void loadInto(net.minecraft.world.entity.Entity);
+  public boolean loadInto(net.minecraft.world.level.block.entity.BlockEntity, net.minecraft.core.HolderLookup$Provider);
+  private net.minecraft.nbt.CompoundTag tag();
+  public net.minecraft.nbt.CompoundTag getUnsafe();
+  public net.minecraft.nbt.CompoundTag copyTagWithoutId();
+  public void addToTooltip(net.minecraft.world.item.Item$TooltipContext, java.util.function.Consumer<net.minecraft.network.chat.Component>, net.minecraft.world.item.TooltipFlag, net.minecraft.core.component.DataComponentGetter);
+  private static java.lang.String lambda$loadInto$0();
+  static {};
+}

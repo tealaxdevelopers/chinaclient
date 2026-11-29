@@ -1,0 +1,37 @@
+Compiled from "FallbackResourceManager.java"
+public class net.minecraft.server.packs.resources.FallbackResourceManager implements net.minecraft.server.packs.resources.ResourceManager {
+  private static final org.slf4j.Logger LOGGER;
+  protected final java.util.List<net.minecraft.server.packs.resources.FallbackResourceManager$PackEntry> fallbacks;
+  private final net.minecraft.server.packs.PackType type;
+  private final java.lang.String namespace;
+  public net.minecraft.server.packs.resources.FallbackResourceManager(net.minecraft.server.packs.PackType, java.lang.String);
+  public void push(net.minecraft.server.packs.PackResources);
+  public void push(net.minecraft.server.packs.PackResources, java.util.function.Predicate<net.minecraft.resources.Identifier>);
+  public void pushFilterOnly(java.lang.String, java.util.function.Predicate<net.minecraft.resources.Identifier>);
+  private void pushInternal(java.lang.String, net.minecraft.server.packs.PackResources, java.util.function.Predicate<net.minecraft.resources.Identifier>);
+  public java.util.Set<java.lang.String> getNamespaces();
+  public java.util.Optional<net.minecraft.server.packs.resources.Resource> getResource(net.minecraft.resources.Identifier);
+  private static net.minecraft.server.packs.resources.Resource createResource(net.minecraft.server.packs.PackResources, net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>, net.minecraft.server.packs.resources.IoSupplier<net.minecraft.server.packs.resources.ResourceMetadata>);
+  private static net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> wrapForDebug(net.minecraft.resources.Identifier, net.minecraft.server.packs.PackResources, net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>);
+  public java.util.List<net.minecraft.server.packs.resources.Resource> getResourceStack(net.minecraft.resources.Identifier);
+  private static boolean isMetadata(net.minecraft.resources.Identifier);
+  private static net.minecraft.resources.Identifier getIdentifierFromMetadata(net.minecraft.resources.Identifier);
+  private static net.minecraft.resources.Identifier getMetadataLocation(net.minecraft.resources.Identifier);
+  public java.util.Map<net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.Resource> listResources(java.lang.String, java.util.function.Predicate<net.minecraft.resources.Identifier>);
+  private net.minecraft.server.packs.resources.IoSupplier<net.minecraft.server.packs.resources.ResourceMetadata> createStackMetadataFinder(net.minecraft.resources.Identifier, int);
+  private static net.minecraft.server.packs.resources.IoSupplier<net.minecraft.server.packs.resources.ResourceMetadata> convertToMetadata(net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>);
+  private static net.minecraft.server.packs.resources.ResourceMetadata parseMetadata(net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream>) throws java.io.IOException;
+  private static void applyPackFiltersToExistingResources(net.minecraft.server.packs.resources.FallbackResourceManager$PackEntry, java.util.Map<net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.FallbackResourceManager$EntryStack>);
+  private void listPackResources(net.minecraft.server.packs.resources.FallbackResourceManager$PackEntry, java.lang.String, java.util.function.Predicate<net.minecraft.resources.Identifier>, java.util.Map<net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.FallbackResourceManager$EntryStack>);
+  public java.util.Map<net.minecraft.resources.Identifier, java.util.List<net.minecraft.server.packs.resources.Resource>> listResourceStacks(java.lang.String, java.util.function.Predicate<net.minecraft.resources.Identifier>);
+  public java.util.stream.Stream<net.minecraft.server.packs.PackResources> listPacks();
+  private static net.minecraft.server.packs.PackResources lambda$listPacks$0(net.minecraft.server.packs.resources.FallbackResourceManager$PackEntry);
+  private static void lambda$listPackResources$0(java.util.function.Predicate, java.util.Map, net.minecraft.server.packs.PackResources, net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.IoSupplier);
+  private static net.minecraft.server.packs.resources.ResourceMetadata lambda$convertToMetadata$0(net.minecraft.server.packs.resources.IoSupplier) throws java.io.IOException;
+  private net.minecraft.server.packs.resources.ResourceMetadata lambda$createStackMetadataFinder$0(net.minecraft.resources.Identifier, int) throws java.io.IOException;
+  private static void lambda$listResources$1(java.util.Map, java.util.Map, net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.FallbackResourceManager$1ResourceWithSourceAndIndex);
+  private static void lambda$listResources$0(java.util.function.Predicate, java.util.Map, net.minecraft.server.packs.PackResources, int, java.util.Map, net.minecraft.resources.Identifier, net.minecraft.server.packs.resources.IoSupplier);
+  private net.minecraft.server.packs.resources.ResourceMetadata lambda$getResourceStack$0(net.minecraft.server.packs.PackResources, net.minecraft.resources.Identifier) throws java.io.IOException;
+  private static java.io.InputStream lambda$wrapForDebug$0(net.minecraft.server.packs.resources.IoSupplier, net.minecraft.resources.Identifier, net.minecraft.server.packs.PackResources) throws java.io.IOException;
+  static {};
+}

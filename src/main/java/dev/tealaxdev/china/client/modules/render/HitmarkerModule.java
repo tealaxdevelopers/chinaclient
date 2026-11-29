@@ -30,7 +30,10 @@ import java.util.function.Predicate;
 import net.minecraft.client.Camera;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
@@ -89,6 +92,15 @@ public class HitmarkerModule extends Module {
          return 1.0F - (float)(elapsedMillis - (durationMillis - fadeMillis)) / (float)fadeMillis;
       }
    }
+//#if MC_1_21_11
+
+   static {
+
+      crosshair = (CrosshairModule)ClientContext.getModule(CrosshairModule.class);
+   }
+
+//#else
+//#endif
    @Override
    public void onToggle() {
 
@@ -115,6 +127,9 @@ public class HitmarkerModule extends Module {
          return;
       }
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return;
+      }
       Camera camera = gameRenderer.getMainCamera();
       if (camera.isDetached()) {
          return;
@@ -170,20 +185,51 @@ public class HitmarkerModule extends Module {
       VertexConsumer buffer = GuiDrawUtils.getLineVertices();
       PoseStack poseStackForPush = event.getPoseStack();
       poseStackForPush.pushPose();
+//#if MC_1_21_11
       try {
          CrosshairModule crosshairForTranslation = crosshair;
          if (crosshairForTranslation.isToggled()) {
             PoseStack translationStackCapture = event.getPoseStack();
+//#else
+      try {
+         CrosshairModule crosshairForTranslation = crosshair;
+         if (crosshairForTranslation.isToggled()) {
+            PoseStack translationStackCapture = event.getPoseStack();
+//#endif
 
+//#if MC_1_21_11
+         translationStackCapture.translate(-0.6D, 0.0D, 0.0D);
+      }
+//#else
             translationStackCapture.translate(-0.6D, 0.0D, 0.0D);
          }
+//#endif
 
+//#if MC_1_21_11
+      PoseStack topLeftStackCapture = event.getPoseStack();
+      float topLeftOuterX = centerX - outerOffset;
+      float lineYCapture = centerY - outerOffset;
+//#else
          PoseStack topLeftStackCapture = event.getPoseStack();
          float topLeftOuterX = centerX - outerOffset;
          float lineYCapture = centerY - outerOffset;
+//#endif
 
+//#if MC_1_21_11
+      float lineXCapture = centerX - 2.0F;
+//#else
          float lineXCapture = centerX - 2.0F;
+//#endif
 
+//#if MC_1_21_11
+      float topLeftEndY = centerY - 2.0F;
+      drawMarkerLine(
+         topLeftStackCapture, buffer, markerColor, topLeftOuterX, lineYCapture, lineXCapture, topLeftEndY
+      );
+      PoseStack bottomLeftStackCapture = event.getPoseStack();
+      float bottomLeftOuterX = centerX - outerOffset;
+      lineYCapture = centerY + outerOffset;
+//#else
          float topLeftEndY = centerY - 2.0F;
          drawMarkerLine(
             topLeftStackCapture, buffer, markerColor, topLeftOuterX, lineYCapture, lineXCapture, topLeftEndY
@@ -191,17 +237,43 @@ public class HitmarkerModule extends Module {
          PoseStack bottomLeftStackCapture = event.getPoseStack();
          float bottomLeftOuterX = centerX - outerOffset;
          lineYCapture = centerY + outerOffset;
+//#endif
 
+//#if MC_1_21_11
+      lineXCapture = centerX - 2.0F;
+//#else
          lineXCapture = centerX - 2.0F;
+//#endif
 
+//#if MC_1_21_11
+      float bottomLeftEndY = centerY + 2.0F;
+      drawMarkerLine(
+         bottomLeftStackCapture, buffer, markerColor, bottomLeftOuterX, lineYCapture, lineXCapture, bottomLeftEndY
+      );
+      PoseStack topRightStackCapture = event.getPoseStack();
+//#else
          float bottomLeftEndY = centerY + 2.0F;
          drawMarkerLine(
             bottomLeftStackCapture, buffer, markerColor, bottomLeftOuterX, lineYCapture, lineXCapture, bottomLeftEndY
          );
          PoseStack topRightStackCapture = event.getPoseStack();
+//#endif
 
+//#if MC_1_21_11
+      float topRightInnerX = centerX + 2.0F;
+//#else
          float topRightInnerX = centerX + 2.0F;
+//#endif
 
+//#if MC_1_21_11
+      lineYCapture = centerY - 2.0F;
+      lineXCapture = centerX + outerOffset;
+      float topRightEndY = centerY - outerOffset;
+      drawMarkerLine(
+         topRightStackCapture, buffer, markerColor, topRightInnerX, lineYCapture, lineXCapture, topRightEndY
+      );
+      PoseStack bottomRightStackCapture = event.getPoseStack();
+//#else
          lineYCapture = centerY - 2.0F;
          lineXCapture = centerX + outerOffset;
          float topRightEndY = centerY - outerOffset;
@@ -209,9 +281,26 @@ public class HitmarkerModule extends Module {
             topRightStackCapture, buffer, markerColor, topRightInnerX, lineYCapture, lineXCapture, topRightEndY
          );
          PoseStack bottomRightStackCapture = event.getPoseStack();
+//#endif
 
+//#if MC_1_21_11
+      float bottomRightInnerX = centerX + 2.0F;
+//#else
          float bottomRightInnerX = centerX + 2.0F;
+//#endif
 
+//#if MC_1_21_11
+      lineYCapture = centerY + 2.0F;
+      lineXCapture = centerX + outerOffset;
+      float bottomRightEndY = centerY + outerOffset;
+      drawMarkerLine(
+         bottomRightStackCapture, buffer, markerColor, bottomRightInnerX, lineYCapture, lineXCapture, bottomRightEndY
+      );
+      } finally {
+         PoseStack poseStackForPop = event.getPoseStack();
+         poseStackForPop.popPose();
+      }
+//#else
          lineYCapture = centerY + 2.0F;
          lineXCapture = centerX + outerOffset;
          float bottomRightEndY = centerY + outerOffset;
@@ -222,6 +311,7 @@ public class HitmarkerModule extends Module {
          PoseStack poseStackForPop = event.getPoseStack();
          poseStackForPop.popPose();
       }
+//#endif
 
    }
 
@@ -238,13 +328,27 @@ public class HitmarkerModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
+//#if MC_1_21_11
+      if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
+//#else
       // 26.1.2: el ATTACK viaja en ServerboundAttackPacket dedicado (el record
       // interact solo cubre interact/interact-at).
       if (!(event.getPacket() instanceof ServerboundAttackPacket packet)) {
+//#endif
          return;
       }
+//#if MC_1_21_11
+      if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
+         return;
+      }
+//#else
+//#endif
       ClientLevel levelCapture = ClientAccess.cnclientMinecraft.level;
+//#if MC_1_21_11
+      int entityId = ((ServerboundInteractPacketAccessor)packet).getEntityId();
+//#else
       int entityId = packet.entityId();
+//#endif
       Entity target = levelCapture.getEntity(entityId);
       long elapsedMillis = System.currentTimeMillis()
          - this.lastHitTime;
@@ -253,7 +357,11 @@ public class HitmarkerModule extends Module {
          return;
       }
 
+//#if MC_1_21_11
+      boolean simulatedPlayer = InteractPacketUtils.getEntity(packet) instanceof FakeplayerCommand.SimulatedPlayer;
+//#else
       boolean simulatedPlayer = InteractPacketUtils.getEntity(packet.entityId()) instanceof FakeplayerCommand.SimulatedPlayer;
+//#endif
       if (event.isCancelled() && !simulatedPlayer) {
          return;
       }
@@ -313,3 +421,4 @@ public class HitmarkerModule extends Module {
    }
 
 }
+

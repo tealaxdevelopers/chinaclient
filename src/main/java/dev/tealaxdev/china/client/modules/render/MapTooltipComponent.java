@@ -3,7 +3,11 @@ package dev.tealaxdev.china.client.modules.render;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.tealaxdev.china.client.ClientAccess;
 import net.minecraft.client.gui.Font;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -35,7 +39,11 @@ public record MapTooltipComponent(int mapId, MapItemSavedData mapData)
    }
 
    @Override
+//#if MC_1_21_11
+   public void renderImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphics graphics) {
+//#else
    public void extractImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphicsExtractor graphics) {
+//#endif
       Matrix3x2fStack poses = graphics.pose();
       poses.pushMatrix();
       try {
@@ -47,10 +55,15 @@ public record MapTooltipComponent(int mapId, MapItemSavedData mapData)
          poses.scale((float)MAP_SIZE / MAP_TEXTURE_SIZE, (float)MAP_SIZE / MAP_TEXTURE_SIZE);
          MapRenderer renderer = cnclientMinecraft.getMapRenderer();
          renderer.extractRenderState(new MapId(this.mapId), this.mapData, MAP_RENDER_STATE);
+//#if MC_1_21_11
+         graphics.submitMapRenderState(MAP_RENDER_STATE);
+//#else
          graphics.map(MAP_RENDER_STATE);
+//#endif
          (cnclientMinecraft.renderBuffers().bufferSource()).endBatch();
       } finally {
          poses.popMatrix();
       }
    }
 }
+

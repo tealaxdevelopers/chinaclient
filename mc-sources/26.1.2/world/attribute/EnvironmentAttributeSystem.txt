@@ -1,0 +1,23 @@
+Compiled from "EnvironmentAttributeSystem.java"
+public class net.minecraft.world.attribute.EnvironmentAttributeSystem implements net.minecraft.world.attribute.EnvironmentAttributeReader {
+  private final java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.attribute.EnvironmentAttributeSystem$ValueSampler<?>> attributeSamplers;
+  private net.minecraft.world.attribute.EnvironmentAttributeSystem(java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, java.util.List<net.minecraft.world.attribute.EnvironmentAttributeLayer<?>>>);
+  private <Value> net.minecraft.world.attribute.EnvironmentAttributeSystem$ValueSampler<Value> bakeLayerSampler(net.minecraft.world.attribute.EnvironmentAttribute<Value>, java.util.List<? extends net.minecraft.world.attribute.EnvironmentAttributeLayer<?>>);
+  public static net.minecraft.world.attribute.EnvironmentAttributeSystem$Builder builder();
+  private static void addDefaultLayers(net.minecraft.world.attribute.EnvironmentAttributeSystem$Builder, net.minecraft.world.level.Level);
+  private static void addDimensionLayer(net.minecraft.world.attribute.EnvironmentAttributeSystem$Builder, net.minecraft.world.level.dimension.DimensionType);
+  private static void addBiomeLayer(net.minecraft.world.attribute.EnvironmentAttributeSystem$Builder, net.minecraft.core.HolderLookup<net.minecraft.world.level.biome.Biome>, net.minecraft.world.level.biome.BiomeManager);
+  private static <Value> void addBiomeLayerForAttribute(net.minecraft.world.attribute.EnvironmentAttributeSystem$Builder, net.minecraft.world.attribute.EnvironmentAttribute<Value>, net.minecraft.world.level.biome.BiomeManager);
+  public void invalidateTickCache();
+  private <Value> net.minecraft.world.attribute.EnvironmentAttributeSystem$ValueSampler<Value> getValueSampler(net.minecraft.world.attribute.EnvironmentAttribute<Value>);
+  public <Value> Value getDimensionValue(net.minecraft.world.attribute.EnvironmentAttribute<Value>);
+  public <Value> Value getValue(net.minecraft.world.attribute.EnvironmentAttribute<Value>, net.minecraft.world.phys.Vec3, net.minecraft.world.attribute.SpatialAttributeInterpolator);
+  <Value> Value getConstantBaseValue(net.minecraft.world.attribute.EnvironmentAttribute<Value>);
+  boolean isAffectedByPosition(net.minecraft.world.attribute.EnvironmentAttribute<?>);
+  private static java.lang.Object lambda$addBiomeLayerForAttribute$0(net.minecraft.world.attribute.EnvironmentAttribute, net.minecraft.world.level.biome.BiomeManager, java.lang.Object, net.minecraft.world.phys.Vec3, net.minecraft.world.attribute.SpatialAttributeInterpolator);
+  private static void lambda$addBiomeLayer$1(net.minecraft.world.attribute.EnvironmentAttributeSystem$Builder, net.minecraft.world.level.biome.BiomeManager, net.minecraft.world.attribute.EnvironmentAttribute);
+  private static java.util.stream.Stream lambda$addBiomeLayer$0(net.minecraft.core.Holder$Reference);
+  private static void lambda$addDefaultLayers$0(net.minecraft.world.attribute.EnvironmentAttributeSystem$Builder, net.minecraft.world.clock.ClockManager, net.minecraft.core.Holder);
+  private static boolean lambda$bakeLayerSampler$0(net.minecraft.world.attribute.EnvironmentAttributeLayer);
+  private void lambda$new$0(net.minecraft.world.attribute.EnvironmentAttribute, java.util.List);
+}

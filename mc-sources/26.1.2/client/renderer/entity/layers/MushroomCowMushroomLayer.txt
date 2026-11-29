@@ -1,0 +1,7 @@
+Compiled from "MushroomCowMushroomLayer.java"
+public class net.minecraft.client.renderer.entity.layers.MushroomCowMushroomLayer extends net.minecraft.client.renderer.entity.layers.RenderLayer<net.minecraft.client.renderer.entity.state.MushroomCowRenderState, net.minecraft.client.model.animal.cow.CowModel> {
+  public net.minecraft.client.renderer.entity.layers.MushroomCowMushroomLayer(net.minecraft.client.renderer.entity.RenderLayerParent<net.minecraft.client.renderer.entity.state.MushroomCowRenderState, net.minecraft.client.model.animal.cow.CowModel>);
+  public void submit(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, net.minecraft.client.renderer.entity.state.MushroomCowRenderState, float, float);
+  private void submitMushroomBlock(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, boolean, int, net.minecraft.client.renderer.block.BlockModelRenderState, int);
+  public void submit(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, int, net.minecraft.client.renderer.entity.state.EntityRenderState, float, float);
+}

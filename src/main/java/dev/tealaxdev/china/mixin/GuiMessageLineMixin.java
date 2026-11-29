@@ -3,8 +3,13 @@ package dev.tealaxdev.china.mixin;
 import dev.tealaxdev.china.client.modules.misc.BetterChatModule;
 import dev.tealaxdev.china.client.access.ChatLineAccess;
 import dev.tealaxdev.china.client.utils.ClampedInterpolatedFloat;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessage.Line;
+import net.minecraft.client.GuiMessageTag;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
 import net.minecraft.client.multiplayer.chat.GuiMessage;
+//#endif
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.util.FormattedCharSequence;
 import org.spongepowered.asm.mixin.Final;
@@ -29,15 +34,22 @@ public class GuiMessageLineMixin implements ChatLineAccess {
    @Unique
    private long addTimeMillis;
 
+//#if MC_1_21_11
+//#else
    /**
     * MC 26.1.2: GuiMessage$Line es record(parent, content, endOfEntry);
     * addedAtTick y GuiMessageTag viven ahora en el GuiMessage padre
     * (parent.addedTime()/parent.tag()). El hook solo anima la linea, asi que
     * basta la firma nueva del ctor.
     */
+//#endif
    @Inject(method = "<init>", at = @At("RETURN"))
    private void initializeChatLineAnimation(
+//#if MC_1_21_11
+      int addedAtTick, FormattedCharSequence text, GuiMessageTag tag, boolean endOfEntry, CallbackInfo callback
+//#else
       GuiMessage parent, FormattedCharSequence text, boolean endOfEntry, CallbackInfo callback
+//#endif
    ) {
       this.getProgress()
          .setValue(
@@ -91,3 +103,4 @@ public class GuiMessageLineMixin implements ChatLineAccess {
       this.addTimeMillis = addedAtMillis;
    }
 }
+

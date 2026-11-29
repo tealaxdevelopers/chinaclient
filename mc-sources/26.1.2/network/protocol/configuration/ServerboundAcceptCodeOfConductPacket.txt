@@ -1,0 +1,13 @@
+Compiled from "ServerboundAcceptCodeOfConductPacket.java"
+public final class net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener> {
+  public static final net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket INSTANCE;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket();
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket> type();
+  public void handle(net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 package dev.tealaxdev.china.mixin;
 
 import java.util.Map;
@@ -10,3 +11,4 @@ public interface DynamicAtlasAllocatorAccessor {
    @Accessor("usedSlotByKey")
    Map<?, ?> getUsedSlots();
 }
+//#endif

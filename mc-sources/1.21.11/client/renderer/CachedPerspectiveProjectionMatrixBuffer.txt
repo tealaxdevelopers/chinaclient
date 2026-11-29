@@ -1,0 +1,15 @@
+Compiled from "CachedPerspectiveProjectionMatrixBuffer.java"
+public class net.minecraft.client.renderer.CachedPerspectiveProjectionMatrixBuffer implements java.lang.AutoCloseable {
+  private final com.mojang.blaze3d.buffers.GpuBuffer buffer;
+  private final com.mojang.blaze3d.buffers.GpuBufferSlice bufferSlice;
+  private final float zNear;
+  private final float zFar;
+  private int width;
+  private int height;
+  private float fov;
+  public net.minecraft.client.renderer.CachedPerspectiveProjectionMatrixBuffer(java.lang.String, float, float);
+  public com.mojang.blaze3d.buffers.GpuBufferSlice getBuffer(int, int, float);
+  private org.joml.Matrix4f createProjectionMatrix(int, int, float);
+  public void close();
+  private static java.lang.String method_71096(java.lang.String);
+}

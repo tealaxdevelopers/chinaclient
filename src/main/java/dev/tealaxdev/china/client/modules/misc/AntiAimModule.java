@@ -57,6 +57,9 @@ public class AntiAimModule extends Module {
 
    private EnderMan findVisibleEnderman() {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null || ClientAccess.cnclientMinecraft.player == null) {
+         return null;
+      }
       Iterator<Entity> entities = level.entitiesForRendering().iterator();
       while (entities.hasNext()) {
          Entity entity = entities.next();
@@ -96,6 +99,9 @@ public class AntiAimModule extends Module {
    @EventHandler(priority = -100)
    private void onRotationEvent(RotationRequestEvent event) {
       this.rotationApplied = false;
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       RotationManager rotationManagerSnapshot = ClientContext.rotationManager;
       if (rotationManagerSnapshot.getRequest() != null) {
          return;
@@ -172,6 +178,9 @@ public class AntiAimModule extends Module {
 
    private boolean isLookingAtEnderman(EnderMan enderman) {
       LocalPlayer viewPlayer = ClientAccess.cnclientMinecraft.player;
+      if (viewPlayer == null) {
+         return false;
+      }
 
       Vec3 viewVector = viewPlayer.getViewVector(1.0F);
       Vec3 lookDirection = viewVector.normalize();
@@ -190,6 +199,9 @@ public class AntiAimModule extends Module {
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
       LocalPlayer mainHandPlayer = ClientAccess.cnclientMinecraft.player;
+      if (mainHandPlayer == null) {
+         return;
+      }
       ItemStack mainHandStack = mainHandPlayer.getMainHandItem();
       Item mainHandItem = mainHandStack.getItem();
       boolean projectileItem = mainHandItem instanceof ProjectileWeaponItem || mainHandItem instanceof TridentItem;

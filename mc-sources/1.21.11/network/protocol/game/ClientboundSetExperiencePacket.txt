@@ -1,0 +1,17 @@
+Compiled from "ClientboundSetExperiencePacket.java"
+public class net.minecraft.network.protocol.game.ClientboundSetExperiencePacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSetExperiencePacket> STREAM_CODEC;
+  private final float experienceProgress;
+  private final int totalExperience;
+  private final int experienceLevel;
+  public net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(float, int, int);
+  private net.minecraft.network.protocol.game.ClientboundSetExperiencePacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSetExperiencePacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public float getExperienceProgress();
+  public int getTotalExperience();
+  public int getExperienceLevel();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

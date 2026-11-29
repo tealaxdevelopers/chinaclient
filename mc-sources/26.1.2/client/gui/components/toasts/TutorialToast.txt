@@ -1,0 +1,31 @@
+Compiled from "TutorialToast.java"
+public class net.minecraft.client.gui.components.toasts.TutorialToast implements net.minecraft.client.gui.components.toasts.Toast {
+  private static final net.minecraft.resources.Identifier BACKGROUND_SPRITE;
+  public static final int PROGRESS_BAR_WIDTH;
+  public static final int PROGRESS_BAR_HEIGHT;
+  public static final int PROGRESS_BAR_X;
+  public static final int PROGRESS_BAR_MARGIN_BOTTOM;
+  private static final int PADDING_TOP;
+  private static final int PADDING_BOTTOM;
+  private static final int LINE_SPACING;
+  private static final int TEXT_LEFT;
+  private static final int TEXT_WIDTH;
+  private final net.minecraft.client.gui.components.toasts.TutorialToast$Icons icon;
+  private final java.util.List<net.minecraft.util.FormattedCharSequence> lines;
+  private net.minecraft.client.gui.components.toasts.Toast$Visibility visibility;
+  private long lastSmoothingTime;
+  private float smoothedProgress;
+  private float progress;
+  private final boolean progressable;
+  private final int timeToDisplayMs;
+  public net.minecraft.client.gui.components.toasts.TutorialToast(net.minecraft.client.gui.Font, net.minecraft.client.gui.components.toasts.TutorialToast$Icons, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component, boolean, int);
+  public net.minecraft.client.gui.components.toasts.TutorialToast(net.minecraft.client.gui.Font, net.minecraft.client.gui.components.toasts.TutorialToast$Icons, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component, boolean);
+  public net.minecraft.client.gui.components.toasts.Toast$Visibility getWantedVisibility();
+  public void update(net.minecraft.client.gui.components.toasts.ToastManager, long);
+  public int height();
+  private int contentHeight();
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.gui.Font, long);
+  public void hide();
+  public void updateProgress(float);
+  static {};
+}

@@ -59,10 +59,13 @@ public class AntiCyrillicModule extends Module {
         } else {
             String[] words = normalized.split(" ");
             if (words.length > 1) {
-                StringBuilder command = new StringBuilder();
-                for (int index = words.length - 1; index >= 0; index--) {
-                    String word = index == 0 ? words[0] : transliterate(words[index]);
-                    command.insert(0, word + " ");
+                // Word 0 is the command name and must stay untouched; only
+                // arguments are transliterated. Join with a separator BETWEEN
+                // words: the old insert(0, word + " ") form appended a trailing
+                // space to the last argument and changed the sent command.
+                StringBuilder command = new StringBuilder(words[0]);
+                for (int index = 1; index < words.length; index++) {
+                    command.append(' ').append(transliterate(words[index]));
                 }
                 normalized = command.toString();
             }

@@ -1,0 +1,29 @@
+Compiled from "Vec2.java"
+public class net.minecraft.world.phys.Vec2 {
+  public static final net.minecraft.world.phys.Vec2 ZERO;
+  public static final net.minecraft.world.phys.Vec2 ONE;
+  public static final net.minecraft.world.phys.Vec2 UNIT_X;
+  public static final net.minecraft.world.phys.Vec2 NEG_UNIT_X;
+  public static final net.minecraft.world.phys.Vec2 UNIT_Y;
+  public static final net.minecraft.world.phys.Vec2 NEG_UNIT_Y;
+  public static final net.minecraft.world.phys.Vec2 MAX;
+  public static final net.minecraft.world.phys.Vec2 MIN;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.phys.Vec2> CODEC;
+  public final float x;
+  public final float y;
+  public net.minecraft.world.phys.Vec2(float, float);
+  public net.minecraft.world.phys.Vec2 scale(float);
+  public float dot(net.minecraft.world.phys.Vec2);
+  public net.minecraft.world.phys.Vec2 add(net.minecraft.world.phys.Vec2);
+  public net.minecraft.world.phys.Vec2 add(float);
+  public boolean equals(net.minecraft.world.phys.Vec2);
+  public net.minecraft.world.phys.Vec2 normalized();
+  public float length();
+  public float lengthSquared();
+  public float distanceToSqr(net.minecraft.world.phys.Vec2);
+  public net.minecraft.world.phys.Vec2 negated();
+  private static java.util.List lambda$static$2(net.minecraft.world.phys.Vec2);
+  private static com.mojang.serialization.DataResult lambda$static$0(java.util.List);
+  private static net.minecraft.world.phys.Vec2 lambda$static$1(java.util.List);
+  static {};
+}

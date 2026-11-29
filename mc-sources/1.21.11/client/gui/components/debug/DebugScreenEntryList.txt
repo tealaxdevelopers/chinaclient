@@ -1,0 +1,30 @@
+Compiled from "DebugScreenEntryList.java"
+public class net.minecraft.client.gui.components.debug.DebugScreenEntryList {
+  private static final org.slf4j.Logger LOGGER;
+  private static final int DEFAULT_DEBUG_PROFILE_VERSION;
+  private java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.gui.components.debug.DebugScreenEntryStatus> allStatuses;
+  private final java.util.List<net.minecraft.resources.Identifier> currentlyEnabled;
+  private boolean isOverlayVisible;
+  private net.minecraft.client.gui.components.debug.DebugScreenProfile profile;
+  private final java.io.File debugProfileFile;
+  private long currentlyEnabledVersion;
+  private final com.mojang.serialization.Codec<net.minecraft.client.gui.components.debug.DebugScreenEntryList$SerializedOptions> codec;
+  public net.minecraft.client.gui.components.debug.DebugScreenEntryList(java.io.File);
+  public void load();
+  public void loadProfile(net.minecraft.client.gui.components.debug.DebugScreenProfile);
+  private void loadDefaultProfile();
+  public net.minecraft.client.gui.components.debug.DebugScreenEntryStatus getStatus(net.minecraft.resources.Identifier);
+  public boolean isCurrentlyEnabled(net.minecraft.resources.Identifier);
+  public void setStatus(net.minecraft.resources.Identifier, net.minecraft.client.gui.components.debug.DebugScreenEntryStatus);
+  public boolean toggleStatus(net.minecraft.resources.Identifier);
+  public java.util.Collection<net.minecraft.resources.Identifier> getCurrentlyEnabled();
+  public void toggleDebugOverlay();
+  public void setOverlayVisible(boolean);
+  public boolean isOverlayVisible();
+  public void rebuildCurrentList();
+  public long getCurrentlyEnabledVersion();
+  public boolean isUsingProfile(net.minecraft.client.gui.components.debug.DebugScreenProfile);
+  public void save();
+  private static java.io.IOException method_72769(java.lang.String);
+  static {};
+}

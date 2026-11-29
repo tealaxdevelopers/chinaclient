@@ -1,0 +1,8 @@
+Compiled from "BaseAshSmokeParticle.java"
+public abstract class net.minecraft.client.particle.BaseAshSmokeParticle extends net.minecraft.client.particle.SingleQuadParticle {
+  private final net.minecraft.client.particle.SpriteSet sprites;
+  protected net.minecraft.client.particle.BaseAshSmokeParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double, float, float, float, double, double, double, float, net.minecraft.client.particle.SpriteSet, float, int, float, boolean);
+  public net.minecraft.client.particle.SingleQuadParticle$Layer getLayer();
+  public float getQuadSize(float);
+  public void tick();
+}

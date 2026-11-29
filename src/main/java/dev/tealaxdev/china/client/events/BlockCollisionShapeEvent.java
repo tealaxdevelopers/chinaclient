@@ -31,6 +31,7 @@ public final class BlockCollisionShapeEvent extends CancellableEvent {
       INSTANCE.shape = shape;
       INSTANCE.pos = pos;
       INSTANCE.state = state;
+      INSTANCE.resetCancellation();
       return INSTANCE;
    }
 

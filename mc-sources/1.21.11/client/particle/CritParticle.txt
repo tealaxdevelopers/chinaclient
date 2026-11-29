@@ -1,0 +1,7 @@
+Compiled from "CritParticle.java"
+public class net.minecraft.client.particle.CritParticle extends net.minecraft.client.particle.SingleQuadParticle {
+  net.minecraft.client.particle.CritParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double, double, double, double, net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  public float getQuadSize(float);
+  public void tick();
+  public net.minecraft.client.particle.SingleQuadParticle$Layer getLayer();
+}

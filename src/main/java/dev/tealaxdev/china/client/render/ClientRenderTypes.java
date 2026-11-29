@@ -8,7 +8,11 @@ import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.minecraft.client.renderer.RenderPipelines;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.entity.ItemRenderer;
+//#else
 import net.minecraft.client.renderer.feature.ItemFeatureRenderer;
+//#endif
 import net.minecraft.client.renderer.rendertype.LayeringTransform;
 import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
@@ -22,7 +26,11 @@ public final class ClientRenderTypes {
    private static final RenderType SHINE_GLINT = RenderType.create(
       "cnclient_shine_glint",
       RenderSetup.builder(ClientRenderPipelines.SHINE_GLINT)
+//#if MC_1_21_11
+         .withTexture("Sampler0", ItemRenderer.ENCHANTED_GLINT_ARMOR)
+//#else
          .withTexture("Sampler0", ItemFeatureRenderer.ENCHANTED_GLINT_ARMOR)
+//#endif
          .setTextureTransform(TextureTransform.ARMOR_ENTITY_GLINT_TEXTURING)
          .setLayeringTransform(LayeringTransform.VIEW_OFFSET_Z_LAYERING)
          .createRenderSetup()
@@ -84,6 +92,12 @@ public final class ClientRenderTypes {
          ClientRenderPipelines.GUI_LINES
       )
    );
+//#if MC_1_21_11
+   private static final RenderType WORLD_TAG_QUADS = create(
+      "cnclient_world_tag_quads", ClientRenderPipelines.WORLD_TAG_QUADS
+   );
+//#else
+//#endif
    private static final RenderType WORLD_FILL = RenderType.create(
       "world_fill",
       setup(
@@ -129,9 +143,12 @@ public final class ClientRenderTypes {
    private static final RenderType GUI = RenderType.create(
       "gui", setup(RenderPipelines.DEBUG_QUADS)
    );
+//#if MC_1_21_11
+//#else
    private static final RenderType WORLD_TAG_QUADS = create(
       "cnclient_world_tag_quads", ClientRenderPipelines.WORLD_TAG_QUADS
    );
+//#endif
    private static final RenderType GUI_TRIANGLES = RenderType.create(
       "gui_trig",
       setup(
@@ -175,10 +192,13 @@ public final class ClientRenderTypes {
       return ENTITY_SHADER;
    }
 
+//#if MC_1_21_11
+//#else
    public static RenderType worldTagQuads() {
       return WORLD_TAG_QUADS;
    }
 
+//#endif
    public static RenderType gui() {
       return GUI;
    }
@@ -257,10 +277,19 @@ public final class ClientRenderTypes {
       return WORLD_FILL;
    }
 
+//#if MC_1_21_11
+   public static RenderType worldTagQuads() {
+      return WORLD_TAG_QUADS;
+//#else
    public static RenderType worldLines() {
       return WORLD_LINES;
+//#endif
    }
 
+//#if MC_1_21_11
+   public static RenderType worldLines() {
+      return WORLD_LINES;
+//#else
    private static RenderType itemAtlasBlit;
 
    public static RenderType itemAtlasBlit() {
@@ -278,5 +307,7 @@ public final class ClientRenderTypes {
       }
 
       return itemAtlasBlit;
+//#endif
    }
 }
+

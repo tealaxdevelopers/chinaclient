@@ -10,6 +10,7 @@ public final class GlintTextureTransformEvent extends CancellableEvent {
 
    public static GlintTextureTransformEvent resetAndGet() {
       INSTANCE.setScale(1.0F);
+      INSTANCE.resetCancellation();
       return INSTANCE;
    }
 

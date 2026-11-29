@@ -1,0 +1,11 @@
+Compiled from "Snowball.java"
+public class net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile {
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.Snowball(net.minecraft.world.level.Level, double, double, double, net.minecraft.world.item.ItemStack);
+  protected net.minecraft.world.item.Item getDefaultItem();
+  private net.minecraft.core.particles.ParticleOptions getParticle();
+  public void handleEntityEvent(byte);
+  protected void onHitEntity(net.minecraft.world.phys.EntityHitResult);
+  protected void onHit(net.minecraft.world.phys.HitResult);
+}

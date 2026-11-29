@@ -17,19 +17,38 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(PauseScreen.class)
 public abstract class PauseScreenMixin extends Screen {
+//#if MC_1_21_11
+   private static final AntiQuitModule antiQuitModule = ClientContext.getModule(AntiQuitModule.class);
+   private static final IllegalDisconnectModule illegalDisconnectModule = ClientContext.getModule(IllegalDisconnectModule.class);
+//#else
+//#endif
    @Unique
+//#if MC_1_21_11
+   private static boolean disconnectConfirmed;
+//#else
    private boolean disconnectConfirmed;
+//#endif
 
    protected PauseScreenMixin(Component title) {
       super(title);
    }
 
+//#if MC_1_21_11
+   // Mojang leaves the disconnect lambda unnamed.
+   @Inject(method = "method_72129()V", at = @At("HEAD"), cancellable = true)
+//#else
    // 26.1.2 names the disconnect callback lambda$createPauseMenu$7.
    @Inject(method = "lambda$createPauseMenu$7()V", at = @At("HEAD"), cancellable = true)
+//#endif
    private void confirmOrInterceptDisconnect(CallbackInfo callback) {
       Minecraft client = Minecraft.getInstance();
+//#if MC_1_21_11
+      if (antiQuitModule.isToggled()
+         && antiQuitModule.disconnectSetting.getValue()
+//#else
       if (cnclient$PauseScreenMixin$getAntiQuitModule().isToggled()
          && cnclient$PauseScreenMixin$getAntiQuitModule().disconnectSetting.getValue()
+//#endif
          && !disconnectConfirmed) {
          client.setScreen(new DisconnectConfirmationScreen(() -> {
             disconnectConfirmed = true;
@@ -37,14 +56,24 @@ public abstract class PauseScreenMixin extends Screen {
          }));
          callback.cancel();
       } else {
+//#if MC_1_21_11
+         if (illegalDisconnectModule.isToggled()
+//#else
          if (cnclient$PauseScreenMixin$getIllegalDisconnectModule().isToggled()
+//#endif
             && client.player != null
             && !client.isLocalServer()) {
+//#if MC_1_21_11
+            illegalDisconnectModule.requestDisconnect();
+//#else
             cnclient$PauseScreenMixin$getIllegalDisconnectModule().requestDisconnect();
+//#endif
             callback.cancel();
          }
       }
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static AntiQuitModule cnclient$PauseScreenMixin$getAntiQuitModule() {
       return ClientContext.getModule(AntiQuitModule.class);
@@ -53,4 +82,6 @@ public abstract class PauseScreenMixin extends Screen {
    private static IllegalDisconnectModule cnclient$PauseScreenMixin$getIllegalDisconnectModule() {
       return ClientContext.getModule(IllegalDisconnectModule.class);
    }
+//#endif
 }
+

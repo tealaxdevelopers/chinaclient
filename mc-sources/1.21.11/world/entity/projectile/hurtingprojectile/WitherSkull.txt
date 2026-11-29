@@ -1,0 +1,19 @@
+Compiled from "WitherSkull.java"
+public class net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull extends net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile {
+  private static final net.minecraft.network.syncher.EntityDataAccessor<java.lang.Boolean> DATA_DANGEROUS;
+  private static final boolean DEFAULT_DANGEROUS;
+  public net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.projectile.hurtingprojectile.WitherSkull(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.phys.Vec3);
+  protected float getInertia();
+  public boolean isOnFire();
+  public float getBlockExplosionResistance(net.minecraft.world.level.Explosion, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.material.FluidState, float);
+  protected void onHitEntity(net.minecraft.world.phys.EntityHitResult);
+  protected void onHit(net.minecraft.world.phys.HitResult);
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+  public boolean isDangerous();
+  public void setDangerous(boolean);
+  protected boolean shouldBurn();
+  protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput);
+  protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput);
+  static {};
+}

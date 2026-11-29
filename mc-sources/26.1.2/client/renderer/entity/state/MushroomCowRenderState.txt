@@ -1,0 +1,6 @@
+Compiled from "MushroomCowRenderState.java"
+public class net.minecraft.client.renderer.entity.state.MushroomCowRenderState extends net.minecraft.client.renderer.entity.state.LivingEntityRenderState {
+  public net.minecraft.world.entity.animal.cow.MushroomCow$Variant variant;
+  public final net.minecraft.client.renderer.block.BlockModelRenderState mushroomModel;
+  public net.minecraft.client.renderer.entity.state.MushroomCowRenderState();
+}

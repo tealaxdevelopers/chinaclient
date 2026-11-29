@@ -1,0 +1,17 @@
+Compiled from "PalettedContainer.java"
+public final class net.minecraft.world.level.chunk.PalettedContainer$Data<T> extends java.lang.Record {
+  private final net.minecraft.world.level.chunk.Configuration configuration;
+  final net.minecraft.util.BitStorage storage;
+  final net.minecraft.world.level.chunk.Palette<T> palette;
+  public net.minecraft.world.level.chunk.PalettedContainer$Data(net.minecraft.world.level.chunk.Configuration, net.minecraft.util.BitStorage, net.minecraft.world.level.chunk.Palette<T>);
+  public void copyFrom(net.minecraft.world.level.chunk.Palette<T>, net.minecraft.util.BitStorage);
+  public int getSerializedSize(net.minecraft.core.IdMap<T>);
+  public void write(net.minecraft.network.FriendlyByteBuf, net.minecraft.core.IdMap<T>);
+  public net.minecraft.world.level.chunk.PalettedContainer$Data<T> copy();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.world.level.chunk.Configuration configuration();
+  public net.minecraft.util.BitStorage storage();
+  public net.minecraft.world.level.chunk.Palette<T> palette();
+}

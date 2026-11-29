@@ -1,0 +1,35 @@
+Compiled from "ShulkerBullet.java"
+public class net.minecraft.world.entity.projectile.ShulkerBullet extends net.minecraft.world.entity.projectile.Projectile {
+  private static final double SPEED;
+  private net.minecraft.world.entity.EntityReference<net.minecraft.world.entity.Entity> finalTarget;
+  private net.minecraft.core.Direction currentMoveDirection;
+  private int flightSteps;
+  private double targetDeltaX;
+  private double targetDeltaY;
+  private double targetDeltaZ;
+  public net.minecraft.world.entity.projectile.ShulkerBullet(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.ShulkerBullet>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.projectile.ShulkerBullet(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.entity.Entity, net.minecraft.core.Direction$Axis);
+  public net.minecraft.sounds.SoundSource getSoundSource();
+  protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput);
+  protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput);
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+  private net.minecraft.core.Direction getMoveDirection();
+  private void setMoveDirection(net.minecraft.core.Direction);
+  private void selectNextMoveDirection(net.minecraft.core.Direction$Axis, net.minecraft.world.entity.Entity);
+  public void checkDespawn();
+  protected double getDefaultGravity();
+  public void tick();
+  protected boolean isAffectedByBlocks();
+  protected boolean canHitEntity(net.minecraft.world.entity.Entity);
+  public boolean isOnFire();
+  public boolean shouldRenderAtSqrDistance(double);
+  public float getLightLevelDependentMagicValue();
+  protected void onHitEntity(net.minecraft.world.phys.EntityHitResult);
+  protected void onHitBlock(net.minecraft.world.phys.BlockHitResult);
+  private void destroy();
+  protected void onHit(net.minecraft.world.phys.HitResult);
+  public boolean isPickable();
+  public boolean hurtClient(net.minecraft.world.damagesource.DamageSource);
+  public boolean hurtServer(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+  public void recreateFromPacket(net.minecraft.network.protocol.game.ClientboundAddEntityPacket);
+}

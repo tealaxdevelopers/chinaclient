@@ -43,7 +43,10 @@ import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundExplodePacket;
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -213,6 +216,25 @@ public final class FakeplayerCommand extends Command {
       PacketEvent.Send event
    ) {
       if (this.fakePlayer != null) {
+//#if MC_1_21_11
+         sessionReset: {
+            if (!(event.getPacket() instanceof ClientboundDisconnectPacket)) {
+               if (!(event.getPacket() instanceof ClientboundPlayerCombatKillPacket)) {
+                  break sessionReset;
+               }
+            }
+
+            this.fakePlayer = null;
+         }
+
+         if (event.getPacket() instanceof ServerboundInteractPacket interactionPacket) {
+            if (InteractPacketUtils.getAction(interactionPacket)
+               == InteractPacketUtils.Action.ATTACK) {
+               Entity target = InteractPacketUtils.getEntity(interactionPacket);
+               int attackedEntityId = target.getId();
+               FakeplayerCommand.SimulatedPlayer targetPlayer = this.fakePlayer;
+               if (targetPlayer != null && attackedEntityId == targetPlayer.getId()) {
+//#else
          if (event.getPacket() instanceof ServerboundAttackPacket attackPacket) {
             // el ATTACK 26.1.2 solo lleva entityId (la accion ya no viaja en el
             // record interact; el backend server-side la procesa como packet
@@ -220,17 +242,29 @@ public final class FakeplayerCommand extends Command {
             FakeplayerCommand.SimulatedPlayer targetPlayer = this.fakePlayer;
             if (targetPlayer != null && targetPlayer.getId() == attackPacket.entityId()) {
                {
-                  if (this.fakePlayer.hurtTime == 0) {
+//#endif
+                  if (targetPlayer.hurtTime == 0) {
+//#if MC_1_21_11
+//#else
                      // Capture the validated target: the deferred task may run after
                      // disconnect/kill has cleared this.fakePlayer.
                      FakeplayerCommand.SimulatedPlayer attackedPlayer = targetPlayer;
+//#endif
                      ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
                            FakeplayerCommand.SimulatedPlayer hurtPlayer;
+//#if MC_1_21_11
+                           FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = targetPlayer;
+//#else
                            FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = attackedPlayer;
+//#endif
                            float hurtYaw = hurtPlayer.getYRot();
                            capturedPlayer.animateHurt(hurtYaw);
                            FakeplayerCommand.SimulatedPlayer healthPlayer;
+//#if MC_1_21_11
+                           capturedPlayer = healthPlayer = targetPlayer;
+//#else
                            capturedPlayer = healthPlayer = attackedPlayer;
+//#endif
                            float previousHealth = healthPlayer.getHealth();
 
                            float newHealth = previousHealth - 2.0F;
@@ -326,6 +360,8 @@ public final class FakeplayerCommand extends Command {
    }
 
    @EventHandler
+//#if MC_1_21_11
+//#else
    private void resetOnSessionEnd(PacketEvent.Receive event) {
       // Disconnect/death are serverbound->client; they arrive on Receive, not Send.
       if (event.getPacket() instanceof ClientboundDisconnectPacket
@@ -335,6 +371,7 @@ public final class FakeplayerCommand extends Command {
    }
 
    @EventHandler
+//#endif
    private void simulateExplosionDamage(
       PacketEvent.Receive event
    ) {
@@ -629,3 +666,4 @@ public final class FakeplayerCommand extends Command {
       }
    }
 }
+

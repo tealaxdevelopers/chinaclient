@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.StringSetting;
 
+import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 
@@ -65,9 +66,12 @@ public class NoPeekModule extends Module {
    }
 
    private boolean shouldObfuscate(String command) {
-      return (command.equals("/login") && this.loginSetting.getValue())
-         || (command.equals("/l") && this.lSetting.getValue())
-         || ((command.equals("/register") || command.equals("/reg")) && this.registerSetting.getValue());
+      // Minecraft commands are case-insensitive; an uppercase "/LOGIN" left the
+      // password fully visible before this normalization.
+      String normalized = command.toLowerCase(Locale.ROOT);
+      return (normalized.equals("/login") && this.loginSetting.getValue())
+         || (normalized.equals("/l") && this.lSetting.getValue())
+         || ((normalized.equals("/register") || normalized.equals("/reg")) && this.registerSetting.getValue());
    }
 
    private String obfuscationChar() {

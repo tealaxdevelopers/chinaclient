@@ -681,6 +681,9 @@ public class AutoTrapModule extends PlacementModule {
 
    @Override
    public List getPlacementPositions() {
+      if (this.isWorldUnavailable()) {
+         return Collections.emptyList();
+      }
       if (this.miningSupportMode) {
          return this.miningSupport.collectMiningPositions();
       }

@@ -1,18 +1,24 @@
 package dev.tealaxdev.china.client.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.gui.ScissorStack;
 import dev.tealaxdev.china.mixin.DynamicAtlasAllocatorAccessor;
 import dev.tealaxdev.china.mixin.GameRendererAccessor;
 import dev.tealaxdev.china.mixin.GuiItemAtlasAccessor;
 import dev.tealaxdev.china.mixin.GuiRenderStateAccessor;
 import dev.tealaxdev.china.mixin.GuiRendererAccessor;
+//#endif
 
 import com.mojang.blaze3d.platform.Lighting.Entry;
+//#if MC_1_21_11
+//#else
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
+//#endif
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -21,36 +27,65 @@ import java.awt.Color;
 import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import net.minecraft.client.gui.Font.DisplayMode;
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiItemAtlas;
 import net.minecraft.client.gui.render.GuiRenderer;
 import net.minecraft.client.gui.render.DynamicAtlasAllocator;
 import net.minecraft.client.gui.render.TextureSetup;
+//#endif
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.renderer.item.TrackingItemStackRenderState;
+//#endif
+//#if MC_1_21_11
+import net.minecraft.client.renderer.rendertype.RenderSetup;
+//#endif
 import net.minecraft.client.renderer.rendertype.RenderType;
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.renderer.state.gui.ColoredRectangleRenderState;
 import net.minecraft.client.renderer.state.gui.GuiItemRenderState;
 import net.minecraft.client.renderer.state.gui.GuiRenderState;
+//#endif
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+//#if MC_1_21_11
+//#else
 import org.joml.Matrix3f;
 import org.joml.Matrix3x2f;
+//#endif
 import org.joml.Matrix4f;
 
 public final class GuiDrawUtils implements ClientAccess {
    static final MeshBuffer quadBuffer = MeshBuffer.create();
    static final MeshBuffer lineBuffer = MeshBuffer.create();
+//#if MC_1_21_11
+   // 1.21.11 GUI quads are submitted before the vanilla GuiRenderer pass. The
+   // DEBUG_QUADS pipeline used previously keeps LEQUAL depth testing, so any
+   // depth value left by the world hides the whole Click GUI/HUD. Vanilla GUI
+   // uses RenderPipelines.GUI (NO_DEPTH_TEST + translucent blend); mirror that
+   // here instead of depending on the manual RenderUtils.clearDepth call.
+   private static final RenderType GUI_QUADS = RenderType.create(
+      "cnclient_gui_quads",
+      RenderSetup.builder(RenderPipelines.GUI).createRenderSetup()
+   );
+//#else
    private static final MeshBuffer itemBlitBuffer = MeshBuffer.create();
+//#endif
    static float lineWidth = 1.0F;
 
+//#if MC_1_21_11
+//#else
    static {
       itemBlitBuffer.setFormat(
          Mode.QUADS,
@@ -58,6 +93,7 @@ public final class GuiDrawUtils implements ClientAccess {
       );
    }
 
+//#endif
    public static void flush() {
       flush(true);
    }
@@ -123,6 +159,8 @@ public final class GuiDrawUtils implements ClientAccess {
    public static void drawItem(
       PoseStack poseStack, ItemStack stack, float x, float y, float z, boolean flushItemBuffers
    ) {
+//#if MC_1_21_11
+//#else
       // 26.1.2: ruta vanilla exacta (GuiGraphicsExtractor.item). El item se
       // resuelve con ItemDisplayContext.GUI y se registra en GuiRenderState;
       // GuiItemAtlas lo hornea a una textura de slot y el blit final se pinta
@@ -280,6 +318,7 @@ public final class GuiDrawUtils implements ClientAccess {
          return;
       }
 
+//#endif
       if (!stack.isEmpty()) {
          ItemStackRenderState renderState = new ItemStackRenderState();
          SubmitNodeStorage submitNodes = ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage();
@@ -327,15 +366,24 @@ public final class GuiDrawUtils implements ClientAccess {
             // caller's MatrixStack stays unbalanced for the rest of the frame.
             poseStack.popPose();
          }
+//#if MC_1_21_11
+//#else
       }
    }
+//#endif
 
+//#if MC_1_21_11
+         // popPose() runs in the shared finally above (both branches).
+//#else
    private static void drawItemDeferred(
       PoseStack poseStack, ItemStack stack, float x, float y, float z, boolean flushItemBuffers
    ) {
       if (stack.isEmpty()) {
          return;
+//#endif
       }
+//#if MC_1_21_11
+//#else
 
       ItemStackRenderState renderState = new ItemStackRenderState();
       ClientAccess.cnclientMinecraft.getItemModelResolver()
@@ -380,11 +428,25 @@ public final class GuiDrawUtils implements ClientAccess {
             throw new ReportedException(CrashReport.forThrowable(failure, "Rendering item"));
          }
       });
+//#endif
    }
 
    public static void drawDurabilityBar(
       PoseStack poseStack, ItemStack stack, float x, float y
    ) {
+//#if MC_1_21_11
+      if (stack.isBarVisible()) {
+         float barX = x + 2.0F;
+         float barY = y + 13.0F;
+         poseStack.translate(0.0F, 0.0F, 1.0F);
+         fillRect(
+            poseStack, barX, barY, barX + 13.0F, barY + 2.0F, Color.black
+         );
+         fillRect(
+            poseStack, barX, barY, barX + stack.getBarWidth(), barY + 1.0F, ARGB.opaque(stack.getBarColor())
+         );
+         poseStack.translate(0.0F, 0.0F, -1.0F);
+//#else
       // 26.1.2: misma matematica de rects que GuiGraphicsExtractor.itemBar
       // ((x+2, y+13) backdrop 13x2 negro + barra de color alta 1px con
       // getBarWidth()), pero via ColoredRectangleRenderState en GuiRenderState
@@ -393,7 +455,10 @@ public final class GuiDrawUtils implements ClientAccess {
       // tapados). El poseStack queda por firma; los rects son absolutos.
       if (!stack.isBarVisible()) {
          return;
+//#endif
       }
+//#if MC_1_21_11
+//#else
 
       GuiRenderState guiState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().guiRenderState;
       // The HUD widgets scale/translate their PoseStack (ResizableHudWidgetRenderer).
@@ -439,6 +504,7 @@ public final class GuiDrawUtils implements ClientAccess {
             null
          )
       );
+//#endif
    }
 
    public static void fillGradientRect(
@@ -485,9 +551,31 @@ public final class GuiDrawUtils implements ClientAccess {
    public static void drawText(
       PoseStack poseStack, String text, int x, int y, int color, boolean shadow
    ) {
+//#if MC_1_21_11
+      if (shadow) {
+
+         FontRenderer initializedFontRenderer = FontRenderer.INSTANCE;
+      }
+      ClientAccess.cnclientMinecraft.font
+         .drawInBatch(
+            text,
+            x,
+            y,
+            color,
+            shadow,
+            poseStack.last().pose(),
+            FontRenderer.INSTANCE
+               .getRenderer()
+               .getBufferSource(),
+            DisplayMode.NORMAL,
+            0,
+            15728880
+         );
+//#else
       FontRenderer.drawVanillaText(
          poseStack, text, x, y, color, shadow, DisplayMode.NORMAL
       );
+//#endif
    }
 
    public static void drawLineRect(
@@ -583,13 +671,21 @@ public final class GuiDrawUtils implements ClientAccess {
    }
 
    public static void flush(boolean flushText) {
+//#if MC_1_21_11
+      flush(GUI_QUADS, flushText);
+//#else
       flush(ClientRenderTypes.gui(), flushText);
+//#endif
    }
 
    public static void flush(RenderType quadRenderType, boolean flushText) {
+//#if MC_1_21_11
+      MeshDrawContext.setRenderType(quadRenderType);
+//#else
       MeshDrawContext.setRenderType(
          quadRenderType
       );
+//#endif
       quadBuffer.draw();
       MeshDrawContext.setRenderType(
          ClientRenderTypes.worldLines()
@@ -602,3 +698,4 @@ public final class GuiDrawUtils implements ClientAccess {
    }
 
 }
+

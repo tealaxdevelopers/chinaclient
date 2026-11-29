@@ -21,6 +21,13 @@ public final class RenderTargetUtils implements ClientAccess {
    }
 
    public static void restoreRenderTargets() {
+      // overrideRenderTargets can fail before it pushes a state (the
+      // levelrenderer framebuffer push happens first). Callers restore from a
+      // finally block, so an empty deque must be a no-op instead of throwing
+      // NoSuchElementException and masking the original failure.
+      if (savedTargets.isEmpty()) {
+         return;
+      }
       TargetState previous = savedTargets.pop();
       popFramebuffer();
       setMainRenderTarget(previous.mainTarget());

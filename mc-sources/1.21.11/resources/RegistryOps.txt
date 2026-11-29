@@ -1,0 +1,27 @@
+Compiled from "RegistryOps.java"
+public class net.minecraft.resources.RegistryOps<T> extends net.minecraft.resources.DelegatingOps<T> {
+  private final net.minecraft.resources.RegistryOps$RegistryInfoLookup lookupProvider;
+  public static <T> net.minecraft.resources.RegistryOps<T> create(com.mojang.serialization.DynamicOps<T>, net.minecraft.core.HolderLookup$Provider);
+  public static <T> net.minecraft.resources.RegistryOps<T> create(com.mojang.serialization.DynamicOps<T>, net.minecraft.resources.RegistryOps$RegistryInfoLookup);
+  public static <T> com.mojang.serialization.Dynamic<T> injectRegistryContext(com.mojang.serialization.Dynamic<T>, net.minecraft.core.HolderLookup$Provider);
+  private net.minecraft.resources.RegistryOps(com.mojang.serialization.DynamicOps<T>, net.minecraft.resources.RegistryOps$RegistryInfoLookup);
+  public <U> net.minecraft.resources.RegistryOps<U> withParent(com.mojang.serialization.DynamicOps<U>);
+  public <E> java.util.Optional<net.minecraft.core.HolderOwner<E>> owner(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends E>>);
+  public <E> java.util.Optional<net.minecraft.core.HolderGetter<E>> getter(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends E>>);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public static <E, O> com.mojang.serialization.codecs.RecordCodecBuilder<O, net.minecraft.core.HolderGetter<E>> retrieveGetter(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends E>>);
+  public static <E, O> com.mojang.serialization.codecs.RecordCodecBuilder<O, net.minecraft.core.Holder$Reference<E>> retrieveElement(net.minecraft.resources.ResourceKey<E>);
+  private static net.minecraft.core.Holder$Reference method_46633(java.lang.Object);
+  private static com.mojang.serialization.DataResult method_46630(net.minecraft.resources.ResourceKey, net.minecraft.resources.ResourceKey, com.mojang.serialization.DynamicOps);
+  private static java.lang.String method_49414();
+  private static com.mojang.serialization.DataResult method_46638(net.minecraft.resources.ResourceKey);
+  private static java.lang.String method_49416(net.minecraft.resources.ResourceKey);
+  private static java.util.Optional method_46629(net.minecraft.resources.ResourceKey, net.minecraft.resources.RegistryOps$RegistryInfo);
+  private static net.minecraft.core.HolderGetter method_46635(java.lang.Object);
+  private static com.mojang.serialization.DataResult method_46631(net.minecraft.resources.ResourceKey, com.mojang.serialization.DynamicOps);
+  private static java.lang.String method_49415();
+  private static com.mojang.serialization.DataResult method_46639(net.minecraft.resources.ResourceKey);
+  private static java.lang.String method_49417(net.minecraft.resources.ResourceKey);
+  private static com.mojang.serialization.DataResult method_46626(net.minecraft.resources.RegistryOps$RegistryInfo);
+}

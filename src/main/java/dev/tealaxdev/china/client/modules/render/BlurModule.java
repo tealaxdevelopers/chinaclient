@@ -5,7 +5,10 @@ import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+//#endif
 import dev.tealaxdev.china.client.render.MaskShaderRenderer;
 import dev.tealaxdev.china.client.utils.FloatAnimation;
 import dev.tealaxdev.china.client.render.RenderUtils;
@@ -82,29 +85,51 @@ public class BlurModule extends Module {
       if (dev.tealaxdev.china.pb.PbConfig.get().isServer()) {
          return;
       }
+//#if MC_1_21_11
+      if (RenderUtils.isVulkan()) {
+         return;
+      }
+//#else
+//#endif
       Screen currentScreen = ClientAccess.cnclientMinecraft.screen;
       if (isBlurExcluded(currentScreen)) {
          return;
       }
       (RenderUtils.getEntityBuffers()).endBatch();
       Runnable drawFullscreenMask = () -> {
+//#if MC_1_21_11
+         RenderUtils renderer = RenderUtils.INSTANCE;
+//#else
+//#endif
          float width = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledWidth();
          float height = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledHeight();
+//#if MC_1_21_11
+
+         renderer.fillRect(
+            poseStack, 0.0F, 0.0F, width, height, 9999, -1
+         );
+//#else
          // Must go through the client quad buffer: the mask capture only sees
          // GuiDeferredDraws submits, and an immediate Tesselator draw during the
          // extract phase is discarded before the mask is read.
          GuiDrawUtils.fillRect(poseStack, 0.0F, 0.0F, width, height, -1);
          GuiDrawUtils.flush();
+//#endif
       };
 
       float radius = this.getRadius();
       FloatAnimation animationCapture = this.openingAnimation;
 
+//#if MC_1_21_11
+      MaskShaderRenderer.renderBlur(
+//#else
       // Drain anything still buffered so only the mask quad enters the capture.
       GuiDrawUtils.flush();
       MaskShaderRenderer.renderBackgroundBlur(
+//#endif
          drawFullscreenMask, radius * animationCapture.getValue()
       );
    }
 
 }
+

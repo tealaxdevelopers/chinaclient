@@ -1,0 +1,32 @@
+Compiled from "RegistryDataLoader.java"
+public class net.minecraft.resources.RegistryDataLoader {
+  private static final org.slf4j.Logger LOGGER;
+  private static final java.util.Comparator<net.minecraft.resources.ResourceKey<?>> ERROR_KEY_COMPARATOR;
+  public static final java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>> WORLDGEN_REGISTRIES;
+  public static final java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>> DIMENSION_REGISTRIES;
+  public static final java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>> SYNCHRONIZED_REGISTRIES;
+  public net.minecraft.resources.RegistryDataLoader();
+  public static java.util.concurrent.CompletableFuture<net.minecraft.core.RegistryAccess$Frozen> load(net.minecraft.server.packs.resources.ResourceManager, java.util.List<net.minecraft.core.HolderLookup$RegistryLookup<?>>, java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>>, java.util.concurrent.Executor);
+  public static java.util.concurrent.CompletableFuture<net.minecraft.core.RegistryAccess$Frozen> load(java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.minecraft.resources.RegistryDataLoader$NetworkedRegistryData>, net.minecraft.server.packs.resources.ResourceProvider, java.util.List<net.minecraft.core.HolderLookup$RegistryLookup<?>>, java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>>, java.util.concurrent.Executor);
+  private static java.util.concurrent.CompletableFuture<net.minecraft.core.RegistryAccess$Frozen> load(net.minecraft.resources.RegistryDataLoader$LoaderFactory, java.util.List<net.minecraft.core.HolderLookup$RegistryLookup<?>>, java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>>, java.util.concurrent.Executor);
+  private static net.minecraft.resources.RegistryOps$RegistryInfoLookup createContext(java.util.List<net.minecraft.core.HolderLookup$RegistryLookup<?>>, java.util.List<net.minecraft.resources.RegistryLoadTask<?>>);
+  private static <T> net.minecraft.resources.RegistryOps$RegistryInfo<T> createInfoForContextRegistry(net.minecraft.core.HolderLookup$RegistryLookup<T>);
+  private static net.minecraft.ReportedException logErrors(java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  private static void printFullDetailsToLog(java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  private static net.minecraft.ReportedException createReportWithBriefInfo(java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  private static java.lang.String lambda$createReportWithBriefInfo$0(java.util.Map) throws java.lang.Exception;
+  private static void lambda$createReportWithBriefInfo$1(java.lang.StringBuilder, java.util.Map$Entry);
+  private static void lambda$printFullDetailsToLog$2(java.io.PrintWriter, java.util.Map$Entry);
+  private static void lambda$printFullDetailsToLog$3(java.io.PrintWriter, java.util.Map$Entry);
+  private static net.minecraft.resources.Identifier lambda$printFullDetailsToLog$1(java.util.Map$Entry);
+  private static net.minecraft.resources.Identifier lambda$printFullDetailsToLog$0(java.util.Map$Entry);
+  private static void lambda$createContext$1(java.util.Map, net.minecraft.resources.RegistryLoadTask);
+  private static void lambda$createContext$0(java.util.Map, net.minecraft.core.HolderLookup$RegistryLookup);
+  private static java.util.concurrent.CompletionStage lambda$load$5(java.util.concurrent.CompletableFuture);
+  private static java.util.concurrent.CompletableFuture lambda$load$0(java.util.List, net.minecraft.resources.RegistryDataLoader$LoaderFactory, java.util.List, java.util.concurrent.Executor);
+  private static net.minecraft.core.RegistryAccess$Frozen lambda$load$2(java.util.List, java.util.Map, java.lang.Void);
+  private static java.util.stream.Stream lambda$load$4(java.util.Map, net.minecraft.resources.RegistryLoadTask);
+  private static boolean lambda$load$3(java.util.Map, net.minecraft.resources.RegistryLoadTask);
+  private static net.minecraft.resources.RegistryLoadTask lambda$load$1(net.minecraft.resources.RegistryDataLoader$LoaderFactory, java.util.Map, net.minecraft.resources.RegistryDataLoader$RegistryData);
+  static {};
+}

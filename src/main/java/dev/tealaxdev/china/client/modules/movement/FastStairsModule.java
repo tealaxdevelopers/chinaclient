@@ -62,7 +62,10 @@ public class FastStairsModule extends Module {
       if (!this.hasNearbyStairs(playerPosition.above()) || this.capturedSpeed < 20.0F) {
          return;
       }
-      if (this.jumpTimer.hasElapsedAndReset(150L)) {
+      // hasElapsedAndReset() only allows a jump once the 150ms cooldown has
+      // filled. The inverted check skipped the jump exactly when it was due
+      // and requested one on every following tick instead.
+      if (!this.jumpTimer.hasElapsedAndReset(150L)) {
          return;
       }
       ClientContext.inputOverrides.requestJump(true);

@@ -1,0 +1,16 @@
+Compiled from "ClientboundChangeDifficultyPacket.java"
+public final class net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  private final net.minecraft.world.Difficulty difficulty;
+  private final boolean locked;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket(net.minecraft.world.Difficulty, boolean);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.world.Difficulty difficulty();
+  public boolean locked();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

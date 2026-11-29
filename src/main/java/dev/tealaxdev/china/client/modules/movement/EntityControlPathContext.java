@@ -17,7 +17,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.level.Level;
+//#endif
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
@@ -32,11 +35,19 @@ final class EntityControlPathContext {
    private final int minY;
    private final long pointer;
    private long lastCullMillis = System.currentTimeMillis();
+//#if MC_1_21_11
    private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
          Thread thread = new Thread(task, "cnclient entity pathfinder");
          thread.setDaemon(true);
          return thread;
       });
+//#else
+   private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
+         Thread thread = new Thread(task, "cnclient entity pathfinder");
+         thread.setDaemon(true);
+         return thread;
+      });
+//#endif
 
    // shortcut: the bundled Baritone uses the Nether-only native API, adapt this boundary when its distribution changes.
    static boolean isSupported() {
@@ -53,6 +64,9 @@ final class EntityControlPathContext {
       this.minY = level.getMinY();
       long created;
       try {
+//#if MC_1_21_11
+         created = NetherPathfinder.newContext(0L);
+//#else
          int dimensionId = level.dimension().equals(Level.NETHER)
             ? NetherPathfinder.DIMENSION_NETHER
             : level.dimension().equals(Level.END)
@@ -63,6 +77,7 @@ final class EntityControlPathContext {
             contextHeight = Math.min(contextHeight, 128);
          }
          created = NetherPathfinder.newContext(0L, null, dimensionId, contextHeight, false);
+//#endif
       } catch (Throwable failure) {
          created = 0L;
       }
@@ -74,8 +89,13 @@ final class EntityControlPathContext {
    }
 
    void loadChunks(ChunkPos center) {
+//#if MC_1_21_11
+      for (int x = center.x - 40; x <= center.x + 40; x++) {
+         for (int z = center.z - 40; z <= center.z + 40; z++) {
+//#else
       for (int x = center.x() - 40; x <= center.x() + 40; x++) {
          for (int z = center.z() - 40; z <= center.z() + 40; z++) {
+//#endif
             this.loadChunk(x, z);
          }
       }
@@ -123,7 +143,11 @@ final class EntityControlPathContext {
          this.lastCullMillis = System.currentTimeMillis();
          this.executor.execute(() -> {
             try {
+//#if MC_1_21_11
+               NetherPathfinder.cullFarChunks(this.pointer, center.x, center.z, 5000);
+//#else
                NetherPathfinder.cullFarChunks(this.pointer, center.x(), center.z(), 5000);
+//#endif
             } catch (Throwable failure) {
             }
          });
@@ -136,7 +160,11 @@ final class EntityControlPathContext {
       return CompletableFuture.supplyAsync(() -> {
          PathSegment path;
          try {
+//#if MC_1_21_11
+            path = NetherPathfinder.pathFind(this.pointer, from.getX(), fromY, from.getZ(), to.getX(), toY, to.getZ(), true, false, 10000, true);
+//#else
             path = NetherPathfinder.pathFind(this.pointer, from.getX(), fromY, from.getZ(), to.getX(), toY, to.getZ(), true, false, 10000, true, 8.0D);
+//#endif
          } catch (Throwable failure) {
             return null;
          }
@@ -189,7 +217,11 @@ final class EntityControlPathContext {
       int y = position.getY() - this.minY;
       if (y >= 0 && y < 128) {
          try {
+//#if MC_1_21_11
+            long chunk = NetherPathfinder.getChunkPointer(this.pointer, position.getX() >> 4, position.getZ() >> 4);
+//#else
             long chunk = NetherPathfinder.getChunk(this.pointer, position.getX() >> 4, position.getZ() >> 4);
+//#endif
             if (chunk != 0L) {
                Octree.setBlock(chunk, position.getX() & 15, y, position.getZ() & 15, solid);
             }
@@ -200,7 +232,11 @@ final class EntityControlPathContext {
 
    private void packChunk(LevelChunk chunk) {
       try {
+//#if MC_1_21_11
+         long nativeChunk = NetherPathfinder.getOrCreateChunk(this.pointer, chunk.getPos().x, chunk.getPos().z);
+//#else
          long nativeChunk = NetherPathfinder.allocateAndInsertChunk(this.pointer, chunk.getPos().x(), chunk.getPos().z());
+//#endif
          if (nativeChunk == 0L) {
             return;
          }
@@ -245,3 +281,4 @@ final class EntityControlPathContext {
    record Route(List<Node> nodes, boolean finished) {
    }
 }
+

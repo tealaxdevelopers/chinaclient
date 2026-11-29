@@ -1,0 +1,11 @@
+Compiled from "ModelFeatureRenderer.java"
+public final class net.minecraft.client.renderer.feature.ModelFeatureRenderer$CrumblingOverlay extends java.lang.Record {
+  private final int progress;
+  private final com.mojang.blaze3d.vertex.PoseStack$Pose cameraPose;
+  public net.minecraft.client.renderer.feature.ModelFeatureRenderer$CrumblingOverlay(int, com.mojang.blaze3d.vertex.PoseStack$Pose);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int progress();
+  public com.mojang.blaze3d.vertex.PoseStack$Pose cameraPose();
+}

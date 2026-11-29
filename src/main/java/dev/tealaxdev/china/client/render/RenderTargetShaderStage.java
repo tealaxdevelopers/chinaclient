@@ -93,14 +93,21 @@ public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
       RenderTargetUtils.overrideRenderTargets(
          this.outputTarget
       );
-
-      int inputTextureId = ((GlTexture)inputTarget.getColorTexture()).glId();
-      ShaderStageRenderState state = ShaderStageRenderState.INSTANCE;
-      state.configure(this, inputTextureId);
-      RenderStateManager.runWithStates(
-         this::drawFullscreenQuad,
-         ShaderStageRenderState.INSTANCE
-      );
-      RenderTargetUtils.restoreRenderTargets();
+      // The target swap must be undone even when the GL texture cast,
+      // uniform setup or the fullscreen draw throws. Without finally the
+      // savedTargets deque and the levelRenderer framebuffer stack stay
+      // unbalanced and every later draw keeps rendering into outputTarget.
+      // PostProcessShaderPass.renderToTarget already follows this contract.
+      try {
+         int inputTextureId = ((GlTexture)inputTarget.getColorTexture()).glId();
+         ShaderStageRenderState state = ShaderStageRenderState.INSTANCE;
+         state.configure(this, inputTextureId);
+         RenderStateManager.runWithStates(
+            this::drawFullscreenQuad,
+            ShaderStageRenderState.INSTANCE
+         );
+      } finally {
+         RenderTargetUtils.restoreRenderTargets();
+      }
    }
 }

@@ -130,8 +130,13 @@ public final class ObstaclePasserModule extends Module {
       ChunkPos capturedChunk = ClientAccess.cnclientMinecraft.player.chunkPosition();
 
       if (!ChunkPos.rangeClosed(capturedChunk, 2).allMatch(chunk -> {
+//#if MC_1_21_11
+         int chunkZ = chunk.z;
+         int chunkX = chunk.x;
+//#else
          int chunkZ = chunk.z();
          int chunkX = chunk.x();
+//#endif
          return chunkSource.hasChunk(chunkX, chunkZ);
       })) {
          if (this.onlyLoadedSetting.getValue()) {
@@ -490,3 +495,4 @@ public final class ObstaclePasserModule extends Module {
       this.alignSetting.setChangeCallback(() -> this.alignmentDirection = null);
    }
 }
+

@@ -3,17 +3,26 @@ package dev.tealaxdev.china.client.render;
 import com.mojang.blaze3d.pipeline.BlendFunction;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderPipeline.Snippet;
+//#if MC_1_21_11
+import com.mojang.blaze3d.platform.DepthTestFunction;
+//#else
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.platform.CompareOp;
 import java.util.Optional;
+//#endif
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import net.minecraft.client.renderer.RenderPipelines;
+//#if MC_1_21_11
+//#else
 import net.minecraft.resources.Identifier;
+//#endif
 
 public final class ClientRenderPipelines {
+//#if MC_1_21_11
+//#else
    private static final DepthStencilState LEQUAL_DEPTH_STENCIL =
       new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true);
    private static final DepthStencilState NO_DEPTH_STENCIL =
@@ -42,6 +51,7 @@ public final class ClientRenderPipelines {
       new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, 1.0F, -500000.0F);
    private static final DepthStencilState EQUAL_NO_WRITE_BIAS_STENCIL =
       new DepthStencilState(CompareOp.EQUAL, false, 1.0F, -500000.0F);
+//#endif
    public static final Snippet POSITION_TEX_COLOR_SNIPPET = RenderPipeline.builder(
          RenderPipelines.GUI_TEXTURED_SNIPPET
       )
@@ -53,7 +63,11 @@ public final class ClientRenderPipelines {
       )
       .withVertexShader("core/gui")
       .withFragmentShader("core/gui")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, Mode.LINES)
       .buildSnippet();
    public static final Snippet WORLD_LINES_SNIPPET = RenderPipeline.builder(
@@ -61,7 +75,11 @@ public final class ClientRenderPipelines {
       )
       .withVertexShader("core/cnclient_lines_smooth")
       .withFragmentShader("core/cnclient_lines_smooth")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH, Mode.LINES)
       .withCull(false)
       .buildSnippet();
@@ -70,7 +88,11 @@ public final class ClientRenderPipelines {
       )
       .withVertexShader("core/gui")
       .withFragmentShader("core/gui")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.TRIANGLES)
       .buildSnippet();
    public static final Snippet GUI_TRIANGLE_STRIP_SNIPPET = RenderPipeline.builder(
@@ -78,15 +100,26 @@ public final class ClientRenderPipelines {
       )
       .withVertexShader("core/gui")
       .withFragmentShader("core/gui")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.TRIANGLE_STRIP)
       .buildSnippet();
    public static final RenderPipeline POSITION_TEX_COLOR = RenderPipeline.builder(
          POSITION_TEX_COLOR_SNIPPET
       )
       .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR, Mode.QUADS)
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+//#else
       .withDepthStencilState(LEQUAL_DEPTH_STENCIL)
+//#endif
       .withLocation("pipeline/cnclient_pos_tex_color")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
       .build();
    // Fix upstream 2fec97aa (inconsistencias del font renderer mio): pipeline dedicado para la
@@ -95,33 +128,58 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline FONT = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
       .withLocation("pipeline/cnclient_font")
       .withCull(false)
+//#endif
       .build();
    public static final RenderPipeline ENTITY_SOLID_TRANSLUCENT = RenderPipeline.builder(
          RenderPipelines.ENTITY_SNIPPET
       )
+//#if MC_1_21_11
+      .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, Mode.QUADS)
+//#else
       .withVertexFormat(DefaultVertexFormat.ENTITY, Mode.QUADS)
+//#endif
       .withLocation("pipeline/entity_solid_transparent")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withSampler("Sampler1")
       .build();
    public static final RenderPipeline ENTITY_CUTOUT_NO_CULL_TRANSLUCENT = RenderPipeline.builder(
          RenderPipelines.ENTITY_SNIPPET
       )
+//#if MC_1_21_11
+      .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, Mode.QUADS)
+//#else
       .withVertexFormat(DefaultVertexFormat.ENTITY, Mode.QUADS)
+//#endif
       .withLocation("pipeline/entity_cutout_no_cull_transparent")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withSampler("Sampler1")
       .withCull(false)
       .build();
    public static final RenderPipeline ARMOR_CUTOUT_NO_CULL_TRANSLUCENT = RenderPipeline.builder(
          RenderPipelines.ENTITY_SNIPPET
       )
+//#if MC_1_21_11
+      .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, Mode.QUADS)
+//#else
       .withVertexFormat(DefaultVertexFormat.ENTITY, Mode.QUADS)
+//#endif
       .withLocation("pipeline/armor_cutout_no_cull_transparent")
       .withShaderDefine("ALPHA_CUTOUT", 0.1F)
       .withSampler("Sampler1")
       .withCull(false)
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .build();
    public static final RenderPipeline GUI_LINES = RenderPipeline.builder(
          GUI_LINES_SNIPPET
@@ -133,6 +191,19 @@ public final class ClientRenderPipelines {
       )
       .withLocation("pipeline/gui_trigs")
       .build();
+//#if MC_1_21_11
+   public static final RenderPipeline FONT = RenderPipeline.builder(RenderPipelines.GUI_TEXTURED_SNIPPET)
+      .withLocation("pipeline/cnclient_font")
+      .withCull(false)
+      .build();
+   public static final RenderPipeline WORLD_TAG_QUADS = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+      .withLocation("pipeline/cnclient_world_tag_quads")
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withDepthWrite(false)
+      .withCull(false)
+      .build();
+//#else
+//#endif
    public static final RenderPipeline GUI_TRIANGLE_STRIP = RenderPipeline.builder(
          GUI_TRIANGLE_STRIP_SNIPPET
       )
@@ -142,6 +213,10 @@ public final class ClientRenderPipelines {
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
       .withLocation("pipeline/world_fill_pipeline")
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withDepthStencilState(NO_DEPTH_WRITE_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
       .withCull(false)
@@ -152,47 +227,97 @@ public final class ClientRenderPipelines {
       .withLocation("pipeline/cnclient_world_tag_quads")
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthWrite(true)
+//#else
+//#endif
       .build();
    public static final RenderPipeline WORLD_FILL_LIGHTNING = RenderPipeline.builder(
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
       .withLocation("pipeline/world_fill_light_pipeline")
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.LIGHTNING)
+//#else
       .withDepthStencilState(NO_DEPTH_WRITE_STENCIL)
       .withColorTargetState(LIGHTNING_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthWrite(true)
+//#else
+//#endif
       .build();
    public static final RenderPipeline WORLD_FILL_DEPTH = RenderPipeline.builder(
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
       .withLocation("pipeline/world_fill_depth_pipeline")
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withDepthStencilState(LEQUAL_DEPTH_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthWrite(true)
+//#else
+//#endif
       .build();
    public static final RenderPipeline WORLD_LINES = RenderPipeline.builder(
          WORLD_LINES_SNIPPET
       )
       .withLocation("pipeline/world_lines_pipeline")
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withDepthStencilState(NO_DEPTH_WRITE_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthWrite(true)
+//#else
+//#endif
       .build();
    public static final RenderPipeline WORLD_LINES_LIGHTNING = RenderPipeline.builder(
          WORLD_LINES_SNIPPET
       )
       .withLocation("pipeline/world_lines_light_pipeline")
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.LIGHTNING)
+//#else
       .withDepthStencilState(NO_DEPTH_WRITE_STENCIL)
       .withColorTargetState(LIGHTNING_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthWrite(true)
+//#else
+//#endif
       .build();
    public static final RenderPipeline WORLD_LINES_DEPTH = RenderPipeline.builder(
          WORLD_LINES_SNIPPET
       )
       .withLocation("pipeline/world_lines_pipeline")
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withDepthStencilState(LEQUAL_DEPTH_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthWrite(true)
+//#else
+//#endif
       .build();
    public static final RenderPipeline WORLD_LINE_STRIP = RenderPipeline.builder(
          WORLD_LINES_SNIPPET
@@ -201,9 +326,18 @@ public final class ClientRenderPipelines {
       .withFragmentShader("core/position_color")
       .withLocation("pipeline/world_lines_pipeline")
       .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.DEBUG_LINE_STRIP)
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withDepthStencilState(NO_DEPTH_WRITE_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthWrite(true)
+//#else
+//#endif
       .build();
    public static final RenderPipeline ENTITY_SHADER = RenderPipeline.builder(
          RenderPipelines.ENTITY_SNIPPET
@@ -212,8 +346,13 @@ public final class ClientRenderPipelines {
       .withLocation("pipeline/entity_shader_pipeline")
       .withVertexShader("core/position")
       .withFragmentShader("core/position")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
       .withDepthStencilState(NO_DEPTH_STENCIL)
+//#endif
       .withCull(false)
       .build();
    public static final RenderPipeline BLIT_TRANSLUCENT = RenderPipeline.builder(
@@ -223,8 +362,14 @@ public final class ClientRenderPipelines {
       .withVertexShader("core/screenquad")
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
+//#if MC_1_21_11
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
       .build();
    public static final RenderPipeline BLIT_LIGHTNING = RenderPipeline.builder(
@@ -234,8 +379,14 @@ public final class ClientRenderPipelines {
       .withVertexShader("core/screenquad")
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
+//#if MC_1_21_11
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.LIGHTNING)
+//#else
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(LIGHTNING_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
       .build();
    public static final RenderPipeline BLIT_PREMULTIPLIED_ALPHA = RenderPipeline.builder(
@@ -245,8 +396,14 @@ public final class ClientRenderPipelines {
       .withVertexShader("core/screenquad")
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
+//#if MC_1_21_11
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA)
+//#else
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(PREMULTIPLIED_ALPHA_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
       .build();
    public static final RenderPipeline BLIT_NO_BLEND = RenderPipeline.builder(
@@ -256,8 +413,14 @@ public final class ClientRenderPipelines {
       .withVertexShader("core/screenquad")
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
+//#if MC_1_21_11
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withoutBlend()
+//#else
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(ColorTargetState.DEFAULT)
+//#endif
       .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
       .build();
    public static final RenderPipeline AMBIENCE = RenderPipeline.builder(
@@ -268,7 +431,12 @@ public final class ClientRenderPipelines {
       .withFragmentShader("core/cnclient_lightmap")
       .withUniform("LightmapInfo", UniformType.UNIFORM_BUFFER)
       .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+//#if MC_1_21_11
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+//#else
       .withDepthStencilState(NO_DEPTH_STENCIL)
+//#endif
       .build();
    public static final RenderPipeline OCCLUSION = RenderPipeline.builder(
 
@@ -278,7 +446,12 @@ public final class ClientRenderPipelines {
       .withFragmentShader("core/cnclient_occlusion")
       .withUniform("LightmapInfo", UniformType.UNIFORM_BUFFER)
       .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+//#if MC_1_21_11
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+//#else
       .withDepthStencilState(NO_DEPTH_STENCIL)
+//#endif
       .build();
    public static final RenderPipeline SHINE_GLINT = RenderPipeline.builder(
          RenderPipelines.MATRICES_PROJECTION_SNIPPET,
@@ -289,21 +462,43 @@ public final class ClientRenderPipelines {
       .withVertexShader("core/glint")
       .withFragmentShader("core/glint")
       .withSampler("Sampler0")
+//#if MC_1_21_11
+      .withDepthWrite(false)
+//#else
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.GLINT)
+//#else
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(GLINT_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.POSITION_TEX, Mode.QUADS)
       .build();
    public static final RenderPipeline NAMETAG_ITEM = RenderPipeline.builder(
          RenderPipelines.MATRICES_FOG_LIGHT_DIR_SNIPPET
       )
       .withLocation("pipeline/cnclient_nametag_item")
+//#if MC_1_21_11
+      .withVertexShader("core/rendertype_item_entity_translucent_cull")
+      .withFragmentShader("core/rendertype_item_entity_translucent_cull")
+//#else
       .withVertexShader(new Identifier("cnclient", "core/item_nolight"))
       .withFragmentShader("core/item")
+//#endif
       .withSampler("Sampler0")
       .withSampler("Sampler2")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withVertexFormat(DefaultVertexFormat.NEW_ENTITY, Mode.QUADS)
+      .withDepthBias(1.0F, -500000.0F)
+//#else
       .withVertexFormat(DefaultVertexFormat.ENTITY, Mode.QUADS)
       .withDepthStencilState(LEQUAL_NO_WRITE_DEPTH_STENCIL)
       .build();
@@ -335,6 +530,7 @@ public final class ClientRenderPipelines {
       .withShaderDefine("ALPHA_CUTOUT", 0.1F)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
       .withDepthStencilState(LEQUAL_NO_WRITE_DEPTH_STENCIL)
+//#endif
       .build();
    public static final RenderPipeline NAMETAG_ITEM_ENTITY = RenderPipeline.builder(
          RenderPipelines.ENTITY_SNIPPET
@@ -342,6 +538,9 @@ public final class ClientRenderPipelines {
       .withLocation("pipeline/cnclient_nametag_item_entity")
       .withShaderDefine("ALPHA_CUTOUT", 0.1F)
       .withSampler("Sampler1")
+//#if MC_1_21_11
+      .withBlend(BlendFunction.TRANSLUCENT)
+//#else
       .withColorTargetState(ColorTargetState.DEFAULT)
       .withCull(false)
       .withDepthStencilState(DepthStencilState.DEFAULT)
@@ -353,8 +552,13 @@ public final class ClientRenderPipelines {
       .withShaderDefine("ALPHA_CUTOUT", 0.1F)
       .withSampler("Sampler1")
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthBias(1.0F, -500000.0F)
+//#else
       .withDepthStencilState(LEQUAL_NO_WRITE_DEPTH_STENCIL)
+//#endif
       .build();
    public static final RenderPipeline NAMETAG_ITEM_GLINT = RenderPipeline.builder(
          RenderPipelines.MATRICES_PROJECTION_SNIPPET,
@@ -365,10 +569,23 @@ public final class ClientRenderPipelines {
       .withVertexShader("core/glint")
       .withFragmentShader("core/glint")
       .withSampler("Sampler0")
+//#if MC_1_21_11
+      .withDepthWrite(false)
+//#else
+//#endif
       .withCull(false)
+//#if MC_1_21_11
+      .withDepthTestFunction(DepthTestFunction.EQUAL_DEPTH_TEST)
+      .withBlend(BlendFunction.GLINT)
+//#else
       .withDepthStencilState(EQUAL_NO_WRITE_DEPTH_STENCIL)
       .withColorTargetState(GLINT_COLOR_TARGET)
+//#endif
       .withVertexFormat(DefaultVertexFormat.POSITION_TEX, Mode.QUADS)
+//#if MC_1_21_11
+      .withDepthBias(1.0F, -500000.0F)
+//#else
+//#endif
       .build();
 
    public static boolean isGlint(RenderPipeline pipeline) {
@@ -378,7 +595,11 @@ public final class ClientRenderPipelines {
    }
 
    public static RenderPipeline getNameTagItemPipeline(RenderPipeline pipeline) {
+//#if MC_1_21_11
+      if (pipeline == RenderPipelines.ITEM_ENTITY_TRANSLUCENT_CULL) {
+//#else
       if (pipeline == RenderPipelines.ENTITY_TRANSLUCENT_CULL) {
+//#endif
          return NAMETAG_ITEM;
       }
       if (pipeline == RenderPipelines.GLINT) {
@@ -386,11 +607,20 @@ public final class ClientRenderPipelines {
       }
       if (pipeline == RenderPipelines.ENTITY_SOLID
          || pipeline == RenderPipelines.ENTITY_CUTOUT
+//#if MC_1_21_11
+         || pipeline == RenderPipelines.ENTITY_CUTOUT_NO_CULL
+         || pipeline == RenderPipelines.ENTITY_CUTOUT_NO_CULL_Z_OFFSET
+         || pipeline == RenderPipelines.ENTITY_SMOOTH_CUTOUT
+         || pipeline == RenderPipelines.ENTITY_TRANSLUCENT) {
+//#else
          || pipeline == RenderPipelines.ENTITY_CUTOUT
          || pipeline == RenderPipelines.ENTITY_CUTOUT_Z_OFFSET
          || pipeline == RenderPipelines.ENTITY_CUTOUT_DISSOLVE) {
+//#endif
          return NAMETAG_ITEM_ENTITY;
       }
+//#if MC_1_21_11
+//#else
       if (pipeline == RenderPipelines.ENTITY_TRANSLUCENT) {
          return NAMETAG_ITEM_ENTITY_TRANSLUCENT;
       }
@@ -400,6 +630,8 @@ public final class ClientRenderPipelines {
       if (pipeline == RenderPipelines.ITEM_TRANSLUCENT) {
          return NAMETAG_ITEM_TRANSLUCENT;
       }
+//#endif
       return null;
    }
 }
+

@@ -1,0 +1,18 @@
+Compiled from "RenderSetup.java"
+public final class net.minecraft.client.renderer.rendertype.RenderSetup {
+  public final com.mojang.blaze3d.pipeline.RenderPipeline pipeline;
+  public final java.util.Map<java.lang.String, net.minecraft.client.renderer.rendertype.RenderSetup$TextureBinding> textures;
+  public final net.minecraft.client.renderer.rendertype.TextureTransform textureTransform;
+  public final net.minecraft.client.renderer.rendertype.OutputTarget outputTarget;
+  final net.minecraft.client.renderer.rendertype.RenderSetup$OutlineProperty outlineProperty;
+  public final boolean useLightmap;
+  public final boolean useOverlay;
+  final boolean affectsCrumbling;
+  public final boolean sortOnUpload;
+  public final int bufferSize;
+  public final net.minecraft.client.renderer.rendertype.LayeringTransform layeringTransform;
+  public net.minecraft.client.renderer.rendertype.RenderSetup(com.mojang.blaze3d.pipeline.RenderPipeline, java.util.Map<java.lang.String, net.minecraft.client.renderer.rendertype.RenderSetup$TextureBinding>, boolean, boolean, net.minecraft.client.renderer.rendertype.LayeringTransform, net.minecraft.client.renderer.rendertype.OutputTarget, net.minecraft.client.renderer.rendertype.TextureTransform, net.minecraft.client.renderer.rendertype.RenderSetup$OutlineProperty, boolean, boolean, int);
+  public java.lang.String toString();
+  public static net.minecraft.client.renderer.rendertype.RenderSetup$RenderSetupBuilder builder(com.mojang.blaze3d.pipeline.RenderPipeline);
+  public java.util.Map<java.lang.String, net.minecraft.client.renderer.rendertype.RenderSetup$TextureAndSampler> getTextures();
+}

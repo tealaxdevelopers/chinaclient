@@ -1,0 +1,17 @@
+Compiled from "OutputTarget.java"
+public class net.minecraft.client.renderer.rendertype.OutputTarget {
+  private final java.lang.String name;
+  private final java.util.function.Supplier<com.mojang.blaze3d.pipeline.RenderTarget> renderTargetSupplier;
+  public static final net.minecraft.client.renderer.rendertype.OutputTarget MAIN_TARGET;
+  public static final net.minecraft.client.renderer.rendertype.OutputTarget OUTLINE_TARGET;
+  public static final net.minecraft.client.renderer.rendertype.OutputTarget WEATHER_TARGET;
+  public static final net.minecraft.client.renderer.rendertype.OutputTarget ITEM_ENTITY_TARGET;
+  public net.minecraft.client.renderer.rendertype.OutputTarget(java.lang.String, java.util.function.Supplier<com.mojang.blaze3d.pipeline.RenderTarget>);
+  public com.mojang.blaze3d.pipeline.RenderTarget getRenderTarget();
+  public java.lang.String toString();
+  private static com.mojang.blaze3d.pipeline.RenderTarget method_75922();
+  private static com.mojang.blaze3d.pipeline.RenderTarget method_75923();
+  private static com.mojang.blaze3d.pipeline.RenderTarget method_75924();
+  private static com.mojang.blaze3d.pipeline.RenderTarget method_75925();
+  static {};
+}

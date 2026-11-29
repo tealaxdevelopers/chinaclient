@@ -26,6 +26,7 @@ import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -40,10 +41,10 @@ public class SettingValueArgument implements ArgumentType, ClientAccess {
    private static String getEnumSuggestionName(Enum value) {
       if (value instanceof NamedEntry namedValue) {
          String displayName = namedValue.getName();
-         return displayName.toLowerCase();
+         return displayName.toLowerCase(Locale.ROOT);
       } else {
          String enumName = value.name();
-         return enumName.toLowerCase();
+         return enumName.toLowerCase(Locale.ROOT);
       }
    }
 

@@ -11,7 +11,7 @@ public class CrashReportMixin {
 
    @Inject(method = "getDetails(Ljava/lang/StringBuilder;)V", at = @At("TAIL"))
    public void appendClientCrashDetails(StringBuilder details, CallbackInfo callback) {
-      details.append("\n\n-- https://github.com/spectrumdevs/cnclient --\n");
+      details.append("\n\n-- https://github.com/tealaxdevelopers/chinaclient --\n");
       details.append("Details:\n");
       details.append("\tMagic: b9edAc3b3Ba4eD721B4efaEe\n\n");
    }

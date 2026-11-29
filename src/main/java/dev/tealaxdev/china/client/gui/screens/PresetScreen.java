@@ -11,7 +11,11 @@ import dev.tealaxdev.china.client.settings.options.PresetCategory;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.List;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 
 public final class PresetScreen extends ClientScreen {
    private final PresetListPanel listPanel = new PresetListPanel(this);
@@ -35,6 +39,8 @@ public final class PresetScreen extends ClientScreen {
    }
 
    @Override
+//#if MC_1_21_11
+//#else
    public void init() {
       super.init();
       // Preset list her ekran açılışında canlı dosyalardan yenilenir; bu sayede
@@ -44,8 +50,13 @@ public final class PresetScreen extends ClientScreen {
    }
 
    @Override
+//#endif
    public void renderContents(
+//#if MC_1_21_11
+      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#else
       GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#endif
    ) {
       this.fileDropHintAnimation
          .setTarget(
@@ -99,3 +110,4 @@ public final class PresetScreen extends ClientScreen {
    }
 
 }
+

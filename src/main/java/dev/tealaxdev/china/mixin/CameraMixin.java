@@ -1,7 +1,10 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_11
+//#else
 import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+//#endif
 import com.llamalad7.mixinextras.sugar.Local;
 import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
 import dev.tealaxdev.china.client.events.CameraSetupEvent;
@@ -14,8 +17,11 @@ import dev.tealaxdev.china.client.modules.render.FreeLookModule;
 import dev.tealaxdev.china.client.modules.player.FreecamModule;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.modules.render.ViewClipModule;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.modules.render.ViewModelModule;
 import dev.tealaxdev.china.client.modules.render.ZoomModule;
+//#endif
 import net.minecraft.client.Camera;
 import net.minecraft.util.Mth;
 import net.minecraft.world.attribute.EnvironmentAttributeProbe;
@@ -28,6 +34,10 @@ import org.joml.Vector3f;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+//#if MC_1_21_11
+import org.spongepowered.asm.mixin.Unique;
+//#else
+//#endif
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
@@ -38,12 +48,15 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(Camera.class)
 public abstract class CameraMixin {
+//#if MC_1_21_11
+//#else
    private float cnclient$alignPartialTick;
 
    @Inject(method = "alignWithEntity(F)V", at = @At("HEAD"))
    private void captureAlignPartialTick(float partialTick, CallbackInfo callback) {
       this.cnclient$alignPartialTick = partialTick;
    }
+//#endif
    @Final
    @Shadow
    private Vector3f forwards;
@@ -74,10 +87,13 @@ public abstract class CameraMixin {
    @Shadow
    protected abstract void setRotation(float yaw, float pitch);
 
+//#if MC_1_21_11
+//#else
    @Shadow
    private void tickFov() {
    }
 
+//#endif
    @Inject(method = "getMaxZoom", at = @At("HEAD"), cancellable = true)
    private void applyViewClipAndFreeLookDistance(
       float originalDistance, CallbackInfoReturnable<Float> callback, @Local(argsOnly = true) LocalFloatRef distanceRef
@@ -106,11 +122,26 @@ public abstract class CameraMixin {
 
    @Inject(method = "tick", at = @At("HEAD"), cancellable = true)
    private void applyLegacySneakingCamera(CallbackInfo callback) {
+//#if MC_1_21_11
+      if (!cnclient$CameraMixin$getNoRenderModule().isToggled()
+         || !cnclient$CameraMixin$getNoRenderModule().newSneakingSetting.getValue()
+         || this.entity == null) {
+//#else
       if (!cnclient$CameraMixin$getNoRenderModule().isToggled() || !cnclient$CameraMixin$getNoRenderModule().newSneakingSetting.getValue() || this.entity == null || this.level == null) {
+//#endif
          return;
       }
       callback.cancel();
       this.eyeHeightOld = this.eyeHeight;
+//#if MC_1_21_11
+      // EnvironmentAttributeProbe.tick dereferences the level (Level.getBiomeManager);
+      // it is null before the first world is setup. Vanilla Camera.tick skips this
+      // work when level is null.
+      if (this.level == null) {
+         return;
+      }
+//#else
+//#endif
       if (this.entity instanceof Player cameraPlayer) {
          if (cameraPlayer.hasPose(Pose.CROUCHING)) {
             this.eyeHeight = 1.54F;
@@ -124,15 +155,23 @@ public abstract class CameraMixin {
       }
 
       this.attributeProbe.tick(this.level, this.position);
+//#if MC_1_21_11
+//#else
       // Vanilla Camera.tick() calls tickFov() unconditionally (outside its
       // level/entity guard); cancelling the whole tick used to freeze
       // fovModifier/oldFovModifier while the legacy sneaking camera was on.
       this.tickFov();
+//#endif
    }
 
    @Inject(method = "move", at = @At("HEAD"), cancellable = true)
    private void applySmoothViewClipMove(float forward, float vertical, float sideways, CallbackInfo callback) {
+//#if MC_1_21_11
+      if (cnclient$CameraMixin$getViewClip().isToggled()
+         && cnclient$CameraMixin$getViewClip().smoothSetting.getValue()) {
+//#else
       if (cnclient$CameraMixin$getViewClip().isToggled() && cnclient$CameraMixin$getViewClip().smoothSetting.getValue()) {
+//#endif
          double offsetX = (double)this.forwards.x() * forward + (double)this.up.x() * vertical + (double)this.left.x() * sideways;
          double offsetY = (double)this.forwards.y() * forward + (double)this.up.y() * vertical + (double)this.left.y() * sideways;
          double offsetZ = (double)this.forwards.z() * forward + (double)this.up.z() * vertical + (double)this.left.z() * sideways;
@@ -142,34 +181,62 @@ public abstract class CameraMixin {
       }
    }
 
+//#if MC_1_21_11
+   @ModifyArgs(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
+//#else
    @ModifyArgs(method = "alignWithEntity(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
+//#endif
    private void modifySetupPosition(
+//#if MC_1_21_11
+      Args args, @Local(argsOnly = true) Entity entity, @Local(argsOnly = true) float partialTick
+//#else
       Args args
+//#endif
    ) {
+//#if MC_1_21_11
+//#else
       // MC 26.1.2: Camera.setup(...) se fusiono en alignWithEntity(F); la
       // entidad es el campo this.entity (ya no es argumento) y el partial tick
       // es el ARGUMENTO del metodo (capturado en captureAlignPartialTick):
       // usar RenderUtils.getPartialTick() aca quedaba un frame atras (ver
+//#endif
       CameraSetupEvent event = new CameraSetupEvent(
+//#if MC_1_21_11
+         entity,
+         partialTick,
+//#else
          this.entity,
          this.cnclient$alignPartialTick,
+//#endif
          args.<Double>get(0),
          args.<Double>get(1),
          args.<Double>get(2)
       );
+//#if MC_1_21_11
+      ClientAccess.eventBus.post(event);
+//#else
       ClientAccess.eventBus
          .post(event);
+//#endif
       if (event.isCancelled()) {
          args.set(0, event.getPosition().x);
          args.set(1, event.getPosition().y);
+//#if MC_1_21_11
+         args.set(2, event.getPosition().z);
+//#else
          args.set(
             2,
             event.getPosition().z
          );
+//#endif
       }
    }
 
+//#if MC_1_21_11
+   @ModifyArgs(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"))
+//#else
    @ModifyArgs(method = "alignWithEntity(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V"))
+//#endif
    private void applyCameraSetupRotations(Args arguments) {
       if (cnclient$CameraMixin$getElytrafly().isToggled()
          && cnclient$CameraMixin$getElytrafly().modeSetting.getValue() == ElytraFlyModule.ModeChoice.BOUNCE
@@ -180,6 +247,10 @@ public abstract class CameraMixin {
 
       float partialTick = RenderUtils.getPartialTick();
       if (cnclient$CameraMixin$getFreecam().isToggled()) {
+//#if MC_1_21_11
+         arguments.set(0, (float)cnclient$CameraMixin$getFreecam().getInterpolatedYaw(partialTick));
+         arguments.set(1, (float)cnclient$CameraMixin$getFreecam().getInterpolatedPitch(partialTick));
+//#else
          arguments.set(
             0,
             (float)cnclient$CameraMixin$getFreecam().getInterpolatedYaw(partialTick)
@@ -188,18 +259,35 @@ public abstract class CameraMixin {
             1,
             (float)cnclient$CameraMixin$getFreecam().getInterpolatedPitch(partialTick)
          );
+//#endif
       }
    }
 
+//#if MC_1_21_11
+   @Inject(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 1, shift = Shift.AFTER))
+//#else
    @Inject(method = "alignWithEntity(F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FF)V", ordinal = 1, shift = Shift.AFTER))
+//#endif
    public void applyFreeLookRotation(
+//#if MC_1_21_11
+      Level level, Entity cameraEntity, boolean detached, boolean mirrored, float partialTick, CallbackInfo callback
+//#else
       float partialTick, CallbackInfo callback
+//#endif
    ) {
+//#if MC_1_21_11
+      if (!cnclient$CameraMixin$getFreecam().isToggled()
+         && cnclient$CameraMixin$getFreelook().isToggled()
+         && cameraEntity instanceof EntityMotionAccess motionAccess) {
+//#else
       if (!cnclient$CameraMixin$getFreecam().isToggled() && cnclient$CameraMixin$getFreelook().isToggled() && this.entity instanceof EntityMotionAccess motionAccess) {
+//#endif
          this.setRotation(motionAccess.getCameraYaw(), motionAccess.getCameraPitch());
       }
    }
 
+//#if MC_1_21_11
+//#else
    /**
     * MC 26.1.2: migrado desde GameRendererMixin (applyZoomAndViewModelFov).
     * El FOV de manos/HUD-3D sigue un call-site useFovSetting=false en 1.21.11
@@ -214,26 +302,45 @@ public abstract class CameraMixin {
          ? (cnclient$CameraMixin$getViewmodel().fovAmountSetting.getValue()).intValue() * zoomScale
          : originalFov * zoomScale;
    }
+//#endif
    @Unique
    private static ViewClipModule cnclient$CameraMixin$getViewClip() {
       return ClientContext.getModule(ViewClipModule.class);
    }
+//#if MC_1_21_11
+
+//#else
+//#endif
    @Unique
    private static NoRenderModule cnclient$CameraMixin$getNoRenderModule() {
       return ClientContext.getModule(NoRenderModule.class);
    }
+//#if MC_1_21_11
+
+//#else
+//#endif
    @Unique
    private static ElytraFlyModule cnclient$CameraMixin$getElytrafly() {
       return ClientContext.getModule(ElytraFlyModule.class);
    }
+//#if MC_1_21_11
+
+//#else
+//#endif
    @Unique
    private static FreecamModule cnclient$CameraMixin$getFreecam() {
       return ClientContext.getModule(FreecamModule.class);
    }
+//#if MC_1_21_11
+
+//#else
+//#endif
    @Unique
    private static FreeLookModule cnclient$CameraMixin$getFreelook() {
       return ClientContext.getModule(FreeLookModule.class);
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static ZoomModule cnclient$CameraMixin$getZoom() {
       return ClientContext.getModule(ZoomModule.class);
@@ -242,4 +349,6 @@ public abstract class CameraMixin {
    private static ViewModelModule cnclient$CameraMixin$getViewmodel() {
       return ClientContext.getModule(ViewModelModule.class);
    }
+//#endif
 }
+

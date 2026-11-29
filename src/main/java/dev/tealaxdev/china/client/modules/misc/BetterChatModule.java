@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ClientPacketListenerSendChatEvent;
 import dev.tealaxdev.china.client.events.ChatMessageEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
@@ -37,14 +38,24 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.ArrayList;
 import java.util.List;
+//#if MC_1_21_11
+//#else
 import java.util.Locale;
+//#endif
 import java.util.Optional;
+//#if MC_1_21_11
+//#else
 import java.util.Set;
+//#endif
 import java.util.function.Supplier;
 import java.util.function.UnaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessageTag;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+//#endif
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import net.minecraft.network.chat.Component;
@@ -57,8 +68,11 @@ import net.minecraft.util.thread.BlockableEventLoop;
 
 public class BetterChatModule extends Module {
    private static final Pattern NUMERIC_MESSAGE_PATTERN;
+//#if MC_1_21_11
+//#else
    private static final Set<String> PRIVATE_MESSAGE_COMMANDS;
    private static final Set<String> REPLY_COMMANDS;
+//#endif
    public static boolean addingMessageToDisplayQueue;
    public static boolean clearingChatFromDebugKey;
    private static BetterChatModule instance;
@@ -77,7 +91,10 @@ public class BetterChatModule extends Module {
    private final Setting<Boolean> privateMessageSoundSetting;
    private final Setting<NamedIdentifier> privateMessageSoundModeSetting;
    private final Setting<Float> privateMessageVolumeSetting;
+//#if MC_1_21_11
+//#else
    private final Setting<Boolean> replySetting;
+//#endif
    final Setting<Boolean> animationSetting;
    public final Setting<TypeChoice> typeSetting;
    public final Setting<Float> speedSetting;
@@ -95,8 +112,11 @@ public class BetterChatModule extends Module {
    public final Setting<Boolean> noResetSetting;
    public final ClampedInterpolatedFloat bounceAnimation;
    private boolean outgoingMessagePending;
+//#if MC_1_21_11
+//#else
    private String replyTarget;
    private String replyCommand = "msg";
+//#endif
 
    private void restartBounceAnimation() {
       if (this.isAnimationEnabled()) {
@@ -112,11 +132,23 @@ public class BetterChatModule extends Module {
       return instance;
    }
 
+//#if MC_1_21_11
+//#else
    @Override
    public void onDisable() {
       this.replyTarget = null;
+      this.outgoingMessagePending = false;
    }
 
+//#endif
+
+   @EventHandler
+   private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // A sent-chat packet sets this flag; if the client disconnects before the
+      // echoed message arrives it stays true and suppresses the mention sound
+      // on the first message of the next session.
+      this.outgoingMessagePending = false;
+   }
    public FormattedText highlightNames(FormattedText text) {
       if (!this.isToggled() || !this.highlightSetting.getValue()) return text;
       List<NameHighlight> names = new ArrayList<>();
@@ -185,8 +217,11 @@ public class BetterChatModule extends Module {
 
    static {
       NUMERIC_MESSAGE_PATTERN = Pattern.compile(("^\\d+$"));
+//#if MC_1_21_11
+//#else
       PRIVATE_MESSAGE_COMMANDS = Set.of("msg", "m", "w", "tell", "whisper", "pm", "message");
       REPLY_COMMANDS = Set.of("r", "reply");
+//#endif
       addingMessageToDisplayQueue = false;
       clearingChatFromDebugKey = false;
    }
@@ -245,6 +280,8 @@ public class BetterChatModule extends Module {
       this.outgoingMessagePending = true;
    }
 
+//#if MC_1_21_11
+//#else
    public String rewriteOutgoingCommand(String command) {
       if (command == null || command.isEmpty()) {
          return command;
@@ -264,6 +301,7 @@ public class BetterChatModule extends Module {
       return this.replyCommand + " " + this.replyTarget + (message.isEmpty() ? "" : " " + message);
    }
 
+//#endif
    private void playPrivateMessageSound(ChatMessageEvent event) {
       if (event.isCancelled()) {
          return;
@@ -304,6 +342,12 @@ public class BetterChatModule extends Module {
 
    @EventHandler
    private void onClientPacketListenerSendChatEvent(ClientPacketListenerSendChatEvent event) {
+      // The send-chat event is cancellable (ClientPacketListenerChatTimeMixin
+      // aborts the send when a handler cancels it); do not decorate a message
+      // that is never going to be sent.
+      if (event.isCancelled()) {
+         return;
+      }
       String message = event.getMessage();
       Pattern numericPattern = NUMERIC_MESSAGE_PATTERN;
       Matcher numericMessage = numericPattern.matcher(message);
@@ -438,6 +482,8 @@ public class BetterChatModule extends Module {
       this.privateMessageSoundSetting = this.add(privateMessageSoundToggle);
       this.privateMessageSoundModeSetting = this.add(new IdentifierSetting("SoundMode", BuiltinSound.VK.getIdentifier()).dependsOn(this.privateMessageSoundSetting));
       this.privateMessageVolumeSetting = this.add(new NumberSetting<>("Volume", 0.5F, 0.0F, 1.0F).dependsOn(this.privateMessageSoundSetting));
+//#if MC_1_21_11
+//#else
       BooleanSetting reply = new BooleanSetting("Reply", true);
       this.replySetting = this.add(reply);
       reply.setChangeCallback(() -> {
@@ -445,6 +491,7 @@ public class BetterChatModule extends Module {
             this.replyTarget = null;
          }
       });
+//#endif
       BooleanSetting animation = new BooleanSetting("Animation", false);
       animation.markVisibilityDependency();
       this.animationSetting = this.add(animation);
@@ -521,3 +568,4 @@ public class BetterChatModule extends Module {
       }
    }
 }
+

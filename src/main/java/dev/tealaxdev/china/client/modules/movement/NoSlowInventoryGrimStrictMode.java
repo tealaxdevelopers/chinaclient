@@ -24,7 +24,11 @@ import net.minecraft.network.protocol.game.ServerboundPlayerInputPacket;
 import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.network.protocol.game.ServerboundUseItemPacket;
 import net.minecraft.world.entity.player.Input;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.ItemStack;
 
 public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
@@ -85,9 +89,17 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
       int containerId = event.getContainerId();
       int slotId = event.getSlotId();
       int button = event.getButton();
+//#if MC_1_21_11
+      ClickType clickType = event.getClickType();
+//#else
       ContainerInput clickType = event.getContainerInput();
+//#endif
       this.queueOrRunAction(() -> {
+//#if MC_1_21_11
+         ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(containerId, slotId, button, clickType, ClientAccess.cnclientMinecraft.player);
+//#else
          ClientAccess.cnclientMinecraft.gameMode.handleContainerInput(containerId, slotId, button, clickType, ClientAccess.cnclientMinecraft.player);
+//#endif
       });
       event.cancel();
    }
@@ -190,3 +202,4 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
       this.runReplayedAction(action);
    }
 }
+

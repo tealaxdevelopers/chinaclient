@@ -2,6 +2,7 @@ package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.events.RotationRequestEvent;
 import dev.tealaxdev.china.client.events.bus.EventBus;
@@ -39,6 +40,16 @@ public final class TaskScheduler implements ClientAccess {
       this.runTickTasks.run();
    }
 
+   @EventHandler
+   private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // Queued tasks survive the connection (see the enqueue comment below).
+      // Callbacks such as chat sends deref player.connection; drop every
+      // pending/active task once the client has left the server so a delayed
+      // callback cannot run against a closed connection.
+      this.rotationTasks.clear();
+      this.runTickTasks.clear();
+   }
+
    public void scheduleScreenChange(Screen screen) {
       this.scheduleRunTickTask(() -> {
          ClientAccess.cnclientMinecraft.setScreen(screen);
@@ -48,6 +59,13 @@ public final class TaskScheduler implements ClientAccess {
    private static final class ClientThreadTaskQueue {
       private final List<CountdownTask> activeTasks = Collections.synchronizedList(new ArrayList<>());
       private final Queue<CountdownTask> pendingTasks = new ArrayDeque<>();
+
+      private void clear() {
+         synchronized (this.activeTasks) {
+            this.pendingTasks.clear();
+            this.activeTasks.clear();
+         }
+      }
 
       private void run() {
          synchronized (this.activeTasks) {

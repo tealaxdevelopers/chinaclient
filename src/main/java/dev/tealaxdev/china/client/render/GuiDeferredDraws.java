@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 package dev.tealaxdev.china.client.render;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -150,17 +151,24 @@ public final class GuiDeferredDraws {
          } else if (action instanceof TaskAction task) {
             task.task().run();
          } else if (action instanceof MaskAction mask) {
-            RenderTarget savedMain = ClientAccess.cnclientMinecraft.getMainRenderTarget();
-            if (mask.setup != null) {
-               mask.setup.run();
-            }
-            for (int j = 0; j < mask.maskDraws.size(); j++) {
-               DrawAction draw = mask.maskDraws.get(j);
-               applyScissor(scissor, draw);
-               draw.type.draw(draw.mesh);
-               scissor.disable();
-            }
-            RenderTargetUtils.setMainRenderTarget(savedMain);
+   RenderTarget savedMain = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+   try {
+      if (mask.setup != null) {
+         mask.setup.run();
+      }
+      for (int j = 0; j < mask.maskDraws.size(); j++) {
+         DrawAction draw = mask.maskDraws.get(j);
+         applyScissor(scissor, draw);
+         try {
+            draw.type.draw(draw.mesh);
+         } finally {
+            scissor.disable();
+         }
+      }
+   } finally {
+      RenderTargetUtils.setMainRenderTarget(savedMain);
+      scissor.disable();
+   }
             if (mask.effect != null) {
                mask.effect.run();
             }
@@ -183,3 +191,4 @@ public final class GuiDeferredDraws {
       maskCapture = null;
    }
 }
+//#endif

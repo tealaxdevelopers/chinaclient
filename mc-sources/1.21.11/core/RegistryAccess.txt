@@ -1,0 +1,16 @@
+Compiled from "RegistryAccess.java"
+public interface net.minecraft.core.RegistryAccess extends net.minecraft.core.HolderLookup$Provider {
+  public static final org.slf4j.Logger LOGGER;
+  public static final net.minecraft.core.RegistryAccess$Frozen EMPTY;
+  public abstract <E> java.util.Optional<net.minecraft.core.Registry<E>> lookup(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends E>>);
+  public default <E> net.minecraft.core.Registry<E> lookupOrThrow(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends E>>);
+  public abstract java.util.stream.Stream<net.minecraft.core.RegistryAccess$RegistryEntry<?>> registries();
+  public default java.util.stream.Stream<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>> listRegistryKeys();
+  public static net.minecraft.core.RegistryAccess$Frozen fromRegistryOfRegistries(net.minecraft.core.Registry<? extends net.minecraft.core.Registry<?>>);
+  public default net.minecraft.core.RegistryAccess$Frozen freeze();
+  public default net.minecraft.core.HolderLookup$RegistryLookup lookupOrThrow(net.minecraft.resources.ResourceKey);
+  public default net.minecraft.core.HolderGetter lookupOrThrow(net.minecraft.resources.ResourceKey);
+  private static net.minecraft.resources.ResourceKey method_62703(net.minecraft.core.RegistryAccess$RegistryEntry);
+  private static java.lang.IllegalStateException method_30534(net.minecraft.resources.ResourceKey);
+  static {};
+}

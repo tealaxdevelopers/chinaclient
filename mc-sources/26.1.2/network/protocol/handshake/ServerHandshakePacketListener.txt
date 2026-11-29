@@ -1,0 +1,5 @@
+Compiled from "ServerHandshakePacketListener.java"
+public interface net.minecraft.network.protocol.handshake.ServerHandshakePacketListener extends net.minecraft.network.protocol.game.ServerPacketListener {
+  public default net.minecraft.network.ConnectionProtocol protocol();
+  public abstract void handleIntention(net.minecraft.network.protocol.handshake.ClientIntentionPacket);
+}

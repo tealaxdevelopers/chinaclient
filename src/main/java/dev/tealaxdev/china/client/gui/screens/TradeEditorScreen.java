@@ -7,7 +7,11 @@ import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.inventory.TradeDefinition;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.world.item.ItemStack;
 
 public class TradeEditorScreen extends ClientScreen {
@@ -30,7 +34,11 @@ public class TradeEditorScreen extends ClientScreen {
 
    @Override
    public void renderContents(
+//#if MC_1_21_11
+      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#else
       GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#endif
    ) {
       GuiDrawUtils.flush();
       if (this.tooltipStack != null) {
@@ -50,3 +58,4 @@ public class TradeEditorScreen extends ClientScreen {
    }
 
 }
+

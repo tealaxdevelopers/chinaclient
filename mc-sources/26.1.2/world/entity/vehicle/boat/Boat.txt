@@ -1,0 +1,5 @@
+Compiled from "Boat.java"
+public class net.minecraft.world.entity.vehicle.boat.Boat extends net.minecraft.world.entity.vehicle.boat.AbstractBoat {
+  public net.minecraft.world.entity.vehicle.boat.Boat(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.vehicle.boat.Boat>, net.minecraft.world.level.Level, java.util.function.Supplier<net.minecraft.world.item.Item>);
+  protected double rideHeight(net.minecraft.world.entity.EntityDimensions);
+}

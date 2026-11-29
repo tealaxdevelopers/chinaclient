@@ -8,7 +8,10 @@ import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.render.GuiDeferredDraws;
+//#endif
 import dev.tealaxdev.china.client.utils.combat.DamageUtils;
 import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
@@ -24,6 +27,8 @@ import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.ColorsSchemeChoice;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+//#if MC_1_21_11
+//#else
 import com.mojang.blaze3d.platform.Lighting.Entry;
 import com.mojang.blaze3d.platform.Lighting;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
@@ -33,16 +38,27 @@ import net.minecraft.CrashReport;
 import net.minecraft.ReportedException;
 import org.joml.Matrix3f;
 import org.joml.Matrix4f;
+//#endif
 import java.awt.Color;
 import java.util.List;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 
 public class ArmorModule extends HudWidgetModule {
+//#if MC_1_21_11
+   private static final HUDModule hudModule;
+//#else
    private static HUDModule hudModule;
+//#endif
    private static ColorsModule colorsModule;
+//#if MC_1_21_11
+//#else
    private static HUDModule getHud() {
       if (hudModule == null) hudModule = ClientContext.getModule(HUDModule.class);
       return hudModule;
@@ -51,6 +67,7 @@ public class ArmorModule extends HudWidgetModule {
       if (colorsModule == null) colorsModule = ClientContext.getModule(ColorsModule.class);
       return colorsModule;
    }
+//#endif
    private final Setting<Boolean> barSetting;
    private final Setting<Boolean> durabilitySetting;
    private final Setting<Boolean> percentageSetting;
@@ -61,6 +78,14 @@ public class ArmorModule extends HudWidgetModule {
    };
    private final boolean[] durabilityInitialized = new boolean[4];
 
+//#if MC_1_21_11
+   static {
+      hudModule = ClientContext.getModule(HUDModule.class);
+      colorsModule = ClientContext.getModule(ColorsModule.class);
+   }
+
+//#else
+//#endif
    private int getArmorBottomOffset() {
       int bottomOffset;
       offsetSelection: {
@@ -77,7 +102,11 @@ public class ArmorModule extends HudWidgetModule {
             LocalPlayer playerForUnderwaterCreative = ClientAccess.cnclientMinecraft.player;
             if (!playerForUnderwaterCreative.isCreative()) {
 
+//#if MC_1_21_11
+               bottomOffset = 65;
+//#else
                bottomOffset = 68;
+//#endif
                break offsetSelection;
             }
          }
@@ -94,7 +123,11 @@ public class ArmorModule extends HudWidgetModule {
                double healthRows = adjustedMaximumHealth / 20.0F;
                double mountHealthRows = Math.ceil(healthRows);
 
+//#if MC_1_21_11
+               bottomOffset = (int)(mountOffsetBase + mountHealthRows * 10.0D);
+//#else
                bottomOffset = (int)(mountOffsetBase + mountHealthRows * 10.0D) + 3;
+//#endif
                break offsetSelection;
             }
          }
@@ -108,7 +141,11 @@ public class ArmorModule extends HudWidgetModule {
             creativeOffset = 0;
          }
 
+//#if MC_1_21_11
+         bottomOffset = 55 - creativeOffset;
+//#else
          bottomOffset = 58 - creativeOffset;
+//#endif
       }
 
       return bottomOffset;
@@ -128,11 +165,21 @@ public class ArmorModule extends HudWidgetModule {
          java.util.Arrays.fill(this.durabilityInitialized, false);
          return;
       }
+//#if MC_1_21_11
+      HUDModule hudForEnabledCheck = hudModule;
+      if ((hudForEnabledCheck != null && hudForEnabledCheck.isToggled()) || this.isInHudEditor()) {
+         GuiGraphics graphicsForWidth = event.getGuiGraphics();
+//#else
       HUDModule hudForEnabledCheck = getHud();
       if ((hudForEnabledCheck != null && hudForEnabledCheck.isToggled()) || this.isInHudEditor()) {
          GuiGraphicsExtractor graphicsForWidth = event.getGuiGraphics();
+//#endif
          int screenWidth = graphicsForWidth.guiWidth();
+//#if MC_1_21_11
+         GuiGraphics graphicsForHeight = event.getGuiGraphics();
+//#else
          GuiGraphicsExtractor graphicsForHeight = event.getGuiGraphics();
+//#endif
          int screenHeight = graphicsForHeight.guiHeight();
 
          int xOffset = 15;
@@ -142,7 +189,8 @@ public class ArmorModule extends HudWidgetModule {
          RenderUtils.clearDepth(
             PostProcessShaderPass.POST_TARGET
          );
-         RenderTargetUtils.overrideRenderTargets(
+         try {
+           RenderTargetUtils.overrideRenderTargets(
             PostProcessShaderPass.POST_TARGET
          );
          LocalPlayer playerForArmor = ClientAccess.cnclientMinecraft.player;
@@ -192,24 +240,55 @@ public class ArmorModule extends HudWidgetModule {
                         textScale = 1.0F;
                      }
 
+//#if MC_1_21_11
+                     Setting<ColorsSchemeChoice> colorSchemeOption = colorsModule != null ? colorsModule.schemeSetting : null;
+                     ColorsSchemeChoice colorScheme = colorSchemeOption != null ? colorSchemeOption.getValue() : ColorsSchemeChoice.NORMAL;
+//#else
                      ColorsModule colors = getColors();
                      Setting<ColorsSchemeChoice> colorSchemeOption = colors != null ? colors.schemeSetting : null;
                      ColorsSchemeChoice colorScheme = colorSchemeOption != null ? colorSchemeOption.getValue() : ColorsSchemeChoice.NORMAL;
+//#endif
                      Color itemBarColor = new Color(stack.getBarColor(), false);
                      Color durabilityColor = colorScheme.transform(itemBarColor);
                      float itemTop = screenHeight - bottomOffset;
+//#if MC_1_21_11
+
+                     float textYBeforePercentageOffset = itemTop - 3.8F;
+                     Setting<Boolean> percentageOptionForPosition = this.percentageSetting;
+                     Boolean showPercentageForPosition = percentageOptionForPosition.getValue();
+                     int plainTextYOffset;
+                     if (showPercentageForPosition) {
+                        plainTextYOffset = 0;
+                     } else {
+
+                        plainTextYOffset = 2;
+                     }
+
+                     float textY = textYBeforePercentageOffset - plainTextYOffset;
+//#else
+//#endif
                      FontRenderer textRenderer = FontRenderer.INSTANCE;
+//#if MC_1_21_11
+//#else
                      // Keep the durability text fully above the armor icon; the old
                      // fixed -3.8/-5.8 offsets let it overlap the icon's top edge.
                      float textY = itemTop - textRenderer.getHeight() * textScale - 1.0F;
+//#endif
                      PoseStack textPoses = event.getPoseStack();
                      float screenWidthForText = screenWidth;
 
                      float centeredItemX = screenWidthForText / 2.0F + xOffset;
 
+//#if MC_1_21_11
+                     float textCenterX = centeredItemX + 9.0F;
+//#else
+//#endif
                      float textWidth = FontRenderer.INSTANCE
                         .getWidth(durabilityText);
 
+//#if MC_1_21_11
+                     float textX = textCenterX - textWidth * 0.5F * textScale - textScale;
+//#else
                      // 26.1.2: alineacion pedida por el usuario (%/icono/barra
                      // en la misma columna). El baseline centraba con
                      // +9 - textWidth*0.5*scale - scale; el termino -scale
@@ -220,6 +299,7 @@ public class ArmorModule extends HudWidgetModule {
                      // centrada por diseno, asi que los tres elementos
                      // comparten eje vertical.
                      float textX = itemX + 8.0F - textWidth * 0.5F * textScale;
+//#endif
                      Setting<Boolean> barColorOption = this.barColorSetting;
                      Boolean useBarColor = barColorOption.getValue();
                      textRenderer.drawWithShadow(
@@ -241,7 +321,9 @@ public class ArmorModule extends HudWidgetModule {
 
          RenderUtils.INSTANCE
             .flushEntities();
-         RenderTargetUtils.restoreRenderTargets();
+         } finally {
+            RenderTargetUtils.restoreRenderTargets();
+         }
          RenderUtils.clearDepth(
             PostProcessShaderPass.POST_TARGET
          );
@@ -254,6 +336,8 @@ public class ArmorModule extends HudWidgetModule {
    private void renderArmorItem(
       PoseStack poses, ItemStack stack, int x, int y
    ) {
+//#if MC_1_21_11
+//#else
       // 26.1.2: icono via ruta vanilla GuiItemRenderState (GuiDrawUtils.drawItem:
       // bake en GuiItemAtlas + blit exacto (x, y, x+16, y+16) en el endFrame) y
       // barra via ColoredRectangleRenderState (GuiDrawUtils.drawDurabilityBar):
@@ -262,12 +346,20 @@ public class ArmorModule extends HudWidgetModule {
       // congelada + submit en task del dren) dejaba la tinta del icono corrida
       // ~+4px dentro de la celda y el shade oscuro: la matematica del bake de
       // items cambio en 26.1.2. El historial git conserva ese bloque.
+//#endif
       GuiDrawUtils.drawItem(poses, stack, x, y, 0.0F, false);
+//#if MC_1_21_11
+      Setting<Boolean> barOption = this.barSetting;
+      Boolean showBar = barOption.getValue();
+      if (showBar) {
+         GuiDrawUtils.drawDurabilityBar(poses, stack, x, y);
+//#else
       if (this.barSetting.getValue() && stack.isBarVisible()) {
          // Keep the durability bar exactly at the armor icon's bottom edge
          // (no gap, no overlap). The elytra icon is chestplate-shaped, so the
          // vanilla in-icon bar looked embedded inside it.
          GuiDrawUtils.drawDurabilityBar(poses, stack, x, y + 3.0F);
+//#endif
       }
    }
 
@@ -299,3 +391,4 @@ public class ArmorModule extends HudWidgetModule {
    }
 
 }
+

@@ -1,0 +1,13 @@
+Compiled from "ClientboundPingPacket.java"
+public class net.minecraft.network.protocol.common.ClientboundPingPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.common.ClientCommonPacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.common.ClientboundPingPacket> STREAM_CODEC;
+  private final int id;
+  public net.minecraft.network.protocol.common.ClientboundPingPacket(int);
+  private net.minecraft.network.protocol.common.ClientboundPingPacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.common.ClientboundPingPacket> type();
+  public void handle(net.minecraft.network.protocol.common.ClientCommonPacketListener);
+  public int getId();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

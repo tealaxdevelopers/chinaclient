@@ -52,7 +52,11 @@ import net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPa
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextMap;
 import net.minecraft.world.InteractionHand;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
@@ -514,7 +518,11 @@ public class AutoCraftModule extends Module {
          }
 
          if (gunpowderSlot != -1 && !gridHasGunpowder) {
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(craftingMenu.containerId, gunpowderSlot, 0, ClickType.PICKUP);
+//#else
             InventoryUtils.clickSlot(craftingMenu.containerId, gunpowderSlot, 0, ContainerInput.PICKUP);
+//#endif
 
             for (int targetGridSlot : gunpowderGridSlots) {
                ItemStack capturedPlacementStack = craftingMenu.getSlot(targetGridSlot).getItem();
@@ -524,13 +532,21 @@ public class AutoCraftModule extends Module {
                   ItemStack carriedStack = craftingMenu.getCarried();
                   if (!carriedStack.isEmpty()) {
                      int targetGridButton = gunpowderUnits >= (3) ? 0 : 1;
+//#if MC_1_21_11
+                     InventoryUtils.clickSlot(craftingMenu.containerId, targetGridSlot, targetGridButton, ClickType.PICKUP);
+//#else
                      InventoryUtils.clickSlot(craftingMenu.containerId, targetGridSlot, targetGridButton, ContainerInput.PICKUP);
+//#endif
                   }
                   break;
                }
             }
 
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(craftingMenu.containerId, gunpowderSlot, 0, ClickType.PICKUP);
+//#else
             InventoryUtils.clickSlot(craftingMenu.containerId, gunpowderSlot, 0, ContainerInput.PICKUP);
+//#endif
             capturedCraftTimer = this.craftTimer;
 
             capturedCraftTimer.reset();
@@ -566,14 +582,23 @@ public class AutoCraftModule extends Module {
       }
 
       int capturedResultContainerId = craftingMenu.containerId;
+//#if MC_1_21_11
+      ClickType capturedClickType = (this.dropSetting.getValue()).getClickType();
+      InventoryUtils.clickSlot(capturedResultContainerId, 0, 1, capturedClickType);
+//#else
       ContainerInput capturedContainerInput = (this.dropSetting.getValue()).getContainerInput();
       InventoryUtils.clickSlot(capturedResultContainerId, 0, 1, capturedContainerInput);
+//#endif
       ItemStack carriedAfterResult = craftingMenu.getCarried();
       if (this.dropSetting.getValue() == AutoCraftModule.DropChoice.Pickup) {
          if (output.getCount() + carriedAfterResult.getCount() > carriedAfterResult.getMaxStackSize()) {
             int capturedOverflowContainerId = craftingMenu.containerId;
 
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(capturedOverflowContainerId, -999, 0, ClickType.PICKUP);
+//#else
             InventoryUtils.clickSlot(capturedOverflowContainerId, -999, 0, ContainerInput.PICKUP);
+//#endif
          }
       }
 
@@ -654,14 +679,28 @@ public class AutoCraftModule extends Module {
    }
 
    enum DropChoice implements NamedEntry {
+//#if MC_1_21_11
+      None("None", ClickType.QUICK_MOVE),
+      Throw("Throw", ClickType.THROW),
+      Pickup("Pickup", ClickType.PICKUP);
+//#else
       None("None", ContainerInput.QUICK_MOVE),
       Throw("Throw", ContainerInput.THROW),
       Pickup("Pickup", ContainerInput.PICKUP);
+//#endif
 
       private final String displayName;
+//#if MC_1_21_11
+      private final ClickType clickType;
+//#else
       private final ContainerInput clickType;
+//#endif
 
+//#if MC_1_21_11
+      public ClickType getClickType() {
+//#else
       public ContainerInput getContainerInput() {
+//#endif
          return this.clickType;
       }
 
@@ -670,7 +709,11 @@ public class AutoCraftModule extends Module {
          return this.displayName;
       }
 
+//#if MC_1_21_11
+      DropChoice(String displayName, ClickType clickType) {
+//#else
       DropChoice(String displayName, ContainerInput clickType) {
+//#endif
          this.displayName = displayName;
          this.clickType = clickType;
       }
@@ -682,3 +725,4 @@ public class AutoCraftModule extends Module {
    ) {
    }
 }
+

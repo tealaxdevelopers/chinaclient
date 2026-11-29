@@ -1,0 +1,16 @@
+Compiled from "EndCrystalRenderer.java"
+public class net.minecraft.client.renderer.entity.EndCrystalRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.boss.enderdragon.EndCrystal, net.minecraft.client.renderer.entity.state.EndCrystalRenderState> {
+  private static final net.minecraft.resources.Identifier END_CRYSTAL_LOCATION;
+  public final net.minecraft.client.model.object.crystal.EndCrystalModel model;
+  public net.minecraft.client.renderer.entity.EndCrystalRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context);
+  public void submit(net.minecraft.client.renderer.entity.state.EndCrystalRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.CameraRenderState);
+  public static float getY(float);
+  public net.minecraft.client.renderer.entity.state.EndCrystalRenderState createRenderState();
+  public void extractRenderState(net.minecraft.world.entity.boss.enderdragon.EndCrystal, net.minecraft.client.renderer.entity.state.EndCrystalRenderState, float);
+  public boolean shouldRender(net.minecraft.world.entity.boss.enderdragon.EndCrystal, net.minecraft.client.renderer.culling.Frustum, double, double, double);
+  public void extractRenderState(net.minecraft.world.entity.Entity, net.minecraft.client.renderer.entity.state.EntityRenderState, float);
+  public net.minecraft.client.renderer.entity.state.EntityRenderState createRenderState();
+  public void submit(net.minecraft.client.renderer.entity.state.EntityRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, net.minecraft.client.renderer.state.level.CameraRenderState);
+  public boolean shouldRender(net.minecraft.world.entity.Entity, net.minecraft.client.renderer.culling.Frustum, double, double, double);
+  static {};
+}

@@ -53,13 +53,15 @@ public class ESPRenderHelper implements ClientAccess {
 
    public boolean hasStorageTargets() {
       return this.module.chestsSetting.getValue()
-         || this.module.enderChestsSetting.getValue()
+         || this.module.barrelsSetting.getValue()
+          || this.module.enderChestsSetting.getValue()
          || this.module.shulkersSetting.getValue()
          || this.module.bedsSetting.getValue()
          || this.module.signsSetting.getValue()
          || this.module.dispensersSetting.getValue()
          || this.module.hoppersSetting.getValue()
-         || this.module.furnacesSetting.getValue();
+         || this.module.furnacesSetting.getValue()
+          || this.module.potsSetting.getValue();
    }
 
    public ESPRenderHelper(ESPModule module) {

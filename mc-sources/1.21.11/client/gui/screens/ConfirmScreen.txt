@@ -1,0 +1,24 @@
+Compiled from "ConfirmScreen.java"
+public class net.minecraft.client.gui.screens.ConfirmScreen extends net.minecraft.client.gui.screens.Screen {
+  private final net.minecraft.network.chat.Component message;
+  protected net.minecraft.client.gui.layouts.LinearLayout layout;
+  protected net.minecraft.network.chat.Component yesButtonComponent;
+  protected net.minecraft.network.chat.Component noButtonComponent;
+  protected net.minecraft.client.gui.components.Button yesButton;
+  protected net.minecraft.client.gui.components.Button noButton;
+  private int delayTicker;
+  protected final it.unimi.dsi.fastutil.booleans.BooleanConsumer callback;
+  public net.minecraft.client.gui.screens.ConfirmScreen(it.unimi.dsi.fastutil.booleans.BooleanConsumer, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  public net.minecraft.client.gui.screens.ConfirmScreen(it.unimi.dsi.fastutil.booleans.BooleanConsumer, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  public net.minecraft.network.chat.Component getNarrationMessage();
+  protected void init();
+  protected void repositionElements();
+  protected void addAdditionalText();
+  protected void addButtons(net.minecraft.client.gui.layouts.LinearLayout);
+  public void setDelay(int);
+  public void tick();
+  public boolean shouldCloseOnEsc();
+  public boolean keyPressed(net.minecraft.client.input.KeyEvent);
+  private void method_37053(net.minecraft.client.gui.components.Button);
+  private void method_37054(net.minecraft.client.gui.components.Button);
+}

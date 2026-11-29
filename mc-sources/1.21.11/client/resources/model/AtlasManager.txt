@@ -1,0 +1,27 @@
+Compiled from "AtlasManager.java"
+public class net.minecraft.client.resources.model.AtlasManager implements net.minecraft.server.packs.resources.PreparableReloadListener,net.minecraft.client.resources.model.MaterialSet,java.lang.AutoCloseable {
+  private static final org.slf4j.Logger LOGGER;
+  private static final java.util.List<net.minecraft.client.resources.model.AtlasManager$AtlasConfig> KNOWN_ATLASES;
+  public static final net.minecraft.server.packs.resources.PreparableReloadListener$StateKey<net.minecraft.client.resources.model.AtlasManager$PendingStitchResults> PENDING_STITCH;
+  private final java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.AtlasManager$AtlasEntry> atlasByTexture;
+  private final java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.resources.model.AtlasManager$AtlasEntry> atlasById;
+  private java.util.Map<net.minecraft.client.resources.model.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite> materialLookup;
+  private int maxMipmapLevels;
+  public net.minecraft.client.resources.model.AtlasManager(net.minecraft.client.renderer.texture.TextureManager, int);
+  public net.minecraft.client.renderer.texture.TextureAtlas getAtlasOrThrow(net.minecraft.resources.Identifier);
+  public void forEach(java.util.function.BiConsumer<net.minecraft.resources.Identifier, net.minecraft.client.renderer.texture.TextureAtlas>);
+  public void updateMaxMipLevel(int);
+  public void close();
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite get(net.minecraft.client.resources.model.Material);
+  public void prepareSharedState(net.minecraft.server.packs.resources.PreparableReloadListener$SharedState);
+  public java.util.concurrent.CompletableFuture<java.lang.Void> reload(net.minecraft.server.packs.resources.PreparableReloadListener$SharedState, java.util.concurrent.Executor, net.minecraft.server.packs.resources.PreparableReloadListener$PreparationBarrier, java.util.concurrent.Executor);
+  private void updateSpriteMaps(net.minecraft.client.resources.model.AtlasManager$PendingStitchResults);
+  private static void method_76672(java.util.Map, net.minecraft.client.resources.model.Material, net.minecraft.client.renderer.texture.TextureAtlasSprite);
+  private void method_73029(net.minecraft.client.resources.model.AtlasManager$PendingStitchResults, java.lang.Object);
+  private void method_73026(net.minecraft.server.packs.resources.ResourceManager, java.util.concurrent.Executor, net.minecraft.client.resources.model.AtlasManager$PendingStitch);
+  private static void method_73028(net.minecraft.client.resources.model.AtlasManager$PendingStitch, net.minecraft.client.renderer.texture.SpriteLoader$Preparations, java.lang.Throwable);
+  private static java.util.concurrent.CompletableFuture[] method_73032(int);
+  private static void method_73031(java.util.Map, java.util.List, java.util.List, net.minecraft.resources.Identifier, net.minecraft.client.resources.model.AtlasManager$AtlasEntry);
+  private static void method_73157(java.util.function.BiConsumer, net.minecraft.resources.Identifier, net.minecraft.client.resources.model.AtlasManager$AtlasEntry);
+  static {};
+}

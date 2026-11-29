@@ -1,0 +1,9 @@
+Compiled from "WeatherRenderState.java"
+public class net.minecraft.client.renderer.state.level.WeatherRenderState implements net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState {
+  public final java.util.List<net.minecraft.client.renderer.WeatherEffectRenderer$ColumnInstance> rainColumns;
+  public final java.util.List<net.minecraft.client.renderer.WeatherEffectRenderer$ColumnInstance> snowColumns;
+  public float intensity;
+  public int radius;
+  public net.minecraft.client.renderer.state.level.WeatherRenderState();
+  public void reset();
+}

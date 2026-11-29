@@ -17,21 +17,37 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 
 public class InventoryCommand extends Command {
 
    private int openInventory(CommandContext context) {
+//#if MC_1_21_11
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return 0;
       }
+//#endif
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+//#if MC_1_21_11
+      if (gameMode.isServerControlledInventory()) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#else
       if (gameMode != null && gameMode.isServerControlledInventory()) {
+//#endif
          player.sendOpenInventory();
          return 1;
       } else {
+//#if MC_1_21_11
+         InventoryScreen inventoryScreen = new InventoryScreen(ClientAccess.cnclientMinecraft.player);
+//#else
          InventoryScreen inventoryScreen = new InventoryScreen(player);
+//#endif
          this.scheduleScreenChange(inventoryScreen);
          return 1;
       }
@@ -79,7 +95,11 @@ public class InventoryCommand extends Command {
       int button = (Integer)context.getArgument("button", Integer.class);
 
       InventoryCommand.ClickAction clickAction = (InventoryCommand.ClickAction)context.getArgument("type", InventoryCommand.ClickAction.class);
+//#if MC_1_21_11
+      ClickType clickType = clickAction.getClickType();
+//#else
       ContainerInput clickType = clickAction.getContainerInput();
+//#endif
 
       try {
          InventoryUtils.clickSlot(slot, button, clickType);
@@ -89,7 +109,11 @@ public class InventoryCommand extends Command {
          message.append("Failed to click in inventory due to: ");
          if (failure instanceof ReportedException) {
             Throwable cause = failure.getCause();
+//#if MC_1_21_11
+            String causeMessage = cause.getMessage();
+//#else
             String causeMessage = cause != null ? cause.getMessage() : failure.getMessage();
+//#endif
             message.append(causeMessage);
          } else {
             String failureMessage = failure.getMessage();
@@ -113,6 +137,15 @@ public class InventoryCommand extends Command {
    }
 
    public enum ClickAction implements NamedEntry {
+//#if MC_1_21_11
+      PICKUP(ClickType.PICKUP, "pickup"),
+      QUICK_MOVE(ClickType.QUICK_MOVE, "quick_move"),
+      SWAP(ClickType.SWAP, "swap"),
+      CLONE(ClickType.CLONE, "clone"),
+      THROW(ClickType.THROW, "throw"),
+      QUICK_CRAFT(ClickType.QUICK_CRAFT, "quick_craft"),
+      PICKUP_ALL(ClickType.PICKUP_ALL, "pickup_all");
+//#else
       PICKUP(ContainerInput.PICKUP, "pickup"),
       QUICK_MOVE(ContainerInput.QUICK_MOVE, "quick_move"),
       SWAP(ContainerInput.SWAP, "swap"),
@@ -120,11 +153,20 @@ public class InventoryCommand extends Command {
       THROW(ContainerInput.THROW, "throw"),
       QUICK_CRAFT(ContainerInput.QUICK_CRAFT, "quick_craft"),
       PICKUP_ALL(ContainerInput.PICKUP_ALL, "pickup_all");
+//#endif
 
+//#if MC_1_21_11
+      private final ClickType clickType;
+//#else
       private final ContainerInput clickType;
+//#endif
       private final String argumentName;
 
+//#if MC_1_21_11
+      public ClickType getClickType() {
+//#else
       public ContainerInput getContainerInput() {
+//#endif
          return this.clickType;
       }
 
@@ -133,10 +175,15 @@ public class InventoryCommand extends Command {
          return this.argumentName;
       }
 
+//#if MC_1_21_11
+      ClickAction(ClickType clickType, String argumentName) {
+//#else
       ClickAction(ContainerInput clickType, String argumentName) {
+//#endif
          this.clickType = clickType;
          this.argumentName = argumentName;
       }
 
    }
 }
+

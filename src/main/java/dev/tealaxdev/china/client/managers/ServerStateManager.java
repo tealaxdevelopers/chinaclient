@@ -48,17 +48,20 @@ public final class ServerStateManager implements ClientAccess {
    private final ElapsedTimer teleportAckTimer;
    private final ElapsedTimer packetFlowTimer;
    private final ElapsedTimer peakLatencyTimer;
-   private float latestTickRate;
-   private float averageTickRate;
-   private long lastPacketMillis;
-   private long lastEntityPacketMillis;
+   // PacketEvent handlers run on the Netty channel thread; the tick handler and
+   // the public getters run on the client thread. Every field crossing that
+   // boundary is volatile so stale values never reach movement/combat modules.
+   private volatile float latestTickRate;
+   private volatile float averageTickRate;
+   private volatile long lastPacketMillis;
+   private volatile long lastEntityPacketMillis;
    private long lastTimeUpdateMillis;
-   private int teleportId;
-   private boolean serverSprinting;
-   private boolean serverSneaking;
-   private boolean inEnd;
+   private volatile int teleportId;
+   private volatile boolean serverSprinting;
+   private volatile boolean serverSneaking;
+   private volatile boolean inEnd;
    private ServerData serverData;
-   private int footerLatencyMillis;
+   private volatile int footerLatencyMillis;
    private int peakLatencyMillis;
    public boolean autoLogged;
 
@@ -87,9 +90,16 @@ public final class ServerStateManager implements ClientAccess {
    }
 
    public int getPlayerLatencyMillis(Player player) {
+//#if MC_1_21_11
+      if (player == null || ClientAccess.cnclientMinecraft.player == null
+         || ClientAccess.cnclientMinecraft.player.connection == null) {
+         return 0;
+      }
+//#else
       if (player == null || ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
          return 0;
       }
+//#endif
       ClientPacketListener capturedConnection = ClientAccess.cnclientMinecraft.player.connection;
       GameProfile profile = player.getGameProfile();
       UUID profileId = profile.id();
@@ -110,8 +120,11 @@ public final class ServerStateManager implements ClientAccess {
          return 0;
       }
       FastLatencyModule fastLatencyModule = fastLatency;
-      if (fastLatencyModule.isToggled()) {
-         return fastLatency.getLatencyMillis();
+      // The static binding may not have happened yet (early tick before
+      // ModuleDependencies.bind), so a null module must fall through to the
+      // normal tab-list/player latency path instead of failing every tick.
+      if (fastLatencyModule != null && fastLatencyModule.isToggled()) {
+         return fastLatencyModule.getLatencyMillis();
       }
       LocalPlayer latencyPlayer = ClientAccess.cnclientMinecraft.player;
       int playerLatency = this.getPlayerLatencyMillis(latencyPlayer);
@@ -260,15 +273,28 @@ public final class ServerStateManager implements ClientAccess {
          }
 
          LocalPlayer sprintPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         if (sprintPlayer == null) {
+            return;
+//#else
          if (sprintPlayer != null) {
             this.serverSprinting = sprintPlayer.isSprinting();
+//#endif
          }
+//#if MC_1_21_11
+         this.serverSprinting = sprintPlayer.isSprinting();
+//#else
+//#endif
       }
 
       if (event.getPacket() instanceof ClientboundSetTimePacket) {
          if (this.lastTimeUpdateMillis != 0L) {
             int sampleCount = this.tickRateSamples.size();
+//#if MC_1_21_11
+            if (sampleCount > (20)) {
+//#else
             if (sampleCount >= (20)) {
+//#endif
                this.tickRateSamples.poll();
             }
 
@@ -325,10 +351,19 @@ public final class ServerStateManager implements ClientAccess {
       }
 
       if (event.getPacket() instanceof ClientboundTabListPacket tabListPacket) {
+//#if MC_1_21_11
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null || player.connection == null) {
+//#else
          if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
+//#endif
             return;
          }
+//#if MC_1_21_11
+         ClientPacketListener serverConnection = player.connection;
+//#else
          ClientPacketListener serverConnection = ClientAccess.cnclientMinecraft.player.connection;
+//#endif
          ServerData connectedServer = serverConnection.getServerData();
          if (connectedServer == null) {
             return;
@@ -362,3 +397,4 @@ public final class ServerStateManager implements ClientAccess {
       ENTITY;
    }
 }
+

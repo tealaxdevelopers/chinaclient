@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Stream;
 import java.util.function.UnaryOperator;
@@ -38,7 +39,7 @@ public final class EnemyFriendCommand extends Command {
    private final SocialRole role;
 
    public EnemyFriendCommand(SocialRole role) {
-      super(role.name().toLowerCase());
+      super(role.name().toLowerCase(Locale.ROOT));
       this.role = role;
    }
 

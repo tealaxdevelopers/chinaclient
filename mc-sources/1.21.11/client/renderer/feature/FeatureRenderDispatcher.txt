@@ -1,0 +1,26 @@
+Compiled from "FeatureRenderDispatcher.java"
+public class net.minecraft.client.renderer.feature.FeatureRenderDispatcher implements java.lang.AutoCloseable {
+  private final net.minecraft.client.renderer.SubmitNodeStorage submitNodeStorage;
+  private final net.minecraft.client.renderer.block.BlockRenderDispatcher blockRenderDispatcher;
+  private final net.minecraft.client.renderer.MultiBufferSource$BufferSource bufferSource;
+  private final net.minecraft.client.resources.model.AtlasManager atlasManager;
+  private final net.minecraft.client.renderer.OutlineBufferSource outlineBufferSource;
+  private final net.minecraft.client.renderer.MultiBufferSource$BufferSource crumblingBufferSource;
+  private final net.minecraft.client.gui.Font font;
+  private final net.minecraft.client.renderer.feature.ShadowFeatureRenderer shadowFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.FlameFeatureRenderer flameFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.ModelFeatureRenderer modelFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.ModelPartFeatureRenderer modelPartFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.NameTagFeatureRenderer nameTagFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.TextFeatureRenderer textFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.LeashFeatureRenderer leashFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.ItemFeatureRenderer itemFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.CustomFeatureRenderer customFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.BlockFeatureRenderer blockFeatureRenderer;
+  private final net.minecraft.client.renderer.feature.ParticleFeatureRenderer particleFeatureRenderer;
+  public net.minecraft.client.renderer.feature.FeatureRenderDispatcher(net.minecraft.client.renderer.SubmitNodeStorage, net.minecraft.client.renderer.block.BlockRenderDispatcher, net.minecraft.client.renderer.MultiBufferSource$BufferSource, net.minecraft.client.resources.model.AtlasManager, net.minecraft.client.renderer.OutlineBufferSource, net.minecraft.client.renderer.MultiBufferSource$BufferSource, net.minecraft.client.gui.Font);
+  public void renderAllFeatures();
+  public void endFrame();
+  public net.minecraft.client.renderer.SubmitNodeStorage getSubmitNodeStorage();
+  public void close();
+}

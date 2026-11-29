@@ -1,0 +1,14 @@
+Compiled from "TridentItem.java"
+public class net.minecraft.world.item.TridentItem extends net.minecraft.world.item.Item implements net.minecraft.world.item.ProjectileItem {
+  public static final int THROW_THRESHOLD_TIME;
+  public static final float BASE_DAMAGE;
+  public static final float PROJECTILE_SHOOT_POWER;
+  public net.minecraft.world.item.TridentItem(net.minecraft.world.item.Item$Properties);
+  public static net.minecraft.world.item.component.ItemAttributeModifiers createAttributes();
+  public static net.minecraft.world.item.component.Tool createToolProperties();
+  public net.minecraft.world.item.ItemUseAnimation getUseAnimation(net.minecraft.world.item.ItemStack);
+  public int getUseDuration(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public boolean releaseUsing(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, int);
+  public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+  public net.minecraft.world.entity.projectile.Projectile asProjectile(net.minecraft.world.level.Level, net.minecraft.core.Position, net.minecraft.world.item.ItemStack, net.minecraft.core.Direction);
+}

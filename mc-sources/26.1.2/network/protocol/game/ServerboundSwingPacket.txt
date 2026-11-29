@@ -1,0 +1,13 @@
+Compiled from "ServerboundSwingPacket.java"
+public class net.minecraft.network.protocol.game.ServerboundSwingPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ServerGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ServerboundSwingPacket> STREAM_CODEC;
+  private final net.minecraft.world.InteractionHand hand;
+  public net.minecraft.network.protocol.game.ServerboundSwingPacket(net.minecraft.world.InteractionHand);
+  private net.minecraft.network.protocol.game.ServerboundSwingPacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ServerboundSwingPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ServerGamePacketListener);
+  public net.minecraft.world.InteractionHand getHand();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

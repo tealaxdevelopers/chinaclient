@@ -47,7 +47,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Fireworks;
@@ -463,16 +467,32 @@ public final class FireworksModule extends Module {
       int originalMenuSlot = slot;
       if (inventorySwapRequired) {
          slot = 0;
+//#if MC_1_21_11
+         InventoryUtils.clickSlot(originalMenuSlot, 0, ClickType.SWAP);
+//#else
          InventoryUtils.clickSlot(originalMenuSlot, 0, ContainerInput.SWAP);
+//#endif
       }
+//#if MC_1_21_11
+      InventoryUtils.clickSlot(6, slot, ClickType.SWAP);
+//#else
       InventoryUtils.clickSlot(6, slot, ContainerInput.SWAP);
+//#endif
       try {
          PacketSender.sendStartFallFlying();
          player.startFallFlying();
       } finally {
+//#if MC_1_21_11
+         InventoryUtils.clickSlot(6, slot, ClickType.SWAP);
+//#else
          InventoryUtils.clickSlot(6, slot, ContainerInput.SWAP);
+//#endif
          if (inventorySwapRequired) {
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(originalMenuSlot, 0, ClickType.SWAP);
+//#else
             InventoryUtils.clickSlot(originalMenuSlot, 0, ContainerInput.SWAP);
+//#endif
          }
       }
    }
@@ -538,12 +558,20 @@ public final class FireworksModule extends Module {
       if (elytraSlot == -1 || !temporaryElytraSwapActive.compareAndSet(false, true)) {
          return;
       }
+//#if MC_1_21_11
+      InventoryUtils.clickSlot(6, elytraSlot, ClickType.SWAP);
+//#else
       InventoryUtils.clickSlot(6, elytraSlot, ContainerInput.SWAP);
+//#endif
       PacketSender.sendStartFallFlying();
       ClientAccess.cnclientMinecraft.player.startFallFlying();
       ClientContext.taskScheduler.scheduleRotationTask(() -> {
          try {
+//#if MC_1_21_11
+            InventoryUtils.clickSlot(6, elytraSlot, ClickType.SWAP);
+//#else
             InventoryUtils.clickSlot(6, elytraSlot, ContainerInput.SWAP);
+//#endif
          } finally {
             temporaryElytraSwapActive.set(false);
          }
@@ -649,3 +677,4 @@ public final class FireworksModule extends Module {
       }
    }
 }
+

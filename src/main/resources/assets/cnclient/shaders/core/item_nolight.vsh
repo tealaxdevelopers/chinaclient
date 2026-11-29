@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 #version 330
 
 #moj_import <minecraft:fog.glsl>
@@ -35,3 +36,14 @@ void main() {
 
     texCoord0 = UV0;
 }
+//#else
+// MC 1.21.11 does not use this shader (ClientRenderPipelines uses the vanilla
+// core/rendertype_item_entity_translucent_cull program). It must still be a
+// valid, non-empty GLSL source: ShaderLoader.prepare reads every file under
+// assets/*/shaders and GlImportProcessor.readSource does List.get(0), so an
+// empty file crashes resource reload with IndexOutOfBoundsException.
+#version 330 core
+void main() {
+    gl_Position = vec4(0.0, 0.0, 0.0, 1.0);
+}
+//#endif

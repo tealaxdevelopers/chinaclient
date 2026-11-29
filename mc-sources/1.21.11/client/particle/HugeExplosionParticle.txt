@@ -1,0 +1,8 @@
+Compiled from "HugeExplosionParticle.java"
+public class net.minecraft.client.particle.HugeExplosionParticle extends net.minecraft.client.particle.SingleQuadParticle {
+  private final net.minecraft.client.particle.SpriteSet sprites;
+  protected net.minecraft.client.particle.HugeExplosionParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double, double, net.minecraft.client.particle.SpriteSet);
+  public int getLightColor(float);
+  public void tick();
+  public net.minecraft.client.particle.SingleQuadParticle$Layer getLayer();
+}

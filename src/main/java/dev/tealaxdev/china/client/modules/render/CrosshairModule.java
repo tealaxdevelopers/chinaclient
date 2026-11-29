@@ -22,6 +22,7 @@ import dev.tealaxdev.china.client.settings.Setting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.gui.components.debug.DebugScreenEntries;
 import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.resources.Identifier;
@@ -54,7 +55,11 @@ public class CrosshairModule extends Module {
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.options.hideGui || debugCrosshairEnabled) {
          return;
       }
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return;
+      }
+      Camera camera = gameRenderer.getMainCamera();
       if (camera.isDetached()) {
          Setting<Boolean> thirdPerson = this.thirdPersonSetting;
          if (!(thirdPerson.getValue())) {

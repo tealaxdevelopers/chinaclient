@@ -1,0 +1,10 @@
+Compiled from "VegetationBlock.java"
+public abstract class net.minecraft.world.level.block.VegetationBlock extends net.minecraft.world.level.block.Block {
+  protected net.minecraft.world.level.block.VegetationBlock(net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  protected abstract com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.VegetationBlock> codec();
+  protected boolean mayPlaceOn(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  protected net.minecraft.world.level.block.state.BlockState updateShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.world.level.ScheduledTickAccess, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.util.RandomSource);
+  protected boolean canSurvive(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos);
+  protected boolean propagatesSkylightDown(net.minecraft.world.level.block.state.BlockState);
+  protected boolean isPathfindable(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.pathfinder.PathComputationType);
+}

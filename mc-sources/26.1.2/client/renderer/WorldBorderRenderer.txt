@@ -1,0 +1,22 @@
+Compiled from "WorldBorderRenderer.java"
+public class net.minecraft.client.renderer.WorldBorderRenderer {
+  public static final net.minecraft.resources.Identifier FORCEFIELD_LOCATION;
+  private boolean needsRebuild;
+  private double lastMinX;
+  private double lastMinZ;
+  private double lastBorderMinX;
+  private double lastBorderMaxX;
+  private double lastBorderMinZ;
+  private double lastBorderMaxZ;
+  private final com.mojang.blaze3d.buffers.GpuBuffer worldBorderBuffer;
+  private final com.mojang.blaze3d.systems.RenderSystem$AutoStorageIndexBuffer indices;
+  public net.minecraft.client.renderer.WorldBorderRenderer();
+  private void rebuildWorldBorderBuffer(net.minecraft.client.renderer.state.level.WorldBorderRenderState, double, double, double, float, float, float);
+  public void extract(net.minecraft.world.level.border.WorldBorder, float, net.minecraft.world.phys.Vec3, double, net.minecraft.client.renderer.state.level.WorldBorderRenderState);
+  public void render(net.minecraft.client.renderer.state.level.WorldBorderRenderState, net.minecraft.world.phys.Vec3, double, double);
+  public void invalidate();
+  private boolean shouldRebuildWorldBorderBuffer(net.minecraft.client.renderer.state.level.WorldBorderRenderState);
+  private static java.lang.String lambda$render$0();
+  private static java.lang.String lambda$new$0();
+  static {};
+}

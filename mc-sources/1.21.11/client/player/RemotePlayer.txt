@@ -1,0 +1,13 @@
+Compiled from "RemotePlayer.java"
+public class net.minecraft.client.player.RemotePlayer extends net.minecraft.client.player.AbstractClientPlayer {
+  private net.minecraft.world.phys.Vec3 lerpDeltaMovement;
+  private int lerpDeltaMovementSteps;
+  public net.minecraft.client.player.RemotePlayer(net.minecraft.client.multiplayer.ClientLevel, com.mojang.authlib.GameProfile);
+  public boolean shouldRenderAtSqrDistance(double);
+  public boolean hurtClient(net.minecraft.world.damagesource.DamageSource);
+  public void tick();
+  public void aiStep();
+  public void lerpMotion(net.minecraft.world.phys.Vec3);
+  protected void updatePlayerPose();
+  public void recreateFromPacket(net.minecraft.network.protocol.game.ClientboundAddEntityPacket);
+}

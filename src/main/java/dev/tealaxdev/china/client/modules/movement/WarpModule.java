@@ -18,9 +18,7 @@ import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.WarpRechargeChoice;
 import java.util.function.Predicate;
-import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.world.phys.Vec3;
 
@@ -72,6 +70,10 @@ public class WarpModule extends Module {
             }
             this.setFakeLagEnabled(enableFakeLag);
             if (!wasFakeLagEnabled) {
+               // FakeLag was just enabled; skip this tick's boost, and drop
+               // the request left by the previous tick like the sibling
+               // early-return guards above do.
+               ClientContext.tickRateController.releaseMultiplier(this);
                return;
             }
          }
@@ -96,14 +98,15 @@ public class WarpModule extends Module {
    }
 
    private void updateAlternativeWarp() {
+      // PLAIN mode requests tickRateController; ALTERNATIVE uses
+      // playerTickController. A mode switch must drop the stale request.
+      ClientContext.tickRateController.releaseMultiplier(this);
       if (!this.rechargeController.pendingPongs.isEmpty()) {
          if (this.hasMovementInputOrDisplacement()) {
             TickRateController.PlayerTicks boostControllerSnapshot = ClientContext.playerTickController;
             float boost = (this.boostSetting.getValue()).intValue();
             boostControllerSnapshot.requestMultiplier(this, boost);
-            ClientCommonPacketListenerImpl connection = ClientAccess.cnclientMinecraft.player.connection;
-            Packet<?> packet = this.rechargeController.pendingPongs.poll();
-            connection.send(packet);
+            this.rechargeController.releaseNextPong();
             return;
          }
       }
@@ -138,12 +141,9 @@ public class WarpModule extends Module {
       this.setFakeLagEnabled(false);
       if (this.modeSetting.getValue() == WarpModule.ModeChoice.ALTERNATIVE && !this.isWorldUnavailable()) {
          try {
-            while (
-               !this.rechargeController.pendingPongs.isEmpty()
-            ) {
-               ClientCommonPacketListenerImpl connection = ClientAccess.cnclientMinecraft.player.connection;
-               Packet<?> packet = this.rechargeController.pendingPongs.poll();
-               connection.send(packet);
+            while (this.rechargeController.releaseNextPong()) {
+               // Drain the stored pongs through the release path so the send
+               // event does not cancel them while the queue is still non-empty.
             }
          } catch (Exception ignored) {
          }

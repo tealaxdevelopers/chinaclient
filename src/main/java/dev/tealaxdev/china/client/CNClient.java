@@ -10,7 +10,7 @@ import org.slf4j.LoggerFactory;
 public final class CNClient implements ModInitializer, ClientModInitializer {
    public static final String MOD_ID = "cnclient";
    public static final String NAME = "cnclient";
-   public static final String PROJECT_URL = "https://github.com/tealaxdev/cnclient-fabric";
+   public static final String PROJECT_URL = "https://github.com/tealaxdevelopers/chinaclient";
    public static final String VERSION = FabricLoader.getInstance().getModContainer(MOD_ID)
       .orElseThrow(() -> new IllegalStateException("cnclient mod metadata is missing"))
       .getMetadata().getVersion().getFriendlyString();

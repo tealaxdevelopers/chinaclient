@@ -333,7 +333,8 @@ public final class UIModule extends Module {
    public enum LanguageChoice implements NamedEntry {
       ENGLISH("English", "en_us"),
       CHINESE("Chinese", "zh_cn"),
-      TURKISH("Türkçe", "tr_tr");
+      TURKISH("Türkçe", "tr_tr"),
+      RUSSIAN("Русский", "ru_ru");
 
       private final String displayName;
       private final String languageCode;

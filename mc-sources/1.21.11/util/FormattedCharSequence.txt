@@ -1,0 +1,28 @@
+Compiled from "FormattedCharSequence.java"
+public interface net.minecraft.util.FormattedCharSequence {
+  public static final net.minecraft.util.FormattedCharSequence EMPTY;
+  public abstract boolean accept(net.minecraft.util.FormattedCharSink);
+  public static net.minecraft.util.FormattedCharSequence codepoint(int, net.minecraft.network.chat.Style);
+  public static net.minecraft.util.FormattedCharSequence forward(java.lang.String, net.minecraft.network.chat.Style);
+  public static net.minecraft.util.FormattedCharSequence forward(java.lang.String, net.minecraft.network.chat.Style, it.unimi.dsi.fastutil.ints.Int2IntFunction);
+  public static net.minecraft.util.FormattedCharSequence backward(java.lang.String, net.minecraft.network.chat.Style);
+  public static net.minecraft.util.FormattedCharSequence backward(java.lang.String, net.minecraft.network.chat.Style, it.unimi.dsi.fastutil.ints.Int2IntFunction);
+  public static net.minecraft.util.FormattedCharSink decorateOutput(net.minecraft.util.FormattedCharSink, it.unimi.dsi.fastutil.ints.Int2IntFunction);
+  public static net.minecraft.util.FormattedCharSequence composite();
+  public static net.minecraft.util.FormattedCharSequence composite(net.minecraft.util.FormattedCharSequence);
+  public static net.minecraft.util.FormattedCharSequence composite(net.minecraft.util.FormattedCharSequence, net.minecraft.util.FormattedCharSequence);
+  public static net.minecraft.util.FormattedCharSequence composite(net.minecraft.util.FormattedCharSequence...);
+  public static net.minecraft.util.FormattedCharSequence composite(java.util.List<net.minecraft.util.FormattedCharSequence>);
+  public static net.minecraft.util.FormattedCharSequence fromPair(net.minecraft.util.FormattedCharSequence, net.minecraft.util.FormattedCharSequence);
+  public static net.minecraft.util.FormattedCharSequence fromList(java.util.List<net.minecraft.util.FormattedCharSequence>);
+  private static boolean method_30750(java.util.List, net.minecraft.util.FormattedCharSink);
+  private static boolean method_30743(net.minecraft.util.FormattedCharSequence, net.minecraft.util.FormattedCharSequence, net.minecraft.util.FormattedCharSink);
+  private static boolean method_30746(net.minecraft.util.FormattedCharSink, it.unimi.dsi.fastutil.ints.Int2IntFunction, int, net.minecraft.network.chat.Style, int);
+  private static boolean method_30748(java.lang.String, net.minecraft.network.chat.Style, it.unimi.dsi.fastutil.ints.Int2IntFunction, net.minecraft.util.FormattedCharSink);
+  private static boolean method_34907(java.lang.String, net.minecraft.network.chat.Style, net.minecraft.util.FormattedCharSink);
+  private static boolean method_34911(java.lang.String, net.minecraft.network.chat.Style, it.unimi.dsi.fastutil.ints.Int2IntFunction, net.minecraft.util.FormattedCharSink);
+  private static boolean method_30753(java.lang.String, net.minecraft.network.chat.Style, net.minecraft.util.FormattedCharSink);
+  private static boolean method_30751(net.minecraft.network.chat.Style, int, net.minecraft.util.FormattedCharSink);
+  private static boolean method_30744(net.minecraft.util.FormattedCharSink);
+  static {};
+}

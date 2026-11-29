@@ -1,0 +1,15 @@
+Compiled from "ClientboundOpenScreenPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundOpenScreenPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundOpenScreenPacket> STREAM_CODEC;
+  private final int containerId;
+  private final net.minecraft.world.inventory.MenuType<?> type;
+  private final net.minecraft.network.chat.Component title;
+  public net.minecraft.network.protocol.game.ClientboundOpenScreenPacket(int, net.minecraft.world.inventory.MenuType<?>, net.minecraft.network.chat.Component);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundOpenScreenPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public int getContainerId();
+  public net.minecraft.world.inventory.MenuType<?> getType();
+  public net.minecraft.network.chat.Component getTitle();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

@@ -1,0 +1,5 @@
+Compiled from "AmbientCreature.java"
+public abstract class net.minecraft.world.entity.ambient.AmbientCreature extends net.minecraft.world.entity.Mob {
+  protected net.minecraft.world.entity.ambient.AmbientCreature(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.ambient.AmbientCreature>, net.minecraft.world.level.Level);
+  public boolean canBeLeashed();
+}

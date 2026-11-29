@@ -21,7 +21,11 @@ import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTab.Type;
@@ -127,9 +131,17 @@ public class InventoryTweaksModule extends Module {
          MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
          int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
          int clickedSlotId = this.getClickSlotId(focusedSlot);
+//#if MC_1_21_11
+         ClickType clickType = ClickType.QUICK_MOVE;
+//#else
          ContainerInput clickType = ContainerInput.QUICK_MOVE;
+//#endif
          LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         gameMode.handleInventoryMouseClick(containerId, clickedSlotId, mouseButton, clickType, clickPlayer);
+//#else
          gameMode.handleContainerInput(containerId, clickedSlotId, mouseButton, clickType, clickPlayer);
+//#endif
          this.lastQuickMovedSlotId = this.getClickSlotId(focusedSlot);
       }
    }
@@ -148,4 +160,11 @@ public class InventoryTweaksModule extends Module {
       this.noOffhandSwapSetting = this.add(new BooleanSetting("NoOffhandSwap", false));
    }
 
+   @Override
+   public void onDisable() {
+      this.lastQuickMovedSlotId = -1;
+      this.dropTimer.reset();
+   }
+
 }
+

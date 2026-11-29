@@ -64,6 +64,9 @@ public class MetricsModule extends HudWidgetModule {
 
    private Component getHeldItemDurability() {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return Component.empty();
+      }
       ItemStack heldStack = player.getMainHandItem();
 
       Component durabilityText = formatStackDurability(heldStack);
@@ -126,7 +129,11 @@ public class MetricsModule extends HudWidgetModule {
 
          Object[] formatArguments = new Object[2];
          formatArguments[0] = ChatFormatting.WHITE;
-         ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+         LocalPlayer playerForBrand = ClientAccess.cnclientMinecraft.player;
+         if (playerForBrand == null || playerForBrand.connection == null) {
+            return Component.literal("ServerBrand ");
+         }
+         ClientPacketListener connection = playerForBrand.connection;
          formatArguments[1] = connection.serverBrand();
          String format = "ServerBrand %s%s";
          String text = format.formatted(formatArguments);
@@ -141,6 +148,9 @@ public class MetricsModule extends HudWidgetModule {
                return false;
             }
             LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            if (player == null) {
+               return false;
+            }
             ItemStack heldStack = player.getMainHandItem();
             return heldStack.isDamageableItem();
          }

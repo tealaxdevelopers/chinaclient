@@ -1,0 +1,22 @@
+Compiled from "ServerboundCustomQueryAnswerPacket.java"
+public final class net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.login.ServerLoginPacketListener> {
+  private final int transactionId;
+  private final net.minecraft.network.protocol.login.custom.CustomQueryAnswerPayload payload;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket> STREAM_CODEC;
+  private static final int MAX_PAYLOAD_SIZE;
+  public net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket(int, net.minecraft.network.protocol.login.custom.CustomQueryAnswerPayload);
+  private static net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket read(net.minecraft.network.FriendlyByteBuf);
+  private static net.minecraft.network.protocol.login.custom.CustomQueryAnswerPayload readPayload(int, net.minecraft.network.FriendlyByteBuf);
+  private static net.minecraft.network.protocol.login.custom.CustomQueryAnswerPayload readUnknownPayload(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.login.ServerboundCustomQueryAnswerPacket> type();
+  public void handle(net.minecraft.network.protocol.login.ServerLoginPacketListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int transactionId();
+  public net.minecraft.network.protocol.login.custom.CustomQueryAnswerPayload payload();
+  public void handle(net.minecraft.network.PacketListener);
+  private static void method_52291(net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.login.custom.CustomQueryAnswerPayload);
+  static {};
+}

@@ -1,0 +1,7 @@
+Compiled from "ProblemReporter.java"
+public interface net.minecraft.util.ProblemReporter {
+  public static final net.minecraft.util.ProblemReporter DISCARDING;
+  public abstract net.minecraft.util.ProblemReporter forChild(net.minecraft.util.ProblemReporter$PathElement);
+  public abstract void report(net.minecraft.util.ProblemReporter$Problem);
+  static {};
+}

@@ -28,9 +28,11 @@ import dev.tealaxdev.china.client.utils.math.MathUtils;
 
 import dev.tealaxdev.china.client.managers.RotationManager;
 import java.util.function.Predicate;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.block.Blocks;
 
 public class VelocityModule extends Module {
    public final Setting<ModeChoice> modeSetting;
@@ -44,6 +46,7 @@ public class VelocityModule extends Module {
    public final Setting<Boolean> pushSetting;
    public final Setting<Boolean> liquidsSetting;
    public final Setting<Boolean> fishingBobberSetting;
+   public final Setting<Boolean> ignoreLadderSetting;
    private final EnumSelectionMap<VelocityModeHandler> modeHandlers;
    private boolean lungeMotionPending;
 
@@ -73,15 +76,39 @@ public class VelocityModule extends Module {
       return this.lungeMotionPending;
    }
 
+   /** True while the player stands on a ladder and ladder ignoring is enabled. */
+   public boolean isIgnoringLadder() {
+      if (!this.ignoreLadderSetting.getValue()) {
+         return false;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || player.level() == null) {
+         return false;
+      }
+      return player.level().getBlockState(player.blockPosition()).is(Blocks.LADDER);
+   }
+
    @EventHandler
    private void onClientPacketListenerHandleExplosionEvent(
       ClientPacketListenerHandleExplosionEvent event
    ) {
+      if (this.isIgnoringLadder()) {
+
+         return;
+
+      }
+
       this.modeHandlers.getSelected().onExplosion(event);
    }
 
    @EventHandler
    private void onFishingHookPullEntityEvent(FishingHookPullEntityEvent event) {
+      if (this.isIgnoringLadder()) {
+
+         return;
+
+      }
+
       if (this.fishingBobberSetting.getValue() && event.getEntity() == ClientAccess.cnclientMinecraft.player) {
          event.cancel();
       }
@@ -92,6 +119,12 @@ public class VelocityModule extends Module {
    private void onLocalPlayerMoveTowardsClosestSpaceEvent(
       LocalPlayerMoveTowardsClosestSpaceEvent event
    ) {
+      if (this.isIgnoringLadder()) {
+
+         return;
+
+      }
+
       if (this.pushSetting.getValue()) {
          event.cancel();
       }
@@ -101,17 +134,29 @@ public class VelocityModule extends Module {
    private void onClientPacketListenerHandleSetEntityMotionEvent(
       ClientPacketListenerHandleSetEntityMotionEvent event
    ) {
+      if (this.isIgnoringLadder()) {
+
+         return;
+
+      }
+
       this.modeHandlers.getSelected().onEntityMotion(event);
    }
 
    @EventHandler
    private void onMultiPlayerGameModeUseItemOnEvent(MultiPlayerGameModeUseItemOnEvent event) {
+      if (this.isIgnoringLadder()) {
+
+         return;
+
+      }
+
       this.modeHandlers.getSelected().onUseItemOn(event);
    }
 
    @EventHandler
    private void onConnectionSendPacketEvent(PacketEvent.Send event) {
-      if (this.isWorldUnavailable()) {
+      if (this.isWorldUnavailable() || this.isIgnoringLadder()) {
          return;
       }
       if (event.getPacket() instanceof ServerboundPlayerActionPacket actionPacket
@@ -124,6 +169,12 @@ public class VelocityModule extends Module {
 
    @EventHandler(priority = -200)
    private void onLocalPlayerPreTickEvent(LocalPlayerPreTickEvent event) {
+      if (this.isIgnoringLadder()) {
+
+         return;
+
+      }
+
       this.modeHandlers.getSelected().onTick();
    }
 
@@ -133,6 +184,12 @@ public class VelocityModule extends Module {
 
    @EventHandler
    private void onLocalPlayerSendPositionEvent(LocalPlayerSendPositionEvent event) {
+      if (this.isIgnoringLadder()) {
+
+         return;
+
+      }
+
       this.modeHandlers.getSelected().onSendPosition(event);
    }
 
@@ -140,6 +197,12 @@ public class VelocityModule extends Module {
    private void onPacketReceive(
       PacketEvent.Receive event
    ) {
+      if (this.isIgnoringLadder()) {
+
+         return;
+
+      }
+
       this.modeHandlers.getSelected().onReceivePacket(event);
    }
 
@@ -165,6 +228,7 @@ public class VelocityModule extends Module {
       this.pushSetting = this.add(new BooleanSetting("Push", true).dependsOn(this.sourcesSetting));
       this.liquidsSetting = this.add(new BooleanSetting("Liquids", true).dependsOn(this.sourcesSetting));
       this.fishingBobberSetting = this.add(new BooleanSetting("FishingBobber", true).dependsOn(this.sourcesSetting));
+      this.ignoreLadderSetting = this.add(new BooleanSetting("IgnoreLadder", false));
       this.modeHandlers = new EnumSelectionMap<>(this.modeSetting);
       this.modeHandlers.register(ModeChoice.PLAIN, new PlainVelocityHandler(this));
       this.modeHandlers.register(ModeChoice.GRIM, new GrimVelocityHandler(this));

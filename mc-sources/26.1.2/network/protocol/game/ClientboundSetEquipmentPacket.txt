@@ -1,0 +1,16 @@
+Compiled from "ClientboundSetEquipmentPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket> STREAM_CODEC;
+  private static final byte CONTINUE_MASK;
+  private final int entity;
+  private final java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack>> slots;
+  public net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(int, java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack>>);
+  private net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket(net.minecraft.network.RegistryFriendlyByteBuf);
+  private void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSetEquipmentPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public int getEntity();
+  public java.util.List<com.mojang.datafixers.util.Pair<net.minecraft.world.entity.EquipmentSlot, net.minecraft.world.item.ItemStack>> getSlots();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

@@ -1,0 +1,8 @@
+Compiled from "HandshakeProtocols.java"
+public class net.minecraft.network.protocol.handshake.HandshakeProtocols {
+  public static final net.minecraft.network.protocol.SimpleUnboundProtocol<net.minecraft.network.protocol.handshake.ServerHandshakePacketListener, net.minecraft.network.FriendlyByteBuf> SERVERBOUND_TEMPLATE;
+  public static final net.minecraft.network.ProtocolInfo<net.minecraft.network.protocol.handshake.ServerHandshakePacketListener> SERVERBOUND;
+  public net.minecraft.network.protocol.handshake.HandshakeProtocols();
+  private static void lambda$static$0(net.minecraft.network.protocol.ProtocolInfoBuilder);
+  static {};
+}

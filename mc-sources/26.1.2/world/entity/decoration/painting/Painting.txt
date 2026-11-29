@@ -1,0 +1,31 @@
+Compiled from "Painting.java"
+public class net.minecraft.world.entity.decoration.painting.Painting extends net.minecraft.world.entity.decoration.HangingEntity {
+  private static final net.minecraft.network.syncher.EntityDataAccessor<net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>> DATA_PAINTING_VARIANT_ID;
+  public static final float DEPTH;
+  public net.minecraft.world.entity.decoration.painting.Painting(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.decoration.painting.Painting>, net.minecraft.world.level.Level);
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+  public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?>);
+  private void setVariant(net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>);
+  public net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant> getVariant();
+  public <T> T get(net.minecraft.core.component.DataComponentType<? extends T>);
+  protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter);
+  protected <T> boolean applyImplicitComponent(net.minecraft.core.component.DataComponentType<T>, T);
+  public static java.util.Optional<net.minecraft.world.entity.decoration.painting.Painting> create(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+  private static int variantArea(net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>);
+  private net.minecraft.world.entity.decoration.painting.Painting(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  public net.minecraft.world.entity.decoration.painting.Painting(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.Holder<net.minecraft.world.entity.decoration.painting.PaintingVariant>);
+  protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput);
+  protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput);
+  protected net.minecraft.world.phys.AABB calculateBoundingBox(net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+  private double offsetForPaintingSize(int);
+  public void dropItem(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.Entity);
+  public void playPlacementSound();
+  public void snapTo(double, double, double, float, float);
+  public net.minecraft.world.phys.Vec3 trackingPosition();
+  public net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> getAddEntityPacket(net.minecraft.server.level.ServerEntity);
+  public void recreateFromPacket(net.minecraft.network.protocol.game.ClientboundAddEntityPacket);
+  public net.minecraft.world.item.ItemStack getPickResult();
+  private static boolean lambda$create$1(int, net.minecraft.core.Holder);
+  private static boolean lambda$create$0(net.minecraft.world.entity.decoration.painting.Painting, net.minecraft.core.Holder);
+  static {};
+}

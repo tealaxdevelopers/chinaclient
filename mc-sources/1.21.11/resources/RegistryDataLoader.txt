@@ -1,0 +1,39 @@
+Compiled from "RegistryDataLoader.java"
+public class net.minecraft.resources.RegistryDataLoader {
+  private static final org.slf4j.Logger LOGGER;
+  private static final java.util.Comparator<net.minecraft.resources.ResourceKey<?>> ERROR_KEY_COMPARATOR;
+  private static final net.minecraft.core.RegistrationInfo NETWORK_REGISTRATION_INFO;
+  private static final java.util.function.Function<java.util.Optional<net.minecraft.server.packs.repository.KnownPack>, net.minecraft.core.RegistrationInfo> REGISTRATION_INFO_CACHE;
+  public static final java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>> WORLDGEN_REGISTRIES;
+  public static final java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>> DIMENSION_REGISTRIES;
+  public static final java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>> SYNCHRONIZED_REGISTRIES;
+  public net.minecraft.resources.RegistryDataLoader();
+  public static net.minecraft.core.RegistryAccess$Frozen load(net.minecraft.server.packs.resources.ResourceManager, java.util.List<net.minecraft.core.HolderLookup$RegistryLookup<?>>, java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>>);
+  public static net.minecraft.core.RegistryAccess$Frozen load(java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.minecraft.resources.RegistryDataLoader$NetworkedRegistryData>, net.minecraft.server.packs.resources.ResourceProvider, java.util.List<net.minecraft.core.HolderLookup$RegistryLookup<?>>, java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>>);
+  private static net.minecraft.core.RegistryAccess$Frozen load(net.minecraft.resources.RegistryDataLoader$LoadingFunction, java.util.List<net.minecraft.core.HolderLookup$RegistryLookup<?>>, java.util.List<net.minecraft.resources.RegistryDataLoader$RegistryData<?>>);
+  private static net.minecraft.resources.RegistryOps$RegistryInfoLookup createContext(java.util.List<net.minecraft.core.HolderLookup$RegistryLookup<?>>, java.util.List<net.minecraft.resources.RegistryDataLoader$Loader<?>>);
+  private static <T> net.minecraft.resources.RegistryOps$RegistryInfo<T> createInfoForNewRegistry(net.minecraft.core.WritableRegistry<T>);
+  private static <T> net.minecraft.resources.RegistryOps$RegistryInfo<T> createInfoForContextRegistry(net.minecraft.core.HolderLookup$RegistryLookup<T>);
+  private static net.minecraft.ReportedException logErrors(java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  private static void printFullDetailsToLog(java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  private static net.minecraft.ReportedException createReportWithBriefInfo(java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  private static <E> void loadElementFromResource(net.minecraft.core.WritableRegistry<E>, com.mojang.serialization.Decoder<E>, net.minecraft.resources.RegistryOps<com.google.gson.JsonElement>, net.minecraft.resources.ResourceKey<E>, net.minecraft.server.packs.resources.Resource, net.minecraft.core.RegistrationInfo) throws java.io.IOException;
+  static <E> void loadContentsFromManager(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.resources.RegistryOps$RegistryInfoLookup, net.minecraft.core.WritableRegistry<E>, com.mojang.serialization.Decoder<E>, java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  static <E> void loadContentsFromNetwork(java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.minecraft.resources.RegistryDataLoader$NetworkedRegistryData>, net.minecraft.server.packs.resources.ResourceProvider, net.minecraft.resources.RegistryOps$RegistryInfoLookup, net.minecraft.core.WritableRegistry<E>, com.mojang.serialization.Decoder<E>, java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  private static java.lang.String method_62811(java.util.Map) throws java.lang.Exception;
+  private static void method_62805(java.lang.StringBuilder, java.util.Map$Entry);
+  private static void method_62804(java.io.PrintWriter, java.util.Map$Entry);
+  private static void method_62807(java.io.PrintWriter, java.util.Map$Entry);
+  private static net.minecraft.resources.Identifier method_62806(java.util.Map$Entry);
+  private static net.minecraft.resources.Identifier method_62808(java.util.Map$Entry);
+  private static void method_46621(java.util.Map, net.minecraft.resources.RegistryDataLoader$Loader);
+  private static void method_46622(java.util.Map, net.minecraft.core.HolderLookup$RegistryLookup);
+  private static void method_45128(java.util.Map, net.minecraft.resources.RegistryDataLoader$Loader);
+  private static void method_45120(net.minecraft.resources.RegistryDataLoader$LoadingFunction, net.minecraft.resources.RegistryOps$RegistryInfoLookup, net.minecraft.resources.RegistryDataLoader$Loader);
+  private static net.minecraft.resources.RegistryDataLoader$Loader method_45127(java.util.Map, net.minecraft.resources.RegistryDataLoader$RegistryData);
+  private static void method_56517(java.util.Map, net.minecraft.server.packs.resources.ResourceProvider, net.minecraft.resources.RegistryDataLoader$Loader, net.minecraft.resources.RegistryOps$RegistryInfoLookup);
+  private static void method_56514(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.resources.RegistryDataLoader$Loader, net.minecraft.resources.RegistryOps$RegistryInfoLookup);
+  private static net.minecraft.core.RegistrationInfo method_56914(java.util.Optional);
+  private static com.mojang.serialization.Lifecycle method_56913(java.lang.Boolean);
+  static {};
+}

@@ -1,0 +1,47 @@
+Compiled from "PalettedContainer.java"
+public class net.minecraft.world.level.chunk.PalettedContainer<T> implements net.minecraft.world.level.chunk.PaletteResize<T>, net.minecraft.world.level.chunk.PalettedContainerRO<T> {
+  private static final int MIN_PALETTE_BITS;
+  private volatile net.minecraft.world.level.chunk.PalettedContainer$Data<T> data;
+  private final net.minecraft.world.level.chunk.Strategy<T> strategy;
+  private final net.minecraft.util.ThreadingDetector threadingDetector;
+  public void acquire();
+  public void release();
+  public static <T> com.mojang.serialization.Codec<net.minecraft.world.level.chunk.PalettedContainer<T>> codecRW(com.mojang.serialization.Codec<T>, net.minecraft.world.level.chunk.Strategy<T>, T);
+  public static <T> com.mojang.serialization.Codec<net.minecraft.world.level.chunk.PalettedContainerRO<T>> codecRO(com.mojang.serialization.Codec<T>, net.minecraft.world.level.chunk.Strategy<T>, T);
+  private static <T, C extends net.minecraft.world.level.chunk.PalettedContainerRO<T>> com.mojang.serialization.Codec<C> codec(com.mojang.serialization.Codec<T>, net.minecraft.world.level.chunk.Strategy<T>, T, net.minecraft.world.level.chunk.PalettedContainerRO$Unpacker<T, C>);
+  private net.minecraft.world.level.chunk.PalettedContainer(net.minecraft.world.level.chunk.Strategy<T>, net.minecraft.world.level.chunk.Configuration, net.minecraft.util.BitStorage, net.minecraft.world.level.chunk.Palette<T>);
+  private net.minecraft.world.level.chunk.PalettedContainer(net.minecraft.world.level.chunk.PalettedContainer<T>);
+  public net.minecraft.world.level.chunk.PalettedContainer(T, net.minecraft.world.level.chunk.Strategy<T>);
+  private net.minecraft.world.level.chunk.PalettedContainer$Data<T> createOrReuseData(net.minecraft.world.level.chunk.PalettedContainer$Data<T>, int);
+  public int onResize(int, T);
+  public T getAndSet(int, int, int, T);
+  public T getAndSetUnchecked(int, int, int, T);
+  private T getAndSet(int, T);
+  public void set(int, int, int, T);
+  private void set(int, T);
+  public T get(int, int, int);
+  protected T get(int);
+  public void getAll(java.util.function.Consumer<T>);
+  public void read(net.minecraft.network.FriendlyByteBuf);
+  public void write(net.minecraft.network.FriendlyByteBuf);
+  public static <T> com.mojang.serialization.DataResult<net.minecraft.world.level.chunk.PalettedContainer<T>> unpack(net.minecraft.world.level.chunk.Strategy<T>, net.minecraft.world.level.chunk.PalettedContainerRO$PackedData<T>);
+  public net.minecraft.world.level.chunk.PalettedContainerRO$PackedData<T> pack(net.minecraft.world.level.chunk.Strategy<T>);
+  private static <T> int[] reencodeContents(net.minecraft.util.BitStorage, net.minecraft.world.level.chunk.Palette<T>, net.minecraft.world.level.chunk.Palette<T>);
+  public int getSerializedSize();
+  public int bitsPerEntry();
+  public boolean maybeHas(java.util.function.Predicate<T>);
+  public net.minecraft.world.level.chunk.PalettedContainer<T> copy();
+  public net.minecraft.world.level.chunk.PalettedContainer<T> recreate();
+  public void count(net.minecraft.world.level.chunk.PalettedContainer$CountConsumer<T>);
+  private void lambda$count$1(net.minecraft.world.level.chunk.PalettedContainer$CountConsumer, it.unimi.dsi.fastutil.ints.Int2IntMap$Entry);
+  private static void lambda$count$0(it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap, int);
+  private static java.lang.String lambda$unpack$2(net.minecraft.util.SimpleBitStorage$InitializationException);
+  private static java.lang.String lambda$unpack$1();
+  private static java.lang.String lambda$unpack$0(int, net.minecraft.world.level.chunk.PalettedContainerRO$PackedData);
+  private static void lambda$getAll$0(java.util.function.Consumer, net.minecraft.world.level.chunk.Palette, int);
+  private static net.minecraft.world.level.chunk.PalettedContainerRO$PackedData lambda$codec$2(net.minecraft.world.level.chunk.Strategy, net.minecraft.world.level.chunk.PalettedContainerRO);
+  private static com.mojang.serialization.DataResult lambda$codec$1(net.minecraft.world.level.chunk.PalettedContainerRO$Unpacker, net.minecraft.world.level.chunk.Strategy, net.minecraft.world.level.chunk.PalettedContainerRO$PackedData);
+  private static com.mojang.datafixers.kinds.App lambda$codec$0(com.mojang.serialization.Codec, java.lang.Object, com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static com.mojang.serialization.DataResult lambda$codecRO$0(net.minecraft.world.level.chunk.Strategy, net.minecraft.world.level.chunk.PalettedContainerRO$PackedData);
+  private static net.minecraft.world.level.chunk.PalettedContainerRO lambda$codecRO$1(net.minecraft.world.level.chunk.PalettedContainer);
+}

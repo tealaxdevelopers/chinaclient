@@ -1,0 +1,16 @@
+Compiled from "ChestType.java"
+public final class net.minecraft.world.level.block.state.properties.ChestType extends java.lang.Enum<net.minecraft.world.level.block.state.properties.ChestType> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.world.level.block.state.properties.ChestType SINGLE;
+  public static final net.minecraft.world.level.block.state.properties.ChestType LEFT;
+  public static final net.minecraft.world.level.block.state.properties.ChestType RIGHT;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.level.block.state.properties.ChestType> CODEC;
+  private final java.lang.String name;
+  private static final net.minecraft.world.level.block.state.properties.ChestType[] $VALUES;
+  public static net.minecraft.world.level.block.state.properties.ChestType[] values();
+  public static net.minecraft.world.level.block.state.properties.ChestType valueOf(java.lang.String);
+  private net.minecraft.world.level.block.state.properties.ChestType(java.lang.String);
+  public java.lang.String getSerializedName();
+  public net.minecraft.world.level.block.state.properties.ChestType getOpposite();
+  private static net.minecraft.world.level.block.state.properties.ChestType[] $values();
+  static {};
+}

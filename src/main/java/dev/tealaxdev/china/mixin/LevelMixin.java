@@ -16,27 +16,38 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//#if MC_1_21_11
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.ambience;
+//#else
+import dev.tealaxdev.china.client.bootstrap.MixinModuleBindings;
+//#endif
 
 @Mixin(Level.class)
 public class LevelMixin {
-   private static AmbienceModule ambience;
 
+//#if MC_1_21_11
+//#else
    @Unique
    private static AmbienceModule getAmbience() {
-      if (ambience == null) {
-         ambience = AmbienceModule.getInstance();
-      }
-      return ambience;
+      return MixinModuleBindings.getAmbienceModule();
    }
 
+//#endif
    @Inject(method = "getRainLevel", at = @At("HEAD"), cancellable = true)
    private void overrideRainLevel(CallbackInfoReturnable<Float> callback) {
+//#if MC_1_21_11
+      if (ambience.worldWeatherSetting.getValue()
+         && ambience.isToggled()
+         && !ambience.isWeatherOverrideSuppressed()) {
+         callback.setReturnValue(ambience.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR ? 0.0F : 1.0F);
+//#else
       AmbienceModule amb = getAmbience();
       if (amb != null
          && amb.isToggled()
          && amb.worldWeatherSetting.getValue()
          && !amb.isWeatherOverrideSuppressed()) {
          callback.setReturnValue(amb.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR ? 0.0F : 1.0F);
+//#endif
          callback.cancel();
       }
    }
@@ -45,12 +56,17 @@ public class LevelMixin {
    private float readRainLevelForRainCheck(
       Level level, float partialTick, Operation original
    ) {
+//#if MC_1_21_11
+      if (ambience.worldWeatherSetting.getValue() && ambience.isToggled() && ambience.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR) {
+         return (Float)ambience.withWeatherOverrideSuppressed(
+//#else
       AmbienceModule amb = getAmbience();
       if (amb != null
          && amb.isToggled()
          && amb.worldWeatherSetting.getValue()
          && amb.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR) {
          return (Float)amb.withWeatherOverrideSuppressed(
+//#endif
             () -> (Float)original.call(level, partialTick)
          );
       }
@@ -76,7 +92,5 @@ public class LevelMixin {
       }
    }
 
-   public static void cnclient$bindLevelModules(ModuleRegistry moduleRegistry) {
-      ambience = (AmbienceModule)moduleRegistry.getModule(AmbienceModule.class);
-   }
 }
+

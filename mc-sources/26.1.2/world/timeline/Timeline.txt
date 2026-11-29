@@ -1,0 +1,33 @@
+Compiled from "Timeline.java"
+public class net.minecraft.world.timeline.Timeline {
+  public static final com.mojang.serialization.Codec<net.minecraft.core.Holder<net.minecraft.world.timeline.Timeline>> CODEC;
+  private static final com.mojang.serialization.Codec<java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.timeline.AttributeTrack<?, ?>>> TRACKS_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.timeline.Timeline> DIRECT_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.timeline.Timeline> NETWORK_CODEC;
+  private final net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock> clock;
+  private final java.util.Optional<java.lang.Integer> periodTicks;
+  private final java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.timeline.AttributeTrack<?, ?>> tracks;
+  private final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.clock.ClockTimeMarker>, net.minecraft.world.timeline.Timeline$TimeMarkerInfo> timeMarkers;
+  private static net.minecraft.world.timeline.Timeline filterSyncableTracks(net.minecraft.world.timeline.Timeline);
+  private net.minecraft.world.timeline.Timeline(net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock>, java.util.Optional<java.lang.Integer>, java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.timeline.AttributeTrack<?, ?>>, java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.clock.ClockTimeMarker>, net.minecraft.world.timeline.Timeline$TimeMarkerInfo>);
+  public static void validateRegistry(net.minecraft.core.Registry<net.minecraft.world.timeline.Timeline>, java.util.Map<net.minecraft.resources.ResourceKey<?>, java.lang.Exception>);
+  private static com.mojang.serialization.DataResult<net.minecraft.world.timeline.Timeline> validateInternal(net.minecraft.world.timeline.Timeline);
+  public static net.minecraft.world.timeline.Timeline$Builder builder(net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock>);
+  public int getPeriodCount(net.minecraft.world.clock.ClockManager);
+  public long getCurrentTicks(net.minecraft.world.clock.ClockManager);
+  public long getTotalTicks(net.minecraft.world.clock.ClockManager);
+  public net.minecraft.core.Holder<net.minecraft.world.clock.WorldClock> clock();
+  public java.util.Optional<java.lang.Integer> periodTicks();
+  public void registerTimeMarkers(java.util.function.BiConsumer<net.minecraft.resources.ResourceKey<net.minecraft.world.clock.ClockTimeMarker>, net.minecraft.world.clock.ClockTimeMarker>);
+  public java.util.Set<net.minecraft.world.attribute.EnvironmentAttribute<?>> attributes();
+  public <Value> net.minecraft.world.timeline.AttributeTrackSampler<Value, ?> createTrackSampler(net.minecraft.world.attribute.EnvironmentAttribute<Value>, net.minecraft.world.clock.ClockManager);
+  private static net.minecraft.world.timeline.Timeline lambda$validateInternal$1(net.minecraft.world.timeline.Timeline, net.minecraft.world.timeline.AttributeTrack);
+  private static java.lang.String lambda$validateInternal$0(java.util.Map$Entry, int);
+  private static void lambda$validateRegistry$0(com.google.common.collect.Multimap, java.util.Map, net.minecraft.core.Holder$Reference);
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static java.util.Map lambda$static$4(net.minecraft.world.timeline.Timeline);
+  private static java.util.Map lambda$static$3(net.minecraft.world.timeline.Timeline);
+  private static java.util.Optional lambda$static$2(net.minecraft.world.timeline.Timeline);
+  private static net.minecraft.core.Holder lambda$static$1(net.minecraft.world.timeline.Timeline);
+  static {};
+}

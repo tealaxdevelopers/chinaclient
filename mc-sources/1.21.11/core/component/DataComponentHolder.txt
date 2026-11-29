@@ -1,0 +1,10 @@
+Compiled from "DataComponentHolder.java"
+public interface net.minecraft.core.component.DataComponentHolder extends net.minecraft.core.component.DataComponentGetter {
+  public abstract net.minecraft.core.component.DataComponentMap getComponents();
+  public default <T> T get(net.minecraft.core.component.DataComponentType<? extends T>);
+  public default <T> java.util.stream.Stream<T> getAllOfType(java.lang.Class<? extends T>);
+  public default <T> T getOrDefault(net.minecraft.core.component.DataComponentType<? extends T>, T);
+  public default boolean has(net.minecraft.core.component.DataComponentType<?>);
+  private static java.lang.Object method_62986(java.lang.Object);
+  private static boolean method_62985(java.lang.Class, java.lang.Object);
+}

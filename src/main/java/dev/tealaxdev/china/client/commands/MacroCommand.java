@@ -582,7 +582,7 @@ public final class MacroCommand extends Command {
       String clipboard = keyboard.getClipboard();
 
       try {
-         String decodedJson = new String(Base64.getDecoder().decode(clipboard.getBytes()));
+         String decodedJson = new String(Base64.getDecoder().decode(clipboard.getBytes()), StandardCharsets.UTF_8);
          JsonObject config = (JsonObject)JsonParser.parseString(decodedJson);
 
          String[] requiredFields = new String[5];

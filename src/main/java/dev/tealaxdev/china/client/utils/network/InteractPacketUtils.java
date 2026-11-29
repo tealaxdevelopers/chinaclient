@@ -12,24 +12,45 @@ public final class InteractPacketUtils implements ClientAccess {
    }
 
    public static Entity getEntity(ServerboundInteractPacket packet) {
+//#if MC_1_21_11
+      FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+      try {
+         packet.write(buffer);
+         int entityId = buffer.readVarInt();
+         return getEntity(entityId);
+      } finally {
+         buffer.release();
+      }
+//#else
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       return level.getEntity(packet.entityId());
+//#endif
    }
 
    public static Entity getEntity(int entityId) {
-      // compat 26.1.2: los ATTACK viajan en ServerboundAttackPacket dedicado
-      // (solo entityId), no en el record interact.
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       return level.getEntity(entityId);
    }
 
    public static Action getAction(ServerboundInteractPacket packet) {
+//#if MC_1_21_11
+      FriendlyByteBuf buffer = new FriendlyByteBuf(Unpooled.buffer());
+      try {
+         packet.write(buffer);
+         buffer.readVarInt();
+         Class<Action> actionType = Action.class;
+         return buffer.readEnum(actionType);
+      } finally {
+         buffer.release();
+      }
+//#else
       // 26.1.2 turned the packet into a record without an explicit action byte:
       if (packet.hand() == null) {
          return Action.ATTACK;
       }
 
       return packet.location() != null ? Action.INTERACT_AT : Action.INTERACT;
+//#endif
    }
 
    public enum Action {

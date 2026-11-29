@@ -1,0 +1,12 @@
+Compiled from "ThrownEgg.java"
+public class net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile {
+  private static final net.minecraft.world.entity.EntityDimensions ZERO_SIZED_DIMENSIONS;
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEgg(net.minecraft.world.level.Level, double, double, double, net.minecraft.world.item.ItemStack);
+  public void handleEntityEvent(byte);
+  protected void onHitEntity(net.minecraft.world.phys.EntityHitResult);
+  protected void onHit(net.minecraft.world.phys.HitResult);
+  protected net.minecraft.world.item.Item getDefaultItem();
+  static {};
+}

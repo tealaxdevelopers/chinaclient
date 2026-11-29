@@ -1,0 +1,12 @@
+Compiled from "EntityFluidInteraction.java"
+public class net.minecraft.world.entity.EntityFluidInteraction {
+  private final java.util.Map<net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>, net.minecraft.world.entity.EntityFluidInteraction$Tracker> trackerByFluid;
+  public net.minecraft.world.entity.EntityFluidInteraction(java.util.Set<net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>>);
+  public void update(net.minecraft.world.entity.Entity, boolean);
+  private static boolean hasFluidAndLoaded(net.minecraft.world.level.Level, int, int, int, int, int, int);
+  private net.minecraft.world.entity.EntityFluidInteraction$Tracker getTrackerFor(net.minecraft.world.level.material.Fluid);
+  public void applyCurrentTo(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>, net.minecraft.world.entity.Entity, double);
+  public double getFluidHeight(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>);
+  public boolean isInFluid(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>);
+  public boolean isEyeInFluid(net.minecraft.tags.TagKey<net.minecraft.world.level.material.Fluid>);
+}

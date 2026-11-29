@@ -43,7 +43,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.npc.villager.Villager;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.MerchantMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -51,7 +55,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
@@ -140,7 +143,12 @@ public class AutoTradeModule extends Module {
          if (InteractPacketUtils.getEntity(interactPacket) instanceof Villager) {
             if (InteractPacketUtils.getAction(interactPacket)
                == InteractPacketUtils.Action.INTERACT) {
+//#if MC_1_21_11
+               this.villagerId = ((ServerboundInteractPacketAccessor)interactPacket)
+                  .getEntityId();
+//#else
                this.villagerId = interactPacket.entityId();
+//#endif
             }
          }
       }
@@ -188,14 +196,17 @@ public class AutoTradeModule extends Module {
             // The cached offer is no longer present in this merchant menu.
             continue;
          }
-
          this.selectTrade(selectedIndex);
 
          ItemStack outputStack = menu.getSlot(2).getItem();
 
          ItemStack expectedResult = cachedOffer.result();
 
+//#if MC_1_21_11
+         if (ItemStack.isSameItem(outputStack, expectedResult)) {
+//#else
          if (ItemStack.matches(outputStack, expectedResult)) {
+//#endif
             int containerId = menu.containerId;
             this.collectTradeResult(containerId);
          }
@@ -256,9 +267,15 @@ public class AutoTradeModule extends Module {
       if (this.closeQuietTimer.hasElapsed(closeDelayMillis)) {
          if (this.closeSetting.getValue()) {
             Screen screen = ClientAccess.cnclientMinecraft.screen;
+//#if MC_1_21_11
             if (screen != null) {
                screen.onClose();
             }
+//#else
+            if (screen != null) {
+               screen.onClose();
+            }
+//#endif
          }
       }
    }
@@ -302,18 +319,34 @@ public class AutoTradeModule extends Module {
          MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
 
          LocalPlayer dropPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         ClickType dropClick = ClickType.THROW;
+//#else
          ContainerInput dropClick = ContainerInput.THROW;
+//#endif
          byte dropButton = 0;
 
+//#if MC_1_21_11
+         gameMode.handleInventoryMouseClick(containerId, 2, dropButton, dropClick, dropPlayer);
+//#else
          gameMode.handleContainerInput(containerId, 2, dropButton, dropClick, dropPlayer);
+//#endif
       } else {
          MultiPlayerGameMode quickMoveGameMode = ClientAccess.cnclientMinecraft.gameMode;
 
          LocalPlayer movePlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         ClickType moveClick = ClickType.QUICK_MOVE;
+//#else
          ContainerInput moveClick = ContainerInput.QUICK_MOVE;
+//#endif
          byte moveButton = 0;
 
+//#if MC_1_21_11
+         quickMoveGameMode.handleInventoryMouseClick(containerId, 2, moveButton, moveClick, movePlayer);
+//#else
          quickMoveGameMode.handleContainerInput(containerId, 2, moveButton, moveClick, movePlayer);
+//#endif
       }
    }
 
@@ -383,7 +416,7 @@ public class AutoTradeModule extends Module {
             ItemCost secondCost = (ItemCost)offer.secondCost().get();
 
             if (secondCost.test(stack)) {
-               secondCostCount += secondCost.count();
+               secondCostCount += stack.getCount();
             }
          }
       }
@@ -457,4 +490,17 @@ public class AutoTradeModule extends Module {
       this.villagerId = -1;
    }
 
+   @Override
+   public void onDisable() {
+      // A stale villager ID can misroute the next session's cached offers.
+      this.villagerId = -1;
+      this.tradedInMenu = false;
+      this.resetOpenTimer = false;
+      this.tradeDelayTimer.clear();
+      this.closeQuietTimer.clear();
+      this.openTimer.clear();
+      this.cacheRefreshTimer.clear();
+   }
+
 }
+

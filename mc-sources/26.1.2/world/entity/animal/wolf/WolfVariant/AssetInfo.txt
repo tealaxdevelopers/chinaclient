@@ -1,0 +1,16 @@
+Compiled from "WolfVariant.java"
+public final class net.minecraft.world.entity.animal.wolf.WolfVariant$AssetInfo extends java.lang.Record {
+  private final net.minecraft.core.ClientAsset$ResourceTexture wild;
+  private final net.minecraft.core.ClientAsset$ResourceTexture tame;
+  private final net.minecraft.core.ClientAsset$ResourceTexture angry;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.entity.animal.wolf.WolfVariant$AssetInfo> CODEC;
+  public net.minecraft.world.entity.animal.wolf.WolfVariant$AssetInfo(net.minecraft.core.ClientAsset$ResourceTexture, net.minecraft.core.ClientAsset$ResourceTexture, net.minecraft.core.ClientAsset$ResourceTexture);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.core.ClientAsset$ResourceTexture wild();
+  public net.minecraft.core.ClientAsset$ResourceTexture tame();
+  public net.minecraft.core.ClientAsset$ResourceTexture angry();
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}

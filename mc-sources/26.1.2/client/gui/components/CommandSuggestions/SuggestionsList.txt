@@ -1,0 +1,21 @@
+Compiled from "CommandSuggestions.java"
+public class net.minecraft.client.gui.components.CommandSuggestions$SuggestionsList {
+  private final net.minecraft.client.renderer.Rect2i rect;
+  private final java.lang.String originalContents;
+  private final java.util.List<com.mojang.brigadier.suggestion.Suggestion> suggestionList;
+  private int offset;
+  private int current;
+  private net.minecraft.world.phys.Vec2 lastMouse;
+  private boolean tabCycles;
+  private int lastNarratedEntry;
+  final net.minecraft.client.gui.components.CommandSuggestions this$0;
+  private net.minecraft.client.gui.components.CommandSuggestions$SuggestionsList(int, int, int, java.util.List<com.mojang.brigadier.suggestion.Suggestion>, boolean);
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, int, int);
+  public boolean mouseClicked(int, int);
+  public boolean mouseScrolled(double);
+  public boolean keyPressed(net.minecraft.client.input.KeyEvent);
+  public void cycle(int);
+  public void select(int);
+  public void useSuggestion();
+  private net.minecraft.network.chat.Component getNarrationMessage();
+}

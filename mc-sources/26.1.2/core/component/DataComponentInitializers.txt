@@ -1,0 +1,18 @@
+Compiled from "DataComponentInitializers.java"
+public class net.minecraft.core.component.DataComponentInitializers {
+  private final java.util.List<net.minecraft.core.component.DataComponentInitializers$InitializerEntry<?>> initializers;
+  public net.minecraft.core.component.DataComponentInitializers();
+  public <T> void add(net.minecraft.resources.ResourceKey<T>, net.minecraft.core.component.DataComponentInitializers$Initializer<T>);
+  private java.util.Map<net.minecraft.resources.ResourceKey<?>, net.minecraft.core.component.DataComponentMap$Builder> runInitializers(net.minecraft.core.HolderLookup$Provider);
+  private static <T> void registryEmpty(java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.minecraft.core.component.DataComponentInitializers$PendingComponentBuilders<?>>, net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends T>>);
+  private static <T> void addBuilder(java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.minecraft.core.component.DataComponentInitializers$PendingComponentBuilders<?>>, net.minecraft.resources.ResourceKey<T>, net.minecraft.core.component.DataComponentMap$Builder);
+  public java.util.List<net.minecraft.core.component.DataComponentInitializers$PendingComponents<?>> build(net.minecraft.core.HolderLookup$Provider);
+  private static <T> net.minecraft.core.component.DataComponentInitializers$PendingComponents<T> createInitializerForRegistry(net.minecraft.core.HolderLookup$Provider, net.minecraft.core.component.DataComponentInitializers$PendingComponentBuilders<T>);
+  private static void lambda$createInitializerForRegistry$2(java.util.List, net.minecraft.core.Holder$Reference);
+  private static boolean lambda$createInitializerForRegistry$1(java.util.Set, net.minecraft.core.Holder$Reference);
+  private static void lambda$createInitializerForRegistry$0(net.minecraft.core.HolderLookup$RegistryLookup, java.util.List, java.util.Set, net.minecraft.resources.ResourceKey, net.minecraft.core.component.DataComponentMap$Builder);
+  private static net.minecraft.core.component.DataComponentInitializers$PendingComponents lambda$build$2(net.minecraft.core.HolderLookup$Provider, net.minecraft.core.component.DataComponentInitializers$PendingComponentBuilders);
+  private static void lambda$build$1(java.util.Map, net.minecraft.resources.ResourceKey, net.minecraft.core.component.DataComponentMap$Builder);
+  private static void lambda$build$0(java.util.Map, net.minecraft.resources.ResourceKey);
+  private static net.minecraft.core.component.DataComponentMap$Builder lambda$runInitializers$0(net.minecraft.resources.ResourceKey);
+}

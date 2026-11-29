@@ -1,0 +1,13 @@
+Compiled from "CoralFanBlock.java"
+public class net.minecraft.world.level.block.CoralFanBlock extends net.minecraft.world.level.block.BaseCoralFanBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.CoralFanBlock> CODEC;
+  private final net.minecraft.world.level.block.Block deadBlock;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.CoralFanBlock> codec();
+  public net.minecraft.world.level.block.CoralFanBlock(net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  protected void onPlace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, boolean);
+  protected void tick(net.minecraft.world.level.block.state.BlockState, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.util.RandomSource);
+  protected net.minecraft.world.level.block.state.BlockState updateShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.world.level.ScheduledTickAccess, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.util.RandomSource);
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static net.minecraft.world.level.block.Block lambda$static$1(net.minecraft.world.level.block.CoralFanBlock);
+  static {};
+}

@@ -1,0 +1,28 @@
+Compiled from "PiercingWeapon.java"
+public final class net.minecraft.world.item.component.PiercingWeapon extends java.lang.Record {
+  private final boolean dealsKnockback;
+  private final boolean dismounts;
+  private final java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> sound;
+  private final java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> hitSound;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.item.component.PiercingWeapon> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.component.PiercingWeapon> STREAM_CODEC;
+  public net.minecraft.world.item.component.PiercingWeapon(boolean, boolean, java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>>, java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>>);
+  public void makeSound(net.minecraft.world.entity.Entity);
+  public void makeHitSound(net.minecraft.world.entity.Entity);
+  public static boolean canHitEntity(net.minecraft.world.entity.Entity, net.minecraft.world.entity.Entity);
+  public void attack(net.minecraft.world.entity.LivingEntity, net.minecraft.world.entity.EquipmentSlot);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public boolean dealsKnockback();
+  public boolean dismounts();
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> sound();
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> hitSound();
+  private static java.util.Collection method_76744(java.util.Collection);
+  private static java.util.Collection method_76743(net.minecraft.world.phys.BlockHitResult);
+  private static boolean method_75241(net.minecraft.world.entity.LivingEntity, net.minecraft.world.entity.Entity);
+  private static void method_75245(net.minecraft.world.entity.Entity, net.minecraft.core.Holder);
+  private static void method_75248(net.minecraft.world.entity.Entity, net.minecraft.core.Holder);
+  private static com.mojang.datafixers.kinds.App method_75246(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}

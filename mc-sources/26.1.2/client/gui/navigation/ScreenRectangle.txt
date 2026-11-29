@@ -1,0 +1,35 @@
+Compiled from "ScreenRectangle.java"
+public final class net.minecraft.client.gui.navigation.ScreenRectangle extends java.lang.Record {
+  private final net.minecraft.client.gui.navigation.ScreenPosition position;
+  private final int width;
+  private final int height;
+  private static final net.minecraft.client.gui.navigation.ScreenRectangle EMPTY;
+  public net.minecraft.client.gui.navigation.ScreenRectangle(int, int, int, int);
+  public net.minecraft.client.gui.navigation.ScreenRectangle(net.minecraft.client.gui.navigation.ScreenPosition, int, int);
+  public static net.minecraft.client.gui.navigation.ScreenRectangle empty();
+  public static net.minecraft.client.gui.navigation.ScreenRectangle of(net.minecraft.client.gui.navigation.ScreenAxis, int, int, int, int);
+  public net.minecraft.client.gui.navigation.ScreenRectangle step(net.minecraft.client.gui.navigation.ScreenDirection);
+  public int getLength(net.minecraft.client.gui.navigation.ScreenAxis);
+  public int getBoundInDirection(net.minecraft.client.gui.navigation.ScreenDirection);
+  public net.minecraft.client.gui.navigation.ScreenRectangle getBorder(net.minecraft.client.gui.navigation.ScreenDirection);
+  public boolean overlaps(net.minecraft.client.gui.navigation.ScreenRectangle);
+  public boolean overlapsInAxis(net.minecraft.client.gui.navigation.ScreenRectangle, net.minecraft.client.gui.navigation.ScreenAxis);
+  public int getCenterInAxis(net.minecraft.client.gui.navigation.ScreenAxis);
+  public net.minecraft.client.gui.navigation.ScreenRectangle intersection(net.minecraft.client.gui.navigation.ScreenRectangle);
+  public boolean intersects(net.minecraft.client.gui.navigation.ScreenRectangle);
+  public boolean encompasses(net.minecraft.client.gui.navigation.ScreenRectangle);
+  public int top();
+  public int bottom();
+  public int left();
+  public int right();
+  public boolean containsPoint(int, int);
+  public net.minecraft.client.gui.navigation.ScreenRectangle transformAxisAligned(org.joml.Matrix3x2fc);
+  public net.minecraft.client.gui.navigation.ScreenRectangle transformMaxBounds(org.joml.Matrix3x2fc);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.client.gui.navigation.ScreenPosition position();
+  public int width();
+  public int height();
+  static {};
+}

@@ -1,0 +1,44 @@
+Compiled from "PotionContents.java"
+public final class net.minecraft.world.item.alchemy.PotionContents extends java.lang.Record implements net.minecraft.world.item.component.ConsumableListener,net.minecraft.world.item.component.TooltipProvider {
+  private final java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> potion;
+  private final java.util.Optional<java.lang.Integer> customColor;
+  private final java.util.List<net.minecraft.world.effect.MobEffectInstance> customEffects;
+  private final java.util.Optional<java.lang.String> customName;
+  public static final net.minecraft.world.item.alchemy.PotionContents EMPTY;
+  private static final net.minecraft.network.chat.Component NO_EFFECT;
+  public static final int BASE_POTION_COLOR;
+  private static final com.mojang.serialization.Codec<net.minecraft.world.item.alchemy.PotionContents> FULL_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.item.alchemy.PotionContents> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.alchemy.PotionContents> STREAM_CODEC;
+  public net.minecraft.world.item.alchemy.PotionContents(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>);
+  public net.minecraft.world.item.alchemy.PotionContents(java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>>, java.util.Optional<java.lang.Integer>, java.util.List<net.minecraft.world.effect.MobEffectInstance>, java.util.Optional<java.lang.String>);
+  public static net.minecraft.world.item.ItemStack createItemStack(net.minecraft.world.item.Item, net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>);
+  public boolean is(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>);
+  public java.lang.Iterable<net.minecraft.world.effect.MobEffectInstance> getAllEffects();
+  public void forEachEffect(java.util.function.Consumer<net.minecraft.world.effect.MobEffectInstance>, float);
+  public net.minecraft.world.item.alchemy.PotionContents withPotion(net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>);
+  public net.minecraft.world.item.alchemy.PotionContents withEffectAdded(net.minecraft.world.effect.MobEffectInstance);
+  public int getColor();
+  public int getColorOr(int);
+  public net.minecraft.network.chat.Component getName(java.lang.String);
+  public static java.util.OptionalInt getColorOptional(java.lang.Iterable<net.minecraft.world.effect.MobEffectInstance>);
+  public boolean hasEffects();
+  public java.util.List<net.minecraft.world.effect.MobEffectInstance> customEffects();
+  public void applyToLivingEntity(net.minecraft.world.entity.LivingEntity, float);
+  public static void addPotionTooltip(java.lang.Iterable<net.minecraft.world.effect.MobEffectInstance>, java.util.function.Consumer<net.minecraft.network.chat.Component>, float, float);
+  public static net.minecraft.network.chat.MutableComponent getPotionDescription(net.minecraft.core.Holder<net.minecraft.world.effect.MobEffect>, int);
+  public void onConsume(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack, net.minecraft.world.item.component.Consumable);
+  public void addToTooltip(net.minecraft.world.item.Item$TooltipContext, java.util.function.Consumer<net.minecraft.network.chat.Component>, net.minecraft.world.item.TooltipFlag, net.minecraft.core.component.DataComponentGetter);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.world.item.alchemy.Potion>> potion();
+  public java.util.Optional<java.lang.Integer> customColor();
+  public java.util.Optional<java.lang.String> customName();
+  private static void method_55762(java.util.List, net.minecraft.core.Holder, net.minecraft.world.entity.ai.attributes.AttributeModifier);
+  private static void method_62840(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.player.Player, net.minecraft.world.entity.LivingEntity, net.minecraft.world.effect.MobEffectInstance);
+  private java.util.Optional method_64197();
+  private static java.lang.String method_64196(net.minecraft.core.Holder);
+  private static com.mojang.datafixers.kinds.App method_57399(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}

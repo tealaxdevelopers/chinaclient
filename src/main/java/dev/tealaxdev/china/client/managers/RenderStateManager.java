@@ -60,30 +60,54 @@ public final class RenderStateManager {
    private static boolean active;
 
    public static void reset() {
-      if (active) {
-         applyRegistered(false);
+      try {
+//#if MC_1_21_11
+//#else
+         if (active) {
+            applyRegistered(false);
+         }
+//#endif
+      } finally {
+         registeredStates.clear();
+         active = false;
       }
-      registeredStates.clear();
-      active = false;
    }
 
    public static void runWithStates(
       Runnable draw, RenderState... states
    ) {
       addStates(states);
+      // reset() must run even when the draw throws. Otherwise active stays true,
+      // registeredStates keeps the state, and GlCommandEncoderMixin applies it
+      // to every later draw (the leaked-post-process-state black screen path).
       try {
          draw.run();
-      } finally {
+      }
+//#if MC_1_21_11
+      catch (RuntimeException | Error failure) {
+         // A TAIL inject never runs when the draw throws; this branch's reset()
+         // only clears the registry, so restore here to keep the saved program
+         // and texture binding from leaking into every later draw.
+         applyRegistered(false);
+         throw failure;
+      }
+//#else
+//#endif
+      finally {
          reset();
       }
    }
 
    public static void addStates(RenderState... states) {
+//#if MC_1_21_11
+      registeredStates.addAll(Arrays.asList(states));
+//#else
       for (RenderState state : states) {
          if (!registeredStates.contains(state)) {
             registeredStates.add(state);
          }
       }
+//#endif
       active = true;
    }
 
@@ -99,3 +123,4 @@ public final class RenderStateManager {
       return active;
    }
 }
+

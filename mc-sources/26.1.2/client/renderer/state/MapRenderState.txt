@@ -1,0 +1,6 @@
+Compiled from "MapRenderState.java"
+public class net.minecraft.client.renderer.state.MapRenderState implements net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState {
+  public net.minecraft.resources.Identifier texture;
+  public final java.util.List<net.minecraft.client.renderer.state.MapRenderState$MapDecorationRenderState> decorations;
+  public net.minecraft.client.renderer.state.MapRenderState();
+}

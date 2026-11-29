@@ -1,0 +1,34 @@
+Compiled from "MinecartTNT.java"
+public class net.minecraft.world.entity.vehicle.minecart.MinecartTNT extends net.minecraft.world.entity.vehicle.minecart.AbstractMinecart {
+  private static final byte EVENT_PRIME;
+  private static final java.lang.String TAG_EXPLOSION_POWER;
+  private static final java.lang.String TAG_EXPLOSION_SPEED_FACTOR;
+  private static final java.lang.String TAG_FUSE;
+  private static final float DEFAULT_EXPLOSION_POWER_BASE;
+  private static final float DEFAULT_EXPLOSION_SPEED_FACTOR;
+  private static final int NO_FUSE;
+  private net.minecraft.world.damagesource.DamageSource ignitionSource;
+  private int fuse;
+  private float explosionPowerBase;
+  private float explosionSpeedFactor;
+  public net.minecraft.world.entity.vehicle.minecart.MinecartTNT(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.vehicle.minecart.MinecartTNT>, net.minecraft.world.level.Level);
+  public net.minecraft.world.level.block.state.BlockState getDefaultDisplayBlockState();
+  public void tick();
+  public boolean hurtServer(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource, float);
+  public void destroy(net.minecraft.server.level.ServerLevel, net.minecraft.world.damagesource.DamageSource);
+  protected net.minecraft.world.item.Item getDropItem();
+  public net.minecraft.world.item.ItemStack getPickResult();
+  protected void explode(net.minecraft.world.damagesource.DamageSource, double);
+  public boolean causeFallDamage(double, float, net.minecraft.world.damagesource.DamageSource);
+  public void activateMinecart(net.minecraft.server.level.ServerLevel, int, int, int, boolean);
+  public void handleEntityEvent(byte);
+  public void primeFuse(net.minecraft.world.damagesource.DamageSource);
+  public int getFuse();
+  public boolean isPrimed();
+  public float getBlockExplosionResistance(net.minecraft.world.level.Explosion, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.material.FluidState, float);
+  public boolean shouldBlockExplode(net.minecraft.world.level.Explosion, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, float);
+  protected void readAdditionalSaveData(net.minecraft.world.level.storage.ValueInput);
+  protected void addAdditionalSaveData(net.minecraft.world.level.storage.ValueOutput);
+  protected boolean shouldSourceDestroy(net.minecraft.world.damagesource.DamageSource);
+  private static boolean damageSourceIgnitesTnt(net.minecraft.world.damagesource.DamageSource);
+}

@@ -1,0 +1,19 @@
+Compiled from "ClientboundLevelChunkWithLightPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket> STREAM_CODEC;
+  private final int x;
+  private final int z;
+  private final net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData chunkData;
+  private final net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData lightData;
+  public net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(net.minecraft.world.level.chunk.LevelChunk, net.minecraft.world.level.lighting.LevelLightEngine, java.util.BitSet, java.util.BitSet);
+  private net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket(net.minecraft.network.RegistryFriendlyByteBuf);
+  private void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public int getX();
+  public int getZ();
+  public net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData getChunkData();
+  public net.minecraft.network.protocol.game.ClientboundLightUpdatePacketData getLightData();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

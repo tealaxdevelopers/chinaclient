@@ -1,0 +1,23 @@
+Compiled from "ChatComponent.java"
+public class net.minecraft.client.gui.components.ChatComponent$DrawingFocusedGraphicsAccess implements net.minecraft.client.gui.components.ChatComponent$ChatGraphicsAccess, java.util.function.Consumer<net.minecraft.network.chat.Style> {
+  public final net.minecraft.client.gui.GuiGraphicsExtractor graphics;
+  private final net.minecraft.client.gui.Font font;
+  private final net.minecraft.client.gui.ActiveTextCollector textRenderer;
+  private net.minecraft.client.gui.ActiveTextCollector$Parameters parameters;
+  private final int globalMouseX;
+  private final int globalMouseY;
+  private final org.joml.Vector2f localMousePos;
+  private net.minecraft.network.chat.Style hoveredStyle;
+  private final boolean changeCursorOnInsertions;
+  public net.minecraft.client.gui.components.ChatComponent$DrawingFocusedGraphicsAccess(net.minecraft.client.gui.GuiGraphicsExtractor, net.minecraft.client.gui.Font, int, int, boolean);
+  private void updateLocalMousePos();
+  public void updatePose(java.util.function.Consumer<org.joml.Matrix3x2f>);
+  public void fill(int, int, int, int, int);
+  public void accept(net.minecraft.network.chat.Style);
+  public boolean handleMessage(int, float, net.minecraft.util.FormattedCharSequence);
+  private boolean isMouseOver(int, int, int, int);
+  public void handleTag(int, int, int, int, float, net.minecraft.client.multiplayer.chat.GuiMessageTag);
+  public void handleTagIcon(int, int, boolean, net.minecraft.client.multiplayer.chat.GuiMessageTag, net.minecraft.client.multiplayer.chat.GuiMessageTag$Icon);
+  private void showTooltip(net.minecraft.client.multiplayer.chat.GuiMessageTag);
+  public void accept(java.lang.Object);
+}

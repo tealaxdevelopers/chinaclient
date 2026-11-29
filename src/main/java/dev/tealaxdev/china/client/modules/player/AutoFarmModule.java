@@ -29,7 +29,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
-import net.minecraft.core.Position;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -560,9 +559,10 @@ public class AutoFarmModule extends Module {
          @Override
          public List<BlockPos> getTargets(AutoFarmModule module) {
             HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
-            Vec3 hitLocation = hitResult.getLocation();
-            BlockPos targetPosition = BlockPos.containing((Position)hitLocation);
-            return Collections.singletonList(targetPosition);
+            if (!(hitResult instanceof BlockHitResult blockHit) || blockHit.getType() == HitResult.Type.MISS) {
+               return List.of();
+            }
+            return Collections.singletonList(blockHit.getBlockPos());
          }
       },
       SPHERE("Sphere") {

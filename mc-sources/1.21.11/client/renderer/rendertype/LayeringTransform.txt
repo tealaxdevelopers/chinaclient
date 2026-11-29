@@ -1,0 +1,14 @@
+Compiled from "LayeringTransform.java"
+public class net.minecraft.client.renderer.rendertype.LayeringTransform {
+  private final java.lang.String name;
+  private final java.util.function.Consumer<org.joml.Matrix4fStack> modifier;
+  public static final net.minecraft.client.renderer.rendertype.LayeringTransform NO_LAYERING;
+  public static final net.minecraft.client.renderer.rendertype.LayeringTransform VIEW_OFFSET_Z_LAYERING;
+  public static final net.minecraft.client.renderer.rendertype.LayeringTransform VIEW_OFFSET_Z_LAYERING_FORWARD;
+  public net.minecraft.client.renderer.rendertype.LayeringTransform(java.lang.String, java.util.function.Consumer<org.joml.Matrix4fStack>);
+  public java.lang.String toString();
+  public java.util.function.Consumer<org.joml.Matrix4fStack> getModifier();
+  private static void method_75919(org.joml.Matrix4fStack);
+  private static void method_75920(org.joml.Matrix4fStack);
+  static {};
+}

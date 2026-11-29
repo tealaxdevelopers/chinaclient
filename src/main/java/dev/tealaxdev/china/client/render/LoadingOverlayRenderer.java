@@ -1,7 +1,11 @@
 package dev.tealaxdev.china.client.render;
 
 import java.awt.Color;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -17,7 +21,11 @@ public class LoadingOverlayRenderer {
    }
 
    public static void render(
+//#if MC_1_21_11
+      GuiGraphics graphics, float opacity, float backgroundOpacity
+//#else
       GuiGraphicsExtractor graphics, float opacity, float backgroundOpacity
+//#endif
    ) {
       render(
          graphics,
@@ -28,7 +36,11 @@ public class LoadingOverlayRenderer {
    }
 
    public static void render(
+//#if MC_1_21_11
+      GuiGraphics graphics, float opacity, float backgroundOpacity, float logoScale
+//#else
       GuiGraphicsExtractor graphics, float opacity, float backgroundOpacity, float logoScale
+//#endif
    ) {
       opacity = Mth.clamp(
          opacity,
@@ -80,3 +92,4 @@ public class LoadingOverlayRenderer {
       graphics.pose().popMatrix();
    }
 }
+

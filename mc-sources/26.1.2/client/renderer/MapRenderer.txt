@@ -1,0 +1,15 @@
+Compiled from "MapRenderer.java"
+public class net.minecraft.client.renderer.MapRenderer {
+  private static final float MAP_Z_OFFSET;
+  private static final float DECORATION_Z_OFFSET;
+  public static final int WIDTH;
+  public static final int HEIGHT;
+  private final net.minecraft.client.renderer.texture.TextureAtlas decorationSprites;
+  private final net.minecraft.client.resources.MapTextureManager mapTextureManager;
+  public net.minecraft.client.renderer.MapRenderer(net.minecraft.client.resources.model.sprite.AtlasManager, net.minecraft.client.resources.MapTextureManager);
+  public void render(net.minecraft.client.renderer.state.MapRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.SubmitNodeCollector, boolean, int);
+  public void extractRenderState(net.minecraft.world.level.saveddata.maps.MapId, net.minecraft.world.level.saveddata.maps.MapItemSavedData, net.minecraft.client.renderer.state.MapRenderState);
+  private net.minecraft.client.renderer.state.MapRenderState$MapDecorationRenderState extractDecorationRenderState(net.minecraft.world.level.saveddata.maps.MapDecoration);
+  private static void lambda$render$1(float, net.minecraft.client.renderer.texture.TextureAtlasSprite, int, com.mojang.blaze3d.vertex.PoseStack$Pose, com.mojang.blaze3d.vertex.VertexConsumer);
+  private static void lambda$render$0(int, com.mojang.blaze3d.vertex.PoseStack$Pose, com.mojang.blaze3d.vertex.VertexConsumer);
+}

@@ -1,0 +1,24 @@
+Compiled from "ClientboundCommandSuggestionsPacket.java"
+public final class net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  private final int id;
+  private final int start;
+  private final int length;
+  private final java.util.List<net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket$Entry> suggestions;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket(int, com.mojang.brigadier.suggestion.Suggestions);
+  public net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket(int, int, int, java.util.List<net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket$Entry>);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public com.mojang.brigadier.suggestion.Suggestions toSuggestions();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int id();
+  public int start();
+  public int length();
+  public java.util.List<net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket$Entry> suggestions();
+  public void handle(net.minecraft.network.PacketListener);
+  private static com.mojang.brigadier.suggestion.Suggestion method_56608(com.mojang.brigadier.context.StringRange, net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket$Entry);
+  private static net.minecraft.network.protocol.game.ClientboundCommandSuggestionsPacket$Entry method_56609(com.mojang.brigadier.suggestion.Suggestion);
+  static {};
+}

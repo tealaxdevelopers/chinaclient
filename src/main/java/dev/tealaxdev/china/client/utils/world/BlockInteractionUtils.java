@@ -208,6 +208,9 @@ public final class BlockInteractionUtils implements ClientAccess {
    public static boolean canPlaceCrystal(
       BlockPos basePosition, boolean requireTwoAirBlocks, boolean checkEntities, boolean checkCrystals, boolean allowFire, boolean shortHeight, boolean expandPlayers
    ) {
+//#if MC_1_21_11
+      if (!WorldUtils.isBedrockOrObsidian(basePosition)) {
+//#else
       return canPlaceCrystal(
          basePosition, requireTwoAirBlocks, checkEntities, checkCrystals, allowFire, shortHeight, expandPlayers, false
       );
@@ -228,11 +231,18 @@ public final class BlockInteractionUtils implements ClientAccess {
          ? ClientContext.worldStateManager.isServerBedrockOrObsidian(basePosition)
          : WorldUtils.isBedrockOrObsidian(basePosition);
       if (!hasBase) {
+//#endif
          return false;
       }
 
       BlockPos crystalPosition = basePosition.offset(0, 1, 0);
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+//#if MC_1_21_11
+      if (level == null || !level.isLoaded(basePosition) || !level.isLoaded(crystalPosition)) {
+         return false;
+      }
+      Block crystalBlock = level.getBlockState(crystalPosition).getBlock();
+//#else
       if (level == null || !level.isLoaded(basePosition) || !level.isLoaded(crystalPosition)) {
          return false;
       }
@@ -243,21 +253,34 @@ public final class BlockInteractionUtils implements ClientAccess {
          ? ClientContext.worldStateManager.isServerAir(crystalPosition)
             || crystalPosition.equals(ClientContext.worldStateManager.getUnconfirmedBreak())
          : crystalBlock == Blocks.AIR;
+//#endif
       if (allowFire) {
+//#if MC_1_21_11
+         if (crystalBlock != Blocks.AIR && crystalBlock != Blocks.FIRE) {
+//#else
          if (!crystalSpaceClear && crystalBlock != Blocks.FIRE) {
+//#endif
             return false;
          }
+//#if MC_1_21_11
+      } else if (crystalBlock != Blocks.AIR) {
+//#else
       } else if (!crystalSpaceClear) {
+//#endif
          return false;
       }
 
       if (requireTwoAirBlocks) {
          ClientLevel upperLevel = ClientAccess.cnclientMinecraft.level;
          BlockPos upperPosition = basePosition.offset(0, 2, 0);
+//#if MC_1_21_11
+         if (upperLevel.getBlockState(upperPosition).getBlock() != Blocks.AIR) {
+//#else
          boolean upperClear = useServerBlocks
             ? ClientContext.worldStateManager.isServerAir(upperPosition)
             : upperLevel.getBlockState(upperPosition).getBlock() == Blocks.AIR;
          if (!upperClear) {
+//#endif
             return false;
          }
       }
@@ -275,11 +298,14 @@ public final class BlockInteractionUtils implements ClientAccess {
          if (!entity.isAlive()) {
             continue;
          }
+//#if MC_1_21_11
+//#else
          if (ignorePlayers
             && entity instanceof Player
             && entity != ClientAccess.cnclientMinecraft.player) {
             continue;
          }
+//#endif
          AABB entityBounds = entity.getBoundingBox();
          if (entity instanceof Player
             && entity != ClientAccess.cnclientMinecraft.player
@@ -378,27 +404,49 @@ public final class BlockInteractionUtils implements ClientAccess {
       return null;
    }
 
+//#if MC_1_21_11
+   public static Entity attackCrystalAt(BlockPos position, int minimumAge) {
+//#else
    public static EndCrystal findCrystalAt(BlockPos position) {
       return findCrystalAt(position, Integer.MIN_VALUE);
    }
 
    public static EndCrystal findCrystalAt(BlockPos position, int minimumAge) {
+//#endif
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+//#if MC_1_21_11
+      if (level == null) {
+         return null;
+      }
+//#else
       if (level == null) {
          return null;
       }
       AABB blockBounds = new AABB(position);
+//#endif
       for (Entity entity : level.entitiesForRendering()) {
+//#if MC_1_21_11
+         if (entity instanceof EndCrystal) {
+            AABB entityBounds = entity.getBoundingBox();
+            AABB blockBounds = new AABB(position);
+            if (entityBounds.intersects(blockBounds) && entity.tickCount >= minimumAge) {
+               attackEntity(entity);
+               return entity;
+            }
+//#else
          if (entity instanceof EndCrystal crystal
             && crystal.tickCount >= minimumAge
             && crystal.getBoundingBox().intersects(blockBounds)) {
             return crystal;
+//#endif
          }
       }
 
       return null;
    }
 
+//#if MC_1_21_11
+//#else
    public static Entity attackCrystalAt(BlockPos position, int minimumAge) {
       EndCrystal crystal = findCrystalAt(position, minimumAge);
       if (crystal == null) {
@@ -408,6 +456,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       return crystal;
    }
 
+//#endif
    public static boolean canPlaceBlock(
       BlockPos position, Block block, boolean playersOnly
    ) {
@@ -485,39 +534,80 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static void attackEntity(Entity entity) {
+//#if MC_1_21_11
       if (entity == null) {
          return;
       }
+//#else
+      if (entity == null) {
+         return;
+      }
+//#endif
       CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
+//#if MC_1_21_11
       if (attackManagerSnapshot == null) {
          return;
       }
+//#else
+      if (attackManagerSnapshot == null) {
+         return;
+      }
+//#endif
       int entityId = entity.getId();
 
       if (attackManagerSnapshot.attackEntity(entityId)) {
+//#if MC_1_21_11
          if (killEffects != null && killEffects.isToggled() && entity instanceof Player targetPlayer) {
             killEffects.trackTarget(targetPlayer);
+//#else
+         if (killEffects != null && killEffects.isToggled() && entity instanceof Player targetPlayer) {
+            killEffects.trackTarget(targetPlayer);
+//#endif
          }
 
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
          if (player != null) {
             player.resetOnlyAttackStrengthTicker();
          }
+//#else
+         if (player != null) {
+            player.resetOnlyAttackStrengthTicker();
+         }
+//#endif
       }
    }
 
    public static void interactWithEntity(Entity entity, InteractionHand hand) {
+//#if MC_1_21_11
       if (entity == null) {
          return;
       }
+//#else
+      if (entity == null) {
+         return;
+      }
+//#endif
       MultiPlayerGameMode gameModeSnapshot = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
       if (gameModeSnapshot == null || playerSnapshot == null) {
          return;
       }
+//#else
+      if (gameModeSnapshot == null || playerSnapshot == null) {
+         return;
+      }
+//#endif
       EntityHitResult hitResultSnapshot = new EntityHitResult(entity);
+//#if MC_1_21_11
+      gameModeSnapshot.interactAt(playerSnapshot, entity, hitResultSnapshot, hand);
+      ClientAccess.cnclientMinecraft.gameMode.interact(ClientAccess.cnclientMinecraft.player, entity, hand);
+      ClientAccess.cnclientMinecraft.player.swing(hand);
+//#else
       gameModeSnapshot.interact(playerSnapshot, entity, hitResultSnapshot, hand);
       playerSnapshot.swing(hand);
+//#endif
    }
 
    public static BlockPos findSupportPosition(
@@ -820,3 +910,4 @@ public final class BlockInteractionUtils implements ClientAccess {
       return directions;
    }
 }
+

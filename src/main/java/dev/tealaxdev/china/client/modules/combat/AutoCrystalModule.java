@@ -38,8 +38,11 @@ import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.LockUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.managers.MovementPredictionManager;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.managers.WorldStateManager;
 import dev.tealaxdev.china.client.utils.ServerAddressUtils;
+//#endif
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.access.PlayerInfoJoinTime;
 import dev.tealaxdev.china.client.events.EventStage;
@@ -111,7 +114,11 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.arrow.Arrow;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -130,6 +137,8 @@ public class AutoCrystalModule extends Module {
    private static AnchorAuraModule anchorAura;
    private static AuraModule aura;
    private static AutoExpModule autoExp;
+//#if MC_1_21_11
+//#else
 
    private static SpeedMineModule getSpeedMine() {
       if (speedMine == null) {
@@ -165,6 +174,7 @@ public class AutoCrystalModule extends Module {
       }
       return autoExp;
    }
+//#endif
    private final Setting<Boolean> placeSetting;
    private final Setting<Integer> placeDelaySetting;
    private final Setting<Float> placeRangeSetting;
@@ -177,7 +187,10 @@ public class AutoCrystalModule extends Module {
    private final Setting<Boolean> strictDirectionSetting;
    public final Setting<Boolean> lowerHitBoxSetting;
    private final Setting<Boolean> mineIgnoreSetting;
+//#if MC_1_21_11
+//#else
    public final Setting<Boolean> serverBlockPosSetting;
+//#endif
    protected final Setting<Boolean> alwaysIgnoreMiningSetting;
    private final Setting<Integer> miningIgnoreThresholdSetting;
    private final Setting<Boolean> breakSetting;
@@ -195,8 +208,11 @@ public class AutoCrystalModule extends Module {
    private final Setting<Boolean> basePlaceSetting;
    private final Setting<Integer> basePlaceDelaySetting;
    private final Setting<Boolean> basePlaceAirSetting;
+//#if MC_1_21_11
+//#else
    public final Setting<Boolean> ghostBaseSetting;
    private final Set<BlockPos> ghostBases = new HashSet<>();
+//#endif
    public final Setting<Boolean> rotateSetting;
    private final Setting<Boolean> rotatePlaceSetting;
    private final Setting<Boolean> rotateBreakSetting;
@@ -279,11 +295,20 @@ public class AutoCrystalModule extends Module {
    public LivingEntity previousTarget;
    private Vec3 eyePosition;
    static {
+//#if MC_1_21_11
+      calculationExecutor = Executors.newFixedThreadPool(4);
+      speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
+      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
+      anchorAura = (AnchorAuraModule)ClientContext.getModule(AnchorAuraModule.class);
+      aura = (AuraModule)ClientContext.getModule(AuraModule.class);
+      autoExp = (AutoExpModule)ClientContext.getModule(AutoExpModule.class);
+//#else
       calculationExecutor = Executors.newFixedThreadPool(4, r -> {
          Thread thread = new Thread(r, "cnclient-autocrystal");
          thread.setDaemon(true);
          return thread;
       });
+//#endif
    }
 
    @Override
@@ -311,7 +336,11 @@ public class AutoCrystalModule extends Module {
    public void onEnable() {
       this.updateEyePosition();
       this.lastAttackedCrystalId = -1;
+//#if MC_1_21_11
       this.previousPlacement = null;
+//#else
+      this.previousPlacement = null;
+//#endif
       this.previousTarget = this.target;
       this.target = null;
       this.lastPlacedBase = null;
@@ -332,10 +361,15 @@ public class AutoCrystalModule extends Module {
 
    @Override
    public void onDisable() {
+//#if MC_1_21_11
+//#else
       this.revealGhostBases();
+//#endif
       this.restoreSelectedSlot();
    }
 
+//#if MC_1_21_11
+//#else
    private void revealGhostBases() {
       if (this.ghostBases.isEmpty()) {
          return;
@@ -357,6 +391,7 @@ public class AutoCrystalModule extends Module {
       this.ghostBases.clear();
    }
 
+//#endif
    public void setRotationTarget(Vec3 point) {
       if (point != null) {
          this.rotationTimer.reset();
@@ -373,7 +408,6 @@ public class AutoCrystalModule extends Module {
          return null;
       }
       final MutableBlockPos scanPosition = new MutableBlockPos();
-
       float selectedCrystalRange;
       if (this.shouldIgnoreMiningBlock()) {
          selectedCrystalRange = 999.0F;
@@ -382,11 +416,21 @@ public class AutoCrystalModule extends Module {
       }
 
       boolean ignoreMiningBlock = this.shouldIgnoreMiningBlock();
+//#if MC_1_21_11
+      Setting<SpeedMineRebreakChoice> rebreakSetting = speedMine.rebreakSetting;
+      if (rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
+         Setting<Boolean> asyncSetting = speedMine.asyncSetting;
+//#else
       SpeedMineModule sm = getSpeedMine();
       if (sm != null && sm.rebreakSetting != null && sm.rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
          Setting<Boolean> asyncSetting = sm.asyncSetting;
+//#endif
 
+//#if MC_1_21_11
+         if (!asyncSetting.getValue()) {
+//#else
          if (asyncSetting != null && !asyncSetting.getValue()) {
+//#endif
             ignoreMiningBlock = false;
          }
       }
@@ -394,16 +438,27 @@ public class AutoCrystalModule extends Module {
       CrystalPlacementResult currentPlacement = (CrystalPlacementResult)this.placementData.get();
       CrystalTargetDamage currentTargetDamage = null;
       CrystalPlacementResult bestPlacement = null;
+//#if MC_1_21_11
+//#else
       boolean crystalPvpCC = ServerAddressUtils.isCrystalPvpCC();
+//#endif
       CrystalPlacementValidator configuredValidator = new CrystalPlacementValidator()
          .requireUpperAir(this.requireUpperAirSetting.getValue())
+//#if MC_1_21_11
+         .lowerHitbox(this.lowerHitBoxSetting.getValue())
+//#else
          .lowerHitbox(this.lowerHitBoxSetting.getValue() || crystalPvpCC)
+//#endif
          .expandMovingPlayers(!RotationManager.isMovementSyncEnabled() && !this.shouldIgnoreMiningBlock())
          .ignoreBaseBlock(this.basePlaceSetting.getValue() && this.canRetryBasePlacement())
+//#if MC_1_21_11
+         .ignoreYoungItems(ignoreMiningBlock);
+//#else
          .ignoreYoungItems(ignoreMiningBlock)
          .ignorePlayers(this.serverBlockPosSetting.getValue() && !crystalPvpCC)
          .exactServerHitbox(crystalPvpCC)
          .useServerBlocks(this.serverBlockPosSetting.getValue());
+//#endif
 
       Boolean extrapolate = this.predictionSetting.getValue();
       int selectedPredictionTicks;
@@ -422,7 +477,11 @@ public class AutoCrystalModule extends Module {
          if (placementValidator.canPlace(storedBaseSnapshot)) {
             BlockPos damageBaseSnapshot = currentPlacement.base();
             BlockPos checkBaseSnapshot = currentPlacement.base();
+//#if MC_1_21_11
+            boolean currentHasBase = WorldUtils.isBedrockOrObsidian(checkBaseSnapshot);
+//#else
             boolean currentHasBase = this.hasCrystalBase(checkBaseSnapshot);
+//#endif
             currentTargetDamage = CrystalTargetDamage.calculateForBase(this, damageBaseSnapshot, currentHasBase, targets);
          }
       }
@@ -433,16 +492,34 @@ public class AutoCrystalModule extends Module {
             offsetY < Math.ceil((this.placeRangeSetting.getValue()).floatValue()); offsetY += 1.0D) {
             for (double offsetZ = -Math.floor((this.placeRangeSetting.getValue()).floatValue());
                offsetZ < Math.ceil((this.placeRangeSetting.getValue()).floatValue()); offsetZ += 1.0D) {
+//#if MC_1_21_11
                if (scanEye == null) {
+//#else
+               if (scanEye == null) {
+//#endif
                   continue;
                }
+//#if MC_1_21_11
                double scanXSnapshot = scanEye.x + offsetX;
                double scanYSnapshot = scanEye.y + offsetY;
                double scanZ = scanEye.z + offsetZ;
+//#else
+               double scanXSnapshot = scanEye.x + offsetX;
+               double scanYSnapshot = scanEye.y + offsetY;
+               double scanZ = scanEye.z + offsetZ;
+//#endif
 
+//#if MC_1_21_11
                scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
+//#else
+               scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
+//#endif
 
+//#if MC_1_21_11
+               boolean hasCrystalBase = WorldUtils.isBedrockOrObsidian(scanPosition);
+//#else
                boolean hasCrystalBase = this.hasCrystalBase(scanPosition);
+//#endif
                if (bestPlacement != null) {
                   if (bestPlacement.kind()
                         != CrystalPlacementKind.OBSIDIAN
@@ -451,9 +528,17 @@ public class AutoCrystalModule extends Module {
                   }
                }
 
+//#if MC_1_21_11
                Vec3 distanceEyeSnapshot = scanEye;
+//#else
+               Vec3 distanceEyeSnapshot = scanEye;
+//#endif
 
+//#if MC_1_21_11
                Vec3 center = scanPosition.getCenter();
+//#else
+               Vec3 center = scanPosition.getCenter();
+//#endif
                double distance = distanceEyeSnapshot.distanceTo(center);
 
                Float distanceLimit = this.placeRangeSetting.getValue();
@@ -461,7 +546,11 @@ public class AutoCrystalModule extends Module {
                   continue;
                }
 
+//#if MC_1_21_11
                if (!placementValidator.canPlace(scanPosition)) {
+//#else
+               if (!placementValidator.canPlace(scanPosition)) {
+//#endif
                   continue;
                }
                boolean visible = true;
@@ -471,8 +560,13 @@ public class AutoCrystalModule extends Module {
                if (!Objects.equals(wallRangeValue, visibleRangeProbeSetting.getValue())) {
                   BlockSampleMode samplingMode = this.multipointSetting.getValue() ? BlockSampleMode.X8 : BlockSampleMode.FAST;
 
+//#if MC_1_21_11
                   List visibilitySamples = samplingMode.sampleBlock(scanPosition);
                   var visibilityEye = scanEye;
+//#else
+                  List visibilitySamples = samplingMode.sampleBlock(scanPosition);
+                  var visibilityEye = scanEye;
+//#endif
                   visible = WorldUtils.canSeeAny(visibilityEye, visibilitySamples);
                }
 
@@ -484,13 +578,21 @@ public class AutoCrystalModule extends Module {
                }
 
                if (this.strictDirectionSetting.getValue()) {
+//#if MC_1_21_11
                   MutableBlockPos wallRangePosition = scanPosition;
+//#else
+                  MutableBlockPos wallRangePosition = scanPosition;
+//#endif
                   if (BlockInteractionUtils.getStrictDirections(wallRangePosition).isEmpty()) {
                      continue;
                   }
                }
 
+//#if MC_1_21_11
                MutableBlockPos wallRangePosition = scanPosition;
+//#else
+               MutableBlockPos wallRangePosition = scanPosition;
+//#endif
                Vec3 explosionPosition = Vec3.upFromBottomCenterOf(wallRangePosition, 1.0D);
                LocalPlayer selfDamagePlayer = ClientAccess.cnclientMinecraft.player;
                LocalPlayer selfBoundsPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
@@ -498,7 +600,11 @@ public class AutoCrystalModule extends Module {
                   selfBoundsPlayerSnapshot
                );
                var selfDamageIgnoredPositions = Collections.emptyList();
+//#if MC_1_21_11
                var selfDamageScanPosition = scanPosition;
+//#else
+               var selfDamageScanPosition = scanPosition;
+//#endif
                double selfDamage = DamageUtils.getExplosionDamage(
                   explosionPosition,
                   selfDamagePlayer,
@@ -508,7 +614,11 @@ public class AutoCrystalModule extends Module {
                   selfDamageIgnoredPositions,
                   selfDamageScanPosition
                );
+//#if MC_1_21_11
                MutableBlockPos targetDamageBase = scanPosition;
+//#else
+               MutableBlockPos targetDamageBase = scanPosition;
+//#endif
                CrystalTargetDamage candidateTargetDamage = CrystalTargetDamage.calculateForBase(this,
                   targetDamageBase, hasCrystalBase, targets
                );
@@ -531,7 +641,11 @@ public class AutoCrystalModule extends Module {
                CrystalPlacementKind placementKind = CrystalPlacementKind.NONE;
                if (currentTargetDamage != null) {
                   if (!currentPlacement.base()
+//#if MC_1_21_11
                      .equals(scanPosition)) {
+//#else
+                     .equals(scanPosition)) {
+//#endif
                      double previousDamage = currentTargetDamage.damage();
                      double roundedPreviousDamage = Math.round(previousDamage);
                      if (roundedPreviousDamage
@@ -557,13 +671,21 @@ public class AutoCrystalModule extends Module {
 
                   AABB targetBoundsUnion = predictedBounds.minmax(currentBoundsTarget.getBoundingBox());
                   AABB baseBounds = new AABB(
+//#if MC_1_21_11
                      scanPosition
+//#else
+                     scanPosition
+//#endif
                   );
                   if (targetBoundsUnion.intersects(baseBounds)) {
                      continue;
                   }
 
+//#if MC_1_21_11
                   wallRangePosition = scanPosition;
+//#else
+                  wallRangePosition = scanPosition;
+//#endif
                   if (!BlockInteractionUtils.canPlaceAt(
                      wallRangePosition, false
                   )) {
@@ -571,7 +693,11 @@ public class AutoCrystalModule extends Module {
                   }
 
                   if (!this.basePlaceAirSetting.getValue()) {
+//#if MC_1_21_11
                      wallRangePosition = scanPosition;
+//#else
+                     wallRangePosition = scanPosition;
+//#endif
                      boolean supportDirectionMode = BlockInteractionUtils.isStrictDirectionEnabled();
                      if (BlockInteractionUtils.findSupportDirection(
                            wallRangePosition, supportDirectionMode
@@ -589,7 +715,11 @@ public class AutoCrystalModule extends Module {
                }
 
                CrystalPlacementResult newPlacement = new CrystalPlacementResult(
+//#if MC_1_21_11
                   scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
+//#else
+                  scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
+//#endif
                );
 
                bestPlacement = newPlacement.selectBetterPlacement(bestPlacement);
@@ -703,7 +833,11 @@ public class AutoCrystalModule extends Module {
             return;
          }
 
+//#if MC_1_21_11
+         if (!WorldUtils.isBedrockOrObsidian(base)) {
+//#else
          if (!this.hasCrystalBase(base)) {
+//#endif
             if (selectedPlacement.kind()
                == CrystalPlacementKind.OBSIDIAN) {
                if (this.basePlaceSetting.getValue()) {
@@ -721,9 +855,13 @@ public class AutoCrystalModule extends Module {
          if (ClientAccess.cnclientMinecraft.isSameThread()) {
             ClientLevel fireLevelSnapshot = ClientAccess.cnclientMinecraft.level;
             BlockPos firePosition = base.above();
+//#if MC_1_21_11
+            BlockState fireState = fireLevelSnapshot.getBlockState(firePosition);
+//#else
             BlockState fireState = this.serverBlockPosSetting.getValue()
                ? ClientContext.worldStateManager.getServerBlockState(firePosition)
                : fireLevelSnapshot.getBlockState(firePosition);
+//#endif
             if (fireState.getBlock() == Blocks.FIRE) {
                var fireStartPacket = new ServerboundPlayerActionPacket(Action.START_DESTROY_BLOCK, base.above(), Direction.DOWN);
                PacketSender.send(fireStartPacket);
@@ -831,6 +969,9 @@ public class AutoCrystalModule extends Module {
 
       Integer factor = this.attackFactorSetting.getValue();
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return;
+      }
       int attackIndex = 1;
       while (true) {
          if (attackIndex >= factor) {
@@ -843,7 +984,8 @@ public class AutoCrystalModule extends Module {
          // disabled Factor almost permanently; a stale prediction has to be
          // rejected per ID instead.
          if (level.getEntity(predictedCrystalId) != null) {
-            return;
+            attackIndex++;
+            continue;
          }
          PacketSender.sendAttack(predictedCrystalId);
          InteractionHand hand = InteractionHand.MAIN_HAND;
@@ -923,20 +1065,30 @@ public class AutoCrystalModule extends Module {
       }
 
       if (this.pauseMendingSetting.getValue()) {
+//#if MC_1_21_11
+         if (autoExp.isActive()) {
+//#else
          AutoExpModule exp = getAutoExp();
          if (exp != null && exp.isActive()) {
+//#endif
             return true;
          }
       }
 
       boolean miningFlag = ClientAccess.cnclientMinecraft.gameMode.isDestroying();
       if (!miningFlag) {
+//#if MC_1_21_11
+         BlockPos miningPositionSnapshot = speedMine.getMiningPos();
+         if (WorldUtils.canMineBlock(miningPositionSnapshot)) {
+            miningFlag = speedMine.isToggled();
+//#else
          SpeedMineModule sm = getSpeedMine();
          if (sm != null) {
             BlockPos miningPositionSnapshot = sm.getMiningPos();
             if (WorldUtils.canMineBlock(miningPositionSnapshot)) {
                miningFlag = sm.isToggled();
             }
+//#endif
          }
       }
 
@@ -950,13 +1102,23 @@ public class AutoCrystalModule extends Module {
          return false;
       }
 
+//#if MC_1_21_11
+      if (anchorAura.isToggled()) {
+         if (anchorAura.placementData.get() != null
+            && anchorAura.targetDamage
+//#else
       AnchorAuraModule aa = getAnchorAura();
       if (aa != null && aa.isToggled()) {
          if (aa.placementData.get() != null
             && aa.targetDamage
+//#endif
                != null) {
             if (this.placementData.get() != null) {
+//#if MC_1_21_11
+               double anchorDamage = anchorAura.targetDamage.damage();
+//#else
                double anchorDamage = aa.targetDamage.damage();
+//#endif
 
                CrystalPlacementResult crystalPlacementSnapshot = (CrystalPlacementResult)this.placementData.get();
                if (anchorDamage > crystalPlacementSnapshot.damage()) {
@@ -978,23 +1140,39 @@ public class AutoCrystalModule extends Module {
    }
 
    public boolean shouldIgnoreMiningBlock() {
+//#if MC_1_21_11
+//#else
       SpeedMineModule sm = getSpeedMine();
       if (sm == null) {
          return false;
       }
 
+//#endif
       boolean nearlyBrokenFlag = false;
 
       Integer thresholdTicks = this.miningIgnoreThresholdSetting.getValue();
       float predictionTicks = 2.0F + 0.5F * thresholdTicks.intValue();
 
+//#if MC_1_21_11
+      double miningProgress = speedMine.getMiningProgress();
+      SpeedMineModule tickProgressSnapshot = speedMine;
+      double predictedProgress = miningProgress + tickProgressSnapshot.getTickBreakProgress() * predictionTicks;
+      Setting<Float> miningDamageSetting = speedMine.damageSetting;
+      Float miningDamageThreshold = miningDamageSetting.getValue();
+//#else
       double miningProgress = sm.getMiningProgress();
       double predictedProgress = miningProgress + sm.getTickBreakProgress() * predictionTicks;
       Setting<Float> miningDamageSetting = sm.damageSetting;
       Float miningDamageThreshold = miningDamageSetting != null ? miningDamageSetting.getValue() : 1.0F;
+//#endif
       if (predictedProgress >= miningDamageThreshold.floatValue()) {
+//#if MC_1_21_11
+         if (speedMine.getMiningOrNearlyBrokenPos() != null) {
+            BlockPos miningPositionSnapshot = speedMine.getMiningOrNearlyBrokenPos();
+//#else
          if (sm.getMiningOrNearlyBrokenPos() != null) {
             BlockPos miningPositionSnapshot = sm.getMiningOrNearlyBrokenPos();
+//#endif
             if (WorldUtils.canMineBlock(miningPositionSnapshot)) {
                nearlyBrokenFlag = true;
             }
@@ -1006,7 +1184,11 @@ public class AutoCrystalModule extends Module {
             return true;
          }
 
+//#if MC_1_21_11
+         if (!speedMine.hasCrystalDelayElapsed(100L)) {
+//#else
          if (!sm.hasCrystalDelayElapsed(100L)) {
+//#endif
             return true;
          }
       }
@@ -1178,12 +1360,15 @@ public class AutoCrystalModule extends Module {
       return false;
    }
 
+//#if MC_1_21_11
+//#else
    private boolean hasCrystalBase(BlockPos base) {
       return this.serverBlockPosSetting.getValue()
          ? ClientContext.worldStateManager.isServerBedrockOrObsidian(base)
          : WorldUtils.isBedrockOrObsidian(base);
    }
 
+//#endif
    private boolean canRetryBasePlacement() {
       if (this.lastForcedBase != null
          && this.target != null) {
@@ -1191,6 +1376,10 @@ public class AutoCrystalModule extends Module {
 
          boolean requireUpperAir = this.requireUpperAirSetting.getValue();
 
+//#if MC_1_21_11
+         boolean lowerHitboxEnabled = this.lowerHitBoxSetting.getValue();
+         if (!BlockInteractionUtils.canPlaceCrystal(forcedBaseSnapshot, requireUpperAir, true, false, true, lowerHitboxEnabled, true)) {
+//#else
          boolean crystalPvpCC = ServerAddressUtils.isCrystalPvpCC();
          boolean lowerHitboxEnabled = this.lowerHitBoxSetting.getValue() || crystalPvpCC;
          if (!BlockInteractionUtils.canPlaceCrystal(
@@ -1198,6 +1387,7 @@ public class AutoCrystalModule extends Module {
                this.serverBlockPosSetting.getValue(),
                this.serverBlockPosSetting.getValue() && !crystalPvpCC
             )) {
+//#endif
             return true;
          }
 
@@ -1364,15 +1554,20 @@ public class AutoCrystalModule extends Module {
                }
             }
 
+//#if MC_1_21_11
+//#else
             boolean ghostBase = this.ghostBaseSetting.getValue()
                && this.serverBlockPosSetting.getValue();
             if (ghostBase) {
                ClientContext.worldStateManager.markGhostPlacement(base, Blocks.OBSIDIAN);
             }
+//#endif
             boolean interactionAirEnabled = this.basePlaceAirSetting.getValue();
             BlockInteractionUtils.placeBlockIgnoringCrystals(
                base, hitPoint, direction, interactionAirEnabled, hand
             );
+//#if MC_1_21_11
+//#else
             if (ghostBase) {
                BlockState placedState = ClientAccess.cnclientMinecraft.level.getBlockState(base);
                if (!placedState.isAir() && placedState.getBlock() == Blocks.OBSIDIAN) {
@@ -1381,6 +1576,7 @@ public class AutoCrystalModule extends Module {
                   ClientContext.worldStateManager.cancelGhostPlacement(base);
                }
             }
+//#endif
 
             this.basePlaceTimer.reset();
 
@@ -1418,10 +1614,13 @@ public class AutoCrystalModule extends Module {
    }
 
    private void throwUnboundArmor() {
+//#if MC_1_21_11
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null || player.containerMenu != player.inventoryMenu) {
          return;
       }
+//#endif
       for (ArmorSlot armorSlot : ArmorSlot.values()) {
          Inventory inventorySnapshot = ClientAccess.cnclientMinecraft.player.getInventory();
 
@@ -1431,7 +1630,11 @@ public class AutoCrystalModule extends Module {
             ResourceKey bindingCurse = Enchantments.BINDING_CURSE;
             if (!EnchantmentUtils.hasEnchantment(bindingCurse, armorStack)) {
                int slotIndex = armorSlot.getContainerSlot();
+//#if MC_1_21_11
+               ClickType clickType = ClickType.THROW;
+//#else
                ContainerInput clickType = ContainerInput.THROW;
+//#endif
                InventoryUtils.clickSlot(slotIndex, 1, clickType);
                break;
             }
@@ -1448,6 +1651,13 @@ public class AutoCrystalModule extends Module {
    }
 
    private boolean isQuiverThreatPresent() {
+//#if MC_1_21_11
+      if (this.quiverThreatActive) {
+         return false;
+      }
+
+//#else
+//#endif
       if (this.antiQuiverSetting.getValue() && this.target instanceof Player) {
          if (!this.target.isAlive()) {
             return false;
@@ -1556,21 +1766,22 @@ public class AutoCrystalModule extends Module {
             Item heldItemSnapshot = heldStack.getItem();
             return ItemUtils.isShulkerBox(heldItemSnapshot);
          };
+      // isHolding() covers both hands: a shulker in the offhand with a crystal
+      // in the main hand is the standard crystal-PvP layout, not juggling.
       boolean holdingShulker = heldItemPlayer.isHolding(shulkerPredicate);
-      if (!holdingShulker) {
+      // Calculation must stay live while crystals are held; only a shulker in
+      // hand (inventory juggling) is a reason to suspend placement scanning.
+      // The return value means "scanning allowed", so the caller must run the
+      // publish/schedule pipeline on true, not on false.
+      if (holdingShulker && !heldItemPlayer.isHolding(Items.END_CRYSTAL)) {
          if (this.crystalHoldingTimer.hasElapsed(50L)) {
+            // Abort a stale scan while juggling so it cannot publish a
+            // placement computed from an outdated target snapshot.
+            this.completeCalculation();
             return false;
          }
-      }
-
-      if (holdingShulker) {
+      } else {
          this.crystalHoldingTimer.reset();
-      }
-
-      if (this.calculationFuture != null) {
-         if (!this.calculationFuture.isDone()) {
-            this.completeCalculation();
-         }
       }
 
       return true;
@@ -1687,7 +1898,11 @@ public class AutoCrystalModule extends Module {
       BlockPos crystalPosition = BlockPos.containing(spawnPosition);
 
       if (this.instantSetting.getValue() == AutoCrystalInstantChoice.STRICT
+//#if MC_1_21_11
          && crystalPosition.equals(this.previousPlacement)) {
+//#else
+         && crystalPosition.equals(this.previousPlacement)) {
+//#endif
          return;
       }
 
@@ -1716,8 +1931,12 @@ public class AutoCrystalModule extends Module {
          followupAllowed = health >= 8.0F;
       }
 
+//#if MC_1_21_11
+      if (!antiCheat.is2b2tEnabled()) {
+//#else
       AntiCheatModule ac = getAntiCheat();
       if (ac == null || !ac.is2b2tEnabled()) {
+//#endif
          followupAllowed = true;
       }
 
@@ -2040,7 +2259,7 @@ public class AutoCrystalModule extends Module {
    @EventHandler
    private void onMinecraftRunTickEvent(MinecraftRunTickEvent event) {
       if (!this.isWorldUnavailable()) {
-         if (!this.prepareCalculation()) {
+         if (this.prepareCalculation()) {
             // Publish a completed scan before scheduling another one with a fresh target snapshot.
             if (this.calculationFuture != null) {
                if (this.calculationFuture.isDone()) {
@@ -2055,6 +2274,9 @@ public class AutoCrystalModule extends Module {
                         this.target = calculatedPlacement.target();
                      }
                   } catch (InterruptedException | ExecutionException failure) {
+                     if (failure instanceof InterruptedException) {
+                        Thread.currentThread().interrupt();
+                     }
                      failure.printStackTrace();
                   }
                }
@@ -2135,6 +2357,13 @@ public class AutoCrystalModule extends Module {
          }
       }
 
+//#if MC_1_21_11
+      if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null || killPacket.playerId() != player.getId()) {
+            return;
+         }
+//#else
       if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
          // The kill packet is broadcast for every player death. ForceSuicide is
          // auto-disabled only after our own death; reacting to any player's death
@@ -2143,6 +2372,7 @@ public class AutoCrystalModule extends Module {
          if (player == null || killPacket.playerId() != player.getId()) {
             return;
          }
+//#endif
          Setting<Boolean> suicideSettingSnapshot = this.forceSuicideSetting;
          Boolean disabledValue = false;
          suicideSettingSnapshot.setValue(disabledValue);
@@ -2260,12 +2490,32 @@ public class AutoCrystalModule extends Module {
             }
          }
 
+//#if MC_1_21_11
+         if (this.obsidianDropNearTarget) {
+//#else
          LivingEntity proximityTarget = this.targeting.findProximityTarget();
          if (proximityTarget == null) {
+//#endif
             this.obsidianDropNearTarget = false;
+//#if MC_1_21_11
+         } else {
+            this.obsidianDropNearTarget = false;
+            LivingEntity proximityTarget = this.targeting.findProximityTarget();
+            if (proximityTarget == null) {
+               return;
+            }
+
+            if (this.targeting.hasObsidianDropNear(proximityTarget)) {
+               this.obsidianDropNearTarget = true;
+            }
+//#else
             return;
+//#endif
          }
+//#if MC_1_21_11
+//#else
          this.obsidianDropNearTarget = this.targeting.hasObsidianDropNear(proximityTarget);
+//#endif
       }
    }
    public void completeCalculation() {
@@ -2306,7 +2556,10 @@ public class AutoCrystalModule extends Module {
       this.strictDirectionSetting = this.add(new BooleanSetting("StrictDirection", false).dependsOn(this.placeSetting));
       this.lowerHitBoxSetting = this.add(new BooleanSetting("LowerHitBox", false).dependsOn(this.placeSetting));
       this.mineIgnoreSetting = this.add(new BooleanSetting("MineIgnore", true).dependsOn(this.placeSetting));
+//#if MC_1_21_11
+//#else
       this.serverBlockPosSetting = this.add(new BooleanSetting("ServerBlockPos", true).dependsOn(this.placeSetting));
+//#endif
       this.alwaysIgnoreMiningSetting = this.add(new BooleanSetting("Always", false).dependsOn(this.placeSetting, this.mineIgnoreSetting));
       this.miningIgnoreThresholdSetting = this.add(new NumberSetting<>("Threshold", 1, 1, 5).dependsOn(this.placeSetting, this.mineIgnoreSetting));
       this.breakSetting = this.add(new BooleanSetting("Break", true).markVisibilityDependency());
@@ -2324,7 +2577,10 @@ public class AutoCrystalModule extends Module {
       this.basePlaceSetting = this.add(new BooleanSetting("BasePlace", false).markVisibilityDependency());
       this.basePlaceDelaySetting = this.add(new NumberSetting<>("Delay", 500, 0, 1000).withUnit("ms").dependsOn(this.basePlaceSetting));
       this.basePlaceAirSetting = this.add(new BooleanSetting("Air", false).dependsOn(this.basePlaceSetting));
+//#if MC_1_21_11
+//#else
       this.ghostBaseSetting = this.add(new BooleanSetting("GhostBase", true).dependsOn(this.basePlaceSetting, this.serverBlockPosSetting));
+//#endif
       this.rotateSetting = this.add(new BooleanSetting("Rotate", false).markVisibilityDependency());
       this.rotatePlaceSetting = this.add(new BooleanSetting("Place", true).dependsOn(this.rotateSetting));
       this.rotateBreakSetting = this.add(new BooleanSetting("Break", true).dependsOn(this.rotateSetting));
@@ -2428,3 +2684,4 @@ public class AutoCrystalModule extends Module {
       return compareMovementKeys(forward, backKey.isDown());
    }
 }
+

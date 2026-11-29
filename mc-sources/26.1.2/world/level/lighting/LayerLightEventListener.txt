@@ -1,0 +1,5 @@
+Compiled from "LayerLightEventListener.java"
+public interface net.minecraft.world.level.lighting.LayerLightEventListener extends net.minecraft.world.level.lighting.LightEventListener {
+  public abstract net.minecraft.world.level.chunk.DataLayer getDataLayerData(net.minecraft.core.SectionPos);
+  public abstract int getLightValue(net.minecraft.core.BlockPos);
+}

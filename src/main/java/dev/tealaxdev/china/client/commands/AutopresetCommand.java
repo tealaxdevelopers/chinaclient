@@ -135,7 +135,8 @@ public final class AutopresetCommand extends Command {
 
       PresetCategory category = (PresetCategory)(context.getArgument("category", PresetCategory.class));
       PresetCategory categoryToRemove = category;
-      String serverToUpdate = server;
+      Locale locale = Locale.ROOT;
+      String serverToUpdate = server.toLowerCase(locale);
       AutoPresetRegistry autopresets = ClientContext.autoPresetRegistry;
       boolean removed = autopresets.removePreset(serverToUpdate, categoryToRemove);
       if (removed) {
@@ -174,8 +175,10 @@ public final class AutopresetCommand extends Command {
    private int removeServer(CommandContext context) {
       String server = (String)(context.getArgument("server", String.class));
       AutoPresetRegistry capturedAutopresets = ClientContext.autoPresetRegistry;
+      Locale locale = Locale.ROOT;
+      String normalizedServer = server.toLowerCase(locale);
 
-      boolean removed = capturedAutopresets.removeServer((server));
+      boolean removed = capturedAutopresets.removeServer(normalizedServer);
       if (removed) {
          Object[] messageArguments = new Object[]{server};
          String successMessage = "Server %s removed from auto-preset system".formatted(messageArguments);

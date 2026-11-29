@@ -181,7 +181,11 @@ public class ActionCommand extends Command {
       if (equippable != null) {
          LocalPlayer playerForType = ClientAccess.cnclientMinecraft.player;
          EntityType playerType = playerForType.getType();
+//#if MC_1_21_11
+         if (equippable.canBeEquippedBy(playerType)) {
+//#else
          if (equippable.canBeEquippedBy(BuiltInRegistries.ENTITY_TYPE.wrapAsHolder(playerType))) {
+//#endif
             return true;
          }
       }
@@ -237,3 +241,4 @@ public class ActionCommand extends Command {
 
    }
 }
+

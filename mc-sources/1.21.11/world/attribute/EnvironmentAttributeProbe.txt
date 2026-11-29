@@ -1,0 +1,14 @@
+Compiled from "EnvironmentAttributeProbe.java"
+public class net.minecraft.world.attribute.EnvironmentAttributeProbe {
+  private final java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.attribute.EnvironmentAttributeProbe$ValueProbe<?>> valueProbes;
+  private final java.util.function.Function<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.attribute.EnvironmentAttributeProbe$ValueProbe<?>> valueProbeFactory;
+  net.minecraft.world.level.Level level;
+  net.minecraft.world.phys.Vec3 position;
+  final net.minecraft.world.attribute.SpatialAttributeInterpolator biomeInterpolator;
+  public net.minecraft.world.attribute.EnvironmentAttributeProbe();
+  public void reset();
+  public void tick(net.minecraft.world.level.Level, net.minecraft.world.phys.Vec3);
+  public <Value> Value getValue(net.minecraft.world.attribute.EnvironmentAttribute<Value>, float);
+  private void method_75687(double, net.minecraft.core.Holder);
+  private net.minecraft.world.attribute.EnvironmentAttributeProbe$ValueProbe method_75688(net.minecraft.world.attribute.EnvironmentAttribute);
+}

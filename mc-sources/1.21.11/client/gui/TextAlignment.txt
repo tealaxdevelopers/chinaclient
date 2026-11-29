@@ -1,0 +1,14 @@
+Compiled from "TextAlignment.java"
+public abstract class net.minecraft.client.gui.TextAlignment extends java.lang.Enum<net.minecraft.client.gui.TextAlignment> {
+  public static final net.minecraft.client.gui.TextAlignment LEFT;
+  public static final net.minecraft.client.gui.TextAlignment CENTER;
+  public static final net.minecraft.client.gui.TextAlignment RIGHT;
+  private static final net.minecraft.client.gui.TextAlignment[] $VALUES;
+  public static net.minecraft.client.gui.TextAlignment[] values();
+  public static net.minecraft.client.gui.TextAlignment valueOf(java.lang.String);
+  net.minecraft.client.gui.TextAlignment();
+  public abstract int calculateLeft(int, int);
+  public int calculateLeft(int, net.minecraft.client.gui.Font, net.minecraft.util.FormattedCharSequence);
+  private static net.minecraft.client.gui.TextAlignment[] $values();
+  static {};
+}

@@ -1,0 +1,14 @@
+Compiled from "ClientboundDisconnectPacket.java"
+public final class net.minecraft.network.protocol.common.ClientboundDisconnectPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.common.ClientCommonPacketListener> {
+  private final net.minecraft.network.chat.Component reason;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.network.protocol.common.ClientboundDisconnectPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.common.ClientboundDisconnectPacket(net.minecraft.network.chat.Component);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.common.ClientboundDisconnectPacket> type();
+  public void handle(net.minecraft.network.protocol.common.ClientCommonPacketListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.network.chat.Component reason();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

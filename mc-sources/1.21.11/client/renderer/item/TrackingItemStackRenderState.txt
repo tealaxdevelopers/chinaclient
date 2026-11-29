@@ -1,0 +1,7 @@
+Compiled from "TrackingItemStackRenderState.java"
+public class net.minecraft.client.renderer.item.TrackingItemStackRenderState extends net.minecraft.client.renderer.item.ItemStackRenderState {
+  private final java.util.List<java.lang.Object> modelIdentityElements;
+  public net.minecraft.client.renderer.item.TrackingItemStackRenderState();
+  public void appendModelIdentityElement(java.lang.Object);
+  public java.lang.Object getModelIdentity();
+}

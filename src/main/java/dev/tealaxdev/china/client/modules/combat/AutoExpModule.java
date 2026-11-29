@@ -36,7 +36,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -81,6 +85,14 @@ public class AutoExpModule extends Module {
       return durabilityPercent < stopAtValue;
    }
 
+//#if MC_1_21_11
+   static {
+      antiAim = (AntiAimModule)ClientContext.getModule(AntiAimModule.class);
+      elytraFly = (ElytraFlyModule)ClientContext.getModule(ElytraFlyModule.class);
+   }
+
+//#else
+//#endif
    public boolean isActive() {
       return this.active;
    }
@@ -140,10 +152,17 @@ public class AutoExpModule extends Module {
    }
 
    private static void performMending(AutoExpModule owner) {
+//#if MC_1_21_11
       LocalPlayer mendPlayer = ClientAccess.cnclientMinecraft.player;
       if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {
          return;
       }
+//#else
+      LocalPlayer mendPlayer = ClientAccess.cnclientMinecraft.player;
+      if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {
+         return;
+      }
+//#endif
       if (!owner.shouldPauseMending()) {
          float[] targetRotation = owner.calculateThrowRotations();
          Item bottleToFind = Items.EXPERIENCE_BOTTLE;
@@ -262,7 +281,11 @@ public class AutoExpModule extends Module {
          return false;
       }
 
+//#if MC_1_21_11
+      ClickType clickType = ClickType.SWAP;
+//#else
       ContainerInput clickType = ContainerInput.SWAP;
+//#endif
       InventoryUtils.clickSlot(bottleInventorySlot, selectedHotbarSlot, clickType);
       this.swappedInventorySlot = bottleInventorySlot;
       this.swappedHotbarSlot = selectedHotbarSlot;
@@ -273,7 +296,11 @@ public class AutoExpModule extends Module {
       if (owner.swappedInventorySlot != -1) {
          int inventorySlot = owner.swappedInventorySlot;
          int hotbarSlot = owner.swappedHotbarSlot;
+//#if MC_1_21_11
+         ClickType clickType = ClickType.SWAP;
+//#else
          ContainerInput clickType = ContainerInput.SWAP;
+//#endif
          InventoryUtils.clickSlot(inventorySlot, hotbarSlot, clickType);
          owner.swappedInventorySlot = -1;
          owner.swappedHotbarSlot = -1;
@@ -366,3 +393,4 @@ public class AutoExpModule extends Module {
       }
    }
 }
+

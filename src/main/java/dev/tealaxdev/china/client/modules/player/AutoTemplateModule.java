@@ -23,13 +23,20 @@ import net.minecraft.client.gui.screens.inventory.SmithingScreen;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Repairable;
 
 
 public final class AutoTemplateModule extends Module {
+//#if MC_1_21_11
+   private static final ItemStack DIAMOND_REPAIR_ITEM = new ItemStack(Items.DIAMOND);
+//#else
    // MC 26.1.2: ItemStack en un inicializador estatico crashea al cargar el entrypoint
    // ("Components not bound yet", los data components se bindean despues del freeze de
    // registros). Inicializacion perezosa en el primer uso (runtime, post-builder).
@@ -39,6 +46,7 @@ public final class AutoTemplateModule extends Module {
       if (diamondRepairProbe == null) diamondRepairProbe = new ItemStack(Items.DIAMOND);
       return diamondRepairProbe;
    }
+//#endif
    private static final Comparator<ItemStack> MATERIAL_ORDER = Comparator.comparing(stack -> stack.is(Items.NETHERITE_INGOT));
    private final Setting<Set<Item>> templatesSetting;
    private final Setting<Set<Item>> materialsSetting;
@@ -142,13 +150,21 @@ public final class AutoTemplateModule extends Module {
    }
 
    private void quickMove(AbstractContainerMenu menu, int slot) {
+//#if MC_1_21_11
+      InventoryUtils.clickSlot(menu.containerId, slot, 0, ClickType.QUICK_MOVE);
+//#else
       InventoryUtils.clickSlot(menu.containerId, slot, 0, ContainerInput.QUICK_MOVE);
+//#endif
       this.actionTimer.reset();
    }
 
    private boolean isEligibleItem(ItemStack stack) {
       if (!(stack.get(DataComponents.REPAIRABLE) instanceof Repairable repairable)
+//#if MC_1_21_11
+         || !repairable.isValidRepairItem(DIAMOND_REPAIR_ITEM)) return false;
+//#else
          || !repairable.isValidRepairItem(diamondRepairProbe())) return false;
+//#endif
       ItemsChoice choice = this.itemsSetting.getValue();
       return choice != ItemsChoice.TOOLS && stack.has(DataComponents.EQUIPPABLE)
          || choice != ItemsChoice.ARMOR && stack.has(DataComponents.TOOL);
@@ -161,3 +177,4 @@ public final class AutoTemplateModule extends Module {
       @Override public String getName() { return this.displayName; }
    }
 }
+

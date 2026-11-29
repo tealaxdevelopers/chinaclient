@@ -36,6 +36,10 @@ public class NoRotateModule extends Module {
    private boolean spoofPending;
 
    private boolean isInsideBlockingShape() {
+      // Packet send events can still arrive while the client has no world.
+      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+         return false;
+      }
       LocalPlayer ladderPlayer = ClientAccess.cnclientMinecraft.player;
       if (ladderPlayer.isSuppressingSlidingDownLadder()) {
          return false;

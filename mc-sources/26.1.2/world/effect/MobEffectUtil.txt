@@ -1,0 +1,12 @@
+Compiled from "MobEffectUtil.java"
+public final class net.minecraft.world.effect.MobEffectUtil {
+  public net.minecraft.world.effect.MobEffectUtil();
+  public static net.minecraft.network.chat.Component formatDuration(net.minecraft.world.effect.MobEffectInstance, float, float);
+  public static boolean hasDigSpeed(net.minecraft.world.entity.LivingEntity);
+  public static int getDigSpeedAmplification(net.minecraft.world.entity.LivingEntity);
+  public static boolean hasWaterBreathing(net.minecraft.world.entity.LivingEntity);
+  public static boolean shouldEffectsRefillAirsupply(net.minecraft.world.entity.LivingEntity);
+  public static java.util.List<net.minecraft.server.level.ServerPlayer> addEffectToPlayersAround(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.Entity, net.minecraft.world.phys.Vec3, double, net.minecraft.world.effect.MobEffectInstance, int);
+  private static void lambda$addEffectToPlayersAround$1(net.minecraft.world.effect.MobEffectInstance, net.minecraft.world.entity.Entity, net.minecraft.server.level.ServerPlayer);
+  private static boolean lambda$addEffectToPlayersAround$0(net.minecraft.world.entity.Entity, net.minecraft.world.phys.Vec3, double, net.minecraft.core.Holder, net.minecraft.world.effect.MobEffectInstance, int, net.minecraft.server.level.ServerPlayer);
+}

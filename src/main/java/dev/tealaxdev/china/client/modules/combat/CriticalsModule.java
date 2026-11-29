@@ -25,9 +25,16 @@ import dev.tealaxdev.china.client.settings.Setting;
 
 import java.util.function.Predicate;
 import net.minecraft.client.player.LocalPlayer;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.tags.ItemTags;
+//#if MC_1_21_11
+import net.minecraft.util.thread.BlockableEventLoop;
+//#else
+//#endif
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.item.Item;
@@ -57,6 +64,13 @@ public class CriticalsModule extends Module {
       return Math.clamp(pitch, lowerBound, upperBound);
    }
 
+//#if MC_1_21_11
+   static {
+      auraModule = (AuraModule)ClientContext.getModule(AuraModule.class);
+   }
+
+//#else
+//#endif
    @Override
    public String getInfo() {
       return (this.modeSetting.getValue()).getName();
@@ -151,6 +165,21 @@ public class CriticalsModule extends Module {
 
    @EventHandler
    private void onConnectionSendPacketEvent(PacketEvent.Send event) {
+//#if MC_1_21_11
+      if (event.getPacket() instanceof ServerboundInteractPacket packet) {
+         if (this.shouldApplyCritical(packet)) {
+            Entity target = InteractPacketUtils.getEntity(packet);
+            if (target == null) {
+               return;
+            }
+            if (!event.isCancelled()) {
+               this.performCritical();
+            }
+            BlockableEventLoop executor = ClientAccess.cnclientMinecraft;
+            Runnable criticalEffect = () -> {
+               ClientAccess.cnclientMinecraft.player.crit(target);
+            };
+//#else
       if (event.getPacket() instanceof ServerboundAttackPacket attackPacket) {
          this.handleAttackForCritical(InteractPacketUtils.getEntity(attackPacket.entityId()), event);
       } else if (event.getPacket() instanceof ServerboundInteractPacket packet
@@ -158,7 +187,12 @@ public class CriticalsModule extends Module {
          this.handleAttackForCritical(InteractPacketUtils.getEntity(packet), event);
       }
    }
+//#endif
 
+//#if MC_1_21_11
+            executor.execute(criticalEffect);
+         }
+//#else
    private void handleAttackForCritical(Entity target, PacketEvent.Send event) {
       if (!this.shouldApplyCritical(target)) {
          return;
@@ -168,8 +202,12 @@ public class CriticalsModule extends Module {
       }
       if (!event.isCancelled()) {
          this.performCritical();
+//#endif
       }
+//#if MC_1_21_11
+//#else
       ClientAccess.cnclientMinecraft.execute(() -> ClientAccess.cnclientMinecraft.player.crit(target));
+//#endif
    }
 
    protected void performCritical() {
@@ -261,11 +299,44 @@ public class CriticalsModule extends Module {
       }
    }
 
+//#if MC_1_21_11
+   private boolean shouldApplyCritical(ServerboundInteractPacket packet) {
+      if (InteractPacketUtils.getAction(packet)
+         == InteractPacketUtils.Action.ATTACK) {
+         if (this.canPerformCritical()) {
+            Entity target = InteractPacketUtils.getEntity(packet);
+
+            if (auraModule != null
+               && auraModule.isToggled()
+               && this.modeSetting.getValue() != CriticalsModule.ModeChoice.GRIM) {
+               return false;
+            }
+            if (target != null) {
+               if (target.isAlive() && !(target instanceof EndCrystal)) {
+                  return true;
+               }
+            }
+            return false;
+         }
+//#else
    private boolean shouldApplyCritical(Entity target) {
       if (!this.canPerformCritical()) {
          return false;
+//#endif
+      }
+//#if MC_1_21_11
+      return false;
+//#else
+      // Match the 1.21.11 path: Aura already schedules its own critical
+      // timing (AuraAttackReadiness), so do not inject extra position
+      // packets for Aura's attack packets.
+      if (auraModule != null
+         && auraModule.isToggled()
+         && this.modeSetting.getValue() != CriticalsModule.ModeChoice.GRIM) {
+         return false;
       }
       return target != null && target.isAlive() && !(target instanceof EndCrystal);
+//#endif
    }
 
    public static void bindModules(ModuleRegistry registry) {
@@ -308,3 +379,8 @@ public class CriticalsModule extends Module {
       }
    }
 }
+
+//#if MC_1_21_11
+
+//#else
+//#endif

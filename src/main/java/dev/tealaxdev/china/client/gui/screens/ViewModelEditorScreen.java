@@ -15,7 +15,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.LinkedList;
 import java.util.List;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.input.KeyEvent;
 
 public final class ViewModelEditorScreen extends ClientScreen {
@@ -41,7 +45,11 @@ public final class ViewModelEditorScreen extends ClientScreen {
 
    @Override
    public void renderContents(
+//#if MC_1_21_11
+      GuiGraphics graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#else
       GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
+//#endif
    ) {
       ViewModelSnapshot snapshot = this.dragStartSnapshot;
       if (this.getEditMode()
@@ -122,9 +130,14 @@ public final class ViewModelEditorScreen extends ClientScreen {
          } else if (this.getEditMode()
             == ViewModelEditMode.SCALE) {
             if (KeyUtils.isShiftDown()) {
+//#if MC_1_21_11
+               horizontalDelta = Math.abs(Math.max(horizontalDelta, verticalDelta)) * Math.signum(horizontalDelta);
+               verticalDelta = Math.abs(Math.max(horizontalDelta, verticalDelta)) * Math.signum(verticalDelta);
+//#else
                float lockedMagnitude = Math.abs(Math.max(horizontalDelta, verticalDelta));
                horizontalDelta = lockedMagnitude * Math.signum(horizontalDelta);
                verticalDelta = lockedMagnitude * Math.signum(verticalDelta);
+//#endif
             }
 
             horizontalDelta = -horizontalDelta;
@@ -360,8 +373,13 @@ public final class ViewModelEditorScreen extends ClientScreen {
    @Override
    public void renderBackgroundOverlay(PoseStack poseStack) {
       float screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
+//#if MC_1_21_11
+      float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getScreenHeight();
+      RenderUtils.INSTANCE
+//#else
       float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
       dev.tealaxdev.china.client.render.GuiDrawUtils
+//#endif
          .fillRect(
             poseStack,
             screenWidth
@@ -408,7 +426,11 @@ public final class ViewModelEditorScreen extends ClientScreen {
             + 1;
       }
 
+//#if MC_1_21_11
+      RenderUtils.INSTANCE
+//#else
       dev.tealaxdev.china.client.render.GuiDrawUtils
+//#endif
          .fillRect(
             poseStack,
             screenWidth
@@ -457,3 +479,4 @@ public final class ViewModelEditorScreen extends ClientScreen {
    }
 
 }
+

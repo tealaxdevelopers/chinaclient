@@ -1,0 +1,18 @@
+Compiled from "ItemBlockRenderTypes.java"
+public class net.minecraft.client.renderer.ItemBlockRenderTypes {
+  private static final java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.client.renderer.chunk.ChunkSectionLayer> TYPE_BY_BLOCK;
+  private static final java.util.Map<net.minecraft.world.level.material.Fluid, net.minecraft.client.renderer.chunk.ChunkSectionLayer> LAYER_BY_FLUID;
+  private static boolean cutoutLeaves;
+  public net.minecraft.client.renderer.ItemBlockRenderTypes();
+  public static net.minecraft.client.renderer.chunk.ChunkSectionLayer getChunkRenderType(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.client.renderer.rendertype.RenderType getMovingBlockRenderType(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.client.renderer.rendertype.RenderType getRenderType(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.client.renderer.chunk.ChunkSectionLayer getRenderLayer(net.minecraft.world.level.material.FluidState);
+  public static void setCutoutLeaves(boolean);
+  private static void method_23681(java.util.HashMap);
+  private static void method_23685(java.util.HashMap);
+  private static void method_73151(java.util.HashMap, net.minecraft.client.renderer.chunk.ChunkSectionLayer, net.minecraft.world.level.block.Block);
+  private static void method_73152(java.util.HashMap, net.minecraft.client.renderer.chunk.ChunkSectionLayer, net.minecraft.world.level.block.Block);
+  private static void method_73153(java.util.HashMap, net.minecraft.client.renderer.chunk.ChunkSectionLayer, net.minecraft.world.level.block.Block);
+  static {};
+}

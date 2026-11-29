@@ -1,0 +1,33 @@
+Compiled from "BlocksAttacks.java"
+public final class net.minecraft.world.item.component.BlocksAttacks extends java.lang.Record {
+  private final float blockDelaySeconds;
+  private final float disableCooldownScale;
+  private final java.util.List<net.minecraft.world.item.component.BlocksAttacks$DamageReduction> damageReductions;
+  private final net.minecraft.world.item.component.BlocksAttacks$ItemDamageFunction itemDamage;
+  private final java.util.Optional<net.minecraft.core.HolderSet<net.minecraft.world.damagesource.DamageType>> bypassedBy;
+  private final java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> blockSound;
+  private final java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> disableSound;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.item.component.BlocksAttacks> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.item.component.BlocksAttacks> STREAM_CODEC;
+  public net.minecraft.world.item.component.BlocksAttacks(float, float, java.util.List<net.minecraft.world.item.component.BlocksAttacks$DamageReduction>, net.minecraft.world.item.component.BlocksAttacks$ItemDamageFunction, java.util.Optional<net.minecraft.core.HolderSet<net.minecraft.world.damagesource.DamageType>>, java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>>, java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>>);
+  public void onBlocked(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity);
+  public void disable(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, float, net.minecraft.world.item.ItemStack);
+  public void hurtBlockingItem(net.minecraft.world.level.Level, net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity, net.minecraft.world.InteractionHand, float);
+  private int disableBlockingForTicks(float);
+  public int blockDelayTicks();
+  public float resolveBlockedDamage(net.minecraft.world.damagesource.DamageSource, float, double);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public float blockDelaySeconds();
+  public float disableCooldownScale();
+  public java.util.List<net.minecraft.world.item.component.BlocksAttacks$DamageReduction> damageReductions();
+  public net.minecraft.world.item.component.BlocksAttacks$ItemDamageFunction itemDamage();
+  public java.util.Optional<net.minecraft.core.HolderSet<net.minecraft.world.damagesource.DamageType>> bypassedBy();
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> blockSound();
+  public java.util.Optional<net.minecraft.core.Holder<net.minecraft.sounds.SoundEvent>> disableSound();
+  private static void lambda$disable$0(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+  private static void lambda$onBlocked$0(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}

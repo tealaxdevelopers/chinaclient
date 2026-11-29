@@ -1,0 +1,16 @@
+Compiled from "BonemealableFeaturePlacerBlock.java"
+public class net.minecraft.world.level.block.BonemealableFeaturePlacerBlock extends net.minecraft.world.level.block.Block implements net.minecraft.world.level.block.BonemealableBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.BonemealableFeaturePlacerBlock> CODEC;
+  private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>> feature;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.BonemealableFeaturePlacerBlock> codec();
+  public net.minecraft.world.level.block.BonemealableFeaturePlacerBlock(net.minecraft.resources.ResourceKey<net.minecraft.world.level.levelgen.feature.ConfiguredFeature<?, ?>>, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public boolean isBonemealSuccess(net.minecraft.world.level.Level, net.minecraft.util.RandomSource, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public void performBonemeal(net.minecraft.server.level.ServerLevel, net.minecraft.util.RandomSource, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public net.minecraft.world.level.block.BonemealableBlock$Type getType();
+  private static void method_64777(net.minecraft.server.level.ServerLevel, net.minecraft.util.RandomSource, net.minecraft.core.BlockPos, net.minecraft.core.Holder$Reference);
+  private java.util.Optional method_64780(net.minecraft.core.Registry);
+  private static com.mojang.datafixers.kinds.App method_64778(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static net.minecraft.resources.ResourceKey method_64779(net.minecraft.world.level.block.BonemealableFeaturePlacerBlock);
+  static {};
+}

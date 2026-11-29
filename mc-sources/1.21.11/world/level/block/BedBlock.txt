@@ -1,0 +1,41 @@
+Compiled from "BedBlock.java"
+public class net.minecraft.world.level.block.BedBlock extends net.minecraft.world.level.block.HorizontalDirectionalBlock implements net.minecraft.world.level.block.EntityBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.BedBlock> CODEC;
+  public static final net.minecraft.world.level.block.state.properties.EnumProperty<net.minecraft.world.level.block.state.properties.BedPart> PART;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty OCCUPIED;
+  private static final java.util.Map<net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape> SHAPES;
+  private final net.minecraft.world.item.DyeColor color;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.BedBlock> codec();
+  public net.minecraft.world.level.block.BedBlock(net.minecraft.world.item.DyeColor, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  public static net.minecraft.core.Direction getBedOrientation(net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.entity.player.Player, net.minecraft.world.phys.BlockHitResult);
+  private boolean kickVillagerOutOfBed(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  public void fallOn(net.minecraft.world.level.Level, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.world.entity.Entity, double);
+  public void updateEntityMovementAfterFallOn(net.minecraft.world.level.BlockGetter, net.minecraft.world.entity.Entity);
+  private void bounceUp(net.minecraft.world.entity.Entity);
+  protected net.minecraft.world.level.block.state.BlockState updateShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.world.level.ScheduledTickAccess, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.util.RandomSource);
+  private static net.minecraft.core.Direction getNeighbourDirection(net.minecraft.world.level.block.state.properties.BedPart, net.minecraft.core.Direction);
+  public net.minecraft.world.level.block.state.BlockState playerWillDestroy(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.entity.player.Player);
+  public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext);
+  protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  public static net.minecraft.core.Direction getConnectedDirection(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.world.level.block.DoubleBlockCombiner$BlockType getBlockType(net.minecraft.world.level.block.state.BlockState);
+  private static boolean isBunkBed(net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  public static java.util.Optional<net.minecraft.world.phys.Vec3> findStandUpPosition(net.minecraft.world.entity.EntityType<?>, net.minecraft.world.level.CollisionGetter, net.minecraft.core.BlockPos, net.minecraft.core.Direction, float);
+  private static java.util.Optional<net.minecraft.world.phys.Vec3> findBunkBedStandUpPosition(net.minecraft.world.entity.EntityType<?>, net.minecraft.world.level.CollisionGetter, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.Direction);
+  private static java.util.Optional<net.minecraft.world.phys.Vec3> findStandUpPositionAtOffset(net.minecraft.world.entity.EntityType<?>, net.minecraft.world.level.CollisionGetter, net.minecraft.core.BlockPos, int[][], boolean);
+  protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition$Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>);
+  public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public void setPlacedBy(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.item.DyeColor getColor();
+  protected long getSeed(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos);
+  protected boolean isPathfindable(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.pathfinder.PathComputationType);
+  private static int[][] bedStandUpOffsets(net.minecraft.core.Direction, net.minecraft.core.Direction);
+  private static int[][] bedSurroundStandUpOffsets(net.minecraft.core.Direction, net.minecraft.core.Direction);
+  private static int[][] bedAboveStandUpOffsets(net.minecraft.core.Direction);
+  private static void method_55767(net.minecraft.world.entity.player.Player, net.minecraft.world.entity.player.Player$BedSleepingProblem);
+  private static void method_75743(net.minecraft.world.entity.player.Player, net.minecraft.network.chat.Component);
+  private static java.util.Map method_66389();
+  private static com.mojang.datafixers.kinds.App method_53978(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}

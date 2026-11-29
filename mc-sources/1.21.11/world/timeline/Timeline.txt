@@ -1,0 +1,23 @@
+Compiled from "Timeline.java"
+public class net.minecraft.world.timeline.Timeline {
+  public static final com.mojang.serialization.Codec<net.minecraft.core.Holder<net.minecraft.world.timeline.Timeline>> CODEC;
+  private static final com.mojang.serialization.Codec<java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.timeline.AttributeTrack<?, ?>>> TRACKS_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.timeline.Timeline> DIRECT_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.timeline.Timeline> NETWORK_CODEC;
+  private final java.util.Optional<java.lang.Integer> periodTicks;
+  private final java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.timeline.AttributeTrack<?, ?>> tracks;
+  private static net.minecraft.world.timeline.Timeline filterSyncableTracks(net.minecraft.world.timeline.Timeline);
+  net.minecraft.world.timeline.Timeline(java.util.Optional<java.lang.Integer>, java.util.Map<net.minecraft.world.attribute.EnvironmentAttribute<?>, net.minecraft.world.timeline.AttributeTrack<?, ?>>);
+  private static com.mojang.serialization.DataResult<net.minecraft.world.timeline.Timeline> validateInternal(net.minecraft.world.timeline.Timeline);
+  public static net.minecraft.world.timeline.Timeline$Builder builder();
+  public long getCurrentTicks(net.minecraft.world.level.Level);
+  public long getTotalTicks(net.minecraft.world.level.Level);
+  public java.util.Optional<java.lang.Integer> periodTicks();
+  public java.util.Set<net.minecraft.world.attribute.EnvironmentAttribute<?>> attributes();
+  public <Value> net.minecraft.world.timeline.AttributeTrackSampler<Value, ?> createTrackSampler(net.minecraft.world.attribute.EnvironmentAttribute<Value>, java.util.function.LongSupplier);
+  private static net.minecraft.world.timeline.Timeline method_76483(net.minecraft.world.timeline.Timeline, net.minecraft.world.timeline.AttributeTrack);
+  private static com.mojang.datafixers.kinds.App method_76480(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static java.util.Map method_76488(net.minecraft.world.timeline.Timeline);
+  private static java.util.Optional method_76489(net.minecraft.world.timeline.Timeline);
+  static {};
+}

@@ -1,0 +1,34 @@
+Compiled from "FenceGateBlock.java"
+public class net.minecraft.world.level.block.FenceGateBlock extends net.minecraft.world.level.block.HorizontalDirectionalBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.FenceGateBlock> CODEC;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty OPEN;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty POWERED;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty IN_WALL;
+  private static final java.util.Map<net.minecraft.core.Direction$Axis, net.minecraft.world.phys.shapes.VoxelShape> SHAPES;
+  private static final java.util.Map<net.minecraft.core.Direction$Axis, net.minecraft.world.phys.shapes.VoxelShape> SHAPES_WALL;
+  private static final java.util.Map<net.minecraft.core.Direction$Axis, net.minecraft.world.phys.shapes.VoxelShape> SHAPE_COLLISION;
+  private static final java.util.Map<net.minecraft.core.Direction$Axis, net.minecraft.world.phys.shapes.VoxelShape> SHAPE_SUPPORT;
+  private static final java.util.Map<net.minecraft.core.Direction$Axis, net.minecraft.world.phys.shapes.VoxelShape> SHAPE_OCCLUSION;
+  private static final java.util.Map<net.minecraft.core.Direction$Axis, net.minecraft.world.phys.shapes.VoxelShape> SHAPE_OCCLUSION_WALL;
+  private final net.minecraft.world.level.block.state.properties.WoodType type;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.FenceGateBlock> codec();
+  public net.minecraft.world.level.block.FenceGateBlock(net.minecraft.world.level.block.state.properties.WoodType, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  protected net.minecraft.world.level.block.state.BlockState updateShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.world.level.ScheduledTickAccess, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.util.RandomSource);
+  protected net.minecraft.world.phys.shapes.VoxelShape getBlockSupportShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  protected net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  protected net.minecraft.world.phys.shapes.VoxelShape getOcclusionShape(net.minecraft.world.level.block.state.BlockState);
+  protected boolean isPathfindable(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.pathfinder.PathComputationType);
+  public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext);
+  private boolean isWall(net.minecraft.world.level.block.state.BlockState);
+  protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.entity.player.Player, net.minecraft.world.phys.BlockHitResult);
+  protected void onExplosionHit(net.minecraft.world.level.block.state.BlockState, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.world.level.Explosion, java.util.function.BiConsumer<net.minecraft.world.item.ItemStack, net.minecraft.core.BlockPos>);
+  protected void neighborChanged(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.Block, net.minecraft.world.level.redstone.Orientation, boolean);
+  protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition$Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>);
+  public static boolean connectsToDirection(net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction);
+  private static net.minecraft.world.phys.shapes.VoxelShape lambda$static$3(net.minecraft.world.phys.shapes.VoxelShape);
+  private static net.minecraft.world.phys.shapes.VoxelShape lambda$static$2(net.minecraft.world.phys.shapes.VoxelShape);
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static net.minecraft.world.level.block.state.properties.WoodType lambda$static$1(net.minecraft.world.level.block.FenceGateBlock);
+  static {};
+}

@@ -130,6 +130,11 @@ public class FastWebModule extends Module {
                }
             }
          }
+      } else {
+         // The STRICT multiplier is requested only from applyVerticalDescent().
+         // Turning Vertical off while it is active would otherwise leave the
+         // playerTickController request in place for the whole cobweb stay.
+         this.reset();
       }
       if (MovementPhysics.isLocalPlayerMoving()) {
          if (this.horizontalSetting.getValue()) {

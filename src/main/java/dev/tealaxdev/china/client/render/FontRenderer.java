@@ -4,20 +4,32 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.modules.player.NameProtectModule;
+//#if MC_1_21_11
+import dev.tealaxdev.china.client.settings.options.FontsStyleChoice;
+//#else
+//#endif
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
+//#if MC_1_21_11
+//#else
 import java.util.LinkedHashMap;
 import java.util.Map;
+//#endif
 import net.minecraft.client.gui.Font.DisplayMode;
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.ARGB;
 
 public final class FontRenderer implements ClientAccess {
    private static final NameProtectModule nameProtect = (NameProtectModule)ClientContext.getModule(NameProtectModule.class);
+//#if MC_1_21_11
+//#else
    // 26.1.2 splits extract/apply for the GUI. Vanilla text meshes must reach the
    // same deferred drain as the client quads, otherwise they are either drawn
    // before the quads (hidden under panels) or dropped with the immediate buffer.
@@ -31,6 +43,7 @@ public final class FontRenderer implements ClientAccess {
       }
       return buffer;
    };
+//#endif
    public static final FontRenderer INSTANCE = new FontRenderer();
    private AtlasTextRenderer renderer;
 
@@ -58,10 +71,14 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public void flush() {
+//#if MC_1_21_11
+      this.getRenderer().flush();
+//#else
       if (this.renderer != null) {
          this.renderer.flush();
       }
       flushVanillaText();
+//#endif
    }
 
    public boolean isFontLoading() {
@@ -110,11 +127,15 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public static String capitalize(Object value) {
+//#if MC_1_21_11
+      return Character.toUpperCase(value.toString().charAt(0)) + value.toString().toLowerCase().substring(1);
+//#else
       String text = String.valueOf(value);
       if (text.isEmpty()) {
          return text;
       }
       return Character.toUpperCase(text.charAt(0)) + text.toLowerCase().substring(1);
+//#endif
    }
 
    public static String sanitizeFileName(String name) {
@@ -179,7 +200,24 @@ public final class FontRenderer implements ClientAccess {
                poses, text.getVisualOrderText(), x, y, argb, true
             );
       } else {
+//#if MC_1_21_11
+         ClientAccess.cnclientMinecraft.font
+            .drawInBatch(
+               text,
+               (int)x,
+               (int)y,
+               argb,
+               true,
+               poses.last().pose(),
+               this.getRenderer()
+                  .getBufferSource(),
+               displayMode,
+               0,
+               15728880
+            );
+//#else
          drawVanillaText(poses, text, x, y, argb, true, displayMode);
+//#endif
       }
    }
 
@@ -207,7 +245,24 @@ public final class FontRenderer implements ClientAccess {
                poses, text.getVisualOrderText(), x, y, argb, false
             );
       } else {
+//#if MC_1_21_11
+         ClientAccess.cnclientMinecraft.font
+            .drawInBatch(
+               text,
+               (int)x,
+               (int)y,
+               argb,
+               false,
+               poses.last().pose(),
+               this.getRenderer()
+                  .getBufferSource(),
+               displayMode,
+               0,
+               15728880
+            );
+//#else
          drawVanillaText(poses, text, x, y, argb, false, displayMode);
+//#endif
       }
    }
 
@@ -215,6 +270,8 @@ public final class FontRenderer implements ClientAccess {
       return this.getWidth(component.getString());
    }
 
+//#if MC_1_21_11
+//#else
    public static void drawVanillaText(
       PoseStack poses, String text, float x, float y, int argb, boolean shadow, DisplayMode displayMode
    ) {
@@ -256,6 +313,7 @@ public final class FontRenderer implements ClientAccess {
       }
    }
 
+//#endif
    public void drawWithShadow(
       PoseStack poses, Component text, float x, float y, float scale, Color color
    ) {
@@ -303,16 +361,30 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public static String capitalizeWords(Object value) {
+//#if MC_1_21_11
+//#else
       String text = String.valueOf(value);
       if (text.isEmpty()) {
          return text;
       }
+//#endif
       StringBuilder result = new StringBuilder();
+//#if MC_1_21_11
+      String text = value.toString();
+
+//#else
+//#endif
       for (String word : text.split(" ")) {
          result.append(capitalize(word));
          result.append(" ");
       }
+//#if MC_1_21_11
+
+      result.deleteCharAt(Math.max(result.length() - 1, 0));
+//#else
       result.setLength(result.length() - 1);
+//#endif
       return result.toString();
    }
 }
+

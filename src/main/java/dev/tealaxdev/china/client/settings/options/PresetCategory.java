@@ -65,10 +65,20 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                   Setting<?> setting = (Setting<?>)settings.next();
                   if (!(setting instanceof ColorSetting)) {
 
+//#if MC_1_21_11
+                     if (!setting.isGroupOnly()) {
+
+                        if (!setting.isExcludedFromConfig()) {
+                           String settingName = setting.getConfigName();
+                           JsonElement settingJson = setting.toJson();
+                           settingsJson.add(settingName, settingJson);
+                        }
+//#else
                      if (!setting.isExcludedFromPresets()) {
                         String settingName = setting.getConfigName();
                         JsonElement settingJson = setting.toJson();
                         settingsJson.add(settingName, settingJson);
+//#endif
                      }
                   }
                }
@@ -167,7 +177,11 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
          while (modules.hasNext()) {
             Module module = (Module)modules.next();
             if (this.isHudModule(module)) {
+//#if MC_1_21_11
+               JsonElement moduleElement = module.toJson();
+//#else
                JsonElement moduleElement = module.toPresetJson();
+//#endif
                JsonObject moduleJson = moduleElement.getAsJsonObject();
                String[] bindingKeys = {"key", "state", "mouse"};
                JsonUtils.removeProperties(moduleJson, bindingKeys);
@@ -212,7 +226,11 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                while (settings.hasNext()) {
                   Setting<?> setting = (Setting<?>)settings.next();
                   if (setting instanceof ColorSetting) {
+//#if MC_1_21_11
+                     if (!setting.isExcludedFromConfig()) {
+//#else
                      if (!setting.isExcludedFromPresets()) {
+//#endif
                         String settingName = setting.getConfigName();
                         JsonElement settingJson = setting.toJson();
                         settingsJson.add(settingName, settingJson);
@@ -282,7 +300,11 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                while (settings.hasNext()) {
                   Setting<?> setting = (Setting<?>)settings.next();
 
+//#if MC_1_21_11
+                  if (!setting.isExcludedFromConfig()) {
+//#else
                   if (!setting.isExcludedFromPresets()) {
+//#endif
                      if (this.isVisualSetting(setting) || visualModule) {
                         String settingName = setting.getConfigName();
                         JsonElement settingJson = setting.toJson();
@@ -322,15 +344,42 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
       }
 
       boolean isVisualSetting(Setting<?> setting) {
+//#if MC_1_21_11
+         String settingName = setting.getName();
+
+         if (settingName.equalsIgnoreCase("render")) {
+//#else
          if (setting instanceof ColorSetting) {
+//#endif
             return true;
          }
+//#if MC_1_21_11
+
+         settingName = setting.getName();
+
+         if (settingName.equalsIgnoreCase("linewidth")) {
+            return true;
+         }
+
+         settingName = setting.getName();
+
+         if (!settingName.equalsIgnoreCase("colormode")) {
+            settingName = setting.getName();
+
+            if (!settingName.equalsIgnoreCase("rendermode")) {
+               return setting instanceof ColorSetting;
+            }
+         }
+
+         return true;
+//#else
          String settingName = setting.getName().toLowerCase(Locale.ROOT);
          return settingName.contains("render") || settingName.contains("color") || settingName.contains("line") 
              || settingName.contains("width") || settingName.contains("fill") || settingName.contains("outline")
              || settingName.contains("alpha") || settingName.contains("fade") || settingName.contains("glow")
              || settingName.contains("blur") || settingName.contains("box") || settingName.contains("visual")
              || settingName.contains("draw") || settingName.contains("mode") || settingName.contains("esp");
+//#endif
       }
 
    },
@@ -358,7 +407,11 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
       @Override
       public JsonElement toJson() {
          ModuleRegistry moduleRegistry = ClientContext.moduleRegistry;
+//#if MC_1_21_11
+         JsonElement modulesJson = moduleRegistry.toJson();
+//#else
          JsonElement modulesJson = moduleRegistry.toPresetJson();
+//#endif
          return modulesJson.getAsJsonObject();
       }
    };
@@ -398,15 +451,23 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
    }
 
    public static PresetCategory findByName(String name) {
+//#if MC_1_21_11
+
+//#else
       if (name == null) {
          return null;
       }
+//#endif
       for (PresetCategory category : values()) {
          String categoryName = category.getName();
          if (categoryName.equalsIgnoreCase(name)) {
             return category;
          }
       }
+//#if MC_1_21_11
+
+      return null;
+//#else
       String lower = name.toLowerCase(Locale.ROOT);
       return switch (lower) {
          case "visual", "render", "renders" -> VISUALS;
@@ -416,6 +477,8 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
          case "macros" -> MACRO;
          default -> null;
       };
+//#endif
    }
 
 }
+

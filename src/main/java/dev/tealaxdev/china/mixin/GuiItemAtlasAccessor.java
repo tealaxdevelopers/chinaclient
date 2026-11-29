@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -20,3 +21,4 @@ public interface GuiItemAtlasAccessor {
    @Accessor("textureSize")
    int getTextureSize();
 }
+//#endif

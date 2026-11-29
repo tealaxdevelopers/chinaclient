@@ -1,5 +1,7 @@
 # China Client (cnclient)
 
+[Türkçe](README-tr.md) · [Русский](README-ru.md)
+
 A client-side Fabric mod for **Minecraft 26.1.2** and **Minecraft 1.21.11** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
 
 ![China Client preview](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
@@ -14,27 +16,27 @@ A client-side Fabric mod for **Minecraft 26.1.2** and **Minecraft 1.21.11** — 
 | Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
 | Environment | Client only | Client only |
 
-Both builds come from the same `main` branch. See [tools/multiversion/README.md](tools/multiversion/README.md) for how the version switch works.
+> **Note:** Minecraft 1.21.11 support is still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
 
-## Highlights
+Both targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
 
-- **Customizable Click GUI** — configurable style, scale, animation speed, colors, sounds and interface language.
+## Features
+
+- **Customizable Click GUI** — style, scale, animation speed, colors, sounds and interface language.
 - **Gameplay modules** — Combat, Movement, Player, Exploit, Render, Misc, Client and HUD categories.
-- **HUD and visual customization** — configurable HUD elements, rendering options, fonts, colors and visual effects.
+- **HUD and visual customization** — configurable HUD elements, rendering options, fonts, colors and effects.
 - **Presets and configuration** — save, load, copy, rename and restore presets; import and export individual module configurations.
 - **Keybinds and commands** — configure module keybinds and manage settings through the in-game command system.
-- **Protocol integrations** — ViaFabricPlus integration support and a Baritone API integration.
+- **Protocol integrations** — ViaFabricPlus support and a Baritone API integration.
 
 The Click GUI is bound to **Right Shift** by default. Change it in the client's keybind settings.
 
 ## Requirements
 
-Install these for the Minecraft version you play:
-
 1. **Minecraft Java Edition** — 26.1.2 or 1.21.11.
 2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11.
-3. **Fabric Loader 0.18.6 or newer** — both versions use the same 0.18.x line; 0.19/0.20 are not required.
-4. **Fabric API** — matching your Minecraft version (see the table above).
+3. **Fabric Loader 0.18.6 or newer** — both versions use the same 0.18.x line.
+4. **Fabric API** — the matching version from the table above.
 
 Optional integrations suggested by the mod: Baritone, Baritone-Meteor, ViaFabricPlus, Sodium, Lithium, ImmediatelyFast, EntityCulling and Xaero's Minimap. None are required to launch.
 
@@ -44,7 +46,7 @@ Optional integrations suggested by the mod: Baritone, Baritone-Meteor, ViaFabric
 
 1. Create a Fabric profile for your Minecraft version using Fabric Loader **0.18.6**.
 2. Install the matching Fabric API.
-3. Get the matching JAR from `release/` or build it yourself.
+3. Download the matching JAR from the [latest release](../../releases/latest).
 4. Put the JAR in your Minecraft `mods` directory.
 5. Launch the Fabric profile.
 
@@ -57,37 +59,62 @@ Optional integration mods go in the same `mods` directory. Libraries bundled ins
 
 ## Build from source
 
-There is a **single canonical `src/` tree** (Minecraft 26.1.2). The build script materializes each version into a temporary git worktree, so the repository is never modified. Git must be installed; the Gradle wrapper downloads Gradle and the project dependencies.
+Make sure Git is installed. The Gradle wrapper downloads the required Gradle distribution and project dependencies.
 
-On Windows, run the script with Git Bash (`bash tools/multiversion/build.sh all`).
+**Windows**
 
-### Build both versions
+```powershell
+git clone https://github.com/tealaxdevelopers/chinaclient.git
+cd chinaclient
+.\gradlew.bat build
+```
+
+**Linux / macOS**
+
+```bash
+git clone https://github.com/tealaxdevelopers/chinaclient.git
+cd chinaclient
+./gradlew build
+```
+
+The built mod JAR is written to:
+
+```
+build/libs/
+```
+
+Use the **Java 25** toolchain. Gradle may download it automatically if it is not already installed.
+
+### Building both Minecraft versions
+
+The plain `build` task above targets Minecraft 26.1.2. To produce both release JARs from the same source tree, use the multiversion script. It requires **Git**, **Node.js**, Java 21 and Java 25:
 
 ```bash
 ./tools/multiversion/build.sh all
 ```
 
-### Build one version
+On Windows, run it with Git Bash:
 
 ```bash
-./tools/multiversion/build.sh 26.1.2
-./tools/multiversion/build.sh 1.21.11
+bash tools/multiversion/build.sh all
 ```
 
-Both artifacts are written to `release/`. A plain `./gradlew build` in the repository root builds the canonical 26.1.2 version only.
-
-Building requires the **Java 25** and **Java 21** toolchains; Gradle downloads missing ones automatically.
+Both JARs are written to `release/`.
 
 ### Running the development client
 
-The optional `runClient` task supports a local Prism Launcher instance. Set `prismMinecraftDir` and, when needed, `prismAccountsPath` as Gradle project properties to point it at your own instance and accounts file. A normal `build` does not require Prism Launcher.
+The optional `runClient` task supports a local Prism Launcher instance. Set `prismMinecraftDir` and, when needed, `prismAccountsPath` as Gradle project properties. A normal `build` does not require Prism Launcher.
 
 ```powershell
 .\gradlew.bat runClient -PprismMinecraftDir="D:/Path/To/Prism/instance/minecraft" -PprismAccountsPath="D:/Path/To/Prism/accounts.json"
 ```
 
+## License
+
+This project is licensed under the [MIT License](LICENSE). Bundled third-party libraries keep their own licenses.
+
 ## Notes
 
-- `src/` is the canonical 26.1.2 source; the 1.21.11 build restores its verified source set from git history inside a temporary worktree. See [tools/multiversion/README.md](tools/multiversion/README.md).
-- Optional integrations are not all required to launch the client.
+- `src/` is the single source of truth for both versions; no second source tree is maintained.
+- Optional integrations are not required to launch the client.
 - This repository is under active development, so behavior and compatibility may change between commits.

@@ -35,6 +35,16 @@ public class GrimVelocityHandler extends VelocityModeHandler {
       super(velocityModule);
    }
 
+   @Override
+   public void onDisable() {
+      // compensationPending is set by motion/fishing events but is cleared only
+      // when sendBlockCompensation() runs. If the module is toggled off while a
+      // compensation is queued (or the player is fall-flying, so onTick skips the
+      // sender), the flag survives into the next enable and emits a stale
+      // STOP_DESTROY_BLOCK for a knockback that no longer exists.
+      this.compensationPending = false;
+   }
+
    private void sendBlockCompensation() {
       BlockPos target = this.findCompensationBlock();
       if (target == null || (!this.compensationPending && this.velocityModule.reduceSetting.getValue())) {

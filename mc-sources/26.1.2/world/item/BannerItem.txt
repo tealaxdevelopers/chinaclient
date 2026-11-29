@@ -1,0 +1,5 @@
+Compiled from "BannerItem.java"
+public class net.minecraft.world.item.BannerItem extends net.minecraft.world.item.StandingAndWallBlockItem {
+  public net.minecraft.world.item.BannerItem(net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block, net.minecraft.world.item.Item$Properties);
+  public net.minecraft.world.item.DyeColor getColor();
+}

@@ -1,7 +1,11 @@
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.blaze3d.platform.DisplayData;
+//#if MC_1_21_11
+import com.mojang.blaze3d.platform.ScreenManager;
+//#else
 import com.mojang.blaze3d.systems.GpuBackend;
+//#endif
 import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.platform.WindowEventHandler;
 import org.lwjgl.glfw.GLFW;
@@ -18,8 +22,13 @@ public class WindowMixin {
       at = @At(value = "INVOKE_ASSIGN", target = "Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J", shift = Shift.BEFORE, remap = false)
    )
    private void configureWindowHints(
+//#if MC_1_21_11
+      WindowEventHandler eventHandler, ScreenManager screenManager, DisplayData displayData, String preferredFullscreenMode, String title, CallbackInfo callback
+//#else
       WindowEventHandler eventHandler, DisplayData displayData, String preferredFullscreenMode, String title, GpuBackend backend, CallbackInfo callback
+//#endif
    ) {
       GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_FORWARD_COMPAT, GLFW.GLFW_FALSE);
    }
 }
+

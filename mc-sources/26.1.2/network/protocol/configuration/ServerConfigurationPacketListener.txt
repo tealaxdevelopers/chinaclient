@@ -1,0 +1,7 @@
+Compiled from "ServerConfigurationPacketListener.java"
+public interface net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener extends net.minecraft.network.protocol.common.ServerCommonPacketListener {
+  public default net.minecraft.network.ConnectionProtocol protocol();
+  public abstract void handleConfigurationFinished(net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket);
+  public abstract void handleSelectKnownPacks(net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks);
+  public abstract void handleAcceptCodeOfConduct(net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket);
+}

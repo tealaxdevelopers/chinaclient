@@ -1,0 +1,16 @@
+Compiled from "ClipContext.java"
+public final class net.minecraft.world.level.ClipContext$Block extends java.lang.Enum<net.minecraft.world.level.ClipContext$Block> implements net.minecraft.world.level.ClipContext$ShapeGetter {
+  public static final net.minecraft.world.level.ClipContext$Block COLLIDER;
+  public static final net.minecraft.world.level.ClipContext$Block OUTLINE;
+  public static final net.minecraft.world.level.ClipContext$Block VISUAL;
+  public static final net.minecraft.world.level.ClipContext$Block FALLDAMAGE_RESETTING;
+  private final net.minecraft.world.level.ClipContext$ShapeGetter shapeGetter;
+  private static final net.minecraft.world.level.ClipContext$Block[] $VALUES;
+  public static net.minecraft.world.level.ClipContext$Block[] values();
+  public static net.minecraft.world.level.ClipContext$Block valueOf(java.lang.String);
+  private net.minecraft.world.level.ClipContext$Block(net.minecraft.world.level.ClipContext$ShapeGetter);
+  public net.minecraft.world.phys.shapes.VoxelShape get(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  private static net.minecraft.world.level.ClipContext$Block[] $values();
+  private static net.minecraft.world.phys.shapes.VoxelShape lambda$static$0(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  static {};
+}

@@ -59,7 +59,11 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.Item;
@@ -73,6 +77,15 @@ import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.slf4j.Logger;
 public class OffhandModule extends Module implements LethalDamageTracker.LethalCheckPolicy {
+//#if MC_1_21_11
+   private static AutoCrystalModule autoCrystalModule = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+   private static OffhandModule offhandModule = (OffhandModule)ClientContext.getModule(OffhandModule.class);
+   private static NoInteractModule noInteractModule = (NoInteractModule)ClientContext.getModule(NoInteractModule.class);
+   private static AntiCheatModule antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
+   private static NoSlowModule noSlowModule = (NoSlowModule)ClientContext.getModule(NoSlowModule.class);
+   private static MainhandModule mainhandModule = (MainhandModule)ClientContext.getModule(MainhandModule.class);
+   private static NoFallModule noFallModule = (NoFallModule)ClientContext.getModule(NoFallModule.class);
+//#else
    private static AutoCrystalModule autoCrystalModule;
    private static OffhandModule offhandModule;
    private static NoInteractModule noInteractModule;
@@ -129,6 +142,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       }
       return noFallModule;
    }
+//#endif
    public final Setting<OffhandItemChoice> itemSetting;
    final Setting<Set<Item>> customSetting;
    private final Setting<Integer> delaySetting;
@@ -224,8 +238,12 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    public static boolean isRecentSwapWindowActive() {
       if (RECENT_SWAP_TIMER.hasElapsed(50L)) return false;
 
+//#if MC_1_21_11
+      return offhandModule != null && offhandModule.isToggled();
+//#else
       OffhandModule off = getOffhandModule();
       return off != null && off.isToggled();
+//#endif
    }
    public OffhandItemChoice applyGappleBind(OffhandItemChoice incomingChoice) {
       return applyGappleBind(this, incomingChoice);
@@ -237,9 +255,14 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       }
       HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
       if (WorldUtils.isInteractive(hitResult)) {
+//#if MC_1_21_11
+         if (!ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+            if (!noInteractModule.isToggled()) return incomingChoice;
+//#else
          if (ClientAccess.cnclientMinecraft.player != null && !ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
             NoInteractModule ni = getNoInteract();
             if (ni == null || !ni.isToggled()) return incomingChoice;
+//#endif
          }
       }
       float currentHealthWithAbsorption = EntityUtils.getPlayerHealthWithAbsorption();
@@ -349,12 +372,20 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (targetSlotStack.has(targetFoodComponent) && !this.tickAllowsSwap) return;
 
       this.beginInventorySwap();
+//#if MC_1_21_11
+      if (!carriedStackBeforeSwap.isEmpty()) {
+         if (!InventoryUtils.isInventoryFull()) {
+            Item emptyItem = Items.AIR;
+            int emptyContainerSlot = InventoryUtils.findMenuSlot(emptyItem);
+            ClickType pickupClick = ClickType.PICKUP;
+//#else
       if (!carriedStackBeforeSwap.isEmpty()
          && !InventoryUtils.isInventoryFull()
          && localPlayer.containerMenu == localPlayer.inventoryMenu) {
          int emptyContainerSlot = this.findEmptyInventoryMenuSlot(localPlayer);
          if (emptyContainerSlot != -1) {
             ContainerInput pickupClick = ContainerInput.PICKUP;
+//#endif
             InventoryUtils.clickSlot(emptyContainerSlot, 0, pickupClick);
          }
       }
@@ -369,9 +400,17 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (useDirectSwap) {
          this.previousSwapSlot = chosenContainerSlot;
          MultiPlayerGameMode swapGameMode = ClientAccess.cnclientMinecraft.gameMode;
+//#if MC_1_21_11
+         ClickType swapClick = ClickType.SWAP;
+//#else
          ContainerInput swapClick = ContainerInput.SWAP;
+//#endif
          LocalPlayer swapPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+         swapGameMode.handleInventoryMouseClick(containerId, chosenContainerSlot, 40, swapClick, swapPlayer);
+//#else
          swapGameMode.handleContainerInput(containerId, chosenContainerSlot, 40, swapClick, swapPlayer);
+//#endif
 
          this.swapDelayTimer.reset();
          swapApplied = true;
@@ -410,6 +449,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       return ClientAccess.cnclientMinecraft.player.inventoryMenu == ClientAccess.cnclientMinecraft.player.containerMenu
          && !(ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen);
    }
+//#if MC_1_21_11
+//#else
 
    private int findEmptyInventoryMenuSlot(LocalPlayer player) {
       AbstractContainerMenu menu = player.inventoryMenu;
@@ -420,6 +461,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       }
       return -1;
    }
+//#endif
    private boolean swapSlotToOffhand(int containerSlot) {
       if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) return false;
       ElapsedTimer delayTimer = this.swapDelayTimer;
@@ -437,8 +479,12 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    private static boolean shouldUseStrictTick() {
       if (RotationManager.isSilentRotationMode()) return false;
 
+//#if MC_1_21_11
+      return noSlowModule.getStrictInventoryMode() == NoSlowStrictInventoryChoice.GRIM_STRICT;
+//#else
       NoSlowModule ns = getNoSlow();
       return ns != null && ns.getStrictInventoryMode() == NoSlowStrictInventoryChoice.GRIM_STRICT;
+//#endif
    }
    private MutableComponent withGameLogTooltip(MutableComponent component) {
       return component.withStyle(style -> style.withHoverEvent(new ShowText(Component.literal("More info in the game log."))));
@@ -459,8 +505,12 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       Item gappleItem = OffhandItemChoice.Gapple.getItem(this.crappleSetting.getValue());
       if (!ClientAccess.cnclientMinecraft.player.getOffhandItem().is(gappleItem)) return;
 
+//#if MC_1_21_11
+      if (antiCheatModule.is2b2tEnabled()) return;
+//#else
       AntiCheatModule ac = getAntiCheat();
       if (ac != null && ac.is2b2tEnabled()) return;
+//#endif
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       InteractionHand offhand = InteractionHand.OFF_HAND;
@@ -514,6 +564,14 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
             }
          }
       }
+//#if MC_1_21_11
+      if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null || killPacket.playerId() != player.getId()) {
+            return;
+         }
+         ItemStack offhandStackAtDeath = player.getOffhandItem();
+//#else
       if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
          // The kill packet is broadcast for every player death. Only the local
          // player's death is relevant to totem diagnostics; another player dying
@@ -523,16 +581,25 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
             return;
          }
          ItemStack offhandStackAtDeath = player.getOffhandItem();
+//#endif
          Item totemItem = Items.TOTEM_OF_UNDYING;
          if (!offhandStackAtDeath.is(totemItem)) return;
          this.reportDeathDiagnostics();
       }
    }
    private boolean shouldDiscardTotem() {
+//#if MC_1_21_11
+      if (!autoCrystalModule.isToggled()) return false;
+//#else
       AutoCrystalModule ac = getAutoCrystal();
       if (ac == null || !ac.isToggled()) return false;
+//#endif
 
+//#if MC_1_21_11
+      if (!autoCrystalModule.forceSuicideSetting.getValue()) return false;
+//#else
       if (ac.forceSuicideSetting == null || !ac.forceSuicideSetting.getValue()) return false;
+//#endif
 
       return this.itemSetting.getValue() == OffhandItemChoice.Totem;
    }
@@ -585,10 +652,14 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    void beginInventorySwap() {
       ClientContext.inventoryStateManager.setClickBatching(true);
 
+//#if MC_1_21_11
+      noSlowModule.prepareForInventoryAction();
+//#else
       NoSlowModule ns = getNoSlow();
       if (ns != null) {
          ns.prepareForInventoryAction();
       }
+//#endif
    }
    private boolean isServerLagging() {
       int latencyMillis = ClientContext.serverStateManager.getLatencyMillis();
@@ -599,7 +670,11 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       long latencyForComparison = latencyMillis;
       if (timeSinceAnyPacket > latencyForComparison * 2L) return true;
 
+//#if MC_1_21_11
       return !ClientContext.serverStateManager.hasStablePacketFlowFor(500L);
+//#else
+      return !ClientContext.serverStateManager.hasStablePacketFlowFor(500L);
+//#endif
    }
    boolean isFallDistanceSafe() {
       if (!this.lethalSetting.getValue()) return true;
@@ -608,8 +683,12 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
 
       if (ClientAccess.cnclientMinecraft.player.hasEffect(MobEffects.SLOW_FALLING)) return true;
 
+//#if MC_1_21_11
+      if (noFallModule.isToggled()) return true;
+//#else
       NoFallModule nf = getNoFall();
       if (nf != null && nf.isToggled()) return true;
+//#endif
       float trackedDownwardDistance = PlayerStateUtils.getTrackedFallDistance();
       return trackedDownwardDistance < 16.0F;
    }
@@ -637,9 +716,17 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          if (offhandStack.is(totemItem) && this.tickAllowsSwap && player.containerMenu == player.inventoryMenu) {
             int discardContainerId = player.containerMenu.containerId;
             MultiPlayerGameMode discardGameMode = ClientAccess.cnclientMinecraft.gameMode;
+//#if MC_1_21_11
+            ClickType discardClickType = ClickType.THROW;
+//#else
             ContainerInput discardContainerInput = ContainerInput.THROW;
+//#endif
             LocalPlayer playerForDiscard = player;
+//#if MC_1_21_11
+            discardGameMode.handleInventoryMouseClick(discardContainerId, 45, 1, discardClickType, playerForDiscard);
+//#else
             discardGameMode.handleContainerInput(discardContainerId, 45, 1, discardContainerInput, playerForDiscard);
+//#endif
          }
          return;
       }
@@ -651,9 +738,14 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       this.swapToChosenItem();
    }
    private OffhandItemChoice selectOffhandChoice() {
+//#if MC_1_21_11
+      if (autoCrystalModule.isToggled()) {
+         if (autoCrystalModule.forceSuicideSetting.getValue()) {
+//#else
       AutoCrystalModule ac = getAutoCrystal();
       if (ac != null && ac.isToggled()) {
          if (ac.forceSuicideSetting != null && ac.forceSuicideSetting.getValue()) {
+//#endif
             if (this.itemSetting.getValue() != OffhandItemChoice.Totem) return OffhandItemChoice.Crystal;
          }
       }
@@ -684,12 +776,24 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       return this.applyGappleBind(choiceBeforeGappleBind);
    }
    boolean isMainhandManagingTotemOrFood() {
+//#if MC_1_21_11
+      if (!mainhandModule.isToggled()) return false;
+//#else
       MainhandModule mh = getMainhand();
       if (mh == null || !mh.isToggled()) return false;
+//#endif
 
+//#if MC_1_21_11
+//#else
       if (ClientAccess.cnclientMinecraft.player == null) return false;
+//#endif
       int selectedHotbarSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+//#if MC_1_21_11
+      MainhandModule mainhandForSlot = mainhandModule;
+      if (selectedHotbarSlot != mainhandForSlot.getConfiguredHotbarSlot()) return false;
+//#else
       if (selectedHotbarSlot != mh.getConfiguredHotbarSlot()) return false;
+//#endif
 
       ItemStack mainhandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
       Item totemItem = Items.TOTEM_OF_UNDYING;
@@ -794,3 +898,4 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       });
    }
 }
+

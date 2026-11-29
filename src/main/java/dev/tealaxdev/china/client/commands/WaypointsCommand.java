@@ -17,6 +17,7 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
@@ -343,7 +344,7 @@ public final class WaypointsCommand extends Command {
    static String formatServerSuggestion(Waypoint waypoint) {
 
       String server = waypoint.getServer();
-      String lowercaseServer = server.toLowerCase();
+      String lowercaseServer = server.toLowerCase(Locale.ROOT);
       if (lowercaseServer.contains(":")) {
          return "\"" + lowercaseServer + "\"";
       } else {

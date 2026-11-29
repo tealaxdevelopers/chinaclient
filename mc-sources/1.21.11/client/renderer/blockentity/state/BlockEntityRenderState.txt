@@ -1,0 +1,11 @@
+Compiled from "BlockEntityRenderState.java"
+public class net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState implements net.fabricmc.fabric.api.client.rendering.v1.FabricRenderState {
+  public net.minecraft.core.BlockPos blockPos;
+  public net.minecraft.world.level.block.state.BlockState blockState;
+  public net.minecraft.world.level.block.entity.BlockEntityType<?> blockEntityType;
+  public int lightCoords;
+  public net.minecraft.client.renderer.feature.ModelFeatureRenderer$CrumblingOverlay breakProgress;
+  public net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState();
+  public static void extractBase(net.minecraft.world.level.block.entity.BlockEntity, net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState, net.minecraft.client.renderer.feature.ModelFeatureRenderer$CrumblingOverlay);
+  public void fillCrashReportCategory(net.minecraft.CrashReportCategory);
+}

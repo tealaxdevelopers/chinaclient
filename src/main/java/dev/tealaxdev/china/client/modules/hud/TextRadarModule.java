@@ -476,6 +476,7 @@ public class TextRadarModule extends HudWidgetModule {
             headX = remainingWidth / 2.0F;
          }
 
+         poses.pushPose();
          poses.translate(headX, y, 0.0F);
          PlayerSkin skin = playerInfo.getSkin();
          Texture bodyTexture = skin.body();
@@ -486,7 +487,7 @@ public class TextRadarModule extends HudWidgetModule {
          this.drawSkinHead(
             poses, skinTexture, pixelSize, playerShowsHat
          );
-         poses.translate(-headX, -y, 0.0F);
+         poses.popPose();
       }
    }
 

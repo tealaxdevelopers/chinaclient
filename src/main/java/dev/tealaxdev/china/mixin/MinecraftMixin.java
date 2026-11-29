@@ -21,10 +21,13 @@ import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
 import dev.tealaxdev.china.client.modules.combat.NoHitDelayModule;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.modules.client.UIModule;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.utils.LockUtils;
 import dev.tealaxdev.china.client.utils.math.Vec3Utils;
 import dev.tealaxdev.china.client.modules.player.FreecamModule;
 import dev.tealaxdev.china.client.modules.render.FreeLookModule;
+//#endif
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.world.entity.Entity;
@@ -37,23 +40,28 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.uiModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.multiTaskModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.autoEatModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.antiQuitModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noHitDelayModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.autoClickerModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.arrowsModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.autoCrystalModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noRenderModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.discordModule;
+//#if MC_1_21_11
+//#else
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.freecam;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.freelook;
+//#endif
 
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
-   private static UIModule uiModule = ClientContext.getModule(UIModule.class);
-   private static MultiTaskModule multiTaskModule = ClientContext.getModule(MultiTaskModule.class);
-   private static AutoEatModule autoEatModule = ClientContext.getModule(AutoEatModule.class);
-   private static AntiQuitModule antiQuitModule = ClientContext.getModule(AntiQuitModule.class);
-   private static NoHitDelayModule noHitDelayModule = ClientContext.getModule(NoHitDelayModule.class);
-   private static AutoClickerModule autoClickerModule = ClientContext.getModule(AutoClickerModule.class);
-   private static ArrowsModule arrowsModule = ClientContext.getModule(ArrowsModule.class);
-   private static AutoCrystalModule autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
-   private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   private static DiscordModule discordModule = ClientContext.getModule(DiscordModule.class);
-   private static FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
-   private static FreeLookModule freelook = ClientContext.getModule(FreeLookModule.class);
    @Unique
    private Screen previousScreen;
+//#if MC_1_21_11
+//#else
 
    @Unique
    private boolean pickingFromFreecam = false;
@@ -63,7 +71,10 @@ public class MinecraftMixin {
     * Migrado desde GameRendererMixin para conservar el comportamiento de
     * Freecam (raycast desde la posicion de la camara fantasma) y FreeLook.
     */
+//#endif
    @Shadow
+//#if MC_1_21_11
+//#else
    private void pick(float partialTick) {
       throw new UnsupportedOperationException("Shadow stub (target private method)");
    }
@@ -74,6 +85,7 @@ public class MinecraftMixin {
    }
 
    @Shadow
+//#endif
    public int missTime;
    @Shadow
    @Nullable
@@ -93,9 +105,13 @@ public class MinecraftMixin {
       if (!shutdownSaveStarted
          && ClientContext.configurationManager != null) {
          shutdownSaveStarted = true;
+//#if MC_1_21_11
+         uiModule.disable();
+//#else
          if (uiModule != null) {
             uiModule.disable();
          }
+//#endif
          ClientContext.configurationManager
             .save();
       }
@@ -220,44 +236,8 @@ public class MinecraftMixin {
       discordModule.closeClient();
    }
 
-   public static void cnclient$bindMinecraftModules(ModuleRegistry moduleRegistry) {
-      uiModule = (UIModule)moduleRegistry.getModule(
-         UIModule.class
-      );
-      multiTaskModule = (MultiTaskModule)moduleRegistry.getModule(
-         MultiTaskModule.class
-      );
-      autoEatModule = (AutoEatModule)moduleRegistry.getModule(
-         AutoEatModule.class
-      );
-      antiQuitModule = (AntiQuitModule)moduleRegistry.getModule(
-         AntiQuitModule.class
-      );
-      noHitDelayModule = (NoHitDelayModule)moduleRegistry.getModule(
-         NoHitDelayModule.class
-      );
-      autoClickerModule = (AutoClickerModule)moduleRegistry.getModule(
-         AutoClickerModule.class
-      );
-      arrowsModule = (ArrowsModule)moduleRegistry.getModule(
-         ArrowsModule.class
-      );
-      autoCrystalModule = (AutoCrystalModule)moduleRegistry.getModule(
-         AutoCrystalModule.class
-      );
-      noRenderModule = (NoRenderModule)moduleRegistry.getModule(
-         NoRenderModule.class
-      );
-      discordModule = (DiscordModule)moduleRegistry.getModule(
-         DiscordModule.class
-      );
-      freecam = (FreecamModule)moduleRegistry.getModule(
-         FreecamModule.class
-      );
-      freelook = (FreeLookModule)moduleRegistry.getModule(
-         FreeLookModule.class
-      );
-   }
+//#if MC_1_21_11
+//#else
 
    /**
     * MC 26.1.2: migrado desde GameRendererMixin. El picking de crosshair vive
@@ -324,4 +304,6 @@ public class MinecraftMixin {
          callback.cancel();
       }
    }
+//#endif
 }
+

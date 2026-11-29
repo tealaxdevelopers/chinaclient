@@ -8,10 +8,10 @@ import net.minecraft.world.level.block.HoneyBlock;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noSlowModule;
 
 @Mixin(HoneyBlock.class)
 public class HoneyBlockMixin {
-   private static NoSlowModule noSlowModule = ClientContext.getModule(NoSlowModule.class);
 
    @ModifyExpressionValue(
       method = "entityInside",
@@ -24,9 +24,4 @@ public class HoneyBlockMixin {
          : originalSliding;
    }
 
-   public static void cnclient$bindHoneyBlockModules(ModuleRegistry moduleRegistry) {
-      noSlowModule = (NoSlowModule)moduleRegistry.getModule(
-         NoSlowModule.class
-      );
-   }
 }

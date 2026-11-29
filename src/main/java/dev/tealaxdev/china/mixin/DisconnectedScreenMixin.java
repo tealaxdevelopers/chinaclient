@@ -4,7 +4,11 @@ import dev.tealaxdev.china.client.modules.misc.AutoReconnectModule;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.UIModule;
 import net.minecraft.ChatFormatting;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.Button.Builder;
 import net.minecraft.client.gui.components.EditBox;
@@ -31,6 +35,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(DisconnectedScreen.class)
 public class DisconnectedScreenMixin extends Screen {
+//#if MC_1_21_11
+   private static final AutoReconnectModule autoReconnectModule = ClientContext.getModule(AutoReconnectModule.class);
+   private static final UIModule uiModule = ClientContext.getModule(UIModule.class);
+//#else
+//#endif
    @Unique
    private long reconnectTimerStartMillis;
    @Shadow
@@ -64,11 +73,19 @@ public class DisconnectedScreenMixin extends Screen {
       Builder autoReconnectBuilder = Button.builder(
             Component.literal("AutoReconnect"),
             button -> {
+//#if MC_1_21_11
+               if (!autoReconnectModule.isToggled()) {
+//#else
                if (!cnclient$DisconnectedScreenMixin$getAutoReconnectModule().isToggled()) {
+//#endif
                   ClientContext.serverStateManager.autoLogged = false;
                }
 
+//#if MC_1_21_11
+               autoReconnectModule.toggle();
+//#else
                cnclient$DisconnectedScreenMixin$getAutoReconnectModule().toggle();
+//#endif
                this.reconnectTimerStartMillis = System.currentTimeMillis();
                button.setFocused(false);
             }
@@ -123,10 +140,18 @@ public class DisconnectedScreenMixin extends Screen {
    @Override
    public boolean keyPressed(KeyEvent keyEvent) {
       if (keyEvent.key()
+//#if MC_1_21_11
+            == uiModule.getKeybind()
+//#else
             == cnclient$DisconnectedScreenMixin$getUiModule().getKeybind()
+//#endif
                .code()
          && !(this.getFocused() instanceof EditBox)) {
+//#if MC_1_21_11
+         uiModule.enable();
+//#else
          cnclient$DisconnectedScreenMixin$getUiModule().enable();
+//#endif
          ClientContext.getClickGui()
             .open();
          return false;
@@ -136,7 +161,11 @@ public class DisconnectedScreenMixin extends Screen {
    }
 
    @Override
+//#if MC_1_21_11
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+//#else
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+//#endif
       String reasonText = this.details.reason().getString();
       if (reasonText.contains("cnclient") && reasonText.contains("[AutoLog]")) {
          this.autoReconnectButton
@@ -148,14 +177,26 @@ public class DisconnectedScreenMixin extends Screen {
          this.autoReconnectButton
             .setMessage(this.getAutoReconnectButtonMessage());
          this.autoReconnectButton.setFocused(false);
+//#if MC_1_21_11
+         super.render(graphics, mouseX, mouseY, partialTick);
+//#else
          super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+//#endif
       }
    }
 
    private void tryAutoReconnect() {
+//#if MC_1_21_11
+      if (autoReconnectModule.isToggled()) {
+//#else
       if (cnclient$DisconnectedScreenMixin$getAutoReconnectModule().isToggled()) {
+//#endif
          float remainingSeconds = this.getReconnectSecondsRemaining(
+//#if MC_1_21_11
+            autoReconnectModule
+//#else
             cnclient$DisconnectedScreenMixin$getAutoReconnectModule()
+//#endif
          );
          if (!(remainingSeconds > 0.0F)) {
             ServerData serverData = ClientContext.serverStateManager.getServerData();
@@ -169,10 +210,18 @@ public class DisconnectedScreenMixin extends Screen {
    private Component getAutoReconnectButtonMessage() {
       MutableComponent message = Component.literal("AutoReconnect ");
       String reasonText = this.details.reason().getString();
+//#if MC_1_21_11
+      boolean showCountdown = autoReconnectModule.isToggled()
+//#else
       boolean showCountdown = cnclient$DisconnectedScreenMixin$getAutoReconnectModule().isToggled()
+//#endif
          && (!reasonText.contains("cnclient") || !reasonText.contains("[AutoLog]"));
       float remainingSeconds = this.getReconnectSecondsRemaining(
+//#if MC_1_21_11
+         autoReconnectModule
+//#else
          cnclient$DisconnectedScreenMixin$getAutoReconnectModule()
+//#endif
       );
       if (ClientContext.serverStateManager.autoLogged
          )
@@ -198,6 +247,8 @@ public class DisconnectedScreenMixin extends Screen {
          0.0F
       );
    }
+//#if MC_1_21_11
+//#else
    @Unique
    private static AutoReconnectModule cnclient$DisconnectedScreenMixin$getAutoReconnectModule() {
       return ClientContext.getModule(AutoReconnectModule.class);
@@ -206,4 +257,6 @@ public class DisconnectedScreenMixin extends Screen {
    private static UIModule cnclient$DisconnectedScreenMixin$getUiModule() {
       return ClientContext.getModule(UIModule.class);
    }
+//#endif
 }
+

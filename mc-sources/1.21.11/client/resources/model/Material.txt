@@ -1,0 +1,17 @@
+Compiled from "Material.java"
+public class net.minecraft.client.resources.model.Material {
+  public static final java.util.Comparator<net.minecraft.client.resources.model.Material> COMPARATOR;
+  private final net.minecraft.resources.Identifier atlasLocation;
+  private final net.minecraft.resources.Identifier texture;
+  private net.minecraft.client.renderer.rendertype.RenderType renderType;
+  public net.minecraft.client.resources.model.Material(net.minecraft.resources.Identifier, net.minecraft.resources.Identifier);
+  public net.minecraft.resources.Identifier atlasLocation();
+  public net.minecraft.resources.Identifier texture();
+  public net.minecraft.client.renderer.rendertype.RenderType renderType(java.util.function.Function<net.minecraft.resources.Identifier, net.minecraft.client.renderer.rendertype.RenderType>);
+  public com.mojang.blaze3d.vertex.VertexConsumer buffer(net.minecraft.client.resources.model.MaterialSet, net.minecraft.client.renderer.MultiBufferSource, java.util.function.Function<net.minecraft.resources.Identifier, net.minecraft.client.renderer.rendertype.RenderType>);
+  public com.mojang.blaze3d.vertex.VertexConsumer buffer(net.minecraft.client.resources.model.MaterialSet, net.minecraft.client.renderer.MultiBufferSource, java.util.function.Function<net.minecraft.resources.Identifier, net.minecraft.client.renderer.rendertype.RenderType>, boolean, boolean);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+  static {};
+}

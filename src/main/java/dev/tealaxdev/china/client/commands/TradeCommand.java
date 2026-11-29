@@ -216,8 +216,7 @@ public final class TradeCommand extends Command {
          Style hoverStyle = style.withHoverEvent(hoverEvent);
          return hoverStyle.withClickEvent(clickEvent);
       };
-      component.withStyle(entryStyle);
-      return component;
+      return component.withStyle(entryStyle);
    }
 
    private int addEnchantment(CommandContext context) {

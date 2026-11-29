@@ -1,0 +1,18 @@
+Compiled from "SoundBufferLibrary.java"
+public class net.minecraft.client.sounds.SoundBufferLibrary {
+  private final net.minecraft.server.packs.resources.ResourceProvider resourceManager;
+  private final java.util.Map<net.minecraft.resources.Identifier, java.util.concurrent.CompletableFuture<com.mojang.blaze3d.audio.SoundBuffer>> cache;
+  public net.minecraft.client.sounds.SoundBufferLibrary(net.minecraft.server.packs.resources.ResourceProvider);
+  public java.util.concurrent.CompletableFuture<com.mojang.blaze3d.audio.SoundBuffer> getCompleteBuffer(net.minecraft.resources.Identifier);
+  public java.util.concurrent.CompletableFuture<net.minecraft.client.sounds.AudioStream> getStream(net.minecraft.resources.Identifier, boolean);
+  public void clear();
+  public java.util.concurrent.CompletableFuture<?> preload(java.util.Collection<net.minecraft.client.resources.sounds.Sound>);
+  public void enumerate(net.minecraft.client.sounds.SoundBufferLibrary$DebugOutput);
+  private static void lambda$enumerate$0(net.minecraft.client.sounds.SoundBufferLibrary$DebugOutput, net.minecraft.resources.Identifier, java.util.concurrent.CompletableFuture);
+  private static java.util.concurrent.CompletableFuture[] lambda$preload$1(int);
+  private java.util.concurrent.CompletableFuture lambda$preload$0(net.minecraft.client.resources.sounds.Sound);
+  private static void lambda$clear$0(java.util.concurrent.CompletableFuture);
+  private net.minecraft.client.sounds.AudioStream lambda$getStream$0(net.minecraft.resources.Identifier, boolean);
+  private java.util.concurrent.CompletableFuture lambda$getCompleteBuffer$0(net.minecraft.resources.Identifier);
+  private com.mojang.blaze3d.audio.SoundBuffer lambda$getCompleteBuffer$1(net.minecraft.resources.Identifier);
+}

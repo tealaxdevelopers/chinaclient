@@ -1,0 +1,15 @@
+Compiled from "WindCharge.java"
+public class net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge extends net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge {
+  private static final net.minecraft.world.level.ExplosionDamageCalculator EXPLOSION_DAMAGE_CALCULATOR;
+  private static final float RADIUS;
+  private static final float MIN_CAMERA_DISTANCE_SQUARED;
+  private int noDeflectTicks;
+  public net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.AbstractWindCharge>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, double, double, double);
+  public net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge(net.minecraft.world.level.Level, double, double, double, net.minecraft.world.phys.Vec3);
+  public void tick();
+  public boolean deflect(net.minecraft.world.entity.projectile.ProjectileDeflection, net.minecraft.world.entity.Entity, net.minecraft.world.entity.EntityReference<net.minecraft.world.entity.Entity>, boolean);
+  protected void explode(net.minecraft.world.phys.Vec3);
+  public boolean shouldRenderAtSqrDistance(double);
+  static {};
+}

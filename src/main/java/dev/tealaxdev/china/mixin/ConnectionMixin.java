@@ -50,20 +50,33 @@ public class ConnectionMixin {
    public void onPacketReceive(
       ChannelHandlerContext context, Packet packet, CallbackInfo callback
    ) {
-      if (this.channel.isOpen() && packet != null) {
+      if (this.receiving == PacketFlow.CLIENTBOUND && this.channel.isOpen() && packet != null) {
          try {
             if (PbBridge.answerCommonPacket((Connection)(Object)this, packet)) {
                callback.cancel();
                return;
             }
+         } catch (Exception failure) {
+            cnclient$logPacketFailure("receive/bridge", failure);
+         }
+         try {
             PbBridge.onReceive((Connection)(Object)this, packet);
+         } catch (Exception failure) {
+            cnclient$logPacketFailure("receive/forward", failure);
+         }
+         // A PbBridge failure must not stop the event from reaching the
+         // modules. ServerStateManager and the latency trackers update their
+         // state here, so skipping the post desynchronises them from the
+         // connection even though the packet itself was delivered.
+         try {
             PacketEvent.Receive event = new PacketEvent.Receive(packet);
             ClientAccess.eventBus
                .post(event);
             if (event.isCancelled()) {
                callback.cancel();
             }
-         } catch (Exception ignoredException) {
+         } catch (Exception failure) {
+            cnclient$logPacketFailure("receive/event", failure);
          }
       }
    }
@@ -84,7 +97,8 @@ public class ConnectionMixin {
             if (event.isCancelled()) {
                callback.cancel();
             }
-         } catch (Exception ignoredException) {
+         } catch (Exception failure) {
+            cnclient$logPacketFailure("send/event", failure);
          }
       }
    }
@@ -98,7 +112,8 @@ public class ConnectionMixin {
             PacketEvent.PostSend event = new PacketEvent.PostSend(packet);
             ClientAccess.eventBus
                .post(event);
-         } catch (Exception ignoredException) {
+         } catch (Exception failure) {
+            cnclient$logPacketFailure("post-send/event", failure);
          }
       }
    }
@@ -119,5 +134,30 @@ public class ConnectionMixin {
    @Unique
    private static PingSpoofModule cnclient$ConnectionMixin$getPingSpoofModule() {
       return ClientContext.getModule(PingSpoofModule.class);
+   }
+
+   @Unique
+   private static long packetFailureLogAtMillis;
+
+   /**
+    * Packet handlers are hot paths: log the first failure in a window at WARN
+    * and keep every later one visible at DEBUG, so a broken bridge never fails
+    * silently without flooding the log.
+    */
+   @Unique
+   private static void cnclient$logPacketFailure(String stage, Throwable failure) {
+      long now = System.currentTimeMillis();
+      boolean warn;
+      synchronized (ConnectionMixin.class) {
+         warn = now - packetFailureLogAtMillis >= 2000L;
+         if (warn) {
+            packetFailureLogAtMillis = now;
+         }
+      }
+      if (warn) {
+         ClientAccess.logger.warn("Packet {} failed ({})", stage, failure.toString(), failure);
+      } else if (ClientAccess.logger.isDebugEnabled()) {
+         ClientAccess.logger.debug("Packet {} failed ({})", stage, failure.toString(), failure);
+      }
    }
 }

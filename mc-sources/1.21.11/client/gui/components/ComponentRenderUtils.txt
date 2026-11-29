@@ -1,0 +1,10 @@
+Compiled from "ComponentRenderUtils.java"
+public class net.minecraft.client.gui.components.ComponentRenderUtils {
+  private static final net.minecraft.util.FormattedCharSequence INDENT;
+  public net.minecraft.client.gui.components.ComponentRenderUtils();
+  private static java.lang.String stripColor(java.lang.String);
+  public static java.util.List<net.minecraft.util.FormattedCharSequence> wrapComponents(net.minecraft.network.chat.FormattedText, int, net.minecraft.client.gui.Font);
+  private static void method_30886(java.util.List, net.minecraft.network.chat.FormattedText, java.lang.Boolean);
+  private static java.util.Optional method_27536(net.minecraft.client.ComponentCollector, net.minecraft.network.chat.Style, java.lang.String);
+  static {};
+}

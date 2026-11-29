@@ -1,0 +1,21 @@
+Compiled from "ClientboundPlayerInfoUpdatePacket.java"
+public class net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket> STREAM_CODEC;
+  private final java.util.EnumSet<net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Action> actions;
+  private final java.util.List<net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Entry> entries;
+  public net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket(java.util.EnumSet<net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Action>, java.util.Collection<net.minecraft.server.level.ServerPlayer>);
+  public net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket(net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Action, net.minecraft.server.level.ServerPlayer);
+  public static net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket createPlayerInitializing(java.util.Collection<net.minecraft.server.level.ServerPlayer>);
+  private net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket(net.minecraft.network.RegistryFriendlyByteBuf);
+  private void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public java.util.EnumSet<net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Action> actions();
+  public java.util.List<net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Entry> entries();
+  public java.util.List<net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Entry> newEntries();
+  public java.lang.String toString();
+  public void handle(net.minecraft.network.PacketListener);
+  private void lambda$write$0(net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Entry);
+  private net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket$Entry lambda$new$0(net.minecraft.network.FriendlyByteBuf);
+  static {};
+}

@@ -1,0 +1,23 @@
+Compiled from "ItemFeatureRenderer.java"
+public class net.minecraft.client.renderer.feature.ItemFeatureRenderer {
+  public static final net.minecraft.resources.Identifier ENCHANTED_GLINT_ARMOR;
+  public static final net.minecraft.resources.Identifier ENCHANTED_GLINT_ITEM;
+  private static final float SPECIAL_FOIL_UI_SCALE;
+  private static final float SPECIAL_FOIL_FIRST_PERSON_SCALE;
+  private static final float SPECIAL_FOIL_TEXTURE_SCALE;
+  public static final int NO_TINT;
+  private final com.mojang.blaze3d.vertex.QuadInstance quadInstance;
+  public net.minecraft.client.renderer.feature.ItemFeatureRenderer();
+  public void renderSolid(net.minecraft.client.renderer.SubmitNodeCollection, net.minecraft.client.renderer.MultiBufferSource$BufferSource, net.minecraft.client.renderer.OutlineBufferSource);
+  public void renderTranslucent(net.minecraft.client.renderer.SubmitNodeCollection, net.minecraft.client.renderer.MultiBufferSource$BufferSource, net.minecraft.client.renderer.OutlineBufferSource);
+  private static boolean hasTranslucency(net.minecraft.client.renderer.SubmitNodeStorage$ItemSubmit);
+  private void renderItem(net.minecraft.client.renderer.MultiBufferSource$BufferSource, net.minecraft.client.renderer.OutlineBufferSource, net.minecraft.client.renderer.SubmitNodeStorage$ItemSubmit);
+  private static com.mojang.blaze3d.vertex.VertexConsumer getFoilBuffer(net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.rendertype.RenderType, com.mojang.blaze3d.vertex.PoseStack$Pose);
+  private static com.mojang.blaze3d.vertex.PoseStack$Pose computeFoilDecalPose(net.minecraft.world.item.ItemDisplayContext, com.mojang.blaze3d.vertex.PoseStack$Pose);
+  public static com.mojang.blaze3d.vertex.VertexConsumer getFoilBuffer(net.minecraft.client.renderer.MultiBufferSource, net.minecraft.client.renderer.rendertype.RenderType, boolean, boolean);
+  public static net.minecraft.client.renderer.rendertype.RenderType getFoilRenderType(net.minecraft.client.renderer.rendertype.RenderType, boolean);
+  private static boolean useTransparentGlint(net.minecraft.client.renderer.rendertype.RenderType);
+  private static int getLayerColorSafe(int[], int);
+  private static int getLayerColorSafe(int[], net.minecraft.client.resources.model.geometry.BakedQuad$MaterialInfo);
+  static {};
+}

@@ -1,0 +1,34 @@
+Compiled from "AbstractCommandBlockEditScreen.java"
+public abstract class net.minecraft.client.gui.screens.inventory.AbstractCommandBlockEditScreen extends net.minecraft.client.gui.screens.Screen {
+  private static final net.minecraft.network.chat.Component SET_COMMAND_LABEL;
+  private static final net.minecraft.network.chat.Component COMMAND_LABEL;
+  private static final net.minecraft.network.chat.Component PREVIOUS_OUTPUT_LABEL;
+  protected net.minecraft.client.gui.components.EditBox commandEdit;
+  protected net.minecraft.client.gui.components.EditBox previousEdit;
+  protected net.minecraft.client.gui.components.Button doneButton;
+  protected net.minecraft.client.gui.components.Button cancelButton;
+  protected net.minecraft.client.gui.components.CycleButton<java.lang.Boolean> outputButton;
+  private net.minecraft.client.gui.components.CommandSuggestions commandSuggestions;
+  public net.minecraft.client.gui.screens.inventory.AbstractCommandBlockEditScreen();
+  public void tick();
+  abstract net.minecraft.world.level.BaseCommandBlock getCommandBlock();
+  abstract int getPreviousY();
+  protected void init();
+  protected void addExtraControls();
+  protected void setInitialFocus();
+  protected net.minecraft.network.chat.Component getUsageNarration();
+  public void resize(int, int);
+  protected void updatePreviousOutput(boolean);
+  protected void onDone();
+  protected abstract void populateAndSendPacket();
+  private void onEdited(java.lang.String);
+  public boolean isInGameUi();
+  public boolean keyPressed(net.minecraft.client.input.KeyEvent);
+  public boolean mouseScrolled(double, double, double, double);
+  public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent, boolean);
+  public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor, int, int, float);
+  private void lambda$init$2(net.minecraft.client.gui.components.Button);
+  private void lambda$init$1(net.minecraft.client.gui.components.Button);
+  private void lambda$init$0(net.minecraft.client.gui.components.CycleButton, java.lang.Boolean);
+  static {};
+}

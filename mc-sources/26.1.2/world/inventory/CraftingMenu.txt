@@ -1,0 +1,32 @@
+Compiled from "CraftingMenu.java"
+public class net.minecraft.world.inventory.CraftingMenu extends net.minecraft.world.inventory.AbstractCraftingMenu {
+  private static final int CRAFTING_GRID_WIDTH;
+  private static final int CRAFTING_GRID_HEIGHT;
+  public static final int RESULT_SLOT;
+  private static final int CRAFT_SLOT_START;
+  private static final int CRAFT_SLOT_COUNT;
+  private static final int CRAFT_SLOT_END;
+  private static final int INV_SLOT_START;
+  private static final int INV_SLOT_END;
+  private static final int USE_ROW_SLOT_START;
+  private static final int USE_ROW_SLOT_END;
+  private final net.minecraft.world.inventory.ContainerLevelAccess access;
+  private final net.minecraft.world.entity.player.Player player;
+  private boolean placingRecipe;
+  public net.minecraft.world.inventory.CraftingMenu(int, net.minecraft.world.entity.player.Inventory);
+  public net.minecraft.world.inventory.CraftingMenu(int, net.minecraft.world.entity.player.Inventory, net.minecraft.world.inventory.ContainerLevelAccess);
+  protected static void slotChangedCraftingGrid(net.minecraft.world.inventory.AbstractContainerMenu, net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.player.Player, net.minecraft.world.inventory.CraftingContainer, net.minecraft.world.inventory.ResultContainer, net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>);
+  public void slotsChanged(net.minecraft.world.Container);
+  public void beginPlacingRecipe();
+  public void finishPlacingRecipe(net.minecraft.server.level.ServerLevel, net.minecraft.world.item.crafting.RecipeHolder<net.minecraft.world.item.crafting.CraftingRecipe>);
+  public void removed(net.minecraft.world.entity.player.Player);
+  public boolean stillValid(net.minecraft.world.entity.player.Player);
+  public net.minecraft.world.item.ItemStack quickMoveStack(net.minecraft.world.entity.player.Player, int);
+  public boolean canTakeItemForPickAll(net.minecraft.world.item.ItemStack, net.minecraft.world.inventory.Slot);
+  public net.minecraft.world.inventory.Slot getResultSlot();
+  public java.util.List<net.minecraft.world.inventory.Slot> getInputGridSlots();
+  public net.minecraft.world.inventory.RecipeBookType getRecipeBookType();
+  protected net.minecraft.world.entity.player.Player owner();
+  private void lambda$removed$0(net.minecraft.world.entity.player.Player, net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  private void lambda$slotsChanged$0(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+}

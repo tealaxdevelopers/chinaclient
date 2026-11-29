@@ -106,11 +106,17 @@ public class CryptoModule extends HudWidgetModule {
                continue;
             }
             JsonObject coin = prices.get(key).getAsJsonObject();
-            if (!coin.has("quotes")) {
+            if (!coin.has("quotes") || !coin.get("quotes").isJsonObject()) {
                continue;
             }
             JsonObject quotes = coin.getAsJsonObject("quotes");
+            if (!quotes.has(fiatSymbol) || !quotes.get(fiatSymbol).isJsonObject()) {
+               continue;
+            }
             JsonObject quote = quotes.getAsJsonObject(fiatSymbol);
+            if (!quote.has("price") || quote.get("price").isJsonNull()) {
+               continue;
+            }
             this.updateQuotedPrice(quote.get("price").getAsFloat());
             break;
          }

@@ -1,0 +1,17 @@
+Compiled from "ClientIntent.java"
+public final class net.minecraft.network.protocol.handshake.ClientIntent extends java.lang.Enum<net.minecraft.network.protocol.handshake.ClientIntent> {
+  public static final net.minecraft.network.protocol.handshake.ClientIntent STATUS;
+  public static final net.minecraft.network.protocol.handshake.ClientIntent LOGIN;
+  public static final net.minecraft.network.protocol.handshake.ClientIntent TRANSFER;
+  private static final int STATUS_ID;
+  private static final int LOGIN_ID;
+  private static final int TRANSFER_ID;
+  private static final net.minecraft.network.protocol.handshake.ClientIntent[] $VALUES;
+  public static net.minecraft.network.protocol.handshake.ClientIntent[] values();
+  public static net.minecraft.network.protocol.handshake.ClientIntent valueOf(java.lang.String);
+  private net.minecraft.network.protocol.handshake.ClientIntent();
+  public static net.minecraft.network.protocol.handshake.ClientIntent byId(int);
+  public int id();
+  private static net.minecraft.network.protocol.handshake.ClientIntent[] $values();
+  static {};
+}

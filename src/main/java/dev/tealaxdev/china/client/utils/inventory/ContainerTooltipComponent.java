@@ -5,11 +5,16 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.AbstractContainerScreenRenderTooltipEvent;
 import dev.tealaxdev.china.client.modules.render.TooltipsModule;
+import dev.tealaxdev.china.client.utils.world.MapDataCache;
 
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.Font;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.client.renderer.MapRenderer;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
@@ -42,7 +47,11 @@ public record ContainerTooltipComponent(List<ItemStack> items)
    }
 
    @Override
+//#if MC_1_21_11
+   public void renderImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphics graphics) {
+//#else
    public void extractImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphicsExtractor graphics) {
+//#endif
       int column = 0;
       int row = 0;
       int mouseX = AbstractContainerScreenRenderTooltipEvent.mouseX;
@@ -62,7 +71,7 @@ public record ContainerTooltipComponent(List<ItemStack> items)
          }
 
          DataComponentType<MapId> mapIdType = DataComponents.MAP_ID;
-         MapId missingMapId = new MapId(-1);
+         MapId missingMapId = MapDataCache.MISSING_MAP_ID;
          int mapId = (((DataComponentHolder)item).getOrDefault(mapIdType, missingMapId)).id();
          MapItemSavedData mapData = ClientContext.mapDataCache.getMapData(item, mapId);
          if ((tooltips.mapOverlaySetting.getValue()) && mapId != -1 && mapData != null) {
@@ -72,12 +81,20 @@ public record ContainerTooltipComponent(List<ItemStack> items)
             if (!KeyUtils.isPhysicalKeyDown(342)) {
                int mapDecorationX = itemX + 1;
                int mapDecorationY = itemY + 1;
+//#if MC_1_21_11
+               graphics.renderItemDecorations(font, item, mapDecorationX, mapDecorationY);
+//#else
                graphics.itemDecorations(font, item, mapDecorationX, mapDecorationY);
+//#endif
             }
          } else {
             int renderX = itemX + 1;
             int renderY = itemY + 1;
+//#if MC_1_21_11
+            graphics.renderItem(item, renderX, renderY);
+//#else
             graphics.item(item, renderX, renderY);
+//#endif
             int decorationX = itemX + 1;
             int decorationY = itemY + 1;
             String countLabel;
@@ -89,7 +106,11 @@ public record ContainerTooltipComponent(List<ItemStack> items)
                countLabel = null;
             }
 
+//#if MC_1_21_11
+            graphics.renderItemDecorations(font, item, decorationX, decorationY, countLabel);
+//#else
             graphics.itemDecorations(font, item, decorationX, decorationY, countLabel);
+//#endif
          }
 
          column++;
@@ -109,7 +130,11 @@ public record ContainerTooltipComponent(List<ItemStack> items)
    }
 
    public static void renderMapOverlay(
+//#if MC_1_21_11
+      GuiGraphics graphics, MapItemSavedData data, int id, float x, float y
+//#else
       GuiGraphicsExtractor graphics, MapItemSavedData data, int id, float x, float y
+//#endif
    ) {
       if (data == null) {
          return;
@@ -129,7 +154,11 @@ public record ContainerTooltipComponent(List<ItemStack> items)
       MapRenderState extractState = sharedMapRenderState;
       mapRenderer.extractRenderState(mapId, data, extractState);
       MapRenderState submitState = sharedMapRenderState;
+//#if MC_1_21_11
+      graphics.submitMapRenderState(submitState);
+//#else
       graphics.map(submitState);
+//#endif
       buffers.endBatch();
       poses.popMatrix();
    }
@@ -140,3 +169,4 @@ public record ContainerTooltipComponent(List<ItemStack> items)
    }
 
 }
+

@@ -15,7 +15,7 @@ public final class ClientPacketListenerHandleExplosionEvent extends CancellableE
       this.centerX = packet.center().x;
       this.centerY = packet.center().y;
       this.centerZ = packet.center().z;
-      this.radius = 6.0F;
+      this.radius = packet.radius();
       packet.playerKnockback().ifPresent(knockback -> {
          this.velocityX = (float)knockback.x;
          this.velocityY = (float)knockback.y;

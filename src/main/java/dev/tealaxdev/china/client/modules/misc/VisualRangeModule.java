@@ -189,6 +189,10 @@ public class VisualRangeModule extends Module {
    @EventHandler
    private void onClientLevelRemoveEntityEvent(ClientLevelRemoveEntityEvent event) {
       ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
+      // Entity removal also fires while the client level is being torn down.
+      if (levelSnapshot == null) {
+         return;
+      }
       int entityId = event.getId();
       if (!(levelSnapshot.getEntity(entityId) instanceof Player player)) {
          return;

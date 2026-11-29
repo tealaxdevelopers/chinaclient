@@ -28,7 +28,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponentHolder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.PiercingWeapon;
 import net.minecraft.world.item.enchantment.Enchantments;
@@ -149,7 +153,11 @@ public class LongJumpModule extends Module {
       if (weapon.hand() == InteractionHand.OFF_HAND) {
          int containerSlot = InventoryUtils.toMenuSlot(selectedSlot);
 
+//#if MC_1_21_11
+         InventoryUtils.clickSlot(containerSlot, 40, ClickType.SWAP);
+//#else
          InventoryUtils.clickSlot(containerSlot, 40, ContainerInput.SWAP);
+//#endif
       } else {
          InventoryUtils.swapTo(weapon);
       }
@@ -160,7 +168,11 @@ public class LongJumpModule extends Module {
       if (weapon.hand() == InteractionHand.OFF_HAND) {
          int convertedRestoreSlot = InventoryUtils.toMenuSlot(selectedSlot);
 
+//#if MC_1_21_11
+         InventoryUtils.clickSlot(convertedRestoreSlot, 40, ClickType.SWAP);
+//#else
          InventoryUtils.clickSlot(convertedRestoreSlot, 40, ContainerInput.SWAP);
+//#endif
       } else {
          InventoryUtils.swapBack(selectedSlot, weapon);
       }
@@ -196,6 +208,9 @@ public class LongJumpModule extends Module {
       if (this.modeSetting.getValue() != ModeChoice.PLAIN || this.collidesWithSuffocatingColumn()
          || this.isLiquidBlocked() || ClientAccess.cnclientMinecraft.player.isFallFlying()
          || ClientAccess.cnclientMinecraft.player.isSpectator()) {
+         // The timer is requested below only in this handler; when the mode or
+         // the movement state changes, no later branch releases it.
+         ClientContext.tickRateController.releaseMultiplier(this);
          return;
       }
       double motionY = event.getY();
@@ -305,3 +320,4 @@ public class LongJumpModule extends Module {
       }
    }
 }
+

@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -24,3 +25,4 @@ public class EntityFluidInteractionMixin {
          : originalPush;
    }
 }
+//#endif

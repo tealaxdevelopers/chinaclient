@@ -53,10 +53,17 @@ public final class ClientPacketListenerHandleSetEntityMotionEvent extends Cancel
    }
 
    public ClientPacketListenerHandleSetEntityMotionEvent(ClientboundSetEntityMotionPacket packet) {
+//#if MC_1_21_11
+      this.entityId = packet.getId();
+      this.velocityX = (float)packet.getMovement().x();
+      this.velocityY = (float)packet.getMovement().y();
+      this.velocityZ = (float)packet.getMovement().z();
+//#else
       this.entityId = packet.id();
       this.velocityX = (float)packet.movement().x();
       this.velocityY = (float)packet.movement().y();
       this.velocityZ = (float)packet.movement().z();
+//#endif
    }
 
    public boolean isVelocityModified() {
@@ -79,3 +86,4 @@ public final class ClientPacketListenerHandleSetEntityMotionEvent extends Cancel
       this.velocityModified = true;
    }
 }
+

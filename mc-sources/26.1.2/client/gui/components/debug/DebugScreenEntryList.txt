@@ -1,0 +1,32 @@
+Compiled from "DebugScreenEntryList.java"
+public class net.minecraft.client.gui.components.debug.DebugScreenEntryList {
+  private static final org.slf4j.Logger LOGGER;
+  private static final int DEFAULT_DEBUG_PROFILE_VERSION;
+  private final java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.gui.components.debug.DebugScreenEntryStatus> allStatuses;
+  private final java.util.List<net.minecraft.resources.Identifier> currentlyEnabled;
+  private boolean isOverlayVisible;
+  private net.minecraft.client.gui.components.debug.DebugScreenProfile profile;
+  private final java.io.File debugProfileFile;
+  private long currentlyEnabledVersion;
+  private final com.mojang.serialization.Codec<net.minecraft.client.gui.components.debug.DebugScreenEntryList$SerializedOptions> codec;
+  public net.minecraft.client.gui.components.debug.DebugScreenEntryList(java.io.File, com.mojang.datafixers.DataFixer);
+  public void load();
+  private void resetStatuses(java.util.Map<net.minecraft.resources.Identifier, net.minecraft.client.gui.components.debug.DebugScreenEntryStatus>);
+  private void resetToProfile(net.minecraft.client.gui.components.debug.DebugScreenProfile);
+  public void loadProfile(net.minecraft.client.gui.components.debug.DebugScreenProfile);
+  public net.minecraft.client.gui.components.debug.DebugScreenEntryStatus getStatus(net.minecraft.resources.Identifier);
+  public boolean isCurrentlyEnabled(net.minecraft.resources.Identifier);
+  public void setStatus(net.minecraft.resources.Identifier, net.minecraft.client.gui.components.debug.DebugScreenEntryStatus);
+  public boolean toggleStatus(net.minecraft.resources.Identifier);
+  public java.util.Collection<net.minecraft.resources.Identifier> getCurrentlyEnabled();
+  public void toggleDebugOverlay();
+  public void setOverlayVisible(boolean);
+  public boolean isOverlayVisible();
+  public void rebuildCurrentList();
+  public long getCurrentlyEnabledVersion();
+  public boolean isUsingProfile(net.minecraft.client.gui.components.debug.DebugScreenProfile);
+  public void save();
+  private void lambda$rebuildCurrentList$0(boolean, net.minecraft.resources.Identifier, net.minecraft.client.gui.components.debug.DebugScreenEntryStatus);
+  private static java.io.IOException lambda$load$0(java.lang.String);
+  static {};
+}

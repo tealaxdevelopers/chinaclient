@@ -1,0 +1,30 @@
+Compiled from "ClientboundDamageEventPacket.java"
+public final class net.minecraft.network.protocol.game.ClientboundDamageEventPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  private final int entityId;
+  private final net.minecraft.core.Holder<net.minecraft.world.damagesource.DamageType> sourceType;
+  private final int sourceCauseId;
+  private final int sourceDirectId;
+  private final java.util.Optional<net.minecraft.world.phys.Vec3> sourcePosition;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundDamageEventPacket> STREAM_CODEC;
+  public net.minecraft.network.protocol.game.ClientboundDamageEventPacket(net.minecraft.world.entity.Entity, net.minecraft.world.damagesource.DamageSource);
+  private net.minecraft.network.protocol.game.ClientboundDamageEventPacket(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.game.ClientboundDamageEventPacket(int, net.minecraft.core.Holder<net.minecraft.world.damagesource.DamageType>, int, int, java.util.Optional<net.minecraft.world.phys.Vec3>);
+  private static void writeOptionalEntityId(net.minecraft.network.FriendlyByteBuf, int);
+  private static int readOptionalEntityId(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundDamageEventPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public net.minecraft.world.damagesource.DamageSource getSource(net.minecraft.world.level.Level);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int entityId();
+  public net.minecraft.core.Holder<net.minecraft.world.damagesource.DamageType> sourceType();
+  public int sourceCauseId();
+  public int sourceDirectId();
+  public java.util.Optional<net.minecraft.world.phys.Vec3> sourcePosition();
+  public void handle(net.minecraft.network.PacketListener);
+  private static void method_49073(net.minecraft.network.FriendlyByteBuf, net.minecraft.world.phys.Vec3);
+  private static net.minecraft.world.phys.Vec3 method_49076(net.minecraft.network.FriendlyByteBuf);
+  static {};
+}

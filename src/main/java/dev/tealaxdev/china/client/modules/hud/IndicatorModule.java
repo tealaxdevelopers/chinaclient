@@ -84,6 +84,9 @@ public class IndicatorModule extends HudWidgetModule {
          else selected.add(settings.get("Display"));
          JsonObject migratedSettings = migrated.getAsJsonObject("settings");
          migratedSettings.remove("Indicators");
+         // Keep the migration idempotent: leaving the legacy key makes every
+         // later load re-apply it and overwrite the user's current indicators.
+         migratedSettings.remove("Display");
          for (DisplayMode mode : DisplayMode.values()) {
             migratedSettings.addProperty(mode.getName(), false);
          }
@@ -292,7 +295,7 @@ public class IndicatorModule extends HudWidgetModule {
          int duration = current != null && current.getAmplifier() >= this.minimumAmplifier ? current.getDuration() : 0;
          if (duration > this.durationTicks) this.durationTicks = duration;
          float remaining = this.durationTicks <= 0 ? 0.0F
-            : Mth.clamp((float)(duration / 20 * 20) / this.durationTicks, 0.0F, 1.0F);
+            : Mth.clamp((float)duration / this.durationTicks, 0.0F, 1.0F);
          this.animation.setTarget(remaining, 500L);
          float progress = this.animation.getValue(sample -> (float)(1.0D - Math.pow(1.0F - (Float)sample, 3.0D)));
          return new DisplayData(this.name, (int)Math.ceil(duration / 20.0F) + "s", progress);

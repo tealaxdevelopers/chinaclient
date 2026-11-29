@@ -14,7 +14,10 @@ import dev.tealaxdev.china.client.utils.network.InteractPacketUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 
 import net.minecraft.client.player.LocalPlayer;
+//#if MC_1_21_11
+//#else
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
+//#endif
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -37,6 +40,10 @@ public class AntiWeaknessModule extends Module {
       if (this.isWorldUnavailable() || this.reentrant) {
          return;
       }
+//#if MC_1_21_11
+      if (!(event.getPacket() instanceof ServerboundInteractPacket packet)) {
+         return;
+//#else
       // 26.1.2 carries ATTACK in its own packet; older mappings keep it on the interact packet.
       boolean dedicatedAttackPacket = event.getPacket() instanceof ServerboundAttackPacket;
       if (!dedicatedAttackPacket) {
@@ -46,7 +53,14 @@ public class AntiWeaknessModule extends Module {
          if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
             return;
          }
+//#endif
       }
+//#if MC_1_21_11
+      if (InteractPacketUtils.getAction(packet) != InteractPacketUtils.Action.ATTACK) {
+         return;
+      }
+//#else
+//#endif
       if (!this.swapTimer.hasElapsed(this.delaySetting.getValue().longValue())) {
          return;
       }
@@ -91,3 +105,4 @@ public class AntiWeaknessModule extends Module {
       return ItemUtils.isSword(stack) || ItemUtils.isAxe(stack) || stack.is(ItemTags.PICKAXES);
    }
 }
+

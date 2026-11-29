@@ -1,0 +1,9 @@
+Compiled from "ThrownExperienceBottle.java"
+public class net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile {
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle(net.minecraft.world.level.Level, double, double, double, net.minecraft.world.item.ItemStack);
+  protected net.minecraft.world.item.Item getDefaultItem();
+  protected double getDefaultGravity();
+  protected void onHit(net.minecraft.world.phys.HitResult);
+}

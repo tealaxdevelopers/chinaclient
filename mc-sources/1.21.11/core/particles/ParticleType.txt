@@ -1,0 +1,8 @@
+Compiled from "ParticleType.java"
+public abstract class net.minecraft.core.particles.ParticleType<T extends net.minecraft.core.particles.ParticleOptions> {
+  private final boolean overrideLimiter;
+  protected net.minecraft.core.particles.ParticleType(boolean);
+  public boolean getOverrideLimiter();
+  public abstract com.mojang.serialization.MapCodec<T> codec();
+  public abstract net.minecraft.network.codec.StreamCodec<? super net.minecraft.network.RegistryFriendlyByteBuf, T> streamCodec();
+}

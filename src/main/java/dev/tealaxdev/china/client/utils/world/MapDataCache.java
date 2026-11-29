@@ -39,6 +39,7 @@ import net.minecraft.world.level.saveddata.maps.MapId;
 import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public final class MapDataCache implements ClientAccess {
+   public static final MapId MISSING_MAP_ID = new MapId(-1);
    private final ElapsedTimer saveTimer = new ElapsedTimer();
    private final Map<String, MapItemSavedData> mapDataByName = Collections.synchronizedMap(new HashMap<>());
    private String serverAddress = null;
@@ -158,7 +159,7 @@ public final class MapDataCache implements ClientAccess {
    private void cacheNamedMap(ItemStack stack) {
       if (stack.getItem() == Items.FILLED_MAP && stack.has(DataComponents.CUSTOM_NAME)) {
          String name = stack.getHoverName().getString();
-         MapId mapId = (MapId)stack.getOrDefault(DataComponents.MAP_ID, new MapId(-1));
+         MapId mapId = (MapId)stack.getOrDefault(DataComponents.MAP_ID, MISSING_MAP_ID);
          this.mapDataByName.compute(name, (ignoredName, previousData) -> {
             ClientLevel level = ClientAccess.cnclientMinecraft.level;
             return MapItem.getSavedData(mapId, level);

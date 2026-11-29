@@ -1,0 +1,15 @@
+Compiled from "GuiGraphicsExtractor.java"
+public final class net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects extends java.lang.Enum<net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects> {
+  public static final net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects NONE;
+  public static final net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects TOOLTIP_ONLY;
+  public static final net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects TOOLTIP_AND_CURSOR;
+  public final boolean allowTooltip;
+  public final boolean allowCursorChanges;
+  private static final net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects[] $VALUES;
+  public static net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects[] values();
+  public static net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects valueOf(java.lang.String);
+  private net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects(boolean, boolean);
+  public static net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects notClickable(boolean);
+  private static net.minecraft.client.gui.GuiGraphicsExtractor$HoveredTextEffects[] $values();
+  static {};
+}

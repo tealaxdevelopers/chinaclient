@@ -291,11 +291,13 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
       this.setStagedValue(newValue);
       if (this.numericBoundsEnabled && newValue instanceof Number requested
          && this.minimumValue instanceof Number minimum && this.maximumValue instanceof Number maximum) {
-         if (minimum.floatValue() > requested.floatValue()) {
+         // Compare at double precision: floatValue() rounds values above 2^24 and
+         // lets a Double setting sit just outside its own [minimum, maximum] range.
+         if (minimum.doubleValue() > requested.doubleValue()) {
             this.setStagedValue(this.minimumValue);
          }
 
-         if (maximum.floatValue() < requested.floatValue()) {
+         if (maximum.doubleValue() < requested.doubleValue()) {
             this.setStagedValue(this.maximumValue);
          }
       }

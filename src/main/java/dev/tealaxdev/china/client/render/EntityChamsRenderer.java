@@ -24,11 +24,18 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
 import net.minecraft.client.renderer.rendertype.RenderType;
+//#if MC_1_21_11
+import net.minecraft.client.renderer.state.CameraRenderState;
+//#else
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+//#endif
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.item.Items;
+//#endif
 import net.minecraft.world.phys.Vec3;
 
 public final class EntityChamsRenderer implements ClientAccess {
@@ -39,13 +46,21 @@ public final class EntityChamsRenderer implements ClientAccess {
    private static final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
       submitNodes,
+//#if MC_1_21_11
+      ClientAccess.cnclientMinecraft.getBlockRenderer(),
+//#else
       ClientAccess.cnclientMinecraft.getModelManager(),
+//#endif
       ChamsBufferSource.INSTANCE,
       ClientAccess.cnclientMinecraft.getAtlasManager(),
       NoOpOutlineBufferSource.INSTANCE,
       DiscardingBufferSource.INSTANCE,
+//#if MC_1_21_11
+      ClientAccess.cnclientMinecraft.font
+//#else
       ClientAccess.cnclientMinecraft.font,
       ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState()
+//#endif
    );
    static Color fillColor;
    static Color outlineColor;
@@ -128,7 +143,11 @@ public final class EntityChamsRenderer implements ClientAccess {
 
    public static void renderEntity(PoseStack poses, Entity entity) {
       renderingEntity = true;
+//#if MC_1_21_11
+      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+//#else
       CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+//#endif
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer
          .getMainCamera()
          .position();
@@ -142,9 +161,12 @@ public final class EntityChamsRenderer implements ClientAccess {
       double z = Mth.lerp(partialTick, entity.zOld, entity.getZ()) - cameraPosition.z;
       EntityRenderer renderer = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().getRenderer(entity);
       EntityRenderState renderState = renderer.createRenderState(entity, partialTick);
+//#if MC_1_21_11
+//#else
       if (entity instanceof SidePlayer) {
          renderState.isInvisible = false;
       }
+//#endif
       prepareRenderState(renderState);
       Vec3 renderOffset = renderer.getRenderOffset(renderState);
       double renderX = x + renderOffset.x();
@@ -190,15 +212,25 @@ public final class EntityChamsRenderer implements ClientAccess {
       renderState.displayFireAnimation = false;
       renderState.nameTag = null;
       renderState.leashStates = null;
+//#if MC_1_21_11
+//#else
       boolean elytraEquipped = false;
+//#endif
       if (renderState instanceof HumanoidRenderState humanoidState) {
+//#if MC_1_21_11
+//#else
          // WingsLayer uses the chest equipment item in 26.1.2; clearing it here
          // silently removed the elytra from chams models.
          elytraEquipped = humanoidState.chestEquipment.is(Items.ELYTRA);
          if (!elytraEquipped) {
             humanoidState.chestEquipment = ItemStack.EMPTY;
          }
+//#endif
          humanoidState.headEquipment = ItemStack.EMPTY;
+//#if MC_1_21_11
+         humanoidState.chestEquipment = ItemStack.EMPTY;
+//#else
+//#endif
          humanoidState.legsEquipment = ItemStack.EMPTY;
          humanoidState.feetEquipment = ItemStack.EMPTY;
       }
@@ -208,7 +240,11 @@ public final class EntityChamsRenderer implements ClientAccess {
             EntityRenderStateAccess.getEntity(avatarState) instanceof ForcedEntityLayers forcedLayers
                && forcedLayers.cnclient$areLayersForced()
          );
+//#if MC_1_21_11
+         avatarState.showCape = false;
+//#else
          avatarState.showCape = elytraEquipped && avatarState.showCape;
+//#endif
          avatarState.showHat = showOuterLayers;
          avatarState.showJacket = showOuterLayers;
          avatarState.showLeftPants = showOuterLayers;
@@ -228,7 +264,11 @@ public final class EntityChamsRenderer implements ClientAccess {
          ClientRenderTypes.worldFill(),
          ClientRenderTypes.worldLines()
       );
+//#if MC_1_21_11
+//#else
       ChamsBufferSource.INSTANCE.clear();
+//#endif
    }
 
 }
+

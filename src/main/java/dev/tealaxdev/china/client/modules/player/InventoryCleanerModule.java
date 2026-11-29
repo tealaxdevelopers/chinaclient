@@ -26,7 +26,12 @@ import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.core.DefaultedRegistry;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
@@ -63,12 +68,17 @@ public class InventoryCleanerModule extends Module {
       if ((this.onlyUISetting.getValue()) && !supportedScreen) {
          return;
       }
-      boolean playerInventoryMenu = false;
-      int slotCountForHotbar = ClientAccess.cnclientMinecraft.player.containerMenu.slots.size();
-      if (ClientAccess.cnclientMinecraft.player.containerMenu instanceof InventoryMenu) {
-         slotCountForHotbar--;
-         playerInventoryMenu = true;
+      boolean playerInventoryMenu = ClientAccess.cnclientMinecraft.player.containerMenu instanceof InventoryMenu;
+      AbstractContainerMenu menu = ClientAccess.cnclientMinecraft.player.containerMenu;
+      int menuSlotCount = menu.slots.size();
+      int offhandMenuSlot = -1;
+      for (int candidateIndex = Math.max(0, menuSlotCount - 10); candidateIndex < menuSlotCount; candidateIndex++) {
+         if (menu.getSlot(candidateIndex).getContainerSlot() == 45) {
+            offhandMenuSlot = candidateIndex;
+            break;
+         }
       }
+      int slotCountForHotbar = (offhandMenuSlot >= 0 ? offhandMenuSlot : menuSlotCount) - 9;
 
       Iterator<Slot> slots = ClientAccess.cnclientMinecraft.player.containerMenu.slots.iterator();
 
@@ -96,17 +106,14 @@ public class InventoryCleanerModule extends Module {
             continue;
          }
 
-         if (slot.index >= slotCountForHotbar - (9)) {
-            if (slot.index != (45)) {
-               if (this.ignoreHotbarSetting.getValue()) {
-                  continue;
-               }
+         if (slot.index >= slotCountForHotbar && slot.index < slotCountForHotbar + 9) {
+            if (slot.index != offhandMenuSlot && this.ignoreHotbarSetting.getValue()) {
+               continue;
             }
          }
 
-         if (slot.index == (45)) {
-            Boolean cleanOffhand = this.offhandSetting.getValue();
-            if (!cleanOffhand) {
+         if (offhandMenuSlot != -1 && slot.index == offhandMenuSlot) {
+            if (!this.offhandSetting.getValue()) {
                continue;
             }
          }
@@ -123,7 +130,11 @@ public class InventoryCleanerModule extends Module {
             }
          }
 
+//#if MC_1_21_11
+         ClickType clickType = ClickType.THROW;
+//#else
          ContainerInput clickType = ContainerInput.THROW;
+//#endif
          byte throwButton = 1;
          int throwSlot = slot.index;
          InventoryUtils.clickSlot(throwSlot, throwButton, clickType);
@@ -153,3 +164,4 @@ public class InventoryCleanerModule extends Module {
       this.cleaningTimer = new ElapsedTimer();
    }
 }
+

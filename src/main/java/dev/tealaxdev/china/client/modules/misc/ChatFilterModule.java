@@ -12,7 +12,11 @@ import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
+//#if MC_1_21_11
+import net.minecraft.client.GuiMessageTag;
+//#else
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
+//#endif
 import net.minecraft.network.chat.Component;
 
 public class ChatFilterModule extends Module {
@@ -80,3 +84,4 @@ public class ChatFilterModule extends Module {
     }
 
 }
+

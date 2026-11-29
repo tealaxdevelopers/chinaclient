@@ -197,9 +197,9 @@ public final class DamageUtils implements ClientAccess {
          var activeResistanceEffect = MobEffects.RESISTANCE;
 
          MobEffectInstance resistance = target.getEffect(activeResistanceEffect);
-         float resistanceAmplifier = 1.0F;
-         if (resistance != null) {
-            resistanceAmplifier = resistance.getAmplifier();
+         float resistanceAmplifier = resistance != null ? resistance.getAmplifier() : 0.0F;
+         if (assumeBestArmor) {
+            resistanceAmplifier = Math.max(resistanceAmplifier, 1.0F);
          }
          float resistanceLevel = resistanceAmplifier + 1.0F;
          float resistanceNumerator = damage * (25.0F - resistanceLevel * 5.0F);

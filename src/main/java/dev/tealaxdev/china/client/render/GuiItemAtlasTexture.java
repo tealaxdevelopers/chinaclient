@@ -1,3 +1,4 @@
+//#if MC_26_1_2
 package dev.tealaxdev.china.client.render;
 
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -25,3 +26,4 @@ public final class GuiItemAtlasTexture extends AbstractTexture {
    public void close() {
    }
 }
+//#endif

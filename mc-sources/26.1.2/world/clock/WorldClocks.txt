@@ -1,0 +1,8 @@
+Compiled from "WorldClocks.java"
+public interface net.minecraft.world.clock.WorldClocks {
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.clock.WorldClock> OVERWORLD;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.clock.WorldClock> THE_END;
+  public static void bootstrap(net.minecraft.data.worldgen.BootstrapContext<net.minecraft.world.clock.WorldClock>);
+  private static net.minecraft.resources.ResourceKey<net.minecraft.world.clock.WorldClock> key(java.lang.String);
+  static {};
+}

@@ -1,0 +1,23 @@
+Compiled from "BeehiveBlockEntity.java"
+public final class net.minecraft.world.level.block.entity.BeehiveBlockEntity$Occupant extends java.lang.Record {
+  private final net.minecraft.world.item.component.TypedEntityData<net.minecraft.world.entity.EntityType<?>> entityData;
+  private final int ticksInHive;
+  private final int minTicksInHive;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.level.block.entity.BeehiveBlockEntity$Occupant> CODEC;
+  public static final com.mojang.serialization.Codec<java.util.List<net.minecraft.world.level.block.entity.BeehiveBlockEntity$Occupant>> LIST_CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.world.level.block.entity.BeehiveBlockEntity$Occupant> STREAM_CODEC;
+  public net.minecraft.world.level.block.entity.BeehiveBlockEntity$Occupant(net.minecraft.world.item.component.TypedEntityData<net.minecraft.world.entity.EntityType<?>>, int, int);
+  public static net.minecraft.world.level.block.entity.BeehiveBlockEntity$Occupant of(net.minecraft.world.entity.Entity);
+  public static net.minecraft.world.level.block.entity.BeehiveBlockEntity$Occupant create(int);
+  public net.minecraft.world.entity.Entity createEntity(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  private static void setBeeReleaseData(int, net.minecraft.world.entity.animal.bee.Bee);
+  private static void updateBeeAge(int, net.minecraft.world.entity.animal.bee.Bee);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.world.item.component.TypedEntityData<net.minecraft.world.entity.EntityType<?>> entityData();
+  public int ticksInHive();
+  public int minTicksInHive();
+  private static com.mojang.datafixers.kinds.App lambda$static$0(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}

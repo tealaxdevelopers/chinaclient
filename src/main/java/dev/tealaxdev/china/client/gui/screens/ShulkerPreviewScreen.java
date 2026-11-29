@@ -2,7 +2,11 @@ package dev.tealaxdev.china.client.gui.screens;
 
 import dev.tealaxdev.china.client.ClientAccess;
 
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 import net.minecraft.client.input.KeyEvent;
@@ -20,10 +24,21 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
    }
 
    @Override
+//#if MC_1_21_11
+   public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+//#else
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+//#endif
       renderingPreview = true;
-      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-      renderingPreview = false;
+      try {
+//#if MC_1_21_11
+         super.render(graphics, mouseX, mouseY, partialTick);
+//#else
+         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+//#endif
+      } finally {
+         renderingPreview = false;
+      }
    }
 
    public boolean rejectMouseClick(double mouseX, double mouseY, int button) {
@@ -47,3 +62,4 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
    }
 
 }
+

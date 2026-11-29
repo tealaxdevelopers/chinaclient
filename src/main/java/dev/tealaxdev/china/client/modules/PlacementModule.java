@@ -10,7 +10,10 @@ import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.utils.combat.BlockRaycastClassifier;
 import dev.tealaxdev.china.client.utils.combat.BlockRaycastContext;
 import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.utils.combat.EndCrystalState;
+//#endif
 import dev.tealaxdev.china.client.utils.combat.RaycastUtils;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
@@ -29,7 +32,10 @@ import dev.tealaxdev.china.client.events.ItemUseEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.RotationRequestEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.events.InputPressEvent;
+//#endif
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
@@ -45,8 +51,11 @@ import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.AntiCheatRotationsChoice;
 import dev.tealaxdev.china.client.settings.options.BlockSampleMode;
 
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.mixin.KeyMappingAccessor;
 
+//#endif
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -57,10 +66,16 @@ import java.util.Optional;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
+//#if MC_1_21_11
+//#else
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+//#endif
 import net.minecraft.client.player.LocalPlayer;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.entity.player.Player;
+//#endif
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -76,7 +91,10 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
+//#endif
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -89,7 +107,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
+//#if MC_1_21_11
+//#else
 import net.minecraft.world.phys.shapes.VoxelShape;
+//#endif
 
 public abstract class PlacementModule extends Module {
    private static AntiCheatModule antiCheatModule;
@@ -107,7 +128,10 @@ public abstract class PlacementModule extends Module {
    public final Setting<Boolean> placementPearlSetting;
    public final Setting<Boolean> placementRubberBandSetting;
    public final Setting<Boolean> placementHeightSetting;
+//#if MC_1_21_11
+//#else
    public final Setting<Boolean> placementPhaseSetting;
+//#endif
    protected final Setting<Boolean> placementRenderSetting;
    protected final Setting<Color> placementFillSetting;
    protected final Setting<Color> placementOutlineSetting;
@@ -116,8 +140,11 @@ public abstract class PlacementModule extends Module {
    protected final Setting<Float> placementFadeTimeSetting;
    private final ElapsedTimer placementTimer;
    private final ElapsedTimer attackTimer;
+//#if MC_1_21_11
+//#else
    private final ElapsedTimer crystalAttackRetryTimer;
    private int lastCrystalAttackEntityId;
+//#endif
    private Vec3 lastPlacementHitPosition;
    private Direction placementDirection;
    private Entity pendingAttackEntity;
@@ -126,7 +153,10 @@ public abstract class PlacementModule extends Module {
    public double placementBaselineY;
    private boolean disableOnRespawn;
    private boolean ignoreMissingBlocks;
+//#if MC_1_21_11
+//#else
    private boolean phasedInBedrockOnEnable;
+//#endif
    private boolean inventoryPrepared;
    private boolean batchCooldownActive;
    private boolean placedThisCycle;
@@ -134,21 +164,37 @@ public abstract class PlacementModule extends Module {
    private volatile boolean tickPlacementActive;
 
    protected boolean disableForHeightChange() {
+//#if MC_1_21_11
+      if (!this.placementAutoDisableSetting.getValue() || !this.placementHeightSetting.getValue()) {
+         return false;
+      }
+      if (ClientAccess.cnclientMinecraft.player == null) {
+//#else
       if (!this.placementAutoDisableSetting.getValue() || !this.placementHeightSetting.getValue()) {
          return false;
       }
 
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
+//#endif
          return false;
       }
 
+//#if MC_1_21_11
+      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+//#else
       if (player.onGround()) {
+//#endif
          return false;
       }
 
       double trackedHeight = ClientContext.playerStateTracker.getLastGroundedY();
+//#if MC_1_21_11
+      LocalPlayer playerForHeight = ClientAccess.cnclientMinecraft.player;
+      double heightDifference = trackedHeight - playerForHeight.getY();
+//#else
       double heightDifference = trackedHeight - player.getY();
+//#endif
       double absoluteHeightDifference = Math.abs(heightDifference);
       if (absoluteHeightDifference >= 2.0D) {
          this.setToggled(false);
@@ -162,37 +208,68 @@ public abstract class PlacementModule extends Module {
    }
 
    protected boolean disableForJumpOrSleep() {
+//#if MC_1_21_11
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return false;
+      }
+      double heightSinceBaseline = ClientAccess.cnclientMinecraft.player.getY() - this.placementBaselineY;
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return false;
       }
 
       double heightSinceBaseline = player.getY() - this.placementBaselineY;
+//#endif
 
+//#if MC_1_21_11
+      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+         LocalPlayer playerForBaseline = ClientAccess.cnclientMinecraft.player;
+         this.placementBaselineY = playerForBaseline.getY();
+//#else
       if (player.onGround()) {
          this.placementBaselineY = player.getY();
+//#endif
       }
 
+//#if MC_1_21_11
+      double currentY = ClientAccess.cnclientMinecraft.player.getY();
+//#else
       double currentY = player.getY();
+//#endif
       double baselineY = this.placementBaselineY;
+//#if MC_1_21_11
+      boolean jumpOrSleepingResult = currentY > baselineY + 0.1D && heightSinceBaseline >= 0.4D;
+//#else
       boolean movingUp = !player.onGround() && player.getDeltaMovement().y > 0.05D;
       boolean jumpPressed = player.input != null && player.input.keyPresses.jump();
       boolean jumpOrSleepingResult = currentY > baselineY + 0.1D && heightSinceBaseline >= 0.4D
          || (jumpPressed && !player.onGround())
          || movingUp;
+//#endif
       if (!jumpOrSleepingResult) {
+//#if MC_1_21_11
+         jumpOrSleepingResult = ClientAccess.cnclientMinecraft.player.isSleeping();
+//#else
          jumpOrSleepingResult = player.isSleeping();
+//#endif
       }
 
+//#if MC_1_21_11
+      if (this.placementJumpSetting.getValue() && jumpOrSleepingResult) {
+//#else
       if (this.placementAutoDisableSetting.getValue()
          && this.placementJumpSetting.getValue()
          && jumpOrSleepingResult) {
+//#endif
          this.setToggled(false);
          return true;
       }
       return false;
    }
 
+//#if MC_1_21_11
+//#else
    protected boolean isPhasedInBedrock(Player player) {
       if (player == null) {
          return false;
@@ -236,6 +313,7 @@ public abstract class PlacementModule extends Module {
       }
    }
 
+//#endif
    protected boolean shouldDiscardAttackedCrystal() {
       return false;
    }
@@ -306,7 +384,10 @@ public abstract class PlacementModule extends Module {
       this.placementPearlSetting = this.add(new BooleanSetting("Pearl", false).dependsOn(this.placementAutoDisableSetting));
       this.placementRubberBandSetting = this.add(new BooleanSetting("RubberBand", false).dependsOn(this.placementAutoDisableSetting));
       this.placementHeightSetting = this.add(new BooleanSetting("Height", false).dependsOn(this.placementAutoDisableSetting));
+//#if MC_1_21_11
+//#else
       this.placementPhaseSetting = this.add(new BooleanSetting("Phase", false).dependsOn(this.placementAutoDisableSetting));
+//#endif
       this.placementRenderSetting = this.add(new BooleanSetting("Render", false).markVisibilityDependency());
       this.placementFillSetting = this.add(new ColorSetting("Fill", new Color(
          189, 153, 255, 8
@@ -334,8 +415,11 @@ public abstract class PlacementModule extends Module {
       this.placementFadeTimeSetting = this.add(fadeTime.dependsOn(fadeDependencies));
       this.placementTimer = new ElapsedTimer();
       this.attackTimer = new ElapsedTimer();
+//#if MC_1_21_11
+//#else
       this.crystalAttackRetryTimer = new ElapsedTimer();
       this.lastCrystalAttackEntityId = -1;
+//#endif
       FeatureBoxRenderer renderer = ClientContext.featureBoxRenderer;
       FeatureBoxRenderer.RenderConfiguration renderConfiguration = new FeatureBoxRenderer.RenderConfiguration(
          this, this.placementFillSetting, this.placementOutlineSetting, this.placementLineWidthSetting, this.placementFadeTimeSetting,
@@ -349,6 +433,15 @@ public abstract class PlacementModule extends Module {
       this(name, "", category, aliases);
    }
 
+//#if MC_1_21_11
+   static {
+      antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
+      chorusControlModule = (ChorusControlModule)ClientContext.getModule(ChorusControlModule.class);
+      multiTaskModule = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
+   }
+
+//#else
+//#endif
    @Override
    public <S extends Setting<?>> S add(S setting) {
       if (!this.getSettings().contains(this.placementFadeTimeSetting)) {
@@ -365,9 +458,12 @@ public abstract class PlacementModule extends Module {
          LocalPlayer playerForHeight = ClientAccess.cnclientMinecraft.player;
 
          this.placementBaselineY = playerForHeight.getY();
+//#if MC_1_21_11
+//#else
          this.phasedInBedrockOnEnable = this.isPhasedInBedrock(playerForHeight);
       } else {
          this.phasedInBedrockOnEnable = false;
+//#endif
       }
 
       this.placementsThisCycle = 0;
@@ -375,11 +471,14 @@ public abstract class PlacementModule extends Module {
       this.skipNextCycle = false;
    }
 
+//#if MC_1_21_11
+//#else
    @Override
    public void onDisable() {
       this.phasedInBedrockOnEnable = false;
    }
 
+//#endif
    private int getPlacementBatchLimit() {
       if (!this.tickPlacementActive) {
          return 1;
@@ -406,9 +505,12 @@ public abstract class PlacementModule extends Module {
    }
 
    protected void runPlacementCycle() {
+//#if MC_1_21_11
+//#else
       if (this.disableForBedrockPhase()) {
          return;
       }
+//#endif
       this.placedThisCycle = false;
       if (this.skipNextCycle) {
          this.skipNextCycle = false;
@@ -482,13 +584,42 @@ public abstract class PlacementModule extends Module {
          return;
       }
 
+//#if MC_1_21_11
+      if (this.placementChorusSetting.getValue()) {
+//#else
       if (this.placementAutoDisableSetting.getValue() && this.placementChorusSetting.getValue()) {
+//#endif
          this.disable();
       } else {
          this.skipNextCycle = true;
       }
    }
 
+//#if MC_1_21_11
+   @EventHandler
+   private void onInboundPacket(
+      PacketEvent.Receive event
+   ) {
+      // Receive is dispatched off the client thread. During login/logout the
+      // packet can arrive before the player/level exist; every placement
+      // helper below dereferences both, so bail out before touching them.
+      if (this.isWorldUnavailable()) {
+         return;
+      }
+      if (this.placementAttackSetting.getValue() && event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
+         if (spawnPacket.getType() == EntityType.END_CRYSTAL && this.shouldHandleCrystalSpawn()) {
+            // PacketEvent.Receive is posted from the Netty channel thread
+            // (ConnectionMixin.channelRead0). Everything below reads chunks,
+            // entities, inventory and render state, so it must run on the
+            // client thread - same as the 26.1.2 handler further down.
+            if (!ClientAccess.cnclientMinecraft.isSameThread()) {
+               ClientAccess.cnclientMinecraft.execute(() -> this.onInboundPacket(event));
+               return;
+            }
+            if (OffhandModule.isRecentSwapWindowActive()) {
+               return;
+            }
+//#else
    private void handleCrystalSpawn(ClientboundAddEntityPacket spawnPacket) {
       if (this.isWorldUnavailable() || !this.isToggled() || !this.placementAttackSetting.getValue() || !this.shouldHandleCrystalSpawn()) {
          return;
@@ -496,39 +627,89 @@ public abstract class PlacementModule extends Module {
       if (OffhandModule.isRecentSwapWindowActive()) {
          return;
       }
+//#endif
 
+//#if MC_1_21_11
+            if (multiTaskModule.shouldPauseModule(this)) {
+               return;
+            }
+//#else
       if (multiTaskModule.shouldPauseModule(this)) {
          return;
       }
+//#endif
 
+//#if MC_1_21_11
+            if (RotationManager.isMovementSyncEnabled()) {
+               return;
+            }
+//#else
       if (RotationManager.isMovementSyncEnabled()) {
          return;
       }
+//#endif
 
+//#if MC_1_21_11
+            Vec3 spawnPositionSnapshot = new Vec3(spawnPacket.getX(), spawnPacket.getY(), spawnPacket.getZ());
+//#else
       Vec3 spawnPositionSnapshot = new Vec3(spawnPacket.getX(), spawnPacket.getY(), spawnPacket.getZ());
+//#endif
 
+//#if MC_1_21_11
+            AABB spawnBounds = AABB.ofSize(spawnPositionSnapshot, 2.0D, 2.0D, 2.0D);
+            AABB crystalBounds = spawnBounds.move(0.0D, 1.0D, 0.0D);
+            List candidates = this.getPlacementPositions();
+            this.filterPlacementPositions(this.findPlacementSwapSlot(), candidates);
+            Iterator candidateIterator = candidates.iterator();
+//#else
       AABB spawnBounds = AABB.ofSize(spawnPositionSnapshot, 2.0D, 2.0D, 2.0D);
       AABB crystalBounds = spawnBounds.move(0.0D, 1.0D, 0.0D);
       List candidates = this.getPlacementPositions();
       this.filterPlacementPositions(this.findPlacementSwapSlot(), candidates);
       Iterator candidateIterator = candidates.iterator();
+//#endif
 
+//#if MC_1_21_11
+            while (candidateIterator.hasNext()) {
+               BlockPos candidatePos = (BlockPos)candidateIterator.next();
+//#else
       while (candidateIterator.hasNext()) {
          BlockPos candidatePos = (BlockPos)candidateIterator.next();
+//#endif
 
+//#if MC_1_21_11
+               if (BoundingBoxUtils.intersectsBlock(crystalBounds, candidatePos)) {
+                  CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
+                  int packetEntityId = spawnPacket.getId();
+//#else
          if (BoundingBoxUtils.intersectsBlock(crystalBounds, candidatePos)) {
             CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
             int packetEntityId = spawnPacket.getId();
+//#endif
 
+//#if MC_1_21_11
+                  if (!attackManagerSnapshot.attackEntity(packetEntityId, true)) {
+                     return;
+                  }
+                  break;
+               }
+//#else
             if (!attackManagerSnapshot.attackEntity(packetEntityId, true)) {
                return;
+//#endif
             }
+//#if MC_1_21_11
+//#else
             this.lastCrystalAttackEntityId = packetEntityId;
             this.crystalAttackRetryTimer.reset();
             break;
          }
       }
+//#endif
 
+//#if MC_1_21_11
+            Runnable placementTask = () -> this.placePositions(candidates);
+//#else
       Runnable placementTask = () -> this.placePositions(candidates);
 
       LockUtils.runWithSharedLock(placementTask);
@@ -538,6 +719,11 @@ public abstract class PlacementModule extends Module {
    private void onInboundPacket(
       PacketEvent.Receive event
    ) {
+      // Same lifecycle window as the 1.21.11 handler: no player/level means
+      // there is no placement to compute and every helper below would NPE.
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (this.placementAttackSetting.getValue() && event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
          if (spawnPacket.getType() == EntityType.END_CRYSTAL && this.shouldHandleCrystalSpawn()) {
             // PacketEvent.Receive is dispatched from the Netty channel thread.
@@ -549,28 +735,47 @@ public abstract class PlacementModule extends Module {
                minecraft.execute(() -> this.handleCrystalSpawn(spawnPacket));
                return;
             }
+//#endif
 
+//#if MC_1_21_11
+            LockUtils.runWithSharedLock(placementTask);
+//#else
             this.handleCrystalSpawn(spawnPacket);
+//#endif
          }
       }
 
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket correctionPacket) {
+//#if MC_1_21_11
+         if (ClientAccess.cnclientMinecraft.player == null) {
+            return;
+         }
+//#else
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          if (player == null) {
             return;
          }
+//#endif
          PositionMoveRotation positionChange = correctionPacket.change();
          Vec3 serverPosition = positionChange.position();
          this.placementBaselineY = serverPosition.y();
 
+//#if MC_1_21_11
+         Vec3 playerPositionSnapshot = ClientAccess.cnclientMinecraft.player.position();
+//#else
          Vec3 playerPositionSnapshot = player.position();
+//#endif
          PositionMoveRotation distanceChange = correctionPacket.change();
          Vec3 correctedPosition = distanceChange.position();
          double correctionDistanceSquared = playerPositionSnapshot.distanceToSqr(correctedPosition);
 
          if (correctionDistanceSquared >= 1.0D) {
+//#if MC_1_21_11
+            if (this.placementRubberBandSetting.getValue()) {
+//#else
             if (this.placementAutoDisableSetting.getValue()
                && this.placementRubberBandSetting.getValue()) {
+//#endif
                this.disable();
                return;
             }
@@ -624,10 +829,18 @@ public abstract class PlacementModule extends Module {
    }
 
 
+//#if MC_1_21_11
+   private boolean tryPlaceAtHit(BlockPos blockPos, Vec3 hitPosition, ItemStack stack) {
+//#else
    private boolean tryPlaceAtHit(BlockPos blockPos, Vec3 hitPosition, ItemStack stack, InteractionHand hand) {
+//#endif
       Direction directionSnapshot = this.placementDirection;
 
       boolean airPlaceFlag = this.placementAirPlaceSetting.getValue();
+//#if MC_1_21_11
+      InteractionHand hand = InteractionHand.MAIN_HAND;
+//#else
+//#endif
 
       return BlockInteractionUtils.placeBlockIgnoringCrystals(blockPos, hitPosition, directionSnapshot, airPlaceFlag, hand, stack);
    }
@@ -675,11 +888,16 @@ public abstract class PlacementModule extends Module {
       this.disableForJumpOrSleep();
 
       this.disableForHeightChange();
+//#if MC_1_21_11
+//#else
 
       this.disableForBedrockPhase();
+//#endif
    }
 
    @EventHandler
+//#if MC_1_21_11
+//#else
    private void onJumpKeyPress(InputPressEvent event) {
       if (!this.placementAutoDisableSetting.getValue()
          || !this.placementJumpSetting.getValue()
@@ -699,16 +917,29 @@ public abstract class PlacementModule extends Module {
    }
 
    @EventHandler
+//#endif
    private void onStepHeight(StepHeightEvent event) {
+//#if MC_1_21_11
+      if (event.getStage() == EventStage.Post && event.getHeight() > MathConstants.ONE_HALF) {
+         if (this.placementJumpSetting.getValue()) {
+            this.disable();
+         }
+//#else
       if (event.getStage() == EventStage.Post
          && event.getHeight() > MathConstants.ONE_HALF
          && this.placementAutoDisableSetting.getValue()
          && this.placementJumpSetting.getValue()) {
          this.disable();
+//#endif
       }
    }
 
    protected void filterPlacementPositions(InventoryUtils.SwapSlot blockSlot, List candidates) {
+      if (this.isWorldUnavailable()) {
+         // Never keep candidates that cannot be validated or placed.
+         candidates.clear();
+         return;
+      }
       this.deduplicatePlacementPositions(candidates);
       ArrayList rejectedPositions = new ArrayList();
       Block placementBlock = null;
@@ -747,44 +978,101 @@ public abstract class PlacementModule extends Module {
    }
 
    protected void placePositions(List positions) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
+//#if MC_1_21_11
+//#else
       // Crystals blocking a target position must be destroyed first; the
       // attack pass also removes those positions so no block is placed into
       // the crystal.
       this.attackCrystalsAtPositions(positions);
+//#endif
       if (positions.isEmpty()) {
          return;
       }
 
+//#if MC_1_21_11
+      this.attackCrystalsAtPositions(positions);
+//#else
+//#endif
       int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
       InventoryUtils.SwapSlot blockSlot = this.findPlacementSwapSlot();
       PlacementModule.PlacementAngles previousAngles = null;
       boolean retryPlacement = true;
       HashSet placedPositions = new HashSet();
 
+//#if MC_1_21_11
+      try {
+      while (retryPlacement) {
+         retryPlacement = false;
+         Iterator positionIterator = positions.iterator();
+//#else
       try {
          while (retryPlacement) {
             retryPlacement = false;
             Iterator positionIterator = positions.iterator();
+//#endif
 
+//#if MC_1_21_11
+         while (positionIterator.hasNext()) {
+            BlockPos blockPos = (BlockPos)positionIterator.next();
+//#else
             while (positionIterator.hasNext()) {
                BlockPos blockPos = (BlockPos)positionIterator.next();
+//#endif
 
+//#if MC_1_21_11
+            if (ClientContext.swingManager.isCrystalPlacementLimited()) {
+               break;
+            }
+//#else
                if (ClientContext.swingManager.isCrystalPlacementLimited()) {
                   break;
                }
+//#endif
 
+//#if MC_1_21_11
+            if (!this.checkPlacementSwapSlot(blockSlot)) {
+               break;
+            }
+//#else
                if (!this.checkPlacementSwapSlot(blockSlot)) {
                   break;
                }
+//#endif
 
+//#if MC_1_21_11
+            if (this.placementsThisCycle >= this.getPlacementBatchLimit()) {
+               break;
+            }
+//#else
                if (this.placementsThisCycle >= this.getPlacementBatchLimit()) {
                   break;
                }
+//#endif
 
+//#if MC_1_21_11
+            if (placedPositions.contains(blockPos)) {
+               continue;
+            }
+//#else
                if (placedPositions.contains(blockPos)) {
                   continue;
                }
+//#endif
 
+//#if MC_1_21_11
+            PlacementModule.PlacementResult placementResult = this.placeBlock(
+               blockSlot, blockPos
+            );
+            if (!placementResult.success()) {
+               continue;
+            }
+            ClientContext.swingManager.tryTrackCrystalPlacement(blockPos);
+            placedPositions.add(blockPos);
+            this.missingBlockAttempts = 0;
+//#else
                PlacementModule.PlacementResult placementResult = this.placeBlock(
                   blockSlot, blockPos
                );
@@ -794,22 +1082,47 @@ public abstract class PlacementModule extends Module {
                ClientContext.swingManager.tryTrackCrystalPlacement(blockPos);
                placedPositions.add(blockPos);
                this.missingBlockAttempts = 0;
+//#endif
 
+//#if MC_1_21_11
+            retryPlacement = antiCheatModule.isPaperPlacement();
+            int currentIndex = positions.indexOf(blockPos);
+            boolean hasNextPosition = currentIndex >= 0 && currentIndex + 1 < positions.size();
+            if (hasNextPosition && this.shouldSendBatchRotation()) {
+               BlockPos nextBlockPos = (BlockPos)positions.get(currentIndex + 1);
+               PlacementModule.PlacementAngles currentAnglesSnapshot = placementResult.angles();
+//#else
                retryPlacement = antiCheatModule.isPaperPlacement();
                int currentIndex = positions.indexOf(blockPos);
                boolean hasNextPosition = currentIndex >= 0 && currentIndex + 1 < positions.size();
                if (hasNextPosition && this.shouldSendBatchRotation()) {
                   BlockPos nextBlockPos = (BlockPos)positions.get(currentIndex + 1);
                   PlacementModule.PlacementAngles currentAnglesSnapshot = placementResult.angles();
+//#endif
 
+//#if MC_1_21_11
+               if (this.sendBatchRotation(
+                  blockPos, nextBlockPos, currentAnglesSnapshot, previousAngles
+               )) {
+                  previousAngles = placementResult.angles();
+//#else
                   if (this.sendBatchRotation(
                      blockPos, nextBlockPos, currentAnglesSnapshot, previousAngles
                   )) {
                      previousAngles = placementResult.angles();
                   }
+//#endif
                }
             }
          }
+//#if MC_1_21_11
+      }
+      } finally {
+         if (this.inventoryPrepared) {
+            InventoryUtils.swapBack(previousSlot, blockSlot);
+            this.inventoryPrepared = false;
+         }
+//#else
       } finally {
          // Never leave the obsidian selected if a placement throws. A stale
          // inventoryPrepared flag would make every later cycle place with
@@ -818,6 +1131,7 @@ public abstract class PlacementModule extends Module {
             InventoryUtils.swapBack(previousSlot, blockSlot);
             this.inventoryPrepared = false;
          }
+//#endif
       }
 
       if (!this.batchCooldownActive) {
@@ -827,6 +1141,14 @@ public abstract class PlacementModule extends Module {
 
          cooldownScheduler.scheduleRotationTask(clearBatchCooldown, 1);
       }
+//#if MC_1_21_11
+
+      if (this.inventoryPrepared) {
+         InventoryUtils.swapBack(previousSlot, blockSlot);
+         this.inventoryPrepared = false;
+      }
+//#else
+//#endif
    }
 
    private PlacementModule.PlacementResult placeBlock(InventoryUtils.SwapSlot blockSlot, BlockPos blockPos) {
@@ -892,7 +1214,11 @@ public abstract class PlacementModule extends Module {
          this.inventoryPrepared = true;
       }
 
+//#if MC_1_21_11
+      if (!raytraceRequired && this.tryPlaceAtHit(blockPos, hitPosition, blockSlot.getStack())) {
+//#else
       if (!raytraceRequired && this.tryPlaceAtHit(blockPos, hitPosition, blockSlot.getStack(), blockSlot.hand())) {
+//#endif
          if (RotationManager.isMovementSyncEnabled()) {
             if (antiCheatModule.is2b2tEnabled()) {
                double yawBeforeJitter = rotations[0];
@@ -982,16 +1308,30 @@ public abstract class PlacementModule extends Module {
       return slotUsable;
    }
 
+//#if MC_1_21_11
+//#else
    protected boolean shouldAttackCrystalAt(BlockPos position) {
       return true;
    }
 
+//#endif
    protected void attackCrystalsAtPositions(List positions) {
+//#if MC_1_21_11
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
+      Iterator positionIterator = positions.iterator();
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return;
       }
+//#endif
 
+//#if MC_1_21_11
+      while (positionIterator.hasNext()) {
+         BlockPos blockPos = (BlockPos)positionIterator.next();
+//#else
       // Find every target position that currently contains an end crystal.
       // Those positions are removed from the placement list even while the
       // attack timer is cooling down: a block can never be placed inside a
@@ -1000,19 +1340,36 @@ public abstract class PlacementModule extends Module {
       EndCrystal nearestCrystal = null;
       double nearestDistance = Double.MAX_VALUE;
       Vec3 eyePosition = player.getEyePosition();
+//#endif
 
+//#if MC_1_21_11
+         if (!this.placementAttackSetting.getValue()) {
+//#else
       for (Object rawPosition : positions) {
          BlockPos blockPos = (BlockPos)rawPosition;
          EndCrystal crystal = BlockInteractionUtils.findCrystalAt(blockPos);
          if (crystal == null) {
+//#endif
             continue;
          }
+//#if MC_1_21_11
+         ElapsedTimer attackTimerSnapshot = this.attackTimer;
+//#else
+//#endif
 
+//#if MC_1_21_11
+         long attackDelayMillis = ClientContext.crystalInteractionManager.getAttackDelayMillis();
+         if (!attackTimerSnapshot.hasElapsed(attackDelayMillis)) {
+//#else
          crystalPositions.add(blockPos);
          if (!this.shouldAttackCrystalAt(blockPos)) {
+//#endif
             continue;
          }
 
+//#if MC_1_21_11
+         int attackRange = ClientContext.crystalInteractionManager.getMinimumCrystalAge();
+//#else
          double distance = eyePosition.distanceToSqr(crystal.position());
          if (distance < nearestDistance) {
             nearestDistance = distance;
@@ -1039,29 +1396,76 @@ public abstract class PlacementModule extends Module {
       if (!this.attackTimer.hasElapsed(attackDelayMillis)) {
          return;
       }
+//#endif
 
+//#if MC_1_21_11
+         this.pendingAttackEntity = BlockInteractionUtils.attackCrystalAt(
+            blockPos, attackRange
+         );
+         if (this.pendingAttackEntity == null) {
+            // Attack missed (ghost/already dead crystal): reset timer to throttle packet spam
+            this.attackTimer.reset();
+            continue;
+         }
+//#else
       int minimumAge = ClientContext.crystalInteractionManager.getMinimumCrystalAge();
       if (nearestCrystal.tickCount < minimumAge) {
          return;
       }
+//#endif
 
+//#if MC_1_21_11
+         if (RotationManager.isMovementSyncEnabled()) {
+            float[] targetAngles = RotationManager.getRotationsToEntity(
+               this.pendingAttackEntity
+            );
+            RotationManager rotationManagerSnapshot = ClientContext.rotationManager;
+            if (rotationManagerSnapshot == null) {
+               continue;
+            }
+            int rotationPriority = this.getPlacementRotationPriority() + 1;
+            rotationManagerSnapshot.requestRotation(targetAngles, rotationPriority);
+         }
+//#else
       if (!ClientContext.crystalInteractionManager.attackEntity(nearestCrystal.getId())) {
          return;
       }
+//#endif
 
+//#if MC_1_21_11
+         if (this.shouldDiscardAttackedCrystal() && this.pendingAttackEntity != null && this.pendingAttackEntity.isAlive()) {
+            ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+                  Entity toDiscard = this.pendingAttackEntity;
+                  if (toDiscard != null) {
+                     toDiscard.discard();
+                  }
+               });
+         } else if (this.pendingAttackEntity == null || !this.pendingAttackEntity.isAlive()) {
+            this.pendingAttackEntity = null;
+         }
+//#else
       this.pendingAttackEntity = nearestCrystal;
       this.lastCrystalAttackEntityId = nearestCrystal.getId();
       this.crystalAttackRetryTimer.reset();
       ((EndCrystalState)nearestCrystal).setClientAttacked(true);
       player.resetOnlyAttackStrengthTicker();
+//#endif
 
+//#if MC_1_21_11
+         attackTimerSnapshot = this.attackTimer;
+//#else
       if (RotationManager.isMovementSyncEnabled()) {
          float[] targetAngles = RotationManager.getRotationsToEntity(nearestCrystal);
          ClientContext.rotationManager.requestRotation(
             targetAngles, this.getPlacementRotationPriority() + 1
          );
       }
+//#endif
 
+//#if MC_1_21_11
+         attackTimerSnapshot.reset();
+         break;
+//#else
       EndCrystal attackedCrystal = nearestCrystal;
       if (this.shouldDiscardAttackedCrystal() && attackedCrystal.isAlive()) {
          ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
@@ -1069,9 +1473,13 @@ public abstract class PlacementModule extends Module {
                attackedCrystal.discard();
             }
          });
+//#endif
       }
+//#if MC_1_21_11
+//#else
 
       this.attackTimer.reset();
+//#endif
    }
 
    protected void ignoreMissingPlacementBlocks() {
@@ -1142,3 +1550,4 @@ public abstract class PlacementModule extends Module {
       public static final PlacementModule.PlacementResult FAILED = new PlacementModule.PlacementResult(false, null);
    }
 }
+

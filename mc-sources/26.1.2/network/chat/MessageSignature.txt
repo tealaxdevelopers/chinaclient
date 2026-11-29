@@ -1,0 +1,19 @@
+Compiled from "MessageSignature.java"
+public final class net.minecraft.network.chat.MessageSignature extends java.lang.Record {
+  private final byte[] bytes;
+  public static final com.mojang.serialization.Codec<net.minecraft.network.chat.MessageSignature> CODEC;
+  public static final int BYTES;
+  public net.minecraft.network.chat.MessageSignature(byte[]);
+  public static net.minecraft.network.chat.MessageSignature read(net.minecraft.network.FriendlyByteBuf);
+  public static void write(net.minecraft.network.FriendlyByteBuf, net.minecraft.network.chat.MessageSignature);
+  public boolean verify(net.minecraft.util.SignatureValidator, net.minecraft.util.SignatureUpdater);
+  public java.nio.ByteBuffer asByteBuffer();
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+  public static java.lang.String describe(net.minecraft.network.chat.MessageSignature);
+  public net.minecraft.network.chat.MessageSignature$Packed pack(net.minecraft.network.chat.MessageSignatureCache);
+  public int checksum();
+  public byte[] bytes();
+  static {};
+}

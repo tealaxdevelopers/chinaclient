@@ -1,0 +1,18 @@
+Compiled from "ClipContext.java"
+public final class net.minecraft.world.level.ClipContext$Fluid extends java.lang.Enum<net.minecraft.world.level.ClipContext$Fluid> {
+  public static final net.minecraft.world.level.ClipContext$Fluid NONE;
+  public static final net.minecraft.world.level.ClipContext$Fluid SOURCE_ONLY;
+  public static final net.minecraft.world.level.ClipContext$Fluid ANY;
+  public static final net.minecraft.world.level.ClipContext$Fluid WATER;
+  private final java.util.function.Predicate<net.minecraft.world.level.material.FluidState> canPick;
+  private static final net.minecraft.world.level.ClipContext$Fluid[] $VALUES;
+  public static net.minecraft.world.level.ClipContext$Fluid[] values();
+  public static net.minecraft.world.level.ClipContext$Fluid valueOf(java.lang.String);
+  private net.minecraft.world.level.ClipContext$Fluid(java.util.function.Predicate<net.minecraft.world.level.material.FluidState>);
+  public boolean canPick(net.minecraft.world.level.material.FluidState);
+  private static boolean method_40008(net.minecraft.world.level.material.FluidState);
+  private static boolean method_1018(net.minecraft.world.level.material.FluidState);
+  private static boolean method_1017(net.minecraft.world.level.material.FluidState);
+  private static net.minecraft.world.level.ClipContext$Fluid[] $values();
+  static {};
+}

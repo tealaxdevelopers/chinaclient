@@ -5,7 +5,10 @@ import java.util.Set;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
+//#if MC_1_21_11
+//#else
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
+//#endif
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
@@ -40,7 +43,11 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodData;
 import net.minecraft.world.food.FoodProperties;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -122,15 +129,26 @@ public class AutoEatModule extends Module {
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
       int selectedHotbarSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+//#if MC_1_21_11
+      ClickType clickType = ClickType.SWAP;
+//#else
       ContainerInput clickType = ContainerInput.SWAP;
+//#endif
       LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+      gameMode.handleInventoryMouseClick(containerId, containerSlot, selectedHotbarSlot, clickType, clickPlayer);
+//#else
       gameMode.handleContainerInput(containerId, containerSlot, selectedHotbarSlot, clickType, clickPlayer);
+//#endif
    }
 
    private void swapContainerSlotWithHotbar(int containerSlot, int hotbarSlot) {
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
       LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+      gameMode.handleInventoryMouseClick(containerId, containerSlot, hotbarSlot, ClickType.SWAP, clickPlayer);
+//#else
       gameMode.handleContainerInput(containerId, containerSlot, hotbarSlot, ContainerInput.SWAP, clickPlayer);
    }
 
@@ -157,6 +175,7 @@ public class AutoEatModule extends Module {
          ClientAccess.cnclientMinecraft.gameMode.useItem(player, InteractionHand.OFF_HAND);
          this.eating = true;
       }
+//#endif
    }
 
    @EventHandler
@@ -187,7 +206,11 @@ public class AutoEatModule extends Module {
       }
       this.wasUsingChorus = usingChorus;
       Boolean initialAutoSwapEnabled = this.autoSwapSetting.getValue();
+//#if MC_1_21_11
+      if (!initialAutoSwapEnabled && this.eating) {
+//#else
       if (!initialAutoSwapEnabled && this.eating && !this.gapOverrideEating) {
+//#endif
          LocalPlayer heldPlayer = ClientAccess.cnclientMinecraft.player;
          if (!this.canEat(heldPlayer.getMainHandItem()) && !this.canEat(heldPlayer.getOffhandItem())) {
             MultiPlayerGameMode invalidStackGameMode = ClientAccess.cnclientMinecraft.gameMode;
@@ -300,13 +323,20 @@ public class AutoEatModule extends Module {
       }
 
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+//#else
       if (player == null) {
          return false;
       }
 
+//#endif
       boolean usingOffhandFood = player.isUsingItem()
          && player.getUsedItemHand() == InteractionHand.OFF_HAND
+//#if MC_1_21_11
+         && this.canEat(player.getUseItem());
+//#else
          && this.canGapOverrideEat(player.getUseItem());
+//#endif
 
       if (usingOffhandFood) {
          this.gapOverrideEating = true;
@@ -315,6 +345,8 @@ public class AutoEatModule extends Module {
          return true;
       }
 
+//#if MC_1_21_11
+//#else
       if (!this.canGapOverrideEat(player.getOffhandItem())) {
          if (this.gapOverrideEating) {
             this.finishGapOverride();
@@ -322,20 +354,34 @@ public class AutoEatModule extends Module {
          return false;
       }
 
+//#endif
       boolean useDown = KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse);
+//#if MC_1_21_11
+      if (!useDown) {
+//#else
       boolean needsAutoEat = (this.hungerSetting.getValue() != -1 && player.getFoodData().getFoodLevel() <= this.hungerSetting.getValue())
          || (this.healthSetting.getValue() > 0 && EntityUtils.getPlayerHealthWithAbsorption() <= this.healthSetting.getValue().floatValue());
 
       if (!useDown && !needsAutoEat) {
+//#endif
          if (this.gapOverrideEating) {
             this.finishGapOverride();
          }
          return false;
       }
 
+//#if MC_1_21_11
+      // The use key is held: keep the regular AutoEat flow away from hotbar food
+      // so it cannot fight the manual offhand gap.
+//#else
+//#endif
       this.gapOverrideEating = true;
       this.continueUntilFull = false;
+//#if MC_1_21_11
+      this.eating = this.canEat(player.getOffhandItem());
+//#else
       this.eating = true;
+//#endif
       return true;
    }
 
@@ -343,10 +389,17 @@ public class AutoEatModule extends Module {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player.isUsingItem()) {
          return player.getUsedItemHand() == InteractionHand.OFF_HAND
+//#if MC_1_21_11
+            && this.canEat(player.getUseItem())
+//#else
             && this.canGapOverrideEat(player.getUseItem())
+//#endif
             ? 40
             : -1;
       }
+//#if MC_1_21_11
+      return this.canEat(player.getOffhandItem()) ? 40 : -1;
+//#else
       return this.canGapOverrideEat(player.getOffhandItem()) ? 40 : -1;
    }
 
@@ -356,6 +409,7 @@ public class AutoEatModule extends Module {
     */
    private boolean canGapOverrideEat(ItemStack stack) {
       return stack.is(Items.GOLDEN_APPLE) || stack.is(Items.ENCHANTED_GOLDEN_APPLE);
+//#endif
    }
 
    private void finishGapOverride() {
@@ -533,6 +587,9 @@ public class AutoEatModule extends Module {
 
    private boolean shouldStopEating() {
       if (this.gapOverrideEating) {
+//#if MC_1_21_11
+         return false;
+//#else
          if (KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse)) {
             return false;
          }
@@ -552,6 +609,7 @@ public class AutoEatModule extends Module {
             }
          }
          return true;
+//#endif
       }
       if (this.continueUntilFull && this.isUntilFullEnabled()) {
          return false;
@@ -654,3 +712,4 @@ public class AutoEatModule extends Module {
       );
    }
 }
+

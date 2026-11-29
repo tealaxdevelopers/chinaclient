@@ -1,0 +1,20 @@
+Compiled from "EnchantingTableBlock.java"
+public class net.minecraft.world.level.block.EnchantingTableBlock extends net.minecraft.world.level.block.BaseEntityBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.EnchantingTableBlock> CODEC;
+  public static final java.util.List<net.minecraft.core.BlockPos> BOOKSHELF_OFFSETS;
+  private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.EnchantingTableBlock> codec();
+  public net.minecraft.world.level.block.EnchantingTableBlock(net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  public static boolean isValidBookShelf(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.BlockPos);
+  protected boolean useShapeForLightOcclusion(net.minecraft.world.level.block.state.BlockState);
+  protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  public void animateTick(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.util.RandomSource);
+  public net.minecraft.world.level.block.entity.BlockEntity newBlockEntity(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public <T extends net.minecraft.world.level.block.entity.BlockEntity> net.minecraft.world.level.block.entity.BlockEntityTicker<T> getTicker(net.minecraft.world.level.Level, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.entity.BlockEntityType<T>);
+  protected net.minecraft.world.InteractionResult useWithoutItem(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.entity.player.Player, net.minecraft.world.phys.BlockHitResult);
+  protected net.minecraft.world.MenuProvider getMenuProvider(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  protected boolean isPathfindable(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.pathfinder.PathComputationType);
+  private static net.minecraft.world.inventory.AbstractContainerMenu lambda$getMenuProvider$0(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int, net.minecraft.world.entity.player.Inventory, net.minecraft.world.entity.player.Player);
+  private static boolean lambda$static$0(net.minecraft.core.BlockPos);
+  static {};
+}

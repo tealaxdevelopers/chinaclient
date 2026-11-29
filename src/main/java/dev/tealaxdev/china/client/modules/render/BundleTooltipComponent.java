@@ -14,7 +14,11 @@ import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.Font;
+//#if MC_1_21_11
+import net.minecraft.client.gui.GuiGraphics;
+//#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+//#endif
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ServerboundSelectBundleItemPacket;
@@ -35,11 +39,15 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
    private static final int CELL_SIZE = 20;
    private static final int MAX_COLUMNS = 6;
    private static final int LEFT_ALT_KEY = GLFW.GLFW_KEY_LEFT_ALT;
+//#if MC_1_21_11
+   private static final TooltipsModule TOOLTIPS = (TooltipsModule)ClientContext.getModule(TooltipsModule.class);
+//#else
    private static TooltipsModule TOOLTIPS;
    private static TooltipsModule getTooltips() {
       if (TOOLTIPS == null) TOOLTIPS = (TooltipsModule)ClientContext.getModule(TooltipsModule.class);
       return TOOLTIPS;
    }
+//#endif
    private static final FloatAnimation weightWidthAnimation = new FloatAnimation();
    private static final FloatAnimation weightAlphaAnimation = new FloatAnimation();
 
@@ -50,9 +58,14 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
       }
       List<BundleEntry> entries = new ArrayList<>();
       int index = 0;
+//#if MC_1_21_11
+      for (ItemStack item : contents.items()) {
+         boolean selected = contents.hasSelectedItem() && contents.getSelectedItem() == index;
+//#else
       for (ItemStack item : contents.itemCopyStream().toList()) {
          boolean selected = contents.getSelectedItemIndex() != BundleContents.NO_SELECTED_ITEM_INDEX
             && contents.getSelectedItemIndex() == index;
+//#endif
          entries.add(new BundleEntry(item, selected));
          index++;
       }
@@ -60,7 +73,11 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
    }
 
    @Override
+//#if MC_1_21_11
+   public void renderImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphics graphics) {
+//#else
    public void extractImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphicsExtractor graphics) {
+//#endif
       int columns = this.columns();
       x += Math.max((tooltipWidth - this.getWidth(font)) / 2, 0);
       int mouseX = AbstractContainerScreenRenderTooltipEvent.mouseX;
@@ -73,7 +90,11 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
          int itemY = y + index / columns * CELL_SIZE;
          if (mouseX >= itemX && mouseX < itemX + 20 && mouseY >= itemY && mouseY < itemY + 20) {
             hoveredItem = entry.item();
+//#if MC_1_21_11
+            if (this.bundleContents.getSelectedItem() != index) {
+//#else
             if (this.bundleContents.getSelectedItemIndex() != index) {
+//#endif
                BundleItem.toggleSelectedItem(this.slot.getItem(), index);
                PacketSender.send(new ServerboundSelectBundleItemPacket(this.slot.index, index));
             }
@@ -90,24 +111,46 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
       }
    }
 
+//#if MC_1_21_11
+   private void renderEntry(Font font, GuiGraphics graphics, ItemStack item, int x, int y) {
+//#else
    private void renderEntry(Font font, GuiGraphicsExtractor graphics, ItemStack item, int x, int y) {
+//#endif
       MapId mapIdComponent = item.get(DataComponents.MAP_ID);
       int mapId = mapIdComponent == null ? -1 : mapIdComponent.id();
       MapDataCache mapCache = ClientContext.mapDataCache;
       MapItemSavedData mapData = mapId == -1 ? null : mapCache.getMapData(item, mapId);
+//#if MC_1_21_11
+      Setting<Boolean> mapOverlay = TOOLTIPS != null ? TOOLTIPS.mapOverlaySetting : null;
+      if (mapOverlay != null && mapOverlay.getValue() && mapData != null) {
+//#else
       Setting<Boolean> mapOverlay = getTooltips() != null ? getTooltips().mapOverlaySetting : null;
       if (mapOverlay != null && mapOverlay.getValue() && mapData != null) {
+//#endif
          ContainerTooltipComponent.renderMapOverlay(graphics, mapData, mapId, x + 1, y + 1);
          if (!KeyUtils.isPhysicalKeyDown(LEFT_ALT_KEY)) {
+//#if MC_1_21_11
+            graphics.renderItemDecorations(font, item, x + 1, y + 1);
+//#else
             graphics.itemDecorations(font, item, x + 1, y + 1);
+//#endif
          }
       } else {
+//#if MC_1_21_11
+         graphics.renderItem(item, x + 2, y + 2);
+         graphics.renderItemDecorations(font, item, x + 2, y + 2);
+//#else
          graphics.item(item, x + 2, y + 2);
          graphics.itemDecorations(font, item, x + 2, y + 2);
+//#endif
       }
    }
 
+//#if MC_1_21_11
+   private void renderSelection(GuiGraphics graphics, Font font, int x, int y) {
+//#else
    private void renderSelection(GuiGraphicsExtractor graphics, Font font, int x, int y) {
+//#endif
       float progress = (System.currentTimeMillis() % 2000L) / 1000.0F;
       if (progress >= 1.0F) {
          progress = 2.0F - progress;
@@ -117,15 +160,27 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
       Matrix3x2fStack poses = graphics.pose();
       poses.pushMatrix();
       try {
+//#if MC_1_21_11
+         graphics.drawString(font, "x", x + 3, y + 1, color.hashCode(), true);
+//#else
          graphics.text(font, "x", x + 3, y + 1, color.hashCode(), true);
+//#endif
       } finally {
          poses.popMatrix();
       }
    }
 
+//#if MC_1_21_11
+   private void renderWeightBar(GuiGraphics graphics, int x, int y) {
+//#else
    private void renderWeightBar(GuiGraphicsExtractor graphics, int x, int y) {
+//#endif
       int barWidth = this.columns() * CELL_SIZE - 2;
+//#if MC_1_21_11
+      Fraction weight = this.bundleContents.weight();
+//#else
       Fraction weight = this.bundleContents.weight().getOrThrow();
+//#endif
       int filledWidth = Mth.mulAndTruncate(weight, barWidth);
       weightWidthAnimation.setTarget(filledWidth, 150L);
       int animatedWidth = (int)weightWidthAnimation.getValue();
@@ -153,3 +208,4 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
 
    record BundleEntry(ItemStack item, boolean selected) {}
 }
+

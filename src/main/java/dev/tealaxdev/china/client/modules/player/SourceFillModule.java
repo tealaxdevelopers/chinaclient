@@ -227,6 +227,11 @@ public final class SourceFillModule extends Module {
       InventoryUtils.swapBack(previousSlot, placementSlot);
    }
 
+   @Override
+   public void onDisable() {
+      this.spongeExpiryByPosition.clear();
+   }
+
    public static void bindModuleReferences(ModuleRegistry registry) {
    }
 

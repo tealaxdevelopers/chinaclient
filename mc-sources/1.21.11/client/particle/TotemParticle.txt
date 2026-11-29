@@ -1,0 +1,4 @@
+Compiled from "TotemParticle.java"
+public class net.minecraft.client.particle.TotemParticle extends net.minecraft.client.particle.SimpleAnimatedParticle {
+  net.minecraft.client.particle.TotemParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double, double, double, double, net.minecraft.client.particle.SpriteSet);
+}

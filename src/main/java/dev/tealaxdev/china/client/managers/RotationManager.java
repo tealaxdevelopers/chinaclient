@@ -44,7 +44,11 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Input;
+//#if MC_1_21_11
+import net.minecraft.world.inventory.ClickType;
+//#else
 import net.minecraft.world.inventory.ContainerInput;
+//#endif
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
@@ -107,6 +111,10 @@ public final class RotationManager implements ClientAccess {
             this.executeAction(action);
          }
       }
+//#if MC_1_21_11
+      this.deferredActions.clear();
+//#else
+//#endif
    }
 
    public float getPreviousBodyYaw() {
@@ -394,8 +402,12 @@ public final class RotationManager implements ClientAccess {
    }
 
    public void requestRotation(float[] angles, int priority, boolean force) {
+//#if MC_1_21_11
+      if (antiCheat.is2b2tEnabled()
+//#else
       if (antiCheat != null
          && antiCheat.is2b2tEnabled()
+//#endif
          && ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
          && !force) {
          return;
@@ -566,19 +578,31 @@ public final class RotationManager implements ClientAccess {
       int containerId = event.getContainerId();
       int slotId = event.getSlotId();
       int mouseButton = event.getButton();
+//#if MC_1_21_11
+      ClickType clickType = event.getClickType();
+//#else
       ContainerInput clickType = event.getContainerInput();
+//#endif
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
 
+//#if MC_1_21_11
+      gameMode.handleInventoryMouseClick(containerId, slotId, mouseButton, clickType, player);
+//#else
       gameMode.handleContainerInput(containerId, slotId, mouseButton, clickType, player);
+//#endif
    }
 
    public static float[] addYawJitter(float[] angles) {
+//#if MC_1_21_11
+      float offset = AntiCheatModule.ROTATION_JITTER_STEP * (ClientAccess.cnclientMinecraft.player.tickCount % 6);
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return angles;
       }
       float offset = AntiCheatModule.ROTATION_JITTER_STEP * (player.tickCount % 6);
+//#endif
       return new float[]{Mth.wrapDegrees(angles[0] + offset), angles[1]};
    }
 
@@ -590,9 +614,12 @@ public final class RotationManager implements ClientAccess {
 
    public static float[] getRotationsToPosition(Vec3 position) {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+//#if MC_1_21_11
+//#else
       if (player == null) {
          return new float[]{0.0F, 0.0F};
       }
+//#endif
       float partialTick = RenderUtils.getPartialTick();
 
       return calculateRotations(player.getEyePosition(partialTick), position);
@@ -606,11 +633,16 @@ public final class RotationManager implements ClientAccess {
    }
 
    public void setRenderRotations(float[] angles, int holdTicks) {
+//#if MC_1_21_11
+      this.lastRotationTick = ClientAccess.cnclientMinecraft.player
+         .tickCount;
+//#else
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return;
       }
       this.lastRotationTick = player.tickCount;
+//#endif
       this.previousPitch = this.pitch;
       this.previousBodyYaw = this.bodyYaw;
       float requestedYaw = angles[0];
@@ -649,11 +681,23 @@ public final class RotationManager implements ClientAccess {
 
    @EventHandler
    private void onLocalPlayerSendPositionEvent(LocalPlayerSendPositionEvent event) {
+//#if MC_1_21_11
+      if (this.rotationHoldTicks > 0
+         && this.lastRotations != null) {
+         float[] angles = this.lastRotations;
+         this.updateRenderRotations(angles);
+         this.rotationHoldTicks--;
+      }
+
+//#else
+//#endif
       if (event.getStage() == EventStage.Post) {
          if (!isMovementSyncEnabled()) {
             this.runDeferredActions();
          }
       } else {
+//#if MC_1_21_11
+//#else
          if (this.rotationHoldTicks > 0
             && this.lastRotations != null) {
             float[] angles = this.lastRotations;
@@ -661,6 +705,7 @@ public final class RotationManager implements ClientAccess {
             this.rotationHoldTicks--;
          }
 
+//#endif
          if (!isMovementSyncEnabled()) {
             this.collectRotationRequests();
          }
@@ -679,3 +724,4 @@ public final class RotationManager implements ClientAccess {
       );
    }
 }
+

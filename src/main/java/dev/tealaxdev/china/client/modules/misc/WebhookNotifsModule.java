@@ -74,7 +74,7 @@ public class WebhookNotifsModule extends Module {
    }
 
    private String formatMessage(ChatMessageEvent event) {
-      if (!this.colorSetting.getValue()) return event.getOriginalText();
+      if (!this.colorSetting.getValue() || event.getOriginalMessage() == null) return event.getOriginalText();
       StringBuilder message = new StringBuilder();
       int[] previousColor = {-1};
       event.getOriginalMessage().getVisualOrderText().accept((index, style, codePoint) -> {
@@ -89,6 +89,10 @@ public class WebhookNotifsModule extends Module {
 
    @EventHandler
    private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // A stash ping can be armed a tick before the connection drops; if it
+      // survives into the next session the first unrelated batch gets an
+      // @everyone mention it never earned.
+      this.pingPending = false;
       if (this.disconnectSetting.getValue() && this.lastServer != null) {
          this.enqueueLines(("You have been disconnected from " + this.lastServer.ip + "!").split("\n"));
          this.lastServer = null;
@@ -183,7 +187,7 @@ public class WebhookNotifsModule extends Module {
    }
 
    private boolean isVisualRangeMessage(ChatMessageEvent event) {
-      return this.visualRangeSetting.getValue() && event.getSignature() != null
+      return this.visualRangeSetting.getValue() && event.getSignature() != null && event.getMessage() != null
          && event.getSignature().asByteBuffer().getInt() <= 0 && event.getMessage().getString().contains("visual range");
    }
 

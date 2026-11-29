@@ -1,0 +1,15 @@
+Compiled from "BedPart.java"
+public final class net.minecraft.world.level.block.state.properties.BedPart extends java.lang.Enum<net.minecraft.world.level.block.state.properties.BedPart> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.world.level.block.state.properties.BedPart HEAD;
+  public static final net.minecraft.world.level.block.state.properties.BedPart FOOT;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.level.block.state.properties.BedPart> CODEC;
+  private final java.lang.String name;
+  private static final net.minecraft.world.level.block.state.properties.BedPart[] $VALUES;
+  public static net.minecraft.world.level.block.state.properties.BedPart[] values();
+  public static net.minecraft.world.level.block.state.properties.BedPart valueOf(java.lang.String);
+  private net.minecraft.world.level.block.state.properties.BedPart(java.lang.String);
+  public java.lang.String toString();
+  public java.lang.String getSerializedName();
+  private static net.minecraft.world.level.block.state.properties.BedPart[] $values();
+  static {};
+}
