@@ -42,7 +42,8 @@ public final class LegacyBranding {
         if (!"Watermark".equals(moduleName) && !"Welcomer".equals(moduleName)
                 && !"AutoSign".equals(moduleName) && !"DiscordNotifs".equals(moduleName)
                 && !"WebhookNotifs".equals(moduleName) && !"FeetPlace".equals(moduleName)
-                && !"AutoFarm".equals(moduleName) && !"EntityControl".equals(moduleName)) {
+                && !"AutoFarm".equals(moduleName) && !"EntityControl".equals(moduleName)
+                && !"Velocity".equals(moduleName)) {
             return input;
         }
         JsonObject migrated = module.deepCopy();
@@ -106,6 +107,12 @@ public final class LegacyBranding {
                     settings.add("Ignorecnclient", settings.get("IgnoreMio"));
                 }
                 settings.remove("IgnoreMio");
+            }
+            case "Velocity" -> {
+                if (!settings.has("AntiClimb") && settings.has("IgnoreLadder")) {
+                    settings.add("AntiClimb", settings.get("IgnoreLadder"));
+                }
+                settings.remove("IgnoreLadder");
             }
             default -> throw new AssertionError(moduleName);
         }

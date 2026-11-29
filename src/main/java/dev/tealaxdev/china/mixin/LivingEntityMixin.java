@@ -47,6 +47,7 @@ import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.jesusModu
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.swing;
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.fastClimbModule;
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.highJumpModule;
+import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.velocityModule;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity implements ServerSideDeathState, ForcedEntityLayers {
@@ -308,6 +309,15 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
                .floatValue();
       } else {
          return originalSpeed;
+      }
+   }
+
+   @Inject(method = "onClimbable", at = @At("HEAD"), cancellable = true)
+   private void disableClimbablePhysics(CallbackInfoReturnable<Boolean> callback) {
+      if (ClientAccess.isLocalPlayer(this)
+         && velocityModule != null
+         && velocityModule.isAntiClimbEnabled()) {
+         callback.setReturnValue(false);
       }
    }
 

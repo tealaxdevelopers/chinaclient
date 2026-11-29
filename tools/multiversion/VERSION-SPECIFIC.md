@@ -71,7 +71,6 @@ Only-1.21.11 files: **5**
 - `src/main/java/dev/tealaxdev/china/client/modules/combat/AutoArmorModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/combat/AutoCrystalModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/combat/AutoExpModule.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/client/modules/combat/AutoMLGModule.java` -> 1.21.11-only file
 - `src/main/java/dev/tealaxdev/china/client/modules/combat/BlockerModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/combat/CriticalsModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/combat/CrystalPlacementValidator.java` -> guarded lines

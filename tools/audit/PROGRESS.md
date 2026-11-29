@@ -61,7 +61,6 @@ Each tick claims up to 3 pending files, dispatches one subagent per file, verifi
 | src/main/java/dev/tealaxdev/china/client/modules/combat/AutoMineModule.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/combat/AutoMineSelfProvider.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/combat/AutoMineTargetSelector.java | pending | |
-| src/main/java/dev/tealaxdev/china/client/modules/combat/AutoMLGModule.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/combat/AutoPotModule.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/combat/AutoShieldModule.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/combat/AutoTrapModule.java | pending | |
