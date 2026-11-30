@@ -45,6 +45,7 @@ public class VelocityModule extends Module {
    public final Setting<Boolean> liquidsSetting;
    public final Setting<Boolean> fishingBobberSetting;
    public final Setting<Boolean> antiClimbSetting;
+   public final Setting<Boolean> antiClimbPhaseSetting;
    private final EnumSelectionMap<VelocityModeHandler> modeHandlers;
    private boolean lungeMotionPending;
 
@@ -84,6 +85,20 @@ public class VelocityModule extends Module {
     */
    public boolean isAntiClimbEnabled() {
       return this.isToggled() && this.antiClimbSetting.getValue();
+   }
+
+   /**
+    * True when the Phase layer on top of AntiClimb is active.
+    *
+    * <p>AntiClimb logic stays fully in force: {@code onClimbable()} keeps
+    * returning false, so climbable blocks cannot clamp knockback, reset fall
+    * distance or grant push immunity. Phase then ignores that suppression at
+    * the physics layer by re-applying vanilla climb movement from the real
+    * block state — the player still climbs while the server-side anti-climb
+    * view is unchanged.
+    */
+   public boolean isAntiClimbPhaseEnabled() {
+      return this.isAntiClimbEnabled() && this.antiClimbPhaseSetting.getValue();
    }
 
    @EventHandler
@@ -179,6 +194,7 @@ public class VelocityModule extends Module {
       this.liquidsSetting = this.add(new BooleanSetting("Liquids", true).dependsOn(this.sourcesSetting));
       this.fishingBobberSetting = this.add(new BooleanSetting("FishingBobber", true).dependsOn(this.sourcesSetting));
       this.antiClimbSetting = this.add(new BooleanSetting("AntiClimb", false));
+      this.antiClimbPhaseSetting = this.add(new BooleanSetting("Phase", false).dependsOn(this.antiClimbSetting));
       this.modeHandlers = new EnumSelectionMap<>(this.modeSetting);
       this.modeHandlers.register(ModeChoice.PLAIN, new PlainVelocityHandler(this));
       this.modeHandlers.register(ModeChoice.GRIM, new GrimVelocityHandler(this));

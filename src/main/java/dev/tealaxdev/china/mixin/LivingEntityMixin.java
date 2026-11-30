@@ -21,15 +21,22 @@ import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.movement.NoJumpDelayModule;
 import dev.tealaxdev.china.client.modules.misc.SwingModule;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.TrapDoorBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
@@ -312,6 +319,27 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
       }
    }
 
+   /**
+    * Mirrors the real-block portion of vanilla {@code LivingEntity.onClimbable()}
+    * without going through the method itself — AntiClimb forces that method to
+    * return false, which is exactly what Phase must ignore at the physics layer.
+    */
+   @Unique
+   private boolean cnclient$isStandingOnClimbableBlock() {
+      LivingEntity entity = (LivingEntity)(Object)this;
+      Level level = entity.level();
+      if (level == null) {
+         return false;
+      }
+      BlockPos position = entity.blockPosition();
+      if (level.getBlockState(position).is(BlockTags.CLIMBABLE)) {
+         return true;
+      }
+      BlockState above = level.getBlockState(position.above());
+      return above.getBlock() instanceof TrapDoorBlock
+         && above.getValue(TrapDoorBlock.OPEN);
+   }
+
    @Inject(method = "onClimbable", at = @At("HEAD"), cancellable = true)
    private void disableClimbablePhysics(CallbackInfoReturnable<Boolean> callback) {
       if (ClientAccess.isLocalPlayer(this)
@@ -325,11 +353,50 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
    private void bypassClimbConstraints(
       Vec3 movement, CallbackInfoReturnable<Vec3> callback
    ) {
+      if (ClientAccess.isLocalPlayer(this)
+         && velocityModule != null
+         && velocityModule.isAntiClimbPhaseEnabled()
+         && this.cnclient$isStandingOnClimbableBlock()) {
+         // Vanilla-equivalent climb movement, derived from the real block state
+         // instead of the suppressed onClimbable() result.
+         LivingEntity entity = (LivingEntity)(Object)this;
+         entity.resetFallDistance();
+         double climbX = Mth.clamp(movement.x, -0.15D, 0.15D);
+         double climbZ = Mth.clamp(movement.z, -0.15D, 0.15D);
+         double climbY = Math.max(movement.y, -0.15D);
+         if (climbY < 0.0D
+            && !entity.getInBlockState().is(Blocks.SCAFFOLDING)
+            && entity.isSuppressingSlidingDownLadder()
+            && entity instanceof Player) {
+            climbY = 0.0D;
+         }
+         callback.setReturnValue(new Vec3(climbX, climbY, climbZ));
+         return;
+      }
+
       if (fastClimbModule.canFastClimb()
          && fastClimbModule.speedSetting
             .isAtMinimum()) {
          callback.setReturnValue(movement);
       }
+   }
+
+   /**
+    * Restores the vanilla horizontal-collision climb boost (the 0.2 vertical
+    * clamp) for Phase while the surrounding {@code onClimbable()} call keeps
+    * returning false everywhere else.
+    */
+   @ModifyExpressionValue(
+      method = "handleRelativeFrictionAndCalculateMovement",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;onClimbable()Z")
+   )
+   private boolean restorePhaseClimbBoost(boolean originalClimbable) {
+      if (ClientAccess.isLocalPlayer(this)
+         && velocityModule != null
+         && velocityModule.isAntiClimbPhaseEnabled()) {
+         return originalClimbable || this.cnclient$isStandingOnClimbableBlock();
+      }
+      return originalClimbable;
    }
 
    @ModifyExpressionValue(
