@@ -657,7 +657,7 @@ public class ShaderModule extends Module {
       Setting<Boolean> decoratorRegistered = this.add(new BooleanSetting(new String("Decorator"), false).markAsGroup().markVisibilityDependency());
       this.decoratorSetting = decoratorRegistered;
       this.typeSetting = this.add(new EnumSetting<>(new String("Type"), ShaderModule.TypeChoice.NONE).dependsOn(decoratorRegistered));
-      this.radiusSetting = this.add(new NumberSetting<>(new String("Radius"), 5, 2, 20).dependsOn(decoratorRegistered));
+      this.radiusSetting = this.add(new NumberSetting<>(new String("Radius"), 5, 1, 20).dependsOn(decoratorRegistered));
       this.alphaSetting = this.add(new NumberSetting<>(new String("Alpha"), 1.0F, 0.0F, 1.0F).dependsOn(decoratorRegistered));
       Setting<Boolean> colorsRegistered = this.add(new BooleanSetting(new String("Colors"), false).markAsGroup().markVisibilityDependency());
       this.smoothSetting = this.add(new BooleanSetting(new String("Smooth"), true).dependsOn(colorsRegistered));

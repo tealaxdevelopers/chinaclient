@@ -362,7 +362,7 @@ public class AutoExpModule extends Module {
       super("AutoExp", "Mends your armor for you.", ModuleCategory.COMBAT, new String[0]);
       this.modeSetting = this.add(new EnumSetting<>("Mode", ModeChoice.SILENT));
       this.delaySetting = this.add(new NumberSetting<>("Delay", 2, 0, 5));
-      this.frequencySetting = this.add(new NumberSetting<>("Frequency", 1, 1, 16));
+      this.frequencySetting = this.add(new NumberSetting<>("Frequency", 1, 1, 4));
       this.rotateSetting = this.add(new BooleanSetting("Rotate", false));
       this.airSetting = this.add(new BooleanSetting("Air", true));
       this.inventorySetting = this.add(new BooleanSetting("Inventory", false));

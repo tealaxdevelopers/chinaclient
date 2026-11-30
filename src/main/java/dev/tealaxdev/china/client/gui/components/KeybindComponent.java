@@ -18,8 +18,18 @@ public class KeybindComponent extends AbstractComponent {
    private boolean listening;
 
    @Override
+   public void resetViewState() {
+      if (this.listening) {
+         this.listening = false;
+         ClientContext.getClickGui()
+            .setKeybindListening(false);
+      }
+   }
+
+   @Override
    public void keyPressed(int keyCode) {
       if (!this.listening || !this.moduleRow.isOpen()) {
+         this.resetViewState();
          return;
       }
 
@@ -31,6 +41,8 @@ public class KeybindComponent extends AbstractComponent {
          binding -> binding.withCode(clearBinding ? -1 : keyCode).withMouse(false)
       );
       this.listening = false;
+      ClientContext.getClickGui()
+         .setKeybindListening(false);
       ClientContext.getClickGui()
          .suppressEscapeClose();
    }
@@ -121,6 +133,8 @@ public class KeybindComponent extends AbstractComponent {
             .isOpen()) {
          if (button == 0) {
             this.listening = !this.listening;
+            ClientContext.getClickGui()
+               .setKeybindListening(this.listening);
             return;
          }
 
@@ -129,6 +143,8 @@ public class KeybindComponent extends AbstractComponent {
                binding -> binding.withCode(button).withMouse(true)
             );
             this.listening = !this.listening;
+            ClientContext.getClickGui()
+               .setKeybindListening(this.listening);
             return;
          }
 

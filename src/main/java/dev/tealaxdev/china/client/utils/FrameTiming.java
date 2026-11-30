@@ -39,8 +39,13 @@ public final class FrameTiming implements ClientAccess {
 
       this.framesPerSecond = this.frameExpirationsNanos.size();
 
-      this.lastFrameRate = NANOS_PER_SECOND
-         / (sampledTimeNanos - this.lastFrameTimeNanos);
+      long frameDeltaNanos = sampledTimeNanos - this.lastFrameTimeNanos;
+      // nanoTime can return the same value twice on coarse-resolution timers;
+      // dividing by zero here threw on the render/tick thread and left the
+      // frame rate stuck at its last value.
+      if (frameDeltaNanos > 0L) {
+         this.lastFrameRate = NANOS_PER_SECOND / frameDeltaNanos;
+      }
       this.lastFrameTimeNanos = sampledTimeNanos;
    }
 

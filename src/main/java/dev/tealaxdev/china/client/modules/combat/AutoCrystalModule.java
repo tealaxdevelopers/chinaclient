@@ -196,6 +196,7 @@ public class AutoCrystalModule extends Module {
    private final Setting<Boolean> breakSetting;
    public final Setting<Integer> breakDelaySetting;
    private final Setting<Integer> attackFactorSetting;
+   private final Setting<Boolean> resyncSetting;
    private final Setting<Float> breakRangeSetting;
    private final Setting<Float> breakWallRangeSetting;
    final Setting<Float> minBreakDamageSetting;
@@ -236,6 +237,7 @@ public class AutoCrystalModule extends Module {
    private final Setting<Boolean> pauseMiningSetting;
    private final Setting<Boolean> pauseEatingSetting;
    private final Setting<Boolean> pauseMendingSetting;
+   private final Setting<Float> pauseHealthSetting;
    private final Setting<Boolean> targetingSetting;
    final Setting<Boolean> bossesSetting;
    private final Setting<Float> targetRangeSetting;
@@ -1001,7 +1003,7 @@ public class AutoCrystalModule extends Module {
       }
 
       float scaledPlayerAge = ClientAccess.cnclientMinecraft.player.tickCount;
-      scaledPlayerAge /= 20.0F;
+      scaledPlayerAge /= 100.0F;
       return scaledPlayerAge < this.getInvulnerabilityTimeout();
    }
 
@@ -1098,7 +1100,7 @@ public class AutoCrystalModule extends Module {
          }
       }
 
-      if (!this.forceSuicideSetting.getValue()) {
+      if (this.forceSuicideSetting.getValue()) {
          return false;
       }
 
@@ -1126,6 +1128,10 @@ public class AutoCrystalModule extends Module {
                }
             }
          }
+      }
+
+      if (EntityUtils.getPlayerHealthWithAbsorption() < this.pauseHealthSetting.getValue()) {
+         return true;
       }
 
       if (RotationManager.isMovementSyncEnabled()) {
@@ -2040,6 +2046,10 @@ public class AutoCrystalModule extends Module {
          this.attackRetryTimer.reset();
       }
 
+      if (this.resyncSetting.getValue() && this.isAttackRetryWindowActive(500L)) {
+         return;
+      }
+
       CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
       int crystalId = crystal.getId();
       if (attackManagerSnapshot.attackEntity(crystalId)) {
@@ -2465,7 +2475,7 @@ public class AutoCrystalModule extends Module {
                ClientContext.rotationManager.requestRotation(rotations, 101, false);
             }
 
-            if (this.rotationTimer.hasElapsed(400L)) {
+            if (this.rotationTimer.hasElapsed(500L)) {
                this.placementData.lazySet(null);
 
                this.rotationTarget.lazySet(null);
@@ -2565,6 +2575,7 @@ public class AutoCrystalModule extends Module {
       this.breakSetting = this.add(new BooleanSetting("Break", true).markVisibilityDependency());
       this.breakDelaySetting = this.add(new NumberSetting<>("Delay", 0, 0, 1000).withUnit("ms").dependsOn(this.breakSetting));
       this.attackFactorSetting = this.add(new NumberSetting<>("Factor", 1, 1, 5).dependsOn(this.breakSetting));
+      this.resyncSetting = this.add(new BooleanSetting("Resync", false).dependsOn(this.breakSetting));
       this.breakRangeSetting = this.add(new NumberSetting<>("Range", 6.0F, 0.0F, 6.0F).withUnit("m").dependsOn(this.breakSetting));
       this.breakWallRangeSetting = this.add(new NumberSetting<>("WallRange", 6.0F, 0.0F, 6.0F).withUnit("m").dependsOn(this.breakSetting));
       this.minBreakDamageSetting = this.add(new NumberSetting<>("MinDamage", 3.0F, 0.1F, 20.0F).withUnit("hp").dependsOn(this.breakSetting));
@@ -2604,6 +2615,7 @@ public class AutoCrystalModule extends Module {
       this.pauseMiningSetting = this.add(new BooleanSetting("Mining", false).dependsOn(this.pauseSetting));
       this.pauseEatingSetting = this.add(new BooleanSetting("Eating", false).dependsOn(this.pauseSetting));
       this.pauseMendingSetting = this.add(new BooleanSetting("Mending", false).dependsOn(this.pauseSetting));
+      this.pauseHealthSetting = this.add(new NumberSetting<>("Health", 4.0F, 0.0F, 40.0F).withUnit("hp").dependsOn(this.pauseSetting));
       this.targetingSetting = this.add(new BooleanSetting("Targeting", false).markAsGroup());
       this.targetRangeSetting = this.add(new NumberSetting<>("TargetRange", 12.0F, 1.0F, 16.0F).withUnit("m").dependsOn(this.targetingSetting));
       this.crystalRangeSetting = this.add(new NumberSetting<>("CrystalRange", 8.0F, 0.1F, 12.0F).withUnit("m").dependsOn(this.targetingSetting));

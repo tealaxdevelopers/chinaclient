@@ -39,7 +39,10 @@ public final class StringSetSetting extends SetSetting<String> {
          while (entries.hasNext()) {
             JsonElement entry = (JsonElement)entries.next();
             String text = entry.getAsString();
-            values.add(text);
+            // Normalize exactly like parseEntry()/formatEntry() do. Otherwise a
+            // config holding "Death" never matches containsParsedEntry("death")
+            // and the command path adds a duplicate lowercase entry.
+            values.add(this.parseEntry(text));
          }
       }
    }

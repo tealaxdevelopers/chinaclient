@@ -372,7 +372,7 @@ public class AntiPhaseModule extends Module {
       Predicate bannerVisibility = unused -> this.materialSetting.getValue() == AntiPhaseMaterialChoice.ITEMFRAME;
       this.bannerSetting = this.add(new BooleanSetting("Banner", false, bannerVisibility));
       this.rangeSetting = this.add(new NumberSetting<>("Range", 4.5F, 0.1F, 6.0F));
-      this.delaySetting = this.add(new NumberSetting<>("Delay", 100, 50, 250).withUnit("ms"));
+      this.delaySetting = this.add(new NumberSetting<>("Delay", 50, 0, 250).withUnit("ms"));
       this.blocksPerTickSetting = this.add(new NumberSetting<>("BPT", 6, 1, 6));
       this.rotateSetting = this.add(new BooleanSetting("Rotate", false));
       this.noCrawlSetting = this.add(new BooleanSetting("NoCrawl", false));

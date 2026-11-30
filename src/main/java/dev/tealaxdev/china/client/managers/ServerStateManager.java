@@ -238,6 +238,22 @@ public final class ServerStateManager implements ClientAccess {
       this.footerLatencyMillis = 0;
       this.peakLatencyMillis = 0;
       this.peakLatencyTimer.setTime(-1L);
+      // Everything below belongs to one connection. Without the reset a stale
+      // sprint/sneak flag cancels the first matching packet on the next server
+      // and old telemetry feeds timers until fresh packets finally arrive.
+      this.serverSprinting = false;
+      this.serverSneaking = false;
+      this.teleportId = 0;
+      this.lastPacketMillis = 0L;
+      this.lastEntityPacketMillis = 0L;
+      this.lastTimeUpdateMillis = 0L;
+      this.inEnd = false;
+      this.latestTickRate = 0.0F;
+      this.averageTickRate = 0.0F;
+      this.tickRateSamples.clear();
+      this.setbackTimer.reset();
+      this.teleportAckTimer.reset();
+      this.packetFlowTimer.reset();
    }
 
    private void recordReceivedPacket(Packet packet) {

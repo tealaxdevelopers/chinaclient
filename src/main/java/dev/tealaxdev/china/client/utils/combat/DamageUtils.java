@@ -230,9 +230,7 @@ public final class DamageUtils implements ClientAccess {
             }
          }
          if (assumeBestArmor) {
-            float armorUnitsAsFloat = assumedArmorUnits;
-            float assumedArmorFraction = armorUnitsAsFloat / 4.0F;
-            protectionScore = (int)(assumedArmorFraction * 20.0F);
+            protectionScore = 20;
          }
       }
       if (protectionScore > 20) {

@@ -118,20 +118,19 @@ public abstract class GuiGraphicsMixin {
          return;
       }
       this.renderingPreviewItemCount = true;
-//#if MC_1_21_11
-      this.renderItemCount(font, stack, x, y, ChatFormatting.RED + "0");
-//#else
       try {
+//#if MC_1_21_11
+         this.renderItemCount(font, stack, x, y, ChatFormatting.RED + "0");
+//#else
          this.itemCount(font, stack, x, y, ChatFormatting.RED + "0");
+//#endif
       } finally {
+         // Same guard in both branches: an exception in the recursive count
+         // render must not leave the instance permanently flagged and disable
+         // every later 0-count preview.
          this.renderingPreviewItemCount = false;
       }
-//#endif
       callback.cancel();
-//#if MC_1_21_11
-      this.renderingPreviewItemCount = false;
-//#else
-//#endif
    }
 
 //#if MC_1_21_11

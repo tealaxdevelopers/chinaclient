@@ -133,15 +133,15 @@ public final class CrystalPlacementValidator implements ClientAccess {
 
       AABB spaceBounds = new AABB(crystalSpace);
       int spaceY = crystalSpace.getY();
-      int hitboxHeight;
+      double hitboxHeight;
 //#if MC_1_21_11
       if (this.lowerHitbox) {
 //#else
       if (this.lowerHitbox || this.exactServerHitbox) {
 //#endif
-         hitboxHeight = 1;
+         hitboxHeight = 0.9D;
       } else {
-         hitboxHeight = 2;
+         hitboxHeight = 2.0D;
       }
 
       double top = spaceY + hitboxHeight;
@@ -187,7 +187,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
             entityBounds = BoundingBoxUtils.getInterpolationBounds(((LivingEntity)entity));
             if (this.expandMovingPlayers) {
                if (!((PlayerState)entity).cnclient$isNextToWall()) {
-                  entityBounds = entityBounds.inflate(0.0001D, 0.0, 0.0001D);
+                  entityBounds = entityBounds.inflate(0.01D, 0.0, 0.01D);
                }
             }
 

@@ -23,7 +23,13 @@ public class KeyboardHandlerMixin {
    @Final
    private Minecraft minecraft;
 
-   @Inject(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V", shift = Shift.BEFORE), cancellable = true)
+   // KeyboardHandler.keyPress() contains FOUR KeyMapping.set calls in both
+   // 26.1.2 and 1.21.11: (0) screen keyPressed consumed, (1) debug overlay
+   // toggle, (2) F3 modifier release, (3) the real key-down + KeyMapping.click.
+   // Without an ordinal Mixin injects into *all* of them, so one physical key
+   // press posted InputPressEvent up to four times and every extra cancel()
+   // fought the real press. Pin the last one: the only one that sets true.
+   @Inject(method = "keyPress", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V", ordinal = 3, shift = Shift.BEFORE), cancellable = true)
    private void postKeyPressEvent(
       long windowHandle, int action, KeyEvent keyEvent, CallbackInfo callback
    ) {

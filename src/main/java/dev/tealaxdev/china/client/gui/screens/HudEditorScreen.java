@@ -102,8 +102,14 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
          );
 
          for (HudAnchorGroup group : anchorGroups) {
+            if (group == freeGroup) {
+               continue;
+            }
             for (Object widgetElement : group.getWidgets()) {
                HudWidgetRenderer otherWidget = (HudWidgetRenderer)widgetElement;
+               if (otherWidget == widget) {
+                  continue;
+               }
                if (otherWidget.getBounds()
                   .intersects(
                      widget.getBounds()
@@ -186,8 +192,10 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
                            == widget.getWidgetModule()
                      ))
                      .findFirst()
-                     .orElseThrow());
-                  moduleRow.toggleOpen();
+                     .orElse(null));
+                  if (moduleRow != null) {
+                     moduleRow.toggleOpen();
+                  }
                }
             }
          }
@@ -504,6 +512,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    @Override
    public void onClose() {
       super.onClose();
+      ResizableHudWidgetRenderer.clearActiveResize();
       if (this.draggingWidget) {
          ((HudWidgetRenderer)this.getAnchorGroup(HudAnchor.NONE)
                .getWidgets()

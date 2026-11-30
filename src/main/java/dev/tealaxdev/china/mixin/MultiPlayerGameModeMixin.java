@@ -80,7 +80,14 @@ public class MultiPlayerGameModeMixin {
 //#endif
       at = @At(
          value = "INVOKE",
+         // handleContainerInput/handleInventoryMouseClick has TWO HashedStack.create
+         // calls in both 26.1.2 and 1.21.11: the first is inside the per-slot
+         // hash loop, the second hashes the carried stack right before the
+         // ServerboundContainerClickPacket is built. Without an ordinal Mixin
+         // injects at both, so AfterStackHash fired twice per click and NoSlow's
+         // strict inventory mode queued/replayed the click a second time.
          target = "Lnet/minecraft/network/HashedStack;create(Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/network/HashedPatchMap$HashGenerator;)Lnet/minecraft/network/HashedStack;",
+         ordinal = 1,
          shift = Shift.AFTER
       ),
       cancellable = true

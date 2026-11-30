@@ -311,7 +311,11 @@ public class RotationLockModule extends Module {
                }
             }
             if (difference - offset >= -50.0F) {
-               candidate = Mth.wrapDegrees(movementYaw - difference - offset);
+               // Mirror of the +offset branch above: step *towards* the target
+               // yaw from movementYaw. Negating difference here searched the
+               // opposite side of the movement direction and could pick a
+               // rotation up to ~100 degrees away from the locked target.
+               candidate = Mth.wrapDegrees(movementYaw + difference - offset);
                if (this.isDirectionClear(candidate, pitch)) {
                   return candidate;
                }

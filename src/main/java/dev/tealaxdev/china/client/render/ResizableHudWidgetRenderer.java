@@ -165,24 +165,29 @@ public class ResizableHudWidgetRenderer extends HudWidgetRenderer {
       }
 
       float[] dimensions = this.getDimensions();
+      float handleSize = 5.0F * this.getScale();
       float right = this.getX()
          + Math.max(
             dimensions[0],
-            4.0F
+            handleSize
          );
       float bottom = this.getY()
          + Math.max(
             dimensions[1],
-            4.0F
+            handleSize
          );
       return mouseX
             >= right
-               - 5.0F
+               - handleSize
          && mouseX <= right
          && mouseY
             >= bottom
-               - 5.0F
+               - handleSize
          && mouseY <= bottom;
+   }
+
+   public static void clearActiveResize() {
+      activeResizeRenderer = null;
    }
 
    public void enableResizing(HudWidgetModule widget) {

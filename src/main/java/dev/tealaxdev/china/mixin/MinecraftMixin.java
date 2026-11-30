@@ -105,19 +105,20 @@ public class MinecraftMixin {
       if (!shutdownSaveStarted
          && ClientContext.configurationManager != null) {
          shutdownSaveStarted = true;
-//#if MC_1_21_11
-         uiModule.disable();
-//#else
+         // MixinModuleBindings starts out null and is filled in during
+         // initializeClient(); a shutdown before that point must not NPE.
          if (uiModule != null) {
             uiModule.disable();
          }
-//#endif
          ClientContext.configurationManager
             .save();
       }
    }
 
-   @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;close()V"))
+   // Notify listeners before vanilla tears down the connection/level. Modules
+   // such as Freecam restore player state in this event; once close() ran the
+   // player may already be gone and the cleanup silently no-ops.
+   @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At("HEAD"))
    public void postDisconnectEvent(
       Screen screen, boolean ignoredDisconnectFlag1, boolean ignoredDisconnectFlag2, CallbackInfo callback
    ) {

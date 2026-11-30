@@ -55,14 +55,17 @@ import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 
 public final class ClientInitializer {
-   private boolean managersInitialized;
-   private boolean clientInitialized;
+   // onGameRegistriesComponentsBound() may run on a registry worker while the
+   // client initializer is still publishing services. volatile + the shared
+   // monitor give every reader a complete, up-to-date ClientContext.
+   private volatile boolean managersInitialized;
+   private volatile boolean clientInitialized;
 //#if MC_1_21_11
 //#else
    private boolean deferredReloadDone;
 //#endif
 
-   public void initialize() {
+   public synchronized void initialize() {
 //#if MC_1_21_11
       // Only Linux needs AWT forced into headless mode here (font enumeration
       // probes the X server before a display exists). Forcing it on Windows
@@ -129,7 +132,7 @@ public final class ClientInitializer {
       CNClient.LOGGER.info("cnclient main initialization completed.");
    }
 
-   public void initializeClient() {
+   public synchronized void initializeClient() {
       requireEnvironment();
       if (!this.managersInitialized) {
          throw new IllegalStateException("cnclient client initialization requires the main phase.");

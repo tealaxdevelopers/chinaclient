@@ -93,9 +93,13 @@ public class WebhookNotifsModule extends Module {
       // survives into the next session the first unrelated batch gets an
       // @everyone mention it never earned.
       this.pingPending = false;
-      if (this.disconnectSetting.getValue() && this.lastServer != null) {
-         this.enqueueLines(("You have been disconnected from " + this.lastServer.ip + "!").split("\n"));
-         this.lastServer = null;
+      String disconnectedServerAddress = this.lastServer == null ? null : this.lastServer.ip;
+      // Always drop the old server. If the notification setting is off at
+      // disconnect time, keeping it would let a later enable report the stale
+      // address on the next disconnect.
+      this.lastServer = null;
+      if (this.disconnectSetting.getValue() && disconnectedServerAddress != null) {
+         this.enqueueLines(("You have been disconnected from " + disconnectedServerAddress + "!").split("\n"));
       }
    }
 

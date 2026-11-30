@@ -293,14 +293,21 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
          .forEach(row -> row.mouseClicked(mouseX, mouseY, button));
       if (this.isMouseOver(mouseX, mouseY)) {
          if (button == 0) {
-            this.setting
-               .setValue(
-                  this.nextValue()
-               );
-            this.selectedIndex = (
-                  this.selectedIndex + 1
-               )
-               % Math.max(this.selectableValueCount, 1);
+            E next = this.nextValue();
+            this.setting.setValue(next);
+            // selectedIndex dropdown'daki secilebilir sirayi tutar; gizli
+            // enum sabitleri atlandigi icin eski artim metodu gostergeyi
+            // gercek degerden ayiriyordu.
+            int index = 0;
+            for (E candidate : next.getDeclaringClass().getEnumConstants()) {
+               if (candidate == next) {
+                  this.selectedIndex = index;
+                  break;
+               }
+               if (!ExperimentalFeatures.isEnumConstantHidden(candidate)) {
+                  index++;
+               }
+            }
          }
 
          if (button == 1) {

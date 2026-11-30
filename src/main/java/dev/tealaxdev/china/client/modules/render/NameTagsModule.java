@@ -1176,7 +1176,7 @@ public class NameTagsModule extends Module {
 //#endif
    public NameTagsModule() {
       super("NameTags", "Draws advanced nametags for living entities.", ModuleCategory.RENDER, new String[0]);
-      this.rangeSetting = this.add(new NumberSetting<>("Range", 300, 1, 300).withUnit("m"));
+      this.rangeSetting = this.add(new NumberSetting<>("Range", 60, 1, 300).withUnit("m"));
       this.scaleSetting = this.add(new NumberSetting<>("Scale", 1.2F, 0.1F, 3.0F));
       this.infoSetting = this.add(new BooleanSetting("Info", true).markAsGroup());
       this.nameSetting = this.add(new BooleanSetting("Name", true, ignored -> {

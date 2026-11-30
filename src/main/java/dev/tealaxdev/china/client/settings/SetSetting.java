@@ -47,6 +47,10 @@ public abstract class SetSetting<E> extends Setting<Set<E>> {
       values.clear();
       Collection<E> defaults = this.getDefaultValue();
       values.addAll(defaults);
+      // Setting.reset() notifies listeners through setValue(); this override
+      // mutates the live set in place, so it must fire the callback itself or
+      // registered change handlers silently miss every reset.
+      this.runChangeCallback();
    }
 
    public abstract E parseEntry(String text);

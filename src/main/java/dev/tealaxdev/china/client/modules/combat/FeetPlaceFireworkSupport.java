@@ -37,11 +37,27 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class FeetPlaceFireworkSupport implements ClientAccess {
-   private final Map pendingFireworks = new HashMap();
+   private final Map<BlockPos, PendingFirework> pendingFireworks = new HashMap<>();
    private final Map itemSpawnTimes = new HashMap();
 
    void onEnable() {
+      this.reset();
+   }
+
+   void reset() {
       this.pendingFireworks.clear();
+      this.itemSpawnTimes.clear();
+   }
+
+   private void prunePendingFireworks(long now) {
+      Iterator<Entry<BlockPos, PendingFirework>> entries = this.pendingFireworks.entrySet().iterator();
+      while (entries.hasNext()) {
+         PendingFirework pending = entries.next().getValue();
+         long lifetime = pending.durationTicks() * 50L + 1000L;
+         if (now - pending.sentAtMillis() > lifetime) {
+            entries.remove();
+         }
+      }
    }
 
    private boolean hasHorizontalNeighbor(BlockPos position, Iterable positions) {
@@ -83,6 +99,7 @@ public final class FeetPlaceFireworkSupport implements ClientAccess {
 
                   long historyPruneTime = now;
                   this.pruneSpawnHistory(historyPruneTime);
+                  this.prunePendingFireworks(now);
 
                   BlockPos position = this.selectFireworkPosition();
                   if (position != null) {

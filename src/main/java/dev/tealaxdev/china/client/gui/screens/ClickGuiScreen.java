@@ -65,6 +65,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    private final ElapsedTimer searchCursorTimer = new ElapsedTimer();
    public EditBox searchBox;
    private String searchCompletion;
+   private boolean keybindListening;
    public List openModuleComponents = new ArrayList();
 
    private void handleSecretSequence(int keyCode) {
@@ -112,7 +113,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          case GLFW.GLFW_KEY_F:
             if (isControlDown()) {
                if (this.searchBox.isFocused()) {
-                  this.reset();
+                  this.clearSearch();
                } else {
                   this.setInitialFocus(this.searchBox);
                }
@@ -120,6 +121,9 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
             break;
          case GLFW.GLFW_KEY_ENTER:
          case GLFW.GLFW_KEY_KP_ENTER:
+            if (!this.searchBox.isFocused()) {
+               break;
+            }
             boolean foundModule = false;
             for (Panel panel : this.panels) {
                for (Object childEntry : panel.getChildren()) {
@@ -134,6 +138,9 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                         moduleComponent.setOpen(
                            true
                         );
+                        if (!this.openModuleComponents.contains(moduleComponent)) {
+                           this.openModuleComponents.add(moduleComponent);
+                        }
                         moduleComponent.startSearchHighlight();
                         foundModule = true;
                         break;
@@ -145,7 +152,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                }
             }
 
-            this.reset();
+            this.clearSearch();
             break;
          case GLFW.GLFW_KEY_TAB:
             if (this.searchBox.isFocused()) {
@@ -238,8 +245,21 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       super.reset();
       this.setFocused(null);
       this.searchBox.setFocused(false);
+      this.searchCompletion = "";
+   }
+
+   private void clearSearch() {
+      this.reset();
       this.searchBox.setValue("");
       this.searchBox.setSuggestion("");
+   }
+
+   public void setKeybindListening(boolean listening) {
+      this.keybindListening = listening;
+   }
+
+   public boolean isKeybindListening() {
+      return this.keybindListening;
    }
 
    @Override
@@ -266,21 +286,16 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       this.drawSearchDimmer(poseStack);
       int fontHeight = FontRenderer.INSTANCE
          .getHeight();
-      if (this.openModuleComponents.size()
-         >= (3)) {
-         ((ModuleComponent)this.openModuleComponents.getFirst())
-            .setOpen(
-               false
-            );
-      }
-
       this.openModuleComponents.removeIf((java.util.function.Predicate<dev.tealaxdev.china.client.gui.components.ModuleComponent>)ModuleComponent::isClosed);
+      while (this.openModuleComponents.size() > 3) {
+         ModuleComponent oldest = (ModuleComponent)this.openModuleComponents.remove(0);
+         oldest.setOpen(false);
+      }
       if (this.searchBox.isFocused()) {
          FontRenderer fontRenderer = FontRenderer.INSTANCE;
          String searchText = this.searchBox.getValue();
          String completionText = this.searchCompletion;
          float searchTextWidth = fontRenderer.getWidth(searchText + completionText + "_");
-         completionText = this.searchBox.getValue();
          String completionFormatting = String.valueOf(ChatFormatting.GRAY);
          String completionSuffix = this.searchCompletion;
          String cursor = this.getSearchCursor();
@@ -346,6 +361,9 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    @Override
    public void init() {
       super.init();
+      String previousSearch = this.searchBox == null ? "" : this.searchBox.getValue();
+      boolean searchWasFocused = this.searchBox != null && this.searchBox.isFocused();
+      this.clearWidgets();
       this.searchCompletion = "";
       this.searchBox = new EditBox(
          ClientAccess.cnclientMinecraft.font,
@@ -370,7 +388,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                         && !(module instanceof HudWidgetModule)
                         && module.getName().toLowerCase(Locale.ROOT).startsWith(TextUtils.normalizeKeyboardLayout(searchText.toLowerCase(Locale.ROOT)))) {
                         this.searchCompletion = module.getName()
-                           .substring(this.searchBox.getCursorPosition());
+                           .substring(searchText.length());
                         return;
                      }
                   }
@@ -380,23 +398,43 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
             }
          );
       this.addRenderableWidget(this.searchBox);
+      if (!previousSearch.isEmpty()) {
+         this.searchBox.setValue(previousSearch);
+      }
+      if (searchWasFocused) {
+         this.setInitialFocus(this.searchBox);
+      }
+   }
+
+   @Override
+   protected boolean shouldForwardKeyToPanels() {
+      return this.searchBox == null || !this.searchBox.isFocused();
    }
 
    @Override
    public boolean keyPressed(KeyEvent event) {
+      boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
       super.keyPressed(event);
       Keybind toggleKeybind = UIModule.INSTANCE.getKeybind();
       if (toggleKeybind.code()
             == event.key()
          && !toggleKeybind.mouse()
          && this.escapeCloseAllowed
-         && !this.searchBox.isFocused()) {
+         && !searchFocused) {
          this.closeWithTransition();
          return true;
       } else {
-         this.handleSecretSequence(event.key());
+         if (!searchFocused
+            && this.editingSetting == null
+            && !this.keybindListening) {
+            this.handleSecretSequence(event.key());
+         }
          this.handleSearchKey(event.key());
-         this.handlePresetPaste(event.key());
+         if (!searchFocused
+            && this.editingSetting == null
+            && !this.keybindListening) {
+            this.handlePresetPaste(event.key());
+         }
          return true;
       }
    }
@@ -412,6 +450,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
 //#else
    public void open() {
       this.editingSetting = null;
+      this.keybindListening = false;
       this.openModuleComponents.clear();
       for (Panel panel : this.panels) {
          panel.resetViewState();

@@ -326,10 +326,8 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
 
    public FloatBounds getBounds() {
       return FloatBounds.fromPositionAndSize(
-         this.relativeX
-            * ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth(),
-         this.relativeY
-            * ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight(),
+         this.getX(),
+         this.getY(),
          this.dimensions[0],
          this.dimensions[1]
       );

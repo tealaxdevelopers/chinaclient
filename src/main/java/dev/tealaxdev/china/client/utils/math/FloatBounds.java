@@ -47,10 +47,14 @@ public record FloatBounds(
    }
 
    public boolean intersects(FloatBounds other) {
-      return (this.maxX < this.minX || this.maxX > other.minX())
-         && (this.maxY < this.minY || this.maxY > other.minY())
-         && (other.maxX() < other.minX() || other.maxX() > this.minX)
-         && (other.maxY() < other.minY() || other.maxY() > this.minY);
+      if (this.maxX < this.minX || this.maxY < this.minY
+         || other.maxX() < other.minX() || other.maxY() < other.minY()) {
+         return false;
+      }
+      return this.maxX > other.minX()
+         && this.maxY > other.minY()
+         && other.maxX() > this.minX
+         && other.maxY() > this.minY;
    }
 
    public static FloatBounds fromPositionAndSize(

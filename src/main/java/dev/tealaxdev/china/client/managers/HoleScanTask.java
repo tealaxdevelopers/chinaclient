@@ -43,7 +43,7 @@ public final class HoleScanTask implements Runnable {
                   if (hole != null) {
                      holes.add(hole);
                      AABB bounds = hole.bounds();
-                     this.addCoveredPositions(coveredPositions, bounds);
+                     this.addCoveredPositions(coveredPositions, bounds, hole.trapped());
                   }
                }
             }
@@ -63,26 +63,36 @@ public final class HoleScanTask implements Runnable {
 
    @Override
    public void run() {
-      try {
-         this.scanNearbyHoles();
-      } catch (Throwable failure) {
-         if (!this.failureLogged) {
-            this.failureLogged = true;
-            LOGGER.warn("Hole scan failed; keeping the previous hole list", failure);
-         }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null) {
+         return;
       }
+      // Chunk lookups are only safe on the client thread. The scheduler is just
+      // a timer here; the actual scan is marshalled onto the render thread.
+      minecraft.execute(() -> {
+         try {
+            this.scanNearbyHoles();
+         } catch (Throwable failure) {
+            if (!this.failureLogged) {
+               this.failureLogged = true;
+               LOGGER.warn("Hole scan failed; keeping the previous hole list", failure);
+            }
+         }
+      });
    }
 
-   private void addCoveredPositions(Set<Long> positions, AABB bounds) {
+   private void addCoveredPositions(Set<Long> positions, AABB bounds, boolean trapped) {
       for (int x = (int)bounds.minX; x < (int)bounds.maxX; x++) {
          for (int z = (int)bounds.minZ; z < (int)bounds.maxZ; z++) {
             int y = (int)bounds.minY;
             long floorPosition = BlockPos.asLong(x, y, z);
             positions.add(floorPosition);
             positions.add(BlockPos.asLong(x, (int)bounds.minY + 1, z));
-            int topY = (int)bounds.minY;
-            topY += 2;
-            positions.add(BlockPos.asLong(x, topY, z));
+            if (trapped) {
+               int topY = (int)bounds.minY;
+               topY += 2;
+               positions.add(BlockPos.asLong(x, topY, z));
+            }
          }
       }
    }

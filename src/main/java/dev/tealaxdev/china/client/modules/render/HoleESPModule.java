@@ -221,7 +221,7 @@ public class HoleESPModule extends Module {
       this.lineWidthSetting = this.add(new NumberSetting<>(new String("LineWidth"), 1.0F, 0.1F, 3.0F));
       this.heightSetting = this.add(new NumberSetting<>(new String("Height"), 0.0F, -1.0F, 1.0F).withUnit(new String("m")));
       String radiusKey = new String("Radius");
-      this.radiusSetting = this.add(new NumberSetting<>(radiusKey, 10, 1, 16).withUnit(new String("m")));
+      this.radiusSetting = this.add(new NumberSetting<>(radiusKey, 10, 1, 32).withUnit(new String("m")));
       this.bloomSetting = this.add(new BooleanSetting(new String("Bloom"), false));
       this.hideOwnSetting = this.add(new BooleanSetting(new String("HideOwn"), false));
       this.fadeSetting = this.add(new BooleanSetting(new String("Fade"), false).markVisibilityDependency());

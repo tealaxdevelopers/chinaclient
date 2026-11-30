@@ -74,15 +74,6 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
 
          if (!(resistance < 600.0F)) {
             if (this.canMinePosition(eyePosition)) {
-               BlockPos feetPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
-
-               BlockState feetState = ClientAccess.cnclientMinecraft.level.getBlockState(feetPosition);
-               if (!feetState.isAir()) {
-                  if (!this.canMinePosition(feetPosition)) {
-                     return null;
-                  }
-               }
-
                return eyePosition;
             }
          }

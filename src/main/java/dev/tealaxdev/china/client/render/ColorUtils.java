@@ -247,8 +247,12 @@ public final class ColorUtils {
    }
 
    public static int toArgb(Color color, float alpha) {
+      // A negative alpha used to survive as -1 and get masked to 255 by
+      // packArgb, turning a fully transparent request fully opaque. Clamp
+      // both ends before the int conversion.
+      int packedAlpha = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
       return packArgb(
-         color.getRed(), color.getGreen(), color.getBlue(), (int)Math.min(alpha * 255.0F, 255.0F)
+         color.getRed(), color.getGreen(), color.getBlue(), packedAlpha
       );
    }
 

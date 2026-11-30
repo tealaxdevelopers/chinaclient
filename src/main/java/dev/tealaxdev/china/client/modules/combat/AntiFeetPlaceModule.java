@@ -80,7 +80,8 @@ public class AntiFeetPlaceModule extends Module {
          return true;
       }
 
-      BlockPos miningPosition = sm.getMiningPos() != null ? sm.getMiningPos() : sm.getRebreakPos();
+      BlockPos currentMiningPosition = sm.getMiningPos();
+      BlockPos miningPosition = currentMiningPosition != null ? currentMiningPosition : sm.getRebreakPos();
       if (miningPosition == null) {
          return true;
       }
@@ -114,7 +115,8 @@ public class AntiFeetPlaceModule extends Module {
             return;
          }
 
-         BlockPos miningPosition = sm.getMiningPos() != null ? sm.getMiningPos() : sm.getRebreakPos();
+         BlockPos currentMiningPosition = sm.getMiningPos();
+         BlockPos miningPosition = currentMiningPosition != null ? currentMiningPosition : sm.getRebreakPos();
          if (miningPosition == null) {
             return;
          }

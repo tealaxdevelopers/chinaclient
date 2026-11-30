@@ -42,41 +42,43 @@ import dev.tealaxdev.china.client.modules.render.TooltipsModule;
  * references in this plain class makes both sides use the same fields.
  */
 public final class MixinModuleBindings {
-   public static NoSlowModule noslow = ClientContext.getModule(NoSlowModule.class);
-   public static TooltipsModule tooltipsModule = ClientContext.getModule(TooltipsModule.class);
-   public static NoSlowModule noSlowModule = ClientContext.getModule(NoSlowModule.class);
-   public static ElytraFlyModule elytraFlyModule = ClientContext.getModule(ElytraFlyModule.class);
-   public static FreecamModule freecamModule = ClientContext.getModule(FreecamModule.class);
-   public static VelocityModule velocityModule = ClientContext.getModule(VelocityModule.class);
-   public static FreeLookModule freelook = ClientContext.getModule(FreeLookModule.class);
-   public static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   public static AmbienceModule ambience = ClientContext.getModule(AmbienceModule.class);
-   public static ElytraFlyModule efly = ClientContext.getModule(ElytraFlyModule.class);
-   public static NoJumpDelayModule noJumpDelayModule = ClientContext.getModule(NoJumpDelayModule.class);
-   public static JesusModule jesusModule = ClientContext.getModule(JesusModule.class);
-   public static SwingModule swing = ClientContext.getModule(SwingModule.class);
-   public static FastClimbModule fastClimbModule = ClientContext.getModule(FastClimbModule.class);
-   public static HighJumpModule highJumpModule = ClientContext.getModule(HighJumpModule.class);
-   public static ReachModule reach = ClientContext.getModule(ReachModule.class);
-   public static EntityControlModule entityControlModule = ClientContext.getModule(EntityControlModule.class);
-   public static UIModule uiModule = ClientContext.getModule(UIModule.class);
-   public static MultiTaskModule multiTaskModule = ClientContext.getModule(MultiTaskModule.class);
-   public static AutoEatModule autoEatModule = ClientContext.getModule(AutoEatModule.class);
-   public static AntiQuitModule antiQuitModule = ClientContext.getModule(AntiQuitModule.class);
-   public static NoHitDelayModule noHitDelayModule = ClientContext.getModule(NoHitDelayModule.class);
-   public static AutoClickerModule autoClickerModule = ClientContext.getModule(AutoClickerModule.class);
-   public static ArrowsModule arrowsModule = ClientContext.getModule(ArrowsModule.class);
-   public static AutoCrystalModule autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
-   public static DiscordModule discordModule = ClientContext.getModule(DiscordModule.class);
-   public static FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
-   public static GlintModule glintModule = ClientContext.getModule(GlintModule.class);
-   public static ChamsModule chamsGlintModule = ClientContext.getModule(ChamsModule.class);
-   public static ScaffoldModule scaffoldModule = ClientContext.getModule(ScaffoldModule.class);
-   public static SprintModule sprintModule = ClientContext.getModule(SprintModule.class);
-   public static ReachModule reachModule = ClientContext.getModule(ReachModule.class);
-   public static FastWebModule fastWebModule = ClientContext.getModule(FastWebModule.class);
-   public static TridentModule tridentModule = ClientContext.getModule(TridentModule.class);
-   public static ChamsModule chamsModule = ClientContext.getModule(ChamsModule.class);
+   // Written once from initializeClient() but read from the render, packet and
+   // worker threads. volatile publishes the fully constructed module instances.
+   public static volatile NoSlowModule noslow = ClientContext.getModule(NoSlowModule.class);
+   public static volatile TooltipsModule tooltipsModule = ClientContext.getModule(TooltipsModule.class);
+   public static volatile NoSlowModule noSlowModule = ClientContext.getModule(NoSlowModule.class);
+   public static volatile ElytraFlyModule elytraFlyModule = ClientContext.getModule(ElytraFlyModule.class);
+   public static volatile FreecamModule freecamModule = ClientContext.getModule(FreecamModule.class);
+   public static volatile VelocityModule velocityModule = ClientContext.getModule(VelocityModule.class);
+   public static volatile FreeLookModule freelook = ClientContext.getModule(FreeLookModule.class);
+   public static volatile NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+   public static volatile AmbienceModule ambience = ClientContext.getModule(AmbienceModule.class);
+   public static volatile ElytraFlyModule efly = ClientContext.getModule(ElytraFlyModule.class);
+   public static volatile NoJumpDelayModule noJumpDelayModule = ClientContext.getModule(NoJumpDelayModule.class);
+   public static volatile JesusModule jesusModule = ClientContext.getModule(JesusModule.class);
+   public static volatile SwingModule swing = ClientContext.getModule(SwingModule.class);
+   public static volatile FastClimbModule fastClimbModule = ClientContext.getModule(FastClimbModule.class);
+   public static volatile HighJumpModule highJumpModule = ClientContext.getModule(HighJumpModule.class);
+   public static volatile ReachModule reach = ClientContext.getModule(ReachModule.class);
+   public static volatile EntityControlModule entityControlModule = ClientContext.getModule(EntityControlModule.class);
+   public static volatile UIModule uiModule = ClientContext.getModule(UIModule.class);
+   public static volatile MultiTaskModule multiTaskModule = ClientContext.getModule(MultiTaskModule.class);
+   public static volatile AutoEatModule autoEatModule = ClientContext.getModule(AutoEatModule.class);
+   public static volatile AntiQuitModule antiQuitModule = ClientContext.getModule(AntiQuitModule.class);
+   public static volatile NoHitDelayModule noHitDelayModule = ClientContext.getModule(NoHitDelayModule.class);
+   public static volatile AutoClickerModule autoClickerModule = ClientContext.getModule(AutoClickerModule.class);
+   public static volatile ArrowsModule arrowsModule = ClientContext.getModule(ArrowsModule.class);
+   public static volatile AutoCrystalModule autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
+   public static volatile DiscordModule discordModule = ClientContext.getModule(DiscordModule.class);
+   public static volatile FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
+   public static volatile GlintModule glintModule = ClientContext.getModule(GlintModule.class);
+   public static volatile ChamsModule chamsGlintModule = ClientContext.getModule(ChamsModule.class);
+   public static volatile ScaffoldModule scaffoldModule = ClientContext.getModule(ScaffoldModule.class);
+   public static volatile SprintModule sprintModule = ClientContext.getModule(SprintModule.class);
+   public static volatile ReachModule reachModule = ClientContext.getModule(ReachModule.class);
+   public static volatile FastWebModule fastWebModule = ClientContext.getModule(FastWebModule.class);
+   public static volatile TridentModule tridentModule = ClientContext.getModule(TridentModule.class);
+   public static volatile ChamsModule chamsModule = ClientContext.getModule(ChamsModule.class);
 
    private MixinModuleBindings() {
    }

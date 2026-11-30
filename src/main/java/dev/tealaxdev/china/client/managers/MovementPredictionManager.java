@@ -76,6 +76,9 @@ public final class MovementPredictionManager implements ClientAccess {
    @EventHandler
    private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
       this.playerPredictions.clear();
+      // A position from the previous level must never be subtracted from the
+      // first tick on the next server (it produces a huge phantom motion).
+      this.previousPlayerPosition = null;
    }
 
    public synchronized AABB getPredictedBoundingBox(Player player, int tickIndex) {

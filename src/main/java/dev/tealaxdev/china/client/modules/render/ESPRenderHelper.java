@@ -19,7 +19,9 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse.BodyHandlers;
 import java.time.Duration;
 import java.time.temporal.ChronoUnit;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -49,7 +51,10 @@ import net.minecraft.world.level.material.MapColor.Brightness;
 import net.minecraft.world.phys.Vec3;
 public class ESPRenderHelper implements ClientAccess {
    private final ESPModule module;
-   protected final HashMap<UUID, String> ownerNames = new HashMap<>();
+   // Read on the render thread, written by the HTTP lookup worker. A plain
+   // HashMap races here (torn table / stale entries); compound check-then-act
+   // below is synchronized on the same map instance.
+   protected final Map<UUID, String> ownerNames = Collections.synchronizedMap(new HashMap<>());
 
    public boolean hasStorageTargets() {
       return this.module.chestsSetting.getValue()
@@ -81,16 +86,22 @@ public class ESPRenderHelper implements ClientAccess {
          }
       }
       if (ownerUuid != null) {
-         Player ownerPlayer = ClientAccess.cnclientMinecraft.level.getPlayerByUUID(ownerUuid);
+         ClientLevel ownerLevel = ClientAccess.cnclientMinecraft.level;
+         Player ownerPlayer = ownerLevel != null ? ownerLevel.getPlayerByUUID(ownerUuid) : null;
          if (ownerPlayer != null) {
             String ownerName = ownerPlayer.getGameProfile().name();
-            this.ownerNames.putIfAbsent(ownerUuid, ownerName);
+            synchronized (this.ownerNames) {
+               this.ownerNames.putIfAbsent(ownerUuid, ownerName);
+            }
             return ownerName;
          }
-         if (this.ownerNames.containsKey(ownerUuid)) {
-            return this.ownerNames.get(ownerUuid);
+         synchronized (this.ownerNames) {
+            if (this.ownerNames.containsKey(ownerUuid)) {
+               return this.ownerNames.get(ownerUuid);
+            }
+            // null is the "lookup requested" marker, same as the reference.
+            this.ownerNames.put(ownerUuid, null);
          }
-         this.ownerNames.put(ownerUuid, null);
          UUID requestedUuid = ownerUuid;
          ClientAccess.executorService.submit(() -> this.fetchOwnerName(requestedUuid));
       }
@@ -132,7 +143,9 @@ public class ESPRenderHelper implements ClientAccess {
             httpClient.sendAsync(request, BodyHandlers.ofString()).orTimeout(15L, TimeUnit.SECONDS).join().body()
          ).getAsJsonObject();
          if (profileJson.has("name")) {
-            this.ownerNames.put(ownerUuid, profileJson.get("name").getAsString());
+            synchronized (this.ownerNames) {
+               this.ownerNames.put(ownerUuid, profileJson.get("name").getAsString());
+            }
          }
       } catch (Exception ignoredLookupFailure) {
       }

@@ -65,7 +65,7 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
 
       AABB boundsSnapshot = ClientAccess.cnclientMinecraft.player.getBoundingBox();
       double playerY = ClientAccess.cnclientMinecraft.player.getY();
-      AABB insetBounds = boundsSnapshot.setMaxY(playerY).deflate(0.0, -1.0D, 0.0);
+      AABB insetBounds = boundsSnapshot.setMaxY(playerY);
 
       List<BlockPos> occupiedPositions = BlockPos.betweenClosedStream(insetBounds)
          .map(BlockPos::immutable).filter(occupiedPosition -> {
@@ -74,7 +74,7 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
             return level.getBlockState(occupiedPosition).getBlock().getExplosionResistance() >= 6e+02F;
          }).toList();
 
-      return occupiedPositions.size() <= (2) && occupiedPositions.contains(position);
+      return occupiedPositions.size() == 1 && occupiedPositions.contains(position);
    }
 
    private boolean hasAdjacentCrystalBase(BlockPos position) {
@@ -240,13 +240,13 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
                AABB blockBounds = new AABB(position);
 
                if (boundsSnapshot.intersects(blockBounds)) {
-                  return 9999.0D;
+                  return -9999.0D;
                }
 
                LocalPlayer occupiedPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
 
                if (PlayerStateUtils.getSurroundPositions(occupiedPlayerSnapshot).contains(position)) {
-                  return 999.0D;
+                  return -999.0D;
                }
 
                boolean hasCrystalBase = false;

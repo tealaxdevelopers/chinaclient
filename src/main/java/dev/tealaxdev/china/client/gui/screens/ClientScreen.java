@@ -280,34 +280,39 @@ public class ClientScreen extends Screen implements ClientAccess {
          event.buttonInfo()
       );
       boolean handledByScreen = super.mouseClicked(event, doubleClick);
-      Panel draggedPanel = null;
+      Panel clickedPanel = null;
 
+      // Referansta oldugu gibi sadece en ustteki carpisan panel tiklamayi alir;
+      // arkadaki panellerin ayni satiri birlikte degistirmesini engeller.
       for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
          Panel panel = this.panels
             .get(panelIndex);
          if (panel.isMouseOverHeader(event.x(), event.y())
-            && event.button() == 0
-            && draggedPanel == null) {
-            draggedPanel = panel;
-            panel.setDragging(true);
-            panel.dragOffsetX = (int)(
+            || panel.isMouseOver(event.x(), event.y())) {
+            clickedPanel = panel;
+            break;
+         }
+      }
+
+      if (clickedPanel != null) {
+         if (clickedPanel.isMouseOverHeader(event.x(), event.y())
+            && event.button() == 0) {
+            clickedPanel.setDragging(true);
+            clickedPanel.dragOffsetX = (int)(
                event.x()
-                  - panel.getX()
+                  - clickedPanel.getX()
             );
-            panel.dragOffsetY = (int)(
+            clickedPanel.dragOffsetY = (int)(
                event.y()
-                  - panel.getY()
+                  - clickedPanel.getY()
             );
          }
 
-         panel.mouseClicked(
+         clickedPanel.mouseClicked(
             event.x(), event.y(), event.button()
          );
-      }
-
-      if (draggedPanel != null) {
-         this.panels.remove(draggedPanel);
-         this.panels.add(draggedPanel);
+         this.panels.remove(clickedPanel);
+         this.panels.add(clickedPanel);
       }
 
       this.reset();
@@ -396,13 +401,19 @@ public class ClientScreen extends Screen implements ClientAccess {
       }
    }
 
+   protected boolean shouldForwardKeyToPanels() {
+      return true;
+   }
+
    @Override
    public boolean keyPressed(KeyEvent event) {
       this.escapeCloseAllowed = true;
 
-      for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
-         this.panels.get(panelIndex)
-            .keyPressed(event.key());
+      if (this.shouldForwardKeyToPanels()) {
+         for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
+            this.panels.get(panelIndex)
+               .keyPressed(event.key());
+         }
       }
 
       if (event.key() == GLFW.GLFW_KEY_ESCAPE && this.escapeCloseAllowed) {

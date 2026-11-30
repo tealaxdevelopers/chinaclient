@@ -115,17 +115,18 @@ public final class MathUtils implements ClientAccess {
 
       double scaleWorkValue = ((Integer)fovOption.get()).intValue();
       double fovScale = scaleWorkValue / 110.0D;
-      double cappedScale = Math.min(1.0D, scale);
       if (fovScale < 1.0D) {
          fovScale = 1.0D;
       }
 
-      if (distance <= 10.0D * (scale > 1.0D ? 1.0D / scale : scale)) {
-         return cappedScale * fovScale;
-      }
-
-      scaleWorkValue = distance * scale * fovScale;
-      return scaleWorkValue * 0.1D / cappedScale;
+      // Reference (PingSpoofHelper.get377): the near/far boundary is 10 / scale
+      // and the far branch is distance * scale * 0.1 * fovScale. Clamping the
+      // scale or dividing it out again distorted every label whose scale was
+      // below 1.0 (the far result became scale-independent and the boundary
+      // flipped from 10/scale to 10*scale).
+      return distance <= 10.0D / scale
+         ? Math.min(1.0D, scale) * fovScale
+         : distance * scale * 0.1D * fovScale;
    }
 
    private static Vec3 faceCorner(

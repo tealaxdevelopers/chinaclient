@@ -9,6 +9,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.settings.options.DimensionType;
 import java.util.ArrayList;
 import java.util.List;
@@ -172,6 +173,12 @@ public final class HoleManager implements ClientAccess {
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
       BlockPos roundedPosition = PlayerStateUtils.getLocalRoundedBlockPosition();
       this.inHole = this.intersectsHole(roundedPosition);
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      this.holes = new ArrayList<>();
+      this.inHole = false;
    }
 
    public void setHoles(List<HoleInfo> updatedHoles) {

@@ -44,6 +44,10 @@ public class MovementSpeedTracker implements ClientAccess {
    private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
       this.averageSpeed = 0.0;
       this.displaySpeed = 0.0;
+      // AutoWalk and the HUD read currentSpeed directly between ticks. Leaving
+      // the last server's sample here reports movement on a fresh connection
+      // before the first run-tick recomputes it.
+      this.currentSpeed = 0.0;
       this.speedSamples.clear();
       this.displayTimer.reset();
    }
