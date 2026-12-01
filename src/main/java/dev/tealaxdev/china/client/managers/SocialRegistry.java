@@ -32,6 +32,9 @@ public final class SocialRegistry extends Registry<SocialEntry> implements Clien
 
    static {
       colorsModule = ClientContext.getModule(ColorsModule.class);
+      if (colorsModule == null) {
+         ClientAccess.logger.warn("ColorsModule not found during SocialRegistry initialization");
+      }
       roleConverter = new EnumJsonConverter<>(SocialRole.class);
    }
 

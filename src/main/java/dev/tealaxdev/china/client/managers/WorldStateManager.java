@@ -236,7 +236,10 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    static {
-      antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
+      antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
+      if (antiCheatModule == null) {
+         ClientAccess.logger.warn("AntiCheatModule not found during WorldStateManager initialization");
+      }
    }
 
 //#if MC_1_21_11

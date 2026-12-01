@@ -44,6 +44,9 @@ public class ChatFilterRegistry implements ClientAccess, JsonConfigurable {
    static {
 
       chatFilterModule = ClientContext.getModule(ChatFilterModule.class);
+      if (chatFilterModule == null) {
+         ClientAccess.logger.warn("ChatFilterModule not found during ChatFilterRegistry initialization");
+      }
    }
 
    public boolean isEmpty() {
