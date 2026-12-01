@@ -23,7 +23,11 @@ public class DeathScreenMixin {
 
    @Inject(method = "<init>", at = @At("RETURN"))
    public void applyCustomDeathText(
+//#if MC_1_21_8
+      Component deathMessage, boolean hardcore, CallbackInfo callback
+//#else
       Component deathMessage, boolean hardcore, LocalPlayer localPlayer, CallbackInfo callback
+//#endif
    ) {
       if (cnclient$DeathScreenMixin$getCustomDeathTextModule() != null
          && cnclient$DeathScreenMixin$getCustomDeathTextModule().isToggled()) {
