@@ -199,12 +199,17 @@ public final class ClientInitializer {
       String minecraft = fabric.getModContainer("minecraft")
          .orElseThrow(() -> new IllegalStateException("Minecraft mod container is missing."))
          .getMetadata().getVersion().getFriendlyString();
+//#if MC_1_21_8
+      if (!"1.21.8".equals(minecraft)) {
+         throw new IllegalStateException("cnclient requires Minecraft 1.21.8; found " + minecraft);
+//#else
 //#if MC_1_21_11
       if (!"1.21.11".equals(minecraft)) {
          throw new IllegalStateException("cnclient requires Minecraft 1.21.11; found " + minecraft);
 //#else
       if (!"26.1.2".equals(minecraft)) {
          throw new IllegalStateException("cnclient requires Minecraft 26.1.2; found " + minecraft);
+//#endif
 //#endif
       }
    }
