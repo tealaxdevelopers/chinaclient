@@ -42,6 +42,9 @@ import net.minecraft.commands.SharedSuggestionProvider;
 public final class CommandRegistry extends Registry<Command> implements ClientAccess, JsonConfigurable {
 
    private static final SettingsModule settingsModule = ClientContext.getModule(SettingsModule.class);
+   if (settingsModule == null) {
+      ClientAccess.logger.warn("SettingsModule not found during CommandRegistry initialization");
+   }
    public static final SharedSuggestionProvider suggestionSource = new ClientSuggestionProvider(
       null, ClientAccess.cnclientMinecraft,
        true
@@ -304,6 +307,12 @@ import net.minecraft.commands.SharedSuggestionProvider;
 public final class CommandRegistry extends Registry<Command> implements ClientAccess, JsonConfigurable {
 
    private static final SettingsModule settingsModule = ClientContext.getModule(SettingsModule.class);
+
+   static {
+      if (settingsModule == null) {
+         ClientAccess.logger.warn("SettingsModule not found during CommandRegistry initialization");
+      }
+   }
    public static final SharedSuggestionProvider suggestionSource = new ClientSuggestionProvider(
       null, ClientAccess.cnclientMinecraft, ignored -> true
    );

@@ -160,7 +160,38 @@ tasks.named('jar') {
     from('libs/ViaFabricPlus-4.5.6.jar') { into 'META-INF/jars' }
 }
 
+// Process src/ version guards (//#if MC_...) so the shared multi-version
+// source tree compiles against the single target Minecraft version.
+// The original src/ tree is never modified; output lives in build/.
+def processedJavaDir = layout.buildDirectory.dir('processed-src/java')
+
+def preprocessJava = tasks.register('preprocessJava') {
+    inputs.dir(file('src/main/java'))
+    outputs.dir(processedJavaDir)
+    doLast {
+        def outDir = processedJavaDir.get().asFile
+        outDir.mkdirs()
+        project.copy {
+            from(file('src/main/java'))
+            into outDir
+        }
+        cnExecOps.exec {
+            commandLine 'node', file("$rootDir/tools/multiversion/preprocess.js"), outDir.absolutePath, '26.1.2'
+        }
+    }
+}
+
+// Compile from the preprocessed sources, never directly from src/.
+sourceSets {
+    main {
+        java {
+            srcDirs = [processedJavaDir.get().asFile]
+        }
+    }
+}
+
 tasks.named('compileJava') {
+    dependsOn preprocessJava
     dependsOn tasks.named('extractBaritoneNested')
     dependsOn tasks.named('extractExternalApi')
 }

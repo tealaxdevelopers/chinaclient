@@ -154,6 +154,9 @@ public final class ServerStateManager implements ClientAccess {
 
    static {
       fastLatency = ClientContext.getModule(FastLatencyModule.class);
+      if (fastLatency == null) {
+         ClientAccess.logger.warn("FastLatencyModule not found during ServerStateManager initialization");
+      }
       LATENCY_PATTERN = Pattern.compile("\\d+ ping");
    }
 

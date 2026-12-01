@@ -193,7 +193,10 @@ public final class RotationManager implements ClientAccess {
    }
 
    static {
-      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
+      antiCheat = ClientContext.getModule(AntiCheatModule.class);
+      if (antiCheat == null) {
+         ClientAccess.logger.warn("AntiCheatModule not found during RotationManager initialization");
+      }
    }
 
    private float calculateBodyYaw(float yaw, float previousBodyYaw) {

@@ -87,8 +87,14 @@ public final class InventoryStateManager implements ClientAccess {
    }
 
    static {
-      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      xCarry = (XCarryModule)ClientContext.getModule(XCarryModule.class);
+      antiCheat = ClientContext.getModule(AntiCheatModule.class);
+      if (antiCheat == null) {
+         ClientAccess.logger.warn("AntiCheatModule not found during InventoryStateManager initialization");
+      }
+      xCarry = ClientContext.getModule(XCarryModule.class);
+      if (xCarry == null) {
+         ClientAccess.logger.warn("XCarryModule not found during InventoryStateManager initialization");
+      }
    }
 
    public void close() {

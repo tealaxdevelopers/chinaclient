@@ -61,7 +61,13 @@ public final class SwingInteractionManager implements ClientAccess {
 
    static {
       antiCheat = ClientContext.getModule(AntiCheatModule.class);
+      if (antiCheat == null) {
+         ClientAccess.logger.warn("AntiCheatModule not found during SwingInteractionManager initialization");
+      }
       swingModule = ClientContext.getModule(SwingModule.class);
+      if (swingModule == null) {
+         ClientAccess.logger.warn("SwingModule not found during SwingInteractionManager initialization");
+      }
    }
 
    public boolean tryTrackCrystalPlacement(BlockPos position) {

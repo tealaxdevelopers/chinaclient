@@ -116,8 +116,14 @@ public class CrystalInteractionManager implements ClientAccess {
    }
 
    static {
-      swing = (SwingModule)ClientContext.getModule(SwingModule.class);
-      autoCrystal = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+      swing = ClientContext.getModule(SwingModule.class);
+      if (swing == null) {
+         ClientAccess.logger.warn("SwingModule not found during CrystalInteractionManager initialization");
+      }
+      autoCrystal = ClientContext.getModule(AutoCrystalModule.class);
+      if (autoCrystal == null) {
+         ClientAccess.logger.warn("AutoCrystalModule not found during CrystalInteractionManager initialization");
+      }
    }
 
    private void resetAttackCooldown(InteractionHand hand) {

@@ -29,6 +29,7 @@ import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.managers.MovementPredictionManager;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.managers.ServerStateManager;
+import dev.tealaxdev.china.client.managers.ShaderRegistry;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.managers.SoundManager;
 import dev.tealaxdev.china.client.managers.StashRegistry;
@@ -96,6 +97,7 @@ public final class ClientInitializer {
       ClientContext.blockColorRegistry = new BlockColorRegistry();
       ClientContext.playerStateTracker = new PlayerStateTracker();
       ClientContext.serverStateManager = new ServerStateManager();
+      ClientContext.shaderRegistry = new ShaderRegistry();
       ClientContext.blockBreakTracker = new BlockBreakTracker();
       ClientContext.tickRateController = new TickRateController();
       ClientContext.playerTickController = new TickRateController.PlayerTicks();
