@@ -21,7 +21,11 @@ public class WebBlockMixin {
 
    @Inject(method = "entityInside", at = @At("HEAD"), cancellable = true)
    private void cancelGrimWebEffects(
+//#if MC_1_21_8
+      BlockState state, Level level, BlockPos position, Entity entity, InsideBlockEffectApplier effects, CallbackInfo callback
+//#else
       BlockState state, Level level, BlockPos position, Entity entity, InsideBlockEffectApplier effects, boolean bl, CallbackInfo callback
+//#endif
    ) {
       if (fastWebModule.isGrimEnabled()) {
          callback.cancel();

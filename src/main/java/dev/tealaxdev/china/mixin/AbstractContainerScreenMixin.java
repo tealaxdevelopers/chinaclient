@@ -218,7 +218,7 @@ public class AbstractContainerScreenMixin implements ClientAccess {
 
    @Inject(method = "renderSlot", at = @At("HEAD"))
    private void cnclient$captureSlotMapData(
-      GuiGraphics graphics, Slot slot, int mouseX, int mouseY, CallbackInfo callback
+      GuiGraphics graphics, Slot slot, CallbackInfo callback
    ) {
       this.cnclient$slotMapData = null;
       ItemStack stack = slot.getItem();
