@@ -25,8 +25,8 @@ configurations {
 
 // Bundled mods: also nested into the output jar (jar-in-jar), so a single
 // cnclient-fabric.jar is enough - no separate ViaFabricPlus / Baritone install required.
-def baritoneJar = file('libs/baritone-meteor-1.21.11-SNAPSHOT.jar')
-def viaFabricPlusJar = file('libs/ViaFabricPlus-4.4.9.jar')
+def baritoneJar = file('libs/baritone-meteor-1.21.8-SNAPSHOT.jar')
+def viaFabricPlusJar = file('libs/ViaFabricPlus-4.2.5.jar')
 
 def nestedLibraries = { configuration, patterns ->
     files(providers.provider {
@@ -46,18 +46,18 @@ dependencies {
 
     modCompileOnly files(viaFabricPlusJar)
     modLocalRuntime files(viaFabricPlusJar)
-    modCompileOnly 'maven.modrinth:lithium:Ow7wA0kG'
-    modCompileOnly 'maven.modrinth:immediatelyfast:QwkfUKSj'
-    modCompileOnly 'maven.modrinth:sodium:RB7CDjTS'
-    modCompileOnly 'maven.modrinth:xaeros-minimap:62EynHPJ'
-    modCompileOnly 'maven.modrinth:entityculling:CTabrwB1'
-    modLocalRuntime 'maven.modrinth:entityculling:CTabrwB1'
+    modCompileOnly 'maven.modrinth:lithium:qxIL7Kb8'
+    modCompileOnly 'maven.modrinth:immediatelyfast:zihthChu'
+    modCompileOnly 'maven.modrinth:sodium:7pwil2dy'
+    modCompileOnly 'maven.modrinth:xaeros-minimap:bMTuhfpO'
+    modCompileOnly 'maven.modrinth:entityculling:hNgdh8L6'
+    modLocalRuntime 'maven.modrinth:entityculling:hNgdh8L6'
     modLocalRuntime 'me.djtheredstoner:DevAuth-fabric:1.2.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
     baritoneDistribution files(baritoneJar)
     viaDistribution files(viaFabricPlusJar)
-    entityCullingDistribution 'maven.modrinth:entityculling:CTabrwB1'
+    entityCullingDistribution 'maven.modrinth:entityculling:hNgdh8L6'
 
     modCompileOnly files(baritoneJar)
     modLocalRuntime files(baritoneJar)

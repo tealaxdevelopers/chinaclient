@@ -9,8 +9,8 @@
   "environment": "client",
   "accessWidener": "cnclient.accesswidener",
   "jars": [
-    { "file": "META-INF/jars/ViaFabricPlus-4.4.9.jar" },
-    { "file": "META-INF/jars/baritone-meteor-1.21.11-SNAPSHOT.jar" }
+    { "file": "META-INF/jars/ViaFabricPlus-4.2.5.jar" },
+    { "file": "META-INF/jars/baritone-meteor-1.21.8-SNAPSHOT.jar" }
   ],
   "entrypoints": {
     "main": [
@@ -27,8 +27,8 @@
     "fabric-api": "*"
   },
   "suggests": {
-    "baritone-meteor": "1.21.11-SNAPSHOT",
-    "viafabricplus": "4.4.9",
+    "baritone-meteor": "1.21.8-SNAPSHOT",
+    "viafabricplus": "4.2.5",
     "entityculling": "*",
     "sodium": "*",
     "lithium": "*",

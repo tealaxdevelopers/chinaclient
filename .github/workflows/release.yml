@@ -75,8 +75,11 @@ jobs:
 
           # The build script writes to release/; the release steps read gradlebot-output/.
           cp release/cnclient-fabric-2.4.5.jar gradlebot-output/
+          cp release/cnclient-fabric-2.4.5-sources.jar gradlebot-output/
           cp release/cnclient-fabric-2.4.5-1.21.11.jar gradlebot-output/
+          cp release/cnclient-fabric-2.4.5-1.21.11-sources.jar gradlebot-output/
           cp release/cnclient-fabric-2.4.5-1.21.8.jar gradlebot-output/
+          cp release/cnclient-fabric-2.4.5-1.21.8-sources.jar gradlebot-output/
           echo "status=success" >> "$GITHUB_OUTPUT"
 
       - name: Verify release files
@@ -85,10 +88,18 @@ jobs:
         run: |
           set -euo pipefail
           ls -lh gradlebot-output/*.jar
-          if [ ! -f gradlebot-output/cnclient-fabric-2.4.5.jar ] || [ ! -f gradlebot-output/cnclient-fabric-2.4.5-1.21.11.jar ] || [ ! -f gradlebot-output/cnclient-fabric-2.4.5-1.21.8.jar ]; then
-            echo "Missing required release jar(s)!"
-            exit 1
-          fi
+          for f in \
+            cnclient-fabric-2.4.5.jar \
+            cnclient-fabric-2.4.5-sources.jar \
+            cnclient-fabric-2.4.5-1.21.11.jar \
+            cnclient-fabric-2.4.5-1.21.11-sources.jar \
+            cnclient-fabric-2.4.5-1.21.8.jar \
+            cnclient-fabric-2.4.5-1.21.8-sources.jar; do
+            if [ ! -f "gradlebot-output/$f" ]; then
+              echo "Missing required release jar: $f"
+              exit 1
+            fi
+          done
 
       - name: Build release notes
         id: notes
@@ -108,9 +119,9 @@ jobs:
             echo "- Branch: \`${GITHUB_REF_NAME}\`"
             echo "- Multi Build: 26.1.2 (Java 25), 1.21.11 and 1.21.8 (Java 21)"
             echo "- Artifacts:"
-            echo "  - \`cnclient-fabric-2.4.5.jar\` (Minecraft 26.1.2)"
-            echo "  - \`cnclient-fabric-2.4.5-1.21.11.jar\` (Minecraft 1.21.11)"
-            echo "  - \`cnclient-fabric-2.4.5-1.21.8.jar\` (Minecraft 1.21.8)"
+            echo "  - \`cnclient-fabric-2.4.5.jar\` / \`cnclient-fabric-2.4.5-sources.jar\` (Minecraft 26.1.2)"
+            echo "  - \`cnclient-fabric-2.4.5-1.21.11.jar\` / \`cnclient-fabric-2.4.5-1.21.11-sources.jar\` (Minecraft 1.21.11)"
+            echo "  - \`cnclient-fabric-2.4.5-1.21.8.jar\` / \`cnclient-fabric-2.4.5-1.21.8-sources.jar\` (Minecraft 1.21.8)"
           } > gradlebot-output/release-notes.md
           echo "tag=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 

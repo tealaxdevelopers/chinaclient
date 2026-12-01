@@ -8,7 +8,11 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.raphimc.immediatelyfast.feature.core.BatchableBufferSource;
+//#if MC_1_21_8
+import net.raphimc.immediatelyfast.feature.core.BufferAllocatorPool;
+//#else
 import net.raphimc.immediatelyfast.feature.core.ByteBufferBuilderPool;
+//#endif
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -33,7 +37,11 @@ public class BatchableBufferSourceMixin implements BufferSourceCleanup {
             for (Object activeBuilder : builders) {
                BufferBuilder builder = (BufferBuilder)activeBuilder;
                MeshData mesh = builder.build();
+               //#if MC_1_21_8
+               BufferAllocatorPool.returnBufferAllocatorSafe(builder.buffer);
+               //#else
                ByteBufferBuilderPool.returnBufferBuilderSafe(builder.buffer);
+               //#endif
                if (mesh != null) {
                   mesh.close();
                }
