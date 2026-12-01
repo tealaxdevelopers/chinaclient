@@ -173,12 +173,16 @@ public class ChamsModule extends Module {
          resolvedMaskOpacity = maximumAlpha / 255.0F;
       }
       float maskOpacity = resolvedMaskOpacity;
-      RenderUtils.clearColor(
-         MaskShaderRenderer.MASK_TARGET, maskColor
-      );
+      RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
       RenderTarget mainTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      if (maskTarget == null || mainTarget == null) {
+         return;
+      }
+      RenderUtils.clearColor(
+         maskTarget, maskColor
+      );
       RenderTargetUtils.setMainRenderTarget(
-         MaskShaderRenderer.MASK_TARGET
+         maskTarget
       );
       try {
          // Only the chams capture needs the mask bound. Both blitToMain() and
@@ -192,13 +196,14 @@ public class ChamsModule extends Module {
       Boolean compositeBlendEnabled = compositeBlendOption.getValue();
       if (compositeBlendEnabled) {
          RenderUtils.blitToMain(
-            MaskShaderRenderer.MASK_TARGET,
+            maskTarget,
             ClientRenderPipelines.BLIT_LIGHTNING
          );
       } else {
-         RenderTarget finalMaskTarget = MaskShaderRenderer.MASK_TARGET;
          GpuTextureView finalColorView = mainTarget.getColorTextureView();
-         finalMaskTarget.blitAndBlendToTexture(finalColorView);
+         if (finalColorView != null) {
+            maskTarget.blitAndBlendToTexture(finalColorView);
+         }
       }
       float bloomRadius = (this.radiusSetting.getValue());
       Float factorValue = this.factorSetting.getValue();
@@ -785,13 +790,11 @@ public class ChamsModule extends Module {
 
    @EventHandler(priority = 200)
    private void onWorldRenderStarted(WorldRenderEvent.BeforeBufferSource event) {
-//#if MC_1_21_11
-//#else
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
          return;
       }
-//#endif
       EntityCullingOverrides.disableCulling();
+      try {
       Iterator<Entity> entityIterator = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
       while (entityIterator.hasNext()) {
          Entity entity = entityIterator.next();
@@ -843,7 +846,9 @@ public class ChamsModule extends Module {
             }
          }
       }
-      EntityCullingOverrides.restoreCulling();
+      } finally {
+         EntityCullingOverrides.restoreCulling();
+      }
    }
 
    public static void bindReferencedModules(ModuleRegistry modules) {

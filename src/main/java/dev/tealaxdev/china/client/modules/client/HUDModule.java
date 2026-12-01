@@ -15,7 +15,6 @@ import dev.tealaxdev.china.client.render.HudWidgetRenderer;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
-import dev.tealaxdev.china.client.modules.player.NoEffectsModule;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.ColorSetting;
@@ -45,20 +44,12 @@ import net.minecraft.world.phys.Vec3;
 public class HUDModule extends Module {
 
    private static NoRenderModule noRenderModule;
-   private static NoEffectsModule noEffectsModule;
 
    private static NoRenderModule resolveNoRenderModule() {
       if (noRenderModule == null) {
          noRenderModule = ClientContext.getModule(NoRenderModule.class);
       }
       return noRenderModule;
-   }
-
-   private static NoEffectsModule resolveNoEffectsModule() {
-      if (noEffectsModule == null) {
-         noEffectsModule = ClientContext.getModule(NoEffectsModule.class);
-      }
-      return noEffectsModule;
    }
    private final Predicate hudEditorVisible = ignored -> {
       if (ClientAccess.cnclientMinecraft.screen instanceof ClientScreen screen) {
@@ -91,6 +82,7 @@ public class HUDModule extends Module {
    protected final List<Setting<Color>> rawColorSettings;
    private final InterpolatedFloat effectIconOffset;
    private final InterpolatedFloat clickGuiSearchOffset;
+   final InterpolatedFloat paddedChatInputHeight;
    final InterpolatedFloat chatInputHeight;
    private final ChatInputOverlay chatInputOverlay;
 
@@ -99,9 +91,8 @@ public class HUDModule extends Module {
    }
 
    public void updateChatInputHeight(float height) {
-      // Referansta tek bir chat-height animasyonu var (HUD.get734 -> ham
-      // deger). Alt widget margin'i de bu ham degeri kullanir; +3'luk
-      // "padded" kopyasi widget'lari sohbetcik cercevesinden fazla uzaklastiriyordu.
+      this.paddedChatInputHeight.setTarget(height > 0.0F ? height + 3.0F : 0.0F);
+      this.paddedChatInputHeight.updateAndGet();
       this.chatInputHeight.setTarget(height);
       this.chatInputHeight.updateAndGet();
    }
@@ -150,12 +141,6 @@ public class HUDModule extends Module {
             while (effects.hasNext()) {
                MobEffectInstance effectInstance = (MobEffectInstance)effects.next();
                Holder effectHolder = effectInstance.getEffect();
-               NoEffectsModule noEffects = resolveNoEffectsModule();
-               if (noEffects != null && noEffects.isToggled()
-                  && (effectHolder == MobEffects.SLOW_FALLING
-                     || effectHolder == MobEffects.LEVITATION)) {
-                  continue;
-               }
                NoRenderModule noRender = noRenderModule;
                if (noRender != null && noRender.isToggled()) {
                   Setting<Boolean> darknessSetting = noRender.darknessSetting;
@@ -204,7 +189,7 @@ public class HUDModule extends Module {
       this.clickGuiSearchOffset.updateAndGet();
       InterpolatedFloat capturedEffectAnimation = this.effectIconOffset;
 
-      float effectTargetOffset = effectRows == 0 ? 1.0F : 24.0F * effectRows + 4.0F;
+      float effectTargetOffset = (25) * effectRows;
       capturedEffectAnimation.setTarget(effectTargetOffset);
       this.effectIconOffset.updateAndGet();
       HudWidgetRenderer.renderingHud = true;
@@ -224,7 +209,7 @@ public class HUDModule extends Module {
    }
 
    public float getChatInputOffset() {
-      return this.chatInputHeight.getValue();
+      return this.paddedChatInputHeight.getValue();
    }
 
    public float getChatInputHeight() {
@@ -243,18 +228,13 @@ public class HUDModule extends Module {
 
    public static void bindReferencedModules(ModuleRegistry manager) {
       noRenderModule = (NoRenderModule)manager.getModule(NoRenderModule.class);
-      noEffectsModule = (NoEffectsModule)manager.getModule(NoEffectsModule.class);
       HudColorMode.RAINBOW.bindColorsModule(manager);
    }
 
    public HUDModule() {
       super("HUD", "Draws useful HUD elements on your screen.", ModuleCategory.CLIENT, new String[0]);
 
-      // Referans davranis: HudEditor bir "buton" ayaridir ve varsayilan
-      // degeri false'tur. Kullanici ayari acinca (true) geri false'a cekilir
-      // ve editore gecilir. Varsayilani true yapip kapanis (false) durumunda
-      // tetiklemek, ayarin geri kalan zaman yanlis gorunmesine yol aciyordu.
-      boolean editorEnabled = false;
+      boolean editorEnabled = true;
       BooleanSetting editorSetting = new BooleanSetting(
          "HudEditor", editorEnabled, this.hudEditorVisible
       );
@@ -377,6 +357,10 @@ public class HUDModule extends Module {
          2.0F
       );
 
+      this.paddedChatInputHeight = new InterpolatedFloat(
+         1.5F
+      );
+
       this.chatInputHeight = new InterpolatedFloat(
          1.5F
       );
@@ -398,10 +382,8 @@ public class HUDModule extends Module {
       Runnable editorCallback = () -> {
          Setting<Boolean> editorCallbackCallbackEditorSetting = this.hudEditorSetting;
          Boolean editorCallbackEnabled = editorCallbackCallbackEditorSetting.getValue();
-         if (editorCallbackEnabled) {
-            // setValue(false) bu callback'i yeniden cagrir; ikinci cagrida
-            // deger false oldugu icin geri donus olur (sonsuz dongu yok).
-            this.hudEditorSetting.setValue(false);
+         if (!editorCallbackEnabled) {
+            this.hudEditorSetting.setValue(true);
             if (!this.isWorldUnavailable()) {
                Minecraft editorCallbackCapturedMinecraft = ClientAccess.cnclientMinecraft;
 

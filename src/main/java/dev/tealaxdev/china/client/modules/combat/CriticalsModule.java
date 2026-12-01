@@ -177,7 +177,9 @@ public class CriticalsModule extends Module {
             }
             BlockableEventLoop executor = ClientAccess.cnclientMinecraft;
             Runnable criticalEffect = () -> {
-               ClientAccess.cnclientMinecraft.player.crit(target);
+               if (ClientAccess.cnclientMinecraft.player != null) {
+                  ClientAccess.cnclientMinecraft.player.crit(target);
+               }
             };
 //#else
       if (event.getPacket() instanceof ServerboundAttackPacket attackPacket) {
@@ -194,10 +196,10 @@ public class CriticalsModule extends Module {
          }
 //#else
    private void handleAttackForCritical(Entity target, PacketEvent.Send event) {
-      if (!this.shouldApplyCritical(target)) {
+      if (target == null) {
          return;
       }
-      if (target == null) {
+      if (!this.shouldApplyCritical(target)) {
          return;
       }
       if (!event.isCancelled()) {
@@ -206,7 +208,11 @@ public class CriticalsModule extends Module {
       }
 //#if MC_1_21_11
 //#else
-      ClientAccess.cnclientMinecraft.execute(() -> ClientAccess.cnclientMinecraft.player.crit(target));
+      ClientAccess.cnclientMinecraft.execute(() -> {
+         if (ClientAccess.cnclientMinecraft.player != null) {
+            ClientAccess.cnclientMinecraft.player.crit(target);
+         }
+      });
 //#endif
    }
 

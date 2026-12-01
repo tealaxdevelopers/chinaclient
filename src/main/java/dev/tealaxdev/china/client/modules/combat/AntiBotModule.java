@@ -24,6 +24,9 @@ public class AntiBotModule extends Module {
 
    @EventHandler
    private void onPlayerTick(LocalPlayerTickEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       List<Player> bots = new ArrayList<>();
 
       Iterator<?> players = ClientAccess.cnclientMinecraft.level.players().iterator();

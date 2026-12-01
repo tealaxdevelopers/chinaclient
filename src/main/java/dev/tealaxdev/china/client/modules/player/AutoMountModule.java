@@ -111,7 +111,7 @@ public final class AutoMountModule extends Module {
       if (!delayOption.isAtMinimum()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.getVehicle() == null) {
+      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.getVehicle() == null) {
          return;
       }
       int packetVehicleId = passengersPacket.getVehicle();

@@ -98,6 +98,9 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       if (this.draggingWidget) {
          this.draggingWidget = false;
          HudAnchorGroup freeGroup = this.getAnchorGroup(HudAnchor.NONE);
+         if (freeGroup.getWidgets().isEmpty()) {
+            return released;
+         }
          HudWidgetRenderer widget = (HudWidgetRenderer)freeGroup.getWidgets()
             .getLast();
          widget.setSelected(false);
@@ -614,10 +617,10 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       super.onClose();
       ResizableHudWidgetRenderer.clearActiveResize();
       if (this.draggingWidget) {
-         ((HudWidgetRenderer)this.getAnchorGroup(HudAnchor.NONE)
-               .getWidgets()
-               .getLast())
-            .setSelected(false);
+         HudAnchorGroup freeGroup = this.getAnchorGroup(HudAnchor.NONE);
+         if (!freeGroup.getWidgets().isEmpty()) {
+            ((HudWidgetRenderer)freeGroup.getWidgets().getLast()).setSelected(false);
+         }
          this.draggingWidget = false;
       }
    }

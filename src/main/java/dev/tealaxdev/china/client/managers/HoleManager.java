@@ -177,12 +177,12 @@ public final class HoleManager implements ClientAccess {
 
    @EventHandler
    private void onDisconnect(MinecraftDisconnectEvent event) {
-      this.holes = new ArrayList<>();
+      this.holes = List.of();
       this.inHole = false;
    }
 
    public void setHoles(List<HoleInfo> updatedHoles) {
-      this.holes = updatedHoles;
+      this.holes = List.copyOf(updatedHoles);
    }
 
    private static AABB createHoleBounds(BlockPos position, Direction face) {

@@ -175,7 +175,7 @@ public class FakeLagModule extends Module {
          }
       }
 
-      if (event.getPacket() instanceof ClientboundDamageEventPacket damagePacket) {
+      if (event.getPacket() instanceof ClientboundDamageEventPacket damagePacket && ClientAccess.cnclientMinecraft.player != null) {
          int damagedEntityId = damagePacket.entityId();
          if (damagedEntityId == ClientAccess.cnclientMinecraft.player.getId()) {
             if (this.autoDisableSetting.getValue()) {

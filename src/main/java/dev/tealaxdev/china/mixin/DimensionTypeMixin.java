@@ -25,7 +25,7 @@ public class DimensionTypeMixin {
    @Inject(method = "timelines", at = @At("HEAD"), cancellable = true)
    private void useOverworldTimelinesForSkybox(CallbackInfoReturnable<HolderSet<Timeline>> callback) {
       SkyboxModule skybox = ClientContext.getModule(SkyboxModule.class);
-      if (!skybox.isToggled() || skybox.typeSetting.getValue() != SkyboxModule.SkyType.OVERWORLD) {
+      if (skybox == null || !skybox.isToggled() || skybox.typeSetting.getValue() != SkyboxModule.SkyType.OVERWORLD) {
          return;
       }
       Minecraft minecraft = Minecraft.getInstance();

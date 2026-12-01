@@ -98,7 +98,9 @@ public class InventoryTweaksModule extends Module {
    @EventHandler
    private void onMinecraftRunTickEvent(MinecraftRunTickEvent unusedEvent) {
       Boolean fastMoveEnabled = this.fastMoveSetting.getValue();
-      if (!fastMoveEnabled || !(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)) {
+      if (!fastMoveEnabled
+         || ClientAccess.cnclientMinecraft.player == null
+         || !(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)) {
          return;
       }
       if ((this.onlyContainerSetting.getValue()) && !(ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen)

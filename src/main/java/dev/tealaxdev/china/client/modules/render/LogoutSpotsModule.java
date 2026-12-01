@@ -174,8 +174,10 @@ public class LogoutSpotsModule extends Module {
    }
    @Override
    public void onToggle() {
-      Object2ObjectOpenHashMap<String, LogoutSpot> spots = this.spotsByName;
-      spots.clear();
+      synchronized (this.spotsByName) {
+         Object2ObjectOpenHashMap<String, LogoutSpot> spots = this.spotsByName;
+         spots.clear();
+      }
       renderingTexturedModel = false;
    }
 
@@ -305,7 +307,9 @@ public class LogoutSpotsModule extends Module {
             LogoutSpotsModule.LogoutSpot snapshot = LogoutSpotsModule.LogoutSpot.capturePlayer(
                removedPlayer, serverAddress
             );
-            capturedSpots.put(capturedPlayerName, snapshot);
+            synchronized (this.spotsByName) {
+               capturedSpots.put(capturedPlayerName, snapshot);
+            }
             Boolean notify = this.notifySetting.getValue();
             if (notify) {
                Boolean logoutNotification = this.logoutSetting.getValue();
@@ -656,8 +660,10 @@ public class LogoutSpotsModule extends Module {
          }
       }
 
-      Object2ObjectOpenHashMap<String, LogoutSpot> spots = owner.spotsByName;
-      spots.clear();
+      synchronized (owner.spotsByName) {
+         Object2ObjectOpenHashMap<String, LogoutSpot> spots = owner.spotsByName;
+         spots.clear();
+      }
    }
 
    public void executeWithSpotLock(Runnable action) {

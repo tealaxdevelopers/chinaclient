@@ -35,7 +35,7 @@ public final class AutoMineTargetSelector implements ClientAccess {
       Stream<AbstractClientPlayer> filteredCandidates = ClientAccess.cnclientMinecraft.level.players().stream()
          .filter(candidate -> candidate.isAlive()
             && candidate != ClientAccess.cnclientMinecraft.player
-            && ClientAccess.cnclientMinecraft.player.distanceTo(candidate) <= this.module.getRange()
+            && ClientAccess.cnclientMinecraft.player.distanceTo(candidate) <= this.module.getRange() + 2.0F
             && !ClientContext.socialRegistry.isFriendPlayer(candidate))
          .filter(candidate -> !this.module.ignoreNakedSetting.getValue() || PlayerStateUtils.hasArmor(candidate));
       Comparator<AbstractClientPlayer> yawOrder = Comparator.comparing((Function<AbstractClientPlayer, Float>)candidate -> {

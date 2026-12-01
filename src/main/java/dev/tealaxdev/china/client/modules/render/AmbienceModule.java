@@ -254,7 +254,11 @@ public class AmbienceModule extends Module {
          ClientAccess.cnclientMinecraft.level.setTimeFromServer(worldTime);
 //#endif
          if (dimensionType != null) {
+//#if MC_1_21_8
+            dimensionType.cnclient$setFixedTime(java.util.OptionalLong.empty());
+//#else
             dimensionType.cnclient$setFixedTime(false);
+//#endif
          }
       }
 

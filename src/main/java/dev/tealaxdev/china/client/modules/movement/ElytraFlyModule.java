@@ -562,7 +562,9 @@ public class ElytraFlyModule extends Module {
 
    @EventHandler
    private void onIncomingPacket(PacketEvent.Receive event) {
-      if (event.getPacket() instanceof ClientboundAddEntityPacket packet && packet.getType() == EntityType.FIREWORK_ROCKET) {
+      if (event.getPacket() instanceof ClientboundAddEntityPacket packet
+         && packet.getType() == EntityType.FIREWORK_ROCKET
+         && ClientAccess.cnclientMinecraft.player != null) {
          Vec3 rocketPosition = new Vec3(packet.getX(), packet.getY(), packet.getZ());
          if (rocketPosition.distanceToSqr(ClientAccess.cnclientMinecraft.player.position()) <= 36.0D) {
             this.durabilitySwapTimer.reset();

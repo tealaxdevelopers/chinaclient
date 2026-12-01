@@ -523,6 +523,9 @@ public class SelfFillModule extends Module {
    private void observePositionCorrection(
       PacketEvent.Receive event
    ) {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket packet) {
          Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
 

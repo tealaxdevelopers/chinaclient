@@ -10,7 +10,7 @@ import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
 import dev.tealaxdev.china.client.modules.combat.AutoMineModule;
 import dev.tealaxdev.china.client.modules.combat.AutoMineTargetSelector;
-import dev.tealaxdev.china.client.modules.misc.VisualRangeModule;
+import dev.tealaxdev.china.client.modules.combat.AutoTrapModule;
 import dev.tealaxdev.china.client.settings.Setting;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
 
 public final class AutoMineHeadProvider extends AutoMineProviderBase {
-   private static VisualRangeModule visualRange;
+   private static AutoTrapModule autoTrap;
    private static AntiCheatModule antiCheat;
 
    private boolean isAlternateHeadModeEnabled() {
@@ -100,7 +100,7 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
                alternatePriority = 1000;
             }
          } else {
-            alternatePriority = extraBreak ? 499 : 599;
+            alternatePriority = extraBreak ? 850 : 950;
          }
          Consumer<AutoMineCandidates> alternateUpdate = output -> {
             if (!extraBreak) {
@@ -123,7 +123,7 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
       }
       Setting<Boolean> trapOverrideSetting = this.autoMine.trapOverrideSetting;
       if (trapOverrideSetting.getValue()) {
-         if (visualRange != null && visualRange.isToggled()) {
+         if (autoTrap != null && autoTrap.isToggled()) {
             normalPriority = 650;
          }
       }
@@ -183,7 +183,7 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
    }
 
    public static void bindModules(ModuleRegistry registry) {
-      visualRange = (VisualRangeModule)registry.getModule(VisualRangeModule.class);
+      autoTrap = (AutoTrapModule)registry.getModule(AutoTrapModule.class);
       antiCheat = (AntiCheatModule)registry.getModule(AntiCheatModule.class);
    }
 }

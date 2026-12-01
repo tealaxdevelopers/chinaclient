@@ -156,6 +156,9 @@ public class NoFallModule extends Module {
          public void handleOutgoingPacket(
             PacketEvent.Send event
          ) {
+            if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+               return;
+            }
             if (!(event.getPacket() instanceof ServerboundMovePlayerPacket)
                || !(PlayerStateUtils.getTrackedFallDistance() > 3.0F)
                || !this.canApplyFallProtection()) {

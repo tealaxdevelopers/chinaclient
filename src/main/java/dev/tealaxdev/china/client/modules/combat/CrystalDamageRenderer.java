@@ -49,7 +49,9 @@ public final class CrystalDamageRenderer {
       float elapsed = (float)elapsedMillis;
 
       float duration = this.autoCrystal.fadeTimeSetting.getValue();
-      float alpha = Math.max(0.0F, Math.min(1.0F, 1.0F - elapsed / (duration * 1000.0F)));
+      float alpha = !this.autoCrystal.fadeSetting.getValue() || duration <= 0.0F
+         ? 1.0F
+         : Math.max(0.0F, Math.min(1.0F, 1.0F - elapsed / (duration * 1000.0F)));
       if (alpha <= 0.02F) {
          return;
       }

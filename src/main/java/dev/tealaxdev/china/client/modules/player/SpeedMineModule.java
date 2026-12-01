@@ -874,6 +874,9 @@ public class SpeedMineModule extends Module {
 
    @EventHandler
    private void onRenderWorld(WorldRenderEvent.Main event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (this.renderSetting.getValue()) {
          if (ClientAccess.cnclientMinecraft.player.gameMode() == GameType.SURVIVAL) {
             this.renderQueue.render(event);

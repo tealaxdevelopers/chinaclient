@@ -56,7 +56,7 @@ public abstract class HudWidgetModule extends Module {
          }
       }
 
-      return anchorGroup.getWidgets().size();
+      return -1;
    }
 
    @Override

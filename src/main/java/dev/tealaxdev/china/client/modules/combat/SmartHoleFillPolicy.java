@@ -72,14 +72,13 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
 
          Setting<Integer> ticksSettingRef = this.holeFillModule.ticksSetting;
          int predictionTicks = BoundingBoxUtils.getPredictionTicks(ticksSettingRef);
-         AABB predictedBounds = ClientContext.movementPredictionManager != null
-            ? ClientContext.movementPredictionManager.getPredictedBoundingBox(player, predictionTicks)
-            : null;
-         if (predictedBounds != null) {
-            if (!this.shouldIgnorePlayerBounds(hole, player, predictedBounds)) {
+         for (int t = predictionTicks; t >= 1; t--) {
+            AABB predictedBounds = ClientContext.movementPredictionManager != null
+               ? ClientContext.movementPredictionManager.getPredictedBoundingBox(player, t)
+               : null;
+            if (predictedBounds != null && !this.shouldIgnorePlayerBounds(hole, player, predictedBounds)) {
                return true;
             }
-            continue;
          }
 
          AABB fallbackBounds = BoundingBoxUtils.getInterpolationBounds(player);
@@ -117,10 +116,12 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
          double boundsMinY = bounds.minY;
          int holeY = hole.pos().getY();
 
-         if (player.getY() > (double) holeY
-            && boundsMinY - (double) holeY <= 1.0D
-            && playerConditionResult) {
-            return false;
+         if (boundsMinY >= (double) holeY - 0.5D) {
+            double heightDifference = boundsMinY - (double) holeY;
+
+            if (heightDifference <= 4.0D && playerConditionResult) {
+               return false;
+            }
          }
       }
 

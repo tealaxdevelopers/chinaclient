@@ -111,6 +111,9 @@ public final class MarkerTracerRenderer extends TracerRenderer {
 
    @Override
    public void render(PoseStack poseStack, float tickDelta) {
+      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+         return;
+      }
 
       float[] cameraAngles = getCameraAngles();
       Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
@@ -207,15 +210,18 @@ public final class MarkerTracerRenderer extends TracerRenderer {
          if (!RenderUtils.isVulkan()) {
             GL11C.glEnable(2881);
          }
+         try {
 //#if MC_1_21_11
-         MeshDrawContext.getBuffer().draw(ClientRenderTypes.guiTriangles());
+            MeshDrawContext.getBuffer().draw(ClientRenderTypes.guiTriangles());
 
 //#else
-         MeshDrawContext.setRenderType(ClientRenderTypes.guiTriangles());
-         MeshDrawContext.getBuffer().draw();
+            MeshDrawContext.setRenderType(ClientRenderTypes.guiTriangles());
+            MeshDrawContext.getBuffer().draw();
 //#endif
-         if (!RenderUtils.isVulkan()) {
-            GL11C.glDisable(2881);
+         } finally {
+            if (!RenderUtils.isVulkan()) {
+               GL11C.glDisable(2881);
+            }
          }
       }
    }

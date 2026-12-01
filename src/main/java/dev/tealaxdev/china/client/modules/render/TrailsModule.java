@@ -208,6 +208,9 @@ public class TrailsModule extends Module {
          if (renderEnabled) {
             RenderTarget mainTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
             RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
+            if (mainTarget == null || maskTarget == null) {
+               return;
+            }
             Setting<Color> maskColor = this.colorSetting;
             RenderUtils.clearColor(
                maskTarget, maskColor.getValue()

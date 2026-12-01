@@ -168,11 +168,7 @@ public class ChunkScanner implements ClientAccess {
    }
 
    private void dispatch(Runnable action) {
-//#if MC_1_21_11
-      if (this.workerCount == 0) {
-//#else
       if (this.workerCount == 0 || this.executor == null) {
-//#endif
          action.run();
       } else {
          this.executor.execute(action);
@@ -181,20 +177,19 @@ public class ChunkScanner implements ClientAccess {
 
    public void stop() {
       ClientAccess.eventBus.unsubscribe(this);
-//#if MC_1_21_11
-      this.executor.shutdownNow();
-      this.executor = null;
-//#else
       if (this.executor != null) {
          this.executor.shutdownNow();
          this.executor = null;
       }
-//#endif
    }
 
    private static ExecutorService createExecutor(int requestedWorkers) {
       int workers = Math.max(requestedWorkers, 1);
-      return Executors.newFixedThreadPool(workers);
+      return Executors.newFixedThreadPool(workers, r -> {
+         Thread thread = new Thread(r, "cnclient-chunk-scanner");
+         thread.setDaemon(true);
+         return thread;
+      });
    }
 
    public interface Listener {

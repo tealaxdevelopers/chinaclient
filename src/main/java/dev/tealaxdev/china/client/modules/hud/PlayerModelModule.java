@@ -41,8 +41,11 @@ public class PlayerModelModule extends HudWidgetModule {
 
    @Override
    public void renderContent(PoseStack poses) {
+      if (ClientAccess.cnclientMinecraft.gameRenderer == null) {
+         return;
+      }
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      if (camera.position() != null && ClientAccess.cnclientMinecraft.player != null) {
+      if (camera != null && camera.position() != null && ClientAccess.cnclientMinecraft.player != null) {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          Quaternionf quaternion = new Quaternionf();
 
@@ -119,8 +122,11 @@ public class PlayerModelModule extends HudWidgetModule {
 
    @Override
    public void renderContent(PoseStack poses) {
+      if (ClientAccess.cnclientMinecraft.gameRenderer == null) {
+         return;
+      }
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      if (camera.position() != null && ClientAccess.cnclientMinecraft.player != null) {
+      if (camera != null && camera.position() != null && ClientAccess.cnclientMinecraft.player != null) {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
          Quaternionf quaternion = new Quaternionf();
 

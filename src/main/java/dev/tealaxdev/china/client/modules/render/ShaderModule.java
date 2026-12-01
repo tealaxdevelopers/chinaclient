@@ -218,20 +218,23 @@ public class ShaderModule extends Module {
       }
 
       Boolean nameTagsEnabled = this.nameTagsSetting.getValue();
-      if (nameTagsEnabled) {
+      if (nameTagsEnabled && nameTagTarget != null) {
          NameTagsModule nameTagsForBlit = nameTagsModule;
-         if (nameTagsForBlit.isToggled()) {
-            GpuTextureView mainColorTexture = (ClientAccess.cnclientMinecraft.getMainRenderTarget()).getColorTextureView();
-            nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+         if (nameTagsForBlit != null && nameTagsForBlit.isToggled()) {
+            RenderTarget mainRenderTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+            GpuTextureView mainColorTexture = mainRenderTarget != null ? mainRenderTarget.getColorTextureView() : null;
+            if (mainColorTexture != null) {
+               nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+            }
          }
       }
 
       ShaderRegistry registryForMainPass = ClientContext.shaderRegistry;
       Runnable mainPass = () -> {
          Boolean callbackNameTagsEnabled = this.nameTagsSetting.getValue();
-         if (callbackNameTagsEnabled) {
+         if (callbackNameTagsEnabled && nameTagTarget != null) {
             NameTagsModule callbackNameTagsModule = nameTagsModule;
-            if (callbackNameTagsModule.isToggled()) {
+            if (callbackNameTagsModule != null && callbackNameTagsModule.isToggled()) {
                ShaderRegistry.getBufferSource()
                   .setColorArgb(-1);
                RenderUtils.blitToMain(nameTagTarget);
@@ -970,20 +973,23 @@ public class ShaderModule extends Module {
       }
 
       Boolean nameTagsEnabled = this.nameTagsSetting.getValue();
-      if (nameTagsEnabled) {
+      if (nameTagsEnabled && nameTagTarget != null) {
          NameTagsModule nameTagsForBlit = nameTagsModule;
-         if (nameTagsForBlit.isToggled()) {
-            GpuTextureView mainColorTexture = (ClientAccess.cnclientMinecraft.getMainRenderTarget()).getColorTextureView();
-            nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+         if (nameTagsForBlit != null && nameTagsForBlit.isToggled()) {
+            RenderTarget mainRenderTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+            GpuTextureView mainColorTexture = mainRenderTarget != null ? mainRenderTarget.getColorTextureView() : null;
+            if (mainColorTexture != null) {
+               nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+            }
          }
       }
 
       ShaderRegistry registryForMainPass = ClientContext.shaderRegistry;
       Runnable mainPass = () -> {
          Boolean callbackNameTagsEnabled = this.nameTagsSetting.getValue();
-         if (callbackNameTagsEnabled) {
+         if (callbackNameTagsEnabled && nameTagTarget != null) {
             NameTagsModule callbackNameTagsModule = nameTagsModule;
-            if (callbackNameTagsModule.isToggled()) {
+            if (callbackNameTagsModule != null && callbackNameTagsModule.isToggled()) {
                ShaderRegistry.getBufferSource()
                   .setColorArgb(-1);
                RenderUtils.blitToMain(nameTagTarget);

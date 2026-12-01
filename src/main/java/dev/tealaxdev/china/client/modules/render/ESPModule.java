@@ -293,6 +293,9 @@ public class ESPModule extends Module {
 
    @EventHandler
    private void onLightRender(WorldRenderEvent.BeforeBufferSource event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       if (this.lightSetting.getValue()) {
          this.renderLightLevels(event);
       }
@@ -301,7 +304,7 @@ public class ESPModule extends Module {
    private void renderLightLevels(WorldRenderEvent event) {
       int maximumSpawnLight = 0;
       DimensionType spawnPolicy = WorldUtils.getDimension();
-      if (spawnPolicy.isNether()) {
+      if (spawnPolicy != null && spawnPolicy.isNether()) {
          maximumSpawnLight = 11;
       }
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.position();
@@ -1051,6 +1054,9 @@ public class ESPModule extends Module {
 
    @EventHandler
    private void onLightRender(WorldRenderEvent.BeforeBufferSource event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       if (this.lightSetting.getValue()) {
          this.renderLightLevels(event);
       }
@@ -1059,7 +1065,7 @@ public class ESPModule extends Module {
    private void renderLightLevels(WorldRenderEvent event) {
       int maximumSpawnLight = 0;
       DimensionType spawnPolicy = WorldUtils.getDimension();
-      if (spawnPolicy.isNether()) {
+      if (spawnPolicy != null && spawnPolicy.isNether()) {
          maximumSpawnLight = 11;
       }
       Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.position();

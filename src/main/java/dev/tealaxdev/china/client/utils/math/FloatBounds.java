@@ -47,7 +47,8 @@ public record FloatBounds(
    }
 
    public boolean intersects(FloatBounds other) {
-      if (this.maxX < this.minX || this.maxY < this.minY
+      if (other == null
+         || this.maxX < this.minX || this.maxY < this.minY
          || other.maxX() < other.minX() || other.maxY() < other.minY()) {
          return false;
       }

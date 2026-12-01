@@ -52,18 +52,24 @@ public final class RenderUtils implements ClientAccess {
       return ClientAccess.cnclientMinecraft.renderBuffers().bufferSource();
    }
 
+   private static Boolean vulkanActive = null;
+
    public static boolean isVulkan() {
-      // Mod listesi bu noktada henüz tamamlanmamış olabiliyor; class varlığı
-      // kesin bir ikinci sinyal.
-      if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")) {
-         return true;
+      if (vulkanActive == null) {
+         // Mod listesi bu noktada henüz tamamlanmamış olabiliyor; class varlığı
+         // kesin bir ikinci sinyal.
+         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")) {
+            vulkanActive = Boolean.TRUE;
+         } else {
+            try {
+               Class.forName("net.vulkanmod.Initializer", false, RenderUtils.class.getClassLoader());
+               vulkanActive = Boolean.TRUE;
+            } catch (Throwable ignored) {
+               vulkanActive = Boolean.FALSE;
+            }
+         }
       }
-      try {
-         Class.forName("net.vulkanmod.Initializer", false, RenderUtils.class.getClassLoader());
-         return true;
-      } catch (Throwable ignored) {
-         return false;
-      }
+      return vulkanActive;
    }
 
    public static void setLineSmoothing(boolean enabled) {

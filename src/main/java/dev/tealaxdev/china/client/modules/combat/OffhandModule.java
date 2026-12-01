@@ -498,6 +498,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
 
    @EventHandler
    private void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) return;
       if (event.getHand() != InteractionHand.MAIN_HAND) return;
       OffhandItemChoice bindChoice = this.applyGappleBind(null);
       if (bindChoice == null) return;

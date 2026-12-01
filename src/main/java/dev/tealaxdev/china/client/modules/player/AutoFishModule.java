@@ -108,7 +108,9 @@ public class AutoFishModule extends Module {
          var sound = soundPacket.getSound();
          Predicate<ResourceKey<SoundEvent>> splashSound = key -> key.identifier().toString()
             .equalsIgnoreCase("minecraft:entity.fishing_bobber.splash");
-         if (sound.is(splashSound) && ClientAccess.cnclientMinecraft.player.fishing != null) {
+         if (sound.is(splashSound)
+            && ClientAccess.cnclientMinecraft.player != null
+            && ClientAccess.cnclientMinecraft.player.fishing != null) {
             Vec3 capturedSoundPosition = new Vec3(soundPacket.getX(), soundPacket.getY(), soundPacket.getZ());
             Vec3 hookPosition = ClientAccess.cnclientMinecraft.player.fishing.position();
 

@@ -67,8 +67,7 @@ public final class HoleScanTask implements Runnable {
       if (minecraft == null) {
          return;
       }
-      // Chunk lookups are only safe on the client thread. The scheduler is just
-      // a timer here; the actual scan is marshalled onto the render thread.
+      // Chunk lookups and static cursor mutation are only safe on the client thread.
       minecraft.execute(() -> {
          try {
             this.scanNearbyHoles();

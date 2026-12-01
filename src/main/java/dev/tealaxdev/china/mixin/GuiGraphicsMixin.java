@@ -55,10 +55,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class GuiGraphicsMixin {
    @Unique
    private boolean renderingPreviewItemCount;
-//#if MC_1_21_11
-   private static TooltipsModule tooltips = ClientContext.getModule(TooltipsModule.class);
-//#else
-//#endif
 
 //#if MC_1_21_11
 //#else
@@ -84,25 +80,18 @@ public abstract class GuiGraphicsMixin {
    private void renderContainerItemPreview(
       Font font, ItemStack stack, int x, int y, @Nullable String countText, CallbackInfo callback
    ) {
-//#if MC_1_21_11
-      if (!tooltips.isToggled() || !tooltips.majorityItemSetting.getValue()) {
-//#else
-      if (!cnclient$GuiGraphicsMixin$getTooltips().isToggled() || !cnclient$GuiGraphicsMixin$getTooltips().majorityItemSetting.getValue()) {
-//#endif
+      TooltipsModule tooltips = cnclient$GuiGraphicsMixin$getTooltips();
+      if (tooltips == null || !tooltips.isToggled() || !tooltips.majorityItemSetting.getValue()) {
          return;
       }
-//#if MC_1_21_11
       for (ShulkerBoxItemPreview preview : tooltips.inventoryContainerSnapshots) {
-//#else
-      for (ShulkerBoxItemPreview preview : cnclient$GuiGraphicsMixin$getTooltips().inventoryContainerSnapshots) {
-//#endif
          if (preview.containerStack() != stack || preview.previewStack() == null) {
             continue;
          }
 //#if MC_1_21_11
          tooltips.renderItemPreview((GuiGraphics)(Object)this, preview.previewStack(), x, y);
 //#else
-         cnclient$GuiGraphicsMixin$getTooltips().renderItemPreview((GuiGraphicsExtractor)(Object)this, preview.previewStack(), x, y);
+         tooltips.renderItemPreview((GuiGraphicsExtractor)(Object)this, preview.previewStack(), x, y);
 //#endif
          break;
       }
@@ -170,13 +159,10 @@ public abstract class GuiGraphicsMixin {
          callback.setReturnValue(collector);
       }
    }
-//#if MC_1_21_11
-//#else
    @Unique
    private static TooltipsModule cnclient$GuiGraphicsMixin$getTooltips() {
       return ClientContext.getModule(TooltipsModule.class);
    }
-//#endif
 }
-
 //#endif
+

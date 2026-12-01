@@ -703,8 +703,11 @@ public class AnchorAuraModule extends Module {
 
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       DimensionType dimension = WorldUtils.getDimension();
-      if (dimension.isNether()) {
+      if (dimension != null && dimension.isNether()) {
          Component warningComponent = Component.nullToEmpty("Doesn't work in the nether!");
 
          MessageSignature warningSignature = ChatUtils.createSignature(-1);

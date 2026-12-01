@@ -188,6 +188,7 @@ public class NoSlowModule extends Module {
    private void onConnectionSendPacketEvent(PacketEvent.Send event) {
       NoSlowInventoryMode strategy = this.strictInventoryModes.getSelected();
       strategy.onPacketSend(event);
+      if (this.isWorldUnavailable()) return;
       if (!(event.getPacket() instanceof ServerboundMovePlayerPacket)) return;
       InteractionHand usedHand = ClientAccess.cnclientMinecraft.player.getUsedItemHand();
       ItemStack usedStack = ClientAccess.cnclientMinecraft.player.getItemInHand(usedHand);
