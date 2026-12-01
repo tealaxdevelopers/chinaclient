@@ -1,5 +1,35 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_8
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.events.EventStage;
+import dev.tealaxdev.china.client.events.RenderTypeDrawEvent;
+import net.minecraft.client.renderer.RenderType;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(value = RenderType.class, priority = 1500)
+public class RenderTypeMixin {
+   private boolean isGlintBatch() {
+      RenderType self = (RenderType)(Object)this;
+      String name = self.toString().toLowerCase(java.util.Locale.ROOT);
+      return name.contains("glint");
+   }
+
+   @Inject(method = "draw", at = @At("HEAD"))
+   private void postGlintDrawPreEvent(CallbackInfo callback) {
+      if (this.isGlintBatch()) ClientAccess.eventBus.post(new RenderTypeDrawEvent(EventStage.Pre));
+   }
+
+   @Inject(method = "draw", at = @At("TAIL"))
+   private void postGlintDrawPostEvent(CallbackInfo callback) {
+      if (this.isGlintBatch()) ClientAccess.eventBus.post(new RenderTypeDrawEvent(EventStage.Post));
+   }
+}
+//#else
+
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import dev.tealaxdev.china.client.ClientAccess;
@@ -58,3 +88,4 @@ public class RenderTypeMixin {
    }
 
 }
+//#endif

@@ -1,3 +1,6 @@
+//#if MC_1_21_8
+package dev.tealaxdev.china.mixin;
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -432,4 +435,4 @@ public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLin
    }
 //#endif
 }
-
+//#endif

@@ -23,8 +23,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.gui.components.debug.DebugScreenEntries;
-import net.minecraft.client.gui.components.debug.DebugScreenEntryList;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
@@ -49,9 +47,7 @@ public class CrosshairModule extends Module {
       if (this.modeSetting.getValue() != CrosshairMode.CUSTOM) return;
       // Vanilla hides the crosshair in screens; the custom one should follow.
       if (ClientAccess.cnclientMinecraft.screen != null) return;
-      Identifier debugCrosshair = DebugScreenEntries.THREE_DIMENSIONAL_CROSSHAIR;
-      DebugScreenEntryList debugEntries = ClientAccess.cnclientMinecraft.debugEntries;
-      boolean debugCrosshairEnabled = debugEntries.isCurrentlyEnabled(debugCrosshair);
+      boolean debugCrosshairEnabled = false;
       if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.options.hideGui || debugCrosshairEnabled) {
          return;
       }

@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_8
+//#else
 //#if MC_1_21_11
 import com.llamalad7.mixinextras.sugar.Local;
 //#else
@@ -177,3 +179,4 @@ public abstract class GuiGraphicsMixin {
 //#endif
 }
 
+//#endif

@@ -15,7 +15,7 @@ import dev.tealaxdev.china.client.modules.movement.SpeedModule;
 
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;

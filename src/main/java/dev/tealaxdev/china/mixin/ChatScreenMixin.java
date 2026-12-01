@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_8
+//#else
 //#if MC_1_21_11
 //#else
 import net.minecraft.client.gui.components.ChatComponent;
@@ -318,3 +320,4 @@ public abstract class ChatScreenMixin extends Screen {
 //#endif
 }
 
+//#endif

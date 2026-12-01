@@ -41,7 +41,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.TitleScreen;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.KeyEvent;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.ARGB;
 import org.lwjgl.glfw.GLFW;
@@ -412,6 +415,34 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
+      super.keyPressed(keyCode, scanCode, modifiers);
+      Keybind toggleKeybind = UIModule.INSTANCE.getKeybind();
+      if (toggleKeybind.code()
+            == keyCode
+         && !toggleKeybind.mouse()
+         && this.escapeCloseAllowed
+         && !searchFocused) {
+         this.closeWithTransition();
+         return true;
+      } else {
+         if (!searchFocused
+            && this.editingSetting == null
+            && !this.keybindListening) {
+            this.handleSecretSequence(keyCode);
+         }
+         this.handleSearchKey(keyCode);
+         if (!searchFocused
+            && this.editingSetting == null
+            && !this.keybindListening) {
+            this.handlePresetPaste(keyCode);
+         }
+         return true;
+      }
+   }
+   //#else
    public boolean keyPressed(KeyEvent event) {
       boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
       super.keyPressed(event);
@@ -438,6 +469,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          return true;
       }
    }
+   //#endif
 
    public void addGamePanel() {
       GamePanel gamePanel = new GamePanel();

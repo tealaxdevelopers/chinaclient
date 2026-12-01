@@ -126,11 +126,18 @@ public class ChamsVertexConsumer implements VertexConsumer {
       float normalX = deltaX / length;
       float normalY = deltaY / length;
       float normalZ = deltaZ / length;
+      //#if MC_1_21_8
+      EntityChamsRenderer.outlineMesh.addVertex(startX, startY, startZ)
+         .setColor(EntityChamsRenderer.outlineColor.hashCode());
+      EntityChamsRenderer.outlineMesh.addVertex(endX, endY, endZ)
+         .setColor(EntityChamsRenderer.outlineColor.hashCode());
+      //#else
       EntityChamsRenderer.outlineMesh.addVertex(startX, startY, startZ)
          .setNormal(normalX, normalY, normalZ).setLineWidth(EntityChamsRenderer.getLineWidth())
          .setColor(EntityChamsRenderer.outlineColor.hashCode());
       EntityChamsRenderer.outlineMesh.addVertex(endX, endY, endZ)
          .setNormal(normalX, normalY, normalZ).setLineWidth(EntityChamsRenderer.getLineWidth())
          .setColor(EntityChamsRenderer.outlineColor.hashCode());
+      //#endif
    }
 }

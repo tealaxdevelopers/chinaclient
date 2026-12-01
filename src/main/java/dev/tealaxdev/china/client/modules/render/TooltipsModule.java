@@ -70,7 +70,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.component.Bees;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.ItemContainerContents;
+//#if MC_1_21_8
+//#else
 import net.minecraft.world.item.component.TypedEntityData;
+//#endif
 import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BeehiveBlockEntity.Occupant;
 import net.minecraft.world.level.saveddata.maps.MapId;
@@ -289,8 +292,12 @@ public class TooltipsModule extends Module {
 
                   while (beeIterator.hasNext()) {
                      Occupant beeOccupant = beeIterator.next();
+                     //#if MC_1_21_8
+                     CompoundTag beeTag = beeOccupant.entityData().copyTag();
+                     //#else
                      TypedEntityData entityData = beeOccupant.entityData();
                      CompoundTag beeTag = entityData.copyTagWithoutId();
+                     //#endif
 
 //#if MC_1_21_11
                      String flowerCheckKey = "flower_pos";

@@ -27,7 +27,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownExperienceBottle;
+import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
@@ -49,7 +49,7 @@ final class ESP2DRenderer implements ClientAccess {
       Vec3 camera = cnclientMinecraft.gameRenderer.getMainCamera().position();
       this.targets.clear();
       for (Entity entity : entities) {
-         if (this.module.renderHelper.shouldRenderEntity(entity) && !(entity instanceof net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl)) {
+         if (this.module.renderHelper.shouldRenderEntity(entity) && !(entity instanceof net.minecraft.world.entity.projectile.ThrownEnderpearl)) {
             this.targets.add(entity);
          }
       }

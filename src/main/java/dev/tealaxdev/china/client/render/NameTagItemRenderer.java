@@ -5,11 +5,28 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.tealaxdev.china.client.ClientAccess;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.renderer.SubmitNodeStorage;
 import net.minecraft.client.renderer.feature.FeatureRenderDispatcher;
+//#endif
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 public final class NameTagItemRenderer {
+//#if MC_1_21_8
+   private static final NameTagBufferSource buffers = new NameTagBufferSource();
+
+   private NameTagItemRenderer() {
+   }
+
+   public static BufferSource getBuffers() {
+      return buffers;
+   }
+
+   public static void flush() {
+      buffers.endBatch();
+   }
+//#else
    private static final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
    private static final NameTagBufferSource buffers = new NameTagBufferSource();
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
@@ -43,6 +60,7 @@ public final class NameTagItemRenderer {
       buffers.endBatch();
       submitNodes.endFrame();
    }
+//#endif
 
    private static final class NameTagBufferSource extends BufferSource {
       private NameTagBufferSource() {
@@ -52,11 +70,13 @@ public final class NameTagItemRenderer {
       @Override
       public VertexConsumer getBuffer(RenderType renderType) {
          RenderType itemType = ClientRenderTypes.nameTagItem(renderType);
+//#if MC_1_21_8
+//#else
          if (ClientRenderPipelines.isGlint(itemType.state.pipeline)) {
             this.fixedBuffers.computeIfAbsent(itemType, type -> new ByteBufferBuilder(type.bufferSize()));
          }
+//#endif
          return super.getBuffer(itemType);
       }
    }
 }
-

@@ -1,5 +1,108 @@
 package dev.tealaxdev.china.client.render;
 
+//#if MC_1_21_8
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.resources.Identifier;
+
+// The RenderSetup/GpuSampler-based render-type builder does not exist in 1.21.8.
+// Keep every public entry point returning a valid vanilla RenderType so callers
+// compile and draw into a plain debug/solid type instead.
+public final class ClientRenderTypes {
+   private ClientRenderTypes() {
+      throw new AssertionError();
+   }
+
+   public static RenderType guiTriangleStrip() {
+      return RenderType.debugQuads();
+   }
+
+   public static RenderType worldFillDepth() {
+      return RenderType.debugFilledBox();
+   }
+
+   public static RenderType worldLinesDepth() {
+      return RenderType.lines();
+   }
+
+   public static RenderType worldLineStrip() {
+      return RenderType.lineStrip();
+   }
+
+   public static RenderType guiLines() {
+      return RenderType.lines();
+   }
+
+   public static RenderType entityShader() {
+      return RenderType.debugQuads();
+   }
+
+   public static RenderType worldTagQuads() {
+      return RenderType.debugQuads();
+   }
+
+   public static RenderType gui() {
+      return RenderType.debugQuads();
+   }
+
+   public static RenderType armorCutoutNoCull(Identifier texture) {
+      return RenderType.armorCutoutNoCull(texture);
+   }
+
+   public static RenderType shineGlint() {
+      return RenderType.glint();
+   }
+
+   public static RenderType nameTagItem(RenderType renderType) {
+      return renderType;
+   }
+
+   public static RenderType font(Identifier texture, boolean linearFiltering) {
+      return RenderType.text(texture);
+   }
+
+   public static RenderType image(Identifier texture, boolean linearFiltering) {
+      return RenderType.debugQuads();
+   }
+
+   public static RenderType image(Identifier texture) {
+      return image(texture, true);
+   }
+
+   public static RenderType entitySolid(Identifier texture) {
+      return RenderType.entitySolid(texture);
+   }
+
+   public static RenderType worldFillLightning() {
+      return RenderType.debugFilledBox();
+   }
+
+   public static RenderType worldLinesLightning() {
+      return RenderType.lines();
+   }
+
+   public static RenderType guiTriangles() {
+      return RenderType.debugQuads();
+   }
+
+   public static RenderType blockAtlasImage() {
+      return RenderType.debugQuads();
+   }
+
+   public static RenderType worldFill() {
+      return RenderType.debugFilledBox();
+   }
+
+   public static RenderType worldLines() {
+      return RenderType.lines();
+   }
+
+   public static RenderType itemAtlasBlit() {
+      return RenderType.debugQuads();
+   }
+}
+
+
+//#else
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -311,3 +414,4 @@ public final class ClientRenderTypes {
    }
 }
 
+//#endif

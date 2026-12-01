@@ -38,8 +38,11 @@ import net.minecraft.client.gui.GuiGraphics;
 //#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+//#endif
 
 public class HudEditorScreen extends ClientScreen implements ClientAccess {
 
@@ -81,10 +84,17 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      this.marginController
+         .mouseReleased(button);
+      boolean released = super.mouseReleased(mouseX, mouseY, button);
+   //#else
    public boolean mouseReleased(MouseButtonEvent event) {
       this.marginController
          .mouseReleased(event.button());
       boolean released = super.mouseReleased(event);
+   //#endif
       if (this.draggingWidget) {
          this.draggingWidget = false;
          HudAnchorGroup freeGroup = this.getAnchorGroup(HudAnchor.NONE);
@@ -148,6 +158,85 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      HudAnchor dragAnchor = null;
+      HudWidgetRenderer dragCandidate = null;
+
+      for (HudAnchorGroup group : anchorGroups) {
+         for (int widgetIndex = group.getWidgets()
+                  .size()
+               - 1;
+            widgetIndex >= 0;
+            widgetIndex--
+         ) {
+            HudWidgetRenderer widget = (HudWidgetRenderer)group.getWidgets()
+               .get(widgetIndex);
+            if (widget.isEnabled()
+               && dragCandidate == null
+               && widget.isMouseOver(mouseX, mouseY)
+               && !(
+                  widget instanceof ResizableHudWidgetRenderer resizableWidget
+                     && resizableWidget.isResizeHandleHovered(
+                        mouseX, mouseY
+                     )
+               )) {
+               if (button == 0) {
+                  dragAnchor = group.getAnchor();
+                  dragCandidate = widget;
+                  this.dragOffsetX = (int)(
+                     mouseX - widget.getX()
+                  );
+                  this.dragOffsetY = (int)(
+                     mouseY - widget.getY()
+                  );
+                  this.draggingWidget = true;
+                  widget.setSelected(true);
+                  widget.resetSnapping();
+               } else if (button == 1) {
+                  ModuleComponent moduleRow = (ModuleComponent)(this.modulePanel
+                     .getChildren()
+                     .stream()
+                     .map(ModuleComponent.class::cast)
+                     .filter(
+                        (java.util.function.Predicate<dev.tealaxdev.china.client.gui.components.ModuleComponent>)(row -> row.getModule()
+                           == widget.getWidgetModule()
+                     ))
+                     .findFirst()
+                     .orElse(null));
+                  if (moduleRow != null) {
+                     moduleRow.toggleOpen();
+                  }
+               }
+            }
+         }
+      }
+
+      if (dragCandidate != null) {
+         this.getAnchorGroup(
+               dragAnchor
+            )
+            .getWidgets()
+            .remove(
+               dragCandidate
+            );
+         this.getAnchorGroup(HudAnchor.NONE)
+            .getWidgets()
+            .addLast(
+               dragCandidate
+            );
+         dragCandidate
+            .setAnchor(HudAnchor.NONE);
+      } else {
+         this.marginController
+            .mouseClicked(
+               mouseX, mouseY, button
+            );
+      }
+
+      return super.mouseClicked(mouseX, mouseY, button);
+   }
+   //#else
    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
       HudAnchor dragAnchor = null;
       HudWidgetRenderer dragCandidate = null;
@@ -225,6 +314,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
 
       return super.mouseClicked(event, doubleClick);
    }
+   //#endif
 
    private void snapWidgetAxis(
       PoseStack poseStack, HudWidgetRenderer widget, float widgetSize, float screenSize, float margin, boolean horizontal
@@ -451,7 +541,13 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      int pressedKey = keyCode;
+   //#else
    public boolean keyPressed(KeyEvent event) {
+      int pressedKey = event.key();
+   //#endif
       boolean overPanel = false;
 
       for (Object panelElement : this.panels) {
@@ -467,7 +563,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
 
       if (!overPanel) {
          HudWidgetRenderer widget = this.findHoveredWidget();
-         IntPair offset = this.getArrowKeyOffset(event.key());
+         IntPair offset = this.getArrowKeyOffset(pressedKey);
          if (offset != null && widget != null && widget.isEnabled()) {
             widget.setX(
                widget.getX()
@@ -481,7 +577,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
             );
             widget.updateDirections();
          } else {
-            switch (event.key()) {
+            switch (pressedKey) {
                case 73:
                   if (!(
                      ClientContext.getClickGui()
@@ -506,7 +602,11 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
          }
       }
 
+      //#if MC_1_21_8
+      return super.keyPressed(keyCode, scanCode, modifiers);
+      //#else
       return super.keyPressed(event);
+      //#endif
    }
 
    @Override

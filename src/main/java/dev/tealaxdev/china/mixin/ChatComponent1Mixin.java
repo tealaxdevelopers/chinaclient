@@ -1,3 +1,6 @@
+//#if MC_1_21_8
+package dev.tealaxdev.china.mixin;
+//#else
 package dev.tealaxdev.china.mixin;
 
 //#if MC_1_21_11
@@ -146,4 +149,4 @@ public class ChatComponent1Mixin {
    }
 //#endif
 }
-
+//#endif

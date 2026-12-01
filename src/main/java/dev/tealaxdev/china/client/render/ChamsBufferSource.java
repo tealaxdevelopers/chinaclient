@@ -5,7 +5,6 @@ import dev.tealaxdev.china.client.utils.inventory.NoOpVertexConsumer;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.rendertype.OutputTarget;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 public final class ChamsBufferSource extends BufferSource {
@@ -18,9 +17,9 @@ public final class ChamsBufferSource extends BufferSource {
 
    @Override
    public VertexConsumer getBuffer(RenderType renderType) {
-      return renderType.state.outputTarget == OutputTarget.ITEM_ENTITY_TARGET
-         ? NoOpVertexConsumer.INSTANCE
-         : this.consumersByRenderType.computeIfAbsent(renderType, ignored -> new ChamsVertexConsumer());
+      // OutputTarget/ITEM_ENTITY_TARGET was introduced with the render-type
+      // rewrite in 1.21.9; without it all chams consumers stay local.
+      return this.consumersByRenderType.computeIfAbsent(renderType, ignored -> new ChamsVertexConsumer());
    }
 
    public void clear() {

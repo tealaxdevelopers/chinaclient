@@ -9,7 +9,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.utils.combat.EndCrystalState;
 import dev.tealaxdev.china.client.render.EntityRenderStateAccess;
 import net.minecraft.client.model.geom.ModelPart;
-import net.minecraft.client.model.object.crystal.EndCrystalModel;
+import net.minecraft.client.model.EndCrystalModel;
 import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Final;

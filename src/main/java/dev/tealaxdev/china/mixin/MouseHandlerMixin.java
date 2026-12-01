@@ -6,7 +6,10 @@ import dev.tealaxdev.china.client.events.InputPressEvent;
 import dev.tealaxdev.china.client.events.MouseHandlerOnScrollEvent;
 import dev.tealaxdev.china.client.events.MouseHandlerTurnPlayerEvent;
 import net.minecraft.client.MouseHandler;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.MouseButtonInfo;
+//#endif
 import net.minecraft.client.player.LocalPlayer;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -19,12 +22,20 @@ public class MouseHandlerMixin {
 
    @Inject(method = "onButton", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/KeyMapping;set(Lcom/mojang/blaze3d/platform/InputConstants$Key;Z)V", shift = Shift.BEFORE), cancellable = true)
    private void postMouseButtonPressEvent(
+      //#if MC_1_21_8
+      long windowHandle, int button, int action, int modifiers, CallbackInfo callback
+      //#else
       long windowHandle, MouseButtonInfo buttonInfo, int action, CallbackInfo callback
+      //#endif
    ) {
       if (action != 1) {
          return;
       }
+      //#if MC_1_21_8
+      InputPressEvent event = new InputPressEvent(button, true);
+      //#else
       InputPressEvent event = new InputPressEvent(buttonInfo.button(), true);
+      //#endif
       ClientAccess.eventBus.post(event);
       if (event.isCancelled()) {
          callback.cancel();

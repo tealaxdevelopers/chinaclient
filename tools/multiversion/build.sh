@@ -24,7 +24,20 @@ esac
 export GRADLE_USER_HOME
 mkdir -p "$GRADLE_USER_HOME"
 
+# Keep worktrees and Java/Gradle scratch files on the repository drive. Loom's
+# jar-in-jar expansion can consume hundreds of MB and the system drive is small.
+WORK_DIR="$ROOT/work"
+mkdir -p "$WORK_DIR/worktrees" "$WORK_DIR/tmp"
+export TMPDIR="$WORK_DIR/tmp"
+export TEMP="$WORK_DIR/tmp"
+export TMP="$WORK_DIR/tmp"
+# Java on Windows accepts the E:/... form; cygpath -w backslashes get eaten
+# when GRADLE_OPTS is parsed, so keep the forward-slash path here.
+WIN_TMP="$WORK_DIR/tmp"
+export GRADLE_OPTS="${GRADLE_OPTS:-} -Djava.io.tmpdir=$WIN_TMP"
+
 JAR_LEGACY="cnclient-fabric-2.4.5-1.21.11.jar"
+JAR_LEGACY_1218="cnclient-fabric-2.4.5-1.21.8.jar"
 JAR_PORT="cnclient-fabric-2.4.5.jar"
 WT=""
 
@@ -36,13 +49,13 @@ cleanup() {
 trap cleanup EXIT
 
 usage() {
-  echo "Usage: ./tools/multiversion/build.sh [all|1.21.11|26.1.2]"
+  echo "Usage: ./tools/multiversion/build.sh [all|26.1.2|1.21.11|1.21.8]"
   exit 1
 }
 
 TARGET="${1:-all}"
 case "$TARGET" in
-  all|1.21.11|26.1.2) ;;
+  all|26.1.2|1.21.11|1.21.8) ;;
   *) usage ;;
 esac
 
@@ -56,8 +69,8 @@ materialize() {
   # Collapse the version guards in a COPY. The repository source is never touched.
   node "$TOOLS/preprocess.js" "$wt/src/main" "$version"
 
-  if [ "$version" = "1.21.11" ]; then
-    local cfg="$TOOLS/config/1.21.11"
+  if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ]; then
+    local cfg="$TOOLS/config/$version"
     for f in build.gradle gradle.properties settings.gradle; do
       cp "$cfg/$f" "$wt/$f"
     done
@@ -82,8 +95,8 @@ materialize() {
 }
 
 build_version() {
-  local version="$1" wt jar expected_mc expected_java manifest
-  wt="$(mktemp -d)"
+  local version="$1" wt jar sources_jar expected_mc expected_java manifest
+  wt="$(mktemp -d "$WORK_DIR/worktrees/tmp.XXXXXX")"
   WT="$wt"
 
   echo ""
@@ -92,13 +105,18 @@ build_version() {
 
   materialize "$wt" "$version"
 
-  if [ "$version" = "1.21.11" ]; then
+  if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ]; then
     if [ -n "${JAVA_21_HOME:-}" ]; then
       export JAVA_HOME="$JAVA_21_HOME"
       export PATH="$JAVA_HOME/bin:$PATH"
     fi
-    jar="$JAR_LEGACY"
-    expected_mc="1.21.11"
+    if [ "$version" = "1.21.8" ]; then
+      jar="$JAR_LEGACY_1218"
+      expected_mc="1.21.8"
+    else
+      jar="$JAR_LEGACY"
+      expected_mc="1.21.11"
+    fi
     expected_java=">=21"
   else
     if [ -n "${JAVA_25_HOME:-}" ]; then
@@ -126,8 +144,15 @@ build_version() {
   fi
   echo "Manifest OK: Minecraft $expected_mc, Java $expected_java"
 
+  sources_jar="${jar%.jar}-sources.jar"
+  if [ ! -f "$wt/build/libs/$sources_jar" ]; then
+    echo "SOURCES JAR CHECK FAILED: expected $sources_jar from Gradle build" >&2
+    exit 1
+  fi
+
   mkdir -p "$ROOT/release"
-  cp "$wt/build/libs/$jar" "$ROOT/release/"
+  cp "$wt/build/libs/$jar" "$wt/build/libs/$sources_jar" "$ROOT/release/"
+  echo "Release artifacts: $jar, $sources_jar"
 
   # Remove each worktree immediately: the EXIT trap only sees the last one when
   # build.sh is called with "all", so relying on it alone leaks temp worktrees.
@@ -142,6 +167,9 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.1.2" ]; then
 fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.11" ]; then
   build_version "1.21.11"
+fi
+if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.8" ]; then
+  build_version "1.21.8"
 fi
 
 echo ""

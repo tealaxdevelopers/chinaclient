@@ -1,7 +1,7 @@
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyReturnValue;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import org.apache.commons.codec.digest.MurmurHash3;
 import org.spongepowered.asm.mixin.Mixin;

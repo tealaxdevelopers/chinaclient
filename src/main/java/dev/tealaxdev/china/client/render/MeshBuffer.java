@@ -65,7 +65,11 @@ public class MeshBuffer implements VertexConsumer {
 
    @Override
    public VertexConsumer setLineWidth(float lineWidth) {
+      //#if MC_1_21_8
+      return this;
+      //#else
       return this.getBuilder().setLineWidth(lineWidth);
+      //#endif
    }
 
    @Override

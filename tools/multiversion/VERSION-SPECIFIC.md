@@ -5,9 +5,15 @@ line-level guards (`//#if`, optional `//#else`, `//#endif`). Only the guarded
 lines differ; all other bytes of these files, and every unlisted file, are
 shared. Files marked "only" are active for a single target.
 
+Three targets are built from the same source: **26.1.2**, **1.21.11** and
+**1.21.8**. `MC_1_21_11` guards are active for both 1.21.11 and 1.21.8;
+`MC_1_21_8` guards narrow a block down to 1.21.8 only. The preprocessor also
+rewrites fully-qualified Minecraft class names that were repackaged between
+1.21.8 and 1.21.11 (see `preprocess.js`).
+
 Total guarded source files: **189**
 Only-26.1.2 files: **10**
-Only-1.21.11 files: **5**
+Only-legacy (1.21.11 + 1.21.8) files: **5**
 
 | Area | Files | Purpose |
 |---|---:|---|
@@ -97,7 +103,7 @@ Only-1.21.11 files: **5**
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/ElytraFollowerModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/EntityControlPathContext.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/FireworksModule.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/client/modules/movement/FollowerModule.java` -> 1.21.11-only file
+- `src/main/java/dev/tealaxdev/china/client/modules/movement/FollowerModule.java` -> legacy-only file (1.21.11 + 1.21.8)
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/LongJumpModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/NoSlowInventoryGrimStrictMode.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/NoSlowModule.java` -> guarded lines
@@ -160,7 +166,7 @@ Only-1.21.11 files: **5**
 - `src/main/java/dev/tealaxdev/china/client/utils/world/ChunkScanner.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/AbstractContainerScreenMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/AvatarRendererMixin.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/mixin/BaritoneComeCommandMixin.java` -> 1.21.11-only file
+- `src/main/java/dev/tealaxdev/china/mixin/BaritoneComeCommandMixin.java` -> legacy-only file (1.21.11 + 1.21.8)
 - `src/main/java/dev/tealaxdev/china/mixin/BlockEntityRenderDispatcherMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/BossHealthOverlayMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/CameraMixin.java` -> guarded lines
@@ -188,14 +194,14 @@ Only-1.21.11 files: **5**
 - `src/main/java/dev/tealaxdev/china/mixin/GuiRendererAccessor.java` -> 26.1.2-only file
 - `src/main/java/dev/tealaxdev/china/mixin/GuiRenderStateAccessor.java` -> 26.1.2-only file
 - `src/main/java/dev/tealaxdev/china/mixin/InventoryScreenMixin.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/mixin/ItemBlockRenderTypesMixin.java` -> 1.21.11-only file
+- `src/main/java/dev/tealaxdev/china/mixin/ItemBlockRenderTypesMixin.java` -> legacy-only file (1.21.11 + 1.21.8)
 - `src/main/java/dev/tealaxdev/china/mixin/LevelMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/LevelRendererMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/LightTextureMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/LivingEntityRendererMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/LoadingOverlayMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/MaterialInfoMixin.java` -> 26.1.2-only file
-- `src/main/java/dev/tealaxdev/china/mixin/MaterialMixin.java` -> 1.21.11-only file
+- `src/main/java/dev/tealaxdev/china/mixin/MaterialMixin.java` -> legacy-only file (1.21.11 + 1.21.8)
 - `src/main/java/dev/tealaxdev/china/mixin/MinecraftMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/ModelBlockRendererMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/MultiPlayerGameModeInteractionMixin.java` -> guarded lines

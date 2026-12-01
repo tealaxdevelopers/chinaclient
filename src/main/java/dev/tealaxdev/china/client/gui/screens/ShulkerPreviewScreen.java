@@ -9,7 +9,10 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.KeyEvent;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ShulkerBoxMenu;
@@ -46,6 +49,17 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      if (keyCode == 256) {
+         Screen capturedParent = this.parentScreen;
+         ClientAccess.cnclientMinecraft.setScreen(capturedParent);
+         return true;
+      } else {
+         return super.keyPressed(keyCode, scanCode, modifiers);
+      }
+   }
+   //#else
    public boolean keyPressed(KeyEvent event) {
       int keyCode = event.key();
       if (keyCode == 256) {
@@ -56,6 +70,7 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
          return super.keyPressed(event);
       }
    }
+   //#endif
 
    public static boolean isRenderingPreview() {
       return renderingPreview;

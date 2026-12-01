@@ -14,7 +14,10 @@ import net.minecraft.client.CameraType;
 import net.minecraft.client.Options;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
+//#if MC_1_21_8
+//#else
 import net.minecraft.core.ClientAsset.ResourceTexture;
+//#endif
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
@@ -26,10 +29,10 @@ import net.minecraft.world.entity.NeutralMob;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.dolphin.Dolphin;
-import net.minecraft.world.entity.animal.fish.AbstractFish;
-import net.minecraft.world.entity.animal.polarbear.PolarBear;
-import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.entity.animal.AbstractFish;
+import net.minecraft.world.entity.animal.PolarBear;
+import net.minecraft.world.entity.animal.Squid;
 import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.animal.wolf.WolfVariant;
 import net.minecraft.world.entity.animal.wolf.WolfVariant.AssetInfo;
@@ -38,7 +41,7 @@ import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.monster.piglin.AbstractPiglin;
 import net.minecraft.world.entity.monster.piglin.PiglinArmPose;
 import net.minecraft.world.entity.monster.piglin.PiglinBrute;
-import net.minecraft.world.entity.npc.villager.Villager;
+import net.minecraft.world.entity.npc.Villager;
 import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -79,8 +82,12 @@ public final class EntityUtils implements ClientAccess {
 //#else
          AssetInfo assets = variant.adultInfo();
 //#endif
+//#if MC_1_21_8
+         return currentTexture == assets.angry().texturePath();
+//#else
          ResourceTexture angryTexture = assets.angry();
          return currentTexture == angryTexture.texturePath();
+//#endif
       }
       if (entity instanceof NeutralMob neutralMob) {
          return neutralMob.isAngry();
@@ -217,4 +224,3 @@ public final class EntityUtils implements ClientAccess {
    }
 
 }
-

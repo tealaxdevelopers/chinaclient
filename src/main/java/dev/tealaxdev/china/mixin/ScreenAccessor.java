@@ -1,6 +1,9 @@
 package dev.tealaxdev.china.mixin;
 
 import java.util.List;
+//#if MC_1_21_8
+import net.minecraft.client.Minecraft;
+//#endif
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
 import org.spongepowered.asm.mixin.Mixin;
@@ -15,6 +18,10 @@ public interface ScreenAccessor {
    @Accessor("renderables")
    void setDrawables(List renderables);
 
+   //#if MC_1_21_8
+   @Invoker("init")
+   void cnclient$init(Minecraft minecraft, int width, int height);
+   //#endif
    @Invoker("addRenderableWidget")
    GuiEventListener addDrawableChildHook(GuiEventListener child);
 }

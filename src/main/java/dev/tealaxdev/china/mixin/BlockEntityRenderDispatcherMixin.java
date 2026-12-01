@@ -1,3 +1,41 @@
+//#if MC_1_21_8
+package dev.tealaxdev.china.mixin;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.modules.render.ESPModule;
+import dev.tealaxdev.china.client.modules.render.NoRenderModule;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(BlockEntityRenderDispatcher.class)
+public class BlockEntityRenderDispatcherMixin {
+   private static final ESPModule espModule = ClientContext.getModule(ESPModule.class);
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+
+   @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+   private void suppressBlockEntitySubmission(
+      BlockEntity blockEntity, float partialTick, PoseStack poses, MultiBufferSource buffers, CallbackInfo callback
+   ) {
+      if (!espModule.isRenderingBlockEntities()) {
+         if (noRenderModule.shouldHideBlockEntityType(blockEntity.getType())) {
+            callback.cancel();
+         } else if (noRenderModule.isToggled()
+            && noRenderModule.tileEntitiesSetting.getValue()
+            && blockEntity.getBlockPos().distSqr(Minecraft.getInstance().gameRenderer.getMainCamera().blockPosition())
+               > noRenderModule.tileDistanceSetting.getValue() * noRenderModule.tileDistanceSetting.getValue()) {
+            callback.cancel();
+         }
+      }
+   }
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 //#if MC_1_21_11
@@ -83,4 +121,4 @@ public class BlockEntityRenderDispatcherMixin {
    }
 //#endif
 }
-
+//#endif

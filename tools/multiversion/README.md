@@ -7,9 +7,10 @@ no module is duplicated per version.
 ## Usage
 
 ```bash
-./tools/multiversion/build.sh all        # both versions
+./tools/multiversion/build.sh all        # all three versions
 ./tools/multiversion/build.sh 26.1.2
 ./tools/multiversion/build.sh 1.21.11
+./tools/multiversion/build.sh 1.21.8
 ```
 
 On Windows use Git Bash: `bash tools/multiversion/build.sh all`.
@@ -26,10 +27,20 @@ the JDK per build; `GRADLE_USER_HOME` selects a shared Gradle cache.
 `src/` contains line-level guards where a Minecraft API genuinely differs:
 
 ```java
-//#if MC_1_21_11
+//#if MC_1_21_11          // 1.21.11 + 1.21.8 (legacy 1.21.x family)
 net.minecraft.client.GuiMessageTag tag = ...;
 //#else
 net.minecraft.client.multiplayer.chat.GuiMessageTag tag = ...;
+//#endif
+```
+
+A difference that only affects 1.21.8 is nested inside the legacy branch:
+
+```java
+//#if MC_1_21_8
+legacy1218OnlyCall();
+//#else
+legacy111Call();
 //#endif
 ```
 
@@ -38,7 +49,7 @@ writes to the repository source. Unchanged files are compiled from the same
 bytes for both targets.
 
 Only files that cannot be expressed as source guards live in
-`config/1.21.11/`:
+`config/1.21.11/` and `config/1.21.8/`:
 
 - `build.gradle`, `gradle.properties`, `settings.gradle`, wrapper properties —
   different Minecraft/Fabric API versions, mappings, Loom plugin and toolchain
@@ -69,3 +80,4 @@ Both artifacts are written to `release/`:
 
 - `cnclient-fabric-2.4.5.jar` (26.1.2)
 - `cnclient-fabric-2.4.5-1.21.11.jar` (1.21.11)
+- `cnclient-fabric-2.4.5-1.21.8.jar` (1.21.8)

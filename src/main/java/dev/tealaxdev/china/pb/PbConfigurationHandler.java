@@ -11,7 +11,10 @@ import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.common.ServerboundResourcePackPacket;
 import net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ServerConfigurationPacketListener;
+//#if MC_1_21_8
+//#else
 import net.minecraft.network.protocol.configuration.ServerboundAcceptCodeOfConductPacket;
+//#endif
 import net.minecraft.network.protocol.configuration.ServerboundFinishConfigurationPacket;
 import net.minecraft.network.protocol.configuration.ServerboundSelectKnownPacks;
 import net.minecraft.network.protocol.cookie.ServerboundCookieResponsePacket;
@@ -62,9 +65,12 @@ public final class PbConfigurationHandler implements ServerConfigurationPacketLi
    public void handleSelectKnownPacks(ServerboundSelectKnownPacks packet) {
    }
 
+   //#if MC_1_21_8
+   //#else
    @Override
    public void handleAcceptCodeOfConduct(ServerboundAcceptCodeOfConductPacket packet) {
    }
+   //#endif
 
    @Override
    public void handleKeepAlive(ServerboundKeepAlivePacket packet) {

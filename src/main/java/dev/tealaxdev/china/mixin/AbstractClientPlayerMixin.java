@@ -11,12 +11,19 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.ClientAsset.ResourceTexture;
-import net.minecraft.core.ClientAsset.Texture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.client.resources.PlayerSkin;
+//#if MC_1_21_8
+import net.minecraft.client.resources.PlayerSkin.Model;
+//#else
+//#if MC_1_21_8
+//#else
+import net.minecraft.core.ClientAsset.ResourceTexture;
+import net.minecraft.core.ClientAsset.Texture;
 import net.minecraft.world.entity.player.PlayerModelType;
-import net.minecraft.world.entity.player.PlayerSkin;
+//#endif
+//#endif
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -46,34 +53,55 @@ public abstract class AbstractClientPlayerMixin extends Player {
       if (originalSkin == null) {
          return;
       }
+      //#if MC_1_21_8
+      ResourceLocation bodyTexture = originalSkin.texture();
+      ResourceLocation capeTexture = originalSkin.capeTexture();
+      Model modelType = originalSkin.model();
+      //#else
       Texture bodyTexture = originalSkin.body();
       Texture capeTexture = originalSkin.cape();
       PlayerModelType modelType = originalSkin.model();
+      //#endif
       String playerName = this.getGameProfile().name();
       if (localPlayer != null
          && cnclient$AbstractClientPlayerMixin$getNameProtectModule().isToggled()
          && cnclient$AbstractClientPlayerMixin$getNameProtectModule().skinSetting.getValue()
          && localPlayer.getGameProfile().name().equals(playerName)) {
-         bodyTexture = new ResourceTexture(protectedSkinTexture, protectedSkinTexture);
-         modelType = cnclient$AbstractClientPlayerMixin$getNameProtectModule().slimSetting.getValue() ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+          //#if MC_1_21_8
+          bodyTexture = protectedSkinTexture;
+          modelType = cnclient$AbstractClientPlayerMixin$getNameProtectModule().slimSetting.getValue() ? Model.SLIM : Model.WIDE;
+          //#else
+          bodyTexture = new ResourceTexture(protectedSkinTexture, protectedSkinTexture);
+          modelType = cnclient$AbstractClientPlayerMixin$getNameProtectModule().slimSetting.getValue() ? PlayerModelType.SLIM : PlayerModelType.WIDE;
+          //#endif
       }
 
-      CapesModule capesModule = ClientAccess.isLocalPlayer(this) ? ClientContext.getModule(CapesModule.class) : null;
-      if (capesModule != null && capesModule.isToggled()) {
-         capeTexture = capesModule.getCapeTexture();
-      } else {
+       CapesModule capesModule = ClientAccess.isLocalPlayer(this) ? ClientContext.getModule(CapesModule.class) : null;
+       if (capesModule != null && capesModule.isToggled()) {
+          capeTexture = capesModule.getCapeTexture();
+       } else {
          for (CapeEntry candidate : playerCapes) {
             if (candidate.playerName().equals(playerName)) {
                Identifier textureId = candidate.getTexture();
-               capeTexture = new ResourceTexture(textureId, textureId);
+                //#if MC_1_21_8
+                capeTexture = textureId;
+                //#else
+                capeTexture = new ResourceTexture(textureId, textureId);
+                //#endif
                break;
             }
          }
       }
 
-      if (bodyTexture != originalSkin.body() || capeTexture != originalSkin.cape()) {
+       //#if MC_1_21_8
+       if (bodyTexture != originalSkin.texture() || capeTexture != originalSkin.capeTexture()) {
+          callback.setReturnValue(new PlayerSkin(bodyTexture, originalSkin.textureUrl(), capeTexture, originalSkin.elytraTexture(), modelType, originalSkin.secure()));
+       }
+       //#else
+       if (bodyTexture != originalSkin.body() || capeTexture != originalSkin.cape()) {
          callback.setReturnValue(new PlayerSkin(bodyTexture, capeTexture, originalSkin.elytra(), modelType, originalSkin.secure()));
-      }
+       }
+       //#endif
    }
 
    @Inject(method = "tick", at = @At("TAIL"))

@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.mixin;
 
+
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -14,7 +15,11 @@ import dev.tealaxdev.china.client.modules.render.ViewModelModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
+//#if MC_1_21_8
+import net.minecraft.client.renderer.MultiBufferSource;
+//#else
 import net.minecraft.client.renderer.SubmitNodeCollector;
+//#endif
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
@@ -63,7 +68,11 @@ public abstract class ItemInHandRendererMixin {
       method = "renderArmWithItem",
       at = @At(
          value = "INVOKE",
+         //#if MC_1_21_8
+         target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
+         //#else
          target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderItem(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/item/ItemDisplayContext;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
+         //#endif
       )
    )
    private void applyViewModelItemTransform(
@@ -75,7 +84,11 @@ public abstract class ItemInHandRendererMixin {
       ItemStack itemStack,
       float equipProgress,
       PoseStack pose,
+      //#if MC_1_21_8
+      MultiBufferSource submitNodes,
+      //#else
       SubmitNodeCollector submitNodes,
+      //#endif
       int light,
       CallbackInfo callback
    ) {
@@ -185,7 +198,11 @@ public abstract class ItemInHandRendererMixin {
 
    @Inject(method = "renderPlayerArm", at = @At("HEAD"))
    private void applyViewModelArmTransform(
+      //#if MC_1_21_8
+      PoseStack pose, MultiBufferSource submitNodes, int light, float equipProgress, float swingProgress, HumanoidArm arm, CallbackInfo callback
+      //#else
       PoseStack pose, SubmitNodeCollector submitNodes, int light, float equipProgress, float swingProgress, HumanoidArm arm, CallbackInfo callback
+      //#endif
    ) {
       if (cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
          && cnclient$ItemInHandRendererMixin$getViewModel().armSetting.getValue()) {
@@ -212,7 +229,11 @@ public abstract class ItemInHandRendererMixin {
       method = "renderHandsWithItems",
       at = @At(
          value = "INVOKE",
+         //#if MC_1_21_8
+         target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
+         //#else
          target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
+         //#endif
       ),
       require = 0
    )
@@ -237,7 +258,11 @@ public abstract class ItemInHandRendererMixin {
       ItemStack stack,
       float equipProgress,
       PoseStack poses,
+      //#if MC_1_21_8
+      MultiBufferSource collector,
+      //#else
       SubmitNodeCollector collector,
+      //#endif
       int packedLight,
       CallbackInfo callback
    ) {

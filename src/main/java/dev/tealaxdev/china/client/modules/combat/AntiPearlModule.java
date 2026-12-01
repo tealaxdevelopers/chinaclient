@@ -34,7 +34,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.level.ClipContext.Block;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
@@ -296,7 +296,11 @@ public class AntiPearlModule extends PlacementModule {
             var taskExecutor = ClientAccess.cnclientMinecraft;
             Runnable processSpawn = () -> {
                int queuedIdSnapshot = spawnPacket.getId();
+               //#if MC_1_21_8
+               Vec3 queuedMovement = new Vec3(spawnPacket.getXa(), spawnPacket.getYa(), spawnPacket.getZa());
+               //#else
                Vec3 queuedMovement = spawnPacket.getMovement();
+               //#endif
                this.processPearlSpawn(queuedIdSnapshot, spawnPosition, queuedMovement);
             };
 

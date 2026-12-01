@@ -1,3 +1,124 @@
+//#if MC_1_21_8
+package dev.tealaxdev.china.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.render.RenderTargetUtils;
+import dev.tealaxdev.china.client.render.MaskShaderRenderer;
+import dev.tealaxdev.china.client.render.RenderUtils;
+import dev.tealaxdev.china.client.modules.render.NoRenderModule;
+import dev.tealaxdev.china.client.modules.render.SkyboxModule;
+import java.awt.Color;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SkyRenderer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import org.joml.Vector4f;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+
+@Mixin(SkyRenderer.class)
+public class SkyRendererMixin {
+   private static final SkyboxModule skyboxModule = ClientContext.getModule(SkyboxModule.class);
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+   @Unique
+   private static boolean hook = false;
+
+
+   @Inject(method = "renderSun", at = @At("HEAD"), cancellable = true)
+   private void hideSun(
+      float brightness, MultiBufferSource buffers, PoseStack poses, CallbackInfo callback
+   ) {
+      if (noRenderModule.shouldHideCelestialBodies()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "renderMoon", at = @At("HEAD"), cancellable = true)
+   private void hideMoon(
+      int moonPhase, float brightness, MultiBufferSource buffers, PoseStack poses, CallbackInfo callback
+   ) {
+      if (noRenderModule.shouldHideCelestialBodies()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "renderStars", at = @At("HEAD"), cancellable = true)
+   private void hideStars(float brightness, PoseStack poses, CallbackInfo callback) {
+      if (noRenderModule.shouldHideStars()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "renderStars", at = @At("TAIL"))
+   private void renderFancyStarBloom(
+      float brightness, PoseStack poses, CallbackInfo callback
+   ) {
+      if (skyboxModule.isToggled()
+         && skyboxModule.fancyStarsSetting.getValue()) {
+         if (!hook) {
+            this.renderStarsToBloomMask(brightness, poses);
+         }
+      }
+   }
+
+   @ModifyArgs(
+      method = "renderStars",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/renderer/DynamicUniforms;writeTransform(Lorg/joml/Matrix4fc;Lorg/joml/Vector4fc;Lorg/joml/Vector3fc;Lorg/joml/Matrix4fc;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
+      )
+   )
+   public void overrideStarTint(Args arguments) {
+      if (skyboxModule.isToggled()
+         && skyboxModule.fancyStarsSetting.getValue()) {
+         Color starColor = skyboxModule.starsColorSetting.getValue();
+         float originalAlpha = arguments.<Vector4f>get(1).w();
+         arguments.set(1, new Vector4f(starColor.getRed() / 255.0F, starColor.getGreen() / 255.0F, starColor.getBlue() / 255.0F, originalAlpha));
+      }
+   }
+
+   @Unique
+   private void renderStarsToBloomMask(float brightness, PoseStack poses) {
+      RenderTarget previousTarget = Minecraft.getInstance().getMainRenderTarget();
+      RenderUtils.clearColor(
+         MaskShaderRenderer.MASK_TARGET,
+         skyboxModule.starsColorSetting.getValue()
+      );
+      RenderUtils.clearDepth(
+         MaskShaderRenderer.MASK_TARGET
+      );
+      RenderTargetUtils.setMainRenderTarget(
+         MaskShaderRenderer.MASK_TARGET
+      );
+      hook = true;
+      // Both branches must restore the render target and the re-entrancy flag
+      // even when the nested star draw throws; otherwise every later frame
+      // keeps drawing into MASK_TARGET and the world/GUI disappear.
+      try {
+         this.renderStars(brightness, poses);
+      } finally {
+         hook = false;
+         RenderTargetUtils.setMainRenderTarget(previousTarget);
+      }
+      MaskShaderRenderer.setParameters(4.0F, 1.5F, 1.0F, 2.0F);
+      MaskShaderRenderer.renderEffect("bloom_mask");
+   }
+
+   @Shadow
+   private void renderStars(float brightness, PoseStack poses) {
+   }
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -209,4 +330,4 @@ public class SkyRendererMixin {
    }
 //#endif
 }
-
+//#endif

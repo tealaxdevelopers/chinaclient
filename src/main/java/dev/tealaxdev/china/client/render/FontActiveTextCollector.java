@@ -1,5 +1,42 @@
 package dev.tealaxdev.china.client.render;
 
+//#if MC_1_21_8
+import java.util.function.Consumer;
+import net.minecraft.network.chat.Style;
+
+// ActiveTextCollector/TextAlignment/HoveredTextEffects only exist from 1.21.9.
+// Keep the API used by ChatComponentMixin/GuiGraphicsMixin/ChatScreenMixin as a
+// no-op so custom chat text and hovered-style lookup degrade cleanly.
+public class FontActiveTextCollector implements Consumer<Style> {
+   public static boolean customChatTextEnabled;
+
+   public FontActiveTextCollector(
+      Object parameters, Object graphics, Object hoveredTextEffects, Consumer<Style> styleConsumer
+   ) {
+   }
+
+   @Override
+   public void accept(Style style) {
+   }
+
+   public static class ClickableStyleFinder implements Consumer<Style> {
+      public ClickableStyleFinder(
+         double mouseX, double mouseY, boolean includeInsertions
+      ) {
+      }
+
+      @Override
+      public void accept(Style style) {
+      }
+
+      public Style result() {
+         return null;
+      }
+   }
+}
+
+
+//#else
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 
@@ -226,3 +263,4 @@ public class FontActiveTextCollector implements Consumer<Style>, ActiveTextColle
    }
 }
 
+//#endif

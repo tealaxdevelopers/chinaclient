@@ -14,8 +14,8 @@ import dev.tealaxdev.china.client.utils.ElapsedTimer;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrownEnderpearl;
+import net.minecraft.world.entity.projectile.windcharge.WindCharge;
+import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 
 public class WindChargeDeflectModule extends Module {
    private final Setting<Float> rangeSetting;

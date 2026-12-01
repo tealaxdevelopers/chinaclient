@@ -38,9 +38,12 @@ import net.minecraft.client.gui.screens.DisconnectedScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
+//#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
@@ -231,6 +234,90 @@ public class ClientScreen extends Screen implements ClientAccess {
       }
    }
 
+   //#if MC_1_21_8
+   @Override
+   public boolean mouseReleased(double mouseX, double mouseY, int button) {
+      double scale = GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
+      double scaledX = mouseX / scale;
+      double scaledY = mouseY / scale;
+
+      for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
+         Panel panel = this.panels
+            .get(panelIndex);
+         panel.setDragging(false);
+         panel.mouseReleased(
+            scaledX, scaledY, button
+         );
+      }
+
+      this.onMouseRelease(
+         scaledX, scaledY, button
+      );
+      return super.mouseReleased(scaledX, scaledY, button);
+   }
+
+   @Override
+   public boolean charTyped(char codePoint, int modifiers) {
+      for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
+         this.panels.get(panelIndex)
+            .charTyped(codePoint);
+      }
+
+      return super.charTyped(codePoint, modifiers);
+   }
+
+   @Override
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      if (this.closing) {
+         return false;
+      }
+
+      double scale = GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
+      double scaledX = mouseX / scale;
+      double scaledY = mouseY / scale;
+      boolean handledByScreen = super.mouseClicked(scaledX, scaledY, button);
+      Panel clickedPanel = null;
+
+      // Referansta oldugu gibi sadece en ustteki carpisan panel tiklamayi alir;
+      // arkadaki panellerin ayni satiri birlikte degistirmesini engeller.
+      for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
+         Panel panel = this.panels
+            .get(panelIndex);
+         if (panel.isMouseOverHeader(scaledX, scaledY)
+            || panel.isMouseOver(scaledX, scaledY)) {
+            clickedPanel = panel;
+            break;
+         }
+      }
+
+      if (clickedPanel != null) {
+         if (clickedPanel.isMouseOverHeader(scaledX, scaledY)
+            && button == 0) {
+            clickedPanel.setDragging(true);
+            clickedPanel.dragOffsetX = (int)(
+               scaledX
+                  - clickedPanel.getX()
+            );
+            clickedPanel.dragOffsetY = (int)(
+               scaledY
+                  - clickedPanel.getY()
+            );
+         }
+
+         clickedPanel.mouseClicked(
+            scaledX, scaledY, button
+         );
+         this.panels.remove(clickedPanel);
+         this.panels.add(clickedPanel);
+      }
+
+      this.reset();
+      this.onMouseClick(
+         scaledX, scaledY, button
+      );
+      return handledByScreen;
+   }
+   //#else
    @Override
    public boolean mouseReleased(MouseButtonEvent event) {
       event = new MouseButtonEvent(
@@ -321,6 +408,7 @@ public class ClientScreen extends Screen implements ClientAccess {
       );
       return handledByScreen;
    }
+   //#endif
 
    @Override
    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
@@ -364,8 +452,13 @@ public class ClientScreen extends Screen implements ClientAccess {
       int screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
       if (this.getParentScreen()
          != null) {
+         //#if MC_1_21_8
+         ((dev.tealaxdev.china.mixin.ScreenAccessor)this.getParentScreen())
+            .cnclient$init(ClientAccess.cnclientMinecraft, screenWidth, screenHeight);
+         //#else
          this.getParentScreen()
             .init(screenWidth, screenHeight);
+         //#endif
       }
 
       if (!this.isWorldUnavailable()) {
@@ -405,6 +498,25 @@ public class ClientScreen extends Screen implements ClientAccess {
       return true;
    }
 
+   //#if MC_1_21_8
+   @Override
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      this.escapeCloseAllowed = true;
+
+      if (this.shouldForwardKeyToPanels()) {
+         for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
+            this.panels.get(panelIndex)
+               .keyPressed(keyCode);
+         }
+      }
+
+      if (keyCode == GLFW.GLFW_KEY_ESCAPE && this.escapeCloseAllowed) {
+         this.closeWithTransition();
+      }
+
+      return false;
+   }
+   //#else
    @Override
    public boolean keyPressed(KeyEvent event) {
       this.escapeCloseAllowed = true;
@@ -422,6 +534,7 @@ public class ClientScreen extends Screen implements ClientAccess {
 
       return false;
    }
+   //#endif
 
    @Override
    public void onClose() {

@@ -2,23 +2,23 @@
 
 [Türkçe](README-tr.md) · [Русский](README-ru.md)
 
-A client-side Fabric mod for **Minecraft 26.1.2** and **Minecraft 1.21.11** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
+A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 1.21.11**, and **Minecraft 1.21.8** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
 
 ![China Client preview](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 
 ## Supported versions
 
-| | Minecraft 26.1.2 | Minecraft 1.21.11 |
-| --- | --- | --- |
-| Client version | `2.4.5` | `2.4.5-1.21.11` |
-| Java | 25 or newer | 21 or newer |
-| Fabric Loader | **0.18.6** | **0.18.6** |
-| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
-| Environment | Client only | Client only |
+| | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
+| --- | --- | --- | --- |
+| Client version | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
+| Java | 25 or newer | 21 or newer | 21 or newer |
+| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
+| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
+| Environment | Client only | Client only | Client only |
 
-> **Note:** Minecraft 1.21.11 support is still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
+> **Note:** Minecraft 1.21.11 and Minecraft 1.21.8 support are still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
 
-Both targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
+All targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
 
 ## Features
 
@@ -33,9 +33,9 @@ The Click GUI is bound to **Right Shift** by default. Change it in the client's 
 
 ## Requirements
 
-1. **Minecraft Java Edition** — 26.1.2 or 1.21.11.
-2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11.
-3. **Fabric Loader 0.18.6 or newer** — both versions use the same 0.18.x line.
+1. **Minecraft Java Edition** — 26.1.2, 1.21.11, or 1.21.8.
+2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11 and 1.21.8.
+3. **Fabric Loader 0.18.6 or newer** — all versions use the same 0.18.x line.
 4. **Fabric API** — the matching version from the table above.
 
 Optional integrations suggested by the mod: Baritone, Baritone-Meteor, ViaFabricPlus, Sodium, Lithium, ImmediatelyFast, EntityCulling and Xaero's Minimap. None are required to launch.
@@ -54,6 +54,7 @@ Optional integrations suggested by the mod: Baritone, Baritone-Meteor, ViaFabric
 | --- | --- |
 | 26.1.2 | `cnclient-fabric-2.4.5.jar` |
 | 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
+| 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` |
 
 Optional integration mods go in the same `mods` directory. Libraries bundled inside cnclient's JAR are handled by Fabric Loader — do not extract them manually.
 
@@ -85,9 +86,9 @@ build/libs/
 
 Use the **Java 25** toolchain. Gradle may download it automatically if it is not already installed.
 
-### Building both Minecraft versions
+### Building all Minecraft versions
 
-The plain `build` task above targets Minecraft 26.1.2. To produce both release JARs from the same source tree, use the multiversion script. It requires **Git**, **Node.js**, Java 21 and Java 25:
+The plain `build` task above targets Minecraft 26.1.2. To produce all release JARs from the same source tree, use the multiversion script. It requires **Git**, **Node.js**, Java 21 and Java 25:
 
 ```bash
 ./tools/multiversion/build.sh all
@@ -99,7 +100,7 @@ On Windows, run it with Git Bash:
 bash tools/multiversion/build.sh all
 ```
 
-Both JARs are written to `release/`.
+All JARs are written to `release/`.
 
 ### Running the development client
 
@@ -115,6 +116,6 @@ This project is licensed under the [MIT License](LICENSE). Bundled third-party l
 
 ## Notes
 
-- `src/` is the single source of truth for both versions; no second source tree is maintained.
+- `src/` is the single source of truth for all versions; no second source tree is maintained.
 - Optional integrations are not required to launch the client.
 - This repository is under active development, so behavior and compatibility may change between commits.

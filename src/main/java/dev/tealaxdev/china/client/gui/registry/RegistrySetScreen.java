@@ -12,7 +12,10 @@ import dev.tealaxdev.china.client.settings.StringSetting;
 
 import java.util.Set;
 import net.minecraft.client.gui.screens.Screen;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.KeyEvent;
+//#endif
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 
@@ -66,6 +69,18 @@ public class RegistrySetScreen<E> extends ClientScreen {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      if (KeyUtils.isControlDown()
+         && keyCode
+            == 70) {
+         this.searchComponent
+            .beginEditing();
+      }
+
+      return super.keyPressed(keyCode, scanCode, modifiers);
+   }
+   //#else
    public boolean keyPressed(KeyEvent event) {
       if (KeyUtils.isControlDown()
          && event.key()
@@ -76,6 +91,7 @@ public class RegistrySetScreen<E> extends ClientScreen {
 
       return super.keyPressed(event);
    }
+   //#endif
 
    @Override
    public void closeWithTransition() {

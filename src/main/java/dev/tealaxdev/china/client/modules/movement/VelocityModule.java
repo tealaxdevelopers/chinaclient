@@ -142,12 +142,16 @@ public class VelocityModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (event.getPacket() instanceof ServerboundPlayerActionPacket actionPacket
+      //#if MC_1_21_8
+       // Spear/lunge action enchants do not exist on this older protocol.
+       //#else
+       if (event.getPacket() instanceof ServerboundPlayerActionPacket actionPacket
          && Action.STAB == actionPacket.getAction()
          && EnchantmentUtils.hasEnchantment(Enchantments.LUNGE, ClientAccess.cnclientMinecraft.player.getMainHandItem())) {
          this.lungeMotionPending = true;
       }
-      this.modeHandlers.getSelected().onSendPacket(event);
+      //#endif
+       this.modeHandlers.getSelected().onSendPacket(event);
    }
 
    @EventHandler(priority = -200)

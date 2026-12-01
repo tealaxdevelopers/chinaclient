@@ -10,7 +10,6 @@ import com.mojang.blaze3d.platform.Window;
 import java.util.Locale;
 import java.util.Map;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.input.KeyEvent;
 import org.lwjgl.glfw.GLFW;
 
 public final class KeyUtils implements ClientAccess {
@@ -109,8 +108,11 @@ public final class KeyUtils implements ClientAccess {
       } else if (mouse) {
          return "MOUSE" + keyCode;
       } else {
-         KeyEvent keyEvent = new KeyEvent(keyCode, 0, 0);
-         Key key = InputConstants.getKey(keyEvent);
+          //#if MC_1_21_8
+          Key key = InputConstants.getKey(keyCode, 0);
+          //#else
+          Key key = InputConstants.getKey(new net.minecraft.client.input.KeyEvent(keyCode, 0, 0));
+          //#endif
          String translationKey = key.getName();
 
          String displayName = translationKey.replaceAll("key.keyboard.", "").replace(".", "_");

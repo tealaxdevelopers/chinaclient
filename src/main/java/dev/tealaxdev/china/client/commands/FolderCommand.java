@@ -4,7 +4,7 @@ import dev.tealaxdev.china.client.managers.ConfigurationManager;
 import dev.tealaxdev.china.client.settings.options.PresetCategory;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 
 import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;

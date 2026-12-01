@@ -12,6 +12,12 @@ import net.minecraft.world.phys.Vec3;
 public final class ColorUtils {
    public static final Color TRANSPARENT = new Color(0, 0, 0, 0);
 
+   public static int scaleAlpha(int color, float factor) {
+      return ARGB.color(
+         (int)(ARGB.alpha(color) * factor), ARGB.red(color), ARGB.green(color), ARGB.blue(color)
+      );
+   }
+
    public static Color getLatencyColor(int latency) {
       float progress = MathUtils.rangeProgress(latency, 30.0F, 150.0F);
       return progress <= 0.5F ? new Color(progress * 2.0F, 1.0F, 0.0F) : new Color(0.8F, 1.0F - (progress - 0.5F) * 2.0F, 0.0F);

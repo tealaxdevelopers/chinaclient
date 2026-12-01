@@ -20,7 +20,10 @@ import net.minecraft.client.gui.GuiGraphics;
 //#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.KeyEvent;
+//#endif
 
 public final class ViewModelEditorScreen extends ClientScreen {
 
@@ -347,6 +350,30 @@ public final class ViewModelEditorScreen extends ClientScreen {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      if (KeyUtils.isControlDown()
+         && keyCode == 90
+         && !this.undoHistory.isEmpty()) {
+         this.undoHistory.getLast()
+            .apply(this.viewmodel);
+         if (this.undoHistory.size() != 1) {
+            this.undoHistory.removeLast();
+         }
+      }
+
+      if (keyCode
+         == 261) {
+         this.dragStartSnapshot = ViewModelSnapshot.createDefaults();
+         this.dragStartSnapshot
+            .apply(this.viewmodel);
+         this.undoHistory
+            .add(this.dragStartSnapshot);
+      }
+
+      return super.keyPressed(keyCode, scanCode, modifiers);
+   }
+   //#else
    public boolean keyPressed(KeyEvent event) {
       if (KeyUtils.isControlDown()
          && event.key() == 90
@@ -369,6 +396,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
 
       return super.keyPressed(event);
    }
+   //#endif
 
    @Override
    public void renderBackgroundOverlay(PoseStack poseStack) {

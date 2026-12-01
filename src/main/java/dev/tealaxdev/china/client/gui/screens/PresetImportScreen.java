@@ -17,7 +17,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.KeyEvent;
+//#endif
 
 public final class PresetImportScreen extends ClientScreen {
    private final PresetCategory detectedCategory;
@@ -81,6 +84,20 @@ public final class PresetImportScreen extends ClientScreen {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      if (keyCode
+            == 257
+         && this.detectedCategory != null) {
+         this.importPreset(
+            this.sourceFile,
+            this.detectedCategory
+         );
+      }
+
+      return super.keyPressed(keyCode, scanCode, modifiers);
+   }
+   //#else
    public boolean keyPressed(KeyEvent event) {
       if (event.key()
             == 257
@@ -93,6 +110,7 @@ public final class PresetImportScreen extends ClientScreen {
 
       return super.keyPressed(event);
    }
+   //#endif
 
    @Override
    public void closeWithTransition() {

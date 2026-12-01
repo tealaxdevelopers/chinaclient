@@ -103,10 +103,15 @@ public class VertexGeometry implements ClientAccess {
       float normalX = deltaX / length;
       float normalY = deltaY / length;
       float normalZ = deltaZ / length;
+      //#if MC_1_21_8
+      vertices.addVertex(pose, fromX, fromY, fromZ).setColor(startColor);
+      vertices.addVertex(pose, toX, toY, toZ).setColor(endColor);
+      //#else
       vertices.addVertex(pose, fromX, fromY, fromZ).setColor(startColor)
          .setNormal(pose, normalX, normalY, normalZ).setLineWidth(width);
       vertices.addVertex(pose, toX, toY, toZ).setColor(endColor)
          .setNormal(pose, normalX, normalY, normalZ).setLineWidth(width);
+      //#endif
    }
 
    public static void forEachCircleSegment(

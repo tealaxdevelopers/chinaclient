@@ -1,3 +1,174 @@
+//#if MC_1_21_8
+package dev.tealaxdev.china.client.render;
+
+import dev.tealaxdev.china.client.events.EventStage;
+import dev.tealaxdev.china.client.utils.entity.SidePlayer;
+
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.events.WorldRenderEvent;
+import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.ModelFeatureRendererRenderModelEvent;
+
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import java.awt.Color;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.FrogModel;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.WitchModel;
+import net.minecraft.client.model.VillagerModel;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
+
+public final class EntityChamsRenderer implements ClientAccess {
+   public static final MeshBuffer fillMesh = MeshBuffer.create()
+      .setFormat(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
+   public static final MeshBuffer outlineMesh = MeshBuffer.create()
+      .setFormat(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
+   static Color fillColor;
+   static Color outlineColor;
+   private static float lineWidth;
+   static EntityRenderRelation relation;
+   private static boolean renderingEntity;
+
+   public static boolean isRenderingEntity() {
+      return renderingEntity;
+   }
+
+   private EntityChamsRenderer() {
+      throw new AssertionError();
+   }
+
+   static {
+      ClientAccess.eventBus.subscribeStatic(
+         EntityChamsRenderer.class
+      );
+   }
+
+   public static void setLineWidth(double width) {
+      lineWidth = (float)width;
+   }
+
+   static float getLineWidth() {
+      if (lineWidth <= 0.0F) {
+         lineWidth = 1.0F;
+      }
+      return lineWidth;
+   }
+
+   private static void setModelPartSkipDraw(
+      ModelPart part, String partName, boolean skipDraw
+   ) {
+      if (!part.children.isEmpty()) {
+         part.children.forEach((childName, child) -> {
+            if (childName.equals(partName)) {
+               child.skipDraw = skipDraw;
+            }
+
+            setModelPartSkipDraw(child, partName, skipDraw);
+         });
+      }
+   }
+
+   @EventHandler
+   private static void onModelFeatureRendererRenderModelEvent(
+      ModelFeatureRendererRenderModelEvent event
+   ) {
+      if (isRenderingEntity()) {
+         boolean skipDraw = event.getStage() == EventStage.Pre;
+         EntityModel model = event.getModel();
+         if (model instanceof VillagerModel) {
+            setModelPartSkipDraw(model, "hat_rim", skipDraw);
+         }
+
+         if (model instanceof WitchModel) {
+            setModelPartSkipDraw(model, "hat", skipDraw);
+            setModelPartSkipDraw(model, "hat2", skipDraw);
+            setModelPartSkipDraw(model, "hat3", skipDraw);
+            setModelPartSkipDraw(model, "hat4", skipDraw);
+            setModelPartSkipDraw(model, "hat_rim", skipDraw);
+         }
+
+         if (model instanceof FrogModel) {
+            setModelPartSkipDraw(model, "left_foot", skipDraw);
+            setModelPartSkipDraw(model, "right_foot", skipDraw);
+            setModelPartSkipDraw(model, "left_hand", skipDraw);
+            setModelPartSkipDraw(model, "right_hand", skipDraw);
+         }
+      }
+   }
+
+   private static void setModelPartSkipDraw(
+      EntityModel model, String partName, boolean skipDraw
+   ) {
+      setModelPartSkipDraw(model.root(), partName, skipDraw);
+   }
+
+   public static void renderEntity(PoseStack poses, Entity entity) {
+      // Entity submission needs the 1.21.9+ submit-node/feature-dispatcher path.
+      // Keep chams meshes empty on 1.21.8 instead of failing to compile.
+   }
+
+   public static void drawMeshes(RenderType fillType, RenderType outlineType) {
+      fillMesh.draw(
+         fillType
+      );
+      outlineMesh.draw(
+         outlineType
+      );
+   }
+
+   public static void setColors(Color outlineColor, Color fillColor) {
+      EntityChamsRenderer.fillColor = fillColor;
+      EntityChamsRenderer.outlineColor = outlineColor;
+   }
+
+   static boolean hasVisibleOutline() {
+      return outlineColor != null && outlineColor.getAlpha() > 0;
+   }
+
+   static boolean hasVisibleFill() {
+      return fillColor != null && fillColor.getAlpha() > 0;
+   }
+
+   @EventHandler(priority = -9999)
+   public static void onWorldRender(WorldRenderEvent.Main event) {
+      flush();
+   }
+
+   private static void prepareRenderState(EntityRenderState renderState) {
+      renderState.displayFireAnimation = false;
+      renderState.nameTag = null;
+      renderState.leashStates = null;
+      if (renderState instanceof HumanoidRenderState humanoidState) {
+         humanoidState.headEquipment = ItemStack.EMPTY;
+         humanoidState.chestEquipment = ItemStack.EMPTY;
+         humanoidState.legsEquipment = ItemStack.EMPTY;
+         humanoidState.feetEquipment = ItemStack.EMPTY;
+      }
+
+   }
+
+   public static void setRelation(EntityRenderRelation relation) {
+      EntityChamsRenderer.relation = relation;
+   }
+
+   public static void flush() {
+      drawMeshes(
+         ClientRenderTypes.worldFill(),
+         ClientRenderTypes.worldLines()
+      );
+   }
+
+}
+//#else
 package dev.tealaxdev.china.client.render;
 
 import dev.tealaxdev.china.client.events.EventStage;
@@ -271,4 +442,4 @@ public final class EntityChamsRenderer implements ClientAccess {
    }
 
 }
-
+//#endif

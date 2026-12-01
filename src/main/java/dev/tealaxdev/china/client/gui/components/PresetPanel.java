@@ -19,7 +19,7 @@ import dev.tealaxdev.china.client.settings.options.PresetCategory;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.io.IOException;
 import java.nio.file.Path;
-import net.minecraft.util.Util;
+import net.minecraft.Util;
 import org.apache.commons.lang3.SystemUtils;
 
 public class PresetPanel extends Panel {

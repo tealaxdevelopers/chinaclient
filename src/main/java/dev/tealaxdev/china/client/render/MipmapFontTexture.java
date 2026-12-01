@@ -27,9 +27,13 @@ public final class MipmapFontTexture extends AbstractTexture {
       NativeImage baseImage = this.mipImages[0];
       this.texture = device.createTexture(label, 5,
          TextureFormat.RGBA8, baseImage.getWidth(), baseImage.getHeight(), 1, this.mipLevelCount);
+      //#if MC_1_21_8
+      this.textureView = device.createTextureView(this.texture, 0, this.mipLevelCount);
+      //#else
       this.sampler = RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE,
          FilterMode.LINEAR, FilterMode.LINEAR, true);
       this.textureView = device.createTextureView(this.texture, 0, this.mipLevelCount);
+      //#endif
    }
 
    public void upload() {

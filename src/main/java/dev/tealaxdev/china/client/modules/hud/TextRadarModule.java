@@ -48,7 +48,10 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+//#if MC_1_21_8
+//#else
 import net.minecraft.core.ClientAsset.Texture;
+//#endif
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -56,7 +59,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.player.PlayerSkin;
+import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -479,8 +482,12 @@ public class TextRadarModule extends HudWidgetModule {
          poses.pushPose();
          poses.translate(headX, y, 0.0F);
          PlayerSkin skin = playerInfo.getSkin();
+         //#if MC_1_21_8
+         ResourceLocation skinTexture = skin.texture();
+         //#else
          Texture bodyTexture = skin.body();
          Identifier skinTexture = bodyTexture.texturePath();
+         //#endif
 
          int pixelSize = (int)(headSize - 1.0F);
          boolean playerShowsHat = playerInfo.showHat();

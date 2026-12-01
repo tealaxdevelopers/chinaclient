@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_8
+//#else
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.tealaxdev.china.client.access.ChatGraphicsXOffset;
 import net.minecraft.client.gui.components.ChatComponent.DrawingFocusedGraphicsAccess;
@@ -24,3 +26,4 @@ public class ChatComponentDrawingFocusedGraphicsAccessMixin implements ChatGraph
          : originalX;
    }
 }
+//#endif

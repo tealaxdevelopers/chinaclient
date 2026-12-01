@@ -57,7 +57,10 @@ import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.TextureFilteringMethod;
+//#endif
 import net.minecraft.client.renderer.GlobalSettingsUniform;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -519,14 +522,18 @@ public class ChamsModule extends Module {
          ? 0L
          : ClientAccess.cnclientMinecraft.level.getGameTime();
       DeltaTracker deltaTracker = ClientAccess.cnclientMinecraft.getDeltaTracker();
+      Options currentOptions = ClientAccess.cnclientMinecraft.options;
+//#if MC_1_21_8
+      globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness());
+//#else
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
       OptionInstance filteringOption = ClientAccess.cnclientMinecraft.options.textureFiltering();
       boolean rgssFiltering = filteringOption.get() == TextureFilteringMethod.RGSS;
-      Options currentOptions = ClientAccess.cnclientMinecraft.options;
 //#if MC_1_21_11
       globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness(), camera, rgssFiltering);
 //#else
       globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness(), camera.position(), rgssFiltering);
+//#endif
 //#endif
    }
 

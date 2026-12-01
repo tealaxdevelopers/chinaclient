@@ -6,7 +6,13 @@ public class SoftwareKeyMapping extends KeyMapping {
     private boolean down;
 
     public SoftwareKeyMapping() {
-        super("cnclient-wrapper-keybind", 0, Category.MISC);
+        super("cnclient-wrapper-keybind", 0,
+           //#if MC_1_21_8
+           CATEGORY_MISC
+           //#else
+           Category.MISC
+           //#endif
+        );
 
         ALL.remove("cnclient-wrapper-keybind");
     }

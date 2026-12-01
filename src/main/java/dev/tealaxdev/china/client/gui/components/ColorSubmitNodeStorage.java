@@ -1,3 +1,30 @@
+//#if MC_1_21_8
+package dev.tealaxdev.china.client.gui.components;
+
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import dev.tealaxdev.china.client.utils.inventory.NoOpVertexConsumer;
+
+// 1.21.8 has no SubmitNodeStorage/SubmitNodeCollection render path. Keep the
+// public surface used by ShaderRegistry/ESPModule as an inert MultiBufferSource
+// so callers compile and the shader passes simply draw nothing.
+public class ColorSubmitNodeStorage implements MultiBufferSource {
+   private int colorArgb;
+
+   @Override
+   public VertexConsumer getBuffer(RenderType renderType) {
+      return NoOpVertexConsumer.INSTANCE;
+   }
+
+   public void setColorArgb(int argb) {
+      this.colorArgb = argb;
+   }
+
+   public void endFrame() {
+   }
+}
+//#else
 package dev.tealaxdev.china.client.gui.components;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -185,4 +212,4 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
 
    }
 }
-
+//#endif

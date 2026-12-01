@@ -1,5 +1,48 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_8
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.events.EventStage;
+import dev.tealaxdev.china.client.events.ModelFeatureRendererRenderModelEvent;
+import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+@Mixin(LivingEntityRenderer.class)
+public class ModelFeatureRendererMixin {
+   @Shadow
+   private EntityModel model;
+
+   private void postModelEvent(EventStage stage) {
+      if (this.model instanceof EntityModel entityModel) {
+         ClientAccess.eventBus.post(new ModelFeatureRendererRenderModelEvent(entityModel, stage));
+      }
+   }
+
+   @Inject(method = "render", at = @At("HEAD"))
+   private void postBeforeEntityModelRender(
+      LivingEntityRenderState renderState, PoseStack poses, MultiBufferSource buffers, int packedLight,
+      CallbackInfo callback
+   ) {
+      this.postModelEvent(EventStage.Pre);
+   }
+
+   @Inject(method = "render", at = @At("RETURN"))
+   private void postAfterEntityModelRender(
+      LivingEntityRenderState renderState, PoseStack poses, MultiBufferSource buffers, int packedLight,
+      CallbackInfo callback
+   ) {
+      this.postModelEvent(EventStage.Post);
+   }
+}
+//#else
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.events.EventStage;
@@ -39,3 +82,4 @@ public class ModelFeatureRendererMixin {
       }
    }
 }
+//#endif

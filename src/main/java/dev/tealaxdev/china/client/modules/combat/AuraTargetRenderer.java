@@ -141,12 +141,18 @@ final class AuraTargetRenderer implements ClientAccess {
       }
    }
 
+   private static int scaleAlpha(int color, float factor) {
+      return ARGB.color(
+         (int)(ARGB.alpha(color) * factor), ARGB.red(color), ARGB.green(color), ARGB.blue(color)
+      );
+   }
+
    public void renderTarget(WorldRenderEvent event) {
       float fade = this.fadeAnimation.getValue();
       if (this.targetBox != null && fade != 0.0F) {
-         int fillColor = ARGB.multiplyAlpha((this.aura.fillSetting.getValue()).hashCode(), fade);
+         int fillColor = AuraTargetRenderer.scaleAlpha((this.aura.fillSetting.getValue()).hashCode(), fade);
 
-         int outlineColor = ARGB.multiplyAlpha((this.aura.outlineSetting.getValue()).hashCode(), fade);
+         int outlineColor = AuraTargetRenderer.scaleAlpha((this.aura.outlineSetting.getValue()).hashCode(), fade);
          if (this.aura.typeSetting.getValue() == AuraTypeChoice.BOX) {
             AABB bounds = this.targetBox;
             this.drawBox(event, bounds, fillColor, outlineColor);

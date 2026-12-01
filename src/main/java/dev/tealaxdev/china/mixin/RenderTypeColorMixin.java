@@ -1,5 +1,17 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_8
+import net.minecraft.client.renderer.RenderType;
+import org.spongepowered.asm.mixin.Mixin;
+
+// 1.21.8 has no render-pipeline state object to recolor. The shared global
+// render color stays in force for glint batches; no modern-only hook is
+// injected here.
+@Mixin(value = RenderType.class, priority = 1500)
+public class RenderTypeColorMixin {
+}
+//#else
+
 import dev.tealaxdev.china.client.modules.render.ChamsModule;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.RenderUtils;
@@ -70,3 +82,4 @@ public class RenderTypeColorMixin {
    }
 
 }
+//#endif

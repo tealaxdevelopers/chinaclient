@@ -9,7 +9,10 @@ import dev.tealaxdev.china.client.modules.Module;
 
 import com.google.gson.JsonObject;
 import net.minecraft.client.gui.screens.Screen;
+//#if MC_1_21_8
+//#else
 import net.minecraft.client.input.KeyEvent;
+//#endif
 
 public class ModuleImportConfirmationScreen extends ClientScreen {
    private final Screen returnScreen;
@@ -43,6 +46,15 @@ public class ModuleImportConfirmationScreen extends ClientScreen {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      if (keyCode == 257) {
+         this.importModule();
+      }
+
+      return super.keyPressed(keyCode, scanCode, modifiers);
+   }
+   //#else
    public boolean keyPressed(KeyEvent event) {
       if (event.key() == 257) {
          this.importModule();
@@ -50,6 +62,7 @@ public class ModuleImportConfirmationScreen extends ClientScreen {
 
       return super.keyPressed(event);
    }
+   //#endif
 
    @Override
    public void closeWithTransition() {

@@ -14,6 +14,8 @@ import com.mojang.brigadier.exceptions.DynamicCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.List;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
@@ -38,16 +40,31 @@ public class PresetArgumentType implements ArgumentType {
          PresetCategory category = (PresetCategory)context.getArgument("category", PresetCategory.class);
          PresetRegistry presetRegistry = configurationManager.getPresetRegistry(category);
 
-         // Suggestions must not reload the registry off-thread: loadPresets()
-         // clears and repopulates the live list while save/rename/delete can
-         // mutate it on the client thread. Snapshot the current names instead.
-         List<String> presetNameSnapshot;
-         synchronized (presetRegistry.getRegistry()) {
-            presetNameSnapshot = ((List<PresetData>)presetRegistry.getRegistry()).stream()
-               .map(PresetData::getName)
-               .toList();
-         }
-         Stream<String> presetNames = presetNameSnapshot.stream();
+          List<String> presetNameSnapshot = new java.util.ArrayList<>();
+          synchronized (presetRegistry.getRegistry()) {
+             presetNameSnapshot.addAll(((List<PresetData>)presetRegistry.getRegistry()).stream()
+                .map(PresetData::getName)
+                .toList());
+          }
+
+          // Suggestions run asynchronously. Read filenames only, strip .json,
+          // and avoid mutating the shared registry from this worker thread.
+          Path presetDirectory = category.getDirectory();
+          if (Files.isDirectory(presetDirectory)) {
+             try (var files = Files.list(presetDirectory)) {
+                files.filter(Files::isRegularFile)
+                   .map(Path::getFileName)
+                   .map(Path::toString)
+                   .filter(fileName -> fileName.endsWith(".json"))
+                   .map(fileName -> fileName.substring(0, fileName.length() - ".json".length()))
+                   .filter(name -> !name.isBlank())
+                   .filter(name -> presetNameSnapshot.stream().noneMatch(name::equalsIgnoreCase))
+                   .forEach(presetNameSnapshot::add);
+             } catch (java.io.IOException ignoredDirectoryFailure) {
+                // Keep the in-memory names when the directory cannot be scanned.
+             }
+          }
+          Stream<String> presetNames = presetNameSnapshot.stream();
 
          try {
             CompletableFuture suggestionsFuture = SharedSuggestionProvider.suggest(presetNames, builder);

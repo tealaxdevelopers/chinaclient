@@ -1,5 +1,11 @@
 package dev.tealaxdev.china.mixin;
 
+//#if MC_1_21_8
+@org.spongepowered.asm.mixin.Mixin(net.minecraft.world.level.dimension.DimensionType.class)
+public class DimensionTypeMixin {
+}
+//#else
+
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.render.SkyboxModule;
 import net.minecraft.client.Minecraft;
@@ -8,7 +14,7 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.level.dimension.BuiltinDimensionTypes;
 import net.minecraft.world.level.dimension.DimensionType;
-import net.minecraft.world.timeline.Timeline;
+import net.minecraft.world.entity.schedule.Timeline;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -37,3 +43,4 @@ public class DimensionTypeMixin {
       }
    }
 }
+//#endif

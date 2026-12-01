@@ -1,3 +1,72 @@
+//#if MC_1_21_8
+package dev.tealaxdev.china.client.modules.hud;
+
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.render.RenderTargetUtils;
+import dev.tealaxdev.china.client.render.RenderUtils;
+import dev.tealaxdev.china.client.render.PostProcessShaderPass;
+import dev.tealaxdev.china.client.render.ResizableHudWidgetRenderer;
+import dev.tealaxdev.china.client.modules.HudWidgetModule;
+
+import com.mojang.blaze3d.platform.Lighting;
+import com.mojang.blaze3d.platform.Lighting.Entry;
+import com.mojang.blaze3d.vertex.PoseStack;
+import java.awt.Color;
+import net.minecraft.client.Camera;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.world.entity.LivingEntity;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+public class PlayerModelModule extends HudWidgetModule {
+
+   public PlayerModelModule() {
+      super("PlayerModel");
+      ResizableHudWidgetRenderer widgetController = new ResizableHudWidgetRenderer(this);
+      widgetController.enableResizing(this);
+      this.setRenderer(widgetController);
+   }
+
+   @Override
+   public float[] calculateDimensions() {
+      float[] dimensions = new float[2];
+      dimensions[0] = 50.0F;
+      dimensions[1] = 80.0F;
+      return dimensions;
+   }
+
+   @Override
+   public void renderContent(PoseStack poses) {
+      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      if (camera.position() != null && ClientAccess.cnclientMinecraft.player != null) {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         Quaternionf quaternion = new Quaternionf();
+
+         float rotationZ = 3.1415927F;
+         Quaternionf rotation = quaternion.rotateZ(rotationZ);
+         Vector3f modelTranslation = new Vector3f(
+            0.0F, player.getBbHeight() / 2.0F, 0.0F
+         );
+         float x = 25.0F;
+         float y = 40.0F;
+         float scaleArgument = 35.0F;
+         renderEntityPreview(poses, x, y, scaleArgument, modelTranslation, rotation, player);
+      }
+   }
+
+   public static void renderEntityPreview(
+      PoseStack poses, float x, float y, float scale, Vector3f modelTranslation, Quaternionf rotation, LivingEntity entity
+   ) {
+      // Preview uses EntityRenderer.submit(..., SubmitNodeStorage, CameraRenderState),
+      // which does not exist in 1.21.8.
+   }
+
+}
+//#else
 package dev.tealaxdev.china.client.modules.hud;
 
 import dev.tealaxdev.china.client.ClientAccess;
@@ -152,4 +221,4 @@ public class PlayerModelModule extends HudWidgetModule {
    }
 
 }
-
+//#endif

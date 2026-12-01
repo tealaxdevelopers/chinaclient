@@ -9,7 +9,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.world.level.block.state.BlockState;
-import org.jspecify.annotations.NonNull;
 
 public final class BlockUpdateBatch implements Iterable<BlockUpdateBatch.Update> {
    private final Iterable<Update> updates;
@@ -20,7 +19,7 @@ public final class BlockUpdateBatch implements Iterable<BlockUpdateBatch.Update>
    }
 
    @Override
-   public @NonNull Iterator<Update> iterator() {
+   public Iterator<Update> iterator() {
       return this.updates.iterator();
    }
 

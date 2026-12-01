@@ -88,7 +88,10 @@ public final class AutoMaceTargetRenderer implements ClientAccess {
 
       float alpha = 1.0F - progress;
 
-      int color = ARGB.multiplyAlpha(configuredArgb, alpha);
+      int color = ARGB.color(
+         (int)(ARGB.alpha(configuredArgb) * alpha),
+         ARGB.red(configuredArgb), ARGB.green(configuredArgb), ARGB.blue(configuredArgb)
+      );
       VertexGeometry.forEachCircleSegment(radius, segments, (firstPoint, secondPoint) -> {
          float firstX = relativePosition.x + firstPoint.x;
          float firstY = relativePosition.y;

@@ -78,9 +78,26 @@ public class AnimationsModule extends Module {
       );
       EntityRenderDispatcher dispatcherSnapshot = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
       EndCrystalRenderer renderer = (EndCrystalRenderer)dispatcherSnapshot.<EndCrystal>getRenderer(crystal);
+      //#if MC_1_21_8
+      try {
+         java.lang.reflect.Field modelField = EndCrystalRenderer.class.getDeclaredField("model");
+         modelField.setAccessible(true);
+         Object endCrystalModel = modelField.get(renderer);
+         for (String part : new String[]{"cube", "innerGlass", "outerGlass"}) {
+            java.lang.reflect.Field partField = endCrystalModel.getClass().getDeclaredField(part);
+            partField.setAccessible(true);
+            net.minecraft.client.model.geom.ModelPart modelPart = (net.minecraft.client.model.geom.ModelPart)partField.get(endCrystalModel);
+            modelPart.skipDraw = false;
+         }
+      } catch (ReflectiveOperationException ignored) {
+         // Vanilla renamed/removed the model fields; keep the renderer intact.
+      }
+      return;
+      //#else
       renderer.model.cube.skipDraw = false;
       renderer.model.innerGlass.skipDraw = false;
       renderer.model.outerGlass.skipDraw = false;
+      //#endif
    }
 
    public boolean shouldHideCrystalBottom() {
