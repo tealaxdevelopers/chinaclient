@@ -53,8 +53,6 @@ public abstract class CameraMixin {
    private float eyeHeightOld;
    @Shadow
    private Entity entity;
-   @Shadow
-   private Level level;
 
    @Shadow
    protected void setPosition(Vec3 position) {
@@ -98,12 +96,6 @@ public abstract class CameraMixin {
       }
       callback.cancel();
       this.eyeHeightOld = this.eyeHeight;
-      // EnvironmentAttributeProbe.tick dereferences the level (Level.getBiomeManager);
-      // it is null before the first world is setup. Vanilla Camera.tick skips this
-      // work when level is null.
-      if (this.level == null) {
-         return;
-      }
       if (this.entity instanceof Player cameraPlayer) {
          if (cameraPlayer.hasPose(Pose.CROUCHING)) {
             this.eyeHeight = 1.54F;

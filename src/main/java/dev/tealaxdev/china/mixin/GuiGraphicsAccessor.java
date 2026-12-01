@@ -33,6 +33,8 @@ public interface GuiGraphicsAccessor {
 //#endif
    void drawTooltipsHook(Font font, List components, int mouseX, int mouseY, ClientTooltipPositioner positioner, @Nullable Identifier background);
 
+//#if MC_1_21_8
+//#else
    @Accessor("hoveredTextStyle")
    void cnclient$hoverStyle(Style hoveredTextStyle);
 
@@ -44,5 +46,6 @@ public interface GuiGraphicsAccessor {
 
    @Accessor("mouseY")
    int cnclient$mouseY();
+//#endif
 }
 

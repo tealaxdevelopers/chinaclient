@@ -8,7 +8,10 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(ClientboundSetEntityMotionPacket.class)
 public interface ClientboundSetEntityMotionPacketAccessor {
+//#if MC_1_21_8
+//#else
    @Mutable
    @Accessor("movement")
    void setVelocity(Vec3 movement);
+//#endif
 }

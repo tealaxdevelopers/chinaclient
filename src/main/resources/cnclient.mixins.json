@@ -91,6 +91,7 @@
                    "HumanoidArmorLayerMixin",
                    "FogRendererMixin",
                    "SingleQuadParticleMixin",
+    "ParticleAccessor",
                    "HumanoidMobRendererMixin",
                    "BlockEntityRenderDispatcherMixin",
                    "BlockEntityRendererMixin",
