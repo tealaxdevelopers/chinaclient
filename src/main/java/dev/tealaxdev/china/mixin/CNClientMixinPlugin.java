@@ -43,9 +43,27 @@ public class CNClientMixinPlugin implements IMixinConfigPlugin {
             return false;
         }
         try {
-            Class.forName(target.className, false, CNClientMixinPlugin.class.getClassLoader());
+            Class<?> targetClass = Class.forName(target.className, false, CNClientMixinPlugin.class.getClassLoader());
+            // ImmediatelyFast field renames must soft-skip instead of hard-crashing mixin apply.
+            if ("BatchableBufferSourceMixin".equals(simpleName)) {
+                return hasField(targetClass, "pendingBuffers", "activeLayers")
+                        || hasField(targetClass, "dynamicBuffers", "activeRenderTypes");
+            }
             return true;
         } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static boolean hasField(Class<?> type, String first, String second) {
+        return findDeclaredField(type, first) && findDeclaredField(type, second);
+    }
+
+    private static boolean findDeclaredField(Class<?> type, String name) {
+        try {
+            type.getDeclaredField(name);
+            return true;
+        } catch (NoSuchFieldException ignored) {
             return false;
         }
     }
