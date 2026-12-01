@@ -6,12 +6,14 @@ import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.events.RenderTypeDrawEvent;
 import net.minecraft.client.renderer.RenderType;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-@Mixin(value = RenderType.class, priority = 1500)
+@Mixin(targets = "net.minecraft.client.renderer.RenderType$CompositeRenderType", priority = 1500)
 public class RenderTypeMixin {
+   @Unique
    private boolean isGlintBatch() {
       RenderType self = (RenderType)(Object)this;
       String name = self.toString().toLowerCase(java.util.Locale.ROOT);
