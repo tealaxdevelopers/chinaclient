@@ -46,7 +46,7 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
    private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
 
    @ModifyArgs(
-      method = "render",
+      method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/model/Model;renderToBuffer(Lcom/mojang/blaze3d/vertex/PoseStack;Lcom/mojang/blaze3d/vertex/VertexConsumer;III)V")
    )
    private void handleLivingModelSubmissionLegacy(
@@ -74,7 +74,7 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
    }
 
    @ModifyExpressionValue(
-      method = "render",
+      method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
       at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;layers:Ljava/util/List;")
    )
    private List filterShineRenderLayers(List originalLayers) {
@@ -106,7 +106,7 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
       renderState.yRot = Mth.wrapDegrees(headYaw - renderState.bodyRot);
    }
 
-   @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+   @Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("HEAD"), cancellable = true)
    private void limitWardenRendering(
       LivingEntityRenderState renderState, PoseStack poses, MultiBufferSource buffers, int packedLight, CallbackInfo callback
    ) {

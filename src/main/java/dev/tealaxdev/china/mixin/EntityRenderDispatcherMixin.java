@@ -27,21 +27,30 @@ public class EntityRenderDispatcherMixin {
    private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
    private static final ChamsModule chamsModule = ClientContext.getModule(ChamsModule.class);
 
-   @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Ljava/util/List;isEmpty()Z"))
-   private static boolean applyEntityGlintAndShadow(
-      boolean originalShadowFlag, @Local(argsOnly = true) EntityRenderState renderState
+   @ModifyExpressionValue(
+      method = "render(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/client/renderer/entity/EntityRenderer;)V",
+      at = @At(value = "FIELD", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;shouldRenderShadow:Z")
+   )
+   private boolean applyEntityGlintAndShadow(
+      boolean originalShouldRenderShadow, @Local(argsOnly = true) EntityRenderState renderState
    ) {
       if (chamsModule.shouldRenderGlintForEntity(
          EntityRenderStateAccess.getEntity(renderState)
       )) {
-         return true;
+         return false;
       }
-      return (ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget)
-         || noRenderModule.shouldHideEntityShadow()
-         || originalShadowFlag;
+      if ((ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget)
+         || noRenderModule.shouldHideEntityShadow()) {
+         return false;
+      }
+      return originalShouldRenderShadow;
    }
 
-   @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+   @Inject(
+      method = "render(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+      at = @At("HEAD"),
+      cancellable = true
+   )
    public void onEntityRenderPre(
        EntityRenderState renderState, double x, double y, double z, PoseStack poses, MultiBufferSource collector, int packedLight, CallbackInfo callback
    ) {
@@ -58,7 +67,10 @@ public class EntityRenderDispatcherMixin {
       }
    }
 
-   @Inject(method = "render", at = @At("RETURN"))
+   @Inject(
+      method = "render(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+      at = @At("RETURN")
+   )
    public void onEntityRenderPost(
        EntityRenderState renderState, double x, double y, double z, PoseStack poses, MultiBufferSource collector, int packedLight, CallbackInfo callback
    ) {
@@ -70,7 +82,10 @@ public class EntityRenderDispatcherMixin {
          .post(event);
    }
 
-   @Inject(method = "render", at = @At("HEAD"))
+   @Inject(
+      method = "render(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;DDDLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
+      at = @At("HEAD")
+   )
    public void applyEntityGlintAndFire(
        EntityRenderState renderState, double x, double y, double z, PoseStack poses, MultiBufferSource collector, int packedLight, CallbackInfo callback
    ) {
