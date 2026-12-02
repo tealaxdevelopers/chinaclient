@@ -1,10 +1,13 @@
 package dev.tealaxdev.china.mixin;
 
+import java.io.InputStream;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.fabricmc.loader.api.FabricLoader;
+import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.FieldNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
@@ -42,30 +45,42 @@ public class CNClientMixinPlugin implements IMixinConfigPlugin {
         if (!FabricLoader.getInstance().isModLoaded(target.modId)) {
             return false;
         }
-        try {
-            Class<?> targetClass = Class.forName(target.className, false, CNClientMixinPlugin.class.getClassLoader());
-            // ImmediatelyFast field renames must soft-skip instead of hard-crashing mixin apply.
-            if ("BatchableBufferSourceMixin".equals(simpleName)) {
-                return hasField(targetClass, "pendingBuffers", "activeLayers")
-                        || hasField(targetClass, "dynamicBuffers", "activeRenderTypes");
+        String resourcePath = target.className.replace('.', '/') + ".class";
+        ClassLoader loader = CNClientMixinPlugin.class.getClassLoader();
+        if (loader == null || loader.getResource(resourcePath) == null) {
+            return false;
+        }
+        // Read raw bytecode via ASM instead of Class.forName to avoid Mixin transformer re-entrance.
+        if ("BatchableBufferSourceMixin".equals(simpleName)) {
+            try (InputStream stream = loader.getResourceAsStream(resourcePath)) {
+                if (stream == null) {
+                    return false;
+                }
+                ClassNode node = new ClassNode();
+                new ClassReader(stream).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
+                return hasField(node, "pendingBuffers", "activeLayers")
+                        || hasField(node, "dynamicBuffers", "activeRenderTypes");
+            } catch (Throwable ignored) {
+                return false;
             }
-            return true;
-        } catch (Throwable ignored) {
-            return false;
         }
+        return true;
     }
 
-    private static boolean hasField(Class<?> type, String first, String second) {
-        return findDeclaredField(type, first) && findDeclaredField(type, second);
+    private static boolean hasField(ClassNode node, String first, String second) {
+        return findDeclaredField(node, first) && findDeclaredField(node, second);
     }
 
-    private static boolean findDeclaredField(Class<?> type, String name) {
-        try {
-            type.getDeclaredField(name);
-            return true;
-        } catch (NoSuchFieldException ignored) {
+    private static boolean findDeclaredField(ClassNode node, String name) {
+        if (node.fields == null) {
             return false;
         }
+        for (FieldNode field : node.fields) {
+            if (name.equals(field.name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
