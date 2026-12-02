@@ -59,16 +59,28 @@ public class ReplenishModule extends Module {
    private final Setting<Boolean> fallingSetting;
    private final List<RememberedStack> rememberedHotbar;
    private final ElapsedTimer replenishTimer;
-//#if MC_1_21_11
 
-   static {
-      multiTaskModule = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-      xCarryModule = (XCarryModule)ClientContext.getModule(XCarryModule.class);
-      autoCrystalModule = (AutoCrystalModule)ClientContext.getModule(AutoCrystalModule.class);
+   private static MultiTaskModule getMultiTaskModule() {
+      if (multiTaskModule == null) {
+         multiTaskModule = ClientContext.getModule(MultiTaskModule.class);
+      }
+      return multiTaskModule;
    }
 
-//#else
-//#endif
+   private static XCarryModule getXCarryModule() {
+      if (xCarryModule == null) {
+         xCarryModule = ClientContext.getModule(XCarryModule.class);
+      }
+      return xCarryModule;
+   }
+
+   private static AutoCrystalModule getAutoCrystalModule() {
+      if (autoCrystalModule == null) {
+         autoCrystalModule = ClientContext.getModule(AutoCrystalModule.class);
+      }
+      return autoCrystalModule;
+   }
+
    private boolean replenishStack(int hotbarSlot) {
       Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
       ItemStack target = inventory.getItem(hotbarSlot);
@@ -85,7 +97,8 @@ public class ReplenishModule extends Module {
             source = candidate;
          }
       }
-      if (xCarryModule.isToggled() && !(ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
+      XCarryModule xc = getXCarryModule();
+      if (xc != null && xc.isToggled() && !(ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
          CraftingContainer crafting = ClientAccess.cnclientMinecraft.player.inventoryMenu.getCraftSlots();
          for (int slot = 0; slot < 4; slot++) {
             ItemStack candidate = crafting.getItem(slot);
@@ -146,7 +159,8 @@ public class ReplenishModule extends Module {
       if (!player.containerMenu.getCarried().isEmpty()) return;
       if (MovementPhysics.isLocalPlayerMoving() && this.motionSetting.getValue()) return;
       if (player.getDeltaMovement().y() > 0.0D && this.fallingSetting.getValue()) return;
-      if (multiTaskModule.isItemUseRestricted()) return;
+      MultiTaskModule mt = getMultiTaskModule();
+      if (mt != null && mt.isItemUseRestricted()) return;
       boolean containerOpen = ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen;
       for (int slot = 0; slot < 9; slot++) {
          ItemStack stack = player.getInventory().getItem(slot);
@@ -175,7 +189,8 @@ public class ReplenishModule extends Module {
          return false;
       }
 
-      boolean forceSuicide = autoCrystalModule.isToggled() && autoCrystalModule.forceSuicideSetting.getValue();
+      AutoCrystalModule ac = getAutoCrystalModule();
+      boolean forceSuicide = ac != null && ac.isToggled() && ac.forceSuicideSetting.getValue();
       Predicate<ItemStack> restorePredicate = candidateStack -> {
          LocalPlayer offhandPlayer = ClientAccess.cnclientMinecraft.player;
          return candidateStack != offhandPlayer.getOffhandItem()

@@ -28,8 +28,14 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
 
    @Override
    public E parseEntry(String text) {
+      if (text == null || text.isBlank() || this.registry == null) {
+         return null;
+      }
       Registry<E> lookupRegistry = this.registry;
-      Identifier identifier = Identifier.parse(text);
+      Identifier identifier = Identifier.tryParse(text);
+      if (identifier == null) {
+         return null;
+      }
       Optional<Reference<E>> holder = lookupRegistry.get(identifier);
       return holder.map(Reference::value).orElse(null);
    }
@@ -41,13 +47,19 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
 
    @Override
    public void fromJson(JsonElement json) {
-      if (json.isJsonArray()) {
+      if (json != null && json.isJsonArray() && this.registry != null) {
          this.getValue().clear();
          JsonArray array = json.getAsJsonArray();
          for (JsonElement element : array) {
+            if (element == null || !element.isJsonPrimitive()) {
+               continue;
+            }
             Registry<E> lookupRegistry = this.registry;
             String identifierText = element.getAsString();
-            Identifier identifier = Identifier.parse(identifierText);
+            Identifier identifier = Identifier.tryParse(identifierText);
+            if (identifier == null) {
+               continue;
+            }
             E entry = lookupRegistry.getValue(identifier);
             // MC 26.1.2: si el filtro requiere data components sin bind (se reintenta
             // al entrar al primer mundo), la registry queda vacia y getValue resuelve

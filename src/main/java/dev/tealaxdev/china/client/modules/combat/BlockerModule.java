@@ -66,13 +66,6 @@ public class BlockerModule extends PlacementModule {
    private final Setting<Boolean> extendedSetting;
    private final Map<BlockPos, Long> destroyedPositionExpiries;
 
-//#if MC_1_21_11
-   static {
-      speedMineModule = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-   }
-
-//#else
-//#endif
    @Override
    public String getInfo() {
       if (this.modeSetting.getValue() == BlockerModeChoice.DAMAGE) {
@@ -385,12 +378,8 @@ public class BlockerModule extends PlacementModule {
       if (BlockUpdateBatch.isSupportedPacket(packet)) {
          BlockUpdateBatch blockUpdates = new BlockUpdateBatch(event.getPacket());
          Iterator<BlockUpdateBatch.Update> updatesIterator = blockUpdates.iterator();
-//#if MC_1_21_11
-         BlockPos miningPosition = speedMineModule == null ? null : speedMineModule.getMiningPos();
-//#else
          SpeedMineModule sm = getSpeedMineModule();
          BlockPos miningPosition = sm == null ? null : sm.getMiningPos();
-//#endif
 
          while (updatesIterator.hasNext()) {
             BlockUpdateBatch.Update update = updatesIterator.next();

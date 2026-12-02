@@ -41,7 +41,14 @@ public enum HudColorMode implements NamedEntry {
       }
    },
    RAINBOW("Rainbow") {
-      private static ColorsModule colorsModule = ClientContext.getModule(ColorsModule.class);
+      private static ColorsModule colorsModule;
+
+      private static ColorsModule getColorsModule() {
+         if (colorsModule == null) {
+            colorsModule = ClientContext.getModule(ColorsModule.class);
+         }
+         return colorsModule;
+      }
 
       @Override
       public Color getColor(HUDModule hud, float position) {
@@ -50,7 +57,8 @@ public enum HudColorMode implements NamedEntry {
          float[] hsb = Color.RGBtoHSB(baseColor.getRed(), baseColor.getGreen(), baseColor.getBlue(), null);
          position *= 5.0F;
          float rainbowTimeScale = MathConstants.FULL_TURN_DEGREES;
-         int rainbowPeriod = (int)(rainbowTimeScale * colorsModule.getRainbowPeriod());
+         ColorsModule colors = getColorsModule();
+         int rainbowPeriod = (int)(rainbowTimeScale * (colors != null ? colors.getRainbowPeriod() : 1.0F));
          Setting<Integer> fadeOffsetSetting = hud.fadeOffsetSetting;
          Integer fadeOffset = fadeOffsetSetting.getValue();
          float positionOffset = position * fadeOffset.intValue();

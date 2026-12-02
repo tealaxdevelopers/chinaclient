@@ -269,6 +269,9 @@ public class InventoryModule extends HudWidgetModule {
          outline, outlineAlpha / 255.0F * opacity
       );
       float[] dimensions = this.calculateDimensions();
+      if (dimensions == null || dimensions.length < 2 || dimensions[0] <= 0.0F || dimensions[1] <= 0.0F) {
+         return;
+      }
       GuiDrawUtils.fillRect(
          poses, 0.0F, 0.0F, dimensions[0], dimensions[1], backgroundColor
       );
@@ -279,6 +282,10 @@ public class InventoryModule extends HudWidgetModule {
          poses, outlineX, -1.0F, dimensions[0], dimensions[1], outlineColor
       );
       GuiDrawUtils.flush();
+      var postTarget = PostProcessShaderPass.POST_TARGET;
+      if (postTarget == null || postTarget.width <= 0 || postTarget.height <= 0) {
+         return;
+      }
       RenderUtils.clearColor(
          PostProcessShaderPass.POST_TARGET, Color.black
       );

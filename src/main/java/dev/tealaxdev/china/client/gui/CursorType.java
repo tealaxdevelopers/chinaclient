@@ -28,7 +28,13 @@ public enum CursorType {
    public void apply() {
       if (this != currentCursor) {
          Minecraft minecraft = Minecraft.getInstance();
+         if (minecraft == null) {
+            return;
+         }
          Window window = minecraft.getWindow();
+         if (window == null) {
+            return;
+         }
          long windowHandle = window.handle();
          long newCursorHandle = this.getHandle();
          long targetWindowHandle = windowHandle;

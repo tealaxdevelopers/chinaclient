@@ -171,38 +171,42 @@ public final class MarkerTracerRenderer extends TracerRenderer {
                   Setting<Integer> capturedShadowSetting = this.module.shadowSetting;
 
                   if (!capturedShadowSetting.isAtMinimum()) {
-                     poseStack.pushPose();
-                     float shadowValue = (this.module.shadowSetting.getValue()).intValue();
+                     Window shadowWidthWindow = ClientAccess.cnclientMinecraft.getWindow();
+                     if (shadowWidthWindow != null) {
+                        float scaledShadowHeight = shadowWidthWindow.getGuiScaledHeight();
+                        float scaledShadowWidth = shadowWidthWindow.getGuiScaledWidth();
+                        if (scaledShadowWidth > 0.0F && scaledShadowHeight > 0.0F) {
+                           poseStack.pushPose();
+                           float shadowValue = (this.module.shadowSetting.getValue()).intValue();
 
-                     float shadowOffset = shadowValue * 0.5F;
-                     poseStack.translate(shadowOffset, shadowOffset, 0.0F);
-                     float configuredShadowRadius = (this.module.distanceSetting.getValue());
-                     float scaledShadowHeight = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledHeight();
-                     Minecraft shadowWidthClient = ClientAccess.cnclientMinecraft;
-                     Window shadowWidthWindow = shadowWidthClient.getWindow();
-                     float scaledShadowWidth = shadowWidthWindow.getGuiScaledWidth();
+                           float shadowOffset = shadowValue * 0.5F;
+                           poseStack.translate(shadowOffset, shadowOffset, 0.0F);
+                           float configuredShadowRadius = (this.module.distanceSetting.getValue());
 
-                     Color shadowColor = ColorUtils.darken(
-                        color, 0.25F
-                     );
-                     this.drawMarker(
-                        poseStack, targetYaw, configuredShadowRadius, scaledShadowHeight, scaledShadowWidth, cameraAngles, shadowColor
-                     );
-                     poseStack.popPose();
+                           Color shadowColor = ColorUtils.darken(
+                              color, 0.25F
+                           );
+                           this.drawMarker(
+                              poseStack, targetYaw, configuredShadowRadius, scaledShadowHeight, scaledShadowWidth, cameraAngles, shadowColor
+                           );
+                           poseStack.popPose();
+                        }
+                     }
                   }
 
                   Setting<Float> distanceSetting = this.module.distanceSetting;
                   Float distance = distanceSetting.getValue();
                   float configuredRadius = distance;
-                  Minecraft heightClient = ClientAccess.cnclientMinecraft;
-                  Window heightWindow = heightClient.getWindow();
-                  float scaledHeight = heightWindow.getGuiScaledHeight();
-                  Minecraft widthClient = ClientAccess.cnclientMinecraft;
-                  Window widthWindow = widthClient.getWindow();
-                  float scaledWidth = widthWindow.getGuiScaledWidth();
-                  this.drawMarker(
-                     poseStack, targetYaw, configuredRadius, scaledHeight, scaledWidth, cameraAngles, color
-                  );
+                  Window markerWindow = ClientAccess.cnclientMinecraft.getWindow();
+                  if (markerWindow != null) {
+                     float scaledHeight = markerWindow.getGuiScaledHeight();
+                     float scaledWidth = markerWindow.getGuiScaledWidth();
+                     if (scaledWidth > 0.0F && scaledHeight > 0.0F) {
+                        this.drawMarker(
+                           poseStack, targetYaw, configuredRadius, scaledHeight, scaledWidth, cameraAngles, color
+                        );
+                     }
+                  }
                }
             }
          }

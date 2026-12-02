@@ -162,7 +162,7 @@ public class AutoEatModule extends Module {
          return;
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player == null) {
+      if (player == null || ClientAccess.cnclientMinecraft.gameMode == null) {
          return;
       }
       if (player.isUsingItem()) {

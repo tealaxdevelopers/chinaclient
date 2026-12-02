@@ -454,6 +454,9 @@ public class SpeedMineModule extends Module {
 
    public float getRenderProgress() {
       float damage = (this.damageSetting.getValue()).floatValue();
+      if (damage <= 0.0F) {
+         return 1.0F;
+      }
       return Mth.clamp(this.getMiningProgress() / damage, 0.0F, 1.0F);
    }
 
@@ -628,7 +631,7 @@ public class SpeedMineModule extends Module {
                         BlockPos airRenderPosition = this.miningPos;
                         float airProgress = this.miningProgress;
                         Float airDamageThreshold = this.damageSetting.getValue();
-                        float airRenderProgress = airProgress / airDamageThreshold;
+                        float airRenderProgress = airDamageThreshold > 0.0F ? airProgress / airDamageThreshold : 1.0F;
                         airRenderQueue.setProgress(airRenderPosition, airRenderProgress);
                      }
                   }

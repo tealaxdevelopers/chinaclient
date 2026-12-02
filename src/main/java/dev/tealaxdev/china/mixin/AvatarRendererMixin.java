@@ -133,6 +133,7 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    ) {
       return noRenderModule.isToggled()
             && noRenderModule.handsSetting.getValue()
+            && ClientContext.shaderRegistry != null
             && ClientContext.shaderRegistry.renderingIntoTarget
          ? RenderTypes.entitySolid(texture)
          : originalType;
@@ -155,7 +156,7 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
    private void onAvatarNameTag(
       AvatarRenderState renderState, Component nameTag, PoseStack poses, MultiBufferSource collector, int packedLight, CallbackInfo callback
    ) {
-      if (ClientContext.shaderRegistry.renderingIntoTarget) {
+      if (ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget) {
          callback.cancel();
          return;
       }
@@ -355,6 +356,7 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
       return cnclient$AvatarRendererMixin$getNoRenderModule().isToggled()
             && cnclient$AvatarRendererMixin$getNoRenderModule().handsSetting.getValue()
 //#endif
+            && ClientContext.shaderRegistry != null
             && ClientContext.shaderRegistry.renderingIntoTarget
          ? RenderTypes.entitySolid(texture)
          : originalType;
@@ -392,11 +394,11 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
 //#endif
    ) {
 //#if MC_1_21_11
-      if (ClientContext.shaderRegistry.renderingIntoTarget) {
+      if (ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget) {
          callback.cancel();
          return;
 //#else
-      boolean hide = ClientContext.shaderRegistry.renderingIntoTarget;
+      boolean hide = ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget;
       if (!hide) {
          NameTagRenderEvent event = new NameTagRenderEvent(null, entity);
          ClientAccess.eventBus.post(event);

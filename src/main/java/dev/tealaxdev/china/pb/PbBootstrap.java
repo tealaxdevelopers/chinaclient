@@ -79,6 +79,9 @@ public final class PbBootstrap {
    }
 
    private static String plainText(Object value) {
+      if (value == null) {
+         return "";
+      }
       if (value instanceof net.minecraft.network.chat.Component component) {
          return component.getString();
       }

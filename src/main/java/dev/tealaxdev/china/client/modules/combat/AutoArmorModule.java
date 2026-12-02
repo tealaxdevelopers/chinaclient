@@ -161,12 +161,14 @@ public class AutoArmorModule extends Module {
 
    private boolean shouldPreferElytraForCurrentFlight() {
 //#if MC_1_21_11
-      if (elytraFlyModule.isToggled()) {
-         Setting<ModeChoice> modeOption = elytraFlyModule.modeSetting;
-         if (modeOption.getValue() == ElytraFlyModule.ModeChoice.BOUNCE) {
-            Setting<InfDurabilityChoice> durabilityOption = elytraFlyModule.infDurabilitySetting;
-
-            return (durabilityOption.getValue()).isDisabled();
+      ElytraFlyModule ef = getElytraFly();
+      if (ef != null && ef.isToggled()) {
+         Setting<ModeChoice> modeOption = ef.modeSetting;
+         if (modeOption != null && modeOption.getValue() == ElytraFlyModule.ModeChoice.BOUNCE) {
+            Setting<InfDurabilityChoice> durabilityOption = ef.infDurabilitySetting;
+            if (durabilityOption != null) {
+               return (durabilityOption.getValue()).isDisabled();
+            }
 //#else
       if (this.followElytraRequested) {
          return true;
@@ -319,14 +321,6 @@ public class AutoArmorModule extends Module {
       this.skipNextArmorUpdate = true;
    }
 
-//#if MC_1_21_11
-   static {
-      elytraFlyModule = (ElytraFlyModule)ClientContext.getModule(ElytraFlyModule.class);
-      noSlowModule = (NoSlowModule)ClientContext.getModule(NoSlowModule.class);
-   }
-
-//#else
-//#endif
    private void performArmorUpdates() {
       if (this.skipNextArmorUpdate) {
          this.skipNextArmorUpdate = false;
@@ -357,14 +351,10 @@ public class AutoArmorModule extends Module {
       }
       int appliedChanges = 0;
 
-//#if MC_1_21_11
-      noSlowModule.prepareForInventoryAction();
-//#else
       NoSlowModule ns = getNoSlow();
       if (ns != null) {
          ns.prepareForInventoryAction();
       }
-//#endif
       for (ArmorSwapAction change : armorChanges) {
          change.execute();
          appliedChanges++;
@@ -501,12 +491,8 @@ public class AutoArmorModule extends Module {
             elytraScore += EnchantmentUtils.getLevel(mending, stack);
          }
 
-//#if MC_1_21_11
-         if (elytraFlyModule.getActiveMode() instanceof NewGrimElytraFlyHandler flightMode) {
-//#else
          ElytraFlyModule ef = getElytraFly();
          if (ef != null && ef.getActiveMode() instanceof NewGrimElytraFlyHandler flightMode) {
-//#endif
             if (flightMode.shouldFallWithChestplate()) {
                return -1.0D;
             }

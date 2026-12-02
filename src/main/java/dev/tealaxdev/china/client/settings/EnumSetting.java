@@ -26,11 +26,14 @@ public final class EnumSetting<E extends Enum<E> & NamedEntry> extends Setting<E
 
    @Override
    public boolean matchesText(String text) {
-      return this.toJson().getAsString().equalsIgnoreCase(text);
+      return text != null && this.toJson().getAsString().equalsIgnoreCase(text);
    }
 
    @Override
    public void fromJson(JsonElement json) {
+      if (json == null || json.isJsonNull()) {
+         return;
+      }
       EnumJsonConverter<E> converter = this.converter;
       this.setValue(converter.fromJson(json));
    }
@@ -44,6 +47,9 @@ public final class EnumSetting<E extends Enum<E> & NamedEntry> extends Setting<E
 
    @Override
    public void setValueFromText(String text) {
+      if (text == null) {
+         return;
+      }
       this.fromJson(new JsonPrimitive(text));
    }
 

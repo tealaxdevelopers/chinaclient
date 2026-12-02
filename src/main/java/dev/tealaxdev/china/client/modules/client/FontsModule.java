@@ -166,6 +166,9 @@ public class FontsModule extends Module {
 
       Minecraft minecraft = ClientAccess.cnclientMinecraft;
       Window window = minecraft.getWindow();
+      if (window == null) {
+         return;
+      }
       long windowHandle = (long)(window.handle());
       if (GLFW.glfwGetMouseButton(windowHandle, 0) != 1) {
          AtomicBoolean requestedReloadFlag = reloadRequested;

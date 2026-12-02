@@ -35,7 +35,7 @@ public class ShieldBreakerModule extends Module {
 
    @EventHandler
    private void onTick(MinecraftTickEvent event) {
-      if (this.isWorldUnavailable()) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
          return;
       }
 

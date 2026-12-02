@@ -101,6 +101,13 @@ public class HitmarkerModule extends Module {
 
 //#else
 //#endif
+
+   private static CrosshairModule getCrosshair() {
+      if (crosshair == null) {
+         crosshair = (CrosshairModule)ClientContext.getModule(CrosshairModule.class);
+      }
+      return crosshair;
+   }
    @Override
    public void onToggle() {
 
@@ -159,16 +166,23 @@ public class HitmarkerModule extends Module {
       if (!drawEnabled) {
          return;
       }
-      float scaledWidth = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledWidth();
+      var window = ClientAccess.cnclientMinecraft.getWindow();
+      if (window == null) {
+         return;
+      }
+      float scaledWidth = window.getGuiScaledWidth();
 
       float centerX = scaledWidth / 2.0F;
-      float scaledHeight = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledHeight();
+      float scaledHeight = window.getGuiScaledHeight();
+      if (scaledWidth <= 0.0F || scaledHeight <= 0.0F) {
+         return;
+      }
 
       float halfHeight = scaledHeight / 2.0F;
 
       float centerY = halfHeight - 0.5F;
-      CrosshairModule crosshairForOffset = crosshair;
-      if (!crosshairForOffset.isToggled()) {
+      CrosshairModule crosshairForOffset = getCrosshair();
+      if (crosshairForOffset == null || !crosshairForOffset.isToggled()) {
 
          centerX -= 0.5F;
       } else {

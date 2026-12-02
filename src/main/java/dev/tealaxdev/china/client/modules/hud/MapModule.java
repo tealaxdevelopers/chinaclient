@@ -90,6 +90,9 @@ public class MapModule extends HudWidgetModule {
       double radius = radiusOperand / 16.0D;
       int chunkRadius = (int)Math.ceil(radius);
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
       ChunkPos playerChunk = player.chunkPosition();
       return chunk.distanceSquared(playerChunk) <= chunkRadius * chunkRadius;
    }
@@ -98,7 +101,14 @@ public class MapModule extends HudWidgetModule {
    public void renderContent(PoseStack poses) {
       float[] widgetSize = this.renderer
          .getDimensions();
-      if (widgetSize != null) {
+      if (widgetSize != null && widgetSize.length >= 2 && widgetSize[0] > 0.0F && widgetSize[1] > 0.0F) {
+         Setting<Float> backgroundWidthOption = this.widthSetting;
+         float rectangleWidth = backgroundWidthOption.getValue();
+         Setting<Float> backgroundHeightOption = this.heightSetting;
+         float rectangleHeight = backgroundHeightOption.getValue();
+         if (rectangleWidth <= 0.0F || rectangleHeight <= 0.0F) {
+            return;
+         }
          int[] renderColorValues = RenderUtils.getRenderColor();
 
          int previousRenderState = renderColorValues[3];
@@ -107,12 +117,6 @@ public class MapModule extends HudWidgetModule {
          GuiDrawUtils.flush();
          RenderUtils.setColorAlpha(previousRenderState);
          RenderUtils backgroundRenderer = RenderUtils.INSTANCE;
-         Setting<Float> backgroundWidthOption = this.widthSetting;
-         Float backgroundWidth = backgroundWidthOption.getValue();
-         float rectangleWidth = backgroundWidth;
-         Setting<Float> backgroundHeightOption = this.heightSetting;
-         Float backgroundHeight = backgroundHeightOption.getValue();
-         float rectangleHeight = backgroundHeight;
          Setting<Color> backgroundColorOption = this.backgroundSetting;
 //#if MC_1_21_11
          backgroundRenderer.fillRect(

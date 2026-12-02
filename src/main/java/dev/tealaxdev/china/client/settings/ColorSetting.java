@@ -69,6 +69,9 @@ public final class ColorSetting extends Setting<Color> {
    }
 
    public void setColor(Color color) {
+      if (color == null) {
+         return;
+      }
       if (this.opaqueColor) {
          super.setValue(new Color(color.hashCode(), false));
       } else {
@@ -111,6 +114,9 @@ public final class ColorSetting extends Setting<Color> {
    }
 
    public Color applyRainbow(Color color, int phaseOffset) {
+      if (color == null) {
+         return Color.WHITE;
+      }
       int red = color.getRed();
 
       int green = color.getGreen();
@@ -132,11 +138,16 @@ public final class ColorSetting extends Setting<Color> {
 
    public Color getColor() {
       Color color = super.getValue();
+      if (color == null) {
+         return null;
+      }
       if (this.synced && colorsModule != null) {
          Setting<Color> themeSetting = colorsModule.themeColorSetting;
-         Color themeColor = themeSetting.getValue();
-
-         return ColorUtils.withAlpha(themeColor, color.getAlpha());
+         Color themeColor = themeSetting != null ? themeSetting.getValue() : null;
+         if (themeColor != null) {
+            return ColorUtils.withAlpha(themeColor, color.getAlpha());
+         }
+         return color;
       } else if (this.rainbow) {
          return this.applyRainbow(color, 0);
       } else {

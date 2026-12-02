@@ -354,6 +354,9 @@ public final class FireworksModule extends Module {
 
    @EventHandler
    private void onMultiPlayerGameModeUseItemEvent(MultiPlayerGameModeUseItemEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (!ClientAccess.cnclientMinecraft.player.isHolding(Items.FIREWORK_ROCKET)) {
          return;
       }
@@ -412,6 +415,9 @@ public final class FireworksModule extends Module {
 
    @EventHandler
    private void onMultiPlayerGameModeUseItemOnEvent(MultiPlayerGameModeUseItemOnEvent event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
+         return;
+      }
       if (this.antiWasteSetting.getValue()
          && ClientAccess.cnclientMinecraft.player.getItemInHand(event.getHand()).is(Items.FIREWORK_ROCKET)) {
          ClientAccess.cnclientMinecraft.gameMode.useItem(ClientAccess.cnclientMinecraft.player, event.getHand());

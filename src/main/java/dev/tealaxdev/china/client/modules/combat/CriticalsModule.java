@@ -64,13 +64,6 @@ public class CriticalsModule extends Module {
       return Math.clamp(pitch, lowerBound, upperBound);
    }
 
-//#if MC_1_21_11
-   static {
-      auraModule = (AuraModule)ClientContext.getModule(AuraModule.class);
-   }
-
-//#else
-//#endif
    @Override
    public String getInfo() {
       return (this.modeSetting.getValue()).getName();

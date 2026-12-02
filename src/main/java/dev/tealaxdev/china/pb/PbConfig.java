@@ -56,7 +56,8 @@ public final class PbConfig {
 
    public int port() {
       try {
-         return Integer.parseInt(this.value("pb.port", "25565"));
+         int port = Integer.parseInt(this.value("pb.port", "25565"));
+         return port >= 1 && port <= 65535 ? port : 25565;
       } catch (NumberFormatException invalid) {
          return 25565;
       }
@@ -76,7 +77,8 @@ public final class PbConfig {
 
    public int compressionThreshold() {
       try {
-         return Integer.parseInt(this.value("pb.compression.threshold", "256"));
+         int threshold = Integer.parseInt(this.value("pb.compression.threshold", "256"));
+         return threshold >= -1 ? threshold : 256;
       } catch (NumberFormatException invalid) {
          return 256;
       }

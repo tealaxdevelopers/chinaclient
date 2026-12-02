@@ -16,6 +16,9 @@ public final class StringSetting extends Setting<String> {
 
    @Override
    public void fromJson(JsonElement json) {
+      if (json == null || !json.isJsonPrimitive()) {
+         return;
+      }
       this.setValue(json.getAsString());
    }
 

@@ -88,12 +88,15 @@ public final class PbPlayHandler {
                   return null;
                }
                if (packet instanceof net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket heldSlot) {
-                  net.minecraft.client.Minecraft.getInstance().execute(() -> {
-                     net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
-                     if (player != null) {
-                        player.getInventory().setSelectedSlot(heldSlot.getSlot());
-                     }
-                  });
+                  int slot = heldSlot.getSlot();
+                  if (net.minecraft.world.entity.player.Inventory.isHotbarSlot(slot)) {
+                     net.minecraft.client.Minecraft.getInstance().execute(() -> {
+                        net.minecraft.client.player.LocalPlayer player = net.minecraft.client.Minecraft.getInstance().player;
+                        if (player != null) {
+                           player.getInventory().setSelectedSlot(slot);
+                        }
+                     });
+                  }
                   PbBridge.toServer(session, packet);
                   return null;
                }

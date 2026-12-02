@@ -19,14 +19,26 @@ import org.joml.Matrix4f;
 
 public final class GuiProjectionUtils implements ClientAccess {
 //#if MC_1_21_11
-   public static final CachedOrthoProjectionMatrixBuffer GUI_PROJECTION_CACHE =
-      new CachedOrthoProjectionMatrixBuffer("gui_mio", 1000.0F, 11000.0F, true);
+   private static CachedOrthoProjectionMatrixBuffer guiProjectionCache;
    private static GpuBufferSlice savedProjectionBuffer;
    private static ProjectionType savedProjectionType;
    private static Matrix4f savedModelView;
+
+   private static CachedOrthoProjectionMatrixBuffer getGuiProjectionCache() {
+      if (guiProjectionCache == null) {
+         guiProjectionCache = new CachedOrthoProjectionMatrixBuffer("gui_mio", 1000.0F, 11000.0F, true);
+      }
+      return guiProjectionCache;
+   }
 //#else
-   public static final ProjectionMatrixBuffer GUI_PROJECTION_CACHE =
-      new ProjectionMatrixBuffer("gui_mio");
+   private static ProjectionMatrixBuffer guiProjectionCache;
+
+   private static ProjectionMatrixBuffer getGuiProjectionCache() {
+      if (guiProjectionCache == null) {
+         guiProjectionCache = new ProjectionMatrixBuffer("gui_mio");
+      }
+      return guiProjectionCache;
+   }
 
    private record SavedGuiProjection(GpuBufferSlice buffer, ProjectionType type, Matrix4f modelView) {
    }
@@ -96,9 +108,9 @@ public final class GuiProjectionUtils implements ClientAccess {
 //#endif
       RenderSystem.setProjectionMatrix(
 //#if MC_1_21_11
-         GUI_PROJECTION_CACHE.getBuffer(guiWidth, guiHeight), ProjectionType.ORTHOGRAPHIC
+         getGuiProjectionCache().getBuffer(guiWidth, guiHeight), ProjectionType.ORTHOGRAPHIC
 //#else
-         GUI_PROJECTION_CACHE.getBuffer(projection), ProjectionType.ORTHOGRAPHIC
+         getGuiProjectionCache().getBuffer(projection), ProjectionType.ORTHOGRAPHIC
 //#endif
       );
       modelView.identity().translate(0.0F, 0.0F, -11000.0F);

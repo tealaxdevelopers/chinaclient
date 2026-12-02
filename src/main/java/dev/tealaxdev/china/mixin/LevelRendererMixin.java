@@ -128,7 +128,9 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
          FramePass skyFramePass = frameGraph.addPass("sky_cnclient");
          this.targets.main = skyFramePass.readsAndWrites(this.targets.main);
          skyFramePass.executes(() -> {
-            ClientContext.shaderRegistry.render("sky", skyboxModule::drawShaderQuad);
+            if (ClientContext.shaderRegistry != null) {
+               ClientContext.shaderRegistry.render("sky", skyboxModule::drawShaderQuad);
+            }
             RenderUtils.INSTANCE.fillRect(this.worldPoseStack, 0.0F, 0.0F, 1.0F, 1.0F, 0);
          });
       }
@@ -683,9 +685,13 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
          skyFramePass.executes(
             () -> {
 //#if MC_1_21_11
-               ClientContext.shaderRegistry.render("sky", skyboxModule::drawShaderQuad);
+               if (ClientContext.shaderRegistry != null) {
+                  ClientContext.shaderRegistry.render("sky", skyboxModule::drawShaderQuad);
+               }
 //#else
-               ClientContext.shaderRegistry.render("sky", skybox::drawShaderQuad);
+               if (ClientContext.shaderRegistry != null) {
+                  ClientContext.shaderRegistry.render("sky", skybox::drawShaderQuad);
+               }
 //#endif
                RenderUtils.INSTANCE
                   .fillRect(

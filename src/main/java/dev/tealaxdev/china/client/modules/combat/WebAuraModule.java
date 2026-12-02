@@ -106,14 +106,6 @@ public class WebAuraModule extends PlacementModule {
       return InventoryUtils.findSwapSlot(Items.COBWEB, this.alternativeSetting.getValue());
    }
 
-//#if MC_1_21_11
-   static {
-      multiTask = (MultiTaskModule)ClientContext.getModule(MultiTaskModule.class);
-      speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-   }
-
-//#else
-//#endif
    @Override
    public String getInfo() {
       if (this.target != null) {
@@ -164,14 +156,9 @@ public class WebAuraModule extends PlacementModule {
 //#else
 //#endif
    protected void onPlacementAttempt(BlockPos position, boolean ignoredResult) {
-//#if MC_1_21_11
-      if (speedMine != null && position != null && position.equals(speedMine.getRebreakPos())) {
-         SpeedMineModule.clearRebreakAndReset(speedMine);
-//#else
       SpeedMineModule sm = getSpeedMine();
       if (sm != null && position != null && position.equals(sm.getRebreakPos())) {
          SpeedMineModule.clearRebreakAndReset(sm);
-//#endif
       }
    }
 
@@ -259,7 +246,8 @@ public class WebAuraModule extends PlacementModule {
       this.target = this.findNearestTarget();
       if (this.target != null) {
 //#if MC_1_21_11
-         if (multiTask == null || !multiTask.shouldPauseModule(this)) {
+         MultiTaskModule mt = getMultiTask();
+         if (mt == null || !mt.shouldPauseModule(this)) {
             ArrayList positions = new ArrayList();
 //#else
          MultiTaskModule mt = getMultiTask();

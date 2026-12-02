@@ -320,6 +320,9 @@ public class TextRadarModule extends HudWidgetModule {
    private void drawHatLayer(
       PoseStack poses, Identifier skin, int size
    ) {
+      if (skin == null || size <= 0) {
+         return;
+      }
 
       float textureU = 40.0F;
       float textureVFloat = 8;
@@ -482,18 +485,24 @@ public class TextRadarModule extends HudWidgetModule {
          poses.pushPose();
          poses.translate(headX, y, 0.0F);
          PlayerSkin skin = playerInfo.getSkin();
+         if (skin == null) {
+            poses.popPose();
+            return;
+         }
          //#if MC_1_21_8
          ResourceLocation skinTexture = skin.texture();
          //#else
          Texture bodyTexture = skin.body();
-         Identifier skinTexture = bodyTexture.texturePath();
+         Identifier skinTexture = bodyTexture != null ? bodyTexture.texturePath() : null;
          //#endif
 
          int pixelSize = (int)(headSize - 1.0F);
          boolean playerShowsHat = playerInfo.showHat();
-         this.drawSkinHead(
-            poses, skinTexture, pixelSize, playerShowsHat
-         );
+         if (skinTexture != null && pixelSize > 0) {
+            this.drawSkinHead(
+               poses, skinTexture, pixelSize, playerShowsHat
+            );
+         }
          poses.popPose();
       }
    }
@@ -501,6 +510,9 @@ public class TextRadarModule extends HudWidgetModule {
    private void drawSkinHead(
       PoseStack poses, Identifier skin, int size, boolean showHat
    ) {
+      if (skin == null || size <= 0) {
+         return;
+      }
 
       float textureU = 8.0F;
       float textureVFloat = 8;

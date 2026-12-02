@@ -38,7 +38,8 @@ public final class PbServer {
    }
 
    public static boolean isRunning() {
-      return instance != null && instance.channel != null && instance.channel.isActive();
+      PbServer current = instance;
+      return current != null && current.channel != null && current.channel.isActive();
    }
 
    public static PbServer get() {

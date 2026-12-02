@@ -155,7 +155,7 @@ public final class PbJoinWorld {
       int chunkCount = sendChunks(session, level, player, chunkRadius, joinPosition);
       session.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0.0F));
       int teleportId = -Math.abs(RANDOM.nextInt());
-      if (teleportId == 0) {
+      if (teleportId == 0 || teleportId == Integer.MIN_VALUE) {
          teleportId = -1;
       }
       session.setJoinTeleportId(teleportId);
@@ -302,6 +302,9 @@ public final class PbJoinWorld {
          getter = value;
       } catch (Throwable failure) {
          CNClient.LOGGER.warn("PingBypass could not read client entities", failure);
+         return 0;
+      }
+      if (getter == null) {
          return 0;
       }
 

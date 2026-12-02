@@ -128,7 +128,9 @@ public abstract class LoadingOverlayMixin extends Overlay {
             startupSound = BuiltinSound.HORROR.getIdentifier();
          }
 
-         ClientContext.soundManager.getSound(startupSound).play(0.5F);
+         if (ClientContext.soundManager != null) {
+            ClientContext.soundManager.getSound(startupSound).play(0.5F);
+         }
          startupSoundPlayed = true;
       }
 

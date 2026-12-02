@@ -72,12 +72,16 @@ public final class ChatInputOverlay implements ClientAccess {
       float chatInputHeight = heightAnimation.getValue();
       Minecraft widthMinecraft = ClientAccess.cnclientMinecraft;
       Window widthWindow = widthMinecraft.getWindow();
+      if (widthWindow == null) {
+         return;
+      }
       float screenWidth = widthWindow.getGuiScaledWidth();
-      Minecraft heightMinecraft = ClientAccess.cnclientMinecraft;
-      Window heightWindow = heightMinecraft.getWindow();
-      float screenHeight = heightWindow.getGuiScaledHeight();
+      float screenHeight = widthWindow.getGuiScaledHeight();
+      if (screenWidth <= 0.0F || screenHeight <= 0.0F) {
+         return;
+      }
 
-      if (highlightAlpha > 0.0F) {
+      if (highlightAlpha > 0.0F && UIModule.INSTANCE != null) {
          Setting<Color> outlineColorSetting = UIModule.INSTANCE.colorSetting;
          Color outlineColor = ColorUtils.multiplyAlpha(
             outlineColorSetting.getValue(), highlightAlpha

@@ -115,9 +115,12 @@ public class PositionModule extends HudWidgetModule {
       Runnable fakeCallback = () -> {
          TaskScheduler scheduler = ClientContext.taskScheduler;
          Runnable offsetTask = () -> {
+            LocalPlayer playerForBaseX = ClientAccess.cnclientMinecraft.player;
+            if (playerForBaseX == null) {
+               return;
+            }
             boolean negateX = MathUtils.passesRandomThreshold(50);
             boolean negateZ = MathUtils.passesRandomThreshold(50);
-            LocalPlayer playerForBaseX = ClientAccess.cnclientMinecraft.player;
             double negatedPlayerX = -playerForBaseX.getX();
 
             double xBase = negatedPlayerX * 2.0D;

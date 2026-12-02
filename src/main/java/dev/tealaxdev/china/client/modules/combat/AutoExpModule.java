@@ -85,14 +85,20 @@ public class AutoExpModule extends Module {
       return durabilityPercent < stopAtValue;
    }
 
-//#if MC_1_21_11
-   static {
-      antiAim = (AntiAimModule)ClientContext.getModule(AntiAimModule.class);
-      elytraFly = (ElytraFlyModule)ClientContext.getModule(ElytraFlyModule.class);
+   private static AntiAimModule getAntiAim() {
+      if (antiAim == null) {
+         antiAim = ClientContext.getModule(AntiAimModule.class);
+      }
+      return antiAim;
    }
 
-//#else
-//#endif
+   private static ElytraFlyModule getElytraFly() {
+      if (elytraFly == null) {
+         elytraFly = ClientContext.getModule(ElytraFlyModule.class);
+      }
+      return elytraFly;
+   }
+
    public boolean isActive() {
       return this.active;
    }
@@ -120,8 +126,9 @@ public class AutoExpModule extends Module {
             this.throwTimer.reset();
          }
 
-         if (antiAim.isToggled() && !this.stopped) {
-            antiAim.pauseRotations();
+         AntiAimModule aa = getAntiAim();
+         if (aa != null && aa.isToggled() && !this.stopped) {
+            aa.pauseRotations();
          }
 
          Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
@@ -337,9 +344,12 @@ public class AutoExpModule extends Module {
       if (!this.rotateSetting.getValue()) {
          return false;
       }
-      ElytraFlyModule.ModeChoice mode = elytraFly.modeSetting.getValue();
-      return elytraFly.isToggled()
-         && PlayerStateUtils.isFallFlying() && !MovementPhysics.isLocalPlayerMoving()
+      ElytraFlyModule ef = getElytraFly();
+      if (ef == null || !ef.isToggled()) {
+         return false;
+      }
+      ElytraFlyModule.ModeChoice mode = ef.modeSetting.getValue();
+      return PlayerStateUtils.isFallFlying() && !MovementPhysics.isLocalPlayerMoving()
          && (mode == ElytraFlyModule.ModeChoice.CONTROL || mode == ElytraFlyModule.ModeChoice.NEWGRIM);
    }
 

@@ -28,7 +28,7 @@ public abstract class EntityRendererMixin {
    private void postNameTagRenderCheck(
       EntityRenderState renderState, Component nameTag, PoseStack poses, MultiBufferSource buffers, int packedLight, CallbackInfo callback
    ) {
-      if (ClientContext.shaderRegistry.renderingIntoTarget) {
+      if (ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget) {
          callback.cancel();
          return;
       }
@@ -111,11 +111,11 @@ public abstract class EntityRendererMixin {
 //#endif
    ) {
 //#if MC_1_21_11
-      if (ClientContext.shaderRegistry.renderingIntoTarget) {
+      if (ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget) {
          callback.cancel();
          return;
 //#else
-      boolean hide = ClientContext.shaderRegistry.renderingIntoTarget;
+      boolean hide = ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget;
       if (!hide) {
          // repite el NameTagRenderEvent que antes se disparaba en submitNameTag
          // (consumers: NameTagsModule.onNameTagCheck y NoRenderModule.onNameTagRender;

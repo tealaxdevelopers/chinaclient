@@ -101,8 +101,15 @@ public class BlurModule extends Module {
          RenderUtils renderer = RenderUtils.INSTANCE;
 //#else
 //#endif
-         float width = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledWidth();
-         float height = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledHeight();
+         var window = ClientAccess.cnclientMinecraft.getWindow();
+         if (window == null) {
+            return;
+         }
+         float width = window.getGuiScaledWidth();
+         float height = window.getGuiScaledHeight();
+         if (width <= 0.0F || height <= 0.0F) {
+            return;
+         }
 //#if MC_1_21_11
 
          renderer.fillRect(

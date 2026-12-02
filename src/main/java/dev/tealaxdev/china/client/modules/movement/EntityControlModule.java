@@ -65,7 +65,9 @@ public class EntityControlModule extends Module {
       this.flightSetting = this.add(new BooleanSetting("Flight", false, flightVisibility).markVisibilityDependency());
       this.verticalSetting = this.add(new NumberSetting<>("Vertical", 10.0F, 0.0F, 20.0F).dependsOn(this.flightSetting, this.entitySpeedSetting));
       this.speedSetting.setChangeCallback(() -> this.accelerationStartMillis = System.currentTimeMillis());
-      this.pathfinderMotion = ClientContext.baritoneBridge.isAvailable() ? new EntityControlPathfinder(this)::getMotion : null;
+      this.pathfinderMotion = ClientContext.baritoneBridge != null && ClientContext.baritoneBridge.isAvailable()
+         ? new EntityControlPathfinder(this)::getMotion
+         : null;
    }
 
    @Override

@@ -590,7 +590,7 @@ public final class AuraModule extends Module {
       this.wallRangeSetting = this.add(new NumberSetting<>("WallRange", 10.0F, 0.0F, 10.0F).withUnit("m"));
       this.extraRangeSetting = this.add(new BooleanSetting("ExtraRange", false));
       this.tPSSyncSetting = this.add(new BooleanSetting("TPSSync", false));
-      Predicate<Object> pauseBaritoneVisibility = unused -> ClientContext.baritoneBridge.isAvailable();
+      Predicate<Object> pauseBaritoneVisibility = unused -> ClientContext.baritoneBridge != null && ClientContext.baritoneBridge.isAvailable();
       this.pauseBaritoneSetting = this.add(new BooleanSetting("PauseBaritone", false, pauseBaritoneVisibility));
       this.rotateSetting = this.add(new BooleanSetting("Rotate", false).markVisibilityDependency());
       this.magnetSetting = this.add(new BooleanSetting("Magnet", false).dependsOn(this.rotateSetting));

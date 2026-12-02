@@ -6,11 +6,39 @@ import dev.tealaxdev.china.client.modules.render.ShaderModule;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 
 public abstract class PreprocessedShaderPass extends PostProcessShaderPass {
-   private static final ShaderModule shaderModule = ClientContext.getModule(ShaderModule.class);
-   private static final RenderTarget PRE_TARGET = RenderTargetRegistry.createRenderTarget("cnclient_pre_pass");
-   protected static final PrePass COVERAGE_PASS = new PrePass("multi/coverage.frag", "u_Coverage", true);
-   protected static final PrePass DISTANCE_PASS = new PrePass("multi/distance.frag", "u_Distance", false);
+   private static ShaderModule shaderModule;
+   private static RenderTarget preTarget;
+   private static PrePass coveragePass;
+   private static PrePass distancePass;
    private final PrePass prePass;
+
+   private static ShaderModule getShaderModule() {
+      if (shaderModule == null) {
+         shaderModule = ClientContext.getModule(ShaderModule.class);
+      }
+      return shaderModule;
+   }
+
+   private static RenderTarget getPreTarget() {
+      if (preTarget == null) {
+         preTarget = RenderTargetRegistry.createRenderTarget("cnclient_pre_pass");
+      }
+      return preTarget;
+   }
+
+   protected static PrePass getCoveragePass() {
+      if (coveragePass == null) {
+         coveragePass = new PrePass("multi/coverage.frag", "u_Coverage", true);
+      }
+      return coveragePass;
+   }
+
+   protected static PrePass getDistancePass() {
+      if (distancePass == null) {
+         distancePass = new PrePass("multi/distance.frag", "u_Distance", false);
+      }
+      return distancePass;
+   }
 
    protected PreprocessedShaderPass(String vertexResource, String fragmentResource, PrePass prePass) {
       super(vertexResource, fragmentResource);
@@ -19,7 +47,8 @@ public abstract class PreprocessedShaderPass extends PostProcessShaderPass {
 
    @Override
    protected void prepareOutput() {
-      if (!shaderModule.shouldSkipHandOutline() && shaderModule.lineWidthSetting.getValue() > 0 && this.prePass != null) {
+      ShaderModule module = getShaderModule();
+      if (module != null && !module.shouldSkipHandOutline() && module.lineWidthSetting.getValue() > 0 && this.prePass != null) {
          this.prePass.apply(POST_TARGET);
       }
    }
@@ -28,7 +57,7 @@ public abstract class PreprocessedShaderPass extends PostProcessShaderPass {
    public void updateUniforms() {
       super.updateUniforms();
       if (this.prePass != null) {
-         this.uniforms.set(this.prePass.samplerName, 14, PRE_TARGET);
+         this.uniforms.set(this.prePass.samplerName, 14, getPreTarget());
       }
    }
 
@@ -37,7 +66,7 @@ public abstract class PreprocessedShaderPass extends PostProcessShaderPass {
       private final boolean coverage;
 
       private PrePass(String fragmentResource, String samplerName, boolean coverage) {
-         super("base.vert", fragmentResource, PRE_TARGET);
+         super("base.vert", fragmentResource, getPreTarget());
          this.samplerName = samplerName;
          this.coverage = coverage;
       }
@@ -45,9 +74,13 @@ public abstract class PreprocessedShaderPass extends PostProcessShaderPass {
       @Override
       public void updateUniforms() {
          super.updateUniforms();
-         this.uniforms.set("u_Width", shaderModule.lineWidthSetting.getValue());
+         ShaderModule module = getShaderModule();
+         if (module == null) {
+            return;
+         }
+         this.uniforms.set("u_Width", module.lineWidthSetting.getValue());
          if (this.coverage) {
-            this.uniforms.set("u_Step", shaderModule.qualitySetting.getValue());
+            this.uniforms.set("u_Step", module.qualitySetting.getValue());
          }
       }
    }

@@ -17,7 +17,9 @@ public abstract class SetSetting<E> extends Setting<Set<E>> {
       Set<E> values = this.getValue();
       for (E entry : values) {
          String formattedEntry = this.formatEntry(entry);
-         formattedValues.add(formattedEntry);
+         if (formattedEntry != null) {
+            formattedValues.add(formattedEntry);
+         }
       }
       return formattedValues;
    }
@@ -72,7 +74,9 @@ public abstract class SetSetting<E> extends Setting<Set<E>> {
       Set<E> values = this.getValue();
       for (E entry : values) {
          String formattedEntry = this.formatEntry(entry);
-         json.add(formattedEntry);
+         if (formattedEntry != null) {
+            json.add(formattedEntry);
+         }
       }
       return json;
    }
@@ -104,6 +108,9 @@ public abstract class SetSetting<E> extends Setting<Set<E>> {
 
    @Override
    public void parseValue(String text) {
+      if (text == null) {
+         throw new IllegalArgumentException();
+      }
       E entry = this.parseEntry(text);
       if (entry == null) {
          throw new IllegalArgumentException();
@@ -129,7 +136,9 @@ public abstract class SetSetting<E> extends Setting<Set<E>> {
       Collection<E> availableEntries = this.getAvailableEntries();
       for (E entry : availableEntries) {
          String formattedEntry = this.formatEntry(entry);
-         formattedEntries.add(formattedEntry);
+         if (formattedEntry != null) {
+            formattedEntries.add(formattedEntry);
+         }
       }
       return formattedEntries;
    }

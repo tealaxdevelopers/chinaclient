@@ -36,7 +36,7 @@ public class EntityRenderDispatcherMixin {
       )) {
          return true;
       }
-      return ClientContext.shaderRegistry.renderingIntoTarget
+      return (ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget)
          || noRenderModule.shouldHideEntityShadow()
          || originalShadowFlag;
    }
@@ -145,7 +145,7 @@ public class EntityRenderDispatcherMixin {
       )) {
          return true;
       }
-      return ClientContext.shaderRegistry.renderingIntoTarget
+      return (ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget)
 //#if MC_1_21_11
          || noRenderModule.shouldHideEntityShadow()
 //#else

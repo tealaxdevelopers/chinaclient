@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public interface BlockEntityRendererMixin {
    @Inject(method = "getViewDistance", at = @At("HEAD"), cancellable = true)
    private void cnclient$overrideViewDistance(CallbackInfoReturnable<Integer> callback) {
-      if (ClientContext.shaderRegistry.renderingIntoTarget) {
+      if (ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget) {
          callback.setReturnValue(1024);
       }
    }

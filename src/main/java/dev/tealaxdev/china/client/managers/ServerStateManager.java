@@ -115,11 +115,18 @@ public final class ServerStateManager implements ClientAccess {
       return this.setbackTimer;
    }
 
+   private static FastLatencyModule getFastLatency() {
+      if (fastLatency == null) {
+         fastLatency = ClientContext.getModule(FastLatencyModule.class);
+      }
+      return fastLatency;
+   }
+
    public int getLatencyMillis() {
       if (ClientAccess.cnclientMinecraft.player == null) {
          return 0;
       }
-      FastLatencyModule fastLatencyModule = fastLatency;
+      FastLatencyModule fastLatencyModule = getFastLatency();
       // The static binding may not have happened yet (early tick before
       // ModuleDependencies.bind), so a null module must fall through to the
       // normal tab-list/player latency path instead of failing every tick.
@@ -153,10 +160,6 @@ public final class ServerStateManager implements ClientAccess {
    }
 
    static {
-      fastLatency = ClientContext.getModule(FastLatencyModule.class);
-      if (fastLatency == null) {
-         ClientAccess.logger.warn("FastLatencyModule not found during ServerStateManager initialization");
-      }
       LATENCY_PATTERN = Pattern.compile("\\d+ ping");
    }
 

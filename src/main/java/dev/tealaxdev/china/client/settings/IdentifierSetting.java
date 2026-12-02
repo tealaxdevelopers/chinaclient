@@ -18,6 +18,9 @@ public final class IdentifierSetting extends Setting<NamedIdentifier> {
 
    @Override
    public void fromJson(JsonElement element) {
+      if (element == null || !element.isJsonObject()) {
+         return;
+      }
       JsonObject object = element.getAsJsonObject();
       if (JsonUtils.hasProperties(object, "name", "category")) {
          String name = object.get("name").getAsString();
@@ -31,13 +34,18 @@ public final class IdentifierSetting extends Setting<NamedIdentifier> {
    public JsonElement toJson() {
       JsonObject object = new JsonObject();
       NamedIdentifier identifier = this.getValue();
-      object.addProperty("name", identifier.getName());
-      object.addProperty("category", identifier.getCategory());
+      if (identifier != null) {
+         object.addProperty("name", identifier.getName());
+         object.addProperty("category", identifier.getCategory());
+      }
       return object;
    }
 
    @Override
    public void parseValue(String value) {
+      if (value == null) {
+         return;
+      }
       String[] parts = value.split(":");
       if (parts.length == 1) {
          NamedIdentifier identifier = new NamedIdentifier(value);

@@ -159,20 +159,29 @@ public final class RotationManager implements ClientAccess {
       this.requestedYawForMovement = true;
    }
 
-   public static boolean is2b2tMode() {
+   private static AntiCheatModule getAntiCheat() {
       if (antiCheat == null) {
+         antiCheat = ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheat;
+   }
+
+   public static boolean is2b2tMode() {
+      AntiCheatModule module = getAntiCheat();
+      if (module == null) {
          return false;
       }
 
-      return antiCheat.is2b2tEnabled();
+      return module.is2b2tEnabled();
    }
 
    public static boolean isMovementSyncEnabled() {
-      if (antiCheat == null) {
+      AntiCheatModule module = getAntiCheat();
+      if (module == null) {
          return false;
       }
 
-      Setting<Boolean> movementSyncSetting = antiCheat.movementSyncSetting;
+      Setting<Boolean> movementSyncSetting = module.movementSyncSetting;
 
       return movementSyncSetting.getValue();
    }
@@ -190,13 +199,6 @@ public final class RotationManager implements ClientAccess {
    public RotationManager() {
       EventBus eventBus = ClientAccess.eventBus;
       eventBus.subscribe(this);
-   }
-
-   static {
-      antiCheat = ClientContext.getModule(AntiCheatModule.class);
-      if (antiCheat == null) {
-         ClientAccess.logger.warn("AntiCheatModule not found during RotationManager initialization");
-      }
    }
 
    private float calculateBodyYaw(float yaw, float previousBodyYaw) {
@@ -405,12 +407,9 @@ public final class RotationManager implements ClientAccess {
    }
 
    public void requestRotation(float[] angles, int priority, boolean force) {
-//#if MC_1_21_11
-      if (antiCheat.is2b2tEnabled()
-//#else
-      if (antiCheat != null
-         && antiCheat.is2b2tEnabled()
-//#endif
+      AntiCheatModule module = getAntiCheat();
+      if (module != null
+         && module.is2b2tEnabled()
          && ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
          && !force) {
          return;

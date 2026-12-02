@@ -19,6 +19,9 @@ public final class RenderTargetRegistry implements ClientAccess {
    }
 
    public static RenderTarget createRenderTarget(String name, int scale) {
+      if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
+         throw new IllegalStateException("Cannot create RenderTarget '" + name + "' before Minecraft window is initialized.");
+      }
       Window window = ClientAccess.cnclientMinecraft.getWindow();
       TextureTarget target = new TextureTarget(name, Math.max(1, window.getWidth() / scale), Math.max(1, window.getHeight() / scale), true);
       renderTargets.add(new ScaledTarget(target, scale));

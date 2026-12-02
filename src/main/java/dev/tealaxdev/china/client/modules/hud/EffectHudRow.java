@@ -29,6 +29,9 @@ public class EffectHudRow extends HudTextRow implements ClientAccess {
             }
             float durationScale = 1.0F;
             ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            if (level == null) {
+               return Component.empty();
+            }
             TickRateManager tickRateManager = level.tickRateManager();
             float tickRate = tickRateManager.tickrate();
             Component durationComponent = MobEffectUtil.formatDuration(effectInstance, durationScale, tickRate);

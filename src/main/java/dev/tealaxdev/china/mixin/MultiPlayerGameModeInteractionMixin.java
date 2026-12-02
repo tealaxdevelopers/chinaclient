@@ -278,12 +278,14 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
 //#endif
                == NoInteractModule.ModeChoice.SHIFT) {
 //#if MC_1_21_11
-               noInteractModule.shouldStopSneaking = !ClientContext.serverStateManager.isServerSneaking();
+               noInteractModule.shouldStopSneaking = ClientContext.serverStateManager == null || !ClientContext.serverStateManager.isServerSneaking();
 //#else
-               cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking = !ClientContext.serverStateManager.isServerSneaking();
+               cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking = ClientContext.serverStateManager == null || !ClientContext.serverStateManager.isServerSneaking();
 //#endif
-               ClientContext.playerStateTracker
-                  .setSneaking(true);
+               if (ClientContext.playerStateTracker != null) {
+                  ClientContext.playerStateTracker
+                     .setSneaking(true);
+               }
             } else {
                callback.setReturnValue(InteractionResult.FAIL);
                callback.cancel();
@@ -335,8 +337,10 @@ public abstract class MultiPlayerGameModeInteractionMixin implements ClientAcces
 //#endif
          )
        {
-         ClientContext.playerStateTracker
-            .setSneaking(false);
+         if (ClientContext.playerStateTracker != null) {
+            ClientContext.playerStateTracker
+               .setSneaking(false);
+         }
 //#if MC_1_21_11
          noInteractModule.shouldStopSneaking = false;
 //#else

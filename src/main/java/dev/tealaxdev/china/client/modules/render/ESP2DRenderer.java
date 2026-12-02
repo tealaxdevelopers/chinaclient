@@ -57,10 +57,18 @@ final class ESP2DRenderer implements ClientAccess {
       Matrix4f view = new Matrix4f(event.getPoseStack().last().pose());
       RenderUtils.applyCameraRotation(view);
       RenderUtils.WORLD_PROJECTION_MATRIX.mul(view, this.projection);
+      var window = cnclientMinecraft.getWindow();
+      if (window == null) {
+         return;
+      }
+      float guiScale = window.getGuiScale();
+      if (guiScale <= 0.0F || window.getScreenWidth() <= 0 || window.getScreenHeight() <= 0) {
+         return;
+      }
       PoseStack poses = event.getPoseStack();
       poses.pushPose();
       try {
-         float scale = 1.0F / cnclientMinecraft.getWindow().getGuiScale();
+         float scale = 1.0F / guiScale;
          poses.scale(scale, scale, scale);
          for (Entity entity : this.targets) this.renderEntity(event, poses, entity, camera);
          GuiDrawUtils.flush();

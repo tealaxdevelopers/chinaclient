@@ -47,6 +47,7 @@ public class AutoClickerModule extends Module {
       this.recentClickTimes.removeIf(timestamp -> System.currentTimeMillis() - timestamp >= 1000L);
 
       float clicksPerSecond = this.cpsSetting.getValue();
+      if (clicksPerSecond <= 0.0F) return;
       long clickIntervalMillis = (long)(1000.0F / clicksPerSecond);
 
       if (!this.delaySetting.isAtMinimum()) {

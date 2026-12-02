@@ -36,7 +36,7 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void onEnable() {
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.cnclientMinecraft.player != null && ClientAccess.cnclientMinecraft.player.isFallFlying()) {
          if (!ClientAccess.cnclientMinecraft.player.onGround()) {
             this.takeoffPending = true;
             ClientAccess.cnclientMinecraft.player.stopFallFlying();
@@ -50,6 +50,9 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handleOutgoingPacket(PacketEvent.Send event) {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       if (event.getPacket() instanceof ServerboundMovePlayerPacket packet) {
          if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
             if (!ClientAccess.cnclientMinecraft.player.onGround()) {

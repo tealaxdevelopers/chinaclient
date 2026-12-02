@@ -78,7 +78,14 @@ public class CrosshairModule extends Module {
          ClampedInterpolatedFloat currentAnimation = this.movementAnimation;
          gap += movementAmplitude * currentAnimation.updateAndGet();
       }
-      float guiScale = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScale();
+      var window = ClientAccess.cnclientMinecraft.getWindow();
+      if (window == null) {
+         return;
+      }
+      float guiScale = window.getGuiScale();
+      if (guiScale <= 0.0F || window.getScreenWidth() <= 0 || window.getScreenHeight() <= 0) {
+         return;
+      }
       (event.getPoseStack()).pushPose();
       PoseStack scalePose = event.getPoseStack();
       float scaleX = 1.0F / guiScale;
@@ -120,9 +127,16 @@ public class CrosshairModule extends Module {
    }
 
    private void drawCrosshair(PoseStack pose, float length, float halfWidth, float gap, Color color) {
-      int screenWidth = (ClientAccess.cnclientMinecraft.getWindow()).getScreenWidth();
+      var window = ClientAccess.cnclientMinecraft.getWindow();
+      if (window == null) {
+         return;
+      }
+      int screenWidth = window.getScreenWidth();
       int centerX = screenWidth / 2;
-      int screenHeight = (ClientAccess.cnclientMinecraft.getWindow()).getScreenHeight();
+      int screenHeight = window.getScreenHeight();
+      if (screenWidth <= 0 || screenHeight <= 0) {
+         return;
+      }
       int centerY = screenHeight / 2;
       double fractionalWidth = halfWidth;
       if (Math.ceil(fractionalWidth) - halfWidth != 0.0) {

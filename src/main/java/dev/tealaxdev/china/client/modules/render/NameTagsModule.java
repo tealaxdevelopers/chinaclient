@@ -646,7 +646,7 @@ public class NameTagsModule extends Module {
       com.mojang.blaze3d.platform.Lighting.Entry flatLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT;
       lightingSnapshot.setupFor(flatLightingEntry);
       ShaderModule shaderSnapshot = shader;
-      if (shaderSnapshot.includesNameTags()) {
+      if (shaderSnapshot != null && shaderSnapshot.includesNameTags() && renderTarget != null) {
          RenderTargetUtils.overrideRenderTargets(renderTarget);
          try {
             RenderUtils.clearColor(renderTarget);
@@ -1814,7 +1814,7 @@ public class NameTagsModule extends Module {
             .getBuffer(FogRenderer.FogMode.NONE)
       );
 //#endif
-      if (shaderSnapshot.includesNameTags()) {
+      if (shaderSnapshot != null && shaderSnapshot.includesNameTags() && renderTarget != null) {
          RenderTargetUtils.overrideRenderTargets(renderTarget);
          try {
             RenderUtils.clearColor(renderTarget);

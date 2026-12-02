@@ -172,6 +172,7 @@ public class NoSlowModule extends Module {
 
    @EventHandler
    private void onMultiPlayerGameModeUseItemOnEvent(MultiPlayerGameModeUseItemOnEvent event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) return;
       if (this.modeSetting.getValue() != NoSlowModeChoice.CONSTANTIAM) return;
       if (!this.itemsSetting.getValue()) return;
       if (ClientAccess.cnclientMinecraft.player.isFallFlying()) return;

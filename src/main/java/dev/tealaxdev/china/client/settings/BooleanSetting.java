@@ -16,6 +16,9 @@ public final class BooleanSetting extends Setting<Boolean> {
 
    @Override
    public void fromJson(JsonElement json) {
+      if (json == null || !json.isJsonPrimitive()) {
+         return;
+      }
       this.setValue(json.getAsBoolean());
    }
 
@@ -26,6 +29,9 @@ public final class BooleanSetting extends Setting<Boolean> {
 
    @Override
    public void parseValue(String text) {
+      if (text == null) {
+         return;
+      }
       if ("toggle".equalsIgnoreCase(text)) {
          this.setValue(!(this.getValue()));
       } else if (text.equals("0") || text.equalsIgnoreCase("false")) {

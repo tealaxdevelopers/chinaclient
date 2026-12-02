@@ -181,6 +181,13 @@ public class ArmorModule extends HudWidgetModule {
          GuiGraphicsExtractor graphicsForHeight = event.getGuiGraphics();
 //#endif
          int screenHeight = graphicsForHeight.guiHeight();
+         if (screenWidth <= 0 || screenHeight <= 0) {
+            return;
+         }
+         var postTarget = PostProcessShaderPass.POST_TARGET;
+         if (postTarget == null || postTarget.width <= 0 || postTarget.height <= 0) {
+            return;
+         }
 
          int xOffset = 15;
          RenderUtils.clearColor(

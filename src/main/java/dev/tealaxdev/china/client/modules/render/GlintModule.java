@@ -45,8 +45,12 @@ public class GlintModule extends Module {
       TextureManager textureManager = (Minecraft.getInstance()).getTextureManager();
       Identifier textureId = SHINE_TEXTURE;
       AbstractTexture texture = textureManager.getTexture(textureId);
-      GpuTextureView textureView = texture.getTextureView();
-      event.setOverride(textureView);
+      if (texture != null) {
+         GpuTextureView textureView = texture.getTextureView();
+         if (textureView != null) {
+            event.setOverride(textureView);
+         }
+      }
    }
 
    public static float getSpreadMultiplier(int spread) {

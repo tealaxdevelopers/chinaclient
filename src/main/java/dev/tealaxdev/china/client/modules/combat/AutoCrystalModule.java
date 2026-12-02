@@ -295,24 +295,11 @@ public class AutoCrystalModule extends Module {
    public LivingEntity previousTarget;
    private Vec3 eyePosition;
    static {
-//#if MC_1_21_11
       calculationExecutor = Executors.newFixedThreadPool(4, r -> {
          Thread thread = new Thread(r, "cnclient-autocrystal");
          thread.setDaemon(true);
          return thread;
       });
-      speedMine = (SpeedMineModule)ClientContext.getModule(SpeedMineModule.class);
-      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      anchorAura = (AnchorAuraModule)ClientContext.getModule(AnchorAuraModule.class);
-      aura = (AuraModule)ClientContext.getModule(AuraModule.class);
-      autoExp = (AutoExpModule)ClientContext.getModule(AutoExpModule.class);
-//#else
-      calculationExecutor = Executors.newFixedThreadPool(4, r -> {
-         Thread thread = new Thread(r, "cnclient-autocrystal");
-         thread.setDaemon(true);
-         return thread;
-      });
-//#endif
    }
 
    @Override

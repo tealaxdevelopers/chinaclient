@@ -247,6 +247,7 @@ public class AutoDropModule extends PlacementModule {
       float miningDamage = speedMineModule.getMiningProgress();
       Setting<Float> damageSettingRef = speedMineModule.damageSetting;
       Float damageSettingValue = damageSettingRef.getValue();
+      if (damageSettingValue <= 0.0F) return false;
       float damageFraction = miningDamage / damageSettingValue;
 
       if (speedMineModule.isToggled()) {

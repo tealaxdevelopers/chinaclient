@@ -159,8 +159,15 @@ public class PlayerModelModule extends HudWidgetModule {
    public static void renderEntityPreview(
       PoseStack poses, float x, float y, float scale, Vector3f modelTranslation, Quaternionf rotation, LivingEntity entity
    ) {
+      if (entity == null || scale <= 0.0F) {
+         return;
+      }
       GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return;
+      }
+      var postTarget = PostProcessShaderPass.POST_TARGET;
+      if (postTarget == null || postTarget.width <= 0 || postTarget.height <= 0) {
          return;
       }
       RenderUtils.clearColor(
@@ -197,6 +204,9 @@ public class PlayerModelModule extends HudWidgetModule {
             EntityRenderDispatcher entityRenderer = clientForEntityRenderer.getEntityRenderDispatcher();
             float partialTick = RenderUtils.getPartialTick();
             EntityRenderState entityState = entityRenderer.extractEntity(entity, partialTick);
+            if (entityState == null) {
+               return;
+            }
             entityState.shadowPieces.clear();
 //#if MC_1_21_11
 //#else

@@ -208,6 +208,9 @@ public class AutoPotModule extends Module {
 
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (!this.healthSetting.isAtMaximum()) {
          float health = EntityUtils.getPlayerHealthWithAbsorption();
          Integer healthLimit = this.healthSetting.getValue();

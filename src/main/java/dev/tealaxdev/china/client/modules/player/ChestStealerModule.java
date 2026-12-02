@@ -116,12 +116,13 @@ public class ChestStealerModule extends Module {
    private boolean hasTransferred;
    private boolean transferredThisTick;
    private Slot quickMoveDestination;
-//#if MC_1_21_11
 
-   static {
-      chestSearchBar = (ChestSearchBarModule)ClientContext.getModule(ChestSearchBarModule.class);
+   private static ChestSearchBarModule getChestSearchBar() {
+      if (chestSearchBar == null) {
+         chestSearchBar = ClientContext.getModule(ChestSearchBarModule.class);
+      }
+      return chestSearchBar;
    }
-//#endif
 
    @Override
    public void onDisable() {
@@ -387,9 +388,9 @@ public class ChestStealerModule extends Module {
       for (int slotIndex = startSlot; slotIndex < endSlot; slotIndex++) {
          ItemStack stack = ClientAccess.cnclientMinecraft.player.containerMenu.getSlot(slotIndex).getItem();
          if (!stack.isEmpty()) {
-            ChestSearchBarModule searchBar = chestSearchBar;
+            ChestSearchBarModule searchBar = getChestSearchBar();
 
-            if (!searchBar.shouldSkip(stack)) {
+            if (searchBar == null || !searchBar.shouldSkip(stack)) {
                if (this.lookForSetting.getValue() == ChestStealerLookForChoice.ITEM) {
                   ListFilterMode itemFilterMode = this.selectSetting.getValue();
                   Item item = stack.getItem();

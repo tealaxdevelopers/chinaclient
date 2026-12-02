@@ -55,7 +55,7 @@ public class KeyPearlModule extends Module {
 
          boolean shouldDisable = false;
 
-         if (elytrafly.isToggled()) {
+         if (elytrafly != null && elytrafly.isToggled()) {
             if (this.disableOnElytraSetting.getValue()) {
                if (!ClientAccess.cnclientMinecraft.player.onGround()) {
                   shouldDisable = PlayerStateUtils.isWearingElytra(ClientAccess.cnclientMinecraft.player);

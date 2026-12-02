@@ -56,7 +56,7 @@ public class DisconnectedScreenMixin extends Screen {
       Builder reconnectBuilder = Button.builder(
             Component.literal("Reconnect"),
             button -> {
-               ServerData serverData = ClientContext.serverStateManager.getServerData();
+               ServerData serverData = ClientContext.serverStateManager != null ? ClientContext.serverStateManager.getServerData() : null;
                if (serverData != null) {
                   ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), this.minecraft, ServerAddress.parseString(serverData.ip), serverData, true, null);
                }
@@ -67,7 +67,9 @@ public class DisconnectedScreenMixin extends Screen {
             Component.literal("AutoReconnect"),
             button -> {
                if (!autoReconnectModule.isToggled()) {
-                  ClientContext.serverStateManager.autoLogged = false;
+                  if (ClientContext.serverStateManager != null) {
+                     ClientContext.serverStateManager.autoLogged = false;
+                  }
                }
 
                autoReconnectModule.toggle();
@@ -78,8 +80,8 @@ public class DisconnectedScreenMixin extends Screen {
          .width(200);
       this.reconnectButton = reconnectBuilder.build();
       this.autoReconnectButton = autoReconnectBuilder.build();
-      if (ClientContext.serverStateManager.getServerData()
-         != null) {
+      if (ClientContext.serverStateManager != null
+         && ClientContext.serverStateManager.getServerData() != null) {
          this.addRenderableWidget(this.reconnectButton);
          this.addRenderableWidget(this.autoReconnectButton);
       }
@@ -163,7 +165,7 @@ public class DisconnectedScreenMixin extends Screen {
             autoReconnectModule
          );
          if (!(remainingSeconds > 0.0F)) {
-            ServerData serverData = ClientContext.serverStateManager.getServerData();
+            ServerData serverData = ClientContext.serverStateManager != null ? ClientContext.serverStateManager.getServerData() : null;
             if (serverData != null) {
                ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), this.minecraft, ServerAddress.parseString(serverData.ip), serverData, true, null);
             }
@@ -179,9 +181,8 @@ public class DisconnectedScreenMixin extends Screen {
       float remainingSeconds = this.getReconnectSecondsRemaining(
          autoReconnectModule
       );
-      if (ClientContext.serverStateManager.autoLogged
-         )
-       {
+      if (ClientContext.serverStateManager != null
+         && ClientContext.serverStateManager.autoLogged) {
          return message.append(ChatFormatting.RED + "AutoLogged");
       } else {
          return showCountdown ? message.append(ChatFormatting.GREEN + "%.1fs".formatted(remainingSeconds)) : message.append(ChatFormatting.RED + "OFF");
@@ -270,7 +271,7 @@ public class DisconnectedScreenMixin extends Screen {
       Builder reconnectBuilder = Button.builder(
             Component.literal("Reconnect"),
             button -> {
-               ServerData serverData = ClientContext.serverStateManager.getServerData();
+               ServerData serverData = ClientContext.serverStateManager != null ? ClientContext.serverStateManager.getServerData() : null;
                if (serverData != null) {
                   ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), this.minecraft, ServerAddress.parseString(serverData.ip), serverData, true, null);
                }
@@ -285,7 +286,9 @@ public class DisconnectedScreenMixin extends Screen {
 //#else
                if (!cnclient$DisconnectedScreenMixin$getAutoReconnectModule().isToggled()) {
 //#endif
-                  ClientContext.serverStateManager.autoLogged = false;
+                  if (ClientContext.serverStateManager != null) {
+                     ClientContext.serverStateManager.autoLogged = false;
+                  }
                }
 
 //#if MC_1_21_11
@@ -300,8 +303,8 @@ public class DisconnectedScreenMixin extends Screen {
          .width(200);
       this.reconnectButton = reconnectBuilder.build();
       this.autoReconnectButton = autoReconnectBuilder.build();
-      if (ClientContext.serverStateManager.getServerData()
-         != null) {
+      if (ClientContext.serverStateManager != null
+         && ClientContext.serverStateManager.getServerData() != null) {
          this.addRenderableWidget(this.reconnectButton);
          this.addRenderableWidget(this.autoReconnectButton);
       }
@@ -406,7 +409,7 @@ public class DisconnectedScreenMixin extends Screen {
 //#endif
          );
          if (!(remainingSeconds > 0.0F)) {
-            ServerData serverData = ClientContext.serverStateManager.getServerData();
+            ServerData serverData = ClientContext.serverStateManager != null ? ClientContext.serverStateManager.getServerData() : null;
             if (serverData != null) {
                ConnectScreen.startConnecting(new JoinMultiplayerScreen(new TitleScreen()), this.minecraft, ServerAddress.parseString(serverData.ip), serverData, true, null);
             }
@@ -430,9 +433,8 @@ public class DisconnectedScreenMixin extends Screen {
          cnclient$DisconnectedScreenMixin$getAutoReconnectModule()
 //#endif
       );
-      if (ClientContext.serverStateManager.autoLogged
-         )
-       {
+      if (ClientContext.serverStateManager != null
+         && ClientContext.serverStateManager.autoLogged) {
          return message.append(ChatFormatting.RED + "AutoLogged");
       } else {
          return showCountdown ? message.append(ChatFormatting.GREEN + "%.1fs".formatted(remainingSeconds)) : message.append(ChatFormatting.RED + "OFF");

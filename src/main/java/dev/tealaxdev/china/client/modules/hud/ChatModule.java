@@ -17,6 +17,9 @@ public class ChatModule extends HudWidgetModule {
       }
 
       Window window = ClientAccess.cnclientMinecraft.getWindow();
+      if (window == null) {
+         return 0.0F;
+      }
       float screenHeight = window.getGuiScaledHeight();
       float scale = this.getChatScale();
       float baselineY = screenHeight - 40.0F;

@@ -21,7 +21,7 @@ public final class StringSetSetting extends SetSetting<String> {
 
    @Override
    public String parseEntry(String text) {
-      return text.toLowerCase(Locale.ROOT);
+      return text == null ? null : text.toLowerCase(Locale.ROOT);
    }
 
    @Override
@@ -31,13 +31,16 @@ public final class StringSetSetting extends SetSetting<String> {
 
    @Override
    public void fromJson(JsonElement json) {
-      if (json.isJsonArray()) {
+      if (json != null && json.isJsonArray()) {
          Set<String> values = this.getValue();
          values.clear();
          JsonArray array = json.getAsJsonArray();
          Iterator entries = array.iterator();
          while (entries.hasNext()) {
             JsonElement entry = (JsonElement)entries.next();
+            if (entry == null || !entry.isJsonPrimitive()) {
+               continue;
+            }
             String text = entry.getAsString();
             // Normalize exactly like parseEntry()/formatEntry() do. Otherwise a
             // config holding "Death" never matches containsParsedEntry("death")
@@ -49,6 +52,6 @@ public final class StringSetSetting extends SetSetting<String> {
 
    @Override
    public String formatEntry(String entry) {
-      return entry.toLowerCase(Locale.ROOT);
+      return entry == null ? null : entry.toLowerCase(Locale.ROOT);
    }
 }

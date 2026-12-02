@@ -123,6 +123,9 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
             this.pathFinished = result.finished();
             this.shortcutDelay = 0;
             this.stuckTicks = 0;
+            if (this.route.isEmpty()) {
+               return this.finish();
+            }
             Vec3 last = this.route.getLast();
             if (this.pathFinished && last.distanceTo(destination) <= 16.0D && isLoaded(destination)
                && canTraverse(vehicle, last, destination)) {
@@ -141,7 +144,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
       }
       if (this.calculation == null && this.retryTicks == 0
          && (next == null || stuck || this.routeChanged(bounds)
-            || !this.pathFinished && this.route.getLast().distanceTo(position) < 64.0D)) {
+            || !this.route.isEmpty() && !this.pathFinished && this.route.getLast().distanceTo(position) < 64.0D)) {
          if (stuck) {
             this.markObstruction(pathContext, position, bounds, next);
          }
@@ -286,6 +289,9 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    }
 
    private int nearestReachablePoint(Entity vehicle, Vec3 position) {
+      if (this.route.isEmpty()) {
+         return 0;
+      }
       List<Integer> closest = IntStream.range(0, this.route.size()).boxed()
          .sorted(Comparator.comparingDouble(index -> this.route.get(index).distanceToSqr(position))).toList();
       return closest.stream().limit(12).filter(index -> canTraverse(vehicle, position, this.route.get(index))).findFirst().orElse(closest.getFirst());

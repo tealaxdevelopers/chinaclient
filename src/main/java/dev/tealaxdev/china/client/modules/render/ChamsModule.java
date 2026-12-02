@@ -519,10 +519,20 @@ public class ChamsModule extends Module {
    }
 
    private void updateGlobalGlintStrength(double strength) {
+      if (ClientAccess.cnclientMinecraft.gameRenderer == null) {
+         return;
+      }
+      var window = ClientAccess.cnclientMinecraft.getWindow();
+      if (window == null) {
+         return;
+      }
       GlobalSettingsUniform globalSettings = ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
          .getGlobalSettings();
-      int windowWidth = (ClientAccess.cnclientMinecraft.getWindow()).getWidth();
-      int windowHeight = (ClientAccess.cnclientMinecraft.getWindow()).getHeight();
+      int windowWidth = window.getWidth();
+      int windowHeight = window.getHeight();
+      if (windowWidth <= 0 || windowHeight <= 0) {
+         return;
+      }
       long gameTime = ClientAccess.cnclientMinecraft.level == null
          ? 0L
          : ClientAccess.cnclientMinecraft.level.getGameTime();
@@ -561,8 +571,12 @@ public class ChamsModule extends Module {
          TextureManager capturedTextureManager = (Minecraft.getInstance()).getTextureManager();
          Identifier shineIdentifier = SHINE_TEXTURE;
          AbstractTexture shineTexture = capturedTextureManager.getTexture(shineIdentifier);
-         GpuTextureView shineView = shineTexture.getTextureView();
-         event.setOverride(shineView);
+         if (shineTexture != null) {
+            GpuTextureView shineView = shineTexture.getTextureView();
+            if (shineView != null) {
+               event.setOverride(shineView);
+            }
+         }
       }
    }
 

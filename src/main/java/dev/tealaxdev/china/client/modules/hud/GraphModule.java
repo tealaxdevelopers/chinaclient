@@ -51,7 +51,16 @@ public class GraphModule extends HudWidgetModule {
       if (this.speedSamples.size() < 2) {
          return;
       }
+      int width = this.widthSetting.getValue();
+      int height = this.heightSetting.getValue();
+      double ceil = this.ceilSetting.getValue();
+      if (width <= 0 || height <= 0 || ceil <= 0.0D) {
+         return;
+      }
       MeshBuffer buffer = MeshDrawContext.getBuffer();
+      if (buffer == null) {
+         return;
+      }
       buffer.begin(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
       for (int sampleIndex = 1; sampleIndex < this.speedSamples.size(); sampleIndex++) {
          float previousY = this.getSampleY(this.speedSamples.get(sampleIndex - 1));
@@ -67,8 +76,12 @@ public class GraphModule extends HudWidgetModule {
 
    private float getSampleY(double sample) {
       int height = this.heightSetting.getValue();
-      double clippedSample = Math.min(sample, this.ceilSetting.getValue());
-      return 1.0F + (float)((height - 2) * (1.0D - clippedSample / this.ceilSetting.getValue()));
+      double ceil = this.ceilSetting.getValue();
+      if (ceil <= 0.0D || height <= 0) {
+         return 1.0F;
+      }
+      double clippedSample = Math.min(sample, ceil);
+      return 1.0F + (float)((height - 2) * (1.0D - clippedSample / ceil));
    }
 
    private int getSampleColor(float sampleY, int sampleIndex) {

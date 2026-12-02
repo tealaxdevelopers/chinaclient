@@ -70,7 +70,7 @@ public class EndCrystalRendererMixin {
                renderedCrystal
             )
             && chamsModule.xQZSetting.getValue()
-            && !ClientContext.shaderRegistry.renderingIntoTarget
+            && (ClientContext.shaderRegistry == null || !ClientContext.shaderRegistry.renderingIntoTarget)
          ? ClientRenderTypes.armorCutoutNoCull(END_CRYSTAL_LOCATION)
          : originalType;
    }
@@ -86,8 +86,9 @@ public class EndCrystalRendererMixin {
          if (System.currentTimeMillis()
                   - ((EndCrystalState)renderedCrystal).getSpawnTime()
                > Math.max(
-                  ClientContext.serverStateManager
-                     .getLatencyMillis(),
+                  ClientContext.serverStateManager != null
+                     ? ClientContext.serverStateManager.getLatencyMillis()
+                     : 0,
                   50
                )
             && renderedCrystal.tickCount
@@ -261,12 +262,12 @@ public class EndCrystalRendererMixin {
             )
 //#if MC_1_21_11
             && chamsModule.xQZSetting.getValue()
-            && !ClientContext.shaderRegistry.renderingIntoTarget
+            && (ClientContext.shaderRegistry == null || !ClientContext.shaderRegistry.renderingIntoTarget)
          ? ClientRenderTypes.armorCutoutNoCull(END_CRYSTAL_LOCATION)
          : originalType;
 //#else
             && cnclient$EndCrystalRendererMixin$getChamsModule().xQZSetting.getValue()
-            && !ClientContext.shaderRegistry.renderingIntoTarget) {
+            && (ClientContext.shaderRegistry == null || !ClientContext.shaderRegistry.renderingIntoTarget)) {
          renderType = ClientRenderTypes.armorCutoutNoCull(END_CRYSTAL_LOCATION);
       }
       collector.submitModel(
@@ -291,8 +292,9 @@ public class EndCrystalRendererMixin {
          if (System.currentTimeMillis()
                   - ((EndCrystalState)renderedCrystal).getSpawnTime()
                > Math.max(
-                  ClientContext.serverStateManager
-                     .getLatencyMillis(),
+                  ClientContext.serverStateManager != null
+                     ? ClientContext.serverStateManager.getLatencyMillis()
+                     : 0,
                   50
                )
             && renderedCrystal.tickCount

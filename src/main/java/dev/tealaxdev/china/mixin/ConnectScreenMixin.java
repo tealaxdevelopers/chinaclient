@@ -40,7 +40,9 @@ public class ConnectScreenMixin {
 
       ClientAccess.eventBus
          .post(new ConnectScreenConnectEvent(resolvedServerData.ip));
-      ClientContext.serverStateManager
-         .setServerData(resolvedServerData);
+      if (ClientContext.serverStateManager != null) {
+         ClientContext.serverStateManager
+            .setServerData(resolvedServerData);
+      }
    }
 }

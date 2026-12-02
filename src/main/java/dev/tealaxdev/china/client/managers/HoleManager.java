@@ -99,6 +99,9 @@ public final class HoleManager implements ClientAccess {
 
    static HoleInfo classifyHole(
       BlockPos position, Direction fromDirection) {
+      if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.level == null) {
+         return null;
+      }
       BlockPos origin = position.immutable();
       classificationCursor.set(origin);
       if (BlockStateUtils.isBlockingExceptCarpet(classificationCursor)) {

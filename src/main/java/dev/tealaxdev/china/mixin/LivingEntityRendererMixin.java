@@ -52,7 +52,7 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
    private void handleLivingModelSubmissionLegacy(
       Args arguments, @Local(argsOnly = true) LivingEntityRenderState renderState
    ) {
-      if (ClientContext.shaderRegistry.renderingIntoTarget
+      if ((ClientContext.shaderRegistry != null && ClientContext.shaderRegistry.renderingIntoTarget)
          || EntityRenderStateAccess.getEntity(renderState) == null) {
          return;
       }
@@ -212,7 +212,7 @@ public abstract class LivingEntityRendererMixin implements ClientAccess {
       CrumblingOverlay crumblingOverlay,
       @Local(argsOnly = true) LivingEntityRenderState renderState
    ) {
-      if (!ClientContext.shaderRegistry.renderingIntoTarget
+      if ((ClientContext.shaderRegistry == null || !ClientContext.shaderRegistry.renderingIntoTarget)
          && EntityRenderStateAccess.getEntity(renderState) != null) {
          float redComponent = ARGB.red(color) / 255.0F;
          float greenComponent = ARGB.green(color) / 255.0F;

@@ -131,7 +131,7 @@ public class RainbowShaderPass extends PreprocessedShaderPass {
    }
 
    public RainbowShaderPass() {
-      super("base.vert", "rainbow.frag", COVERAGE_PASS);
+      super("base.vert", "rainbow.frag", getCoveragePass());
 
       this.initializeProgram();
    }

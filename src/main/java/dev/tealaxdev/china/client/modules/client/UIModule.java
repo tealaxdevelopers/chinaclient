@@ -121,6 +121,9 @@ public final class UIModule extends Module {
    private void onMinecraftTick(MinecraftTickEvent event) {
       Minecraft minecraft = ClientAccess.cnclientMinecraft;
       Window window = minecraft.getWindow();
+      if (window == null) {
+         return;
+      }
       long windowHandle = window.handle();
       if (GLFW.glfwGetMouseButton(windowHandle, 0) == 1) {
          return;

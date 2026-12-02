@@ -224,7 +224,7 @@ public abstract class GameRendererMixin {
    private boolean shouldRenderScreenEffects(
        ScreenEffectRenderer renderer, boolean ignoredEffectFlag, float partialTick, MultiBufferSource collector
    ) {
-      return !ClientContext.shaderRegistry.renderingIntoTarget;
+      return ClientContext.shaderRegistry == null || !ClientContext.shaderRegistry.renderingIntoTarget;
    }
 
    @Inject(method = "pick", at = @At("HEAD"), cancellable = true)
@@ -385,7 +385,9 @@ public abstract class GameRendererMixin {
             ? 12.0F
             : 0.0F
       );
-      ClientContext.frameTiming.recordFrame();
+      if (ClientContext.frameTiming != null) {
+         ClientContext.frameTiming.recordFrame();
+      }
    }
 
    @Unique
@@ -830,7 +832,7 @@ public abstract class GameRendererMixin {
       ScreenEffectRenderer renderer, boolean ignoredExtraFlag, boolean ignoredViewFlag, float ignoredPartialTick, SubmitNodeCollector collector, boolean ignoredDepthFlag
 //#endif
    ) {
-      return !ClientContext.shaderRegistry.renderingIntoTarget;
+      return ClientContext.shaderRegistry == null || !ClientContext.shaderRegistry.renderingIntoTarget;
    }
 
 //#if MC_1_21_11
@@ -1158,7 +1160,9 @@ public abstract class GameRendererMixin {
             ? 12.0F
             : 0.0F
       );
-      ClientContext.frameTiming.recordFrame();
+      if (ClientContext.frameTiming != null) {
+         ClientContext.frameTiming.recordFrame();
+      }
    }
 
    @Unique

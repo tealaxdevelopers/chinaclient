@@ -127,7 +127,7 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
    }
 
    public String getValueTypeName(Object candidate) {
-      return candidate.getClass().getSimpleName();
+      return candidate == null ? "null" : candidate.getClass().getSimpleName();
    }
 
    public boolean hasStringValue() {
@@ -180,8 +180,7 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
                   return false;
                }
             } else {
-               Boolean dependencyValue = (Boolean)dependency.getValue();
-               if (!dependencyValue) {
+               if (!(dependency.getValue() instanceof Boolean dependencyValue) || !dependencyValue) {
                   return false;
                }
             }
@@ -199,7 +198,7 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
    }
 
    public void hideWithoutBaritone() {
-      Predicate<T> baritoneAvailable = ignoredValue -> ClientContext.baritoneBridge.isAvailable();
+      Predicate<T> baritoneAvailable = ignoredValue -> ClientContext.baritoneBridge != null && ClientContext.baritoneBridge.isAvailable();
       this.addVisibilityPredicate(baritoneAvailable);
    }
 
@@ -276,7 +275,9 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
    }
 
    public String getStagedEnumDisplayName() {
-      Enum stagedChoice = (Enum)this.stagedValue;
+      if (!(this.stagedValue instanceof Enum<?> stagedChoice)) {
+         return "";
+      }
       return EnumJsonConverter.getName(stagedChoice);
    }
 

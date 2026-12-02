@@ -6,15 +6,21 @@ public enum SettingLabelCondition {
    MIN {
       @Override
       public boolean matches(Setting<?> setting) {
+         if (setting == null) {
+            return false;
+         }
          Object value = setting.getValue();
-         return value.equals(setting.getMinimumValue());
+         return value != null && value.equals(setting.getMinimumValue());
       }
    },
    MAX {
       @Override
       public boolean matches(Setting<?> setting) {
+         if (setting == null) {
+            return false;
+         }
          Object value = setting.getValue();
-         return value.equals(setting.getMaximumValue());
+         return value != null && value.equals(setting.getMaximumValue());
       }
    };
 

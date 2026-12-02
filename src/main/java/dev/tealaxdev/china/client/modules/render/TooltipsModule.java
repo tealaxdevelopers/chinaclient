@@ -201,25 +201,28 @@ public class TooltipsModule extends Module {
             if (!containerItems.stream().allMatch(ItemStack::isEmpty)) {
                Boolean contentsEnabled = this.shulkerContentSetting.getValue();
                if (contentsEnabled) {
-                  long windowHandle = (ClientAccess.cnclientMinecraft.getWindow()).handle();
+                  var window = ClientAccess.cnclientMinecraft.getWindow();
+                  if (window != null && ClientAccess.cnclientMinecraft.player != null) {
+                     long windowHandle = window.handle();
 
-                  if (GLFW.glfwGetMouseButton(windowHandle, GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS) {
-                     if (!(
-                        event.getScreen() instanceof ShulkerPreviewScreen
-                     )) {
-                        Minecraft capturedScreenClient = ClientAccess.cnclientMinecraft;
+                     if (GLFW.glfwGetMouseButton(windowHandle, GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS) {
+                        if (!(
+                           event.getScreen() instanceof ShulkerPreviewScreen
+                        )) {
+                           Minecraft capturedScreenClient = ClientAccess.cnclientMinecraft;
 
-                        Inventory menuInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+                           Inventory menuInventory = ClientAccess.cnclientMinecraft.player.getInventory();
 
-                        ShulkerBoxMenu previewMenu = new ShulkerBoxMenu(
-                           1337, menuInventory, new SimpleContainer((ItemStack[])containerItems.toArray(new ItemStack[SHULKER_SLOT_COUNT]))
-                        );
-                        Inventory previewInventory = ClientAccess.cnclientMinecraft.player.getInventory();
-                        Component previewTitle = hoveredStack.getHoverName();
-                        ShulkerPreviewScreen previewScreen = new ShulkerPreviewScreen(
-                           previewMenu, previewInventory, previewTitle, event.getScreen()
-                        );
-                        capturedScreenClient.setScreen(previewScreen);
+                           ShulkerBoxMenu previewMenu = new ShulkerBoxMenu(
+                              1337, menuInventory, new SimpleContainer((ItemStack[])containerItems.toArray(new ItemStack[SHULKER_SLOT_COUNT]))
+                           );
+                           Inventory previewInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+                           Component previewTitle = hoveredStack.getHoverName();
+                           ShulkerPreviewScreen previewScreen = new ShulkerPreviewScreen(
+                              previewMenu, previewInventory, previewTitle, event.getScreen()
+                           );
+                           capturedScreenClient.setScreen(previewScreen);
+                        }
                      }
                   }
 

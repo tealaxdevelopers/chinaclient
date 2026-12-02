@@ -9,6 +9,9 @@ public final class NumberSetting<N extends Number> extends Setting<N> implements
 
    @Override
    public boolean matchesText(String text) {
+      if (text == null || this.getValue() == null) {
+         return false;
+      }
       try {
          double currentValue = this.getValue().doubleValue();
          return Double.compare(currentValue, Double.parseDouble(text)) == 0;
@@ -27,12 +30,20 @@ public final class NumberSetting<N extends Number> extends Setting<N> implements
 
    @Override
    public void fromJson(JsonElement json) {
-      if (this.getValue() instanceof Double) {
-         this.setNumber(json.getAsDouble());
-      } else if (this.getValue() instanceof Integer) {
-         this.setNumber(json.getAsInt());
-      } else if (this.getValue() instanceof Float) {
-         this.setNumber(json.getAsFloat());
+      if (json == null || !json.isJsonPrimitive()) {
+         return;
+      }
+      try {
+         if (this.getValue() instanceof Double) {
+            this.setNumber(json.getAsDouble());
+         } else if (this.getValue() instanceof Integer) {
+            this.setNumber(json.getAsInt());
+         } else if (this.getValue() instanceof Float) {
+            this.setNumber(json.getAsFloat());
+         } else if (this.getValue() instanceof Long) {
+            this.setNumber(json.getAsLong());
+         }
+      } catch (NumberFormatException | UnsupportedOperationException ignored) {
       }
    }
 
@@ -43,6 +54,9 @@ public final class NumberSetting<N extends Number> extends Setting<N> implements
 
    @Override
    public void setValueFromText(String text) {
+      if (text == null) {
+         return;
+      }
       try {
          if (this.getValue() instanceof Double) {
             this.setNumber(Double.parseDouble(text));
@@ -50,12 +64,17 @@ public final class NumberSetting<N extends Number> extends Setting<N> implements
             this.setNumber(Integer.parseInt(text));
          } else if (this.getValue() instanceof Float) {
             this.setNumber(Float.parseFloat(text));
+         } else if (this.getValue() instanceof Long) {
+            this.setNumber(Long.parseLong(text));
          }
       } catch (NumberFormatException invalidNumber) {
       }
    }
 
    public void setNumber(Number number) {
+      if (number == null || this.getValue() == null) {
+         return;
+      }
       super.setValue(this.convertToValueType(number));
    }
 

@@ -150,8 +150,9 @@ public class ShaderModule extends Module {
       float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
       Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
       CachedPerspectiveProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
-      int width = (ClientAccess.cnclientMinecraft.getWindow()).getWidth();
-      int height = (ClientAccess.cnclientMinecraft.getWindow()).getHeight();
+      var window = ClientAccess.cnclientMinecraft.getWindow();
+      int width = Math.max(1, window != null ? window.getWidth() : 1);
+      int height = Math.max(1, window != null ? window.getHeight() : 1);
       float fov = ClientAccess.cnclientMinecraft.gameRenderer
          .getFov(camera, partialTick, false);
       return projectionBuffer.getBuffer(width, height, fov);
@@ -787,8 +788,9 @@ public class ShaderModule extends Module {
 //#else
       ProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
 //#endif
-      int width = (ClientAccess.cnclientMinecraft.getWindow()).getWidth();
-      int height = (ClientAccess.cnclientMinecraft.getWindow()).getHeight();
+      var window = ClientAccess.cnclientMinecraft.getWindow();
+      int width = Math.max(1, window != null ? window.getWidth() : 1);
+      int height = Math.max(1, window != null ? window.getHeight() : 1);
 //#if MC_1_21_11
       float fov = ClientAccess.cnclientMinecraft.gameRenderer
          .getFov(camera, partialTick, false);

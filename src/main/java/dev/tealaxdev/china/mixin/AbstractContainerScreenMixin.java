@@ -226,8 +226,9 @@ public class AbstractContainerScreenMixin implements ClientAccess {
          int mapId = stack.getOrDefault(DataComponents.MAP_ID, MapDataCache.MISSING_MAP_ID).id();
          if (mapId != -1) {
             this.cnclient$slotMapId = mapId;
-            this.cnclient$slotMapData = ClientContext.mapDataCache
-               .getMapData(stack, mapId);
+            this.cnclient$slotMapData = ClientContext.mapDataCache != null
+               ? ClientContext.mapDataCache.getMapData(stack, mapId)
+               : null;
          }
       }
    }
@@ -580,8 +581,9 @@ public class AbstractContainerScreenMixin implements ClientAccess {
          int mapId = stack.getOrDefault(DataComponents.MAP_ID, MapDataCache.MISSING_MAP_ID).id();
          if (mapId != -1) {
             this.cnclient$slotMapId = mapId;
-            this.cnclient$slotMapData = ClientContext.mapDataCache
-               .getMapData(stack, mapId);
+            this.cnclient$slotMapData = ClientContext.mapDataCache != null
+               ? ClientContext.mapDataCache.getMapData(stack, mapId)
+               : null;
          }
       }
    }

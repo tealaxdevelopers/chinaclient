@@ -71,7 +71,14 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ScaffoldModule extends Module {
-   private static AntiCheatModule antiCheatModule = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
+   private static AntiCheatModule antiCheatModule;
+
+   private static AntiCheatModule getAntiCheatModule() {
+      if (antiCheatModule == null) {
+         antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheatModule;
+   }
    private final Setting<ScaffoldMode> modeSetting;
    private final Setting<Integer> sizeSetting;
    private final Setting<Integer> frequencySetting;
@@ -150,7 +157,8 @@ public class ScaffoldModule extends Module {
       ElapsedTimer timer = this.inventoryClickTimer;
       if (!timer.hasElapsed(50L)) {
          if (ClientAccess.cnclientMinecraft.player.onGround()) {
-            if (antiCheatModule.movementSyncSetting.getValue()) {
+            AntiCheatModule ac = getAntiCheatModule();
+            if (ac != null && ac.movementSyncSetting.getValue()) {
                return;
             }
          }
@@ -374,6 +382,9 @@ public class ScaffoldModule extends Module {
    }
 
    private float[] computePrePlacementRotations() {
+      if (this.placementTargets.isEmpty()) {
+         return this.cachedRotations;
+      }
       ScaffoldPlacementTarget target = this.placementTargets.getFirst();
       ScaffoldPlacementGeometry geometry = ScaffoldPlacementGeometry.fromTarget(target, true);
       Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
@@ -651,7 +662,8 @@ public class ScaffoldModule extends Module {
    private void updatePlacementRotation() {
       int rotationTimeout = 500;
       if (RotationManager.isMovementSyncEnabled()) {
-         if (antiCheatModule.is2b2tEnabled()) {
+         AntiCheatModule ac = getAntiCheatModule();
+         if (ac != null && ac.is2b2tEnabled()) {
             rotationTimeout = 200;
          } else {
             rotationTimeout = -1;

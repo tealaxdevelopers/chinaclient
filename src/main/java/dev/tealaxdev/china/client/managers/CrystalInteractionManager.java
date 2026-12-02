@@ -101,6 +101,11 @@ public class CrystalInteractionManager implements ClientAccess {
       }
       var eventLoop = ClientAccess.cnclientMinecraft;
       Runnable attackTask = () -> {
+         if (ClientAccess.cnclientMinecraft == null
+            || ClientAccess.cnclientMinecraft.level == null
+            || ClientAccess.cnclientMinecraft.player == null) {
+            return;
+         }
          Entity targetEntity = ClientAccess.cnclientMinecraft.level.getEntity(entityId);
          if (targetEntity != null) {
             ClientAccess.cnclientMinecraft.player.attack(targetEntity);

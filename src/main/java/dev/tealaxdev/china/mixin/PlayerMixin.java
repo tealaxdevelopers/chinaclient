@@ -79,11 +79,13 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
             EntityUtils.getHealthFraction(this)
          );
 
-      for (Object entry : (List)ClientContext.socialRegistry.getRegistry()) {
-         SocialEntry socialEntry = (SocialEntry)entry;
-         if (profile.name().equalsIgnoreCase(socialEntry.getName())) {
-            this.cnclient$setRole(socialEntry.role());
-            break;
+      if (ClientContext.socialRegistry != null) {
+         for (Object entry : (List)ClientContext.socialRegistry.getRegistry()) {
+            SocialEntry socialEntry = (SocialEntry)entry;
+            if (profile.name().equalsIgnoreCase(socialEntry.getName())) {
+               this.cnclient$setRole(socialEntry.role());
+               break;
+            }
          }
       }
    }

@@ -8,6 +8,10 @@ public interface CyclingTextSetting {
    void setValueFromText(String text);
 
    default void parseValue(String text) {
+      if (text == null) {
+         this.setValueFromText("");
+         return;
+      }
       String[] values = TextUtils.splitQuotedArguments(text);
       if (values.length > 1) {
          this.cycleValues(values);

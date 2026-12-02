@@ -316,6 +316,9 @@ public class AutoCraftModule extends Module {
    private void prepareCraftingScreen(
       ScreenChangeEvent.Before event
    ) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (event.getNewScreen() instanceof CraftingScreen) {
          if (this.recipeBookWasOpen == null) {
             ClientRecipeBook stateBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
@@ -1006,6 +1009,9 @@ public class AutoCraftModule extends Module {
    private void prepareCraftingScreen(
       ScreenChangeEvent.Before event
    ) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (event.getNewScreen() instanceof CraftingScreen) {
          if (this.recipeBookWasOpen == null) {
             ClientRecipeBook stateBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
