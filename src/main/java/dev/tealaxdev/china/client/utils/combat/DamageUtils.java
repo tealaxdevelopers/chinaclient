@@ -50,6 +50,7 @@ public final class DamageUtils implements ClientAccess {
    }
 
    public static float getCrystalDamage(Vec3 explosionPosition, LivingEntity target) {
+      if (target == null) return 0.0F;
       AABB bounds = target.getBoundingBox();
       return getCrystalDamage(explosionPosition, target, bounds);
    }
@@ -63,6 +64,7 @@ public final class DamageUtils implements ClientAccess {
    }
 
    public static float getBedDamage(Vec3 explosionPosition, LivingEntity target) {
+      if (target == null) return 0.0F;
       AABB bounds = target.getBoundingBox();
       return getBedDamage(explosionPosition, target, bounds);
    }
@@ -86,6 +88,7 @@ public final class DamageUtils implements ClientAccess {
    public static float getExplosionDamage(
       Vec3 explosionPosition, LivingEntity target, AABB bounds, double power, boolean ignoreLowResistance, Collection ignoredPositions, BlockPos solidPosition
    ) {
+      if (explosionPosition == null || target == null || bounds == null) return 0.0F;
       if (ClientAccess.cnclientMinecraft.player == target) {
          if (ClientAccess.cnclientMinecraft.player.isCreative()) {
             return 0.0F;
@@ -118,6 +121,7 @@ public final class DamageUtils implements ClientAccess {
    public static float getExposure(
       Vec3 explosionPosition, Entity target, Collection ignoredPositions, boolean ignoreLowResistance
    ) {
+      if (target == null) return 0.0F;
       AABB bounds = target.getBoundingBox();
 
       return getExposure(explosionPosition, target, bounds, ignoredPositions, null, ignoreLowResistance);
@@ -185,7 +189,9 @@ public final class DamageUtils implements ClientAccess {
          assumeBestArmor = false;
       }
 
-      DamageSources damageSources = ClientAccess.cnclientMinecraft.level.damageSources();
+      var level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) return damage;
+      DamageSources damageSources = level.damageSources();
       DamageSource damageSource = damageSources.explosion((Explosion)null);
 
       float armor = target.getArmorValue();
@@ -258,7 +264,9 @@ public final class DamageUtils implements ClientAccess {
          return damage;
       }
 
-      DamageSources damageSources = ClientAccess.cnclientMinecraft.level.damageSources();
+      var level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) return damage;
+      DamageSources damageSources = level.damageSources();
       DamageSource damageSource = damageSources.explosion((Explosion)null);
       float headYaw = target.getYHeadRot();
       Vec3 viewVector = target.calculateViewVector(0.0F, headYaw);
@@ -273,7 +281,9 @@ public final class DamageUtils implements ClientAccess {
    }
 
    public static float scaleForDifficulty(float damage) {
-      return switch (ClientAccess.cnclientMinecraft.level.getDifficulty()) {
+      var level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) return damage;
+      return switch (level.getDifficulty()) {
          case PEACEFUL -> 0.0F;
          case EASY -> Math.min(damage / 2.0F + 1.0F, damage);
          case HARD -> damage * 1.5F;

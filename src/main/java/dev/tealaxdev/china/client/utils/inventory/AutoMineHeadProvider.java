@@ -29,7 +29,7 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
    private static AntiCheatModule antiCheat;
 
    private boolean isAlternateHeadModeEnabled() {
-      return antiCheat.is2b2tEnabled();
+      return antiCheat != null && antiCheat.is2b2tEnabled();
    }
 
    public AutoMineHeadProvider(AutoMineModule module) {

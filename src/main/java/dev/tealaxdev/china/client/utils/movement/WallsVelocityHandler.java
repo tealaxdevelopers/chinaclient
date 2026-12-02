@@ -89,7 +89,7 @@ public class WallsVelocityHandler extends VelocityModeHandler {
       float previousYaw = access.lastYaw();
       boolean moving = MovementPhysics.isLocalPlayerMoving();
       boolean yawWithinThreshold = Mth.degreesDifferenceAbs(event.getYaw(), previousYaw) <= 2.0F;
-      if (sprintModule.isToggled() && sprintModule.shouldDeferToVanillaSprinting()
+      if (sprintModule != null && sprintModule.isToggled() && sprintModule.shouldDeferToVanillaSprinting()
          && !allOccupiedBlocksHaveCollision() && yawWithinThreshold) {
          moving = false;
       }
@@ -142,7 +142,7 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    }
 
    public boolean shouldCancelVelocity() {
-      if (fastWebModule.isToggled() && fastWebModule.isGrimEnabled()
+      if (fastWebModule != null && fastWebModule.isToggled() && fastWebModule.isGrimEnabled()
          && PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
          return true;
       }

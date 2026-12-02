@@ -15,6 +15,7 @@ public class ShaderStageRenderState implements RenderState {
    private int savedWrapS;
    private int savedWrapT;
    private boolean savedBlend;
+   private boolean entered;
 
    private ShaderStageRenderState() {
    }
@@ -26,6 +27,7 @@ public class ShaderStageRenderState implements RenderState {
    public void configure(ShaderStage stage, int inputTextureId) {
       this.stage = stage;
       this.inputTextureId = inputTextureId;
+      this.entered = false;
    }
 
    @Override
@@ -35,7 +37,7 @@ public class ShaderStageRenderState implements RenderState {
          if (capturedProgram == null) {
             return;
          }
-
+         this.entered = true;
 
          this.savedProgram = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
 
@@ -65,6 +67,11 @@ public class ShaderStageRenderState implements RenderState {
          ShaderStage stageForUniforms = this.stage;
          stageForUniforms.updateUniforms();
       } else {
+         // Nothing was saved when apply(true) found no compiled program.
+         if (!this.entered) {
+            return;
+         }
+         this.entered = false;
 
          GL13C.glActiveTexture(GL13C.GL_TEXTURE15);
 

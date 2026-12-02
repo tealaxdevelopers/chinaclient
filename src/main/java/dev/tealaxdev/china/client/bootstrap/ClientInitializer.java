@@ -5,10 +5,6 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.CNClient;
 import dev.tealaxdev.china.client.events.ClientInitializationEvent;
 import dev.tealaxdev.china.client.integrations.baritone.BaritoneAdapter;
-//#if MC_1_21_11
-import dev.tealaxdev.china.client.integrations.baritone.BaritoneAdapter;
-//#else
-//#endif
 import dev.tealaxdev.china.client.integrations.baritone.DisabledBaritoneBridge;
 import dev.tealaxdev.china.client.integrations.xaero.DisabledWaypointAdapter;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
@@ -52,6 +48,7 @@ import dev.tealaxdev.china.client.utils.world.BlockBreakTracker;
 import dev.tealaxdev.china.client.utils.world.MapDataCache;
 import java.util.Locale;
 import java.util.Locale.Category;
+import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -142,6 +139,9 @@ public final class ClientInitializer {
       if (this.clientInitialized) {
          return;
       }
+      // Fail with a clear message before any binding happens if the main phase
+      // did not publish the module registry (e.g. a failed initialize()).
+      Objects.requireNonNull(ClientContext.moduleRegistry, "cnclient module registry is not initialized.");
       ModuleDependencies.bind(ClientContext.moduleRegistry);
       ClientAccess.eventBus.post(new ClientInitializationEvent());
 //#if MC_1_21_11
@@ -182,9 +182,13 @@ public final class ClientInitializer {
          return;
       }
 
+      ConfigurationManager configuration = ClientContext.configurationManager;
+      if (configuration == null) {
+         return;
+      }
       this.deferredReloadDone = true;
       CNClient.LOGGER.info("Game registries bound; reloading configuration for deferred custom registries.");
-      ClientContext.configurationManager.load();
+      configuration.load();
    }
 
 //#endif

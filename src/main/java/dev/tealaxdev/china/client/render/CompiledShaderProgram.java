@@ -65,9 +65,9 @@ public record CompiledShaderProgram(int programId) {
       int vertexShader = -1;
       int fragmentShader = -1;
       try {
-         vertexShader = compileShader(vertexSource, 35633);
+         vertexShader = compileShader(vertexSource, GL20.GL_VERTEX_SHADER);
 
-         fragmentShader = compileShader(fragmentSource, 35632);
+         fragmentShader = compileShader(fragmentSource, GL20.GL_FRAGMENT_SHADER);
          linkProgram(programId, vertexShader, fragmentShader);
       } catch (RuntimeException | Error failure) {
          if (vertexShader != -1) {

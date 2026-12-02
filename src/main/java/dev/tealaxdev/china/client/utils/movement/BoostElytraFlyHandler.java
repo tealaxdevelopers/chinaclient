@@ -91,7 +91,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
       this.boostPitchInitialized = false;
       LocalPlayer motionPlayer = ClientAccess.cnclientMinecraft.player;
       if (!PlayerStateUtils.isInWater(motionPlayer)) {
-         if (antiCheatModule.is2b2tEnabled()) {
+         if (antiCheatModule != null && antiCheatModule.is2b2tEnabled()) {
             if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
                return;
             }
@@ -137,7 +137,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
             float minimumBoost = this.module.minBoostSetting.getValue();
             float boostMagnitude = minimumBoost * 0.1F;
             if (this.module.minBoostSetting.isAtMaximum()) {
-               if (antiCheatModule.is2b2tEnabled()) {
+               if (antiCheatModule != null && antiCheatModule.is2b2tEnabled()) {
                   boostMagnitude = 0.0205F;
                   if (this.targetPitch <= 0.0F) {
                      ElapsedTimer setbackTimer = ClientContext.serverStateManager.getSetbackTimer();

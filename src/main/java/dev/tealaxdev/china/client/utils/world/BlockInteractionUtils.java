@@ -789,8 +789,8 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static boolean isStrictDirectionEnabled() {
-      Setting<AntiCheatStrictDirectionChoice> strictDirectionSetting = antiCheat.strictDirectionSetting;
-      return strictDirectionSetting.getValue() != AntiCheatStrictDirectionChoice.OFF;
+      Setting<AntiCheatStrictDirectionChoice> strictDirectionSetting = antiCheat != null ? antiCheat.strictDirectionSetting : null;
+      return strictDirectionSetting != null && strictDirectionSetting.getValue() != AntiCheatStrictDirectionChoice.OFF;
    }
 
    public static Direction findSupportDirection(BlockPos position) {
@@ -843,7 +843,11 @@ public final class BlockInteractionUtils implements ClientAccess {
    public static List getStrictDirections(BlockPos position) {
       Direction[] directionOrder = placementDirections;
       ArrayList<Direction> directions = new ArrayList<>(List.of(directionOrder));
-      if (antiCheat.strictDirectionSetting.getValue() == AntiCheatStrictDirectionChoice.NCP) {
+      if (position == null) return directions;
+      Setting<AntiCheatStrictDirectionChoice> strictDirectionSetting = antiCheat != null ? antiCheat.strictDirectionSetting : null;
+      AntiCheatStrictDirectionChoice strictDirection = strictDirectionSetting != null
+         ? strictDirectionSetting.getValue() : AntiCheatStrictDirectionChoice.OFF;
+      if (strictDirection == AntiCheatStrictDirectionChoice.NCP) {
          for (Direction direction : placementDirections) {
             BlockPos neighbor = position.relative(direction);
             ClientLevel level = ClientAccess.cnclientMinecraft.level;
@@ -860,8 +864,10 @@ public final class BlockInteractionUtils implements ClientAccess {
          directions.remove(Direction.UP);
       }
 
-      double deltaX = (ClientAccess.cnclientMinecraft.player.getEyePosition().x) - position.getCenter().x;
-      double deltaZ = (ClientAccess.cnclientMinecraft.player.getEyePosition().z) - position.getCenter().z;
+      var player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) return directions;
+      double deltaX = (player.getEyePosition().x) - position.getCenter().x;
+      double deltaZ = (player.getEyePosition().z) - position.getCenter().z;
       if (deltaX > MathConstants.HALF) {
          directions.remove(Direction.WEST);
       } else if (deltaX < -MathConstants.HALF) {
@@ -880,7 +886,7 @@ public final class BlockInteractionUtils implements ClientAccess {
          directions.remove(Direction.SOUTH);
       }
 
-      if (antiCheat.strictDirectionSetting.getValue() == AntiCheatStrictDirectionChoice.GRIM) {
+      if (strictDirection == AntiCheatStrictDirectionChoice.GRIM) {
          boolean sampleAbove = PlayerStateUtils.streamBodySamplePositions().noneMatch(bodySample -> {
             double sampleY = bodySample.y;
             return sampleY > position.getY() + 1;

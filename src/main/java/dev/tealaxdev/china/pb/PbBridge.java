@@ -26,6 +26,7 @@ import net.minecraft.network.protocol.game.GameProtocols;
 import net.minecraft.network.protocol.game.ServerGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ClientboundSetChunkCacheCenterPacket;
+import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.network.protocol.game.ServerboundMoveVehiclePacket;
@@ -50,7 +51,7 @@ public final class PbBridge {
    private static volatile int lastCenterZ = Integer.MIN_VALUE;
    private static volatile long lastTeleportLog;
    private static volatile long lastPingLog;
-   private static volatile Vec3 lastServerPosition;
+   private static volatile ClientboundPlayerPositionPacket lastServerTeleport;
 
    private PbBridge() {
    }
@@ -158,7 +159,9 @@ public final class PbBridge {
          return;
       }
       if (packet instanceof ClientboundPlayerPositionPacket position) {
-         lastServerPosition = position.change().position();
+         // A relative teleport carries deltas, so resolve the absolute
+         // position against the bot's live state on the main thread instead.
+         lastServerTeleport = position;
          long now = System.currentTimeMillis();
          if (now - lastTeleportLog > 1000L) {
             lastTeleportLog = now;
@@ -193,7 +196,19 @@ public final class PbBridge {
    }
 
    public static Vec3 lastServerPosition() {
-      return lastServerPosition;
+      ClientboundPlayerPositionPacket teleport = lastServerTeleport;
+      if (teleport == null) {
+         return null;
+      }
+      if (teleport.relatives().isEmpty()) {
+         return teleport.change().position();
+      }
+      Minecraft minecraft = Minecraft.getInstance();
+      if (minecraft == null || minecraft.player == null) {
+         return null;
+      }
+      PositionMoveRotation base = PositionMoveRotation.of(minecraft.player);
+      return PositionMoveRotation.calculateAbsolute(base, teleport.change(), teleport.relatives()).position();
    }
 
    /** True when a packet from the bot's own client must not reach the server. */

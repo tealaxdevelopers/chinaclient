@@ -59,10 +59,12 @@ public final class ChatUtils implements ClientAccess {
    public static Component createPrefix() {
       WatermarkModule watermark = ClientContext.getModule(WatermarkModule.class);
       String clientName = watermark != null ? watermark.getClientName() : CNClient.NAME;
+      Supplier<Integer> bracketColor = NOTIFICATIONS != null ? NOTIFICATIONS::getBracketColor : () -> 0xFF555555;
+      Supplier<Integer> watermarkColor = NOTIFICATIONS != null ? NOTIFICATIONS::getWatermarkColor : () -> 0xFFFFFFFF;
       return Component.empty()
-         .append(Component.literal("[").withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, NOTIFICATIONS::getBracketColor)))
-         .append(Component.literal(clientName).withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, NOTIFICATIONS::getWatermarkColor)))
-         .append(Component.literal("]").withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, NOTIFICATIONS::getBracketColor)));
+         .append(Component.literal("[").withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, bracketColor)))
+         .append(Component.literal(clientName).withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, watermarkColor)))
+         .append(Component.literal("]").withStyle((UnaryOperator<Style>)style -> withDynamicColor(style, bracketColor)));
    }
 
    public static Component bracketedText(String text) {
@@ -80,6 +82,9 @@ public final class ChatUtils implements ClientAccess {
    static {
       DEFAULT_SIGNATURE = createSignature(-1);
       NOTIFICATIONS = ClientContext.getModule(NotificationsModule.class);
+      if (NOTIFICATIONS == null) {
+         LOGGER.warn("NotificationsModule not found during ChatUtils initialization");
+      }
       MESSAGE_TAG = new GuiMessageTag(-1, null, Component.empty(), "cnclient");
       ARROW_WHISPER_PATTERN = Pattern.compile("^(\\w{3,16}) -> (\\w{3,16}): (.*)");
       INCOMING_WHISPER_PATTERNS = List.of(
@@ -103,7 +108,10 @@ public final class ChatUtils implements ClientAccess {
    }
 
    public static void sendChatOrCommand(String message) {
-      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+      var player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) return;
+      ClientPacketListener connection = player.connection;
+      if (connection == null || message == null) return;
       if (message.startsWith("/")) connection.sendCommand(message.substring(1));
       else connection.sendChat(message);
    }
@@ -167,7 +175,8 @@ public final class ChatUtils implements ClientAccess {
 
    public static MutableComponent watermarkText(String text) {
       return text == null ? Component.empty() : Component.literal(text).withStyle((UnaryOperator<Style>)style ->
-         withDynamicColor(style, () -> (NOTIFICATIONS.watermarkSetting.getValue()).hashCode()));
+         withDynamicColor(style, () -> NOTIFICATIONS != null && NOTIFICATIONS.watermarkSetting != null
+            ? NOTIFICATIONS.watermarkSetting.getValue().hashCode() : 0));
    }
 
    public static MessageSignature createSignature(int id) {

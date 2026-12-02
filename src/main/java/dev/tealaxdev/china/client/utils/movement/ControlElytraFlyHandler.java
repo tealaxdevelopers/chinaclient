@@ -111,7 +111,7 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
       } else {
          this.flightSpeed = this.module.flightSpeedSetting.getValue();
       }
-      this.flightSpeed += fireworksModule.getAdditionalBoost(false);
+      if (fireworksModule != null) this.flightSpeed += fireworksModule.getAdditionalBoost(false);
       if (this.verticalInputTicks == 0) {
          if (ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
             if (this.module.verticalSetting.getValue() == ElytraFlyModule.VerticalChoice.STRICT) {
@@ -125,7 +125,7 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
          double[] horizontalMotion = MovementPhysics.applyHorizontalMotion(
             event, horizontalSpeed
          );
-         if (autoMaceModule.isToggled()) {
+         if (autoMaceModule != null && autoMaceModule.isToggled()) {
             if (autoMaceModule.isFlightControlActive()) {
                float[] maceRotation = autoMaceModule.getFlightRotation();
                float maceSpeedMultiplier;
@@ -365,7 +365,8 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
 
    private boolean isFireworkMovementAllowed() {
       if (this.module.isFallFlyingWithoutOverride()) {
-         if (fireworksModule.autoLaunchSetting.getValue()) {
+         if (fireworksModule != null && fireworksModule.autoLaunchSetting != null
+            && fireworksModule.autoLaunchSetting.getValue()) {
             if (fireworksModule.isToggled()) {
                ElapsedTimer rocketUseTimer = fireworksModule.rocketUseTimer;
                if (!rocketUseTimer.hasElapsed(500L)) {

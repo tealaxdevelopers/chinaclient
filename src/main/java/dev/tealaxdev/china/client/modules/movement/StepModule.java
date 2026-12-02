@@ -64,7 +64,7 @@ public class StepModule extends Module {
 
    @EventHandler
    private void onStepHeight(StepHeightEvent event) {
-      if (holeSnap.shouldPauseStep()) {
+      if (holeSnap != null && holeSnap.shouldPauseStep()) {
          // The timer is requested only in the Post branch below, so a pause
          // must drop the request from an earlier tick just like the other
          // early-return guards in this handler do.

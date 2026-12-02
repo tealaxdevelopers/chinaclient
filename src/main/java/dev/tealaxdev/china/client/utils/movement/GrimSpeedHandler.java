@@ -62,12 +62,12 @@ public class GrimSpeedHandler extends SpeedModeHandler {
                .move(blockEntity.getBlockPos());
             if (expandedPlayerBounds.intersects(shulkerBounds)
                && shulkerBox.getAnimationStatus() != AnimationStatus.CLOSED
-               && !antiCheatModule.is2b2tEnabled()) {
+               && (antiCheatModule == null || !antiCheatModule.is2b2tEnabled())) {
                collisionWeight += 4;
             }
          }
       }
-      float collisionBoost = antiCheatModule.is2b2tEnabled() ? 0.06F : 0.08F;
+      float collisionBoost = (antiCheatModule != null && antiCheatModule.is2b2tEnabled()) ? 0.06F : 0.08F;
       for (Entity entity : ClientAccess.cnclientMinecraft.level.entitiesForRendering()) {
          if (!(entity instanceof FakeplayerCommand.SimulatedPlayer)
             && entity != ClientAccess.cnclientMinecraft.player

@@ -44,6 +44,8 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
    private final Set<BlockPos> protectedPositions = new HashSet<>();
 
    private boolean canPlaceCrystal(BlockPos position) {
+      if (autoCrystal == null || autoCrystal.requireUpperAirSetting == null
+         || autoCrystal.lowerHitBoxSetting == null) return false;
       boolean requireUpperAir = autoCrystal.requireUpperAirSetting.getValue();
       Setting<Boolean> lowerHitBoxSetting = autoCrystal.lowerHitBoxSetting;
       boolean lowerHitBox = lowerHitBoxSetting.getValue();
@@ -269,7 +271,8 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
 
                double distanceScore = position.distToCenterSqr(distancePosition);
                if (!hasCrystalBase) {
-                  double maximumRangeDouble = (speedMine.rangeSetting.getMaximumValue()).floatValue();
+                  double maximumRangeDouble = speedMine != null && speedMine.rangeSetting != null
+                      ? (speedMine.rangeSetting.getMaximumValue()).floatValue() : 0.0D;
 
                   distanceScore += Math.pow(maximumRangeDouble, 2.0D);
                }
@@ -295,21 +298,23 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
          boolean retainPreviousBreak = false;
          if (WorldUtils.isAir(position)) {
             SpeedMineModule previousSnapshot = speedMine;
-            retainPreviousBreak = position.equals(previousSnapshot.getMiningPos());
+            retainPreviousBreak = previousSnapshot != null && position.equals(previousSnapshot.getMiningPos());
          }
-         boolean instantRebreak = speedMine.rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT;
+         boolean instantRebreak = speedMine != null && speedMine.rebreakSetting != null
+            && speedMine.rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT;
          boolean fastRebreak = false;
          if (this.isAlreadyMining(position) && !WorldUtils.isAir(position)) {
-            fastRebreak = speedMine.rebreakSetting.getValue() == SpeedMineRebreakChoice.FAST;
+            fastRebreak = speedMine != null && speedMine.rebreakSetting != null
+               && speedMine.rebreakSetting.getValue() == SpeedMineRebreakChoice.FAST;
          }
 
          if (suppressPreviousBreak) {
             retainPreviousBreak = false;
          }
 
-         if (speedMine.hasCrystalDelayElapsed(recentDelayMillis) && instantRebreak) {
+         if (speedMine != null && speedMine.hasCrystalDelayElapsed(recentDelayMillis) && instantRebreak) {
             Setting<Boolean> asyncSetting = speedMine.asyncSetting;
-            Boolean async = asyncSetting.getValue();
+            Boolean async = asyncSetting != null ? asyncSetting.getValue() : false;
             if (!async) {
                retainPreviousBreak = false;
             }

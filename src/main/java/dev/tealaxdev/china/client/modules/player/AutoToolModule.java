@@ -60,7 +60,7 @@ public class AutoToolModule extends Module {
    private void onMultiPlayerGameModeStartDestroyBlockEvent(
       MultiPlayerGameModeStartDestroyBlockEvent event
    ) {
-      if (nukerModule.isToggled()) {
+      if (nukerModule != null && nukerModule.isToggled()) {
          NukerModule activeNuker = nukerModule;
          BlockPos nukerPos = event.getPos();
          if (activeNuker.canMineBlock(nukerPos)) {
@@ -97,7 +97,7 @@ public class AutoToolModule extends Module {
       PacketSender.sendPlayerAction(startAction, blockPos, direction);
       Action stopAction = Action.STOP_DESTROY_BLOCK;
       PacketSender.sendPlayerAction(stopAction, blockPos, direction);
-      if (antiCheatModule.is2b2tEnabled()) {
+      if (antiCheatModule != null && antiCheatModule.is2b2tEnabled()) {
          Action abortAction = Action.ABORT_DESTROY_BLOCK;
          PacketSender.sendPlayerAction(abortAction, blockPos, direction);
       }

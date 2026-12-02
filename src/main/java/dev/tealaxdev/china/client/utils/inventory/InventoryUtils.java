@@ -305,14 +305,17 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static int findBestToolSlot(BlockPos position, boolean includeInventory) {
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      var level = ClientAccess.cnclientMinecraft.level;
+      var player = ClientAccess.cnclientMinecraft.player;
+      if (level == null || player == null || position == null) return -1;
+      BlockState state = level.getBlockState(position);
       int selected = getSelectedSlot();
       int bestSlot = -1;
       double bestSpeed = -1.0;
       for (int slot = 0; slot < (includeInventory ? 36 : 9); slot++) {
          ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot);
 //#if MC_1_21_11
-         if (itemSaver.isToggled() && !ItemSaverModule.isSafeToUse(stack)) continue;
+         if (itemSaver != null && itemSaver.isToggled() && !ItemSaverModule.isSafeToUse(stack)) continue;
 //#else
          ItemSaverModule saver = getItemSaver();
          if (saver != null && saver.isToggled() && !ItemSaverModule.isSafeToUse(stack)) continue;

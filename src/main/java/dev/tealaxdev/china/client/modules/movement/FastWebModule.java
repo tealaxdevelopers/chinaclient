@@ -189,7 +189,7 @@ public class FastWebModule extends Module {
                   .map(BlockPos::immutable)
                   .filter(webPos -> ClientAccess.cnclientMinecraft.level.getBlockState(webPos).is(Blocks.COBWEB))
                   .forEach(webPos -> {
-                     if (!antiCheatModule.is2b2tEnabled()) {
+                     if (antiCheatModule == null || !antiCheatModule.is2b2tEnabled()) {
                         PacketSender.sendPlayerAction(Action.ABORT_DESTROY_BLOCK, webPos, Direction.UP);
                      }
                      PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, webPos, Direction.UP);

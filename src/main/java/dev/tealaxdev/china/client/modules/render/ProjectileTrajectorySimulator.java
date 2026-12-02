@@ -332,6 +332,11 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
    private boolean isInWater() {
       this.fluidPosition.set(this.position.x, this.position.y, this.position.z);
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      // The level can be null while switching worlds or during logout; the
+      // simulation must simply stop instead of throwing on every tick.
+      if (level == null) {
+         return false;
+      }
       FluidState fluid = level.getFluidState(this.fluidPosition);
       if (!fluid.is(FluidTags.WATER)) return false;
       double fractionalY = this.position.y - Math.floor(this.position.y);

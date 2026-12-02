@@ -35,13 +35,12 @@ public final class NukerBlockQueue implements ClientAccess {
    }
 
    private boolean shouldRemovePosition(BlockPos blockPos) {
+      if (blockPos == null) return true;
       SpeedMineModule speedMineForToggle = speedMineModule;
-      if (speedMineForToggle.isToggled()) {
-         SpeedMineModule speedMineSnapshot = speedMineModule;
+      if (speedMineForToggle != null && speedMineForToggle.isToggled()) {
+         ExtraBreakTracker pendingTaskSnapshot = speedMineForToggle.getExtraBreakTracker();
 
-         ExtraBreakTracker pendingTaskSnapshot = speedMineSnapshot.getExtraBreakTracker();
-
-         if (pendingTaskSnapshot.isTracked(blockPos)) {
+         if (pendingTaskSnapshot != null && pendingTaskSnapshot.isTracked(blockPos)) {
             return true;
          }
       }
@@ -50,12 +49,15 @@ public final class NukerBlockQueue implements ClientAccess {
          return true;
       }
 
+      if (ClientAccess.cnclientMinecraft.player == null) return false;
       Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
       AABB blockBounds = new AABB(blockPos);
       Vec3 closestPoint = BoundingBoxUtils.clampToBounds(eyePosition, blockBounds);
       double distance = eyePosition.distanceTo(closestPoint);
-      Setting<Float> rangeSettingRef = this.nukerModule.rangeSetting;
+      Setting<Float> rangeSettingRef = this.nukerModule != null ? this.nukerModule.rangeSetting : null;
+      if (rangeSettingRef == null) return false;
       Float configuredRange = rangeSettingRef.getValue();
+      if (configuredRange == null) return false;
       return distance > configuredRange.floatValue();
    }
 

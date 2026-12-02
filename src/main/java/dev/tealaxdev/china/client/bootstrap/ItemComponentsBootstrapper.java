@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.client.bootstrap;
 
+import java.util.Objects;
+
 //#if MC_1_21_11
 //#else
 import dev.tealaxdev.china.client.CNClient;
@@ -43,6 +45,7 @@ public final class ItemComponentsBootstrapper {
    }
 
    public static HolderLookup.Provider createSafeLookupProvider(HolderLookup.Provider originalProvider) {
+      Objects.requireNonNull(originalProvider, "Registry lookup provider is missing");
 //#if MC_1_21_11
       return originalProvider;
 //#else
@@ -55,8 +58,8 @@ public final class ItemComponentsBootstrapper {
          @Override
          public <T> Optional<? extends HolderLookup.RegistryLookup<T>> lookup(ResourceKey<? extends Registry<? extends T>> registryKey) {
             Optional<? extends HolderLookup.RegistryLookup<T>> original = originalProvider.lookup(registryKey);
-            if (original.isEmpty()) {
-               return original;
+            if (original == null || original.isEmpty()) {
+               return Optional.empty();
             }
             HolderLookup.RegistryLookup<T> delegate = original.get();
             return Optional.of(new HolderLookup.RegistryLookup.Delegate<T>() {

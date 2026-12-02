@@ -85,9 +85,15 @@ public class ConnectionMixin {
    private void onPacketSend(
       Packet packet, ChannelFutureListener listener, boolean flush, CallbackInfo callback
    ) {
-      if (this.receiving == PacketFlow.CLIENTBOUND && PbBridge.suppressBotPacket((Connection)(Object)this, packet)) {
-         callback.cancel();
-         return;
+      if (this.receiving == PacketFlow.CLIENTBOUND) {
+         try {
+            if (PbBridge.suppressBotPacket((Connection)(Object)this, packet)) {
+               callback.cancel();
+               return;
+            }
+         } catch (Exception failure) {
+            cnclient$logPacketFailure("send/bridge", failure);
+         }
       }
       if (this.receiving == PacketFlow.CLIENTBOUND) {
          try {

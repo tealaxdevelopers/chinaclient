@@ -64,9 +64,11 @@ public final class StrictStrafeSpeedHandler extends SpeedModeHandler {
    }
 
    private boolean shouldPauseStrictStrafe() {
+      var player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) return true;
       return this.speedModule.shouldPauseInBlocks() || this.speedModule.shouldPauseInLiquid()
-         || PlayerStateUtils.isHungerLimited() || ClientAccess.cnclientMinecraft.player.isFallFlying()
-         || ClientAccess.cnclientMinecraft.player.isSpectator() || longJumpModule.isToggled();
+         || PlayerStateUtils.isHungerLimited() || player.isFallFlying()
+         || player.isSpectator() || (longJumpModule != null && longJumpModule.isToggled());
    }
 
    public static void bindModules(ModuleRegistry modules) {

@@ -140,7 +140,8 @@ public final class AutoMineTerrainProvider extends AutoMineProviderBase {
 
    private record TerrainMiningCandidate(BlockPos position, double damage, boolean currentlyMining) {
       static TerrainMiningCandidate create(BlockPos position, BlockPos referencePosition, Player target) {
-         Vec3 elevatedCenter = position.getCenter().add(0.0, 0.5D, 0.0);
+         if (position == null || target == null) return new TerrainMiningCandidate(position, 0.0D, false);
+          Vec3 elevatedCenter = position.getCenter().add(0.0, 0.5D, 0.0);
          AABB targetBounds = target.getBoundingBox();
          BlockPos ignoredSupport = position.below();
          float damage = DamageUtils.getExplosionDamage(
@@ -148,8 +149,8 @@ public final class AutoMineTerrainProvider extends AutoMineProviderBase {
          );
          SpeedMineModule presenceSpeedMine = AutoMineTerrainProvider.speedMine;
          boolean currentlyMining = false;
-         if (presenceSpeedMine.getExtraBreakTarget() != null) {
-            currentlyMining = AutoMineTerrainProvider.speedMine.getExtraBreakTarget().getPosition().equals(position);
+         if (presenceSpeedMine != null && presenceSpeedMine.getExtraBreakTarget() != null) {
+            currentlyMining = presenceSpeedMine.getExtraBreakTarget().getPosition().equals(position);
          }
          return new TerrainMiningCandidate(position, damage, currentlyMining);
       }

@@ -60,11 +60,13 @@ public abstract class AutoMineProviderBase implements ClientAccess, AutoMineProv
    }
 
    protected boolean canStartMiningPosition(BlockPos position) {
-      return speedMine.isInMiningRange(position) && speedMine.isBlockAllowed(position);
+      return speedMine != null && speedMine.isInMiningRange(position) && speedMine.isBlockAllowed(position);
    }
 
    protected boolean isAlreadyMining(BlockPos position) {
-      return position != null && (position.equals(speedMine.getMiningPos()) || position.equals(speedMine.getRebreakPos()));
+      SpeedMineModule snapshot = speedMine;
+      return position != null && snapshot != null
+         && (position.equals(snapshot.getMiningPos()) || position.equals(snapshot.getRebreakPos()));
    }
 
    @Override

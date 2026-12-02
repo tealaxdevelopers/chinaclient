@@ -62,7 +62,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handleFireworkTick(FireworkRocketEntityTickEvent event) {
-      if (autoMaceModule.isToggled()) {
+      if (autoMaceModule != null && autoMaceModule.isToggled()) {
          if (autoMaceModule.isFlightControlActive()) {
             return;
          }
@@ -84,7 +84,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
          if (this.hasDurabilityFlightCondition()) {
             Setting<StopMotionChoice> stopMotionSetting = this.module.stopMotionSetting;
             if (stopMotionSetting.getValue() == ElytraFlyModule.StopMotionChoice.STATIC) {
-               if (autoMaceModule.isToggled()) {
+               if (autoMaceModule != null && autoMaceModule.isToggled()) {
                   if (autoMaceModule.isFlightControlActive()) {
                      return;
                   }
@@ -150,7 +150,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
       ElytraFlyModule moduleForTimerRelease = this.module;
       TickRateController timerControllerForRelease = ClientContext.tickRateController;
       timerControllerForRelease.releaseMultiplier(moduleForTimerRelease);
-      if (autoMaceModule.isToggled()) {
+      if (autoMaceModule != null && autoMaceModule.isToggled()) {
          if (autoMaceModule.isFlightControlActive()) {
             return;
          }
@@ -191,7 +191,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
             return;
          }
 //#endif
-         if (autoMaceModule.isToggled()) {
+         if (autoMaceModule != null && autoMaceModule.isToggled()) {
             if (autoMaceModule.isFlightControlActive()) {
                return;
             }

@@ -74,7 +74,8 @@ public record ContainerTooltipComponent(List<ItemStack> items)
          MapId missingMapId = MapDataCache.MISSING_MAP_ID;
          int mapId = (((DataComponentHolder)item).getOrDefault(mapIdType, missingMapId)).id();
          MapItemSavedData mapData = ClientContext.mapDataCache.getMapData(item, mapId);
-         if ((tooltips.mapOverlaySetting.getValue()) && mapId != -1 && mapData != null) {
+         if (tooltips != null && tooltips.mapOverlaySetting != null && tooltips.mapOverlaySetting.getValue()
+             && mapId != -1 && mapData != null) {
             float mapX = itemX + 1;
             float mapY = itemY + 1;
             renderMapOverlay(graphics, mapData, mapId, mapX, mapY);

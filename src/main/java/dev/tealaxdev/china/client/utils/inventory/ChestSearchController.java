@@ -69,7 +69,8 @@ public class ChestSearchController {
    }
 
    public static boolean isFull(ItemStack stack, String query) {
-      if (!chestSearchBarModule.highlightFullSetting.getValue()) return false;
+      if (chestSearchBarModule == null || chestSearchBarModule.highlightFullSetting == null
+         || !chestSearchBarModule.highlightFullSetting.getValue()) return false;
       query = normalize(query);
       if (query == null || query.isEmpty() || stack.isEmpty()) return false;
       if (!stack.getItem().getDescriptionId().contains("shulker_box")) return false;
@@ -173,7 +174,7 @@ public class ChestSearchController {
 //#else
    public void onDrawGui(GuiGraphicsExtractor graphics, Screen screen, PoseStack poseStack, float mouseX, float mouseY, float partialTick) {
 //#endif
-      if (!chestSearchBarModule.isToggled() || searchBox == null) return;
+      if (chestSearchBarModule == null || !chestSearchBarModule.isToggled() || searchBox == null) return;
       poseStack.pushPose();
       graphics.nextStratum();
       AbstractContainerScreenAccessor accessor = (AbstractContainerScreenAccessor)screen;
@@ -232,7 +233,7 @@ public class ChestSearchController {
 
       @Override
       public void afterInit(Minecraft minecraft, Screen screen, int scaledWidth, int scaledHeight) {
-         if (!chestSearchBarModule.isToggled()) {
+         if (chestSearchBarModule == null || !chestSearchBarModule.isToggled()) {
             searchBox = null;
             return;
          }

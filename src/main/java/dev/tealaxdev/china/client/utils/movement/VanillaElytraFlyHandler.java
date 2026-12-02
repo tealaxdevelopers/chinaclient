@@ -64,8 +64,10 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    private boolean isGrimAutoLaunchActive() {
-      return fireworksModule.isToggled() && fireworksModule.grimSetting.getValue()
-         && fireworksModule.boostSetting.getValue() && fireworksModule.autoLaunchSetting.getValue();
+      return fireworksModule != null && fireworksModule.isToggled()
+         && fireworksModule.grimSetting != null && fireworksModule.grimSetting.getValue()
+         && fireworksModule.boostSetting != null && fireworksModule.boostSetting.getValue()
+         && fireworksModule.autoLaunchSetting != null && fireworksModule.autoLaunchSetting.getValue();
    }
 
    @Override
@@ -74,7 +76,7 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
       if (!this.isFlightActive()) {
          this.targetPitch = this.computeInitialPitch();
       } else {
-         if (antiCheatModule.is2b2tEnabled()) {
+         if (antiCheatModule != null && antiCheatModule.is2b2tEnabled()) {
             if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
                return;
             }
