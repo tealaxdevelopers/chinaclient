@@ -44,8 +44,6 @@ import net.minecraft.world.phys.Vec3;
 
 public class BlockerModule extends PlacementModule {
    private static SpeedMineModule speedMineModule;
-//#if MC_1_21_11
-//#else
 
    private static SpeedMineModule getSpeedMineModule() {
       if (speedMineModule == null) {
@@ -54,7 +52,6 @@ public class BlockerModule extends PlacementModule {
       return speedMineModule;
    }
 
-//#endif
    private final Setting<BlockerModeChoice> modeSetting;
    private final Setting<Float> blockDamageSetting;
    private final Setting<Boolean> targetsSetting;

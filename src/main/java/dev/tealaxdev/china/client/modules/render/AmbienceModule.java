@@ -35,8 +35,6 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.level.biome.Biome.Precipitation;
 
 public class AmbienceModule extends Module {
-//#if MC_1_21_11
-//#else
    private static AmbienceModule instance;
 
    public static AmbienceModule getInstance() {
@@ -46,7 +44,6 @@ public class AmbienceModule extends Module {
       return instance;
    }
 
-//#endif
    public final Setting<BrightnessChoice> brightnessSetting;
    public final Setting<Color> colorSetting;
    public final Setting<Boolean> occlusionSetting;
@@ -68,10 +65,7 @@ public class AmbienceModule extends Module {
 
    @Override
    public void onEnable() {
-//#if MC_1_21_11
-//#else
       instance = this;
-//#endif
       Options options = ClientAccess.cnclientMinecraft.options;
 //#if MC_1_21_11
       if (options != null) {

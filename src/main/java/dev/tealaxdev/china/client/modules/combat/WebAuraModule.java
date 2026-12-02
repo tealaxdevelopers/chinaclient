@@ -46,8 +46,6 @@ import net.minecraft.world.phys.Vec3;
 public class WebAuraModule extends PlacementModule {
    private static MultiTaskModule multiTask;
    private static SpeedMineModule speedMine;
-//#if MC_1_21_11
-//#else
 
    private static MultiTaskModule getMultiTask() {
       if (multiTask == null) {
@@ -62,7 +60,6 @@ public class WebAuraModule extends PlacementModule {
       }
       return speedMine;
    }
-//#endif
    private final Setting<Float> rangeSetting;
    private final Setting<Boolean> alternativeSetting;
    private final Setting<Boolean> ignoreNakedsSetting;

@@ -87,8 +87,6 @@ import net.minecraft.world.phys.Vec3;
 public class AutoArmorModule extends Module {
    private static ElytraFlyModule elytraFlyModule;
    private static NoSlowModule noSlowModule;
-//#if MC_1_21_11
-//#else
 
    private static ElytraFlyModule getElytraFly() {
       if (elytraFlyModule == null) {
@@ -103,7 +101,6 @@ public class AutoArmorModule extends Module {
       }
       return noSlowModule;
    }
-//#endif
    private final Setting<Integer> frequencySetting;
    private final Setting<Integer> delaySetting;
    public final Setting<Boolean> alternativeSetting;
