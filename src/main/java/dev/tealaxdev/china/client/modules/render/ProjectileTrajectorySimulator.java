@@ -165,7 +165,7 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
       this.velocity.set(directionX, directionY, directionZ).normalize().mul(speed);
       if (addEntityVelocity) {
          Vec3 movement = entity.getDeltaMovement();
-         if (entity == ClientAccess.cnclientMinecraft.player) {
+         if (movement != null && entity == ClientAccess.cnclientMinecraft.player) {
             Vec3 previous = module.getPreviousPlayerVelocity();
             movement = new Vec3(Mth.lerp(partialTick, previous.x, movement.x),
                Mth.lerp(partialTick, previous.y, movement.y), Mth.lerp(partialTick, previous.z, movement.z));

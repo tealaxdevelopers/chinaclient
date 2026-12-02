@@ -68,7 +68,8 @@ public final class PbBridge {
    }
 
    public static ClientPacketListener target() {
-      return Minecraft.getInstance().getConnection();
+      Minecraft minecraft = Minecraft.getInstance();
+      return minecraft != null ? minecraft.getConnection() : null;
    }
 
    public static Connection targetConnection() {
