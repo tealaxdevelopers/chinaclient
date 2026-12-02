@@ -46,7 +46,7 @@ public final class ShaderRegistry implements ClientAccess {
    }
 
    public ShaderRegistry() {
-      if (RenderUtils.isVulkan()) {
+      if (RenderUtils.isVulkan() || ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
          return;
       }
 
@@ -213,7 +213,7 @@ public final class ShaderRegistry implements ClientAccess {
    }
 
    public ShaderRegistry() {
-      if (RenderUtils.isVulkan()) {
+      if (RenderUtils.isVulkan() || ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
          return;
       }
 
