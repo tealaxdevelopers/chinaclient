@@ -35,8 +35,8 @@ The Click GUI is bound to **Right Shift** by default. Change it in the client's 
 
 ## Requirements
 
-1. **Minecraft Java Edition** — 26.1.2, 1.21.11, or 1.21.8.
-2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11 and 1.21.8.
+1. **Minecraft Java Edition** — 26.1.2 or 1.21.11.
+2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11.
 3. **Fabric Loader 0.18.6 or newer** — all versions use the same 0.18.x line.
 4. **Fabric API** — the matching version from the table above.
 

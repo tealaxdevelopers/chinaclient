@@ -34,8 +34,8 @@ Click GUI varsayılan olarak **Right Shift** tuşuna bağlıdır. İstemcinin tu
 
 ## Gereksinimler
 
-1. **Minecraft Java Edition** — 26.1.2, 1.21.11 veya 1.21.8.
-2. **Java** — 26.1.2 için 25+, 1.21.11 ve 1.21.8 için 21+.
+1. **Minecraft Java Edition** — 26.1.2 veya 1.21.11.
+2. **Java** — 26.1.2 için 25+, 1.21.11 için 21+.
 3. **Fabric Loader 0.18.6 veya üzeri** — tüm sürümler aynı 0.18.x hattını kullanır.
 4. **Fabric API** — tablodaki sürüme uygun olanı.
 
