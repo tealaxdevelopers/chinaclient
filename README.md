@@ -17,6 +17,8 @@ A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 1.21.11**, and **
 | Environment | Client only | Client only | Client only |
 
 > **Note:** Minecraft 1.21.11 and Minecraft 1.21.8 support are still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
+>
+> **Minecraft 1.21.8 (`cnclient-fabric-2.4.5-1.21.8.jar`) is an early development build. It may fail to launch due to mismatched mixin method signatures (e.g. `FogRendererMixin.setupFog` descriptor mismatch) and is **not guaranteed to open**. Use **Minecraft 26.1.2** or **1.21.11** for a working client.
 
 All targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
 

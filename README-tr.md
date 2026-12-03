@@ -17,6 +17,8 @@
 | Ortam | Sadece istemci | Sadece istemci | Sadece istemci |
 
 > **Not:** Minecraft 1.21.11 ve Minecraft 1.21.8 desteği hâlâ aktif geliştirme aşamasındadır. En iyi deneyim için **Minecraft 26.1.2** kullanmanızı öneririz.
+>
+> **Minecraft 1.21.8 (`cnclient-fabric-2.4.5-1.21.8.jar`) erken geliştirme aşamasındadır. Mixin metod imza uyumsuzluğu (örneğin `FogRendererMixin.setupFog` descriptor uyuşmazlığı) gibi nedenlerle açılmayabilir ve çalışması **garanti edilmez**. Çalışan bir istemci için **Minecraft 26.1.2** veya **1.21.11** kullanın.
 
 Tüm hedefler **tek bir `src/` ağacından** derlenir. Sürüme özel API farkları satır içi korumalarla izole edilmiştir; eski bir kaynak ağacından kod geri getirilmez. Detaylar: [tools/multiversion/README.md](tools/multiversion/README.md) ve [sürüme özel dosya listesi](tools/multiversion/VERSION-SPECIFIC.md).
 
