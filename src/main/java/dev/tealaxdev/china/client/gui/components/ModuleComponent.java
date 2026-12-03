@@ -242,7 +242,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
                * enabledProgress,
             this.getBaseHeight()
                - 0.5F,
-            buttonColor.hashCode(),
+            ColorUtils.toArgb(buttonColor, buttonColor.getAlpha()),
             ColorUtils.toArgb(buttonColor, 0)
          );
       } else {
