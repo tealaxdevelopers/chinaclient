@@ -49,13 +49,18 @@ public class ModuleCategoryPanel extends Panel implements ClientAccess {
       }
 
       if (child instanceof ModuleComponent moduleComponent && !searchBox.getValue().isEmpty()) {
-         for (String alias : moduleComponent.getModule()
-            .getAliases()) {
-            if (TextUtils.containsIgnoreCase(alias, TextUtils.normalizeKeyboardLayout(searchBox.getValue()))) {
+         String searchValue = TextUtils.normalizeKeyboardLayout(searchBox.getValue());
+         Module module = moduleComponent.getModule();
+         // Modül adı ve alias'larının her ikisini de tara: kullanıcı modül
+         // adını yazarak arama yaptığında da filtreleme çalışmalı.
+         if (TextUtils.containsIgnoreCase(module.getName(), searchValue)) {
+            return true;
+         }
+         for (String alias : module.getAliases()) {
+            if (TextUtils.containsIgnoreCase(alias, searchValue)) {
                return true;
             }
          }
-
          return false;
       } else {
          return true;

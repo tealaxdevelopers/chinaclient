@@ -128,16 +128,16 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                break;
             }
             boolean foundModule = false;
+             String searchValue = TextUtils.normalizeKeyboardLayout(
+                searchText + this.searchCompletion
+             );
             for (Panel panel : this.panels) {
                for (Object childEntry : panel.getChildren()) {
                   GuiElement element = (GuiElement)childEntry;
                   if (element instanceof ModuleComponent moduleComponent) {
                      String moduleName = moduleComponent.getModule()
                         .getName();
-                     String completedSearch = TextUtils.normalizeKeyboardLayout(
-                        searchText + this.searchCompletion
-                     );
-                     if (moduleName.equalsIgnoreCase(completedSearch)) {
+                     if (moduleName.equalsIgnoreCase(searchValue)) {
                         moduleComponent.setOpen(
                            true
                         );
@@ -154,6 +154,32 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                   break;
                }
             }
+
+             // 2. If no exact match, open the first module starting with the search text
+             if (!foundModule) {
+                String lowerSearch = searchValue.toLowerCase(Locale.ROOT);
+                for (Panel panel : this.panels) {
+                   for (Object childEntry : panel.getChildren()) {
+                      GuiElement element = (GuiElement)childEntry;
+                      if (element instanceof ModuleComponent moduleComponent) {
+                         String moduleName = moduleComponent.getModule().getName();
+                         if (moduleName.toLowerCase(Locale.ROOT).startsWith(lowerSearch)) {
+                            moduleComponent.setOpen(true);
+                            if (!this.openModuleComponents.contains(moduleComponent)) {
+                               this.openModuleComponents.add(moduleComponent);
+                            }
+                            moduleComponent.startSearchHighlight();
+                            foundModule = true;
+                            break;
+                         }
+                      }
+                   }
+                   if (foundModule) {
+                      break;
+                   }
+                }
+             }
+
 
             this.clearSearch();
             break;
