@@ -2,7 +2,7 @@
 
 [English](README.md) · [Русский](README-ru.md)
 
-**Minecraft 26.1.2**, **Minecraft 1.21.11** ve **Minecraft 1.21.8** için istemci tarafı Fabric modu — yapılandırılabilir oyun modülleri, render sistemleri, HUD widget'ları ve tamamen özelleştirilebilir bir Click GUI.
+**Minecraft 26.1.2** ve **Minecraft 1.21.11** için istemci tarafı Fabric modu — yapılandırılabilir oyun modülleri, render sistemleri, HUD widget'ları ve tamamen özelleştirilebilir bir Click GUI.
 
 ![China Client önizleme](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 

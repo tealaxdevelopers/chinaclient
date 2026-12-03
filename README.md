@@ -2,7 +2,7 @@
 
 [Türkçe](README-tr.md) · [Русский](README-ru.md)
 
-A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 1.21.11**, and **Minecraft 1.21.8** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
+A client-side Fabric mod for **Minecraft 26.1.2** and **Minecraft 1.21.11** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
 
 ![China Client preview](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 
