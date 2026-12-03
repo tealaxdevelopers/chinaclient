@@ -99,7 +99,7 @@ public abstract class GameRendererMixin {
 
    @Inject(method = "<init>", at = @At("RETURN"))
    public void initializeShaderRegistry(
-      Minecraft client, ItemInHandRenderer handRenderer, RenderBuffers renderBuffers, BlockRenderDispatcher blockRenderer, CallbackInfo callback
+      Minecraft client, ItemInHandRenderer handRenderer, RenderBuffers renderBuffers, CallbackInfo callback
    ) {
       ClientContext.shaderRegistry = new ShaderRegistry();
    }
