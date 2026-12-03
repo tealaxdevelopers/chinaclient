@@ -8,15 +8,17 @@ A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 1.21.11**, and **
 
 ## Supported versions
 
-| | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
-| --- | --- | --- | --- |
-| Client version | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
-| Java | 25 or newer | 21 or newer | 21 or newer |
-| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
-| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
-| Environment | Client only | Client only | Client only |
+| | Minecraft 26.1.2 | Minecraft 1.21.11 |
+| --- | --- | --- |
+| Client version | `2.4.5` | `2.4.5-1.21.11` |
+| Java | 25 or newer | 21 or newer |
+| Fabric Loader | **0.18.6** | **0.18.6** |
+| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
+| Environment | Client only | Client only |
 
 > **Note:** Minecraft 1.21.11 support is still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
+>
+> **Minecraft 1.21.8 (`cnclient-fabric-2.4.5-1.21.8.jar`) is an early development build.** It may fail to launch due to mismatched mixin method signatures (e.g. `FogRendererMixin.setupFog` descriptor mismatch) and is **not guaranteed to open**. Use **Minecraft 26.1.2** or **1.21.11** for a working client.
 
 All targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
 
@@ -54,7 +56,6 @@ Optional integrations suggested by the mod: Baritone, Baritone-Meteor, ViaFabric
 | --- | --- |
 | 26.1.2 | `cnclient-fabric-2.4.5.jar` |
 | 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
-| 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` |
 
 Optional integration mods go in the same `mods` directory. Libraries bundled inside cnclient's JAR are handled by Fabric Loader — do not extract them manually.
 

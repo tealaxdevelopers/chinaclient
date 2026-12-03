@@ -8,15 +8,17 @@
 
 ## Desteklenen sürümler
 
-| | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
-| --- | --- | --- | --- |
-| İstemci sürümü | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
-| Java | 25 veya üzeri | 21 veya üzeri | 21 veya üzeri |
-| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
-| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
-| Ortam | Sadece istemci | Sadece istemci | Sadece istemci |
+| | Minecraft 26.1.2 | Minecraft 1.21.11 |
+| --- | --- | --- |
+| İstemci sürümü | `2.4.5` | `2.4.5-1.21.11` |
+| Java | 25 veya üzeri | 21 veya üzeri |
+| Fabric Loader | **0.18.6** | **0.18.6** |
+| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
+| Ortam | Sadece istemci | Sadece istemci |
 
 > **Not:** Minecraft 1.21.11 desteği hâlâ aktif geliştirme aşamasındadır. En iyi deneyim için **Minecraft 26.1.2** kullanmanızı öneririz.
+>
+> **Minecraft 1.21.8 (`cnclient-fabric-2.4.5-1.21.8.jar`) erken geliştirme aşamasındadır.** Mixin metod imza uyumsuzluğu (örneğin `FogRendererMixin.setupFog` descriptor uyuşmazlığı) nedeniyle açılmayabilir ve çalışması **garanti edilmez**. Çalışan bir istemci için **Minecraft 26.1.2** veya **1.21.11** kullanın.
 Tüm hedefler **tek bir `src/` ağacından** derlenir. Sürüme özel API farkları satır içi korumalarla izole edilmiştir; eski bir kaynak ağacından kod geri getirilmez. Detaylar: [tools/multiversion/README.md](tools/multiversion/README.md) ve [sürüme özel dosya listesi](tools/multiversion/VERSION-SPECIFIC.md).
 
 ## Özellikler
@@ -53,7 +55,6 @@ Modun önerdiği isteğe bağlı entegrasyonlar: Baritone, Baritone-Meteor, ViaF
 | --- | --- |
 | 26.1.2 | `cnclient-fabric-2.4.5.jar` |
 | 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
-| 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` |
 
 İsteğe bağlı entegrasyon modları aynı `mods` klasörüne gider. cnclient JAR'ının içindeki kütüphaneler Fabric Loader tarafından yönetilir — elle çıkarmayın.
 
