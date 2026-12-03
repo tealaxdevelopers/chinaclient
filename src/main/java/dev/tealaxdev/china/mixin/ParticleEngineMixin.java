@@ -44,6 +44,16 @@ public abstract class ParticleEngineMixin {
          callback.cancel();
       }
    }
+//#if MC_1_21_8
+   // MC 1.21.8: the breaking-block crack particles live in ParticleEngine.crack
+   // (ClientLevel.addBreakingBlockEffect only exists from 1.21.11).
+   @Inject(method = "crack", at = @At("HEAD"), cancellable = true)
+   private void suppressBreakingBlockEffect(net.minecraft.core.BlockPos blockPos, net.minecraft.core.Direction face, CallbackInfo callback) {
+      if (cnclient$ParticleEngineMixin$getNoRenderModule().shouldHideBlockBreakingParticles()) {
+         callback.cancel();
+      }
+   }
+//#endif
    @Unique
    private static NoRenderModule cnclient$ParticleEngineMixin$getNoRenderModule() {
       return ClientContext.getModule(NoRenderModule.class);

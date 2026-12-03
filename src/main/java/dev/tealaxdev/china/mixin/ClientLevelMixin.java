@@ -44,6 +44,8 @@ public abstract class ClientLevelMixin {
       }
    }
 
+//#if MC_1_21_8
+//#else
    @Inject(method = "addBreakingBlockEffect", at = @At("HEAD"), cancellable = true)
    private void suppressBreakingBlockEffect(
       BlockPos blockPos, Direction face, CallbackInfo callback
@@ -52,6 +54,7 @@ public abstract class ClientLevelMixin {
          callback.cancel();
       }
    }
+//#endif
 
    @Inject(method = "addDestroyBlockEffect", at = @At("HEAD"), cancellable = true)
    private void suppressDestroyBlockEffect(

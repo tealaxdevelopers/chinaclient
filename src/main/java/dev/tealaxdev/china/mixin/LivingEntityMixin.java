@@ -438,11 +438,19 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
    }
 
    @Inject(
+//#if MC_1_21_8
+      method = "travelInFluid",
+//#else
       method = {"travelInWater", "travelInLava"},
+//#endif
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", shift = Shift.BEFORE)
    )
    private void postVehicleMovementInFluid(
+//#if MC_1_21_8
+      Vec3 travelInput, CallbackInfo callback
+//#else
       Vec3 travelInput, double movementFactor, boolean movementFlag, double verticalFactor, CallbackInfo callback
+//#endif
    ) {
       if (VehicleMoveEvent.isLocalPlayerVehicle(this)) {
          this.vehicleMoveEvent = new VehicleMoveEvent(this.getDeltaMovement());

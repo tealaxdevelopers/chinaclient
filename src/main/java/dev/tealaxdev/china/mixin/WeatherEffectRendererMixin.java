@@ -51,7 +51,11 @@ public class WeatherEffectRendererMixin implements ClientAccess {
    }
 
    @ModifyExpressionValue(
+//#if MC_1_21_8
+      method = "collectColumnInstances",
+//#else
       method = "extractRenderState",
+//#endif
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I")
    )
    private int cnclient$forceWeatherBelowSurface(int originalHeight) {

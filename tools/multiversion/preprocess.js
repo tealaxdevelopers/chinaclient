@@ -153,6 +153,15 @@ function processFile(file) {
     text = text.replace(/(float\s+\w+\s*=\s*)Mth\.(sin|cos)\(([^;]+)\);/g, '$1(float)Mth.$2($3);');
     text = text.replace(/Mth\.(sin|cos)\((?!\(float\))([A-Za-z_$][\w$.]*)\)/g, 'Mth.$1((float)$2)');
     text = text.replaceAll('ARGB.multiplyAlpha(', 'dev.tealaxdev.china.client.render.ColorUtils.scaleAlpha(');
+    // Mixin string targets use the JVM form (net/minecraft/...;), which the
+    // dotted rewrite below never touches. Rewrite them with the same table so
+    // @At(target=...) / method descriptors name the 1.21.8 classes.
+    for (const [from, to] of Object.entries(RENAMES_1218)) {
+      const slashFrom = from.replaceAll('.', '/');
+      if (!text.includes(slashFrom)) continue;
+      const slashRe = new RegExp(slashFrom.replace(/[$]/g, '\\$&') + '(?![\\w$])', 'g');
+      text = text.replace(slashRe, to.replaceAll('.', '/'));
+    }
     for (const [from, to] of Object.entries(RENAMES_1218)) {
       if (!text.includes(from)) continue;
       text = text.split(from).join(to);

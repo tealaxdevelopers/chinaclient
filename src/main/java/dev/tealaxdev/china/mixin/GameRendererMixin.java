@@ -428,6 +428,22 @@ public abstract class GameRendererMixin {
          NameProtectModule.replacementBypassed = true;
       }
    }
+
+   @org.spongepowered.asm.mixin.injection.Inject(
+      method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/world/entity/projectile/ProjectileUtil;getEntityHitResult(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;D)Lnet/minecraft/world/phys/EntityHitResult;"
+      ),
+      cancellable = true
+   )
+   private void useBlockHitWhenEntityTraceIgnored(
+      net.minecraft.world.entity.Entity entity, double blockRange, double entityRange, float partialTick, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.world.phys.HitResult> callback, @Local net.minecraft.world.phys.HitResult blockHit
+   ) {
+      if (ClientContext.getModule(dev.tealaxdev.china.client.modules.exploit.ReachModule.class).shouldIgnoreEntityTrace()) {
+         callback.setReturnValue(blockHit);
+      }
+   }
 }
 //#else
 package dev.tealaxdev.china.mixin;

@@ -156,19 +156,31 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
          .post(event);
    }
 
+//#if MC_1_21_8
+   @WrapWithCondition(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"))
+//#else
    @WrapWithCondition(method = "causeExtraKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V"))
+//#endif
    private boolean allowAttackMovementSlowdown(Player player, Vec3 movement) {
       return !sprintModule.isToggled()
          || !sprintModule.keepSetting.getValue();
    }
 
+//#if MC_1_21_8
+   @WrapWithCondition(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setSprinting(Z)V"))
+//#else
    @WrapWithCondition(method = "causeExtraKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;setSprinting(Z)V"))
+//#endif
    private boolean allowAttackSprintReset(Player player, boolean sprinting) {
       return !sprintModule.isToggled()
          || !sprintModule.keepSetting.getValue();
    }
 
+//#if MC_1_21_8
+   @WrapWithCondition(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V", ordinal = 0))
+//#else
    @WrapWithCondition(method = "causeExtraKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V"))
+//#endif
    private boolean allowSimulatedPlayerKnockback(
       LivingEntity entity, double strength, double directionX, double directionZ
    ) {
@@ -203,7 +215,11 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
       }
    }
 
+//#if MC_1_21_8
+   @Inject(method = "resetAttackStrengthTicker", at = @At("HEAD"))
+//#else
    @Inject(method = "resetOnlyAttackStrengthTicker", at = @At("HEAD"))
+//#endif
    private void resetServerAttackTicks(CallbackInfo callback) {
       this.cnclient$resetLastAttackedServer();
    }

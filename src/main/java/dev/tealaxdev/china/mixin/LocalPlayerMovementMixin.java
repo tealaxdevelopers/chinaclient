@@ -290,11 +290,17 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
       }
    }
 
+//#if MC_1_21_8
+   @ModifyExpressionValue(method = {"modifyInput", "aiStep", "canStartSprinting"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
+//#else
    @ModifyExpressionValue(method = "isSlowDueToUsingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
+//#endif
    private boolean overrideItemUseForSlowdown(boolean originalUsingItem) {
       return !(cnclient$LocalPlayerMovementMixin$getNoSlowModule().isToggled() && cnclient$LocalPlayerMovementMixin$getNoSlowModule().itemsSetting.getValue()) && originalUsingItem;
    }
 
+//#if MC_1_21_8
+//#else
    @Inject(
       method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
       at = @At(
@@ -310,6 +316,7 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
          callback.setReturnValue(blockHit);
       }
    }
+//#endif
 
    @Override
    public void sendMovementPacketsWrapper() {

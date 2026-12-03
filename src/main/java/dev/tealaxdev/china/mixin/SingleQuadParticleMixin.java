@@ -18,7 +18,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+//#if MC_1_21_8
+// MC 1.21.8: setAlpha and the alpha field are declared on Particle, not on
+// SingleQuadParticle, so the mixin must target Particle itself.
+@Mixin(net.minecraft.client.particle.Particle.class)
+//#else
 @Mixin(SingleQuadParticle.class)
+//#endif
 public class SingleQuadParticleMixin implements ParticleInitialAlpha {
 //#if MC_1_21_8
 //#else

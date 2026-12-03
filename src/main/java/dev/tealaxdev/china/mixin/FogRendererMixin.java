@@ -81,7 +81,11 @@ public abstract class FogRendererMixin {
 //#endif
    private void applyNoRenderFogSettings(
 //#if MC_1_21_11
+//#if MC_1_21_8
+      Camera camera, int renderDistance, boolean isFoggy, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<Vector4f> callback, @Local Vector4f fogColor, @Local FogData fogData
+//#else
       Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<Vector4f> callback, @Local Vector4f fogColor, @Local FogData fogData
+//#endif
 //#else
       Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<FogData> callback, @Local FogData fogData
 //#endif
@@ -123,7 +127,11 @@ public abstract class FogRendererMixin {
    @Inject(method = "setupFog", at = @At("TAIL"))
    private void updateSplitSkyFogBuffer(
 //#if MC_1_21_11
+//#if MC_1_21_8
+      Camera camera, int renderDistance, boolean isFoggy, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<Vector4f> callback
+//#else
       Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<Vector4f> callback
+//#endif
 //#else
       Camera camera, int renderDistance, DeltaTracker deltaTracker, float ignoredSetupFloat, ClientLevel level, CallbackInfoReturnable<FogData> callback
 //#endif

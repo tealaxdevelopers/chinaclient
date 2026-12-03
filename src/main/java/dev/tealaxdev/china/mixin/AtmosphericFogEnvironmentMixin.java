@@ -10,13 +10,25 @@ import net.minecraft.client.renderer.fog.environment.AtmosphericFogEnvironment;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
+//#if MC_1_21_8
+// MC 1.21.8: getBaseColor is declared on AirBasedFogEnvironment and only
+// inherited by AtmosphericFogEnvironment, so target the superclass.
+@Mixin(net.minecraft.client.renderer.fog.environment.AirBasedFogEnvironment.class)
+//#else
 @Mixin(AtmosphericFogEnvironment.class)
+//#endif
 public class AtmosphericFogEnvironmentMixin {
 
    @ModifyReturnValue(method = "getBaseColor", at = @At("RETURN"))
    private int blendConfiguredFogColor(int originalColor) {
+//#if MC_1_21_8
+      if ((Object)this instanceof AtmosphericFogEnvironment
+         && cnclient$AtmosphericFogEnvironmentMixin$getSkyboxModule().isToggled()
+         && cnclient$AtmosphericFogEnvironmentMixin$getSkyboxModule().isCurrentDimensionEnabled()) {
+//#else
       if (cnclient$AtmosphericFogEnvironmentMixin$getSkyboxModule().isToggled()
          && cnclient$AtmosphericFogEnvironmentMixin$getSkyboxModule().isCurrentDimensionEnabled()) {
+//#endif
          Color configuredColor = cnclient$AtmosphericFogEnvironmentMixin$getSkyboxModule().backgroundSetting.getValue();
          Color baseColor = new Color(originalColor, true);
          return ColorUtils.blend(
