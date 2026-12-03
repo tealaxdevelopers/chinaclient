@@ -13,7 +13,7 @@ const path = require('path');
 
 const ALL = ['26.1.2', '1.21.11', '1.21.8'];
 const GUARDS = {
-  'MC_1_21_11': new Set(['1.21.11']),
+  'MC_1_21_11': new Set(['1.21.11', '1.21.8']),
   'MC_1_21_8': new Set(['1.21.8']),
   'MC_26_1_2': new Set(['26.1.2']),
 };
