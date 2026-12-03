@@ -26,7 +26,8 @@ public class AutoLoginModule extends Module {
       this.loginSetting = this.add(new BooleanSetting("Login", true));
       this.registerSetting = this.add(new BooleanSetting("Register", true));
       this.passwordSetting = this.add(new StringSetting("Password", ""));
-      this.passwordSetting.setExcludedFromPresets(true);
+      // Şifre asla diske yazılmamalı: hem yerel configten hem de paylaşılan presetlerden dışla.
+      this.passwordSetting.setExcludedFromConfig(true);
       this.messageTimer = new ElapsedTimer();
    }
 

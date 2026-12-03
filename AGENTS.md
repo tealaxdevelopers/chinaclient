@@ -2,7 +2,7 @@ projede araştirma ve ziyatet etme örnek kodlara bakma özelligin var örnekler
 
 ayrica ben izin verip demedigim sürece var olan modülün aynı işlevi ama baska kod baska isim modül olarak ekleme salaklık yapma var olanı güncelle geliştir 
 
-hesaplama gibi şeyleri geliştirip düzenlerken sequentialthinking aracini kullan
+hesaplama gibi şeyleri geliştirip düzenlerken @sequential-thinking aracini kullan
 
 
 ## Çalışan Modüle Dikkatli davran dokunacaksan önce baglantılı tüm dosyaları referans olarak oku dokunayim derken sikme 
@@ -10,3 +10,6 @@ hesaplama gibi şeyleri geliştirip düzenlerken sequentialthinking aracini kull
 
 
 
+oldstring newstring sacmaligi yüzünden edit tool fail yersen read tool ile tamamen oku ve dogru şekilde tekrar dene
+olay CRLF
+dilek bytecode'u okuyarak çözüm bulabilirsin

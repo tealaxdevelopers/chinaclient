@@ -4,7 +4,6 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.movement.NoSlowModule;
 import dev.tealaxdev.china.client.modules.render.XrayModule;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -28,13 +27,12 @@ public class BlockMixin {
          && XrayModule.getInstance()
             .shouldHideUnselectedBlocks()) {
          callback.cancel();
-         callback.setReturnValue(
-            XrayModule.getInstance()
-               .shouldRenderBlock(
-                  BlockPos.ZERO,
-                  blockState.getBlock()
-               )
-         );
+         var xray = XrayModule.getInstance();
+         // shouldRenderFace has no block position; skip the position-dependent
+         // bypass neighbor check (hasNonOccludingNeighbor) and decide purely
+         // from the whitelist filter so blocks are not wrongly culled.
+         boolean shouldRender = xray.shouldRenderBlockByFilter(blockState.getBlock());
+         callback.setReturnValue(shouldRender);
       }
    }
 

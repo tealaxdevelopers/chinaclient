@@ -9,7 +9,6 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -41,12 +40,12 @@ public class ItemBlockRenderTypesMixin {
          && !xrayModule.alphaSetting
             .isAtMinimum()
          && !xrayModule.alphaSetting
-            .isAtMaximum()
-         && !xrayModule.shouldRenderBlock(
-            BlockPos.ZERO,
-            blockState.getBlock()
-         )) {
-         callback.setReturnValue(ChunkSectionLayer.TRANSLUCENT);
+            .isAtMaximum()) {
+         // getChunkRenderType has no block position; skip the position-dependent
+         // bypass neighbor check and decide purely from the whitelist filter.
+         if (!xrayModule.shouldRenderBlockByFilter(blockState.getBlock())) {
+            callback.setReturnValue(ChunkSectionLayer.TRANSLUCENT);
+         }
       }
    }
 }

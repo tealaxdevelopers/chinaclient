@@ -84,6 +84,23 @@ public class XrayModule extends Module {
       return this.hasNonOccludingNeighbor(position);
    }
 
+   /**
+    * Whitelist-only filtre kontrolu. Blok pozisyonu bilinmiyorsa (orn.
+    * Block.shouldRenderFace) bypass komsu denetimi atlanir ve sadece
+    * whitelist eslesmesi sure filtrelenir.
+    */
+   public boolean shouldRenderBlockByFilter(Block block) {
+      if (block == null || this.isWorldUnavailable()) {
+         return false;
+      }
+      ListFilterMode mode = this.selectionSetting.getValue();
+      if (mode.isAny()) {
+         return true;
+      }
+      Setting<Set<Block>> blocks = this.blocksSetting;
+      return ListFilterMode.matches(mode, block, blocks);
+   }
+
    public boolean shouldHideUnselectedBlocks() {
       Setting<Integer> alpha = this.alphaSetting;
       if (!alpha.isAtMaximum()) {

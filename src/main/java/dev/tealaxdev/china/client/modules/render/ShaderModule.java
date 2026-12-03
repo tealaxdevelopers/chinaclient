@@ -67,9 +67,9 @@ import org.joml.Quaternionf;
 
 public class ShaderModule extends Module {
 
-   private static NameTagsModule nameTagsModule = (NameTagsModule)ClientContext.getModule(NameTagsModule.class);
-   private static FreecamModule freecamModule = (FreecamModule)ClientContext.getModule(FreecamModule.class);
-   private static NoRenderModule noRenderModule = (NoRenderModule)ClientContext.getModule(NoRenderModule.class);
+   private static NameTagsModule nameTagsModule;
+   private static FreecamModule freecamModule;
+   private static NoRenderModule noRenderModule;
    public final Setting<ShaderChoice> shaderSetting;
    private final Setting<Integer> rangeSetting;
    public final Setting<Float> fadeSetting;
@@ -308,8 +308,8 @@ public class ShaderModule extends Module {
       Entity entity = target.entity();
       if (entity != null) {
          NoRenderModule noRenderForToggle = noRenderModule;
-         if (noRenderForToggle.isToggled()) {
-            Boolean noClusterEnabled = noRenderModule.noClusterSetting.getValue();
+         if (noRenderForToggle != null && noRenderForToggle.isToggled()) {
+            Boolean noClusterEnabled = noRenderForToggle.noClusterSetting.getValue();
             if (noClusterEnabled) {
                Vec3 playerPositionValue = ClientAccess.cnclientMinecraft.player.position();
                Vec3 entityPosition = entity.position();
@@ -317,7 +317,7 @@ public class ShaderModule extends Module {
                float entityWidth = entity.getBbWidth();
                if (distance <= entityWidth && entity != ClientAccess.cnclientMinecraft.player) {
                   float distanceFraction = (float)(distance / entityWidth);
-                  float rawClusterAlphaPercent = (noRenderModule.clusterAlphaSetting.getValue()).intValue();
+                  float rawClusterAlphaPercent = (noRenderForToggle.clusterAlphaSetting.getValue()).intValue();
 
                   float clusterAlpha = rawClusterAlphaPercent / 255.0F;
 
@@ -437,7 +437,7 @@ public class ShaderModule extends Module {
       boolean detachedView = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).isDetached();
       if (!detachedView) {
          FreecamModule freecamForToggle = freecamModule;
-         detachedView = freecamForToggle.isToggled();
+         detachedView = freecamForToggle != null && freecamForToggle.isToggled();
       }
 
       if (entity instanceof Player) {
@@ -701,9 +701,9 @@ public class ShaderModule extends Module {
    private static NameTagsModule nameTagsModule;
    private static FreecamModule freecamModule;
    private static NoRenderModule noRenderModule;
+//#endif
    private static final Comparator<RenderTargetEntry> DISTANCE_COMPARATOR =
       Comparator.comparingDouble(RenderTargetEntry::negativeDistanceSquared);
-//#endif
    public final Setting<ShaderChoice> shaderSetting;
    private final Setting<Integer> rangeSetting;
    public final Setting<Float> fadeSetting;
@@ -1064,8 +1064,8 @@ public class ShaderModule extends Module {
       Entity entity = target.entity();
       if (entity != null) {
          NoRenderModule noRenderForToggle = noRenderModule;
-         if (noRenderForToggle.isToggled()) {
-            Boolean noClusterEnabled = noRenderModule.noClusterSetting.getValue();
+         if (noRenderForToggle != null && noRenderForToggle.isToggled()) {
+            Boolean noClusterEnabled = noRenderForToggle.noClusterSetting.getValue();
             if (noClusterEnabled) {
                Vec3 playerPositionValue = ClientAccess.cnclientMinecraft.player.position();
                Vec3 entityPosition = entity.position();
@@ -1073,7 +1073,7 @@ public class ShaderModule extends Module {
                float entityWidth = entity.getBbWidth();
                if (distance <= entityWidth && entity != ClientAccess.cnclientMinecraft.player) {
                   float distanceFraction = (float)(distance / entityWidth);
-                  float rawClusterAlphaPercent = (noRenderModule.clusterAlphaSetting.getValue()).intValue();
+                  float rawClusterAlphaPercent = (noRenderForToggle.clusterAlphaSetting.getValue()).intValue();
 
                   float clusterAlpha = rawClusterAlphaPercent / 255.0F;
 
@@ -1200,7 +1200,7 @@ public class ShaderModule extends Module {
       boolean detachedView = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).isDetached();
       if (!detachedView) {
          FreecamModule freecamForToggle = freecamModule;
-         detachedView = freecamForToggle.isToggled();
+         detachedView = freecamForToggle != null && freecamForToggle.isToggled();
       }
 
       if (entity instanceof Player) {
