@@ -1,0 +1,46 @@
+Compiled from "BaseSpawner.java"
+public abstract class net.minecraft.world.level.BaseSpawner {
+  private static final org.slf4j.Logger LOGGER;
+  public static final java.lang.String SPAWN_DATA_TAG;
+  private static final int EVENT_SPAWN;
+  private static final int DEFAULT_SPAWN_DELAY;
+  private static final int DEFAULT_MIN_SPAWN_DELAY;
+  private static final int DEFAULT_MAX_SPAWN_DELAY;
+  private static final int DEFAULT_SPAWN_COUNT;
+  private static final int DEFAULT_MAX_NEARBY_ENTITIES;
+  private static final int DEFAULT_REQUIRED_PLAYER_RANGE;
+  private static final int DEFAULT_SPAWN_RANGE;
+  private int spawnDelay;
+  private net.minecraft.util.random.WeightedList<net.minecraft.world.level.SpawnData> spawnPotentials;
+  private net.minecraft.world.level.SpawnData nextSpawnData;
+  private double spin;
+  private double oSpin;
+  private int minSpawnDelay;
+  private int maxSpawnDelay;
+  private int spawnCount;
+  private net.minecraft.world.entity.Entity displayEntity;
+  private int maxNearbyEntities;
+  private int requiredPlayerRange;
+  private int spawnRange;
+  public net.minecraft.world.level.BaseSpawner();
+  public void setEntityId(net.minecraft.world.entity.EntityType<?>, net.minecraft.world.level.Level, net.minecraft.util.RandomSource, net.minecraft.core.BlockPos);
+  private boolean isNearPlayer(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  public void clientTick(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  public void serverTick(net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos);
+  private void delay(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  public void load(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.storage.ValueInput);
+  public void save(net.minecraft.world.level.storage.ValueOutput);
+  public net.minecraft.world.entity.Entity getOrCreateDisplayEntity(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  public boolean onEventTriggered(net.minecraft.world.level.Level, int);
+  protected void setNextSpawnData(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.SpawnData);
+  private net.minecraft.world.level.SpawnData getOrCreateNextSpawnData(net.minecraft.world.level.Level, net.minecraft.util.RandomSource, net.minecraft.core.BlockPos);
+  public abstract void broadcastEvent(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int);
+  public double getSpin();
+  public double getoSpin();
+  private net.minecraft.util.random.WeightedList method_67391();
+  private void method_67390(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.SpawnData);
+  private void method_33356(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.SpawnData);
+  private static net.minecraft.world.entity.Entity method_18085(net.minecraft.world.phys.Vec3, net.minecraft.world.entity.Entity);
+  private net.minecraft.world.phys.Vec3 method_67676(net.minecraft.core.BlockPos, net.minecraft.util.RandomSource);
+  static {};
+}

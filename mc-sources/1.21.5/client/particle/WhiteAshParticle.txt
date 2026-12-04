@@ -1,0 +1,5 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.particle.WhiteAshParticle extends net.minecraft.client.particle.BaseAshSmokeParticle {
+  private static final int COLOR_RGB24;
+  protected net.minecraft.client.particle.WhiteAshParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double, double, double, double, float, net.minecraft.client.particle.SpriteSet);
+}

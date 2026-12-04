@@ -1,0 +1,23 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData {
+  private static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, java.util.Map<net.minecraft.world.level.levelgen.Heightmap$Types, long[]>> HEIGHTMAPS_STREAM_CODEC;
+  private static final int TWO_MEGABYTES;
+  private final java.util.Map<net.minecraft.world.level.levelgen.Heightmap$Types, long[]> heightmaps;
+  private final byte[] buffer;
+  private final java.util.List<net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo> blockEntitiesData;
+  public net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData(net.minecraft.world.level.chunk.LevelChunk);
+  public net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData(net.minecraft.network.RegistryFriendlyByteBuf, int, int);
+  public void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  private static int calculateChunkSize(net.minecraft.world.level.chunk.LevelChunk);
+  private io.netty.buffer.ByteBuf getWriteBuffer();
+  public static void extractChunkData(net.minecraft.network.FriendlyByteBuf, net.minecraft.world.level.chunk.LevelChunk);
+  public java.util.function.Consumer<net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput> getBlockEntitiesTagsConsumer(int, int);
+  private void getBlockEntitiesTags(net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput, int, int);
+  public net.minecraft.network.FriendlyByteBuf getReadBuffer();
+  public java.util.Map<net.minecraft.world.level.levelgen.Heightmap$Types, long[]> getHeightmaps();
+  private void lambda$getBlockEntitiesTagsConsumer$3(int, int, net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput);
+  private static long[] lambda$new$2(java.util.Map$Entry);
+  private static boolean lambda$new$1(java.util.Map$Entry);
+  private static java.util.Map lambda$static$0(int);
+  static {};
+}

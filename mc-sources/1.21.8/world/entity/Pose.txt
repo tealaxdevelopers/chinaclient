@@ -1,0 +1,31 @@
+Compiled from "Pose.java"
+public final class net.minecraft.world.entity.Pose extends java.lang.Enum<net.minecraft.world.entity.Pose> {
+  public static final net.minecraft.world.entity.Pose STANDING;
+  public static final net.minecraft.world.entity.Pose FALL_FLYING;
+  public static final net.minecraft.world.entity.Pose SLEEPING;
+  public static final net.minecraft.world.entity.Pose SWIMMING;
+  public static final net.minecraft.world.entity.Pose SPIN_ATTACK;
+  public static final net.minecraft.world.entity.Pose CROUCHING;
+  public static final net.minecraft.world.entity.Pose LONG_JUMPING;
+  public static final net.minecraft.world.entity.Pose DYING;
+  public static final net.minecraft.world.entity.Pose CROAKING;
+  public static final net.minecraft.world.entity.Pose USING_TONGUE;
+  public static final net.minecraft.world.entity.Pose SITTING;
+  public static final net.minecraft.world.entity.Pose ROARING;
+  public static final net.minecraft.world.entity.Pose SNIFFING;
+  public static final net.minecraft.world.entity.Pose EMERGING;
+  public static final net.minecraft.world.entity.Pose DIGGING;
+  public static final net.minecraft.world.entity.Pose SLIDING;
+  public static final net.minecraft.world.entity.Pose SHOOTING;
+  public static final net.minecraft.world.entity.Pose INHALING;
+  public static final java.util.function.IntFunction<net.minecraft.world.entity.Pose> BY_ID;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.Pose> STREAM_CODEC;
+  private final int id;
+  private static final net.minecraft.world.entity.Pose[] $VALUES;
+  public static net.minecraft.world.entity.Pose[] values();
+  public static net.minecraft.world.entity.Pose valueOf(java.lang.String);
+  private net.minecraft.world.entity.Pose(int);
+  public int id();
+  private static net.minecraft.world.entity.Pose[] $values();
+  static {};
+}

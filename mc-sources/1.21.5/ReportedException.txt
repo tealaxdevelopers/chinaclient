@@ -1,0 +1,8 @@
+Compiled from "SourceFile"
+public class net.minecraft.ReportedException extends java.lang.RuntimeException {
+  private final net.minecraft.CrashReport report;
+  public net.minecraft.ReportedException(net.minecraft.CrashReport);
+  public net.minecraft.CrashReport getReport();
+  public java.lang.Throwable getCause();
+  public java.lang.String getMessage();
+}

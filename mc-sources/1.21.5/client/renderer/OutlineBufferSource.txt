@@ -1,0 +1,13 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.OutlineBufferSource implements net.minecraft.client.renderer.MultiBufferSource {
+  private final net.minecraft.client.renderer.MultiBufferSource$BufferSource bufferSource;
+  private final net.minecraft.client.renderer.MultiBufferSource$BufferSource outlineBufferSource;
+  private int teamR;
+  private int teamG;
+  private int teamB;
+  private int teamA;
+  public net.minecraft.client.renderer.OutlineBufferSource(net.minecraft.client.renderer.MultiBufferSource$BufferSource);
+  public com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
+  public void setColor(int, int, int, int);
+  public void endOutlineBatch();
+}

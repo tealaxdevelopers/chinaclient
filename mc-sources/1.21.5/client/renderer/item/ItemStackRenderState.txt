@@ -1,0 +1,16 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.item.ItemStackRenderState {
+  net.minecraft.world.item.ItemDisplayContext displayContext;
+  private int activeLayerCount;
+  private net.minecraft.client.renderer.item.ItemStackRenderState$LayerRenderState[] layers;
+  public net.minecraft.client.renderer.item.ItemStackRenderState();
+  public void ensureCapacity(int);
+  public net.minecraft.client.renderer.item.ItemStackRenderState$LayerRenderState newLayer();
+  public void clear();
+  private net.minecraft.client.renderer.item.ItemStackRenderState$LayerRenderState firstLayer();
+  public boolean isEmpty();
+  public boolean usesBlockLight();
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite pickParticleIcon(net.minecraft.util.RandomSource);
+  public void visitExtents(java.util.function.Consumer<org.joml.Vector3fc>);
+  public void render(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int, int);
+}

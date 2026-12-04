@@ -1,0 +1,31 @@
+Compiled from "ChatScreen.java"
+public class net.minecraft.client.gui.screens.ChatScreen extends net.minecraft.client.gui.screens.Screen {
+  public static final double MOUSE_SCROLL_SPEED;
+  private static final net.minecraft.network.chat.Component USAGE_TEXT;
+  private static final int TOOLTIP_MAX_WIDTH;
+  private java.lang.String historyBuffer;
+  private int historyPos;
+  protected net.minecraft.client.gui.components.EditBox input;
+  private java.lang.String initial;
+  net.minecraft.client.gui.components.CommandSuggestions commandSuggestions;
+  public net.minecraft.client.gui.screens.ChatScreen(java.lang.String);
+  protected void init();
+  protected void setInitialFocus();
+  public void resize(net.minecraft.client.Minecraft, int, int);
+  public void removed();
+  private void onEdited(java.lang.String);
+  public boolean keyPressed(int, int, int);
+  public boolean mouseScrolled(double, double, double, double);
+  public boolean mouseClicked(double, double, int);
+  protected void insertText(java.lang.String, boolean);
+  public void moveInHistory(int);
+  public void render(net.minecraft.client.gui.GuiGraphics, int, int, float);
+  public void renderBackground(net.minecraft.client.gui.GuiGraphics, int, int, float);
+  public boolean isPauseScreen();
+  private void setChatLine(java.lang.String);
+  protected void updateNarrationState(net.minecraft.client.gui.narration.NarrationElementOutput);
+  private net.minecraft.network.chat.Style getComponentStyleAt(double, double);
+  public void handleChatInput(java.lang.String, boolean);
+  public java.lang.String normalizeChatMessage(java.lang.String);
+  static {};
+}

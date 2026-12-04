@@ -1,0 +1,17 @@
+Compiled from "ServerboundRecipeBookChangeSettingsPacket.java"
+public class net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ServerGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket> STREAM_CODEC;
+  private final net.minecraft.world.inventory.RecipeBookType bookType;
+  private final boolean isOpen;
+  private final boolean isFiltering;
+  public net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket(net.minecraft.world.inventory.RecipeBookType, boolean, boolean);
+  private net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ServerboundRecipeBookChangeSettingsPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ServerGamePacketListener);
+  public net.minecraft.world.inventory.RecipeBookType getBookType();
+  public boolean isOpen();
+  public boolean isFiltering();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

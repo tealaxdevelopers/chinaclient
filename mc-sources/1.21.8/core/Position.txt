@@ -1,0 +1,6 @@
+Compiled from "Position.java"
+public interface net.minecraft.core.Position {
+  public abstract double x();
+  public abstract double y();
+  public abstract double z();
+}

@@ -1,0 +1,38 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.item.component.CustomData {
+  private static final org.slf4j.Logger LOGGER;
+  public static final net.minecraft.world.item.component.CustomData EMPTY;
+  private static final java.lang.String TYPE_TAG;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.item.component.CustomData> CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.item.component.CustomData> CODEC_WITH_ID;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.item.component.CustomData> STREAM_CODEC;
+  private final net.minecraft.nbt.CompoundTag tag;
+  private net.minecraft.world.item.component.CustomData(net.minecraft.nbt.CompoundTag);
+  public static net.minecraft.world.item.component.CustomData of(net.minecraft.nbt.CompoundTag);
+  public boolean matchedBy(net.minecraft.nbt.CompoundTag);
+  public static void update(net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.CustomData>, net.minecraft.world.item.ItemStack, java.util.function.Consumer<net.minecraft.nbt.CompoundTag>);
+  public static void set(net.minecraft.core.component.DataComponentType<net.minecraft.world.item.component.CustomData>, net.minecraft.world.item.ItemStack, net.minecraft.nbt.CompoundTag);
+  public net.minecraft.world.item.component.CustomData update(java.util.function.Consumer<net.minecraft.nbt.CompoundTag>);
+  public net.minecraft.resources.ResourceLocation parseEntityId();
+  public <T> T parseEntityType(net.minecraft.core.HolderLookup$Provider, net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>);
+  public void loadInto(net.minecraft.world.entity.Entity);
+  public boolean loadInto(net.minecraft.world.level.block.entity.BlockEntity, net.minecraft.core.HolderLookup$Provider);
+  public <T> com.mojang.serialization.DataResult<net.minecraft.world.item.component.CustomData> update(com.mojang.serialization.DynamicOps<net.minecraft.nbt.Tag>, com.mojang.serialization.MapEncoder<T>, T);
+  public <T> com.mojang.serialization.DataResult<T> read(com.mojang.serialization.MapDecoder<T>);
+  public <T> com.mojang.serialization.DataResult<T> read(com.mojang.serialization.DynamicOps<net.minecraft.nbt.Tag>, com.mojang.serialization.MapDecoder<T>);
+  public int size();
+  public boolean isEmpty();
+  public net.minecraft.nbt.CompoundTag copyTag();
+  public boolean contains(java.lang.String);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public java.lang.String toString();
+  public net.minecraft.nbt.CompoundTag getUnsafe();
+  private static net.minecraft.world.item.component.CustomData lambda$update$5(net.minecraft.nbt.Tag);
+  private static java.util.Optional lambda$parseEntityType$4(net.minecraft.resources.ResourceKey, net.minecraft.resources.ResourceLocation, net.minecraft.core.HolderLookup$RegistryLookup);
+  private static net.minecraft.nbt.CompoundTag lambda$static$3(net.minecraft.world.item.component.CustomData);
+  private static com.mojang.serialization.DataResult lambda$static$2(net.minecraft.world.item.component.CustomData);
+  private static java.lang.String lambda$static$1(net.minecraft.world.item.component.CustomData);
+  private static net.minecraft.nbt.CompoundTag lambda$static$0(net.minecraft.world.item.component.CustomData);
+  static {};
+}

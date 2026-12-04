@@ -1,0 +1,13 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.inventory.RecipeBookType extends java.lang.Enum<net.minecraft.world.inventory.RecipeBookType> {
+  public static final net.minecraft.world.inventory.RecipeBookType CRAFTING;
+  public static final net.minecraft.world.inventory.RecipeBookType FURNACE;
+  public static final net.minecraft.world.inventory.RecipeBookType BLAST_FURNACE;
+  public static final net.minecraft.world.inventory.RecipeBookType SMOKER;
+  private static final net.minecraft.world.inventory.RecipeBookType[] $VALUES;
+  public static net.minecraft.world.inventory.RecipeBookType[] values();
+  public static net.minecraft.world.inventory.RecipeBookType valueOf(java.lang.String);
+  private net.minecraft.world.inventory.RecipeBookType();
+  private static net.minecraft.world.inventory.RecipeBookType[] $values();
+  static {};
+}

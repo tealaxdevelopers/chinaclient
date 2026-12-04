@@ -1,0 +1,12 @@
+Compiled from "SourceFile"
+public final class net.minecraft.client.renderer.item.ItemStackRenderState$FoilType extends java.lang.Enum<net.minecraft.client.renderer.item.ItemStackRenderState$FoilType> {
+  public static final net.minecraft.client.renderer.item.ItemStackRenderState$FoilType NONE;
+  public static final net.minecraft.client.renderer.item.ItemStackRenderState$FoilType STANDARD;
+  public static final net.minecraft.client.renderer.item.ItemStackRenderState$FoilType SPECIAL;
+  private static final net.minecraft.client.renderer.item.ItemStackRenderState$FoilType[] $VALUES;
+  public static net.minecraft.client.renderer.item.ItemStackRenderState$FoilType[] values();
+  public static net.minecraft.client.renderer.item.ItemStackRenderState$FoilType valueOf(java.lang.String);
+  private net.minecraft.client.renderer.item.ItemStackRenderState$FoilType();
+  private static net.minecraft.client.renderer.item.ItemStackRenderState$FoilType[] $values();
+  static {};
+}

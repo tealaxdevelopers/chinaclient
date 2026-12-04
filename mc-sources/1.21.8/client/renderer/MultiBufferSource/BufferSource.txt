@@ -1,0 +1,13 @@
+Compiled from "MultiBufferSource.java"
+public class net.minecraft.client.renderer.MultiBufferSource$BufferSource implements net.minecraft.client.renderer.MultiBufferSource {
+  protected final com.mojang.blaze3d.vertex.ByteBufferBuilder sharedBuffer;
+  protected final java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder> fixedBuffers;
+  protected final java.util.Map<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder> startedBuilders;
+  protected net.minecraft.client.renderer.RenderType lastSharedType;
+  protected net.minecraft.client.renderer.MultiBufferSource$BufferSource(com.mojang.blaze3d.vertex.ByteBufferBuilder, java.util.SequencedMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>);
+  public com.mojang.blaze3d.vertex.VertexConsumer getBuffer(net.minecraft.client.renderer.RenderType);
+  public void endLastBatch();
+  public void endBatch();
+  public void endBatch(net.minecraft.client.renderer.RenderType);
+  private void endBatch(net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.BufferBuilder);
+}

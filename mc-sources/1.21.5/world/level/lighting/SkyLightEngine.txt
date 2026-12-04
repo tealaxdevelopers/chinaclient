@@ -1,0 +1,25 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.level.lighting.SkyLightEngine extends net.minecraft.world.level.lighting.LightEngine<net.minecraft.world.level.lighting.SkyLightSectionStorage$SkyDataLayerStorageMap, net.minecraft.world.level.lighting.SkyLightSectionStorage> {
+  private static final long REMOVE_TOP_SKY_SOURCE_ENTRY;
+  private static final long REMOVE_SKY_SOURCE_ENTRY;
+  private static final long ADD_SKY_SOURCE_ENTRY;
+  private final net.minecraft.core.BlockPos$MutableBlockPos mutablePos;
+  private final net.minecraft.world.level.lighting.ChunkSkyLightSources emptyChunkSources;
+  public net.minecraft.world.level.lighting.SkyLightEngine(net.minecraft.world.level.chunk.LightChunkGetter);
+  protected net.minecraft.world.level.lighting.SkyLightEngine(net.minecraft.world.level.chunk.LightChunkGetter, net.minecraft.world.level.lighting.SkyLightSectionStorage);
+  private static boolean isSourceLevel(int);
+  private int getLowestSourceY(int, int, int);
+  private net.minecraft.world.level.lighting.ChunkSkyLightSources getChunkSources(int, int);
+  protected void checkNode(long);
+  private void updateSourcesInColumn(int, int, int);
+  private void removeSourcesBelow(int, int, int, int);
+  private void addSourcesAbove(int, int, int, int);
+  protected void propagateIncrease(long, long, int);
+  protected void propagateDecrease(long, long);
+  private int countEmptySectionsBelowIfAtBorder(long);
+  private void propagateFromEmptySections(long, net.minecraft.core.Direction, int, boolean, int);
+  private static boolean crossedSectionEdge(net.minecraft.core.Direction, int, int);
+  public void setLightEnabled(net.minecraft.world.level.ChunkPos, boolean);
+  public void propagateLightSources(net.minecraft.world.level.ChunkPos);
+  static {};
+}

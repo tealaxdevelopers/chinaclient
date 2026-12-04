@@ -1,0 +1,13 @@
+Compiled from "EquipmentLayerRenderer.java"
+public class net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer {
+  private static final int NO_LAYER_COLOR;
+  private final net.minecraft.client.resources.model.EquipmentAssetManager equipmentAssets;
+  private final java.util.function.Function<net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer$LayerTextureKey, net.minecraft.resources.ResourceLocation> layerTextureLookup;
+  private final java.util.function.Function<net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer$TrimSpriteKey, net.minecraft.client.renderer.texture.TextureAtlasSprite> trimSpriteLookup;
+  public net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer(net.minecraft.client.resources.model.EquipmentAssetManager, net.minecraft.client.renderer.texture.TextureAtlas);
+  public void renderLayers(net.minecraft.client.resources.model.EquipmentClientInfo$LayerType, net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.EquipmentAsset>, net.minecraft.client.model.Model, net.minecraft.world.item.ItemStack, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int);
+  public void renderLayers(net.minecraft.client.resources.model.EquipmentClientInfo$LayerType, net.minecraft.resources.ResourceKey<net.minecraft.world.item.equipment.EquipmentAsset>, net.minecraft.client.model.Model, net.minecraft.world.item.ItemStack, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int, net.minecraft.resources.ResourceLocation);
+  private static int getColorForLayer(net.minecraft.client.resources.model.EquipmentClientInfo$Layer, int);
+  private static net.minecraft.client.renderer.texture.TextureAtlasSprite method_64080(net.minecraft.client.renderer.texture.TextureAtlas, net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer$TrimSpriteKey);
+  private static net.minecraft.resources.ResourceLocation method_64079(net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer$LayerTextureKey);
+}

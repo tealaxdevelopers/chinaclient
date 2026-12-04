@@ -1,0 +1,25 @@
+Compiled from "HoneyBlock.java"
+public class net.minecraft.world.level.block.HoneyBlock extends net.minecraft.world.level.block.HalfTransparentBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.HoneyBlock> CODEC;
+  private static final double SLIDE_STARTS_WHEN_VERTICAL_SPEED_IS_AT_LEAST;
+  private static final double MIN_FALL_SPEED_TO_BE_CONSIDERED_SLIDING;
+  private static final double THROTTLE_SLIDE_SPEED_TO;
+  private static final int SLIDE_ADVANCEMENT_CHECK_INTERVAL;
+  private static final net.minecraft.world.phys.shapes.VoxelShape SHAPE;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.HoneyBlock> codec();
+  public net.minecraft.world.level.block.HoneyBlock(net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  private static boolean doesEntityDoHoneyBlockSlideEffects(net.minecraft.world.entity.Entity);
+  protected net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  public void fallOn(net.minecraft.world.level.Level, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, net.minecraft.world.entity.Entity, double);
+  protected void entityInside(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.entity.Entity, net.minecraft.world.entity.InsideBlockEffectApplier);
+  private static double getOldDeltaY(double);
+  private static double getNewDeltaY(double);
+  private boolean isSlidingDown(net.minecraft.core.BlockPos, net.minecraft.world.entity.Entity);
+  private void maybeDoSlideAchievement(net.minecraft.world.entity.Entity, net.minecraft.core.BlockPos);
+  private void doSlideMovement(net.minecraft.world.entity.Entity);
+  private void maybeDoSlideEffects(net.minecraft.world.level.Level, net.minecraft.world.entity.Entity);
+  public static void showSlideParticles(net.minecraft.world.entity.Entity);
+  public static void showJumpParticles(net.minecraft.world.entity.Entity);
+  private static void showParticles(net.minecraft.world.entity.Entity, int);
+  static {};
+}

@@ -1,0 +1,29 @@
+Compiled from "Holder.java"
+public class net.minecraft.core.Holder$Reference<T> implements net.minecraft.core.Holder<T> {
+  private final net.minecraft.core.HolderOwner<T> owner;
+  private java.util.Set<net.minecraft.tags.TagKey<T>> tags;
+  private final net.minecraft.core.Holder$Reference$Type type;
+  private net.minecraft.resources.ResourceKey<T> key;
+  private T value;
+  protected net.minecraft.core.Holder$Reference(net.minecraft.core.Holder$Reference$Type, net.minecraft.core.HolderOwner<T>, net.minecraft.resources.ResourceKey<T>, T);
+  public static <T> net.minecraft.core.Holder$Reference<T> createStandAlone(net.minecraft.core.HolderOwner<T>, net.minecraft.resources.ResourceKey<T>);
+  public static <T> net.minecraft.core.Holder$Reference<T> createIntrusive(net.minecraft.core.HolderOwner<T>, T);
+  public net.minecraft.resources.ResourceKey<T> key();
+  public T value();
+  public boolean is(net.minecraft.resources.ResourceLocation);
+  public boolean is(net.minecraft.resources.ResourceKey<T>);
+  private java.util.Set<net.minecraft.tags.TagKey<T>> boundTags();
+  public boolean is(net.minecraft.tags.TagKey<T>);
+  public boolean is(net.minecraft.core.Holder<T>);
+  public boolean is(java.util.function.Predicate<net.minecraft.resources.ResourceKey<T>>);
+  public boolean canSerializeIn(net.minecraft.core.HolderOwner<T>);
+  public com.mojang.datafixers.util.Either<net.minecraft.resources.ResourceKey<T>, T> unwrap();
+  public java.util.Optional<net.minecraft.resources.ResourceKey<T>> unwrapKey();
+  public net.minecraft.core.Holder$Kind kind();
+  public boolean isBound();
+  void bindKey(net.minecraft.resources.ResourceKey<T>);
+  protected void bindValue(T);
+  void bindTags(java.util.Collection<net.minecraft.tags.TagKey<T>>);
+  public java.util.stream.Stream<net.minecraft.tags.TagKey<T>> tags();
+  public java.lang.String toString();
+}

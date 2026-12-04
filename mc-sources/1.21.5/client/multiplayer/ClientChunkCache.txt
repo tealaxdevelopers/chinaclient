@@ -1,0 +1,27 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.multiplayer.ClientChunkCache extends net.minecraft.world.level.chunk.ChunkSource {
+  static final org.slf4j.Logger LOGGER;
+  private final net.minecraft.world.level.chunk.LevelChunk emptyChunk;
+  private final net.minecraft.world.level.lighting.LevelLightEngine lightEngine;
+  volatile net.minecraft.client.multiplayer.ClientChunkCache$Storage storage;
+  final net.minecraft.client.multiplayer.ClientLevel level;
+  public net.minecraft.client.multiplayer.ClientChunkCache(net.minecraft.client.multiplayer.ClientLevel, int);
+  public net.minecraft.world.level.lighting.LevelLightEngine getLightEngine();
+  private static boolean isValidChunk(net.minecraft.world.level.chunk.LevelChunk, int, int);
+  public void drop(net.minecraft.world.level.ChunkPos);
+  public net.minecraft.world.level.chunk.LevelChunk getChunk(int, int, net.minecraft.world.level.chunk.status.ChunkStatus, boolean);
+  public net.minecraft.world.level.BlockGetter getLevel();
+  public void replaceBiomes(int, int, net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.world.level.chunk.LevelChunk replaceWithPacketData(int, int, net.minecraft.network.FriendlyByteBuf, java.util.Map<net.minecraft.world.level.levelgen.Heightmap$Types, long[]>, java.util.function.Consumer<net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityTagOutput>);
+  public void tick(java.util.function.BooleanSupplier, boolean);
+  public void updateViewCenter(int, int);
+  public void updateViewRadius(int);
+  private static int calculateStorageRange(int);
+  public java.lang.String gatherStats();
+  public int getLoadedChunksCount();
+  public void onLightUpdate(net.minecraft.world.level.LightLayer, net.minecraft.core.SectionPos);
+  public it.unimi.dsi.fastutil.longs.LongOpenHashSet getLoadedEmptySections();
+  public void onSectionEmptinessChanged(int, int, int, boolean);
+  public net.minecraft.world.level.chunk.ChunkAccess getChunk(int, int, net.minecraft.world.level.chunk.status.ChunkStatus, boolean);
+  static {};
+}

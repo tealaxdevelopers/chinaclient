@@ -1,0 +1,17 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.particle.FireworkParticles$Starter extends net.minecraft.client.particle.NoRenderParticle {
+  private static final double[][] CREEPER_PARTICLE_COORDS;
+  private static final double[][] STAR_PARTICLE_COORDS;
+  private int life;
+  private final net.minecraft.client.particle.ParticleEngine engine;
+  private final java.util.List<net.minecraft.world.item.component.FireworkExplosion> explosions;
+  private boolean twinkleDelay;
+  public net.minecraft.client.particle.FireworkParticles$Starter(net.minecraft.client.multiplayer.ClientLevel, double, double, double, double, double, double, net.minecraft.client.particle.ParticleEngine, java.util.List<net.minecraft.world.item.component.FireworkExplosion>);
+  public void tick();
+  private boolean isFarAwayFromCamera();
+  private void createParticle(double, double, double, double, double, double, it.unimi.dsi.fastutil.ints.IntList, it.unimi.dsi.fastutil.ints.IntList, boolean, boolean);
+  private void createParticleBall(double, int, it.unimi.dsi.fastutil.ints.IntList, it.unimi.dsi.fastutil.ints.IntList, boolean, boolean);
+  private void createParticleShape(double, double[][], it.unimi.dsi.fastutil.ints.IntList, it.unimi.dsi.fastutil.ints.IntList, boolean, boolean, boolean);
+  private void createParticleBurst(it.unimi.dsi.fastutil.ints.IntList, it.unimi.dsi.fastutil.ints.IntList, boolean, boolean);
+  static {};
+}

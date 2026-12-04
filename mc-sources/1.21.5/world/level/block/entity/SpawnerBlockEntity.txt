@@ -1,0 +1,15 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.level.block.entity.SpawnerBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity implements net.minecraft.world.level.Spawner {
+  private final net.minecraft.world.level.BaseSpawner spawner;
+  public net.minecraft.world.level.block.entity.SpawnerBlockEntity(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  protected void loadAdditional(net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider);
+  protected void saveAdditional(net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider);
+  public static void clientTick(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.entity.SpawnerBlockEntity);
+  public static void serverTick(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.entity.SpawnerBlockEntity);
+  public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket();
+  public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup$Provider);
+  public boolean triggerEvent(int, int);
+  public void setEntityId(net.minecraft.world.entity.EntityType<?>, net.minecraft.util.RandomSource);
+  public net.minecraft.world.level.BaseSpawner getSpawner();
+  public net.minecraft.network.protocol.Packet getUpdatePacket();
+}

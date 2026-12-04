@@ -1,0 +1,34 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.game.ClientboundGameEventPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundGameEventPacket> STREAM_CODEC;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type NO_RESPAWN_BLOCK_AVAILABLE;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type START_RAINING;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type STOP_RAINING;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type CHANGE_GAME_MODE;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type WIN_GAME;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type DEMO_EVENT;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type PLAY_ARROW_HIT_SOUND;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type RAIN_LEVEL_CHANGE;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type THUNDER_LEVEL_CHANGE;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type PUFFER_FISH_STING;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type GUARDIAN_ELDER_EFFECT;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type IMMEDIATE_RESPAWN;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type LIMITED_CRAFTING;
+  public static final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type LEVEL_CHUNKS_LOAD_START;
+  public static final int DEMO_PARAM_INTRO;
+  public static final int DEMO_PARAM_HINT_1;
+  public static final int DEMO_PARAM_HINT_2;
+  public static final int DEMO_PARAM_HINT_3;
+  public static final int DEMO_PARAM_HINT_4;
+  private final net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type event;
+  private final float param;
+  public net.minecraft.network.protocol.game.ClientboundGameEventPacket(net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type, float);
+  private net.minecraft.network.protocol.game.ClientboundGameEventPacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundGameEventPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public net.minecraft.network.protocol.game.ClientboundGameEventPacket$Type getEvent();
+  public float getParam();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

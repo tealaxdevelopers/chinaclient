@@ -1,0 +1,11 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.entity.state.ArmedEntityRenderState extends net.minecraft.client.renderer.entity.state.LivingEntityRenderState {
+  public net.minecraft.world.entity.HumanoidArm mainArm;
+  public net.minecraft.client.model.HumanoidModel$ArmPose rightArmPose;
+  public final net.minecraft.client.renderer.item.ItemStackRenderState rightHandItem;
+  public net.minecraft.client.model.HumanoidModel$ArmPose leftArmPose;
+  public final net.minecraft.client.renderer.item.ItemStackRenderState leftHandItem;
+  public net.minecraft.client.renderer.entity.state.ArmedEntityRenderState();
+  public net.minecraft.client.renderer.item.ItemStackRenderState getMainHandItem();
+  public static void extractArmedEntityRenderState(net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.ArmedEntityRenderState, net.minecraft.client.renderer.item.ItemModelResolver);
+}

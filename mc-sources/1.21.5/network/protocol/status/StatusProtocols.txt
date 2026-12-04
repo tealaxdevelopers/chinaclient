@@ -1,0 +1,12 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.status.StatusProtocols {
+  public static final net.minecraft.network.protocol.SimpleUnboundProtocol<net.minecraft.network.protocol.status.ServerStatusPacketListener, io.netty.buffer.ByteBuf> SERVERBOUND_TEMPLATE;
+  public static final net.minecraft.network.ProtocolInfo<net.minecraft.network.protocol.status.ServerStatusPacketListener> SERVERBOUND;
+  public static final net.minecraft.network.protocol.SimpleUnboundProtocol<net.minecraft.network.protocol.status.ClientStatusPacketListener, net.minecraft.network.FriendlyByteBuf> CLIENTBOUND_TEMPLATE;
+  public static final net.minecraft.network.ProtocolInfo<net.minecraft.network.protocol.status.ClientStatusPacketListener> CLIENTBOUND;
+  public net.minecraft.network.protocol.status.StatusProtocols();
+  private static void lambda$static$2(net.minecraft.network.protocol.ProtocolInfoBuilder);
+  private static io.netty.buffer.ByteBuf lambda$static$1(io.netty.buffer.ByteBuf);
+  private static void lambda$static$0(net.minecraft.network.protocol.ProtocolInfoBuilder);
+  static {};
+}

@@ -1,0 +1,18 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.level.block.entity.BarrelBlockEntity extends net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity {
+  private net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> items;
+  private final net.minecraft.world.level.block.entity.ContainerOpenersCounter openersCounter;
+  public net.minecraft.world.level.block.entity.BarrelBlockEntity(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  protected void saveAdditional(net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider);
+  protected void loadAdditional(net.minecraft.nbt.CompoundTag, net.minecraft.core.HolderLookup$Provider);
+  public int getContainerSize();
+  protected net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> getItems();
+  protected void setItems(net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack>);
+  protected net.minecraft.network.chat.Component getDefaultName();
+  protected net.minecraft.world.inventory.AbstractContainerMenu createMenu(int, net.minecraft.world.entity.player.Inventory);
+  public void startOpen(net.minecraft.world.entity.player.Player);
+  public void stopOpen(net.minecraft.world.entity.player.Player);
+  public void recheckOpen();
+  void updateBlockState(net.minecraft.world.level.block.state.BlockState, boolean);
+  void playSound(net.minecraft.world.level.block.state.BlockState, net.minecraft.sounds.SoundEvent);
+}

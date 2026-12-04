@@ -1,0 +1,13 @@
+Compiled from "ClientboundSelectAdvancementsTabPacket.java"
+public class net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket> STREAM_CODEC;
+  private final net.minecraft.resources.ResourceLocation tab;
+  public net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket(net.minecraft.resources.ResourceLocation);
+  private net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundSelectAdvancementsTabPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public net.minecraft.resources.ResourceLocation getTab();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

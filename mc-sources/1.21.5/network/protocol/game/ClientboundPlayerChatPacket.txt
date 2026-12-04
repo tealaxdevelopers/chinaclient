@@ -1,0 +1,31 @@
+Compiled from "SourceFile"
+public final class net.minecraft.network.protocol.game.ClientboundPlayerChatPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  private final int globalIndex;
+  private final java.util.UUID sender;
+  private final int index;
+  private final net.minecraft.network.chat.MessageSignature signature;
+  private final net.minecraft.network.chat.SignedMessageBody$Packed body;
+  private final net.minecraft.network.chat.Component unsignedContent;
+  private final net.minecraft.network.chat.FilterMask filterMask;
+  private final net.minecraft.network.chat.ChatType$Bound chatType;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundPlayerChatPacket> STREAM_CODEC;
+  private net.minecraft.network.protocol.game.ClientboundPlayerChatPacket(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.game.ClientboundPlayerChatPacket(int, java.util.UUID, int, net.minecraft.network.chat.MessageSignature, net.minecraft.network.chat.SignedMessageBody$Packed, net.minecraft.network.chat.Component, net.minecraft.network.chat.FilterMask, net.minecraft.network.chat.ChatType$Bound);
+  private void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundPlayerChatPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public boolean isSkippable();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int globalIndex();
+  public java.util.UUID sender();
+  public int index();
+  public net.minecraft.network.chat.MessageSignature signature();
+  public net.minecraft.network.chat.SignedMessageBody$Packed body();
+  public net.minecraft.network.chat.Component unsignedContent();
+  public net.minecraft.network.chat.FilterMask filterMask();
+  public net.minecraft.network.chat.ChatType$Bound chatType();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

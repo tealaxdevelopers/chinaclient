@@ -1,0 +1,19 @@
+Compiled from "MultiPackResourceManager.java"
+public class net.minecraft.server.packs.resources.MultiPackResourceManager implements net.minecraft.server.packs.resources.CloseableResourceManager {
+  private static final org.slf4j.Logger LOGGER;
+  private final java.util.Map<java.lang.String, net.minecraft.server.packs.resources.FallbackResourceManager> namespacedManagers;
+  private final java.util.List<net.minecraft.server.packs.PackResources> packs;
+  public net.minecraft.server.packs.resources.MultiPackResourceManager(net.minecraft.server.packs.PackType, java.util.List<net.minecraft.server.packs.PackResources>);
+  private net.minecraft.server.packs.resources.ResourceFilterSection getPackFilterSection(net.minecraft.server.packs.PackResources);
+  public java.util.Set<java.lang.String> getNamespaces();
+  public java.util.Optional<net.minecraft.server.packs.resources.Resource> getResource(net.minecraft.resources.ResourceLocation);
+  public java.util.List<net.minecraft.server.packs.resources.Resource> getResourceStack(net.minecraft.resources.ResourceLocation);
+  public java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.server.packs.resources.Resource> listResources(java.lang.String, java.util.function.Predicate<net.minecraft.resources.ResourceLocation>);
+  public java.util.Map<net.minecraft.resources.ResourceLocation, java.util.List<net.minecraft.server.packs.resources.Resource>> listResourceStacks(java.lang.String, java.util.function.Predicate<net.minecraft.resources.ResourceLocation>);
+  private static void checkTrailingDirectoryPath(java.lang.String);
+  public java.util.stream.Stream<net.minecraft.server.packs.PackResources> listPacks();
+  public void close();
+  private static boolean method_41276(net.minecraft.server.packs.resources.ResourceFilterSection, net.minecraft.resources.ResourceLocation);
+  private static java.util.stream.Stream method_41275(net.minecraft.server.packs.PackType, net.minecraft.server.packs.PackResources);
+  static {};
+}

@@ -1,0 +1,17 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.entity.EndCrystalRenderer extends net.minecraft.client.renderer.entity.EntityRenderer<net.minecraft.world.entity.boss.enderdragon.EndCrystal, net.minecraft.client.renderer.entity.state.EndCrystalRenderState> {
+  private static final net.minecraft.resources.ResourceLocation END_CRYSTAL_LOCATION;
+  private static final net.minecraft.client.renderer.RenderType RENDER_TYPE;
+  private final net.minecraft.client.model.EndCrystalModel model;
+  public net.minecraft.client.renderer.entity.EndCrystalRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context);
+  public void render(net.minecraft.client.renderer.entity.state.EndCrystalRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int);
+  public static float getY(float);
+  public net.minecraft.client.renderer.entity.state.EndCrystalRenderState createRenderState();
+  public void extractRenderState(net.minecraft.world.entity.boss.enderdragon.EndCrystal, net.minecraft.client.renderer.entity.state.EndCrystalRenderState, float);
+  public boolean shouldRender(net.minecraft.world.entity.boss.enderdragon.EndCrystal, net.minecraft.client.renderer.culling.Frustum, double, double, double);
+  public void extractRenderState(net.minecraft.world.entity.Entity, net.minecraft.client.renderer.entity.state.EntityRenderState, float);
+  public net.minecraft.client.renderer.entity.state.EntityRenderState createRenderState();
+  public void render(net.minecraft.client.renderer.entity.state.EntityRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int);
+  public boolean shouldRender(net.minecraft.world.entity.Entity, net.minecraft.client.renderer.culling.Frustum, double, double, double);
+  static {};
+}

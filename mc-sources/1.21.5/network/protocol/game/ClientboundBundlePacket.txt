@@ -1,0 +1,7 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.game.ClientboundBundlePacket extends net.minecraft.network.protocol.BundlePacket<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public net.minecraft.network.protocol.game.ClientboundBundlePacket(java.lang.Iterable<net.minecraft.network.protocol.Packet<? super net.minecraft.network.protocol.game.ClientGamePacketListener>>);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundBundlePacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public void handle(net.minecraft.network.PacketListener);
+}

@@ -1,0 +1,8 @@
+Compiled from "SourceFile"
+public interface net.minecraft.client.multiplayer.resolver.ResolvedServerAddress {
+  public abstract java.lang.String getHostName();
+  public abstract java.lang.String getHostIp();
+  public abstract int getPort();
+  public abstract java.net.InetSocketAddress asInetSocketAddress();
+  public static net.minecraft.client.multiplayer.resolver.ResolvedServerAddress from(java.net.InetSocketAddress);
+}

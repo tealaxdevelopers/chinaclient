@@ -1,0 +1,17 @@
+Compiled from "SourceFile"
+public final class net.minecraft.server.packs.PackLocationInfo extends java.lang.Record {
+  private final java.lang.String id;
+  private final net.minecraft.network.chat.Component title;
+  private final net.minecraft.server.packs.repository.PackSource source;
+  private final java.util.Optional<net.minecraft.server.packs.repository.KnownPack> knownPackInfo;
+  public net.minecraft.server.packs.PackLocationInfo(java.lang.String, net.minecraft.network.chat.Component, net.minecraft.server.packs.repository.PackSource, java.util.Optional<net.minecraft.server.packs.repository.KnownPack>);
+  public net.minecraft.network.chat.Component createChatLink(boolean, net.minecraft.network.chat.Component);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.lang.String id();
+  public net.minecraft.network.chat.Component title();
+  public net.minecraft.server.packs.repository.PackSource source();
+  public java.util.Optional<net.minecraft.server.packs.repository.KnownPack> knownPackInfo();
+  private net.minecraft.network.chat.Style lambda$createChatLink$0(boolean, net.minecraft.network.chat.Component, net.minecraft.network.chat.Style);
+}

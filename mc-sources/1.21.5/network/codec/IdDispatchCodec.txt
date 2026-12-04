@@ -1,0 +1,13 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.codec.IdDispatchCodec<B extends io.netty.buffer.ByteBuf, V, T> implements net.minecraft.network.codec.StreamCodec<B, V> {
+  private static final int UNKNOWN_TYPE;
+  private final java.util.function.Function<V, ? extends T> typeGetter;
+  private final java.util.List<net.minecraft.network.codec.IdDispatchCodec$Entry<B, V, T>> byId;
+  private final it.unimi.dsi.fastutil.objects.Object2IntMap<T> toId;
+  net.minecraft.network.codec.IdDispatchCodec(java.util.function.Function<V, ? extends T>, java.util.List<net.minecraft.network.codec.IdDispatchCodec$Entry<B, V, T>>, it.unimi.dsi.fastutil.objects.Object2IntMap<T>);
+  public V decode(B);
+  public void encode(B, V);
+  public static <B extends io.netty.buffer.ByteBuf, V, T> net.minecraft.network.codec.IdDispatchCodec$Builder<B, V, T> builder(java.util.function.Function<V, ? extends T>);
+  public void encode(java.lang.Object, java.lang.Object);
+  public java.lang.Object decode(java.lang.Object);
+}

@@ -1,0 +1,21 @@
+Compiled from "ModelBlockRenderer.java"
+public class net.minecraft.client.renderer.block.ModelBlockRenderer {
+  private static final net.minecraft.core.Direction[] DIRECTIONS;
+  private final net.minecraft.client.color.block.BlockColors blockColors;
+  private static final int CACHE_SIZE;
+  static final java.lang.ThreadLocal<net.minecraft.client.renderer.block.ModelBlockRenderer$Cache> CACHE;
+  public net.minecraft.client.renderer.block.ModelBlockRenderer(net.minecraft.client.color.block.BlockColors);
+  public void tesselateBlock(net.minecraft.world.level.BlockAndTintGetter, java.util.List<net.minecraft.client.renderer.block.model.BlockModelPart>, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, boolean, int);
+  private static boolean shouldRenderFace(net.minecraft.world.level.BlockAndTintGetter, net.minecraft.world.level.block.state.BlockState, boolean, net.minecraft.core.Direction, net.minecraft.core.BlockPos);
+  public void tesselateWithAO(net.minecraft.world.level.BlockAndTintGetter, java.util.List<net.minecraft.client.renderer.block.model.BlockModelPart>, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, boolean, int);
+  public void tesselateWithoutAO(net.minecraft.world.level.BlockAndTintGetter, java.util.List<net.minecraft.client.renderer.block.model.BlockModelPart>, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, boolean, int);
+  private void renderModelFaceAO(net.minecraft.world.level.BlockAndTintGetter, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, java.util.List<net.minecraft.client.renderer.block.model.BakedQuad>, net.minecraft.client.renderer.block.ModelBlockRenderer$AmbientOcclusionRenderStorage, int);
+  private void putQuadData(net.minecraft.world.level.BlockAndTintGetter, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, com.mojang.blaze3d.vertex.VertexConsumer, com.mojang.blaze3d.vertex.PoseStack$Pose, net.minecraft.client.renderer.block.model.BakedQuad, net.minecraft.client.renderer.block.ModelBlockRenderer$CommonRenderStorage, int);
+  private static void calculateShape(net.minecraft.world.level.BlockAndTintGetter, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, int[], net.minecraft.core.Direction, net.minecraft.client.renderer.block.ModelBlockRenderer$CommonRenderStorage);
+  private void renderModelFaceFlat(net.minecraft.world.level.BlockAndTintGetter, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.BlockPos, int, int, boolean, com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, java.util.List<net.minecraft.client.renderer.block.model.BakedQuad>, net.minecraft.client.renderer.block.ModelBlockRenderer$CommonRenderStorage);
+  public static void renderModel(com.mojang.blaze3d.vertex.PoseStack$Pose, com.mojang.blaze3d.vertex.VertexConsumer, net.minecraft.client.renderer.block.model.BlockStateModel, float, float, float, int, int);
+  private static void renderQuadList(com.mojang.blaze3d.vertex.PoseStack$Pose, com.mojang.blaze3d.vertex.VertexConsumer, float, float, float, java.util.List<net.minecraft.client.renderer.block.model.BakedQuad>, int, int);
+  public static void enableCaching();
+  public static void clearCache();
+  static {};
+}

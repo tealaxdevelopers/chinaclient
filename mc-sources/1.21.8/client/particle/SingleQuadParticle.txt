@@ -1,0 +1,17 @@
+Compiled from "SingleQuadParticle.java"
+public abstract class net.minecraft.client.particle.SingleQuadParticle extends net.minecraft.client.particle.Particle {
+  protected float quadSize;
+  protected net.minecraft.client.particle.SingleQuadParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double);
+  protected net.minecraft.client.particle.SingleQuadParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double, double, double, double);
+  public net.minecraft.client.particle.SingleQuadParticle$FacingCameraMode getFacingCameraMode();
+  public void render(com.mojang.blaze3d.vertex.VertexConsumer, net.minecraft.client.Camera, float);
+  protected void renderRotatedQuad(com.mojang.blaze3d.vertex.VertexConsumer, net.minecraft.client.Camera, org.joml.Quaternionf, float);
+  protected void renderRotatedQuad(com.mojang.blaze3d.vertex.VertexConsumer, org.joml.Quaternionf, float, float, float, float);
+  private void renderVertex(com.mojang.blaze3d.vertex.VertexConsumer, org.joml.Quaternionf, float, float, float, float, float, float, float, float, int);
+  public float getQuadSize(float);
+  public net.minecraft.client.particle.Particle scale(float);
+  protected abstract float getU0();
+  protected abstract float getU1();
+  protected abstract float getV0();
+  protected abstract float getV1();
+}

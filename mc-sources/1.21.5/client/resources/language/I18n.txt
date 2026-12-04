@@ -1,0 +1,9 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.resources.language.I18n {
+  private static volatile net.minecraft.locale.Language language;
+  private net.minecraft.client.resources.language.I18n();
+  static void setLanguage(net.minecraft.locale.Language);
+  public static java.lang.String get(java.lang.String, java.lang.Object...);
+  public static boolean exists(java.lang.String);
+  static {};
+}

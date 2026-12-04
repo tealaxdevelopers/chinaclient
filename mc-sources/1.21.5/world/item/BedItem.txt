@@ -1,0 +1,5 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.item.BedItem extends net.minecraft.world.item.BlockItem {
+  public net.minecraft.world.item.BedItem(net.minecraft.world.level.block.Block, net.minecraft.world.item.Item$Properties);
+  protected boolean placeBlock(net.minecraft.world.item.context.BlockPlaceContext, net.minecraft.world.level.block.state.BlockState);
+}

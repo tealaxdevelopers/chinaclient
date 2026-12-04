@@ -1,0 +1,36 @@
+Compiled from "LiquidBlock.java"
+public class net.minecraft.world.level.block.LiquidBlock extends net.minecraft.world.level.block.Block implements net.minecraft.world.level.block.BucketPickup {
+  private static final com.mojang.serialization.Codec<net.minecraft.world.level.material.FlowingFluid> FLOWING_FLUID;
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.LiquidBlock> CODEC;
+  public static final net.minecraft.world.level.block.state.properties.IntegerProperty LEVEL;
+  protected final net.minecraft.world.level.material.FlowingFluid fluid;
+  private final java.util.List<net.minecraft.world.level.material.FluidState> stateCache;
+  public static final net.minecraft.world.phys.shapes.VoxelShape SHAPE_STABLE;
+  public static final com.google.common.collect.ImmutableList<net.minecraft.core.Direction> POSSIBLE_FLOW_DIRECTIONS;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.LiquidBlock> codec();
+  protected net.minecraft.world.level.block.LiquidBlock(net.minecraft.world.level.material.FlowingFluid, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  protected net.minecraft.world.phys.shapes.VoxelShape getCollisionShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  protected boolean isRandomlyTicking(net.minecraft.world.level.block.state.BlockState);
+  protected void randomTick(net.minecraft.world.level.block.state.BlockState, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.util.RandomSource);
+  protected boolean propagatesSkylightDown(net.minecraft.world.level.block.state.BlockState);
+  protected boolean isPathfindable(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.pathfinder.PathComputationType);
+  protected net.minecraft.world.level.material.FluidState getFluidState(net.minecraft.world.level.block.state.BlockState);
+  protected boolean skipRendering(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.state.BlockState, net.minecraft.core.Direction);
+  protected net.minecraft.world.level.block.RenderShape getRenderShape(net.minecraft.world.level.block.state.BlockState);
+  protected java.util.List<net.minecraft.world.item.ItemStack> getDrops(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.storage.loot.LootParams$Builder);
+  protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  protected void onPlace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, boolean);
+  protected net.minecraft.world.level.block.state.BlockState updateShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.world.level.ScheduledTickAccess, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.util.RandomSource);
+  protected void neighborChanged(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.Block, net.minecraft.world.level.redstone.Orientation, boolean);
+  private boolean shouldSpreadLiquid(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  private void fizz(net.minecraft.world.level.LevelAccessor, net.minecraft.core.BlockPos);
+  protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition$Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>);
+  public net.minecraft.world.item.ItemStack pickupBlock(net.minecraft.world.entity.LivingEntity, net.minecraft.world.level.LevelAccessor, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public java.util.Optional<net.minecraft.sounds.SoundEvent> getPickupSound();
+  private static com.mojang.datafixers.kinds.App method_54027(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static net.minecraft.world.level.material.FlowingFluid method_54028(net.minecraft.world.level.block.LiquidBlock);
+  private static net.minecraft.world.level.material.Fluid method_54029(net.minecraft.world.level.material.FlowingFluid);
+  private static com.mojang.serialization.DataResult method_54030(net.minecraft.world.level.material.Fluid);
+  private static java.lang.String method_54031(net.minecraft.world.level.material.Fluid);
+  static {};
+}

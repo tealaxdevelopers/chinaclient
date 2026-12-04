@@ -1,0 +1,24 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.entity.player.Abilities {
+  private static final boolean DEFAULT_INVULNERABLE;
+  private static final boolean DEFAULY_FLYING;
+  private static final boolean DEFAULT_MAY_FLY;
+  private static final boolean DEFAULT_INSTABUILD;
+  private static final boolean DEFAULT_MAY_BUILD;
+  private static final float DEFAULT_FLYING_SPEED;
+  private static final float DEFAULT_WALKING_SPEED;
+  public boolean invulnerable;
+  public boolean flying;
+  public boolean mayfly;
+  public boolean instabuild;
+  public boolean mayBuild;
+  private float flyingSpeed;
+  private float walkingSpeed;
+  public net.minecraft.world.entity.player.Abilities();
+  public void addSaveData(net.minecraft.nbt.CompoundTag);
+  public void loadSaveData(net.minecraft.nbt.CompoundTag);
+  public float getFlyingSpeed();
+  public void setFlyingSpeed(float);
+  public float getWalkingSpeed();
+  public void setWalkingSpeed(float);
+}

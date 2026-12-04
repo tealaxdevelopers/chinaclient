@@ -1,0 +1,23 @@
+Compiled from "RegistryDataCollector.java"
+public class net.minecraft.client.multiplayer.RegistryDataCollector {
+  private net.minecraft.client.multiplayer.RegistryDataCollector$ContentsCollector contentsCollector;
+  private net.minecraft.client.multiplayer.RegistryDataCollector$TagCollector tagCollector;
+  public net.minecraft.client.multiplayer.RegistryDataCollector();
+  public void appendContents(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, java.util.List<net.minecraft.core.RegistrySynchronization$PackedRegistryEntry>);
+  public void appendTags(java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.minecraft.tags.TagNetworkSerialization$NetworkPayload>);
+  private static <T> net.minecraft.core.Registry$PendingTags<T> resolveRegistryTags(net.minecraft.core.RegistryAccess$Frozen, net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<? extends T>>, net.minecraft.tags.TagNetworkSerialization$NetworkPayload);
+  private net.minecraft.core.RegistryAccess loadNewElementsAndTags(net.minecraft.server.packs.resources.ResourceProvider, net.minecraft.client.multiplayer.RegistryDataCollector$ContentsCollector, boolean);
+  private static void addCrashDetails(net.minecraft.CrashReport, java.util.Map<net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.minecraft.resources.RegistryDataLoader$NetworkedRegistryData>, java.util.List<net.minecraft.core.Registry$PendingTags<?>>);
+  private void loadOnlyTags(net.minecraft.client.multiplayer.RegistryDataCollector$TagCollector, net.minecraft.core.RegistryAccess$Frozen, boolean);
+  public net.minecraft.core.RegistryAccess$Frozen collectGameRegistries(net.minecraft.server.packs.resources.ResourceProvider, net.minecraft.core.RegistryAccess$Frozen, boolean);
+  private static void method_62161(boolean, net.minecraft.core.RegistryAccess$Frozen, net.minecraft.resources.ResourceKey, net.minecraft.tags.TagNetworkSerialization$NetworkPayload);
+  private static java.lang.String method_64900(java.util.List) throws java.lang.Exception;
+  private static java.lang.String method_64902(net.minecraft.core.Registry$PendingTags);
+  private static net.minecraft.resources.ResourceLocation method_64906(net.minecraft.core.Registry$PendingTags);
+  private static java.lang.String method_64905(java.util.Map) throws java.lang.Exception;
+  private static java.lang.String method_64901(java.util.Map$Entry);
+  private static net.minecraft.resources.ResourceLocation method_64904(java.util.Map$Entry);
+  private static void method_62159(java.util.Map, boolean, java.util.List, net.minecraft.core.RegistryAccess$Frozen, net.minecraft.resources.ResourceKey, net.minecraft.tags.TagNetworkSerialization$NetworkPayload);
+  private static net.minecraft.resources.RegistryDataLoader$NetworkedRegistryData method_62156(net.minecraft.tags.TagNetworkSerialization$NetworkPayload, net.minecraft.resources.ResourceKey, net.minecraft.resources.RegistryDataLoader$NetworkedRegistryData);
+  private static void method_62158(java.util.Map, net.minecraft.resources.ResourceKey, java.util.List);
+}

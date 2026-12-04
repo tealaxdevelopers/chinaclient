@@ -1,0 +1,23 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket> STREAM_CODEC;
+  private final int containerId;
+  private final net.minecraft.world.item.trading.MerchantOffers offers;
+  private final int villagerLevel;
+  private final int villagerXp;
+  private final boolean showProgress;
+  private final boolean canRestock;
+  public net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket(int, net.minecraft.world.item.trading.MerchantOffers, int, int, boolean, boolean);
+  private net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket(net.minecraft.network.RegistryFriendlyByteBuf);
+  private void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundMerchantOffersPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public int getContainerId();
+  public net.minecraft.world.item.trading.MerchantOffers getOffers();
+  public int getVillagerLevel();
+  public int getVillagerXp();
+  public boolean showProgress();
+  public boolean canRestock();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

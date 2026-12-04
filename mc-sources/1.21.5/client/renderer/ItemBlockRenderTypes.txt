@@ -1,0 +1,16 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.ItemBlockRenderTypes {
+  private static final java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.client.renderer.RenderType> TYPE_BY_BLOCK;
+  private static final java.util.Map<net.minecraft.world.level.material.Fluid, net.minecraft.client.renderer.RenderType> TYPE_BY_FLUID;
+  private static boolean renderCutout;
+  public net.minecraft.client.renderer.ItemBlockRenderTypes();
+  public static net.minecraft.client.renderer.RenderType getChunkRenderType(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.client.renderer.RenderType getMovingBlockRenderType(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.client.renderer.RenderType getRenderType(net.minecraft.world.level.block.state.BlockState);
+  public static net.minecraft.client.renderer.RenderType getRenderType(net.minecraft.world.item.ItemStack);
+  public static net.minecraft.client.renderer.RenderType getRenderLayer(net.minecraft.world.level.material.FluidState);
+  public static void setFancy(boolean);
+  private static void lambda$static$1(java.util.HashMap);
+  private static void lambda$static$0(java.util.HashMap);
+  static {};
+}

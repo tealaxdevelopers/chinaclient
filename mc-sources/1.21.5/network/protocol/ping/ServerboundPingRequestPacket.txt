@@ -1,0 +1,13 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.ping.ServerboundPingRequestPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.ping.ServerPingPacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.network.protocol.ping.ServerboundPingRequestPacket> STREAM_CODEC;
+  private final long time;
+  public net.minecraft.network.protocol.ping.ServerboundPingRequestPacket(long);
+  private net.minecraft.network.protocol.ping.ServerboundPingRequestPacket(io.netty.buffer.ByteBuf);
+  private void write(io.netty.buffer.ByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.ping.ServerboundPingRequestPacket> type();
+  public void handle(net.minecraft.network.protocol.ping.ServerPingPacketListener);
+  public long getTime();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

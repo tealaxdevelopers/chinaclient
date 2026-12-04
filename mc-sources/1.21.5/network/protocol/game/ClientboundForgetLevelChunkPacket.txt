@@ -1,0 +1,16 @@
+Compiled from "SourceFile"
+public final class net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket extends java.lang.Record implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  private final net.minecraft.world.level.ChunkPos pos;
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket> STREAM_CODEC;
+  private net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket(net.minecraft.world.level.ChunkPos);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.world.level.ChunkPos pos();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

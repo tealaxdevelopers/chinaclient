@@ -1,0 +1,34 @@
+Compiled from "DecoratedPotBlockEntity.java"
+public class net.minecraft.world.level.block.entity.DecoratedPotBlockEntity extends net.minecraft.world.level.block.entity.BlockEntity implements net.minecraft.world.RandomizableContainer,net.minecraft.world.ticks.ContainerSingleItem$BlockContainerSingleItem {
+  public static final java.lang.String TAG_SHERDS;
+  public static final java.lang.String TAG_ITEM;
+  public static final int EVENT_POT_WOBBLES;
+  public long wobbleStartedAtTick;
+  public net.minecraft.world.level.block.entity.DecoratedPotBlockEntity$WobbleStyle lastWobbleStyle;
+  private net.minecraft.world.level.block.entity.PotDecorations decorations;
+  private net.minecraft.world.item.ItemStack item;
+  protected net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> lootTable;
+  protected long lootTableSeed;
+  public net.minecraft.world.level.block.entity.DecoratedPotBlockEntity(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  protected void saveAdditional(net.minecraft.world.level.storage.ValueOutput);
+  protected void loadAdditional(net.minecraft.world.level.storage.ValueInput);
+  public net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket getUpdatePacket();
+  public net.minecraft.nbt.CompoundTag getUpdateTag(net.minecraft.core.HolderLookup$Provider);
+  public net.minecraft.core.Direction getDirection();
+  public net.minecraft.world.level.block.entity.PotDecorations getDecorations();
+  public static net.minecraft.world.item.ItemStack createDecoratedPotItem(net.minecraft.world.level.block.entity.PotDecorations);
+  public net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable> getLootTable();
+  public void setLootTable(net.minecraft.resources.ResourceKey<net.minecraft.world.level.storage.loot.LootTable>);
+  public long getLootTableSeed();
+  public void setLootTableSeed(long);
+  protected void collectImplicitComponents(net.minecraft.core.component.DataComponentMap$Builder);
+  protected void applyImplicitComponents(net.minecraft.core.component.DataComponentGetter);
+  public void removeComponentsFromTag(net.minecraft.world.level.storage.ValueOutput);
+  public net.minecraft.world.item.ItemStack getTheItem();
+  public net.minecraft.world.item.ItemStack splitTheItem(int);
+  public void setTheItem(net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.level.block.entity.BlockEntity getContainerBlockEntity();
+  public void wobble(net.minecraft.world.level.block.entity.DecoratedPotBlockEntity$WobbleStyle);
+  public boolean triggerEvent(int, int);
+  public net.minecraft.network.protocol.Packet getUpdatePacket();
+}

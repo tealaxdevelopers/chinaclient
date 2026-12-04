@@ -1,0 +1,18 @@
+Compiled from "SourceFile"
+public abstract class net.minecraft.client.player.AbstractClientPlayer extends net.minecraft.world.entity.player.Player {
+  private net.minecraft.client.multiplayer.PlayerInfo playerInfo;
+  protected net.minecraft.world.phys.Vec3 deltaMovementOnPreviousTick;
+  public float elytraRotX;
+  public float elytraRotY;
+  public float elytraRotZ;
+  public final net.minecraft.client.multiplayer.ClientLevel clientLevel;
+  public float walkDistO;
+  public float walkDist;
+  public net.minecraft.client.player.AbstractClientPlayer(net.minecraft.client.multiplayer.ClientLevel, com.mojang.authlib.GameProfile);
+  public net.minecraft.world.level.GameType gameMode();
+  protected net.minecraft.client.multiplayer.PlayerInfo getPlayerInfo();
+  public void tick();
+  public net.minecraft.world.phys.Vec3 getDeltaMovementLerped(float);
+  public net.minecraft.client.resources.PlayerSkin getSkin();
+  public float getFieldOfViewModifier(boolean, float);
+}

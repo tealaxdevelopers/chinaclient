@@ -1,0 +1,10 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.status.ServerboundStatusRequestPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.status.ServerStatusPacketListener> {
+  public static final net.minecraft.network.protocol.status.ServerboundStatusRequestPacket INSTANCE;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.network.protocol.status.ServerboundStatusRequestPacket> STREAM_CODEC;
+  private net.minecraft.network.protocol.status.ServerboundStatusRequestPacket();
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.status.ServerboundStatusRequestPacket> type();
+  public void handle(net.minecraft.network.protocol.status.ServerStatusPacketListener);
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

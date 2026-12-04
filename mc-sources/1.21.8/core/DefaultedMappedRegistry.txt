@@ -1,0 +1,16 @@
+Compiled from "DefaultedMappedRegistry.java"
+public class net.minecraft.core.DefaultedMappedRegistry<T> extends net.minecraft.core.MappedRegistry<T> implements net.minecraft.core.DefaultedRegistry<T> {
+  private final net.minecraft.resources.ResourceLocation defaultKey;
+  private net.minecraft.core.Holder$Reference<T> defaultValue;
+  public net.minecraft.core.DefaultedMappedRegistry(java.lang.String, net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<T>>, com.mojang.serialization.Lifecycle, boolean);
+  public net.minecraft.core.Holder$Reference<T> register(net.minecraft.resources.ResourceKey<T>, T, net.minecraft.core.RegistrationInfo);
+  public int getId(T);
+  public net.minecraft.resources.ResourceLocation getKey(T);
+  public T getValue(net.minecraft.resources.ResourceLocation);
+  public java.util.Optional<T> getOptional(net.minecraft.resources.ResourceLocation);
+  public java.util.Optional<net.minecraft.core.Holder$Reference<T>> getAny();
+  public T byId(int);
+  public java.util.Optional<net.minecraft.core.Holder$Reference<T>> getRandom(net.minecraft.util.RandomSource);
+  public net.minecraft.resources.ResourceLocation getDefaultKey();
+  private java.util.Optional method_40219();
+}

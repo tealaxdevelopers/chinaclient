@@ -1,0 +1,8 @@
+Compiled from "InsideBlockEffectApplier.java"
+public interface net.minecraft.world.entity.InsideBlockEffectApplier {
+  public static final net.minecraft.world.entity.InsideBlockEffectApplier NOOP;
+  public abstract void apply(net.minecraft.world.entity.InsideBlockEffectType);
+  public abstract void runBefore(net.minecraft.world.entity.InsideBlockEffectType, java.util.function.Consumer<net.minecraft.world.entity.Entity>);
+  public abstract void runAfter(net.minecraft.world.entity.InsideBlockEffectType, java.util.function.Consumer<net.minecraft.world.entity.Entity>);
+  static {};
+}

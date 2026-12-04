@@ -1,0 +1,6 @@
+Compiled from "SourceFile"
+public interface net.minecraft.client.multiplayer.resolver.AddressCheck {
+  public abstract boolean isAllowed(net.minecraft.client.multiplayer.resolver.ResolvedServerAddress);
+  public abstract boolean isAllowed(net.minecraft.client.multiplayer.resolver.ServerAddress);
+  public static net.minecraft.client.multiplayer.resolver.AddressCheck createFromService();
+}

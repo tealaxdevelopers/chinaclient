@@ -1,0 +1,14 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket> STREAM_CODEC;
+  private final net.minecraft.core.BlockPos pos;
+  private final net.minecraft.world.level.block.state.BlockState blockState;
+  public net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket(net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public net.minecraft.world.level.block.state.BlockState getBlockState();
+  public net.minecraft.core.BlockPos getPos();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

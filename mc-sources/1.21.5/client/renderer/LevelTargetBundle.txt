@@ -1,0 +1,25 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.LevelTargetBundle implements net.minecraft.client.renderer.PostChain$TargetBundle {
+  public static final net.minecraft.resources.ResourceLocation MAIN_TARGET_ID;
+  public static final net.minecraft.resources.ResourceLocation TRANSLUCENT_TARGET_ID;
+  public static final net.minecraft.resources.ResourceLocation ITEM_ENTITY_TARGET_ID;
+  public static final net.minecraft.resources.ResourceLocation PARTICLES_TARGET_ID;
+  public static final net.minecraft.resources.ResourceLocation WEATHER_TARGET_ID;
+  public static final net.minecraft.resources.ResourceLocation CLOUDS_TARGET_ID;
+  public static final net.minecraft.resources.ResourceLocation ENTITY_OUTLINE_TARGET_ID;
+  public static final java.util.Set<net.minecraft.resources.ResourceLocation> MAIN_TARGETS;
+  public static final java.util.Set<net.minecraft.resources.ResourceLocation> OUTLINE_TARGETS;
+  public static final java.util.Set<net.minecraft.resources.ResourceLocation> SORTING_TARGETS;
+  public com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget> main;
+  public com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget> translucent;
+  public com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget> itemEntity;
+  public com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget> particles;
+  public com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget> weather;
+  public com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget> clouds;
+  public com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget> entityOutline;
+  public net.minecraft.client.renderer.LevelTargetBundle();
+  public void replace(net.minecraft.resources.ResourceLocation, com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget>);
+  public com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget> get(net.minecraft.resources.ResourceLocation);
+  public void clear();
+  static {};
+}

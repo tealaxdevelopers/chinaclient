@@ -1,0 +1,34 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.SkyRenderer implements java.lang.AutoCloseable {
+  private static final net.minecraft.resources.ResourceLocation SUN_LOCATION;
+  private static final net.minecraft.resources.ResourceLocation MOON_LOCATION;
+  public static final net.minecraft.resources.ResourceLocation END_SKY_LOCATION;
+  private static final float SKY_DISC_RADIUS;
+  private static final int SKY_VERTICES;
+  private static final int STAR_COUNT;
+  private static final int END_SKY_QUAD_COUNT;
+  private final com.mojang.blaze3d.buffers.GpuBuffer starBuffer;
+  private final com.mojang.blaze3d.systems.RenderSystem$AutoStorageIndexBuffer starIndices;
+  private final com.mojang.blaze3d.buffers.GpuBuffer topSkyBuffer;
+  private final com.mojang.blaze3d.buffers.GpuBuffer bottomSkyBuffer;
+  private final com.mojang.blaze3d.buffers.GpuBuffer endSkyBuffer;
+  private int starIndexCount;
+  public net.minecraft.client.renderer.SkyRenderer();
+  private com.mojang.blaze3d.buffers.GpuBuffer buildStars();
+  private void buildSkyDisc(com.mojang.blaze3d.vertex.VertexConsumer, float);
+  public void renderSkyDisc(float, float, float);
+  public void renderDarkDisc();
+  public void renderSunMoonAndStars(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource$BufferSource, float, int, float, float, net.minecraft.client.renderer.FogParameters);
+  private void renderSun(float, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.PoseStack);
+  private void renderMoon(int, float, net.minecraft.client.renderer.MultiBufferSource, com.mojang.blaze3d.vertex.PoseStack);
+  private void renderStars(net.minecraft.client.renderer.FogParameters, float, com.mojang.blaze3d.vertex.PoseStack);
+  public void renderSunriseAndSunset(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource$BufferSource, float, int);
+  private static com.mojang.blaze3d.buffers.GpuBuffer buildEndSky();
+  public void renderEndSky();
+  public void close();
+  private static java.lang.String lambda$buildEndSky$3();
+  private static java.lang.String lambda$buildStars$2();
+  private static java.lang.String lambda$new$1();
+  private static java.lang.String lambda$new$0();
+  static {};
+}

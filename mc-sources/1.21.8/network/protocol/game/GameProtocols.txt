@@ -1,0 +1,11 @@
+Compiled from "GameProtocols.java"
+public class net.minecraft.network.protocol.game.GameProtocols {
+  public static final net.minecraft.network.protocol.CodecModifier<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ServerboundSetCreativeModeSlotPacket, net.minecraft.network.protocol.game.GameProtocols$Context> HAS_INFINITE_MATERIALS;
+  public static final net.minecraft.network.protocol.UnboundProtocol<net.minecraft.network.protocol.game.ServerGamePacketListener, net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.GameProtocols$Context> SERVERBOUND_TEMPLATE;
+  public static final net.minecraft.network.protocol.SimpleUnboundProtocol<net.minecraft.network.protocol.game.ClientGamePacketListener, net.minecraft.network.RegistryFriendlyByteBuf> CLIENTBOUND_TEMPLATE;
+  public net.minecraft.network.protocol.game.GameProtocols();
+  private static void method_55958(net.minecraft.network.protocol.ProtocolInfoBuilder);
+  private static void method_55959(net.minecraft.network.protocol.ProtocolInfoBuilder);
+  private static net.minecraft.network.codec.StreamCodec method_68730(net.minecraft.network.codec.StreamCodec, net.minecraft.network.protocol.game.GameProtocols$Context);
+  static {};
+}

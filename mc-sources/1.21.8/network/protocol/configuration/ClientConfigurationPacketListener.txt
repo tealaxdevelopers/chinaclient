@@ -1,0 +1,9 @@
+Compiled from "ClientConfigurationPacketListener.java"
+public interface net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener extends net.minecraft.network.protocol.common.ClientCommonPacketListener {
+  public default net.minecraft.network.ConnectionProtocol protocol();
+  public abstract void handleConfigurationFinished(net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket);
+  public abstract void handleRegistryData(net.minecraft.network.protocol.configuration.ClientboundRegistryDataPacket);
+  public abstract void handleEnabledFeatures(net.minecraft.network.protocol.configuration.ClientboundUpdateEnabledFeaturesPacket);
+  public abstract void handleSelectKnownPacks(net.minecraft.network.protocol.configuration.ClientboundSelectKnownPacks);
+  public abstract void handleResetChat(net.minecraft.network.protocol.configuration.ClientboundResetChatPacket);
+}

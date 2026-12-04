@@ -1,0 +1,16 @@
+Compiled from "SourceFile"
+public final class net.minecraft.client.GuiMessage extends java.lang.Record {
+  private final int addedTime;
+  private final net.minecraft.network.chat.Component content;
+  private final net.minecraft.network.chat.MessageSignature signature;
+  private final net.minecraft.client.GuiMessageTag tag;
+  public net.minecraft.client.GuiMessage(int, net.minecraft.network.chat.Component, net.minecraft.network.chat.MessageSignature, net.minecraft.client.GuiMessageTag);
+  public net.minecraft.client.GuiMessageTag$Icon icon();
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int addedTime();
+  public net.minecraft.network.chat.Component content();
+  public net.minecraft.network.chat.MessageSignature signature();
+  public net.minecraft.client.GuiMessageTag tag();
+}

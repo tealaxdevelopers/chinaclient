@@ -1,0 +1,15 @@
+Compiled from "ServerboundPaddleBoatPacket.java"
+public class net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ServerGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket> STREAM_CODEC;
+  private final boolean left;
+  private final boolean right;
+  public net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket(boolean, boolean);
+  private net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public void handle(net.minecraft.network.protocol.game.ServerGamePacketListener);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ServerboundPaddleBoatPacket> type();
+  public boolean getLeft();
+  public boolean getRight();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

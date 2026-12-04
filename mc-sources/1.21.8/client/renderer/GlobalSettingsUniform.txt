@@ -1,0 +1,10 @@
+Compiled from "GlobalSettingsUniform.java"
+public class net.minecraft.client.renderer.GlobalSettingsUniform implements java.lang.AutoCloseable {
+  public static final int UBO_SIZE;
+  private final com.mojang.blaze3d.buffers.GpuBuffer buffer;
+  public net.minecraft.client.renderer.GlobalSettingsUniform();
+  public void update(int, int, double, long, net.minecraft.client.DeltaTracker, int);
+  public void close();
+  private static java.lang.String method_71115();
+  static {};
+}

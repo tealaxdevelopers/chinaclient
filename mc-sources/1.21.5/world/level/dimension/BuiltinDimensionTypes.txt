@@ -1,0 +1,13 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.level.dimension.BuiltinDimensionTypes {
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.DimensionType> OVERWORLD;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.DimensionType> NETHER;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.DimensionType> END;
+  public static final net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.DimensionType> OVERWORLD_CAVES;
+  public static final net.minecraft.resources.ResourceLocation OVERWORLD_EFFECTS;
+  public static final net.minecraft.resources.ResourceLocation NETHER_EFFECTS;
+  public static final net.minecraft.resources.ResourceLocation END_EFFECTS;
+  public net.minecraft.world.level.dimension.BuiltinDimensionTypes();
+  private static net.minecraft.resources.ResourceKey<net.minecraft.world.level.dimension.DimensionType> register(java.lang.String);
+  static {};
+}

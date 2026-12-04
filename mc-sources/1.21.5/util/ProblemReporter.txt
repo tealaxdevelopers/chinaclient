@@ -1,0 +1,5 @@
+Compiled from "SourceFile"
+public interface net.minecraft.util.ProblemReporter {
+  public abstract net.minecraft.util.ProblemReporter forChild(java.lang.String);
+  public abstract void report(java.lang.String);
+}

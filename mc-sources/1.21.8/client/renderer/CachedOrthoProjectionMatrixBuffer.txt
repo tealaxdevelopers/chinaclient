@@ -1,0 +1,15 @@
+Compiled from "CachedOrthoProjectionMatrixBuffer.java"
+public class net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer implements java.lang.AutoCloseable {
+  private final com.mojang.blaze3d.buffers.GpuBuffer buffer;
+  private final com.mojang.blaze3d.buffers.GpuBufferSlice bufferSlice;
+  private final float zNear;
+  private final float zFar;
+  private final boolean invertY;
+  private float width;
+  private float height;
+  public net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer(java.lang.String, float, float, boolean);
+  public com.mojang.blaze3d.buffers.GpuBufferSlice getBuffer(float, float);
+  private org.joml.Matrix4f createProjectionMatrix(float, float);
+  public void close();
+  private static java.lang.String method_71093(java.lang.String);
+}

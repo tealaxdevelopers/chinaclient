@@ -1,0 +1,19 @@
+Compiled from "TooltipRenderUtil.java"
+public class net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil {
+  private static final net.minecraft.resources.ResourceLocation BACKGROUND_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation FRAME_SPRITE;
+  public static final int MOUSE_OFFSET;
+  private static final int PADDING;
+  public static final int PADDING_LEFT;
+  public static final int PADDING_RIGHT;
+  public static final int PADDING_TOP;
+  public static final int PADDING_BOTTOM;
+  private static final int MARGIN;
+  public net.minecraft.client.gui.screens.inventory.tooltip.TooltipRenderUtil();
+  public static void renderTooltipBackground(net.minecraft.client.gui.GuiGraphics, int, int, int, int, net.minecraft.resources.ResourceLocation);
+  private static net.minecraft.resources.ResourceLocation getBackgroundSprite(net.minecraft.resources.ResourceLocation);
+  private static net.minecraft.resources.ResourceLocation getFrameSprite(net.minecraft.resources.ResourceLocation);
+  private static java.lang.String method_64050(java.lang.String);
+  private static java.lang.String method_64052(java.lang.String);
+  static {};
+}

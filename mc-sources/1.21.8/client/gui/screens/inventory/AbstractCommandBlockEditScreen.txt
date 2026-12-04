@@ -1,0 +1,33 @@
+Compiled from "AbstractCommandBlockEditScreen.java"
+public abstract class net.minecraft.client.gui.screens.inventory.AbstractCommandBlockEditScreen extends net.minecraft.client.gui.screens.Screen {
+  private static final net.minecraft.network.chat.Component SET_COMMAND_LABEL;
+  private static final net.minecraft.network.chat.Component COMMAND_LABEL;
+  private static final net.minecraft.network.chat.Component PREVIOUS_OUTPUT_LABEL;
+  protected net.minecraft.client.gui.components.EditBox commandEdit;
+  protected net.minecraft.client.gui.components.EditBox previousEdit;
+  protected net.minecraft.client.gui.components.Button doneButton;
+  protected net.minecraft.client.gui.components.Button cancelButton;
+  protected net.minecraft.client.gui.components.CycleButton<java.lang.Boolean> outputButton;
+  net.minecraft.client.gui.components.CommandSuggestions commandSuggestions;
+  public net.minecraft.client.gui.screens.inventory.AbstractCommandBlockEditScreen();
+  public void tick();
+  abstract net.minecraft.world.level.BaseCommandBlock getCommandBlock();
+  abstract int getPreviousY();
+  protected void init();
+  protected void setInitialFocus();
+  protected net.minecraft.network.chat.Component getUsageNarration();
+  public void resize(net.minecraft.client.Minecraft, int, int);
+  protected void updatePreviousOutput(boolean);
+  protected void onDone();
+  protected abstract void populateAndSendPacket(net.minecraft.world.level.BaseCommandBlock);
+  private void onEdited(java.lang.String);
+  public boolean keyPressed(int, int, int);
+  public boolean mouseScrolled(double, double, double, double);
+  public boolean mouseClicked(double, double, int);
+  public void render(net.minecraft.client.gui.GuiGraphics, int, int, float);
+  public void renderBackground(net.minecraft.client.gui.GuiGraphics, int, int, float);
+  private void method_32641(net.minecraft.client.gui.components.CycleButton, java.lang.Boolean);
+  private void method_19875(net.minecraft.client.gui.components.Button);
+  private void method_19876(net.minecraft.client.gui.components.Button);
+  static {};
+}

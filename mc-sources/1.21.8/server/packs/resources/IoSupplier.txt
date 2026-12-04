@@ -1,0 +1,8 @@
+Compiled from "IoSupplier.java"
+public interface net.minecraft.server.packs.resources.IoSupplier<T> {
+  public static net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> create(java.nio.file.Path);
+  public static net.minecraft.server.packs.resources.IoSupplier<java.io.InputStream> create(java.util.zip.ZipFile, java.util.zip.ZipEntry);
+  public abstract T get() throws java.io.IOException;
+  private static java.io.InputStream method_45302(java.util.zip.ZipFile, java.util.zip.ZipEntry) throws java.io.IOException;
+  private static java.io.InputStream method_45301(java.nio.file.Path) throws java.io.IOException;
+}

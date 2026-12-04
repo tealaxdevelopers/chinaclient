@@ -1,0 +1,29 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.texture.TextureAtlas extends net.minecraft.client.renderer.texture.AbstractTexture implements net.minecraft.client.renderer.texture.Dumpable,net.minecraft.client.renderer.texture.Tickable {
+  private static final org.slf4j.Logger LOGGER;
+  public static final net.minecraft.resources.ResourceLocation LOCATION_BLOCKS;
+  public static final net.minecraft.resources.ResourceLocation LOCATION_PARTICLES;
+  private java.util.List<net.minecraft.client.renderer.texture.SpriteContents> sprites;
+  private java.util.List<net.minecraft.client.renderer.texture.TextureAtlasSprite$Ticker> animatedTextures;
+  private java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.TextureAtlasSprite> texturesByName;
+  private net.minecraft.client.renderer.texture.TextureAtlasSprite missingSprite;
+  private final net.minecraft.resources.ResourceLocation location;
+  private final int maxSupportedTextureSize;
+  private int width;
+  private int height;
+  private int mipLevel;
+  public net.minecraft.client.renderer.texture.TextureAtlas(net.minecraft.resources.ResourceLocation);
+  public void upload(net.minecraft.client.renderer.texture.SpriteLoader$Preparations);
+  public void dumpContents(net.minecraft.resources.ResourceLocation, java.nio.file.Path) throws java.io.IOException;
+  private static void dumpSpriteNames(java.nio.file.Path, java.lang.String, java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.texture.TextureAtlasSprite>);
+  public void cycleAnimationFrames();
+  public void tick();
+  public net.minecraft.client.renderer.texture.TextureAtlasSprite getSprite(net.minecraft.resources.ResourceLocation);
+  public void clearTextureData();
+  public net.minecraft.resources.ResourceLocation location();
+  public int maxSupportedTextureSize();
+  int getWidth();
+  int getHeight();
+  private static int lambda$dumpContents$0(int);
+  static {};
+}

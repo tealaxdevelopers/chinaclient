@@ -1,0 +1,13 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.PostPass {
+  private final java.lang.String name;
+  private final com.mojang.blaze3d.pipeline.RenderPipeline pipeline;
+  private final net.minecraft.resources.ResourceLocation outputTargetId;
+  private final java.util.List<net.minecraft.client.renderer.PostChainConfig$Uniform> uniforms;
+  private final java.util.List<net.minecraft.client.renderer.PostPass$Input> inputs;
+  public net.minecraft.client.renderer.PostPass(com.mojang.blaze3d.pipeline.RenderPipeline, net.minecraft.resources.ResourceLocation, java.util.List<net.minecraft.client.renderer.PostChainConfig$Uniform>);
+  public void addInput(net.minecraft.client.renderer.PostPass$Input);
+  public void addToFrame(com.mojang.blaze3d.framegraph.FrameGraphBuilder, java.util.Map<net.minecraft.resources.ResourceLocation, com.mojang.blaze3d.resource.ResourceHandle<com.mojang.blaze3d.pipeline.RenderTarget>>, org.joml.Matrix4f, java.util.function.Consumer<com.mojang.blaze3d.systems.RenderPass>);
+  private void lambda$addToFrame$1(com.mojang.blaze3d.resource.ResourceHandle, org.joml.Matrix4f, java.util.Map, java.util.function.Consumer);
+  private static com.mojang.blaze3d.resource.ResourceHandle lambda$addToFrame$0(com.mojang.blaze3d.framegraph.FramePass, net.minecraft.resources.ResourceLocation, com.mojang.blaze3d.resource.ResourceHandle);
+}

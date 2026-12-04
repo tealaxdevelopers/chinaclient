@@ -1,0 +1,10 @@
+Compiled from "StainedGlassBlock.java"
+public class net.minecraft.world.level.block.StainedGlassBlock extends net.minecraft.world.level.block.TransparentBlock implements net.minecraft.world.level.block.BeaconBeamBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.StainedGlassBlock> CODEC;
+  private final net.minecraft.world.item.DyeColor color;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.StainedGlassBlock> codec();
+  public net.minecraft.world.level.block.StainedGlassBlock(net.minecraft.world.item.DyeColor, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  public net.minecraft.world.item.DyeColor getColor();
+  private static com.mojang.datafixers.kinds.App method_54044(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  static {};
+}

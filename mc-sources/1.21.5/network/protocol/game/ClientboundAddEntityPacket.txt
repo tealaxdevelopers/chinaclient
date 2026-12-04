@@ -1,0 +1,42 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.game.ClientboundAddEntityPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundAddEntityPacket> STREAM_CODEC;
+  private static final double MAGICAL_QUANTIZATION;
+  private static final double LIMIT;
+  private final int id;
+  private final java.util.UUID uuid;
+  private final net.minecraft.world.entity.EntityType<?> type;
+  private final double x;
+  private final double y;
+  private final double z;
+  private final int xa;
+  private final int ya;
+  private final int za;
+  private final byte xRot;
+  private final byte yRot;
+  private final byte yHeadRot;
+  private final int data;
+  public net.minecraft.network.protocol.game.ClientboundAddEntityPacket(net.minecraft.world.entity.Entity, net.minecraft.server.level.ServerEntity);
+  public net.minecraft.network.protocol.game.ClientboundAddEntityPacket(net.minecraft.world.entity.Entity, net.minecraft.server.level.ServerEntity, int);
+  public net.minecraft.network.protocol.game.ClientboundAddEntityPacket(net.minecraft.world.entity.Entity, int, net.minecraft.core.BlockPos);
+  public net.minecraft.network.protocol.game.ClientboundAddEntityPacket(int, java.util.UUID, double, double, double, float, float, net.minecraft.world.entity.EntityType<?>, int, net.minecraft.world.phys.Vec3, double);
+  private net.minecraft.network.protocol.game.ClientboundAddEntityPacket(net.minecraft.network.RegistryFriendlyByteBuf);
+  private void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundAddEntityPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public int getId();
+  public java.util.UUID getUUID();
+  public net.minecraft.world.entity.EntityType<?> getType();
+  public double getX();
+  public double getY();
+  public double getZ();
+  public double getXa();
+  public double getYa();
+  public double getZa();
+  public float getXRot();
+  public float getYRot();
+  public float getYHeadRot();
+  public int getData();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

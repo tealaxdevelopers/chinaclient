@@ -1,0 +1,17 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.level.BlockCollisions<T> extends com.google.common.collect.AbstractIterator<T> {
+  private final net.minecraft.world.phys.AABB box;
+  private final net.minecraft.world.phys.shapes.CollisionContext context;
+  private final net.minecraft.core.Cursor3D cursor;
+  private final net.minecraft.core.BlockPos$MutableBlockPos pos;
+  private final net.minecraft.world.phys.shapes.VoxelShape entityShape;
+  private final net.minecraft.world.level.CollisionGetter collisionGetter;
+  private final boolean onlySuffocatingBlocks;
+  private net.minecraft.world.level.BlockGetter cachedBlockGetter;
+  private long cachedBlockGetterPos;
+  private final java.util.function.BiFunction<net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape, T> resultProvider;
+  public net.minecraft.world.level.BlockCollisions(net.minecraft.world.level.CollisionGetter, net.minecraft.world.entity.Entity, net.minecraft.world.phys.AABB, boolean, java.util.function.BiFunction<net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape, T>);
+  public net.minecraft.world.level.BlockCollisions(net.minecraft.world.level.CollisionGetter, net.minecraft.world.phys.shapes.CollisionContext, net.minecraft.world.phys.AABB, boolean, java.util.function.BiFunction<net.minecraft.core.BlockPos$MutableBlockPos, net.minecraft.world.phys.shapes.VoxelShape, T>);
+  private net.minecraft.world.level.BlockGetter getChunk(int, int);
+  protected T computeNext();
+}

@@ -1,0 +1,48 @@
+Compiled from "ClientBundleTooltip.java"
+public class net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip implements net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent {
+  private static final net.minecraft.resources.ResourceLocation PROGRESSBAR_BORDER_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation PROGRESSBAR_FILL_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation PROGRESSBAR_FULL_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation SLOT_HIGHLIGHT_BACK_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation SLOT_HIGHLIGHT_FRONT_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation SLOT_BACKGROUND_SPRITE;
+  private static final int SLOT_MARGIN;
+  private static final int SLOT_SIZE;
+  private static final int GRID_WIDTH;
+  private static final int PROGRESSBAR_HEIGHT;
+  private static final int PROGRESSBAR_WIDTH;
+  private static final int PROGRESSBAR_BORDER;
+  private static final int PROGRESSBAR_FILL_MAX;
+  private static final int PROGRESSBAR_MARGIN_Y;
+  private static final net.minecraft.network.chat.Component BUNDLE_FULL_TEXT;
+  private static final net.minecraft.network.chat.Component BUNDLE_EMPTY_TEXT;
+  private static final net.minecraft.network.chat.Component BUNDLE_EMPTY_DESCRIPTION;
+  private final net.minecraft.world.item.component.BundleContents contents;
+  public net.minecraft.client.gui.screens.inventory.tooltip.ClientBundleTooltip(net.minecraft.world.item.component.BundleContents);
+  public int getHeight(net.minecraft.client.gui.Font);
+  public int getWidth(net.minecraft.client.gui.Font);
+  public boolean showTooltipWithItemInHand();
+  private static int getEmptyBundleBackgroundHeight(net.minecraft.client.gui.Font);
+  private int backgroundHeight();
+  private int itemGridHeight();
+  private int getContentXOffset(int);
+  private int gridSizeY();
+  private int slotCount();
+  public void renderImage(net.minecraft.client.gui.Font, int, int, int, int, net.minecraft.client.gui.GuiGraphics);
+  private void renderEmptyBundleTooltip(net.minecraft.client.gui.Font, int, int, int, int, net.minecraft.client.gui.GuiGraphics);
+  private void renderBundleWithItemsTooltip(net.minecraft.client.gui.Font, int, int, int, int, net.minecraft.client.gui.GuiGraphics);
+  private java.util.List<net.minecraft.world.item.ItemStack> getShownItems(int);
+  private static boolean shouldRenderSurplusText(boolean, int, int);
+  private static boolean shouldRenderItemSlot(java.util.List<net.minecraft.world.item.ItemStack>, int);
+  private int getAmountOfHiddenItems(java.util.List<net.minecraft.world.item.ItemStack>);
+  private void renderSlot(int, int, int, java.util.List<net.minecraft.world.item.ItemStack>, int, net.minecraft.client.gui.Font, net.minecraft.client.gui.GuiGraphics);
+  private static void renderCount(int, int, int, net.minecraft.client.gui.Font, net.minecraft.client.gui.GuiGraphics);
+  private void drawSelectedItemTooltip(net.minecraft.client.gui.Font, net.minecraft.client.gui.GuiGraphics, int, int, int);
+  private void drawProgressbar(int, int, net.minecraft.client.gui.Font, net.minecraft.client.gui.GuiGraphics);
+  private static void drawEmptyBundleDescriptionText(int, int, net.minecraft.client.gui.Font, net.minecraft.client.gui.GuiGraphics);
+  private static int getEmptyBundleDescriptionTextHeight(net.minecraft.client.gui.Font);
+  private int getProgressBarFill();
+  private net.minecraft.resources.ResourceLocation getProgressBarTexture();
+  private net.minecraft.network.chat.Component getProgressBarFillText();
+  static {};
+}

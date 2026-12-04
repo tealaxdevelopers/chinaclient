@@ -1,0 +1,14 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.gui.screens.inventory.SignEditScreen extends net.minecraft.client.gui.screens.inventory.AbstractSignEditScreen {
+  public static final float MAGIC_SCALE_NUMBER;
+  public static final float MAGIC_TEXT_SCALE;
+  private static final org.joml.Vector3f TEXT_SCALE;
+  private net.minecraft.client.model.Model signModel;
+  public net.minecraft.client.gui.screens.inventory.SignEditScreen(net.minecraft.world.level.block.entity.SignBlockEntity, boolean, boolean);
+  protected void init();
+  protected void offsetSign(net.minecraft.client.gui.GuiGraphics, net.minecraft.world.level.block.state.BlockState);
+  protected void renderSignBackground(net.minecraft.client.gui.GuiGraphics);
+  protected org.joml.Vector3f getSignTextScale();
+  private void lambda$renderSignBackground$0(net.minecraft.client.gui.GuiGraphics, net.minecraft.client.renderer.MultiBufferSource);
+  static {};
+}

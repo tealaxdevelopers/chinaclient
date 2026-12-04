@@ -1,0 +1,22 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.ClientRecipeBook extends net.minecraft.stats.RecipeBook {
+  private final java.util.Map<net.minecraft.world.item.crafting.display.RecipeDisplayId, net.minecraft.world.item.crafting.display.RecipeDisplayEntry> known;
+  private final java.util.Set<net.minecraft.world.item.crafting.display.RecipeDisplayId> highlight;
+  private java.util.Map<net.minecraft.world.item.crafting.ExtendedRecipeBookCategory, java.util.List<net.minecraft.client.gui.screens.recipebook.RecipeCollection>> collectionsByTab;
+  private java.util.List<net.minecraft.client.gui.screens.recipebook.RecipeCollection> allCollections;
+  public net.minecraft.client.ClientRecipeBook();
+  public void add(net.minecraft.world.item.crafting.display.RecipeDisplayEntry);
+  public void remove(net.minecraft.world.item.crafting.display.RecipeDisplayId);
+  public void clear();
+  public boolean willHighlight(net.minecraft.world.item.crafting.display.RecipeDisplayId);
+  public void removeHighlight(net.minecraft.world.item.crafting.display.RecipeDisplayId);
+  public void addHighlight(net.minecraft.world.item.crafting.display.RecipeDisplayId);
+  public void rebuildCollections();
+  private static java.util.Map<net.minecraft.world.item.crafting.RecipeBookCategory, java.util.List<java.util.List<net.minecraft.world.item.crafting.display.RecipeDisplayEntry>>> categorizeAndGroupRecipes(java.lang.Iterable<net.minecraft.world.item.crafting.display.RecipeDisplayEntry>);
+  public java.util.List<net.minecraft.client.gui.screens.recipebook.RecipeCollection> getCollections();
+  public java.util.List<net.minecraft.client.gui.screens.recipebook.RecipeCollection> getCollection(net.minecraft.world.item.crafting.ExtendedRecipeBookCategory);
+  private static java.util.List lambda$categorizeAndGroupRecipes$3(net.minecraft.world.item.crafting.RecipeBookCategory);
+  private static java.util.List lambda$categorizeAndGroupRecipes$2(net.minecraft.world.item.crafting.RecipeBookCategory);
+  private static java.util.stream.Stream lambda$rebuildCollections$1(java.util.Map, net.minecraft.world.item.crafting.RecipeBookCategory);
+  private static void lambda$rebuildCollections$0(java.util.Map, com.google.common.collect.ImmutableList$Builder, net.minecraft.world.item.crafting.RecipeBookCategory, java.util.List);
+}

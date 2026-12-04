@@ -1,0 +1,48 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.level.block.FireBlock extends net.minecraft.world.level.block.BaseFireBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.FireBlock> CODEC;
+  public static final int MAX_AGE;
+  public static final net.minecraft.world.level.block.state.properties.IntegerProperty AGE;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty NORTH;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty EAST;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty SOUTH;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty WEST;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty UP;
+  public static final java.util.Map<net.minecraft.core.Direction, net.minecraft.world.level.block.state.properties.BooleanProperty> PROPERTY_BY_DIRECTION;
+  private final java.util.function.Function<net.minecraft.world.level.block.state.BlockState, net.minecraft.world.phys.shapes.VoxelShape> shapes;
+  private static final int IGNITE_INSTANT;
+  private static final int IGNITE_EASY;
+  private static final int IGNITE_MEDIUM;
+  private static final int IGNITE_HARD;
+  private static final int BURN_INSTANT;
+  private static final int BURN_EASY;
+  private static final int BURN_MEDIUM;
+  private static final int BURN_HARD;
+  private final it.unimi.dsi.fastutil.objects.Object2IntMap<net.minecraft.world.level.block.Block> igniteOdds;
+  private final it.unimi.dsi.fastutil.objects.Object2IntMap<net.minecraft.world.level.block.Block> burnOdds;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.FireBlock> codec();
+  public net.minecraft.world.level.block.FireBlock(net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  private java.util.function.Function<net.minecraft.world.level.block.state.BlockState, net.minecraft.world.phys.shapes.VoxelShape> makeShapes();
+  protected net.minecraft.world.level.block.state.BlockState updateShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.world.level.ScheduledTickAccess, net.minecraft.core.BlockPos, net.minecraft.core.Direction, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.util.RandomSource);
+  protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext);
+  protected net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  protected boolean canSurvive(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos);
+  protected void tick(net.minecraft.world.level.block.state.BlockState, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.util.RandomSource);
+  protected boolean isNearRain(net.minecraft.world.level.Level, net.minecraft.core.BlockPos);
+  private int getBurnOdds(net.minecraft.world.level.block.state.BlockState);
+  private int getIgniteOdds(net.minecraft.world.level.block.state.BlockState);
+  private void checkBurnOut(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int, net.minecraft.util.RandomSource, int);
+  private net.minecraft.world.level.block.state.BlockState getStateWithAge(net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos, int);
+  private boolean isValidFireLocation(net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  private int getIgniteOdds(net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos);
+  protected boolean canBurn(net.minecraft.world.level.block.state.BlockState);
+  protected void onPlace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, boolean);
+  private static int getFireTickDelay(net.minecraft.util.RandomSource);
+  protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition$Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>);
+  public void setFlammable(net.minecraft.world.level.block.Block, int, int);
+  public static void bootStrap();
+  private static net.minecraft.world.phys.shapes.VoxelShape lambda$makeShapes$1(java.util.Map, net.minecraft.world.level.block.state.BlockState);
+  private static boolean lambda$static$0(java.util.Map$Entry);
+  static {};
+}

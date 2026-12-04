@@ -1,0 +1,30 @@
+Compiled from "SourceFile"
+public abstract class net.minecraft.network.protocol.game.ServerboundMovePlayerPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ServerGamePacketListener> {
+  private static final int FLAG_ON_GROUND;
+  private static final int FLAG_HORIZONTAL_COLLISION;
+  protected final double x;
+  protected final double y;
+  protected final double z;
+  protected final float yRot;
+  protected final float xRot;
+  protected final boolean onGround;
+  protected final boolean horizontalCollision;
+  protected final boolean hasPos;
+  protected final boolean hasRot;
+  static int packFlags(boolean, boolean);
+  static boolean unpackOnGround(int);
+  static boolean unpackHorizontalCollision(int);
+  protected net.minecraft.network.protocol.game.ServerboundMovePlayerPacket(double, double, double, float, float, boolean, boolean, boolean, boolean);
+  public abstract net.minecraft.network.protocol.PacketType<? extends net.minecraft.network.protocol.game.ServerboundMovePlayerPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ServerGamePacketListener);
+  public double getX(double);
+  public double getY(double);
+  public double getZ(double);
+  public float getYRot(float);
+  public float getXRot(float);
+  public boolean isOnGround();
+  public boolean horizontalCollision();
+  public boolean hasPosition();
+  public boolean hasRotation();
+  public void handle(net.minecraft.network.PacketListener);
+}

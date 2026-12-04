@@ -1,0 +1,8 @@
+Compiled from "SourceFile"
+public interface net.minecraft.network.protocol.Packet<T extends net.minecraft.network.PacketListener> {
+  public abstract net.minecraft.network.protocol.PacketType<? extends net.minecraft.network.protocol.Packet<T>> type();
+  public abstract void handle(T);
+  public default boolean isSkippable();
+  public default boolean isTerminal();
+  public static <B extends io.netty.buffer.ByteBuf, T extends net.minecraft.network.protocol.Packet<?>> net.minecraft.network.codec.StreamCodec<B, T> codec(net.minecraft.network.codec.StreamMemberEncoder<B, T>, net.minecraft.network.codec.StreamDecoder<B, T>);
+}

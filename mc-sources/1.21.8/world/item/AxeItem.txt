@@ -1,0 +1,12 @@
+Compiled from "AxeItem.java"
+public class net.minecraft.world.item.AxeItem extends net.minecraft.world.item.Item {
+  protected static final java.util.Map<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.Block> STRIPPABLES;
+  public net.minecraft.world.item.AxeItem(net.minecraft.world.item.ToolMaterial, float, float, net.minecraft.world.item.Item$Properties);
+  public net.minecraft.world.InteractionResult useOn(net.minecraft.world.item.context.UseOnContext);
+  private static boolean playerHasBlockingItemUseIntent(net.minecraft.world.item.context.UseOnContext);
+  private java.util.Optional<net.minecraft.world.level.block.state.BlockState> evaluateNewBlockState(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.entity.player.Player, net.minecraft.world.level.block.state.BlockState);
+  private java.util.Optional<net.minecraft.world.level.block.state.BlockState> getStripped(net.minecraft.world.level.block.state.BlockState);
+  private static net.minecraft.world.level.block.state.BlockState method_34717(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.Block);
+  private static net.minecraft.world.level.block.state.BlockState method_54761(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.Block);
+  static {};
+}

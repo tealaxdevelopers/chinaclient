@@ -1,0 +1,18 @@
+Compiled from "RenderBuffers.java"
+public class net.minecraft.client.renderer.RenderBuffers {
+  private final net.minecraft.client.renderer.SectionBufferBuilderPack fixedBufferPack;
+  private final net.minecraft.client.renderer.SectionBufferBuilderPool sectionBufferPool;
+  private final net.minecraft.client.renderer.MultiBufferSource$BufferSource bufferSource;
+  private final net.minecraft.client.renderer.MultiBufferSource$BufferSource crumblingBufferSource;
+  private final net.minecraft.client.renderer.OutlineBufferSource outlineBufferSource;
+  public net.minecraft.client.renderer.RenderBuffers(int);
+  private static void put(it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap<net.minecraft.client.renderer.RenderType, com.mojang.blaze3d.vertex.ByteBufferBuilder>, net.minecraft.client.renderer.RenderType);
+  public net.minecraft.client.renderer.SectionBufferBuilderPack fixedBufferPack();
+  public net.minecraft.client.renderer.SectionBufferBuilderPool sectionBufferPool();
+  public net.minecraft.client.renderer.MultiBufferSource$BufferSource bufferSource();
+  public net.minecraft.client.renderer.MultiBufferSource$BufferSource crumblingBufferSource();
+  public net.minecraft.client.renderer.OutlineBufferSource outlineBufferSource();
+  private static void method_62263(it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap);
+  private static void method_54641(it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap, net.minecraft.client.renderer.RenderType);
+  private void method_54639(it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap);
+}

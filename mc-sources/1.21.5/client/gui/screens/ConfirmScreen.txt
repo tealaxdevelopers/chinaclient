@@ -1,0 +1,27 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.gui.screens.ConfirmScreen extends net.minecraft.client.gui.screens.Screen {
+  private static final int MARGIN;
+  private final net.minecraft.network.chat.Component message;
+  private net.minecraft.client.gui.components.MultiLineLabel multilineMessage;
+  protected net.minecraft.network.chat.Component yesButton;
+  protected net.minecraft.network.chat.Component noButton;
+  private int delayTicker;
+  protected final it.unimi.dsi.fastutil.booleans.BooleanConsumer callback;
+  private final java.util.List<net.minecraft.client.gui.components.Button> exitButtons;
+  public net.minecraft.client.gui.screens.ConfirmScreen(it.unimi.dsi.fastutil.booleans.BooleanConsumer, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  public net.minecraft.client.gui.screens.ConfirmScreen(it.unimi.dsi.fastutil.booleans.BooleanConsumer, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component, net.minecraft.network.chat.Component);
+  public net.minecraft.network.chat.Component getNarrationMessage();
+  protected void init();
+  protected void addButtons(int);
+  protected void addExitButton(net.minecraft.client.gui.components.Button);
+  public void render(net.minecraft.client.gui.GuiGraphics, int, int, float);
+  private int titleTop();
+  private int messageTop();
+  private int messageHeight();
+  public void setDelay(int);
+  public void tick();
+  public boolean shouldCloseOnEsc();
+  public boolean keyPressed(int, int, int);
+  private void lambda$addButtons$1(net.minecraft.client.gui.components.Button);
+  private void lambda$addButtons$0(net.minecraft.client.gui.components.Button);
+}

@@ -1,0 +1,15 @@
+Compiled from "TorchBlock.java"
+public class net.minecraft.world.level.block.TorchBlock extends net.minecraft.world.level.block.BaseTorchBlock {
+  protected static final com.mojang.serialization.MapCodec<net.minecraft.core.particles.SimpleParticleType> PARTICLE_OPTIONS_FIELD;
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.TorchBlock> CODEC;
+  protected final net.minecraft.core.particles.SimpleParticleType flameParticle;
+  public com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.TorchBlock> codec();
+  protected net.minecraft.world.level.block.TorchBlock(net.minecraft.core.particles.SimpleParticleType, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  public void animateTick(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.util.RandomSource);
+  private static com.mojang.datafixers.kinds.App method_54053(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static net.minecraft.core.particles.SimpleParticleType method_54054(net.minecraft.world.level.block.TorchBlock);
+  private static net.minecraft.core.particles.ParticleType method_54056(net.minecraft.core.particles.SimpleParticleType);
+  private static com.mojang.serialization.DataResult method_54055(net.minecraft.core.particles.ParticleType);
+  private static java.lang.String method_54057(net.minecraft.core.particles.ParticleType);
+  static {};
+}

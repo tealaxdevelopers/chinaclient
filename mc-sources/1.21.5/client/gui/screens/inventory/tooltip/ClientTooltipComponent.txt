@@ -1,0 +1,10 @@
+Compiled from "SourceFile"
+public interface net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent {
+  public static net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent create(net.minecraft.util.FormattedCharSequence);
+  public static net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent create(net.minecraft.world.inventory.tooltip.TooltipComponent);
+  public abstract int getHeight(net.minecraft.client.gui.Font);
+  public abstract int getWidth(net.minecraft.client.gui.Font);
+  public default boolean showTooltipWithItemInHand();
+  public default void renderText(net.minecraft.client.gui.Font, int, int, org.joml.Matrix4f, net.minecraft.client.renderer.MultiBufferSource$BufferSource);
+  public default void renderImage(net.minecraft.client.gui.Font, int, int, int, int, net.minecraft.client.gui.GuiGraphics);
+}

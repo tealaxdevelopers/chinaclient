@@ -1,0 +1,11 @@
+Compiled from "SourceFile"
+public final class net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action extends java.lang.Enum<net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action> {
+  public static final net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action OPENED_TAB;
+  public static final net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action CLOSED_SCREEN;
+  private static final net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action[] $VALUES;
+  public static net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action[] values();
+  public static net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action valueOf(java.lang.String);
+  private net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action();
+  private static net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action[] $values();
+  static {};
+}

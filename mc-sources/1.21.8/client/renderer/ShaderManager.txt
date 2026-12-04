@@ -1,0 +1,28 @@
+Compiled from "ShaderManager.java"
+public class net.minecraft.client.renderer.ShaderManager extends net.minecraft.server.packs.resources.SimplePreparableReloadListener<net.minecraft.client.renderer.ShaderManager$Configs> implements java.lang.AutoCloseable {
+  static final org.slf4j.Logger LOGGER;
+  public static final int MAX_LOG_LENGTH;
+  public static final java.lang.String SHADER_PATH;
+  private static final java.lang.String SHADER_INCLUDE_PATH;
+  private static final net.minecraft.resources.FileToIdConverter POST_CHAIN_ID_CONVERTER;
+  final net.minecraft.client.renderer.texture.TextureManager textureManager;
+  private final java.util.function.Consumer<java.lang.Exception> recoveryHandler;
+  private net.minecraft.client.renderer.ShaderManager$CompilationCache compilationCache;
+  final net.minecraft.client.renderer.CachedOrthoProjectionMatrixBuffer postChainProjectionMatrixBuffer;
+  public net.minecraft.client.renderer.ShaderManager(net.minecraft.client.renderer.texture.TextureManager, java.util.function.Consumer<java.lang.Exception>);
+  protected net.minecraft.client.renderer.ShaderManager$Configs prepare(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.util.profiling.ProfilerFiller);
+  private static void loadShader(net.minecraft.resources.ResourceLocation, net.minecraft.server.packs.resources.Resource, com.mojang.blaze3d.shaders.ShaderType, java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.server.packs.resources.Resource>, com.google.common.collect.ImmutableMap$Builder<net.minecraft.client.renderer.ShaderManager$ShaderSourceKey, java.lang.String>);
+  private static com.mojang.blaze3d.preprocessor.GlslPreprocessor createPreprocessor(java.util.Map<net.minecraft.resources.ResourceLocation, net.minecraft.server.packs.resources.Resource>, net.minecraft.resources.ResourceLocation);
+  private static void loadPostChain(net.minecraft.resources.ResourceLocation, net.minecraft.server.packs.resources.Resource, com.google.common.collect.ImmutableMap$Builder<net.minecraft.resources.ResourceLocation, net.minecraft.client.renderer.PostChainConfig>);
+  private static boolean isShader(net.minecraft.resources.ResourceLocation);
+  protected void apply(net.minecraft.client.renderer.ShaderManager$Configs, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.util.profiling.ProfilerFiller);
+  public java.lang.String getName();
+  private void tryTriggerRecovery(java.lang.Exception);
+  public net.minecraft.client.renderer.PostChain getPostChain(net.minecraft.resources.ResourceLocation, java.util.Set<net.minecraft.resources.ResourceLocation>);
+  public void close();
+  public java.lang.String getShader(net.minecraft.resources.ResourceLocation, com.mojang.blaze3d.shaders.ShaderType);
+  protected void apply(java.lang.Object, net.minecraft.server.packs.resources.ResourceManager, net.minecraft.util.profiling.ProfilerFiller);
+  protected java.lang.Object prepare(net.minecraft.server.packs.resources.ResourceManager, net.minecraft.util.profiling.ProfilerFiller);
+  private static java.lang.String method_68497(net.minecraft.resources.ResourceLocation);
+  static {};
+}

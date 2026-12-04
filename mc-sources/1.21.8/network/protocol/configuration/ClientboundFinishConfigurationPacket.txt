@@ -1,0 +1,11 @@
+Compiled from "ClientboundFinishConfigurationPacket.java"
+public class net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener> {
+  public static final net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket INSTANCE;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket> STREAM_CODEC;
+  private net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket();
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.configuration.ClientboundFinishConfigurationPacket> type();
+  public void handle(net.minecraft.network.protocol.configuration.ClientConfigurationPacketListener);
+  public boolean isTerminal();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

@@ -1,0 +1,15 @@
+Compiled from "SourceFile"
+class net.minecraft.client.particle.FireworkParticles$SparkParticle extends net.minecraft.client.particle.SimpleAnimatedParticle {
+  private boolean trail;
+  private boolean twinkle;
+  private final net.minecraft.client.particle.ParticleEngine engine;
+  private float fadeR;
+  private float fadeG;
+  private float fadeB;
+  private boolean hasFade;
+  net.minecraft.client.particle.FireworkParticles$SparkParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double, double, double, double, net.minecraft.client.particle.ParticleEngine, net.minecraft.client.particle.SpriteSet);
+  public void setTrail(boolean);
+  public void setTwinkle(boolean);
+  public void render(com.mojang.blaze3d.vertex.VertexConsumer, net.minecraft.client.Camera, float);
+  public void tick();
+}

@@ -1,0 +1,15 @@
+Compiled from "GuiMessage.java"
+public final class net.minecraft.client.GuiMessage$Line extends java.lang.Record {
+  private final int addedTime;
+  private final net.minecraft.util.FormattedCharSequence content;
+  private final net.minecraft.client.GuiMessageTag tag;
+  private final boolean endOfEntry;
+  public net.minecraft.client.GuiMessage$Line(int, net.minecraft.util.FormattedCharSequence, net.minecraft.client.GuiMessageTag, boolean);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int addedTime();
+  public net.minecraft.util.FormattedCharSequence content();
+  public net.minecraft.client.GuiMessageTag tag();
+  public boolean endOfEntry();
+}

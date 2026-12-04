@@ -1,0 +1,18 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.entity.player.ChatVisiblity extends java.lang.Enum<net.minecraft.world.entity.player.ChatVisiblity> implements net.minecraft.util.OptionEnum {
+  public static final net.minecraft.world.entity.player.ChatVisiblity FULL;
+  public static final net.minecraft.world.entity.player.ChatVisiblity SYSTEM;
+  public static final net.minecraft.world.entity.player.ChatVisiblity HIDDEN;
+  private static final java.util.function.IntFunction<net.minecraft.world.entity.player.ChatVisiblity> BY_ID;
+  private final int id;
+  private final java.lang.String key;
+  private static final net.minecraft.world.entity.player.ChatVisiblity[] $VALUES;
+  public static net.minecraft.world.entity.player.ChatVisiblity[] values();
+  public static net.minecraft.world.entity.player.ChatVisiblity valueOf(java.lang.String);
+  private net.minecraft.world.entity.player.ChatVisiblity(int, java.lang.String);
+  public int getId();
+  public java.lang.String getKey();
+  public static net.minecraft.world.entity.player.ChatVisiblity byId(int);
+  private static net.minecraft.world.entity.player.ChatVisiblity[] $values();
+  static {};
+}

@@ -1,0 +1,9 @@
+Compiled from "ContextMap.java"
+public class net.minecraft.util.context.ContextMap {
+  private final java.util.Map<net.minecraft.util.context.ContextKey<?>, java.lang.Object> params;
+  net.minecraft.util.context.ContextMap(java.util.Map<net.minecraft.util.context.ContextKey<?>, java.lang.Object>);
+  public boolean has(net.minecraft.util.context.ContextKey<?>);
+  public <T> T getOrThrow(net.minecraft.util.context.ContextKey<T>);
+  public <T> T getOptional(net.minecraft.util.context.ContextKey<T>);
+  public <T> T getOrDefault(net.minecraft.util.context.ContextKey<T>, T);
+}

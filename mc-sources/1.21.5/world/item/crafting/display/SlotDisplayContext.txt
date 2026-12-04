@@ -1,0 +1,9 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.item.crafting.display.SlotDisplayContext {
+  public static final net.minecraft.util.context.ContextKey<net.minecraft.world.level.block.entity.FuelValues> FUEL_VALUES;
+  public static final net.minecraft.util.context.ContextKey<net.minecraft.core.HolderLookup$Provider> REGISTRIES;
+  public static final net.minecraft.util.context.ContextKeySet CONTEXT;
+  public net.minecraft.world.item.crafting.display.SlotDisplayContext();
+  public static net.minecraft.util.context.ContextMap fromLevel(net.minecraft.world.level.Level);
+  static {};
+}

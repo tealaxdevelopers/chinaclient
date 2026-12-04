@@ -1,0 +1,6 @@
+Compiled from "MapRenderState.java"
+public class net.minecraft.client.renderer.state.MapRenderState {
+  public net.minecraft.resources.ResourceLocation texture;
+  public final java.util.List<net.minecraft.client.renderer.state.MapRenderState$MapDecorationRenderState> decorations;
+  public net.minecraft.client.renderer.state.MapRenderState();
+}

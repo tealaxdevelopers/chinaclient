@@ -1,0 +1,20 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.level.chunk.HashMapPalette<T> implements net.minecraft.world.level.chunk.Palette<T> {
+  private final net.minecraft.core.IdMap<T> registry;
+  private final net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap<T> values;
+  private final net.minecraft.world.level.chunk.PaletteResize<T> resizeHandler;
+  private final int bits;
+  public net.minecraft.world.level.chunk.HashMapPalette(net.minecraft.core.IdMap<T>, int, net.minecraft.world.level.chunk.PaletteResize<T>, java.util.List<T>);
+  public net.minecraft.world.level.chunk.HashMapPalette(net.minecraft.core.IdMap<T>, int, net.minecraft.world.level.chunk.PaletteResize<T>);
+  private net.minecraft.world.level.chunk.HashMapPalette(net.minecraft.core.IdMap<T>, int, net.minecraft.world.level.chunk.PaletteResize<T>, net.minecraft.util.CrudeIncrementalIntIdentityHashBiMap<T>);
+  public static <A> net.minecraft.world.level.chunk.Palette<A> create(int, net.minecraft.core.IdMap<A>, net.minecraft.world.level.chunk.PaletteResize<A>, java.util.List<A>);
+  public int idFor(T);
+  public boolean maybeHas(java.util.function.Predicate<T>);
+  public T valueFor(int);
+  public void read(net.minecraft.network.FriendlyByteBuf);
+  public void write(net.minecraft.network.FriendlyByteBuf);
+  public int getSerializedSize();
+  public java.util.List<T> getEntries();
+  public int getSize();
+  public net.minecraft.world.level.chunk.Palette<T> copy(net.minecraft.world.level.chunk.PaletteResize<T>);
+}

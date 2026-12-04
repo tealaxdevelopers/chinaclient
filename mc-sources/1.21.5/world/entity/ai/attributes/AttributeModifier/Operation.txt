@@ -1,0 +1,19 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation extends java.lang.Enum<net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation ADD_VALUE;
+  public static final net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation ADD_MULTIPLIED_BASE;
+  public static final net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation ADD_MULTIPLIED_TOTAL;
+  public static final java.util.function.IntFunction<net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation> BY_ID;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation> STREAM_CODEC;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation> CODEC;
+  private final java.lang.String name;
+  private final int id;
+  private static final net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation[] $VALUES;
+  public static net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation[] values();
+  public static net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation valueOf(java.lang.String);
+  private net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation(java.lang.String, int);
+  public int id();
+  public java.lang.String getSerializedName();
+  private static net.minecraft.world.entity.ai.attributes.AttributeModifier$Operation[] $values();
+  static {};
+}

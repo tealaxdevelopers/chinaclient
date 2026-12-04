@@ -1,0 +1,40 @@
+Compiled from "CrossbowItem.java"
+public class net.minecraft.world.item.CrossbowItem extends net.minecraft.world.item.ProjectileWeaponItem {
+  private static final float MAX_CHARGE_DURATION;
+  public static final int DEFAULT_RANGE;
+  private boolean startSoundPlayed;
+  private boolean midLoadSoundPlayed;
+  private static final float START_SOUND_PERCENT;
+  private static final float MID_SOUND_PERCENT;
+  private static final float ARROW_POWER;
+  private static final float FIREWORK_POWER;
+  public static final float MOB_ARROW_POWER;
+  private static final net.minecraft.world.item.CrossbowItem$ChargingSounds DEFAULT_SOUNDS;
+  public net.minecraft.world.item.CrossbowItem(net.minecraft.world.item.Item$Properties);
+  public java.util.function.Predicate<net.minecraft.world.item.ItemStack> getSupportedHeldProjectiles();
+  public java.util.function.Predicate<net.minecraft.world.item.ItemStack> getAllSupportedProjectiles();
+  public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+  private static float getShootingPower(net.minecraft.world.item.component.ChargedProjectiles);
+  public boolean releaseUsing(net.minecraft.world.item.ItemStack, net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, int);
+  private static boolean tryLoadProjectiles(net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+  public static boolean isCharged(net.minecraft.world.item.ItemStack);
+  protected void shootProjectile(net.minecraft.world.entity.LivingEntity, net.minecraft.world.entity.projectile.Projectile, int, float, float, float, net.minecraft.world.entity.LivingEntity);
+  private static org.joml.Vector3f getProjectileShotVector(net.minecraft.world.entity.LivingEntity, net.minecraft.world.phys.Vec3, float);
+  protected net.minecraft.world.entity.projectile.Projectile createProjectile(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack, boolean);
+  protected int getDurabilityUse(net.minecraft.world.item.ItemStack);
+  public void performShooting(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.InteractionHand, net.minecraft.world.item.ItemStack, float, float, net.minecraft.world.entity.LivingEntity);
+  private static float getShotPitch(net.minecraft.util.RandomSource, int);
+  private static float getRandomShotPitch(boolean, net.minecraft.util.RandomSource);
+  public void onUseTick(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack, int);
+  public int getUseDuration(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public static int getChargeDuration(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public net.minecraft.world.item.ItemUseAnimation getUseAnimation(net.minecraft.world.item.ItemStack);
+  net.minecraft.world.item.CrossbowItem$ChargingSounds getChargingSounds(net.minecraft.world.item.ItemStack);
+  private static float getPowerForTime(int, net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public boolean useOnRelease(net.minecraft.world.item.ItemStack);
+  public int getDefaultProjectileRange();
+  private static void method_67186(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+  private static void method_59974(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+  private static void method_59973(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.core.Holder);
+  static {};
+}

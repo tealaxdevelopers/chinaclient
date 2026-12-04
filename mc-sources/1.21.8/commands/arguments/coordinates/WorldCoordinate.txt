@@ -1,0 +1,17 @@
+Compiled from "WorldCoordinate.java"
+public class net.minecraft.commands.arguments.coordinates.WorldCoordinate {
+  private static final char PREFIX_RELATIVE;
+  public static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType ERROR_EXPECTED_DOUBLE;
+  public static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType ERROR_EXPECTED_INT;
+  private final boolean relative;
+  private final double value;
+  public net.minecraft.commands.arguments.coordinates.WorldCoordinate(boolean, double);
+  public double get(double);
+  public static net.minecraft.commands.arguments.coordinates.WorldCoordinate parseDouble(com.mojang.brigadier.StringReader, boolean) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public static net.minecraft.commands.arguments.coordinates.WorldCoordinate parseInt(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public static boolean isRelative(com.mojang.brigadier.StringReader);
+  public boolean equals(java.lang.Object);
+  public int hashCode();
+  public boolean isRelative();
+  static {};
+}

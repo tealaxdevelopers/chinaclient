@@ -1,0 +1,17 @@
+Compiled from "ServerboundSeenAdvancementsPacket.java"
+public class net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ServerGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket> STREAM_CODEC;
+  private final net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action action;
+  private final net.minecraft.resources.ResourceLocation tab;
+  public net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket(net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action, net.minecraft.resources.ResourceLocation);
+  public static net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket openedTab(net.minecraft.advancements.AdvancementHolder);
+  public static net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket closedScreen();
+  private net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ServerGamePacketListener);
+  public net.minecraft.network.protocol.game.ServerboundSeenAdvancementsPacket$Action getAction();
+  public net.minecraft.resources.ResourceLocation getTab();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

@@ -1,0 +1,15 @@
+Compiled from "SourceFile"
+public class net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  public static final net.minecraft.network.codec.StreamCodec<net.minecraft.network.FriendlyByteBuf, net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket> STREAM_CODEC;
+  private final net.minecraft.world.Difficulty difficulty;
+  private final boolean locked;
+  public net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket(net.minecraft.world.Difficulty, boolean);
+  private net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket(net.minecraft.network.FriendlyByteBuf);
+  private void write(net.minecraft.network.FriendlyByteBuf);
+  public net.minecraft.network.protocol.PacketType<net.minecraft.network.protocol.game.ClientboundChangeDifficultyPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public boolean isLocked();
+  public net.minecraft.world.Difficulty getDifficulty();
+  public void handle(net.minecraft.network.PacketListener);
+  static {};
+}

@@ -1,0 +1,31 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.level.block.piston.PistonBaseBlock extends net.minecraft.world.level.block.DirectionalBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.piston.PistonBaseBlock> CODEC;
+  public static final net.minecraft.world.level.block.state.properties.BooleanProperty EXTENDED;
+  public static final int TRIGGER_EXTEND;
+  public static final int TRIGGER_CONTRACT;
+  public static final int TRIGGER_DROP;
+  public static final int PLATFORM_THICKNESS;
+  private static final java.util.Map<net.minecraft.core.Direction, net.minecraft.world.phys.shapes.VoxelShape> SHAPES;
+  private final boolean isSticky;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.piston.PistonBaseBlock> codec();
+  public net.minecraft.world.level.block.piston.PistonBaseBlock(boolean, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  public void setPlacedBy(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack);
+  protected void neighborChanged(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.Block, net.minecraft.world.level.redstone.Orientation, boolean);
+  protected void onPlace(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, boolean);
+  public net.minecraft.world.level.block.state.BlockState getStateForPlacement(net.minecraft.world.item.context.BlockPlaceContext);
+  private void checkIfExtend(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  private boolean getNeighborSignal(net.minecraft.world.level.SignalGetter, net.minecraft.core.BlockPos, net.minecraft.core.Direction);
+  protected boolean triggerEvent(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, int, int);
+  public static boolean isPushable(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction, boolean, net.minecraft.core.Direction);
+  private boolean moveBlocks(net.minecraft.world.level.Level, net.minecraft.core.BlockPos, net.minecraft.core.Direction, boolean);
+  protected net.minecraft.world.level.block.state.BlockState rotate(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.Rotation);
+  protected net.minecraft.world.level.block.state.BlockState mirror(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.block.Mirror);
+  protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition$Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>);
+  protected boolean useShapeForLightOcclusion(net.minecraft.world.level.block.state.BlockState);
+  protected boolean isPathfindable(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.pathfinder.PathComputationType);
+  private static com.mojang.datafixers.kinds.App lambda$static$1(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static java.lang.Boolean lambda$static$0(net.minecraft.world.level.block.piston.PistonBaseBlock);
+  static {};
+}

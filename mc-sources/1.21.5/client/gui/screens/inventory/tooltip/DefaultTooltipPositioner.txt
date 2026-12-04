@@ -1,0 +1,8 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner implements net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner {
+  public static final net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipPositioner INSTANCE;
+  private net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner();
+  public org.joml.Vector2ic positionTooltip(int, int, int, int, int, int);
+  private void positionTooltip(int, int, org.joml.Vector2i, int, int);
+  static {};
+}

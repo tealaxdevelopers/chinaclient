@@ -1,0 +1,34 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.sounds.JOrbisAudioStream implements net.minecraft.client.sounds.FloatSampleSource {
+  private static final int BUFSIZE;
+  private static final int PAGEOUT_RECAPTURE;
+  private static final int PAGEOUT_NEED_MORE_DATA;
+  private static final int PAGEOUT_OK;
+  private static final int PACKETOUT_ERROR;
+  private static final int PACKETOUT_NEED_MORE_DATA;
+  private static final int PACKETOUT_OK;
+  private final com.jcraft.jogg.SyncState syncState;
+  private final com.jcraft.jogg.Page page;
+  private final com.jcraft.jogg.StreamState streamState;
+  private final com.jcraft.jogg.Packet packet;
+  private final com.jcraft.jorbis.Info info;
+  private final com.jcraft.jorbis.DspState dspState;
+  private final com.jcraft.jorbis.Block block;
+  private final javax.sound.sampled.AudioFormat audioFormat;
+  private final java.io.InputStream input;
+  private long samplesWritten;
+  private long totalSamplesInStream;
+  public net.minecraft.client.sounds.JOrbisAudioStream(java.io.InputStream) throws java.io.IOException;
+  private static boolean isError(int);
+  public javax.sound.sampled.AudioFormat getFormat();
+  private boolean readToBuffer() throws java.io.IOException;
+  private com.jcraft.jogg.Page readPage() throws java.io.IOException;
+  private com.jcraft.jogg.Packet readIdentificationPacket(com.jcraft.jogg.Page) throws java.io.IOException;
+  private com.jcraft.jogg.Packet readPacket() throws java.io.IOException;
+  private long getSamplesToWrite(int);
+  public boolean readChunk(it.unimi.dsi.fastutil.floats.FloatConsumer) throws java.io.IOException;
+  private static void copyAnyChannels(float[][], int, int[], long, it.unimi.dsi.fastutil.floats.FloatConsumer);
+  private static void copyMono(float[], int, long, it.unimi.dsi.fastutil.floats.FloatConsumer);
+  private static void copyStereo(float[], int, float[], int, long, it.unimi.dsi.fastutil.floats.FloatConsumer);
+  public void close() throws java.io.IOException;
+}

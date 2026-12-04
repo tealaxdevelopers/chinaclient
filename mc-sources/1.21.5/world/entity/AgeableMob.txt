@@ -1,0 +1,31 @@
+Compiled from "SourceFile"
+public abstract class net.minecraft.world.entity.AgeableMob extends net.minecraft.world.entity.PathfinderMob {
+  private static final net.minecraft.network.syncher.EntityDataAccessor<java.lang.Boolean> DATA_BABY_ID;
+  public static final int BABY_START_AGE;
+  private static final int FORCED_AGE_PARTICLE_TICKS;
+  protected static final int DEFAULT_AGE;
+  protected static final int DEFAULT_FORCED_AGE;
+  protected int age;
+  protected int forcedAge;
+  protected int forcedAgeTimer;
+  protected net.minecraft.world.entity.AgeableMob(net.minecraft.world.entity.EntityType<? extends net.minecraft.world.entity.AgeableMob>, net.minecraft.world.level.Level);
+  public net.minecraft.world.entity.SpawnGroupData finalizeSpawn(net.minecraft.world.level.ServerLevelAccessor, net.minecraft.world.DifficultyInstance, net.minecraft.world.entity.EntitySpawnReason, net.minecraft.world.entity.SpawnGroupData);
+  public abstract net.minecraft.world.entity.AgeableMob getBreedOffspring(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.AgeableMob);
+  protected void defineSynchedData(net.minecraft.network.syncher.SynchedEntityData$Builder);
+  public boolean canBreed();
+  public int getAge();
+  public void ageUp(int, boolean);
+  public void ageUp(int);
+  public void setAge(int);
+  public void addAdditionalSaveData(net.minecraft.nbt.CompoundTag);
+  public void readAdditionalSaveData(net.minecraft.nbt.CompoundTag);
+  public void onSyncedDataUpdated(net.minecraft.network.syncher.EntityDataAccessor<?>);
+  public void aiStep();
+  protected void ageBoundaryReached();
+  public boolean isBaby();
+  public void setBaby(boolean);
+  public static int getSpeedUpSecondsWhenFeeding(int);
+  public int getForcedAge();
+  public int getForcedAgeTimer();
+  static {};
+}

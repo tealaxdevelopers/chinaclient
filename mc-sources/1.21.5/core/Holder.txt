@@ -1,0 +1,18 @@
+Compiled from "SourceFile"
+public interface net.minecraft.core.Holder<T> {
+  public abstract T value();
+  public abstract boolean isBound();
+  public abstract boolean is(net.minecraft.resources.ResourceLocation);
+  public abstract boolean is(net.minecraft.resources.ResourceKey<T>);
+  public abstract boolean is(java.util.function.Predicate<net.minecraft.resources.ResourceKey<T>>);
+  public abstract boolean is(net.minecraft.tags.TagKey<T>);
+  public abstract boolean is(net.minecraft.core.Holder<T>);
+  public abstract java.util.stream.Stream<net.minecraft.tags.TagKey<T>> tags();
+  public abstract com.mojang.datafixers.util.Either<net.minecraft.resources.ResourceKey<T>, T> unwrap();
+  public abstract java.util.Optional<net.minecraft.resources.ResourceKey<T>> unwrapKey();
+  public abstract net.minecraft.core.Holder$Kind kind();
+  public abstract boolean canSerializeIn(net.minecraft.core.HolderOwner<T>);
+  public default java.lang.String getRegisteredName();
+  public static <T> net.minecraft.core.Holder<T> direct(T);
+  private static java.lang.String lambda$getRegisteredName$0(net.minecraft.resources.ResourceKey);
+}

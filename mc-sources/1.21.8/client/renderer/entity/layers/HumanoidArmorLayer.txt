@@ -1,0 +1,18 @@
+Compiled from "HumanoidArmorLayer.java"
+public class net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer<S extends net.minecraft.client.renderer.entity.state.HumanoidRenderState, M extends net.minecraft.client.model.HumanoidModel<S>, A extends net.minecraft.client.model.HumanoidModel<S>> extends net.minecraft.client.renderer.entity.layers.RenderLayer<S, M> {
+  private final A innerModel;
+  private final A outerModel;
+  private final A innerModelBaby;
+  private final A outerModelBaby;
+  private final net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer equipmentRenderer;
+  public net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer(net.minecraft.client.renderer.entity.RenderLayerParent<S, M>, A, A, net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer);
+  public net.minecraft.client.renderer.entity.layers.HumanoidArmorLayer(net.minecraft.client.renderer.entity.RenderLayerParent<S, M>, A, A, A, A, net.minecraft.client.renderer.entity.layers.EquipmentLayerRenderer);
+  public static boolean shouldRender(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.EquipmentSlot);
+  private static boolean shouldRender(net.minecraft.world.item.equipment.Equippable, net.minecraft.world.entity.EquipmentSlot);
+  public void render(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int, S, float, float);
+  private void renderArmorPiece(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, net.minecraft.world.item.ItemStack, net.minecraft.world.entity.EquipmentSlot, int, A);
+  protected void setPartVisibility(A, net.minecraft.world.entity.EquipmentSlot);
+  private A getArmorModel(S, net.minecraft.world.entity.EquipmentSlot);
+  private boolean usesInnerModel(net.minecraft.world.entity.EquipmentSlot);
+  public void render(com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int, net.minecraft.client.renderer.entity.state.EntityRenderState, float, float);
+}

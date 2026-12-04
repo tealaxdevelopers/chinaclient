@@ -1,0 +1,29 @@
+Compiled from "SourceFile"
+public final class net.minecraft.network.protocol.game.CommonPlayerSpawnInfo extends java.lang.Record {
+  private final net.minecraft.core.Holder<net.minecraft.world.level.dimension.DimensionType> dimensionType;
+  private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension;
+  private final long seed;
+  private final net.minecraft.world.level.GameType gameType;
+  private final net.minecraft.world.level.GameType previousGameType;
+  private final boolean isDebug;
+  private final boolean isFlat;
+  private final java.util.Optional<net.minecraft.core.GlobalPos> lastDeathLocation;
+  private final int portalCooldown;
+  private final int seaLevel;
+  public net.minecraft.network.protocol.game.CommonPlayerSpawnInfo(net.minecraft.network.RegistryFriendlyByteBuf);
+  public net.minecraft.network.protocol.game.CommonPlayerSpawnInfo(net.minecraft.core.Holder<net.minecraft.world.level.dimension.DimensionType>, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>, long, net.minecraft.world.level.GameType, net.minecraft.world.level.GameType, boolean, boolean, java.util.Optional<net.minecraft.core.GlobalPos>, int, int);
+  public void write(net.minecraft.network.RegistryFriendlyByteBuf);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public net.minecraft.core.Holder<net.minecraft.world.level.dimension.DimensionType> dimensionType();
+  public net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension();
+  public long seed();
+  public net.minecraft.world.level.GameType gameType();
+  public net.minecraft.world.level.GameType previousGameType();
+  public boolean isDebug();
+  public boolean isFlat();
+  public java.util.Optional<net.minecraft.core.GlobalPos> lastDeathLocation();
+  public int portalCooldown();
+  public int seaLevel();
+}

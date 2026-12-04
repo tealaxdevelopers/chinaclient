@@ -1,0 +1,8 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance extends net.minecraft.client.resources.sounds.AbstractTickableSoundInstance {
+  public static final int DELAY;
+  private final net.minecraft.client.player.LocalPlayer player;
+  private int time;
+  public net.minecraft.client.resources.sounds.ElytraOnPlayerSoundInstance(net.minecraft.client.player.LocalPlayer);
+  public void tick();
+}

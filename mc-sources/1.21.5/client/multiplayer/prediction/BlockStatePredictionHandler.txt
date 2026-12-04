@@ -1,0 +1,15 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler implements java.lang.AutoCloseable {
+  private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler$ServerVerifiedState> serverVerifiedStates;
+  private int currentSequenceNr;
+  private boolean isPredicting;
+  public net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler();
+  public void retainKnownServerState(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, net.minecraft.client.player.LocalPlayer);
+  public boolean updateKnownServerState(net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public void endPredictionsUpTo(int, net.minecraft.client.multiplayer.ClientLevel);
+  public net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler startPredicting();
+  public void close();
+  public int currentSequence();
+  public boolean isPredicting();
+  private net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler$ServerVerifiedState lambda$retainKnownServerState$0(net.minecraft.world.level.block.state.BlockState, net.minecraft.client.player.LocalPlayer, java.lang.Long, net.minecraft.client.multiplayer.prediction.BlockStatePredictionHandler$ServerVerifiedState);
+}

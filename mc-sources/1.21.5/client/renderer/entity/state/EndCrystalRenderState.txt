@@ -1,0 +1,6 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.entity.state.EndCrystalRenderState extends net.minecraft.client.renderer.entity.state.EntityRenderState {
+  public boolean showsBottom;
+  public net.minecraft.world.phys.Vec3 beamOffset;
+  public net.minecraft.client.renderer.entity.state.EndCrystalRenderState();
+}

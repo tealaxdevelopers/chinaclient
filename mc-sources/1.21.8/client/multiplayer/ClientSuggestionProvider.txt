@@ -1,0 +1,31 @@
+Compiled from "ClientSuggestionProvider.java"
+public class net.minecraft.client.multiplayer.ClientSuggestionProvider implements net.minecraft.commands.PermissionSource,net.minecraft.commands.SharedSuggestionProvider {
+  private final net.minecraft.client.multiplayer.ClientPacketListener connection;
+  private final net.minecraft.client.Minecraft minecraft;
+  private int pendingSuggestionsId;
+  private java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> pendingSuggestionsFuture;
+  private final java.util.Set<java.lang.String> customCompletionSuggestions;
+  private final boolean allowsRestrictedCommands;
+  public net.minecraft.client.multiplayer.ClientSuggestionProvider(net.minecraft.client.multiplayer.ClientPacketListener, net.minecraft.client.Minecraft, boolean);
+  public java.util.Collection<java.lang.String> getOnlinePlayerNames();
+  public java.util.Collection<java.lang.String> getCustomTabSugggestions();
+  public java.util.Collection<java.lang.String> getSelectedEntities();
+  public java.util.Collection<java.lang.String> getAllTeams();
+  public java.util.stream.Stream<net.minecraft.resources.ResourceLocation> getAvailableSounds();
+  public boolean hasPermission(int);
+  public boolean allowsSelectors();
+  public java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> suggestRegistryElements(net.minecraft.resources.ResourceKey<? extends net.minecraft.core.Registry<?>>, net.minecraft.commands.SharedSuggestionProvider$ElementSuggestionType, com.mojang.brigadier.suggestion.SuggestionsBuilder, com.mojang.brigadier.context.CommandContext<?>);
+  public java.util.concurrent.CompletableFuture<com.mojang.brigadier.suggestion.Suggestions> customSuggestion(com.mojang.brigadier.context.CommandContext<?>);
+  private static java.lang.String prettyPrint(double);
+  private static java.lang.String prettyPrint(int);
+  public java.util.Collection<net.minecraft.commands.SharedSuggestionProvider$TextCoordinates> getRelevantCoordinates();
+  public java.util.Collection<net.minecraft.commands.SharedSuggestionProvider$TextCoordinates> getAbsoluteCoordinates();
+  public java.util.Set<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>> levels();
+  public net.minecraft.core.RegistryAccess registryAccess();
+  public net.minecraft.world.flag.FeatureFlagSet enabledFeatures();
+  public void completeCustomSuggestions(int, com.mojang.brigadier.suggestion.Suggestions);
+  public void modifyCustomCompletions(net.minecraft.network.protocol.game.ClientboundCustomChatCompletionsPacket$Action, java.util.List<java.lang.String>);
+  public boolean allowsRestrictedCommands();
+  private java.util.concurrent.CompletableFuture method_41233(com.mojang.brigadier.context.CommandContext);
+  private java.util.concurrent.CompletableFuture method_41232(net.minecraft.commands.SharedSuggestionProvider$ElementSuggestionType, com.mojang.brigadier.suggestion.SuggestionsBuilder, net.minecraft.core.Registry);
+}

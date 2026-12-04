@@ -1,0 +1,18 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.level.material.MapColor$Brightness extends java.lang.Enum<net.minecraft.world.level.material.MapColor$Brightness> {
+  public static final net.minecraft.world.level.material.MapColor$Brightness LOW;
+  public static final net.minecraft.world.level.material.MapColor$Brightness NORMAL;
+  public static final net.minecraft.world.level.material.MapColor$Brightness HIGH;
+  public static final net.minecraft.world.level.material.MapColor$Brightness LOWEST;
+  private static final net.minecraft.world.level.material.MapColor$Brightness[] VALUES;
+  public final int id;
+  public final int modifier;
+  private static final net.minecraft.world.level.material.MapColor$Brightness[] $VALUES;
+  public static net.minecraft.world.level.material.MapColor$Brightness[] values();
+  public static net.minecraft.world.level.material.MapColor$Brightness valueOf(java.lang.String);
+  private net.minecraft.world.level.material.MapColor$Brightness(int, int);
+  public static net.minecraft.world.level.material.MapColor$Brightness byId(int);
+  static net.minecraft.world.level.material.MapColor$Brightness byIdUnsafe(int);
+  private static net.minecraft.world.level.material.MapColor$Brightness[] $values();
+  static {};
+}

@@ -1,0 +1,8 @@
+Compiled from "SourceFile"
+public interface net.minecraft.server.commands.data.DataAccessor {
+  public abstract void setData(net.minecraft.nbt.CompoundTag) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public abstract net.minecraft.nbt.CompoundTag getData() throws com.mojang.brigadier.exceptions.CommandSyntaxException;
+  public abstract net.minecraft.network.chat.Component getModifiedSuccess();
+  public abstract net.minecraft.network.chat.Component getPrintSuccess(net.minecraft.nbt.Tag);
+  public abstract net.minecraft.network.chat.Component getPrintSuccess(net.minecraft.commands.arguments.NbtPathArgument$NbtPath, double, int);
+}

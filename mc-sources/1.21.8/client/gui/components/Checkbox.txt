@@ -1,0 +1,24 @@
+Compiled from "Checkbox.java"
+public class net.minecraft.client.gui.components.Checkbox extends net.minecraft.client.gui.components.AbstractButton {
+  private static final net.minecraft.resources.ResourceLocation CHECKBOX_SELECTED_HIGHLIGHTED_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation CHECKBOX_SELECTED_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation CHECKBOX_HIGHLIGHTED_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation CHECKBOX_SPRITE;
+  private static final int TEXT_COLOR;
+  private static final int SPACING;
+  private static final int BOX_PADDING;
+  private boolean selected;
+  private final net.minecraft.client.gui.components.Checkbox$OnValueChange onValueChange;
+  private final net.minecraft.client.gui.components.MultiLineTextWidget textWidget;
+  net.minecraft.client.gui.components.Checkbox(int, int, int, net.minecraft.network.chat.Component, net.minecraft.client.gui.Font, boolean, net.minecraft.client.gui.components.Checkbox$OnValueChange);
+  private int getAdjustedWidth(int, net.minecraft.network.chat.Component, net.minecraft.client.gui.Font);
+  private int getAdjustedHeight(net.minecraft.client.gui.Font);
+  static int getDefaultWidth(net.minecraft.network.chat.Component, net.minecraft.client.gui.Font);
+  public static net.minecraft.client.gui.components.Checkbox$Builder builder(net.minecraft.network.chat.Component, net.minecraft.client.gui.Font);
+  public static int getBoxSize(net.minecraft.client.gui.Font);
+  public void onPress();
+  public boolean selected();
+  public void updateWidgetNarration(net.minecraft.client.gui.narration.NarrationElementOutput);
+  public void renderWidget(net.minecraft.client.gui.GuiGraphics, int, int, float);
+  static {};
+}

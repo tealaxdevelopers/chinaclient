@@ -1,0 +1,26 @@
+Compiled from "StemBlock.java"
+public class net.minecraft.world.level.block.StemBlock extends net.minecraft.world.level.block.VegetationBlock implements net.minecraft.world.level.block.BonemealableBlock {
+  public static final com.mojang.serialization.MapCodec<net.minecraft.world.level.block.StemBlock> CODEC;
+  public static final int MAX_AGE;
+  public static final net.minecraft.world.level.block.state.properties.IntegerProperty AGE;
+  private static final net.minecraft.world.phys.shapes.VoxelShape[] SHAPES;
+  private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block> fruit;
+  private final net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block> attachedStem;
+  private final net.minecraft.resources.ResourceKey<net.minecraft.world.item.Item> seed;
+  public com.mojang.serialization.MapCodec<net.minecraft.world.level.block.StemBlock> codec();
+  protected net.minecraft.world.level.block.StemBlock(net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block>, net.minecraft.resources.ResourceKey<net.minecraft.world.level.block.Block>, net.minecraft.resources.ResourceKey<net.minecraft.world.item.Item>, net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  protected net.minecraft.world.phys.shapes.VoxelShape getShape(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos, net.minecraft.world.phys.shapes.CollisionContext);
+  protected boolean mayPlaceOn(net.minecraft.world.level.block.state.BlockState, net.minecraft.world.level.BlockGetter, net.minecraft.core.BlockPos);
+  protected void randomTick(net.minecraft.world.level.block.state.BlockState, net.minecraft.server.level.ServerLevel, net.minecraft.core.BlockPos, net.minecraft.util.RandomSource);
+  protected net.minecraft.world.item.ItemStack getCloneItemStack(net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState, boolean);
+  public boolean isValidBonemealTarget(net.minecraft.world.level.LevelReader, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public boolean isBonemealSuccess(net.minecraft.world.level.Level, net.minecraft.util.RandomSource, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  public void performBonemeal(net.minecraft.server.level.ServerLevel, net.minecraft.util.RandomSource, net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState);
+  protected void createBlockStateDefinition(net.minecraft.world.level.block.state.StateDefinition$Builder<net.minecraft.world.level.block.Block, net.minecraft.world.level.block.state.BlockState>);
+  private static net.minecraft.world.phys.shapes.VoxelShape method_66468(int);
+  private static com.mojang.datafixers.kinds.App method_54049(com.mojang.serialization.codecs.RecordCodecBuilder$Instance);
+  private static net.minecraft.resources.ResourceKey method_54050(net.minecraft.world.level.block.StemBlock);
+  private static net.minecraft.resources.ResourceKey method_54051(net.minecraft.world.level.block.StemBlock);
+  private static net.minecraft.resources.ResourceKey method_54052(net.minecraft.world.level.block.StemBlock);
+  static {};
+}

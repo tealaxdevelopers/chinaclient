@@ -1,0 +1,34 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.SimpleContainer implements net.minecraft.world.Container,net.minecraft.world.inventory.StackedContentsCompatible {
+  private final int size;
+  private final net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> items;
+  private java.util.List<net.minecraft.world.ContainerListener> listeners;
+  public net.minecraft.world.SimpleContainer(int);
+  public net.minecraft.world.SimpleContainer(net.minecraft.world.item.ItemStack...);
+  public void addListener(net.minecraft.world.ContainerListener);
+  public void removeListener(net.minecraft.world.ContainerListener);
+  public net.minecraft.world.item.ItemStack getItem(int);
+  public java.util.List<net.minecraft.world.item.ItemStack> removeAllItems();
+  public net.minecraft.world.item.ItemStack removeItem(int, int);
+  public net.minecraft.world.item.ItemStack removeItemType(net.minecraft.world.item.Item, int);
+  public net.minecraft.world.item.ItemStack addItem(net.minecraft.world.item.ItemStack);
+  public boolean canAddItem(net.minecraft.world.item.ItemStack);
+  public net.minecraft.world.item.ItemStack removeItemNoUpdate(int);
+  public void setItem(int, net.minecraft.world.item.ItemStack);
+  public int getContainerSize();
+  public boolean isEmpty();
+  public void setChanged();
+  public boolean stillValid(net.minecraft.world.entity.player.Player);
+  public void clearContent();
+  public void fillStackedContents(net.minecraft.world.entity.player.StackedItemContents);
+  public java.lang.String toString();
+  private void moveItemToEmptySlots(net.minecraft.world.item.ItemStack);
+  private void moveItemToOccupiedSlotsWithSameType(net.minecraft.world.item.ItemStack);
+  private void moveItemsBetweenStacks(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack);
+  public void fromTag(net.minecraft.nbt.ListTag, net.minecraft.core.HolderLookup$Provider);
+  public net.minecraft.nbt.ListTag createTag(net.minecraft.core.HolderLookup$Provider);
+  public net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> getItems();
+  private static java.util.stream.Stream lambda$fromTag$2(net.minecraft.core.HolderLookup$Provider, net.minecraft.nbt.CompoundTag);
+  private static boolean lambda$toString$1(net.minecraft.world.item.ItemStack);
+  private static boolean lambda$removeAllItems$0(net.minecraft.world.item.ItemStack);
+}

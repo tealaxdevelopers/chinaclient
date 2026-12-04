@@ -1,0 +1,11 @@
+Compiled from "Palette.java"
+public interface net.minecraft.world.level.chunk.Palette<T> {
+  public abstract int idFor(T);
+  public abstract boolean maybeHas(java.util.function.Predicate<T>);
+  public abstract T valueFor(int);
+  public abstract void read(net.minecraft.network.FriendlyByteBuf);
+  public abstract void write(net.minecraft.network.FriendlyByteBuf);
+  public abstract int getSerializedSize();
+  public abstract int getSize();
+  public abstract net.minecraft.world.level.chunk.Palette<T> copy(net.minecraft.world.level.chunk.PaletteResize<T>);
+}

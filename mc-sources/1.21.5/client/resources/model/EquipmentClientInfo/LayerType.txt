@@ -1,0 +1,27 @@
+Compiled from "SourceFile"
+public final class net.minecraft.client.resources.model.EquipmentClientInfo$LayerType extends java.lang.Enum<net.minecraft.client.resources.model.EquipmentClientInfo$LayerType> implements net.minecraft.util.StringRepresentable {
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType HUMANOID;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType HUMANOID_LEGGINGS;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType WINGS;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType WOLF_BODY;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType HORSE_BODY;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType LLAMA_BODY;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType PIG_SADDLE;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType STRIDER_SADDLE;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType CAMEL_SADDLE;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType HORSE_SADDLE;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType DONKEY_SADDLE;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType MULE_SADDLE;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType ZOMBIE_HORSE_SADDLE;
+  public static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType SKELETON_HORSE_SADDLE;
+  public static final com.mojang.serialization.Codec<net.minecraft.client.resources.model.EquipmentClientInfo$LayerType> CODEC;
+  private final java.lang.String id;
+  private static final net.minecraft.client.resources.model.EquipmentClientInfo$LayerType[] $VALUES;
+  public static net.minecraft.client.resources.model.EquipmentClientInfo$LayerType[] values();
+  public static net.minecraft.client.resources.model.EquipmentClientInfo$LayerType valueOf(java.lang.String);
+  private net.minecraft.client.resources.model.EquipmentClientInfo$LayerType(java.lang.String);
+  public java.lang.String getSerializedName();
+  public java.lang.String trimAssetPrefix();
+  private static net.minecraft.client.resources.model.EquipmentClientInfo$LayerType[] $values();
+  static {};
+}

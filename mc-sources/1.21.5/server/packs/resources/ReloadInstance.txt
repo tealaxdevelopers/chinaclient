@@ -1,0 +1,7 @@
+Compiled from "SourceFile"
+public interface net.minecraft.server.packs.resources.ReloadInstance {
+  public abstract java.util.concurrent.CompletableFuture<?> done();
+  public abstract float getActualProgress();
+  public default boolean isDone();
+  public default void checkExceptions();
+}

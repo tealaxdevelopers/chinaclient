@@ -1,0 +1,15 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.level.saveddata.maps.MapId extends java.lang.Record implements net.minecraft.world.item.component.TooltipProvider {
+  private final int id;
+  public static final com.mojang.serialization.Codec<net.minecraft.world.level.saveddata.maps.MapId> CODEC;
+  public static final net.minecraft.network.codec.StreamCodec<io.netty.buffer.ByteBuf, net.minecraft.world.level.saveddata.maps.MapId> STREAM_CODEC;
+  private static final net.minecraft.network.chat.Component LOCKED_TEXT;
+  public net.minecraft.world.level.saveddata.maps.MapId(int);
+  public java.lang.String key();
+  public void addToTooltip(net.minecraft.world.item.Item$TooltipContext, java.util.function.Consumer<net.minecraft.network.chat.Component>, net.minecraft.world.item.TooltipFlag, net.minecraft.core.component.DataComponentGetter);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public int id();
+  static {};
+}

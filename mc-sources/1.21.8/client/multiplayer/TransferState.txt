@@ -1,0 +1,9 @@
+Compiled from "TransferState.java"
+public final class net.minecraft.client.multiplayer.TransferState extends java.lang.Record {
+  private final java.util.Map<net.minecraft.resources.ResourceLocation, byte[]> cookies;
+  public net.minecraft.client.multiplayer.TransferState(java.util.Map<net.minecraft.resources.ResourceLocation, byte[]>);
+  public final java.lang.String toString();
+  public final int hashCode();
+  public final boolean equals(java.lang.Object);
+  public java.util.Map<net.minecraft.resources.ResourceLocation, byte[]> cookies();
+}

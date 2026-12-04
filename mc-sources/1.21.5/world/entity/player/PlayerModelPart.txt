@@ -1,0 +1,24 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.entity.player.PlayerModelPart extends java.lang.Enum<net.minecraft.world.entity.player.PlayerModelPart> {
+  public static final net.minecraft.world.entity.player.PlayerModelPart CAPE;
+  public static final net.minecraft.world.entity.player.PlayerModelPart JACKET;
+  public static final net.minecraft.world.entity.player.PlayerModelPart LEFT_SLEEVE;
+  public static final net.minecraft.world.entity.player.PlayerModelPart RIGHT_SLEEVE;
+  public static final net.minecraft.world.entity.player.PlayerModelPart LEFT_PANTS_LEG;
+  public static final net.minecraft.world.entity.player.PlayerModelPart RIGHT_PANTS_LEG;
+  public static final net.minecraft.world.entity.player.PlayerModelPart HAT;
+  private final int bit;
+  private final int mask;
+  private final java.lang.String id;
+  private final net.minecraft.network.chat.Component name;
+  private static final net.minecraft.world.entity.player.PlayerModelPart[] $VALUES;
+  public static net.minecraft.world.entity.player.PlayerModelPart[] values();
+  public static net.minecraft.world.entity.player.PlayerModelPart valueOf(java.lang.String);
+  private net.minecraft.world.entity.player.PlayerModelPart(int, java.lang.String);
+  public int getMask();
+  public int getBit();
+  public java.lang.String getId();
+  public net.minecraft.network.chat.Component getName();
+  private static net.minecraft.world.entity.player.PlayerModelPart[] $values();
+  static {};
+}

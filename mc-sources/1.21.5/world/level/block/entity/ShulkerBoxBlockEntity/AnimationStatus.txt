@@ -1,0 +1,13 @@
+Compiled from "SourceFile"
+public final class net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus extends java.lang.Enum<net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus> {
+  public static final net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus CLOSED;
+  public static final net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus OPENING;
+  public static final net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus OPENED;
+  public static final net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus CLOSING;
+  private static final net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus[] $VALUES;
+  public static net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus[] values();
+  public static net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus valueOf(java.lang.String);
+  private net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus();
+  private static net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity$AnimationStatus[] $values();
+  static {};
+}

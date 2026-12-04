@@ -1,0 +1,24 @@
+Compiled from "SourceFile"
+public interface net.minecraft.world.entity.NeutralMob {
+  public static final java.lang.String TAG_ANGER_TIME;
+  public static final java.lang.String TAG_ANGRY_AT;
+  public abstract int getRemainingPersistentAngerTime();
+  public abstract void setRemainingPersistentAngerTime(int);
+  public abstract java.util.UUID getPersistentAngerTarget();
+  public abstract void setPersistentAngerTarget(java.util.UUID);
+  public abstract void startPersistentAngerTimer();
+  public default void addPersistentAngerSaveData(net.minecraft.nbt.CompoundTag);
+  public default void readPersistentAngerSaveData(net.minecraft.world.level.Level, net.minecraft.nbt.CompoundTag);
+  public default void updatePersistentAnger(net.minecraft.server.level.ServerLevel, boolean);
+  public default boolean isAngryAt(net.minecraft.world.entity.LivingEntity, net.minecraft.server.level.ServerLevel);
+  public default boolean isAngryAtAllPlayers(net.minecraft.server.level.ServerLevel);
+  public default boolean isAngry();
+  public default void playerDied(net.minecraft.server.level.ServerLevel, net.minecraft.world.entity.player.Player);
+  public default void forgetCurrentTargetAndRefreshUniversalAnger();
+  public default void stopBeingAngry();
+  public abstract net.minecraft.world.entity.LivingEntity getLastHurtByMob();
+  public abstract void setLastHurtByMob(net.minecraft.world.entity.LivingEntity);
+  public abstract void setTarget(net.minecraft.world.entity.LivingEntity);
+  public abstract boolean canAttack(net.minecraft.world.entity.LivingEntity);
+  public abstract net.minecraft.world.entity.LivingEntity getTarget();
+}

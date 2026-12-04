@@ -1,0 +1,6 @@
+Compiled from "SourceFile"
+public interface net.minecraft.core.component.DataComponentGetter {
+  public abstract <T> T get(net.minecraft.core.component.DataComponentType<? extends T>);
+  public default <T> T getOrDefault(net.minecraft.core.component.DataComponentType<? extends T>, T);
+  public default <T> net.minecraft.core.component.TypedDataComponent<T> getTyped(net.minecraft.core.component.DataComponentType<T>);
+}

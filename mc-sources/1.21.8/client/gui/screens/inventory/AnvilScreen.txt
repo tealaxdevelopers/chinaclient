@@ -1,0 +1,22 @@
+Compiled from "AnvilScreen.java"
+public class net.minecraft.client.gui.screens.inventory.AnvilScreen extends net.minecraft.client.gui.screens.inventory.ItemCombinerScreen<net.minecraft.world.inventory.AnvilMenu> {
+  private static final net.minecraft.resources.ResourceLocation TEXT_FIELD_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation TEXT_FIELD_DISABLED_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation ERROR_SPRITE;
+  private static final net.minecraft.resources.ResourceLocation ANVIL_LOCATION;
+  private static final net.minecraft.network.chat.Component TOO_EXPENSIVE_TEXT;
+  private net.minecraft.client.gui.components.EditBox name;
+  private final net.minecraft.world.entity.player.Player player;
+  public net.minecraft.client.gui.screens.inventory.AnvilScreen(net.minecraft.world.inventory.AnvilMenu, net.minecraft.world.entity.player.Inventory, net.minecraft.network.chat.Component);
+  protected void subInit();
+  protected void containerTick();
+  protected void setInitialFocus();
+  public void resize(net.minecraft.client.Minecraft, int, int);
+  public boolean keyPressed(int, int, int);
+  private void onNameChanged(java.lang.String);
+  protected void renderLabels(net.minecraft.client.gui.GuiGraphics, int, int);
+  protected void renderBg(net.minecraft.client.gui.GuiGraphics, float, int, int);
+  protected void renderErrorIcon(net.minecraft.client.gui.GuiGraphics, int, int);
+  public void slotChanged(net.minecraft.world.inventory.AbstractContainerMenu, int, net.minecraft.world.item.ItemStack);
+  static {};
+}

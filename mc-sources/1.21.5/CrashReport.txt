@@ -1,0 +1,29 @@
+Compiled from "SourceFile"
+public class net.minecraft.CrashReport {
+  private static final org.slf4j.Logger LOGGER;
+  private static final java.time.format.DateTimeFormatter DATE_TIME_FORMATTER;
+  private final java.lang.String title;
+  private final java.lang.Throwable exception;
+  private final java.util.List<net.minecraft.CrashReportCategory> details;
+  private java.nio.file.Path saveFile;
+  private boolean trackingStackTrace;
+  private java.lang.StackTraceElement[] uncategorizedStackTrace;
+  private final net.minecraft.SystemReport systemReport;
+  public net.minecraft.CrashReport(java.lang.String, java.lang.Throwable);
+  public java.lang.String getTitle();
+  public java.lang.Throwable getException();
+  public java.lang.String getDetails();
+  public void getDetails(java.lang.StringBuilder);
+  public java.lang.String getExceptionMessage();
+  public java.lang.String getFriendlyReport(net.minecraft.ReportType, java.util.List<java.lang.String>);
+  public java.lang.String getFriendlyReport(net.minecraft.ReportType);
+  public java.nio.file.Path getSaveFile();
+  public boolean saveToFile(java.nio.file.Path, net.minecraft.ReportType, java.util.List<java.lang.String>);
+  public boolean saveToFile(java.nio.file.Path, net.minecraft.ReportType);
+  public net.minecraft.SystemReport getSystemReport();
+  public net.minecraft.CrashReportCategory addCategory(java.lang.String);
+  public net.minecraft.CrashReportCategory addCategory(java.lang.String, int);
+  public static net.minecraft.CrashReport forThrowable(java.lang.Throwable, java.lang.String);
+  public static void preload();
+  static {};
+}

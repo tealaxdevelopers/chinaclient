@@ -1,0 +1,7 @@
+Compiled from "SourceFile"
+public interface net.minecraft.core.WritableRegistry<T> extends net.minecraft.core.Registry<T> {
+  public abstract net.minecraft.core.Holder$Reference<T> register(net.minecraft.resources.ResourceKey<T>, T, net.minecraft.core.RegistrationInfo);
+  public abstract void bindTag(net.minecraft.tags.TagKey<T>, java.util.List<net.minecraft.core.Holder<T>>);
+  public abstract boolean isEmpty();
+  public abstract net.minecraft.core.HolderGetter<T> createRegistrationLookup();
+}

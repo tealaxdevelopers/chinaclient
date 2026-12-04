@@ -1,0 +1,26 @@
+Compiled from "ClientboundMoveEntityPacket.java"
+public abstract class net.minecraft.network.protocol.game.ClientboundMoveEntityPacket implements net.minecraft.network.protocol.Packet<net.minecraft.network.protocol.game.ClientGamePacketListener> {
+  protected final int entityId;
+  protected final short xa;
+  protected final short ya;
+  protected final short za;
+  protected final byte yRot;
+  protected final byte xRot;
+  protected final boolean onGround;
+  protected final boolean hasRot;
+  protected final boolean hasPos;
+  protected net.minecraft.network.protocol.game.ClientboundMoveEntityPacket(int, short, short, short, byte, byte, boolean, boolean, boolean);
+  public abstract net.minecraft.network.protocol.PacketType<? extends net.minecraft.network.protocol.game.ClientboundMoveEntityPacket> type();
+  public void handle(net.minecraft.network.protocol.game.ClientGamePacketListener);
+  public java.lang.String toString();
+  public net.minecraft.world.entity.Entity getEntity(net.minecraft.world.level.Level);
+  public short getXa();
+  public short getYa();
+  public short getZa();
+  public float getYRot();
+  public float getXRot();
+  public boolean hasRotation();
+  public boolean hasPosition();
+  public boolean isOnGround();
+  public void handle(net.minecraft.network.PacketListener);
+}

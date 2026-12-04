@@ -1,0 +1,42 @@
+Compiled from "SourceFile"
+public class net.minecraft.world.item.BundleItem extends net.minecraft.world.item.Item {
+  public static final int MAX_SHOWN_GRID_ITEMS_X;
+  public static final int MAX_SHOWN_GRID_ITEMS_Y;
+  public static final int MAX_SHOWN_GRID_ITEMS;
+  public static final int OVERFLOWING_MAX_SHOWN_GRID_ITEMS;
+  private static final int FULL_BAR_COLOR;
+  private static final int BAR_COLOR;
+  private static final int TICKS_AFTER_FIRST_THROW;
+  private static final int TICKS_BETWEEN_THROWS;
+  private static final int TICKS_MAX_THROW_DURATION;
+  public net.minecraft.world.item.BundleItem(net.minecraft.world.item.Item$Properties);
+  public static float getFullnessDisplay(net.minecraft.world.item.ItemStack);
+  public boolean overrideStackedOnOther(net.minecraft.world.item.ItemStack, net.minecraft.world.inventory.Slot, net.minecraft.world.inventory.ClickAction, net.minecraft.world.entity.player.Player);
+  public boolean overrideOtherStackedOnMe(net.minecraft.world.item.ItemStack, net.minecraft.world.item.ItemStack, net.minecraft.world.inventory.Slot, net.minecraft.world.inventory.ClickAction, net.minecraft.world.entity.player.Player, net.minecraft.world.entity.SlotAccess);
+  public net.minecraft.world.InteractionResult use(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.InteractionHand);
+  private void dropContent(net.minecraft.world.level.Level, net.minecraft.world.entity.player.Player, net.minecraft.world.item.ItemStack);
+  public boolean isBarVisible(net.minecraft.world.item.ItemStack);
+  public int getBarWidth(net.minecraft.world.item.ItemStack);
+  public int getBarColor(net.minecraft.world.item.ItemStack);
+  public static void toggleSelectedItem(net.minecraft.world.item.ItemStack, int);
+  public static boolean hasSelectedItem(net.minecraft.world.item.ItemStack);
+  public static int getSelectedItem(net.minecraft.world.item.ItemStack);
+  public static net.minecraft.world.item.ItemStack getSelectedItemStack(net.minecraft.world.item.ItemStack);
+  public static int getNumberOfItemsToShow(net.minecraft.world.item.ItemStack);
+  private boolean dropContent(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.player.Player);
+  private static java.util.Optional<net.minecraft.world.item.ItemStack> removeOneItemFromBundle(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.player.Player, net.minecraft.world.item.component.BundleContents);
+  public void onUseTick(net.minecraft.world.level.Level, net.minecraft.world.entity.LivingEntity, net.minecraft.world.item.ItemStack, int);
+  public int getUseDuration(net.minecraft.world.item.ItemStack, net.minecraft.world.entity.LivingEntity);
+  public net.minecraft.world.item.ItemUseAnimation getUseAnimation(net.minecraft.world.item.ItemStack);
+  public java.util.Optional<net.minecraft.world.inventory.tooltip.TooltipComponent> getTooltipImage(net.minecraft.world.item.ItemStack);
+  public void onDestroyed(net.minecraft.world.entity.item.ItemEntity);
+  public static java.util.List<net.minecraft.world.item.BundleItem> getAllBundleItemColors();
+  public static net.minecraft.world.item.Item getByColor(net.minecraft.world.item.DyeColor);
+  private static void playRemoveOneSound(net.minecraft.world.entity.Entity);
+  private static void playInsertSound(net.minecraft.world.entity.Entity);
+  private static void playInsertFailSound(net.minecraft.world.entity.Entity);
+  private static void playDropContentsSound(net.minecraft.world.level.Level, net.minecraft.world.entity.Entity);
+  private void broadcastChangesOnContainerMenu(net.minecraft.world.entity.player.Player);
+  private static net.minecraft.world.item.BundleItem lambda$getAllBundleItemColors$0(net.minecraft.world.item.Item);
+  static {};
+}

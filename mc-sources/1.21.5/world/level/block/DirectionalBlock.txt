@@ -1,0 +1,7 @@
+Compiled from "SourceFile"
+public abstract class net.minecraft.world.level.block.DirectionalBlock extends net.minecraft.world.level.block.Block {
+  public static final net.minecraft.world.level.block.state.properties.EnumProperty<net.minecraft.core.Direction> FACING;
+  protected net.minecraft.world.level.block.DirectionalBlock(net.minecraft.world.level.block.state.BlockBehaviour$Properties);
+  protected abstract com.mojang.serialization.MapCodec<? extends net.minecraft.world.level.block.DirectionalBlock> codec();
+  static {};
+}

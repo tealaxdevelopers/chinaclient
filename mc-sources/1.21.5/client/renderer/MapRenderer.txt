@@ -1,0 +1,13 @@
+Compiled from "SourceFile"
+public class net.minecraft.client.renderer.MapRenderer {
+  private static final float MAP_Z_OFFSET;
+  private static final float DECORATION_Z_OFFSET;
+  private static final int WIDTH;
+  private static final int HEIGHT;
+  private final net.minecraft.client.resources.MapTextureManager mapTextureManager;
+  private final net.minecraft.client.resources.MapDecorationTextureManager decorationTextures;
+  public net.minecraft.client.renderer.MapRenderer(net.minecraft.client.resources.MapDecorationTextureManager, net.minecraft.client.resources.MapTextureManager);
+  public void render(net.minecraft.client.renderer.state.MapRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, boolean, int);
+  public void extractRenderState(net.minecraft.world.level.saveddata.maps.MapId, net.minecraft.world.level.saveddata.maps.MapItemSavedData, net.minecraft.client.renderer.state.MapRenderState);
+  private net.minecraft.client.renderer.state.MapRenderState$MapDecorationRenderState extractDecorationRenderState(net.minecraft.world.level.saveddata.maps.MapDecoration);
+}

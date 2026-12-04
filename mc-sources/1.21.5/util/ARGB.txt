@@ -1,0 +1,32 @@
+Compiled from "SourceFile"
+public class net.minecraft.util.ARGB {
+  public net.minecraft.util.ARGB();
+  public static int alpha(int);
+  public static int red(int);
+  public static int green(int);
+  public static int blue(int);
+  public static int color(int, int, int, int);
+  public static int color(int, int, int);
+  public static int color(net.minecraft.world.phys.Vec3);
+  public static int multiply(int, int);
+  public static int scaleRGB(int, float);
+  public static int scaleRGB(int, float, float, float);
+  public static int scaleRGB(int, int);
+  public static int greyscale(int);
+  public static int lerp(float, int, int);
+  public static int opaque(int);
+  public static int transparent(int);
+  public static int color(int, int);
+  public static int white(float);
+  public static int colorFromFloat(float, float, float, float);
+  public static org.joml.Vector3f vector3fFromRGB24(int);
+  public static int average(int, int);
+  public static int as8BitChannel(float);
+  public static float alphaFloat(int);
+  public static float redFloat(int);
+  public static float greenFloat(int);
+  public static float blueFloat(int);
+  private static float from8BitChannel(int);
+  public static int toABGR(int);
+  public static int fromABGR(int);
+}

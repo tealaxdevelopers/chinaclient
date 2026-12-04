@@ -1,0 +1,19 @@
+Compiled from "SourceFile"
+public interface net.minecraft.client.gui.components.events.GuiEventListener extends net.minecraft.client.gui.components.TabOrderedElement {
+  public static final long DOUBLE_CLICK_THRESHOLD_MS;
+  public default void mouseMoved(double, double);
+  public default boolean mouseClicked(double, double, int);
+  public default boolean mouseReleased(double, double, int);
+  public default boolean mouseDragged(double, double, int, double, double);
+  public default boolean mouseScrolled(double, double, double, double);
+  public default boolean keyPressed(int, int, int);
+  public default boolean keyReleased(int, int, int);
+  public default boolean charTyped(char, int);
+  public default net.minecraft.client.gui.ComponentPath nextFocusPath(net.minecraft.client.gui.navigation.FocusNavigationEvent);
+  public default boolean isMouseOver(double, double);
+  public abstract void setFocused(boolean);
+  public abstract boolean isFocused();
+  public default net.minecraft.client.gui.ComponentPath getCurrentFocusPath();
+  public default net.minecraft.client.gui.navigation.ScreenRectangle getRectangle();
+  public default net.minecraft.client.gui.navigation.ScreenRectangle getBorderForArrowNavigation(net.minecraft.client.gui.navigation.ScreenDirection);
+}

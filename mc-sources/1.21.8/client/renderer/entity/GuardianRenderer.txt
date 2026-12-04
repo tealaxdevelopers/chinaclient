@@ -1,0 +1,25 @@
+Compiled from "GuardianRenderer.java"
+public class net.minecraft.client.renderer.entity.GuardianRenderer extends net.minecraft.client.renderer.entity.MobRenderer<net.minecraft.world.entity.monster.Guardian, net.minecraft.client.renderer.entity.state.GuardianRenderState, net.minecraft.client.model.GuardianModel> {
+  private static final net.minecraft.resources.ResourceLocation GUARDIAN_LOCATION;
+  private static final net.minecraft.resources.ResourceLocation GUARDIAN_BEAM_LOCATION;
+  private static final net.minecraft.client.renderer.RenderType BEAM_RENDER_TYPE;
+  public net.minecraft.client.renderer.entity.GuardianRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context);
+  protected net.minecraft.client.renderer.entity.GuardianRenderer(net.minecraft.client.renderer.entity.EntityRendererProvider$Context, float, net.minecraft.client.model.geom.ModelLayerLocation);
+  public boolean shouldRender(net.minecraft.world.entity.monster.Guardian, net.minecraft.client.renderer.culling.Frustum, double, double, double);
+  private net.minecraft.world.phys.Vec3 getPosition(net.minecraft.world.entity.LivingEntity, double, float);
+  public void render(net.minecraft.client.renderer.entity.state.GuardianRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int);
+  private static void renderBeam(com.mojang.blaze3d.vertex.PoseStack, com.mojang.blaze3d.vertex.VertexConsumer, net.minecraft.world.phys.Vec3, float, float, float);
+  private static void vertex(com.mojang.blaze3d.vertex.VertexConsumer, com.mojang.blaze3d.vertex.PoseStack$Pose, float, float, float, int, int, int, float, float);
+  public net.minecraft.resources.ResourceLocation getTextureLocation(net.minecraft.client.renderer.entity.state.GuardianRenderState);
+  public net.minecraft.client.renderer.entity.state.GuardianRenderState createRenderState();
+  public void extractRenderState(net.minecraft.world.entity.monster.Guardian, net.minecraft.client.renderer.entity.state.GuardianRenderState, float);
+  private static net.minecraft.world.entity.Entity getEntityToLookAt(net.minecraft.world.entity.monster.Guardian);
+  public void extractRenderState(net.minecraft.world.entity.LivingEntity, net.minecraft.client.renderer.entity.state.LivingEntityRenderState, float);
+  public net.minecraft.resources.ResourceLocation getTextureLocation(net.minecraft.client.renderer.entity.state.LivingEntityRenderState);
+  public void render(net.minecraft.client.renderer.entity.state.LivingEntityRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int);
+  public void extractRenderState(net.minecraft.world.entity.Entity, net.minecraft.client.renderer.entity.state.EntityRenderState, float);
+  public net.minecraft.client.renderer.entity.state.EntityRenderState createRenderState();
+  public void render(net.minecraft.client.renderer.entity.state.EntityRenderState, com.mojang.blaze3d.vertex.PoseStack, net.minecraft.client.renderer.MultiBufferSource, int);
+  public boolean shouldRender(net.minecraft.world.entity.Entity, net.minecraft.client.renderer.culling.Frustum, double, double, double);
+  static {};
+}
