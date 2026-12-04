@@ -27,6 +27,10 @@ public class DiscordModule extends Module {
    private volatile CompletableFuture<IPCClient> connectionFuture;
    private volatile boolean connectionCancelled;
    private long startTimestamp;
+   private volatile boolean reconnecting;
+   private final ElapsedTimer reconnectTimer = new ElapsedTimer();
+   private String lastDetails;
+   private final ElapsedTimer resendTimer = new ElapsedTimer();
    private final ElapsedTimer updateTimer;
 
    public DiscordModule() {
@@ -42,7 +46,13 @@ public class DiscordModule extends Module {
    public void onEnable() {
       this.startTimestamp = System.currentTimeMillis();
       this.closeClient();
+      this.reconnecting = false;
+      this.startConnection();
+   }
+
+   private void startConnection() {
       this.connectionCancelled = false;
+      this.lastDetails = null;
       CompletableFuture<IPCClient> pending = CompletableFuture.supplyAsync(() -> {
          IPCClient client = new IPCClient(1055222411819241572L);
          try {
@@ -57,6 +67,11 @@ public class DiscordModule extends Module {
       pending.whenComplete((client, failure) -> {
          if (failure != null) {
             LOGGER.warn("Discord connection failed: {}", failure.getClass().getSimpleName());
+            if (this.reconnecting) {
+               // Discord is probably still restarting; onTick will try again.
+               this.reconnectTimer.reset();
+               return;
+            }
             ClientAccess.cnclientMinecraft.execute(() -> {
                if (this.connectionFuture == pending && this.isToggled()) this.toggle();
             });
@@ -78,6 +93,17 @@ public class DiscordModule extends Module {
       try {
          CompletableFuture<IPCClient> pendingConnection = this.connectionFuture;
          if (pendingConnection == null || !pendingConnection.isDone()) {
+            return;
+         }
+         IPCClient existingClient = pendingConnection.getNow(null);
+         if (existingClient == null || existingClient.getStatus() != com.jagrosh.discordipc.entities.pipe.PipeStatus.CONNECTED) {
+            // Connection failed or Discord closed the pipe: reconnect instead of staying dead until re-toggled.
+            if (this.reconnectTimer.hasElapsed(10000L)) {
+               this.reconnectTimer.reset();
+               this.closeClient();
+               this.reconnecting = true;
+               this.startConnection();
+            }
             return;
          }
          ElapsedTimer timerSnapshot = this.updateTimer;
@@ -118,6 +144,13 @@ public class DiscordModule extends Module {
             }
             presenceBuilder.setDetails(serverDetails);
          }
+         // Discord rate-limits activity updates: only resend when something changed, or as a keep-alive.
+         String details = presenceBuilder.build().toDecodedJson("UTF-8").toString();
+         if (details.equals(this.lastDetails) && !this.resendTimer.hasElapsed(30000L)) {
+            return;
+         }
+         this.lastDetails = details;
+         this.resendTimer.reset();
          RichPresence presence = presenceBuilder.build();
          ipcClient.sendRichPresence(presence);
       } catch (Exception failure) {

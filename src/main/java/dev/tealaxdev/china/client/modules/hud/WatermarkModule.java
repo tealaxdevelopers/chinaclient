@@ -22,9 +22,20 @@ public class WatermarkModule extends HudWidgetModule {
    public final Setting<WatermarkMode> modeSetting;
    public final Setting<Boolean> versionColorSetting;
    public final Setting<String> textSetting;
+   public final Setting<String> versionTextSetting;
+
+   private String getDisplayedVersion() {
+      if (this.modeSetting != null && this.modeSetting.getValue() == WatermarkMode.CUSTOM) {
+         String customVersion = this.versionTextSetting.getValue();
+         if (customVersion != null && !customVersion.trim().isEmpty()) {
+            return customVersion.trim();
+         }
+      }
+      return ClientAccess.getVersion();
+   }
 
    private String getVersionSuffix() {
-      return " v" + ClientAccess.getVersion();
+      return " v" + this.getDisplayedVersion();
    }
 
    static {
@@ -34,8 +45,7 @@ public class WatermarkModule extends HudWidgetModule {
    }
 
    public String getVersionText() {
-      String version = ClientAccess.getVersion();
-      return "v" + version;
+      return "v" + this.getDisplayedVersion();
    }
 
    public String getClientName() {
@@ -77,6 +87,7 @@ public class WatermarkModule extends HudWidgetModule {
       this.modeSetting = this.add(new EnumSetting<>("Mode", WatermarkMode.DEFAULT));
       this.versionColorSetting = this.add(new BooleanSetting("VersionColor", true));
       this.textSetting = this.add(new StringSetting("Text", "cnclient", value -> this.modeSetting.getValue() == WatermarkMode.CUSTOM));
+      this.versionTextSetting = this.add(new StringSetting("Version", ClientAccess.getVersion(), value -> this.modeSetting.getValue() == WatermarkMode.CUSTOM));
       HudTextRow textRow = new HudTextRow(this::buildWatermarkText, () -> true);
       this.setRenderer(new HudTextListRenderer(this, textRow));
       this.getRenderer().setAnchor(HudAnchor.TOP_LEFT);

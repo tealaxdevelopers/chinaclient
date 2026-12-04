@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public class AntiRegearModule extends Module {
    private final Setting<Float> rangeSetting;
+   private final Setting<Float> safeRangeSetting;
    private final Setting<Integer> delaySetting;
    private final Setting<Boolean> rotateSetting;
    private final Setting<Boolean> shulkersSetting;
@@ -35,10 +36,14 @@ public class AntiRegearModule extends Module {
    private final ElapsedTimer delayTimer = new ElapsedTimer();
    private BlockPos miningTarget;
    private boolean miningStarted;
+   private final ElapsedTimer miningTimer = new ElapsedTimer();
+   private final ElapsedTimer skipTimer = new ElapsedTimer();
+   private BlockPos skippedTarget;
 
    public AntiRegearModule() {
       super("AntiRegear", "Breaks enemy storage blocks before they can regear.", ModuleCategory.COMBAT);
       this.rangeSetting = this.add(new NumberSetting<>("Range", 5.0F, 1.0F, 6.0F).withUnit("m"));
+      this.safeRangeSetting = this.add(new NumberSetting<>("SafeRange", 2.0F, 0.0F, 6.0F).withUnit("m"));
       this.delaySetting = this.add(new NumberSetting<>("Delay", 100, 0, 1000).withUnit("ms"));
       this.rotateSetting = this.add(new BooleanSetting("Rotate", true));
       this.shulkersSetting = this.add(new BooleanSetting("Shulkers", true));
@@ -52,6 +57,7 @@ public class AntiRegearModule extends Module {
    public void onDisable() {
       this.miningTarget = null;
       this.miningStarted = false;
+      this.skippedTarget = null;
       if (!this.isWorldUnavailable() && ClientAccess.cnclientMinecraft.gameMode != null) {
          ClientAccess.cnclientMinecraft.gameMode.stopDestroyBlock();
       }
@@ -66,7 +72,13 @@ public class AntiRegearModule extends Module {
 
       if (this.miningTarget != null) {
          BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(this.miningTarget);
-         if (!this.isTargetBlock(state) || this.distanceToSqr(this.miningTarget) > this.rangeSetting.getValue() * this.rangeSetting.getValue()) {
+         boolean stuck = this.miningStarted && this.miningTimer.hasElapsed(4000L);
+         if (stuck) {
+            // The server never broke it (no tool, out of reach, protected): move on instead of hanging here.
+            this.skippedTarget = this.miningTarget;
+            this.skipTimer.reset();
+         }
+         if (stuck || !this.isTargetBlock(state) || this.isInsideSafeRange(this.miningTarget) || this.distanceToSqr(this.miningTarget) > this.getEffectiveRange() * this.getEffectiveRange()) {
             ClientAccess.cnclientMinecraft.gameMode.stopDestroyBlock();
             this.miningTarget = null;
             this.miningStarted = false;
@@ -82,6 +94,7 @@ public class AntiRegearModule extends Module {
             return;
          }
          this.miningStarted = false;
+         this.miningTimer.reset();
       }
 
       Direction direction = this.hitDirection(this.miningTarget);
@@ -102,7 +115,7 @@ public class AntiRegearModule extends Module {
 
    private BlockPos findTarget() {
       Vec3 eye = ClientAccess.cnclientMinecraft.player.getEyePosition();
-      float range = this.rangeSetting.getValue();
+      double range = this.getEffectiveRange();
       double bestDistance = Double.MAX_VALUE;
       BlockPos best = null;
       BlockPos origin = ClientAccess.cnclientMinecraft.player.blockPosition();
@@ -114,6 +127,12 @@ public class AntiRegearModule extends Module {
             continue;
          }
          if (!this.isTargetBlock(ClientAccess.cnclientMinecraft.level.getBlockState(candidate))) {
+            continue;
+         }
+         if (this.isInsideSafeRange(candidate)) {
+            continue;
+         }
+         if (candidate.equals(this.skippedTarget) && !this.skipTimer.hasElapsed(5000L)) {
             continue;
          }
          double distance = eye.distanceToSqr(Vec3.atCenterOf(candidate));
@@ -137,6 +156,18 @@ public class AntiRegearModule extends Module {
          return this.chestsSetting.getValue();
       }
       return block instanceof BarrelBlock && this.barrelsSetting.getValue();
+   }
+
+   /** The server rejects block breaking beyond the player's interaction range, so never target past it. */
+   private double getEffectiveRange() {
+      double reach = ClientAccess.cnclientMinecraft.player.blockInteractionRange();
+      return Math.min(this.rangeSetting.getValue(), reach);
+   }
+
+   /** Storage blocks closer than SafeRange to the player are left alone (e.g. your own kit). */
+   private boolean isInsideSafeRange(BlockPos pos) {
+      float safeRange = this.safeRangeSetting.getValue();
+      return safeRange > 0.0F && ClientAccess.cnclientMinecraft.player.position().distanceToSqr(Vec3.atCenterOf(pos)) < safeRange * safeRange;
    }
 
    private double distanceToSqr(BlockPos pos) {

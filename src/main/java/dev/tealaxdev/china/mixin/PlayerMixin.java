@@ -70,9 +70,15 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
    }
 
    @Inject(method = "<init>", at = @At("TAIL"))
+//#if MC_1_21_5
+   private void initializePlayerState(
+      Level level, net.minecraft.core.BlockPos pos, float yRot, GameProfile profile, CallbackInfo callback
+   ) {
+//#else
    private void initializePlayerState(
       Level level, GameProfile profile, CallbackInfo callback
    ) {
+//#endif
       this.healthAnimation = new FloatAnimation();
       this.healthAnimation
          .setValue(

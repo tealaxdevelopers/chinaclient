@@ -266,7 +266,10 @@ public final class IPCClient implements Closeable {
 
    @Override
    public void close() {
-      this.checkConnected(true);
+      if (this.pipe == null || this.getStatus() != PipeStatus.CONNECTED) {
+         // Already disconnected (Discord closed or restarted): nothing left to close, and throwing here only hides cleanup.
+         return;
+      }
 
       try {
          this.pipe.close();
@@ -330,7 +333,7 @@ public final class IPCClient implements Closeable {
                            ((Callback)this.callbacks.remove(nonce))
                               .fail(
                                  json.has("data") && json.getAsJsonObject("data").has("message")
-                                    ? json.getAsJsonObject("data").getAsJsonObject("message").getAsString()
+                                    ? json.getAsJsonObject("data").getAsJsonPrimitive("message").getAsString()
                                     : null
                               );
                         }
@@ -395,7 +398,7 @@ public final class IPCClient implements Closeable {
                break;
             }
          }
-      } catch (IOException | JsonParseException failure) {
+      } catch (IOException | JsonParseException | ClassCastException | IllegalStateException failure) {
          this.getCurrentLogger(LOGGER).error(String.format("Reading thread encountered an Exception: %s", failure));
          this.pipe.setStatus(PipeStatus.DISCONNECTED);
          if (this.listener != null) {

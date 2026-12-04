@@ -150,9 +150,10 @@ public class FeetPlaceModule extends PlacementModule {
    public void onEnable() {
       this.nearbyCrystalCount = 0;
       this.crystalCountTimer.reset();
+      this.centered = false;
+      this.recentPositionCorrection = false;
+      this.sequentialPlacementComplete = false;
       if (!this.isWorldUnavailable()) {
-         this.centered = false;
-
          this.countNearbyCrystals();
       }
 

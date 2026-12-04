@@ -158,6 +158,40 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
    }
 
    @Override
+   private static String defaultSignature(Setting<?> setting) {
+      Object defaultValue = setting.getDefaultValue();
+      if (defaultValue instanceof Number number) {
+         return Double.toString(number.doubleValue());
+      }
+      if (defaultValue instanceof Boolean || defaultValue instanceof String) {
+         return String.valueOf(defaultValue);
+      }
+      return null;
+   }
+
+   private static boolean isUntouchedOldDefault(JsonObject moduleJson, Setting<?> setting, JsonElement savedValue) {
+      String currentDefault = defaultSignature(setting);
+      if (currentDefault == null || !(moduleJson.get("defaults") instanceof JsonObject defaultsJson)) {
+         return false;
+      }
+      JsonElement savedDefault = defaultsJson.get(setting.getConfigName());
+      if (savedDefault == null || !savedDefault.isJsonPrimitive() || !savedValue.isJsonPrimitive()) {
+         return false;
+      }
+      String oldDefault = savedDefault.getAsString();
+      if (oldDefault.equals(currentDefault)) {
+         return false;
+      }
+      try {
+         if (setting.getDefaultValue() instanceof Number) {
+            return Double.compare(savedValue.getAsDouble(), Double.parseDouble(oldDefault)) == 0;
+         }
+         return savedValue.getAsString().equals(oldDefault);
+      } catch (RuntimeException invalid) {
+         return false;
+      }
+   }
+
    public void fromJson(JsonElement json) {
       json = dev.tealaxdev.china.client.config.LegacyBranding.migrateModule(getName(), json);
       if (!(json instanceof JsonObject moduleJson)) {
@@ -172,6 +206,10 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
             }
             JsonElement settingJson = findSettingJson(settingsJson, setting.getConfigName());
             if (settingJson == null) {
+               continue;
+            }
+            if (isUntouchedOldDefault(moduleJson, setting, settingJson)) {
+               // The user never changed this setting and its default has since been updated: keep the new default.
                continue;
             }
             try {
@@ -224,6 +262,14 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
          }
       }
       moduleJson.add("settings", settingsJson);
+      JsonObject defaultsJson = new JsonObject();
+      for (Setting<?> setting : this.getSettings()) {
+         String signature = defaultSignature(setting);
+         if (signature != null && !setting.isExcludedFromConfig()) {
+            defaultsJson.addProperty(setting.getConfigName(), signature);
+         }
+      }
+      moduleJson.add("defaults", defaultsJson);
       return moduleJson;
    }
 
@@ -232,6 +278,7 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       if (!(base instanceof JsonObject moduleJson)) {
          return base;
       }
+      moduleJson.remove("defaults");
       JsonElement settingsElement = moduleJson.get("settings");
       if (settingsElement instanceof JsonObject settingsJson) {
          for (Setting<?> setting : this.getSettings()) {
