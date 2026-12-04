@@ -1,7 +1,8 @@
-Join our community! https://discord.gg/rS8XsYKway
-China Client (cnclient)
+# China Client (cnclient)
 
 [Türkçe](README-tr.md) · [Русский](README-ru.md)
+
+Join our community! https://discord.gg/rS8XsYKway
 
 A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 1.21.11** and **Minecraft 1.21.8** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
 
