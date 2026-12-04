@@ -61,6 +61,11 @@ public final class InventoryStateManager implements ClientAccess {
    private volatile boolean clickBatchCompleted;
    private boolean localEntityEventPending;
    private int serverSelectedSlot = -1;
+
+   /** Hotbar slot the server believes is selected, or -1 when unknown. */
+   public int getServerSelectedSlot() {
+      return this.serverSelectedSlot;
+   }
    private boolean slotResyncArmed;
 
    public void setClickBatching(boolean batching) {

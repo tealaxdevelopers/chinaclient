@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.modules.movement;
 
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.managers.InventoryStateManager;
 import dev.tealaxdev.china.client.events.CancellableEvent;
 import dev.tealaxdev.china.client.events.ClientPacketListenerHandleExplosionEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
@@ -68,6 +69,7 @@ public class SprintModule extends Module {
    private final Setting<Boolean> inBlocksSetting;
    public final Setting<Boolean> directionSpoofSetting;
    public final Setting<Boolean> keepSetting;
+   private final Setting<Boolean> grimKeepSetting;
    private final Setting<Boolean> vanillaSlowdownSetting;
    private final Setting<Boolean> adjustSetting;
    private final Setting<Float> factorSetting;
@@ -327,6 +329,9 @@ public class SprintModule extends Module {
       if (!ClientContext.baritoneBridge.isPathingOrCalculating()) {
          if (this.keepSetting.getValue()) {
             if (event.getStage() == EventStage.Pre) {
+               if (this.grimKeepSetting.getValue()) {
+                  this.sendGrimCooldownReset();
+               }
                LocalPlayer sprintPlayer = ClientAccess.cnclientMinecraft.player;
                this.wasSprintingBeforeAttack = sprintPlayer.isSprinting();
                if (this.wasSprintingBeforeAttack) {
@@ -341,6 +346,26 @@ public class SprintModule extends Module {
             }
          }
       }
+   }
+
+   /**
+    * Grim (GrimAnticheat/Grim#2849) resets its attack cooldown on every held-slot packet, while the
+    * server only compares the held item once per tick. Switching away and straight back right before
+    * the hit therefore clears Grim's cooldown without touching the real one, so the sprint kept after
+    * the attack is not punished. The packets go straight to the channel so no other module sees a
+    * slot change, and the server ends on the same slot it started on.
+    */
+   private void sendGrimCooldownReset() {
+      InventoryStateManager inventory = ClientContext.inventoryStateManager;
+      if (inventory == null) {
+         return;
+      }
+      int slot = inventory.getServerSelectedSlot();
+      if (slot < 0 || slot > 8) {
+         return;
+      }
+      PacketSender.sendDirect(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(slot % 8 + 1));
+      PacketSender.sendDirect(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(slot));
    }
 
    private boolean hasWaterBelowWhileAirborne() {
@@ -547,6 +572,7 @@ public class SprintModule extends Module {
       this.directionSpoofSetting = this.add(new BooleanSetting("DirectionSpoof", false));
       Predicate<Object> keepVisibility = ignored -> this.modeSetting.getValue() != ModeChoice.INSTANT;
       this.keepSetting = this.add(new BooleanSetting("Keep", true, keepVisibility));
+      this.grimKeepSetting = this.add(new BooleanSetting("GrimKeep", false).dependsOn(this.keepSetting));
       Predicate<Object> slowdownVisibility = ignored -> this.modeSetting.getValue() == ModeChoice.INSTANT;
       this.vanillaSlowdownSetting = this.add(new BooleanSetting("VanillaSlowdown", false, slowdownVisibility));
       Predicate<Object> adjustVisibility = ignored -> this.modeSetting.getValue() == ModeChoice.INSTANT;
