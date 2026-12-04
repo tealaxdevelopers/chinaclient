@@ -19,7 +19,11 @@ public class ScreenEffectRendererMixin {
 
    @Inject(method = "renderFire", at = @At("HEAD"), cancellable = true)
    private static void suppressFireOverlay(
+//#if MC_1_21_8
+      PoseStack poses, MultiBufferSource buffers, CallbackInfo callback
+//#else
       PoseStack poses, MultiBufferSource buffers, TextureAtlasSprite sprite, CallbackInfo callback
+//#endif
    ) {
       if (cnclient$ScreenEffectRendererMixin$getNoRenderModule().isToggled()
          && cnclient$ScreenEffectRendererMixin$getNoRenderModule().fireSetting.getValue()) {
