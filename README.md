@@ -1,4 +1,5 @@
-# China Client (cnclient)
+Join our community! https://discord.gg/rS8XsYKway
+China Client (cnclient)
 
 [Türkçe](README-tr.md) · [Русский](README-ru.md)
 
