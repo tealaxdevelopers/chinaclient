@@ -150,7 +150,11 @@ public class MinecraftMixin {
       }
    }
 
+//#if MC_1_21_8
+   @Inject(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init(Lnet/minecraft/client/Minecraft;II)V", shift = Shift.AFTER), cancellable = true)
+//#else
    @Inject(method = "setScreen", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init(II)V", shift = Shift.AFTER), cancellable = true)
+//#endif
    private void postAfterScreenInit(Screen newScreen, CallbackInfo callback) {
       ScreenChangeEvent.AfterInit event = new ScreenChangeEvent.AfterInit(
          this.previousScreen, newScreen

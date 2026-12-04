@@ -102,7 +102,11 @@ public class ClientPacketListenerChatTimeMixin {
       method = "handleSetTime",
       at = @At(
          value = "INVOKE",
+//#if MC_1_21_8
+         target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/util/thread/BlockableEventLoop;)V",
+//#else
          target = "Lnet/minecraft/network/protocol/PacketUtils;ensureRunningOnSameThread(Lnet/minecraft/network/protocol/Packet;Lnet/minecraft/network/PacketListener;Lnet/minecraft/network/PacketProcessor;)V",
+//#endif
          shift = Shift.AFTER
       ),
       cancellable = true

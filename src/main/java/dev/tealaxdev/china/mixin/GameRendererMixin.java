@@ -87,7 +87,7 @@ public abstract class GameRendererMixin {
    @Shadow
    public abstract void pick(float partialTick);
 
-   @ModifyExpressionValue(method = "bobView", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;sin(D)F"))
+   @ModifyExpressionValue(method = "bobView", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;sin(F)F"))
    private float invertViewBobSine(float originalSine) {
       return RenderUtils.isInverseViewBobbing() ? -originalSine : originalSine;
    }
@@ -220,9 +220,9 @@ public abstract class GameRendererMixin {
          : originalLight;
    }
 
-   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderScreenEffect(ZFLnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
+   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderScreenEffect(ZF)V"))
    private boolean shouldRenderScreenEffects(
-       ScreenEffectRenderer renderer, boolean ignoredEffectFlag, float partialTick, MultiBufferSource collector
+       ScreenEffectRenderer renderer, boolean ignoredEffectFlag, float partialTick
    ) {
       return ClientContext.shaderRegistry == null || !ClientContext.shaderRegistry.renderingIntoTarget;
    }

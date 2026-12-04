@@ -126,7 +126,11 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       }
    }
 
+//#if MC_1_21_8
+   @ModifyExpressionValue(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;hasClickedOutside(DDIII)Z"))
+//#else
    @ModifyExpressionValue(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;hasClickedOutside(DDII)Z"))
+//#endif
    public boolean cnclient$keepInspectedClickInside(boolean originalInside) {
       return (this.cnclient$cachedHoveredSlot == null
          || !cnclient$tooltips.shouldInspectContents(this.cnclient$cachedHoveredSlot.getItem()))
@@ -427,7 +431,11 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       }
    }
 
+//#if MC_1_21_8
+   @ModifyExpressionValue(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;hasClickedOutside(DDIII)Z"))
+//#else
    @ModifyExpressionValue(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;hasClickedOutside(DDII)Z"))
+//#endif
    public boolean cnclient$keepInspectedClickInside(boolean originalInside) {
       return (this.cnclient$cachedHoveredSlot == null
 //#if MC_1_21_11
