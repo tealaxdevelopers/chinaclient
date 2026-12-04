@@ -291,7 +291,11 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
    }
 
 //#if MC_1_21_8
-   @ModifyExpressionValue(method = {"modifyInput", "aiStep", "canStartSprinting"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
+   // Same call sites as isSlowDueToUsingItem on 1.21.11/26.1.2 (aiStep sprint
+   // stop + canStartSprinting). modifyInput is deliberately excluded: there the
+   // movement slowdown reads isUsingItem directly on every version and is
+   // decided by ItemUseEvent.Slowdown (NoSlow mode logic) in LocalPlayerMixin.
+   @ModifyExpressionValue(method = {"aiStep", "canStartSprinting"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
 //#else
    @ModifyExpressionValue(method = "isSlowDueToUsingItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))
 //#endif
