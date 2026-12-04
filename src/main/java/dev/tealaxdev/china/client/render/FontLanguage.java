@@ -7,7 +7,10 @@ import dev.tealaxdev.china.client.render.text.ExplicitCharacterRange;
 import dev.tealaxdev.china.client.CNClient;
 
 public enum FontLanguage {
-   SPECIAL(new ExplicitCharacterRange('∞', '♫', '♪')),
+   SPECIAL(new ExplicitCharacterRange('∞', '♫', '♪',
+      // General punctuation used by the translated descriptions; without these
+      // glyphs the atlas drops the character and leaves a gap in the text.
+      '–', '—', '‘', '’', '“', '”', '…', '•', '←', '→')),
    LATIN(new ContiguousCharacterRange(0, 383)),
    CYRILLIC(new ContiguousCharacterRange(1024, 1327)),
    CHINESE(new DeltaEncodedCharacterRange(19968, CNClient.class.getResourceAsStream("/assets/cnclient/font/range_cn.bin"))),

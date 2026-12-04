@@ -12,10 +12,14 @@ import org.apache.commons.io.IOUtils;
 
 public final class LanguageTable {
    private final Map<String, String> translations = new HashMap<>();
+   // English text, kept so a key that the selected language does not translate
+   // yet still resolves instead of coming back empty.
+   private final Map<String, String> fallbackTranslations = new HashMap<>();
 
    public LanguageTable() {
       InputStream languageInput = UIModule.LanguageChoice.ENGLISH.openStream();
       this.load(languageInput);
+      this.fallbackTranslations.putAll(this.translations);
    }
 
    public void load(InputStream input) {
@@ -75,10 +79,12 @@ public final class LanguageTable {
    }
 
    public String getTranslation(String key) {
-      return this.translations.get(key);
+      String translated = this.translations.get(key);
+      return translated != null ? translated : this.fallbackTranslations.get(key);
    }
 
    public String getTranslationOrDefault(String key, String fallback) {
-      return this.translations.getOrDefault(key, fallback);
+      String translated = this.getTranslation(key);
+      return translated != null ? translated : fallback;
    }
 }

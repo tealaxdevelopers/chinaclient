@@ -159,6 +159,11 @@ public final class FontAtlas {
    public float drawGlyph(PoseStack poses, VertexConsumer consumer, char character, float x, float y, int argb) {
       Glyph glyph = this.glyphs.get(character);
       if (glyph == null) {
+         // Same fallback as getGlyphWidth: draw the placeholder so the advance
+         // that layout reserved for this character is not left as a blank gap.
+         glyph = this.glyphs.get('?');
+      }
+      if (glyph == null) {
          return 0.0F;
       }
       float z = FontRenderer.getZOffset();
