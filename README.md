@@ -2,25 +2,23 @@
 
 [Türkçe](README-tr.md) · [Русский](README-ru.md)
 
-A client-side Fabric mod for **Minecraft 26.1.2** and **Minecraft 1.21.11** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
+A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 1.21.11** and **Minecraft 1.21.8** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
 
 ![China Client preview](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 
 ## Supported versions
 
-| | Minecraft 26.1.2 | Minecraft 1.21.11 |
-| --- | --- | --- |
-| Client version | `2.4.5` | `2.4.5-1.21.11` |
-| Java | 25 or newer | 21 or newer |
-| Fabric Loader | **0.18.6** | **0.18.6** |
-| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
-| Environment | Client only | Client only |
+| | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
+| --- | --- | --- | --- |
+| Client version | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
+| Java | 25 or newer | 21 or newer | 21 or newer |
+| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
+| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
+| Environment | Client only | Client only | Client only |
 
 > **Note:** Minecraft 1.21.11 support is still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
 >
-> **Minecraft 1.21.8 (`cnclient-fabric-2.4.5-1.21.8.jar`) is an early development build.** It may fail to launch due to mismatched mixin method signatures (e.g. `FogRendererMixin.setupFog` descriptor mismatch) and is **not guaranteed to open**. Use **Minecraft 26.1.2** or **1.21.11** for a working client.
->
-> **Minecraft 1.21.5 (`cnclient-fabric-2.4.5-1.21.5.jar`) is an experimental port, untested in a running client.** It targets the pre-1.21.6 render stack (immediate-mode GUI, `FogParameters`), so Chams/Shader/Glint, fog-based NoRender, Skybox sky color/dark-disc overrides, nametag item pipelines and the star bloom are disabled or reduced there. Building it needs the bundled-mod jars listed in `tools/multiversion/config/1.21.5/libs/README.txt`.
+> **Minecraft 1.21.5 (`cnclient-fabric-2.4.5-1.21.5.jar`) is an early development build.** It is an experimental port that has not been tested in a running client, so it may fail to launch and is **not guaranteed to open**. It targets the pre-1.21.6 render stack (immediate-mode GUI, `FogParameters`), so Chams/Shader/Glint, fog-based NoRender, Skybox sky color/dark-disc overrides, nametag item pipelines and the star bloom are disabled or reduced there. Use **Minecraft 26.1.2**, **1.21.11** or **1.21.8** for a working client.
 
 All targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
 
@@ -37,8 +35,8 @@ The Click GUI is bound to **Right Shift** by default. Change it in the client's 
 
 ## Requirements
 
-1. **Minecraft Java Edition** — 26.1.2 or 1.21.11.
-2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11.
+1. **Minecraft Java Edition** — 26.1.2, 1.21.11 or 1.21.8.
+2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11 and 1.21.8.
 3. **Fabric Loader 0.18.6 or newer** — all versions use the same 0.18.x line.
 4. **Fabric API** — the matching version from the table above.
 
@@ -58,6 +56,7 @@ Optional integrations suggested by the mod: Baritone, Baritone-Meteor, ViaFabric
 | --- | --- |
 | 26.1.2 | `cnclient-fabric-2.4.5.jar` |
 | 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
+| 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` |
 
 Optional integration mods go in the same `mods` directory. Libraries bundled inside cnclient's JAR are handled by Fabric Loader — do not extract them manually.
 

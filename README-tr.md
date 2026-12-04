@@ -2,24 +2,23 @@
 
 [English](README.md) · [Русский](README-ru.md)
 
-**Minecraft 26.1.2** ve **Minecraft 1.21.11** için istemci tarafı Fabric modu — yapılandırılabilir oyun modülleri, render sistemleri, HUD widget'ları ve tamamen özelleştirilebilir bir Click GUI.
+**Minecraft 26.1.2**, **Minecraft 1.21.11** ve **Minecraft 1.21.8** için istemci tarafı Fabric modu — yapılandırılabilir oyun modülleri, render sistemleri, HUD widget'ları ve tamamen özelleştirilebilir bir Click GUI.
 
 ![China Client önizleme](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 
 ## Desteklenen sürümler
 
-| | Minecraft 26.1.2 | Minecraft 1.21.11 |
-| --- | --- | --- |
-| İstemci sürümü | `2.4.5` | `2.4.5-1.21.11` |
-| Java | 25 veya üzeri | 21 veya üzeri |
-| Fabric Loader | **0.18.6** | **0.18.6** |
-| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` |
-| Ortam | Sadece istemci | Sadece istemci |
+| | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
+| --- | --- | --- | --- |
+| İstemci sürümü | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
+| Java | 25 veya üzeri | 21 veya üzeri | 21 veya üzeri |
+| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
+| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
+| Ortam | Sadece istemci | Sadece istemci | Sadece istemci |
 
 > **Not:** Minecraft 1.21.11 desteği hâlâ aktif geliştirme aşamasındadır. En iyi deneyim için **Minecraft 26.1.2** kullanmanızı öneririz.
 >
-> **Minecraft 1.21.8 (`cnclient-fabric-2.4.5-1.21.8.jar`) erken geliştirme aşamasındadır.** Mixin metod imza uyumsuzluğu (örneğin `FogRendererMixin.setupFog` descriptor uyuşmazlığı) nedeniyle açılmayabilir ve çalışması **garanti edilmez**. Çalışan bir istemci için **Minecraft 26.1.2** veya **1.21.11** kullanın.
-Tüm hedefler **tek bir `src/` ağacından** derlenir. Sürüme özel API farkları satır içi korumalarla izole edilmiştir; eski bir kaynak ağacından kod geri getirilmez. Detaylar: [tools/multiversion/README.md](tools/multiversion/README.md) ve [sürüme özel dosya listesi](tools/multiversion/VERSION-SPECIFIC.md).
+> **Minecraft 1.21.5 (`cnclient-fabric-2.4.5-1.21.5.jar`) erken geliştirme aşamasındadır.** Çalışan bir istemcide test edilmemiş deneysel bir porttur; açılmayabilir ve çalışması **garanti edilmez**. 1.21.6 öncesi render sistemini (anlık GUI, `FogParameters`) hedeflediği için Chams/Shader/Glint, sis tabanlı NoRender, Skybox gökyüzü rengi/karanlık disk geçersiz kılmaları, nametag eşya pipeline'ları ve yıldız bloom'u bu sürümde devre dışıdır veya kısıtlıdır. Çalışan bir istemci için **Minecraft 26.1.2**, **1.21.11** veya **1.21.8** kullanın.
 
 ## Özellikler
 
@@ -34,8 +33,8 @@ Click GUI varsayılan olarak **Right Shift** tuşuna bağlıdır. İstemcinin tu
 
 ## Gereksinimler
 
-1. **Minecraft Java Edition** — 26.1.2 veya 1.21.11.
-2. **Java** — 26.1.2 için 25+, 1.21.11 için 21+.
+1. **Minecraft Java Edition** — 26.1.2, 1.21.11 veya 1.21.8.
+2. **Java** — 26.1.2 için 25+, 1.21.11 ve 1.21.8 için 21+.
 3. **Fabric Loader 0.18.6 veya üzeri** — tüm sürümler aynı 0.18.x hattını kullanır.
 4. **Fabric API** — tablodaki sürüme uygun olanı.
 
@@ -55,6 +54,7 @@ Modun önerdiği isteğe bağlı entegrasyonlar: Baritone, Baritone-Meteor, ViaF
 | --- | --- |
 | 26.1.2 | `cnclient-fabric-2.4.5.jar` |
 | 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
+| 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` |
 
 İsteğe bağlı entegrasyon modları aynı `mods` klasörüne gider. cnclient JAR'ının içindeki kütüphaneler Fabric Loader tarafından yönetilir — elle çıkarmayın.
 
