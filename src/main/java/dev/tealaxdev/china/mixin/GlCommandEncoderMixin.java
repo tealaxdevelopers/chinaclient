@@ -15,21 +15,33 @@ public class GlCommandEncoderMixin {
 
    @Inject(method = "drawFromBuffers", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;_drawElements(IIIJ)V"))
    private void applyRenderStateBeforeIndexedDraw(
+//#if MC_1_21_5
+      GlRenderPass renderPass, int ignoredDrawInt1, int ignoredDrawInt2, IndexType indexType, GlRenderPipeline pipeline, CallbackInfo callback
+//#else
       GlRenderPass renderPass, int ignoredDrawInt1, int ignoredDrawInt2, int ignoredDrawInt3, IndexType indexType, GlRenderPipeline pipeline, int ignoredDrawInt4, CallbackInfo callback
+//#endif
    ) {
       RenderStateManager.applyRegistered(true);
    }
 
    @Inject(method = "drawFromBuffers", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/opengl/GlStateManager;_drawArrays(III)V"))
    private void applyRenderStateBeforeArrayDraw(
+//#if MC_1_21_5
+      GlRenderPass renderPass, int ignoredDrawInt1, int ignoredDrawInt2, IndexType indexType, GlRenderPipeline pipeline, CallbackInfo callback
+//#else
       GlRenderPass renderPass, int ignoredDrawInt1, int ignoredDrawInt2, int ignoredDrawInt3, IndexType indexType, GlRenderPipeline pipeline, int ignoredDrawInt4, CallbackInfo callback
+//#endif
    ) {
       RenderStateManager.applyRegistered(true);
    }
 
    @Inject(method = "drawFromBuffers", at = @At("TAIL"))
    private void restoreRenderStateAfterDraw(
+//#if MC_1_21_5
+      GlRenderPass renderPass, int ignoredDrawInt1, int ignoredDrawInt2, IndexType indexType, GlRenderPipeline pipeline, CallbackInfo callback
+//#else
       GlRenderPass renderPass, int ignoredDrawInt1, int ignoredDrawInt2, int ignoredDrawInt3, IndexType indexType, GlRenderPipeline pipeline, int ignoredDrawInt4, CallbackInfo callback
+//#endif
    ) {
       RenderStateManager.applyRegistered(false);
    }

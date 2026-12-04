@@ -1,3 +1,32 @@
+//#if MC_1_21_5
+package dev.tealaxdev.china.client.render;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.tealaxdev.china.client.ClientAccess;
+import net.minecraft.client.gui.GuiGraphics;
+
+/**
+ * 1.21.5 draws the GUI immediately with the GUI projection already bound, so
+ * no projection swap is needed; the begin/restore pair is kept as a no-op.
+ */
+public final class GuiProjectionUtils implements ClientAccess {
+   public static void restoreProjection() {
+   }
+
+   public static void forceRestoreAll() {
+   }
+
+   public static void beginGuiProjection() {
+   }
+
+   public static PoseStack toPoseStack(GuiGraphics graphics) {
+      return graphics.pose();
+   }
+
+   private GuiProjectionUtils() {
+   }
+}
+//#else
 package dev.tealaxdev.china.client.render;
 
 import com.mojang.blaze3d.ProjectionType;
@@ -141,3 +170,4 @@ public final class GuiProjectionUtils implements ClientAccess {
    }
 }
 
+//#endif

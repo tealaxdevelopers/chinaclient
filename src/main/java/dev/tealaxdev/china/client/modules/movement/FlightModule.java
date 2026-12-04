@@ -19,7 +19,11 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.world.entity.player.Abilities;
+//#if MC_1_21_5
+import net.minecraft.nbt.CompoundTag;
+//#else
 import net.minecraft.world.entity.player.Abilities.Packed;
+//#endif
 import net.minecraft.world.entity.player.Input;
 
 public class FlightModule extends Module {
@@ -31,7 +35,11 @@ public class FlightModule extends Module {
    public final Setting<Boolean> accelerateSetting;
    public final Setting<Float> startSpeedSetting;
    public final Setting<Float> timeSetting;
+//#if MC_1_21_5
+   private CompoundTag savedAbilities;
+//#else
    private Packed savedAbilities;
+//#endif
    private long accelerationStartTimeMillis;
 
    protected double computeFlightSpeed() {
@@ -45,12 +53,21 @@ public class FlightModule extends Module {
    }
 
    private void saveAbilities() {
+//#if MC_1_21_5
+      this.savedAbilities = new CompoundTag();
+      ClientAccess.cnclientMinecraft.player.getAbilities().addSaveData(this.savedAbilities);
+//#else
       this.savedAbilities = ClientAccess.cnclientMinecraft.player.getAbilities().pack();
+//#endif
    }
 
    private void restoreAbilities() {
       if (this.savedAbilities != null) {
+//#if MC_1_21_5
+         ClientAccess.cnclientMinecraft.player.getAbilities().loadSaveData(this.savedAbilities);
+//#else
          ClientAccess.cnclientMinecraft.player.getAbilities().apply(this.savedAbilities);
+//#endif
          this.savedAbilities = null;
       }
    }

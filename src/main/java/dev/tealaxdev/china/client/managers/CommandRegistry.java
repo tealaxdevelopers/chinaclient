@@ -48,10 +48,16 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
          ClientAccess.logger.warn("SettingsModule not found during CommandRegistry initialization");
       }
    }
+//#if MC_1_21_5
+   public static final SharedSuggestionProvider suggestionSource = new ClientSuggestionProvider(
+      null, ClientAccess.cnclientMinecraft
+   );
+//#else
    public static final SharedSuggestionProvider suggestionSource = new ClientSuggestionProvider(
       null, ClientAccess.cnclientMinecraft,
        true
    );
+//#endif
    public static final CommandDispatcher commandDispatcher = new CommandDispatcher();
    private static String commandPrefix = ";";
 

@@ -1,0 +1,128 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+    id 'idea'
+}
+
+base { archivesName = 'cnclient-fabric' }
+
+repositories {
+    mavenCentral()
+    maven {
+        url = 'https://pkgs.dev.azure.com/djtheredstoner/DevAuth/_packaging/public/maven/v1'
+        content { includeGroup 'me.djtheredstoner' }
+    }
+    maven {
+        url = 'https://api.modrinth.com/maven'
+        content { includeGroup 'maven.modrinth' }
+    }
+}
+
+configurations {
+    baritoneDistribution { transitive = false }
+    viaDistribution { transitive = false }
+    entityCullingDistribution { transitive = false }
+}
+
+// Bundled mods: also nested into the output jar (jar-in-jar), so a single
+// cnclient-fabric.jar is enough - no separate ViaFabricPlus / Baritone install required.
+def baritoneJar = file('libs/baritone-meteor-1.21.5-SNAPSHOT.jar')
+def viaFabricPlusJar = file('libs/ViaFabricPlus-4.1.5.jar')
+
+def nestedLibraries = { configuration, patterns ->
+    files(providers.provider {
+        zipTree(configuration.singleFile).matching(patterns).files
+    })
+}
+
+def viaFabricPlusModules = nestedLibraries(configurations.viaDistribution) {
+    include 'META-INF/jars/viafabricplus-*.jar'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+
+    modCompileOnly files(viaFabricPlusJar)
+    modLocalRuntime files(viaFabricPlusJar)
+    modCompileOnly 'maven.modrinth:lithium:qxIL7Kb8'
+    modCompileOnly 'maven.modrinth:immediatelyfast:zihthChu'
+    modCompileOnly 'maven.modrinth:sodium:7pwil2dy'
+    modCompileOnly 'maven.modrinth:xaeros-minimap:bMTuhfpO'
+    modCompileOnly 'maven.modrinth:entityculling:hNgdh8L6'
+    modLocalRuntime 'maven.modrinth:entityculling:hNgdh8L6'
+    modLocalRuntime 'me.djtheredstoner:DevAuth-fabric:1.2.2'
+    compileOnly 'org.jetbrains:annotations:26.0.2'
+
+    baritoneDistribution files(baritoneJar)
+    viaDistribution files(viaFabricPlusJar)
+    entityCullingDistribution 'maven.modrinth:entityculling:hNgdh8L6'
+
+    modCompileOnly files(baritoneJar)
+    modLocalRuntime files(baritoneJar)
+    implementation nestedLibraries(configurations.baritoneDistribution) {
+        include 'META-INF/jars/*.jar'
+    }
+    implementation nestedLibraries(configurations.viaDistribution) {
+        include 'META-INF/jars/*.jar'
+        exclude 'META-INF/jars/fabric-*.jar', 'META-INF/jars/gson-2*.jar',
+            'META-INF/jars/viafabricplus-*.jar'
+    }
+    modCompileOnly viaFabricPlusModules
+    modLocalRuntime viaFabricPlusModules
+    modLocalRuntime nestedLibraries(configurations.entityCullingDistribution) {
+        include 'META-INF/jars/*.jar'
+    }
+    runtimeOnly 'dev.kastle.webrtc:webrtc-java:1.0.3:macos-x86_64'
+}
+
+loom {
+    accessWidenerPath = file('src/main/resources/cnclient.accesswidener')
+    runs {
+        client {
+            client()
+            name = 'cnclient-fabric Source'
+            runDir = 'run'
+            ideConfigGenerated = true
+        }
+    }
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') { expand version: project.version }
+}
+
+java {
+    // Loom 1.18 requires JDK 25 to run; bytecode still targets Java 21 for Minecraft.
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs += ['-proc:none']
+    options.fork = true
+    options.forkOptions.memoryMaximumSize = '4g'
+}
+
+tasks.named('remapJar') {
+    def serviceOptions = tinyRemapperServiceOptions.get()
+    serviceOptions.classpath.setFrom(sourceSets.main.compileClasspath)
+    tinyRemapperServiceOptions.set(serviceOptions)
+
+    // Jar-in-jar: Fabric Loader discovers these through fabric.mod.json "jars".
+    from(viaFabricPlusJar) { into 'META-INF/jars' }
+    from(baritoneJar) { into 'META-INF/jars' }
+}
+
+tasks.named('runClient') {
+    javaLauncher = javaToolchains.launcherFor { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+idea.module {
+    excludeDirs += files('run', '.gradle')
+    downloadSources = true
+}

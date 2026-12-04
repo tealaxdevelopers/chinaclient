@@ -37,7 +37,10 @@ import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.SmokeParticle;
 import net.minecraft.client.particle.SpellParticle;
 import net.minecraft.client.player.LocalPlayer;
+//#if MC_1_21_5
+//#else
 import net.minecraft.client.renderer.fog.FogData;
+//#endif
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -281,6 +284,8 @@ public class NoRenderModule extends Module {
       }
    }
 
+//#if MC_1_21_5
+//#else
    public void applyFogSettings(FogData fog, int viewDistance) {
       Setting<Float> range = this.rangeSetting;
       if (range.isAtMaximum()) {
@@ -306,6 +311,7 @@ public class NoRenderModule extends Module {
          }
       }
    }
+//#endif
 
    @EventHandler
    private void onStatusEffectRender(StatusEffectQueryEvent event) {

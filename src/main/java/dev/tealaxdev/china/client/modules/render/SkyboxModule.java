@@ -17,8 +17,11 @@ import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
+//#if MC_1_21_5
+//#else
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+//#endif
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
@@ -27,10 +30,16 @@ import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.awt.Color;
 import java.util.function.Predicate;
+//#if MC_1_21_5
+//#else
 import net.minecraft.client.renderer.MappableRingBuffer;
+//#endif
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
+//#if MC_1_21_5
+//#else
 import net.minecraft.client.renderer.fog.FogRenderer;
+//#endif
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 public class SkyboxModule extends Module {
@@ -53,7 +62,10 @@ public class SkyboxModule extends Module {
    private final Setting<Boolean> overworldSetting;
    private final Setting<Boolean> netherSetting;
    private final Setting<Boolean> endSetting;
+//#if MC_1_21_5
+//#else
    private MappableRingBuffer skyFogBuffer;
+//#endif
    private volatile boolean environmentRefreshPending;
 
    @Override
@@ -118,6 +130,8 @@ public class SkyboxModule extends Module {
       return (this.parallaxSetting.getValue());
    }
 
+//#if MC_1_21_5
+//#else
    public MappableRingBuffer getSkyFogBuffer() {
       if (this.skyFogBuffer == null) {
          this.skyFogBuffer = new MappableRingBuffer(
@@ -131,11 +145,14 @@ public class SkyboxModule extends Module {
    private static int skyFogBufferUsage() {
       return GpuBuffer.USAGE_UNIFORM | GpuBuffer.USAGE_MAP_WRITE;
    }
+//#endif
 
    public Color getShaderColor() {
       return this.colorSetting.getValue();
    }
 
+//#if MC_1_21_5
+//#else
    public GpuBufferSlice getSkySlice() {
 
       MappableRingBuffer fogBuffer = this.getSkyFogBuffer();
@@ -143,6 +160,7 @@ public class SkyboxModule extends Module {
       long sliceLength = FogRenderer.FOG_UBO_SIZE;
       return bufferCapture.slice(0L, sliceLength);
    }
+//#endif
 
    public SkyboxModule() {
       super("Skybox", "Changes vanilla sky rendering.", ModuleCategory.RENDER, new String[0]);

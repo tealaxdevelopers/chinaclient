@@ -37,8 +37,12 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+//#if MC_1_21_5
+import net.minecraft.nbt.CompoundTag;
+//#else
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueOutput;
+//#endif
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -407,9 +411,15 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
       }
    )
    private boolean skipSidePlayerDataSave(
+//#if MC_1_21_5
+      boolean originalEmpty, @Local(argsOnly = true) CompoundTag output
+   ) {
+      return output.contains("cnclient_side_player") || originalEmpty;
+//#else
       boolean originalEmpty, @Local(argsOnly = true) ValueOutput output
    ) {
       return output instanceof TagValueOutput tagOutput && tagOutput.buildResult().contains("cnclient_side_player") || originalEmpty;
+//#endif
    }
 
    @Inject(

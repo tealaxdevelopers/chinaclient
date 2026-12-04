@@ -193,7 +193,11 @@ public abstract class LoadingOverlayMixin extends Overlay {
       at = @At(
          value = "INVOKE",
 //#if MC_1_21_11
+//#if MC_1_21_5
+         target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Ljava/util/function/Function;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"
+//#else
          target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"
+//#endif
 //#else
          target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V"
 //#endif
@@ -205,7 +209,11 @@ public abstract class LoadingOverlayMixin extends Overlay {
 //#else
       GuiGraphicsExtractor graphics,
 //#endif
+//#if MC_1_21_5
+      java.util.function.Function<Identifier, net.minecraft.client.renderer.RenderType> pipeline,
+//#else
       RenderPipeline pipeline,
+//#endif
       Identifier texture,
       int x,
       int y,
@@ -231,7 +239,11 @@ public abstract class LoadingOverlayMixin extends Overlay {
       at = @At(
          value = "INVOKE",
 //#if MC_1_21_11
+//#if MC_1_21_5
+         target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Ljava/util/function/Function;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V",
+//#else
          target = "Lnet/minecraft/client/gui/GuiGraphics;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V",
+//#endif
 //#else
          target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIFFIIIIIII)V",
 //#endif

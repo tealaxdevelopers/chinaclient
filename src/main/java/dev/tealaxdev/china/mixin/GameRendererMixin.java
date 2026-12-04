@@ -1,4 +1,307 @@
 //#if MC_1_21_8
+//#if MC_1_21_5
+package dev.tealaxdev.china.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.sugar.Share;
+import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+import com.mojang.blaze3d.ProjectionType;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.gui.screens.ClientScreen;
+import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.utils.math.Vec3Utils;
+import dev.tealaxdev.china.client.render.RenderUtils;
+import dev.tealaxdev.china.client.events.HudRenderEvent;
+import dev.tealaxdev.china.client.render.GuiProjectionUtils;
+import dev.tealaxdev.china.client.utils.LockUtils;
+import dev.tealaxdev.china.client.modules.render.FreeLookModule;
+import dev.tealaxdev.china.client.modules.render.AmbienceModule;
+import dev.tealaxdev.china.client.modules.player.FreecamModule;
+import dev.tealaxdev.china.client.modules.client.HUDModule;
+import dev.tealaxdev.china.client.modules.player.NameProtectModule;
+import dev.tealaxdev.china.client.modules.render.NoBobModule;
+import dev.tealaxdev.china.client.modules.render.NoRenderModule;
+import dev.tealaxdev.china.client.modules.render.ShaderModule;
+import dev.tealaxdev.china.client.modules.render.ViewModelModule;
+import dev.tealaxdev.china.client.modules.render.ZoomModule;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.joml.Matrix4f;
+import org.joml.Matrix4fc;
+import org.joml.Quaternionf;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.At.Shift;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(GameRenderer.class)
+public abstract class GameRendererMixin {
+   private static ZoomModule zoom = ClientContext.getModule(ZoomModule.class);
+   private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+   private static ShaderModule shader = ClientContext.getModule(ShaderModule.class);
+   private static FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
+   private static FreeLookModule freelook = ClientContext.getModule(FreeLookModule.class);
+   private static ViewModelModule viewmodel = ClientContext.getModule(ViewModelModule.class);
+   private static NoBobModule noBob = ClientContext.getModule(NoBobModule.class);
+   private static HUDModule hud = ClientContext.getModule(HUDModule.class);
+   @Final
+   @Shadow
+   private Minecraft minecraft;
+   private boolean pickingFromFreecam = false;
+
+   @Shadow
+   public abstract void pick(float partialTick);
+
+   @ModifyExpressionValue(method = "bobView", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;sin(F)F"))
+   private float invertViewBobSine(float originalSine) {
+      return RenderUtils.isInverseViewBobbing() ? -originalSine : originalSine;
+   }
+
+   @ModifyExpressionValue(method = "bobView", at = @At(value = "INVOKE", target = "Ljava/lang/Math;abs(F)F"))
+   private float invertViewBobMagnitude(float originalMagnitude) {
+      return RenderUtils.isInverseViewBobbing() ? -originalMagnitude : originalMagnitude;
+   }
+
+   @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
+   private void suppressHurtCamera(PoseStack poses, float partialTick, CallbackInfo callback) {
+      if (noRenderModule.isToggled() && noRenderModule.hurtCamSetting.getValue()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "displayItemActivation", at = @At("HEAD"), cancellable = true)
+   private void suppressTotemActivation(ItemStack stack, CallbackInfo callback) {
+      if (stack.getItem() == Items.TOTEM_OF_UNDYING && noRenderModule.isToggled() && noRenderModule.totemOverlaySetting.getValue()) {
+         callback.cancel();
+      }
+   }
+
+   @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;lerp(FFF)F"), require = 0)
+   private float suppressBlindnessInterpolation(float fraction, float start, float end, Operation<Float> original) {
+      return noRenderModule.isToggled() && noRenderModule.blindnessSetting.getValue() ? 0.0F : Mth.lerp(fraction, start, end);
+   }
+
+   @WrapOperation(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setProjectionMatrix(Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/ProjectionType;)V"), require = 0)
+   private void captureWorldProjectionMatrix(Matrix4f projectionMatrix, ProjectionType type, Operation<Void> original) {
+      RenderUtils.WORLD_PROJECTION_MATRIX.set(projectionMatrix);
+      original.call(projectionMatrix, type);
+   }
+
+   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(Lnet/minecraft/client/Camera;FLorg/joml/Matrix4f;)V"), require = 0)
+   private boolean shouldRenderHands(GameRenderer renderer, Camera camera, float partialTick, Matrix4f matrix) {
+      return !shader.isToggled() || !shader.handsSetting.getValue();
+   }
+
+   @WrapWithCondition(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
+   private boolean applyNoBobTranslation(PoseStack poseStack, float x, float y, float z) {
+      if (!noBob.isToggled()) {
+         return true;
+      }
+      float multiplier = noBob.multiplierSetting.getValue();
+      if (multiplier == 0.0F) {
+         return true;
+      }
+      poseStack.translate(x * multiplier, y * multiplier, z * multiplier);
+      return false;
+   }
+
+   @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
+   private float applyZoomAndViewModelFov(float originalFov, @Local(argsOnly = true) boolean useFovSetting) {
+      if (useFovSetting) {
+         return originalFov;
+      }
+      float zoomScale = 1.0F - zoom.getZoomBlend();
+      return viewmodel.isToggled() && viewmodel.viewModelFovSetting.getValue()
+         ? (viewmodel.fovAmountSetting.getValue()).intValue() * zoomScale
+         : originalFov * zoomScale;
+   }
+
+   @Inject(method = "renderItemInHand", at = @At("HEAD"), cancellable = true)
+   private void prepareHandRendering(Camera camera, float partialTick, Matrix4f projectionMatrix, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix) {
+      backupMatrix.set(new Matrix4f(projectionMatrix));
+      RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, noRenderModule.getHandOpacity());
+      if (viewmodel.isToggled() && viewmodel.lighterSetting.getValue()) {
+         float handYaw = -95.0F;
+         float handPitch = 45.0F;
+         Quaternionf handRotation = new Quaternionf().rotationYXZ((float)Math.toRadians(180.0F - handYaw), (float)Math.toRadians(-handPitch), 0.0F).conjugate();
+         projectionMatrix.set(new Matrix4f().rotation(handRotation));
+      }
+      if (freecam.shouldHideHands()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "renderItemInHand", at = @At("RETURN"))
+   private void restoreHandRendering(Camera camera, float partialTick, Matrix4f projectionMatrix, CallbackInfo callback, @Share("backupMatrix") LocalRef backupMatrix) {
+      RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
+      if (viewmodel.isToggled() && viewmodel.lighterSetting.getValue()) {
+         projectionMatrix.set((Matrix4fc)backupMatrix.get());
+      }
+   }
+
+   @ModifyExpressionValue(method = "renderItemInHand", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderDispatcher;getPackedLightCoords(Lnet/minecraft/world/entity/Entity;F)I"))
+   private int applyViewModelHandLight(int originalLight) {
+      return viewmodel.isToggled() && viewmodel.lighterSetting.getValue() ? 15728864 : originalLight;
+   }
+
+   @Inject(method = "pick(F)V", at = @At("HEAD"), cancellable = true)
+   private void applyCameraPicking(float partialTick, CallbackInfo callback) {
+      if (freecam.isToggled() && this.minecraft.getCameraEntity() != null && !this.pickingFromFreecam) {
+         callback.cancel();
+         Entity cameraEntity = this.minecraft.getCameraEntity();
+         double savedX = cameraEntity.getX();
+         double savedY = cameraEntity.getY();
+         double savedZ = cameraEntity.getZ();
+         double savedPreviousX = cameraEntity.xo;
+         double savedPreviousY = cameraEntity.yo;
+         double savedPreviousZ = cameraEntity.zo;
+         float savedYaw = cameraEntity.getYRot();
+         float savedPitch = cameraEntity.getXRot();
+         float savedPreviousYaw = cameraEntity.yRotO;
+         float savedPreviousPitch = cameraEntity.xRotO;
+         cameraEntity.xo = freecam.previousCameraPosition.x;
+         cameraEntity.yo = freecam.previousCameraPosition.y - cameraEntity.getEyeHeight(cameraEntity.getPose());
+         cameraEntity.zo = freecam.previousCameraPosition.z;
+         cameraEntity.setYRot(freecam.cameraYaw);
+         cameraEntity.setYHeadRot(freecam.cameraYaw);
+         cameraEntity.setXRot(freecam.cameraPitch);
+         cameraEntity.yRotO = freecam.previousCameraYaw;
+         cameraEntity.xRotO = freecam.previousCameraPitch;
+         this.pickingFromFreecam = true;
+         LockUtils.runWithSharedLock(() -> {
+            Vec3Utils.setComponents(
+               cameraEntity.position(),
+               freecam.cameraPosition.x,
+               freecam.cameraPosition.y - cameraEntity.getEyeHeight(cameraEntity.getPose()),
+               freecam.cameraPosition.z
+            );
+            this.pick(partialTick);
+            Vec3Utils.setComponents(cameraEntity.position(), savedX, savedY, savedZ);
+         });
+         this.pickingFromFreecam = false;
+         cameraEntity.xo = savedPreviousX;
+         cameraEntity.yo = savedPreviousY;
+         cameraEntity.zo = savedPreviousZ;
+         cameraEntity.setYRot(savedYaw);
+         cameraEntity.setXRot(savedPitch);
+         cameraEntity.yRotO = savedPreviousYaw;
+         cameraEntity.xRotO = savedPreviousPitch;
+      }
+      if (freelook.isToggled() && !freecam.isToggled()) {
+         callback.cancel();
+      }
+   }
+
+   // 1.21.5 renders the GUI immediately: the HUD events are posted straight into
+   // the vanilla GuiGraphics, with no GuiRenderer / projection buffer swap.
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V", shift = Shift.BEFORE), require = 0)
+   private void beforeVanillaHud(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback, @Local GuiGraphics graphics) {
+      PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
+      if (ClientAccess.cnclientMinecraft.level != null
+         && !ClientAccess.cnclientMinecraft.options.hideGui
+         && !ClientAccess.cnclientMinecraft.getDebugOverlay().showDebugScreen()) {
+         HudRenderEvent.Before event = HudRenderEvent.Before.create(poses, graphics, RenderUtils.getPartialTick());
+         ClientAccess.eventBus.post(event);
+         GuiDrawUtils.flush();
+      }
+   }
+
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = Shift.BEFORE), require = 0)
+   private void beforeScreenRendering(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback, @Local GuiGraphics graphics) {
+      NameProtectModule.replacementBypassed = true;
+      boolean drawHud;
+      if (this.minecraft.screen instanceof ClientScreen clientScreen) {
+         if (clientScreen.hasMenuParent()) {
+            clientScreen.getParentScreen().renderWithTooltip(graphics, -99, -99, RenderUtils.getPartialTick());
+         }
+         drawHud = true;
+      } else {
+         drawHud = this.minecraft.screen != null;
+      }
+      if (drawHud) {
+         RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
+         this.renderClientHud(graphics);
+      }
+   }
+
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V", shift = Shift.AFTER), require = 0)
+   private void afterScreenRendering(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback) {
+      NameProtectModule.replacementBypassed = false;
+   }
+
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderSavingIndicator(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V", shift = Shift.BEFORE), require = 0)
+   private void renderHudWithoutScreen(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback, @Local GuiGraphics graphics) {
+      if (this.minecraft.screen == null) {
+         RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
+         this.renderClientHud(graphics);
+      }
+   }
+
+   @Inject(method = "render", at = @At("HEAD"))
+   private void updateFrameTimingAndChatHeight(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback) {
+      AmbienceModule.applyGammaOverrideFromRender();
+      hud.updateChatInputHeight(ClientAccess.cnclientMinecraft.screen instanceof ChatScreen ? 12.0F : 0.0F);
+      if (ClientContext.frameTiming != null) {
+         ClientContext.frameTiming.recordFrame();
+      }
+   }
+
+   @Unique
+   public void renderClientHud(GuiGraphics graphics) {
+      if (ClientAccess.cnclientMinecraft.level == null) {
+         return;
+      }
+      boolean nameReplacementWasBypassed = NameProtectModule.replacementBypassed;
+      if (nameReplacementWasBypassed) {
+         NameProtectModule.replacementBypassed = false;
+      }
+      PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
+      if (!ClientAccess.cnclientMinecraft.options.hideGui
+         && !ClientAccess.cnclientMinecraft.getDebugOverlay().showDebugScreen()) {
+         ClientAccess.eventBus.post(HudRenderEvent.create(poses, graphics, RenderUtils.getPartialTick()));
+      }
+      ClientAccess.eventBus.post(HudRenderEvent.Unconditional.create(poses, graphics, RenderUtils.getPartialTick()));
+      GuiDrawUtils.flush();
+      if (nameReplacementWasBypassed) {
+         NameProtectModule.replacementBypassed = true;
+      }
+   }
+
+   @Inject(
+      method = "pick(Lnet/minecraft/world/entity/Entity;DDF)Lnet/minecraft/world/phys/HitResult;",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/world/entity/projectile/ProjectileUtil;getEntityHitResult(Lnet/minecraft/world/entity/Entity;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/AABB;Ljava/util/function/Predicate;D)Lnet/minecraft/world/phys/EntityHitResult;"
+      ),
+      cancellable = true
+   )
+   private void useBlockHitWhenEntityTraceIgnored(Entity entity, double blockRange, double entityRange, float partialTick, CallbackInfoReturnable<net.minecraft.world.phys.HitResult> callback, @Local net.minecraft.world.phys.HitResult blockHit) {
+      if (ClientContext.getModule(dev.tealaxdev.china.client.modules.exploit.ReachModule.class).shouldIgnoreEntityTrace()) {
+         callback.setReturnValue(blockHit);
+      }
+   }
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 
@@ -445,6 +748,7 @@ public abstract class GameRendererMixin {
       }
    }
 }
+//#endif
 //#else
 package dev.tealaxdev.china.mixin;
 

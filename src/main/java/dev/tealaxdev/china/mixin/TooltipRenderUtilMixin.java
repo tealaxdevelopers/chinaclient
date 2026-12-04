@@ -36,7 +36,11 @@ public class TooltipRenderUtilMixin {
       at = @At(
          value = "INVOKE",
 //#if MC_1_21_11
+//#if MC_1_21_5
+         target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Ljava/util/function/Function;Lnet/minecraft/resources/Identifier;IIII)V",
+//#else
          target = "Lnet/minecraft/client/gui/GuiGraphics;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+//#endif
 //#else
          target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
 //#endif
@@ -44,10 +48,14 @@ public class TooltipRenderUtilMixin {
       )
    )
    private static boolean renderColoredTooltipSprite(
+//#if MC_1_21_5
+      GuiGraphics graphics, java.util.function.Function<Identifier, net.minecraft.client.renderer.RenderType> pipeline, Identifier sprite, int x, int y, int width, int height
+//#else
 //#if MC_1_21_11
       GuiGraphics graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height
 //#else
       GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite, int x, int y, int width, int height
+//#endif
 //#endif
    ) {
 //#if MC_1_21_11
@@ -58,7 +66,11 @@ public class TooltipRenderUtilMixin {
       if (cnclient$TooltipRenderUtilMixin$getTooltipsModule().isToggled() && tooltipColor != null) {
 //#endif
          graphics.blitSprite(
+//#if MC_1_21_5
+            net.minecraft.client.renderer.RenderType::guiTextured,
+//#else
             ClientRenderPipelines.POSITION_TEX_COLOR,
+//#endif
             sprite,
             x,
             y,

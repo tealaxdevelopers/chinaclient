@@ -7,7 +7,10 @@ import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.modules.render.XrayModule;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.Sheets;
+//#if MC_1_21_5
+//#else
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+//#endif
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
@@ -34,7 +37,11 @@ public class ItemBlockRenderTypesMixin {
 
    @Inject(method = "getChunkRenderType", at = @At("HEAD"), cancellable = true)
    private static void applyXrayTranslucentChunkLayer(
+//#if MC_1_21_5
+      BlockState blockState, CallbackInfoReturnable<RenderType> callback
+//#else
       BlockState blockState, CallbackInfoReturnable<ChunkSectionLayer> callback
+//#endif
    ) {
       if (xrayModule.isToggled()
          && !xrayModule.alphaSetting
@@ -44,7 +51,11 @@ public class ItemBlockRenderTypesMixin {
          // getChunkRenderType has no block position; skip the position-dependent
          // bypass neighbor check and decide purely from the whitelist filter.
          if (!xrayModule.shouldRenderBlockByFilter(blockState.getBlock())) {
+//#if MC_1_21_5
+            callback.setReturnValue(RenderType.translucent());
+//#else
             callback.setReturnValue(ChunkSectionLayer.TRANSLUCENT);
+//#endif
          }
       }
    }

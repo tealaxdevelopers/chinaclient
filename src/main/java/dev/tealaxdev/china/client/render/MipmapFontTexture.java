@@ -25,8 +25,17 @@ public final class MipmapFontTexture extends AbstractTexture {
    private void createTexture(Supplier<String> label) {
       GpuDevice device = RenderSystem.getDevice();
       NativeImage baseImage = this.mipImages[0];
+//#if MC_1_21_5
+      this.texture = device.createTexture(label,
+         TextureFormat.RGBA8, baseImage.getWidth(), baseImage.getHeight(), this.mipLevelCount);
+      this.texture.setAddressMode(AddressMode.CLAMP_TO_EDGE);
+      this.texture.setTextureFilter(FilterMode.LINEAR, true);
+//#else
       this.texture = device.createTexture(label, 5,
          TextureFormat.RGBA8, baseImage.getWidth(), baseImage.getHeight(), 1, this.mipLevelCount);
+//#endif
+//#if MC_1_21_5
+//#else
       //#if MC_1_21_8
       this.textureView = device.createTextureView(this.texture, 0, this.mipLevelCount);
       //#else
@@ -34,6 +43,7 @@ public final class MipmapFontTexture extends AbstractTexture {
          FilterMode.LINEAR, FilterMode.LINEAR, true);
       this.textureView = device.createTextureView(this.texture, 0, this.mipLevelCount);
       //#endif
+//#endif
    }
 
    public void upload() {
@@ -43,7 +53,11 @@ public final class MipmapFontTexture extends AbstractTexture {
       CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
       for (int level = 0; level < this.mipImages.length; level++) {
          NativeImage image = this.mipImages[level];
+//#if MC_1_21_5
+         encoder.writeToTexture(this.texture, image, level, 0, 0, image.getWidth(), image.getHeight(), 0, 0);
+//#else
          encoder.writeToTexture(this.texture, image, level, 0, 0, 0, image.getWidth(), image.getHeight(), 0, 0);
+//#endif
       }
    }
 

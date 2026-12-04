@@ -207,9 +207,17 @@ public final class RenderUtils implements ClientAccess {
       }
       GpuTextureView outputTexture = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTextureView();
 
+//#if MC_1_21_5
+      if (pipeline == null) {
+         return;
+      }
+      try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(outputTexture, OptionalInt.empty())) {
+         renderPass.setPipeline(pipeline);
+//#else
       try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", outputTexture, OptionalInt.empty())) {
          renderPass.setPipeline(pipeline);
          RenderSystem.bindDefaultUniforms(renderPass);
+//#endif
          renderPass.bindSampler("InSampler", target.getColorTextureView());
          renderPass.draw(0, 3);
       }

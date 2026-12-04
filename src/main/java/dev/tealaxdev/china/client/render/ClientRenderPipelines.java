@@ -375,6 +375,26 @@ public final class ClientRenderPipelines {
 //#endif
       .withCull(false)
       .build();
+//#if MC_1_21_5
+   // The full-screen blit, lightmap and glint pipelines depend on the 1.21.6+ shader
+   // stack (screenquad, global uniform blocks). They stay null here; every consumer
+   // of them is compiled out or no-ops on 1.21.5.
+   public static final RenderPipeline BLIT_TRANSLUCENT = null;
+   public static final RenderPipeline BLIT_LIGHTNING = null;
+   public static final RenderPipeline BLIT_PREMULTIPLIED_ALPHA = null;
+   public static final RenderPipeline BLIT_NO_BLEND = null;
+   public static final RenderPipeline AMBIENCE = null;
+   public static final RenderPipeline OCCLUSION = null;
+   public static final RenderPipeline SHINE_GLINT = null;
+
+   public static boolean isGlint(RenderPipeline pipeline) {
+      return false;
+   }
+
+   public static RenderPipeline getNameTagItemPipeline(RenderPipeline pipeline) {
+      return null;
+   }
+//#else
    public static final RenderPipeline BLIT_TRANSLUCENT = RenderPipeline.builder(
 
       )
@@ -653,5 +673,6 @@ public final class ClientRenderPipelines {
 //#endif
       return null;
    }
+//#endif
 }
 

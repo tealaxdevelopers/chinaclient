@@ -104,9 +104,17 @@ public final class GuiDrawUtils implements ClientAccess {
             renderState, stack, ItemDisplayContext.GUI, ClientAccess.cnclientMinecraft.level, null, 0
          );
          int depthScale = renderState.usesBlockLight() ? 16 : 1;
+//#if MC_1_21_5
+         if (renderState.usesBlockLight()) {
+            com.mojang.blaze3d.platform.Lighting.setupFor3DItems();
+         } else {
+            com.mojang.blaze3d.platform.Lighting.setupForFlatItems();
+         }
+//#else
          ClientAccess.cnclientMinecraft.gameRenderer.getLighting().setupFor(
             renderState.usesBlockLight() ? Entry.ITEMS_3D : Entry.ITEMS_FLAT
          );
+//#endif
          poseStack.pushPose();
          poseStack.translate(x + 8.0F, y + 8.0F, 150.0F + z);
          try {

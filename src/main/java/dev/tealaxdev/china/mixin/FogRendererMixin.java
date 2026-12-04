@@ -1,3 +1,6 @@
+//#if MC_1_21_5
+// Fog environment classes do not exist on 1.21.5 (excluded in its mixin config).
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
@@ -199,3 +202,4 @@ public abstract class FogRendererMixin {
 //#endif
 }
 
+//#endif

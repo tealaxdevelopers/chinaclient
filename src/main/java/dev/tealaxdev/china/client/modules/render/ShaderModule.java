@@ -26,7 +26,10 @@ import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import com.mojang.blaze3d.ProjectionType;
+//#if MC_1_21_5
+//#else
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
+//#endif
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTextureView;
@@ -43,7 +46,10 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+//#if MC_1_21_5
+//#else
 import net.minecraft.client.renderer.CachedPerspectiveProjectionMatrixBuffer;
+//#endif
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -145,6 +151,8 @@ public class ShaderModule extends Module {
       return ClientContext.shaderRegistry.renderingHands && !this.outlineSetting.getValue();
    }
 
+//#if MC_1_21_5
+//#else
    private GpuBufferSlice getHandProjectionBuffer() {
       DeltaTracker deltaTracker = ClientAccess.cnclientMinecraft.getDeltaTracker();
       float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
@@ -157,6 +165,7 @@ public class ShaderModule extends Module {
          .getFov(camera, partialTick, false);
       return projectionBuffer.getBuffer(width, height, fov);
    }
+//#endif
 
    @Override
    public String getInfo() {
@@ -394,15 +403,23 @@ public class ShaderModule extends Module {
       }
       RenderSystem.backupProjectionMatrix();
       try {
+//#if MC_1_21_5
+//#else
          GpuBufferSlice projectionBuffer = this.getHandProjectionBuffer();
          ProjectionType projectionType = ProjectionType.PERSPECTIVE;
          RenderSystem.setProjectionMatrix(projectionBuffer, projectionType);
+//#endif
          Quaternionf cameraRotation = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).rotation();
          Quaternionf inverseRotationDestination = new Quaternionf();
          Quaternionf inverseCameraRotation = cameraRotation.conjugate(inverseRotationDestination);
          Matrix4f viewMatrix = new Matrix4f();
          viewMatrix.rotation(inverseCameraRotation);
+//#if MC_1_21_5
+         // renderItemInHand installs its own perspective projection on 1.21.5.
+         ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera(), event.getPartialTick(), viewMatrix);
+//#else
          ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(event.getPartialTick(), cameraSleeping, viewMatrix);
+//#endif
       } finally {
          // A throw from item submission must not leave the 3D-HUD perspective
          // matrix installed for the rest of the frame.

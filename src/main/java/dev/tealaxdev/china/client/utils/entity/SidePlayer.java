@@ -35,9 +35,12 @@ import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+//#if MC_1_21_5
+//#else
 import net.minecraft.world.level.storage.TagValueInput;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueInput;
+//#endif
 import net.minecraft.world.phys.Vec3;
 
 public class SidePlayer extends RemotePlayer {
@@ -62,6 +65,16 @@ public class SidePlayer extends RemotePlayer {
 
    @Override
    public void restoreFrom(Entity entity) {
+//#if MC_1_21_5
+      CompoundTag snapshotTag = new CompoundTag();
+      snapshotTag.putBoolean("cnclient_side_player", true);
+      entity.saveWithoutId(snapshotTag);
+      snapshotTag.remove("Dimension");
+      this.load(snapshotTag);
+      this.portalProcess = entity.portalProcess;
+   }
+
+//#else
       ProblemReporter outputProblems = ProblemReporter.DISCARDING;
       TagValueOutput output = TagValueOutput.createWithoutContext(outputProblems);
 
@@ -79,6 +92,7 @@ public class SidePlayer extends RemotePlayer {
       this.load(input);
       this.portalProcess = entity.portalProcess;
    }
+//#endif
 
    public SidePlayer(ClientLevel level) {
       super(level, new GameProfile(UUID.randomUUID(), ""));

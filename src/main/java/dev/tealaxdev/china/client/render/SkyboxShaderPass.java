@@ -1,6 +1,9 @@
 package dev.tealaxdev.china.client.render;
 
+//#if MC_1_21_5
+//#else
 import com.mojang.blaze3d.buffers.Std140Builder;
+//#endif
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import dev.tealaxdev.china.client.managers.ConfigurationManager;
 
@@ -66,6 +69,18 @@ public class SkyboxShaderPass extends BaseShaderPass implements ReloadableShader
          this.configBuffer = GL15C.glGenBuffers();
       }
       try (MemoryStack stack = MemoryStack.stackPush()) {
+//#if MC_1_21_5
+         ByteBuffer config = stack.malloc(CONFIG_SIZE);
+         config.order(java.nio.ByteOrder.nativeOrder());
+         for (int zeroIndex = 0; zeroIndex < CONFIG_SIZE; zeroIndex++) {
+            config.put(zeroIndex, (byte)0);
+         }
+         config.putFloat(0, color.getRed() / 255.0F).putFloat(4, color.getGreen() / 255.0F)
+            .putFloat(8, color.getBlue() / 255.0F).putFloat(12, color.getAlpha() / 255.0F)
+            .putFloat(16, screenWidth).putFloat(20, screenHeight)
+            .putFloat(24, mouseX).putFloat(28, mouseY)
+            .putFloat(32, 1.0F).putFloat(36, elapsedTime);
+//#else
          ByteBuffer config = Std140Builder.onStack(stack, CONFIG_SIZE)
             .putVec4(color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, color.getAlpha() / 255.0F)
             .putVec2(screenWidth, screenHeight)
@@ -74,6 +89,7 @@ public class SkyboxShaderPass extends BaseShaderPass implements ReloadableShader
             .putFloat(elapsedTime)
             .align(16)
             .get();
+//#endif
          GL15C.glBindBuffer(GL31C.GL_UNIFORM_BUFFER, this.configBuffer);
          GL15C.glBufferData(GL31C.GL_UNIFORM_BUFFER, config, GL15C.GL_STREAM_DRAW);
          GL30C.glBindBufferBase(GL31C.GL_UNIFORM_BUFFER, CONFIG_BINDING, this.configBuffer);

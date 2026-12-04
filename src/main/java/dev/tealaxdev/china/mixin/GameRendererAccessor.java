@@ -1,3 +1,25 @@
+//#if MC_1_21_5
+package dev.tealaxdev.china.mixin;
+
+import com.mojang.blaze3d.resource.CrossFrameResourcePool;
+import com.mojang.blaze3d.vertex.PoseStack;
+import net.minecraft.client.renderer.GameRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.gen.Accessor;
+import org.spongepowered.asm.mixin.gen.Invoker;
+
+@Mixin(GameRenderer.class)
+public interface GameRendererAccessor {
+   @Accessor("resourcePool")
+   CrossFrameResourcePool getPool();
+
+   @Invoker("bobView")
+   void cnclient$bobView(PoseStack poses, float partialTick);
+
+   @Invoker("bobHurt")
+   void cnclient$bobViewHurt(PoseStack poses, float partialTick);
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.blaze3d.resource.CrossFrameResourcePool;
@@ -57,3 +79,4 @@ public interface GameRendererAccessor {
 //#endif
 }
 
+//#endif

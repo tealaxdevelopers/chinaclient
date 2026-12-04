@@ -48,17 +48,20 @@ public record MapTooltipComponent(int mapId, MapItemSavedData mapData)
       poses.pushMatrix();
       try {
          poses.translate(x, y);
-         RenderPipeline pipeline = RenderPipelines.GUI_TEXTURED;
-         graphics.blit(pipeline, BACKGROUND_TEXTURE, 0, 0, 0.0F, 0.0F,
+         graphics.blit(RenderPipelines.GUI_TEXTURED, BACKGROUND_TEXTURE, 0, 0, 0.0F, 0.0F,
             TOOLTIP_SIZE, TOOLTIP_SIZE, BACKGROUND_TEXTURE_SIZE, BACKGROUND_TEXTURE_SIZE, 0xFFFFFFFF);
          poses.translate(BORDER, BORDER);
          poses.scale((float)MAP_SIZE / MAP_TEXTURE_SIZE, (float)MAP_SIZE / MAP_TEXTURE_SIZE);
          MapRenderer renderer = cnclientMinecraft.getMapRenderer();
          renderer.extractRenderState(new MapId(this.mapId), this.mapData, MAP_RENDER_STATE);
+//#if MC_1_21_5
+         renderer.render(MAP_RENDER_STATE, poses, graphics.bufferSource, false, 15728880);
+//#else
 //#if MC_1_21_11
          graphics.submitMapRenderState(MAP_RENDER_STATE);
 //#else
          graphics.map(MAP_RENDER_STATE);
+//#endif
 //#endif
          (cnclientMinecraft.renderBuffers().bufferSource()).endBatch();
       } finally {

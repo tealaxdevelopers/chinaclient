@@ -54,7 +54,11 @@ public final class ScissorStack implements ClientAccess {
    }
 
    private static ScissorState getScissorState() {
+//#if MC_1_21_5
+      return RenderSystem.SCISSOR_STATE;
+//#else
       return RenderSystem.getScissorStateForRenderTypeDraws();
+//#endif
    }
 
    public static void pushIntersection(

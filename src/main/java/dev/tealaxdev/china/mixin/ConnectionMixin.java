@@ -83,7 +83,11 @@ public class ConnectionMixin {
 
    @Inject(method = "sendPacket", at = @At("HEAD"), cancellable = true)
    private void onPacketSend(
+//#if MC_1_21_5
+      Packet packet, net.minecraft.network.PacketSendListener listener, boolean flush, CallbackInfo callback
+//#else
       Packet packet, ChannelFutureListener listener, boolean flush, CallbackInfo callback
+//#endif
    ) {
       if (this.receiving == PacketFlow.CLIENTBOUND) {
          try {
@@ -111,7 +115,11 @@ public class ConnectionMixin {
 
    @Inject(method = "doSendPacket", at = @At("TAIL"))
    private void onPacketPostSend(
+//#if MC_1_21_5
+      Packet packet, net.minecraft.network.PacketSendListener listener, boolean flush, CallbackInfo callback
+//#else
       Packet packet, ChannelFutureListener listener, boolean flush, CallbackInfo callback
+//#endif
    ) {
       if (this.receiving == PacketFlow.CLIENTBOUND) {
          try {

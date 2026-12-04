@@ -642,9 +642,13 @@ public class NameTagsModule extends Module {
             .build();
          overlayRenderTypeSnapshot.draw(overlayMeshData);
       }
+//#if MC_1_21_5
+      Lighting.setupForFlatItems();
+//#else
       Lighting lightingSnapshot = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry flatLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT;
       lightingSnapshot.setupFor(flatLightingEntry);
+//#endif
       ShaderModule shaderSnapshot = shader;
       if (shaderSnapshot != null && shaderSnapshot.includesNameTags() && renderTarget != null) {
          RenderTargetUtils.overrideRenderTargets(renderTarget);
@@ -660,9 +664,13 @@ public class NameTagsModule extends Module {
       } else {
          NameTagItemRenderer.flush();
       }
+//#if MC_1_21_5
+      Lighting.setupLevel();
+//#else
       lightingSnapshot = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry levelLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.LEVEL;
       lightingSnapshot.setupFor(levelLightingEntry);
+//#endif
       GuiDrawUtils.flush(ClientRenderTypes.worldTagQuads(), true);
       } finally {
          // Restore the exact value captured before the override. Re-reading

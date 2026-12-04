@@ -29,8 +29,12 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+//#if MC_1_21_5
+import net.minecraft.nbt.CompoundTag;
+//#else
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueOutput;
+//#endif
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -174,11 +178,19 @@ public abstract class EntityMixin implements EntityMotionAccess {
       return noRenderModule.isToggled() && noRenderModule.newSneakingSetting.getValue() && this.hasPose(Pose.CROUCHING) ? 1.54F : originalEyeHeight;
    }
 
+//#if MC_1_21_5
+   @WrapOperation(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;addAdditionalSaveData(Lnet/minecraft/nbt/CompoundTag;)V"))
+   private void saveAdditionalDataForSidePlayer(
+      Entity entity, CompoundTag output, Operation original
+   ) {
+      if (output.contains("cnclient_side_player")) {
+//#else
    @WrapOperation(method = "saveWithoutId", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;addAdditionalSaveData(Lnet/minecraft/world/level/storage/ValueOutput;)V"))
    private void saveAdditionalDataForSidePlayer(
       Entity entity, ValueOutput output, Operation original
    ) {
       if (output instanceof TagValueOutput tagOutput && tagOutput.buildResult().contains("cnclient_side_player")) {
+//#endif
          try {
             original.call(entity, output);
          } catch (Throwable ignoredFailure) {

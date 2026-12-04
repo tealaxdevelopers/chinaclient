@@ -155,10 +155,14 @@ public record ContainerTooltipComponent(List<ItemStack> items)
       MapRenderState extractState = sharedMapRenderState;
       mapRenderer.extractRenderState(mapId, data, extractState);
       MapRenderState submitState = sharedMapRenderState;
+//#if MC_1_21_5
+      mapRenderer.render(submitState, poses, buffers, false, 15728880);
+//#else
 //#if MC_1_21_11
       graphics.submitMapRenderState(submitState);
 //#else
       graphics.map(submitState);
+//#endif
 //#endif
       buffers.endBatch();
       poses.popMatrix();

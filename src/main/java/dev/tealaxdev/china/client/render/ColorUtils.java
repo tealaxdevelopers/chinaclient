@@ -12,6 +12,24 @@ import net.minecraft.world.phys.Vec3;
 public final class ColorUtils {
    public static final Color TRANSPARENT = new Color(0, 0, 0, 0);
 
+   // ARGB.color overloads that exist on every supported version; 1.21.5 lacks the
+   // (float alpha, int rgb) form, so shared code goes through these.
+   public static int argb(float alpha, int rgb) {
+      return ARGB.color(Mth.floor(alpha * 255.0F), rgb);
+   }
+
+   public static int argb(int alpha, int rgb) {
+      return ARGB.color(alpha, rgb);
+   }
+
+   public static int argb(int alpha, int red, int green, int blue) {
+      return ARGB.color(alpha, red, green, blue);
+   }
+
+   public static int argb(int red, int green, int blue) {
+      return ARGB.color(red, green, blue);
+   }
+
    public static int scaleAlpha(int color, float factor) {
       return ARGB.color(
          (int)(ARGB.alpha(color) * factor), ARGB.red(color), ARGB.green(color), ARGB.blue(color)

@@ -1,4 +1,263 @@
 //#if MC_1_21_8
+//#if MC_1_21_5
+package dev.tealaxdev.china.mixin;
+
+import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.sugar.Local;
+import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+import com.mojang.blaze3d.framegraph.FramePass;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
+import com.mojang.blaze3d.resource.ResourceHandle;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.events.BlockOutlineRenderEvent;
+import dev.tealaxdev.china.client.events.WorldRenderEvent;
+import dev.tealaxdev.china.client.managers.RenderTargetRegistry;
+import dev.tealaxdev.china.client.managers.RotationManager;
+import dev.tealaxdev.china.client.modules.player.FreecamModule;
+import dev.tealaxdev.china.client.modules.render.AmbienceModule;
+import dev.tealaxdev.china.client.modules.render.ChamsModule;
+import dev.tealaxdev.china.client.modules.render.NoRenderModule;
+import dev.tealaxdev.china.client.modules.render.SkyboxModule;
+import dev.tealaxdev.china.client.render.IrisShaderBridge;
+import dev.tealaxdev.china.client.render.LevelRendererFramebufferAccess;
+import dev.tealaxdev.china.client.render.RenderUtils;
+import it.unimi.dsi.fastutil.Stack;
+import it.unimi.dsi.fastutil.objects.ObjectArrayList;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import net.minecraft.client.Camera;
+import net.minecraft.client.DeltaTracker;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.FogParameters;
+import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LevelTargetBundle;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix4f;
+import org.spongepowered.asm.mixin.Final;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.At.Shift;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * MC 1.21.5 variant. The frame graph still exists but the lambdas the newer
+ * variants hook have different (unmappable) names, so this version hooks the
+ * named methods renderEntities / renderBlockOutline / addWeatherPass instead.
+ * Sky background/sky color/dark disc overrides are not available here.
+ */
+@Mixin(LevelRenderer.class)
+public abstract class LevelRendererMixin implements ClientAccess, LevelRendererFramebufferAccess {
+   private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+   private static final FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
+   private static final SkyboxModule skyboxModule = ClientContext.getModule(SkyboxModule.class);
+   private static final ChamsModule chamsModule = ClientContext.getModule(ChamsModule.class);
+   @Unique private PoseStack worldPoseStack;
+   @Unique private AtomicBoolean savedHideGui;
+   @Shadow @Nullable private ClientLevel level;
+   @Shadow @Nullable private RenderTarget entityOutlineTarget;
+   @Shadow @Final private LevelTargetBundle targets;
+   @Shadow private Frustum cullingFrustum;
+   @Unique private Stack<RenderTarget> entityOutlineTargetStack;
+   @Unique private Stack<ResourceHandle<RenderTarget>> entityOutlineHandleStack;
+
+   @Inject(method = "renderLevel", at = @At("RETURN"))
+   private void renderWorldEvents(
+      GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag, Camera camera,
+      GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback
+   ) {
+      PoseStack poses = new PoseStack();
+      float partialTick = RenderUtils.getPartialTick();
+      FogParameters previousFog = RenderSystem.getShaderFog();
+      RenderSystem.setShaderFog(FogParameters.NO_FOG);
+      poses.pushPose();
+      RenderUtils.applyCameraRotation(poses);
+      ClientAccess.eventBus.post(WorldRenderEvent.BeforeDepthClear.create(poses, partialTick));
+      RenderUtils.clearDepth(ClientAccess.cnclientMinecraft.getMainRenderTarget());
+      RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
+      ClientAccess.eventBus.post(WorldRenderEvent.Main.create(poses, partialTick));
+      RenderUtils.clearDepth(ClientAccess.cnclientMinecraft.getMainRenderTarget());
+      ClientAccess.eventBus.post(WorldRenderEvent.Overlay.create(poses, partialTick));
+      poses.popPose();
+      RenderSystem.setShaderFog(previousFog);
+   }
+
+   @Inject(method = "renderEntities", at = @At("HEAD"))
+   private void postBeforeBufferSourceEvent(
+      PoseStack poses, BufferSource bufferSource, Camera camera, DeltaTracker deltaTracker, List<Entity> entities, CallbackInfo callback
+   ) {
+      ClientAccess.eventBus.post(WorldRenderEvent.BeforeBufferSource.create(poses, RenderUtils.getPartialTick()));
+   }
+
+   @Inject(
+      method = "renderLevel",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/culling/Frustum;Lnet/minecraft/client/Camera;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;Lnet/minecraft/client/renderer/FogParameters;ZZLnet/minecraft/client/DeltaTracker;Lnet/minecraft/util/profiling/ProfilerFiller;)V", shift = Shift.BEFORE),
+      require = 0
+   )
+   private void addSkyShaderPass(
+      GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag, Camera camera,
+      GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback, @Local FrameGraphBuilder frameGraph
+   ) {
+      if (skyboxModule.isToggled() && skyboxModule.shaderSetting.getValue()) {
+         FramePass skyFramePass = frameGraph.addPass("sky_cnclient");
+         this.targets.main = skyFramePass.readsAndWrites(this.targets.main);
+         skyFramePass.executes(() -> {
+            if (ClientContext.shaderRegistry != null) {
+               ClientContext.shaderRegistry.render("sky", skyboxModule::drawShaderQuad);
+            }
+            RenderUtils.INSTANCE.fillRect(this.worldPoseStack, 0.0F, 0.0F, 1.0F, 1.0F, 0);
+         });
+      }
+   }
+
+   @Inject(method = "renderBlockOutline", at = @At("HEAD"), cancellable = true)
+   private void shouldRenderBlockOutline(Camera camera, BufferSource bufferSource, PoseStack poseStack, boolean translucent, CallbackInfo callback) {
+      if (!(ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult hitResult)) return;
+      BlockPos blockPos = hitResult.getBlockPos();
+      BlockOutlineRenderEvent event = new BlockOutlineRenderEvent(
+         poseStack, null, blockPos, ClientAccess.cnclientMinecraft.level.getBlockState(blockPos)
+      );
+      ClientAccess.eventBus.post(event);
+      if (event.isCancelled()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "addWeatherPass", at = @At("HEAD"), cancellable = true)
+   private void beginWeatherPass(FrameGraphBuilder frameGraph, Vec3 cameraPosition, float partialTick, FogParameters fog, CallbackInfo callback) {
+      if (ambienceModule.isToggled() && ambienceModule.worldWeatherSetting.getValue()
+         && ambienceModule.weatherSetting.getValue() == AmbienceModule.WeatherChoice.CLEAR) {
+         callback.cancel();
+         return;
+      }
+      RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 0.25F);
+   }
+
+   @Inject(method = "addWeatherPass", at = @At("TAIL"))
+   private void resetWeatherPassColor(FrameGraphBuilder frameGraph, Vec3 cameraPosition, float partialTick, FogParameters fog, CallbackInfo callback) {
+      RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
+   }
+
+   @Inject(method = "doesMobEffectBlockSky", at = @At("HEAD"), cancellable = true)
+   private void suppressSkyBlindness(Camera camera, CallbackInfoReturnable<Boolean> callback) {
+      if (noRenderModule.isToggled() && noRenderModule.blindnessSetting.getValue()) callback.setReturnValue(false);
+   }
+
+   @Inject(method = "renderLevel", at = @At("HEAD"))
+   private void captureWorldRenderState(
+      GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag, Camera camera,
+      GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback
+   ) {
+      RenderUtils.setPartialTick(deltaTracker.getGameTimeDeltaPartialTick(false));
+      this.worldPoseStack = new PoseStack();
+   }
+
+   @WrapWithCondition(
+      method = "renderEntities",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;renderEntity(Lnet/minecraft/world/entity/Entity;DDDFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;)V")
+   )
+   private boolean shouldRenderVisibleEntity(
+      LevelRenderer renderer, Entity entity, double x, double y, double z, float partialTick,
+      PoseStack poses, MultiBufferSource buffers
+   ) {
+      return (!noRenderModule.entitiesSetting.getValue() || !noRenderModule.shouldHideEntity(entity))
+         && !chamsModule.shouldRenderThroughWalls(entity);
+   }
+
+   @Inject(method = "resize", at = @At("HEAD"))
+   private void resizeClientRenderTargets(int width, int height, CallbackInfo callback) {
+      RenderTargetRegistry.resizeRenderTargets(width, height);
+   }
+
+   @ModifyExpressionValue(method = "collectVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;isDetached()Z"))
+   private boolean applyFreecamDetachedCamera(boolean originalDetached) {
+      return freecam.isToggled() || originalDetached;
+   }
+
+   @ModifyVariable(method = "addCloudsPass", at = @At("HEAD"), argsOnly = true, ordinal = 1)
+   private float applyCloudHeight(float originalHeight) {
+      return skyboxModule.getCloudHeight(originalHeight);
+   }
+
+   @ModifyVariable(method = "addCloudsPass", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+   private int applyCloudColor(int originalColor) {
+      return skyboxModule.isToggled() && skyboxModule.cloudsSetting.getValue()
+         ? skyboxModule.cloudsColorSetting.getValue().hashCode() : originalColor;
+   }
+
+   @Inject(method = "renderLevel", at = @At("HEAD"))
+   private void hideGuiForFreecamHands(
+      GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag, Camera camera,
+      GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback
+   ) {
+      if (freecam.shouldHideHands() && IrisShaderBridge.isHandRendererAvailable()) {
+         this.savedHideGui = new AtomicBoolean();
+         this.savedHideGui.setPlain(ClientAccess.cnclientMinecraft.options.hideGui);
+         ClientAccess.cnclientMinecraft.options.hideGui = true;
+      }
+   }
+
+   @Inject(method = "renderLevel", at = @At("RETURN"))
+   private void restoreGuiAfterFreecamHands(
+      GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag, Camera camera,
+      GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback
+   ) {
+      if (freecam.shouldHideHands() && this.savedHideGui != null) {
+         ClientAccess.cnclientMinecraft.options.hideGui = this.savedHideGui.getPlain();
+         this.savedHideGui = null;
+      }
+   }
+
+   @Inject(
+      method = "renderLevel",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;prepareCullFrustum(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V", shift = Shift.AFTER)
+   )
+   private void captureCullFrustum(
+      GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag, Camera camera,
+      GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback
+   ) {
+      RotationManager.setFrustum(this.cullingFrustum);
+   }
+
+   @Inject(method = "<init>", at = @At("TAIL"))
+   private void initializeFramebufferStacks(CallbackInfo callback) {
+      this.entityOutlineTargetStack = new ObjectArrayList<>();
+      this.entityOutlineHandleStack = new ObjectArrayList<>();
+   }
+
+   @Override
+   public void cnclient$pushFramebuffer(RenderTarget renderTarget) {
+      this.entityOutlineTargetStack.push(this.entityOutlineTarget);
+      this.entityOutlineTarget = renderTarget;
+      this.entityOutlineHandleStack.push(this.targets.entityOutline);
+      this.targets.entityOutline = () -> renderTarget;
+   }
+
+   @Override
+   public void cnclient$popFramebuffer() {
+      this.entityOutlineTarget = this.entityOutlineTargetStack.pop();
+      this.targets.entityOutline = this.entityOutlineHandleStack.pop();
+   }
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -337,6 +596,7 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       this.targets.entityOutline = this.entityOutlineHandleStack.pop();
    }
 }
+//#endif
 //#else
 package dev.tealaxdev.china.mixin;
 

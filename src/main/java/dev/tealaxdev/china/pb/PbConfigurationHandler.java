@@ -4,7 +4,10 @@ import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ServerboundClientInformationPacket;
+//#if MC_1_21_5
+//#else
 import net.minecraft.network.protocol.common.ServerboundCustomClickActionPacket;
+//#endif
 import net.minecraft.network.protocol.common.ServerboundCustomPayloadPacket;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
@@ -88,9 +91,12 @@ public final class PbConfigurationHandler implements ServerConfigurationPacketLi
    public void handleClientInformation(ServerboundClientInformationPacket packet) {
    }
 
+//#if MC_1_21_5
+//#else
    @Override
    public void handleCustomClickAction(ServerboundCustomClickActionPacket packet) {
    }
+//#endif
 
    @Override
    public void handleCookieResponse(ServerboundCookieResponsePacket packet) {

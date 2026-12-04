@@ -14,7 +14,11 @@ import org.spongepowered.asm.mixin.Mixin;
 public abstract class RemotePlayerMixin extends Player implements ClientAccess, RemotePlayerDamageAccess {
 
    public RemotePlayerMixin(Level level, GameProfile profile) {
+//#if MC_1_21_5
+      super(level, net.minecraft.core.BlockPos.ZERO, 0.0F, profile);
+//#else
       super(level, profile);
+//#endif
    }
 
    @Override

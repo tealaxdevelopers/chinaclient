@@ -5,9 +5,11 @@ line-level guards (`//#if`, optional `//#else`, `//#endif`). Only the guarded
 lines differ; all other bytes of these files, and every unlisted file, are
 shared. Files marked "only" are active for a single target.
 
-Three targets are built from the same source: **26.1.2**, **1.21.11** and
-**1.21.8**. `MC_1_21_11` guards are active for both 1.21.11 and 1.21.8;
-`MC_1_21_8` guards narrow a block down to 1.21.8 only. The preprocessor also
+Four targets are built from the same source: **26.1.2**, **1.21.11**,
+**1.21.8** and **1.21.5**. `MC_1_21_11` guards are active for 1.21.11, 1.21.8
+and 1.21.5; `MC_1_21_8` guards for 1.21.8 and 1.21.5; `MC_1_21_5` guards narrow
+a block down to 1.21.5 only (immediate-mode GUI, `FogParameters`, no
+`GpuBufferSlice` render stack). The preprocessor also
 rewrites fully-qualified Minecraft class names that were repackaged between
 1.21.8 and 1.21.11 (see `preprocess.js`).
 

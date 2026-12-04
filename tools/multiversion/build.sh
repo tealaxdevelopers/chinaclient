@@ -38,6 +38,7 @@ export GRADLE_OPTS="${GRADLE_OPTS:-} -Djava.io.tmpdir=$WIN_TMP"
 
 JAR_LEGACY="cnclient-fabric-2.4.5-1.21.11.jar"
 JAR_LEGACY_1218="cnclient-fabric-2.4.5-1.21.8.jar"
+JAR_LEGACY_1215="cnclient-fabric-2.4.5-1.21.5.jar"
 JAR_PORT="cnclient-fabric-2.4.5.jar"
 WT=""
 
@@ -49,13 +50,13 @@ cleanup() {
 trap cleanup EXIT
 
 usage() {
-  echo "Usage: ./tools/multiversion/build.sh [all|26.1.2|1.21.11|1.21.8]"
+  echo "Usage: ./tools/multiversion/build.sh [all|26.1.2|1.21.11|1.21.8|1.21.5]"
   exit 1
 }
 
 TARGET="${1:-all}"
 case "$TARGET" in
-  all|26.1.2|1.21.11|1.21.8) ;;
+  all|26.1.2|1.21.11|1.21.8|1.21.5) ;;
   *) usage ;;
 esac
 
@@ -69,7 +70,7 @@ materialize() {
   # Collapse the version guards in a COPY. The repository source is never touched.
   node "$TOOLS/preprocess.js" "$wt/src/main" "$version"
 
-  if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ]; then
+  if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ] || [ "$version" = "1.21.5" ]; then
     local cfg="$TOOLS/config/$version"
     for f in build.gradle gradle.properties settings.gradle; do
       cp "$cfg/$f" "$wt/$f"
@@ -105,12 +106,15 @@ build_version() {
 
   materialize "$wt" "$version"
 
-  if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ]; then
+  if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ] || [ "$version" = "1.21.5" ]; then
     if [ -n "${JAVA_21_HOME:-}" ]; then
       export JAVA_HOME="$JAVA_21_HOME"
       export PATH="$JAVA_HOME/bin:$PATH"
     fi
-    if [ "$version" = "1.21.8" ]; then
+    if [ "$version" = "1.21.5" ]; then
+      jar="$JAR_LEGACY_1215"
+      expected_mc="1.21.5"
+    elif [ "$version" = "1.21.8" ]; then
       jar="$JAR_LEGACY_1218"
       expected_mc="1.21.8"
     else
@@ -170,6 +174,9 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.11" ]; then
 fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.8" ]; then
   build_version "1.21.8"
+fi
+if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.5" ]; then
+  build_version "1.21.5"
 fi
 
 echo ""

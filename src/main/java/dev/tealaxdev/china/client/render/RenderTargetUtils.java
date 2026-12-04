@@ -31,8 +31,11 @@ public final class RenderTargetUtils implements ClientAccess {
       TargetState previous = savedTargets.pop();
       popFramebuffer();
       setMainRenderTarget(previous.mainTarget());
+//#if MC_1_21_5
+//#else
       RenderSystem.outputColorTextureOverride = previous.colorOverride();
       RenderSystem.outputDepthTextureOverride = previous.depthOverride();
+//#endif
    }
 
    private RenderTargetUtils() {
@@ -46,16 +49,23 @@ public final class RenderTargetUtils implements ClientAccess {
 
    public static void overrideRenderTargets(RenderTarget target) {
       TargetState previous = new TargetState(
+//#if MC_1_21_5
+         ClientAccess.cnclientMinecraft.getMainRenderTarget(), null, null
+//#else
          ClientAccess.cnclientMinecraft.getMainRenderTarget(),
          RenderSystem.outputColorTextureOverride,
          RenderSystem.outputDepthTextureOverride
+//#endif
       );
       pushFramebuffer(target);
       savedTargets.push(previous);
       setMainRenderTarget(target);
       // RenderType prefers these overrides over its render target.
+//#if MC_1_21_5
+//#else
       RenderSystem.outputColorTextureOverride = null;
       RenderSystem.outputDepthTextureOverride = null;
+//#endif
    }
 
    private record TargetState(RenderTarget mainTarget, GpuTextureView colorOverride, GpuTextureView depthOverride) {}

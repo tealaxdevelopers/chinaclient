@@ -19,6 +19,8 @@ A client-side Fabric mod for **Minecraft 26.1.2** and **Minecraft 1.21.11** — 
 > **Note:** Minecraft 1.21.11 support is still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
 >
 > **Minecraft 1.21.8 (`cnclient-fabric-2.4.5-1.21.8.jar`) is an early development build.** It may fail to launch due to mismatched mixin method signatures (e.g. `FogRendererMixin.setupFog` descriptor mismatch) and is **not guaranteed to open**. Use **Minecraft 26.1.2** or **1.21.11** for a working client.
+>
+> **Minecraft 1.21.5 (`cnclient-fabric-2.4.5-1.21.5.jar`) is an experimental port, untested in a running client.** It targets the pre-1.21.6 render stack (immediate-mode GUI, `FogParameters`), so Chams/Shader/Glint, fog-based NoRender, Skybox sky color/dark-disc overrides, nametag item pipelines and the star bloom are disabled or reduced there. Building it needs the bundled-mod jars listed in `tools/multiversion/config/1.21.5/libs/README.txt`.
 
 All targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).
 

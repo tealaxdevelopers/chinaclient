@@ -43,7 +43,11 @@ public abstract class AbstractClientPlayerMixin extends Player {
    );
 
    public AbstractClientPlayerMixin(Level level, GameProfile profile) {
+//#if MC_1_21_5
+      super(level, net.minecraft.core.BlockPos.ZERO, 0.0F, profile);
+//#else
       super(level, profile);
+//#endif
    }
 
    @Inject(method = "getSkin", at = @At("RETURN"), cancellable = true)

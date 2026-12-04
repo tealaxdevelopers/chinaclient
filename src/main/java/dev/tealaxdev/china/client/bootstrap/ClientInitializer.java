@@ -206,8 +206,13 @@ public final class ClientInitializer {
          .orElseThrow(() -> new IllegalStateException("Minecraft mod container is missing."))
          .getMetadata().getVersion().getFriendlyString();
 //#if MC_1_21_8
+//#if MC_1_21_5
+      if (!"1.21.5".equals(minecraft)) {
+         throw new IllegalStateException("cnclient requires Minecraft 1.21.5; found " + minecraft);
+//#else
       if (!"1.21.8".equals(minecraft)) {
          throw new IllegalStateException("cnclient requires Minecraft 1.21.8; found " + minecraft);
+//#endif
 //#else
 //#if MC_1_21_11
       if (!"1.21.11".equals(minecraft)) {

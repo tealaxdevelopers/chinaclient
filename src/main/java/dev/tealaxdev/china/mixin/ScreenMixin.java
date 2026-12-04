@@ -42,6 +42,20 @@ public abstract class ScreenMixin {
    protected abstract void extractMenuBackground(GuiGraphicsExtractor graphics);
 //#endif
 
+//#if MC_1_21_5
+   @Inject(method = "handleComponentClicked", at = @At("HEAD"), cancellable = true)
+   private void dispatchClientCommandAction(
+      net.minecraft.network.chat.Style style, org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> callback
+   ) {
+      if (style != null
+         && style.getClickEvent() instanceof net.minecraft.network.chat.ClickEvent.RunCommand runCommand
+         && runCommand.command().startsWith(CommandRegistry.getPrefix())
+         && this.minecraft != null && this.minecraft.player != null) {
+         this.minecraft.player.connection.sendChat(runCommand.command());
+         callback.setReturnValue(true);
+      }
+   }
+//#else
    @Inject(method = "clickCommandAction", at = @At("HEAD"), cancellable = true)
    private static void dispatchClientCommandAction(
       LocalPlayer localPlayer, String command, Screen screen, CallbackInfo callback
@@ -53,6 +67,7 @@ public abstract class ScreenMixin {
          callback.cancel();
       }
    }
+//#endif
 
 //#if MC_1_21_11
    @Inject(method = "renderTransparentBackground", at = @At("HEAD"), cancellable = true)
@@ -70,7 +85,11 @@ public abstract class ScreenMixin {
    @Inject(
 //#if MC_1_21_11
       method = "renderBackground",
+//#if MC_1_21_5
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderBlurredBackground()V", shift = Shift.BEFORE),
+//#else
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderBlurredBackground(Lnet/minecraft/client/gui/GuiGraphics;)V", shift = Shift.BEFORE),
+//#endif
 //#else
       method = "extractBackground",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractBlurredBackground(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", shift = Shift.BEFORE),

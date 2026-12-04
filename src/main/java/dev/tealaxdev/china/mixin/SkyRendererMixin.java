@@ -1,4 +1,45 @@
 //#if MC_1_21_8
+//#if MC_1_21_5
+package dev.tealaxdev.china.mixin;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.modules.render.NoRenderModule;
+import net.minecraft.client.renderer.FogParameters;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SkyRenderer;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+/** 1.21.5: sun/moon/star hiding only; the bloom-mask star pipeline needs 1.21.6+ uniforms. */
+@Mixin(SkyRenderer.class)
+public class SkyRendererMixin {
+   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
+
+   @Inject(method = "renderSun", at = @At("HEAD"), cancellable = true)
+   private void hideSun(float brightness, MultiBufferSource buffers, PoseStack poses, CallbackInfo callback) {
+      if (noRenderModule.shouldHideCelestialBodies()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "renderMoon", at = @At("HEAD"), cancellable = true)
+   private void hideMoon(int moonPhase, float brightness, MultiBufferSource buffers, PoseStack poses, CallbackInfo callback) {
+      if (noRenderModule.shouldHideCelestialBodies()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "renderStars", at = @At("HEAD"), cancellable = true)
+   private void hideStars(FogParameters fog, float brightness, PoseStack poses, CallbackInfo callback) {
+      if (noRenderModule.shouldHideStars()) {
+         callback.cancel();
+      }
+   }
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
@@ -122,6 +163,7 @@ public class SkyRendererMixin {
    private void renderStars(float brightness, PoseStack poses) {
    }
 }
+//#endif
 //#else
 package dev.tealaxdev.china.mixin;
 

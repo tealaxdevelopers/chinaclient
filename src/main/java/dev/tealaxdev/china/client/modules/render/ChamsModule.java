@@ -61,7 +61,10 @@ import net.minecraft.client.Options;
 //#else
 import net.minecraft.client.TextureFilteringMethod;
 //#endif
+//#if MC_1_21_5
+//#else
 import net.minecraft.client.renderer.GlobalSettingsUniform;
+//#endif
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureManager;
@@ -518,6 +521,11 @@ public class ChamsModule extends Module {
       }
    }
 
+//#if MC_1_21_5
+   private void updateGlobalGlintStrength(double strength) {
+      // 1.21.5 has no global settings uniform; the glint strength shader input does not exist.
+   }
+//#else
    private void updateGlobalGlintStrength(double strength) {
       if (ClientAccess.cnclientMinecraft.gameRenderer == null) {
          return;
@@ -551,6 +559,7 @@ public class ChamsModule extends Module {
 //#endif
 //#endif
    }
+//#endif
 
    private static Setting<ChamsStyle> getStyleSetting(ChamsModule owner, Entity entity) {
       if (entity == ClientAccess.cnclientMinecraft.player) {

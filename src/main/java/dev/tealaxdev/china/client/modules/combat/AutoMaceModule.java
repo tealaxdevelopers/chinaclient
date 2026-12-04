@@ -146,7 +146,11 @@ public final class AutoMaceModule extends Module {
 
             BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(statePosition);
             BlockPos intersectionPosition = position;
+//#if MC_1_21_5
+            if (targetBounds.intersects(new net.minecraft.world.phys.AABB(intersectionPosition))) {
+//#else
             if (targetBounds.intersects(intersectionPosition)) {
+//#endif
                return null;
             }
 

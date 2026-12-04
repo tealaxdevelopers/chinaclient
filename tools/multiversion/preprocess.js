@@ -1,20 +1,24 @@
 #!/usr/bin/env node
 // Strips version-guarded blocks from a copy of the shared source tree.
-// Usage: node preprocess.js <src-root> <26.1.2|1.21.11|1.21.8>
+// Usage: node preprocess.js <src-root> <26.1.2|1.21.11|1.21.8|1.21.5>
 //
 // Guards are sets of versions, not two fixed branches:
 //   MC_1_21_11 -> 1.21.11 + 1.21.8 (the "legacy" 1.21.x family)
-//   MC_1_21_8  -> 1.21.8 only
+//   MC_1_21_8  -> 1.21.8 + 1.21.5 (everything up to 1.21.8's flat layout)
+//   MC_1_21_5  -> 1.21.5 only (pre-1.21.6 GUI/render stack)
 //   MC_26_1_2  -> 26.1.2 only
 // `//#else` is the complement inside the three supported versions. Existing
 // two-version behaviour is unchanged: MC_1_21_11/else still means legacy/port.
 const fs = require('fs');
 const path = require('path');
 
-const ALL = ['26.1.2', '1.21.11', '1.21.8'];
+const ALL = ['26.1.2', '1.21.11', '1.21.8', '1.21.5'];
+// 1.21.8 and 1.21.5 share the flat pre-26 package layout and name table.
+const OLD_API = new Set(['1.21.8', '1.21.5']);
 const GUARDS = {
-  'MC_1_21_11': new Set(['1.21.11', '1.21.8']),
-  'MC_1_21_8': new Set(['1.21.8']),
+  'MC_1_21_11': new Set(['1.21.11', '1.21.8', '1.21.5']),
+  'MC_1_21_8': new Set(['1.21.8', '1.21.5']),
+  'MC_1_21_5': new Set(['1.21.5']),
   'MC_26_1_2': new Set(['26.1.2']),
 };
 
@@ -128,9 +132,34 @@ if (!root || !ALL.includes(version)) {
 }
 let files = 0;
 
+function bridgePoseCalls(text) {
+  const re = /(graphics[.]pose[(][)]|[A-Za-z_]*poses|[A-Za-z_]*pose)(\s*)[.](translate|scale)[(]/g;
+  let out = '';
+  let last = 0;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    let depth = 1;
+    let commas = 0;
+    let i = re.lastIndex;
+    for (; i < text.length && depth > 0; i++) {
+      const c = text[i];
+      if (c === '(' || c === '[' || c === '{') depth++;
+      else if (c === ')' || c === ']' || c === '}') depth--;
+      else if (c === ',' && depth === 1) commas++;
+    }
+    // i is one past the closing parenthesis
+    if (commas === 1) {
+      const extra = m[3] === 'scale' ? ', 1.0F' : ', 0.0F';
+      out += text.slice(last, i - 1) + extra + ')';
+      last = i;
+    }
+  }
+  return out + text.slice(last);
+}
+
 function processFile(file) {
   let text = fs.readFileSync(file, 'utf8');
-  if (version !== '1.21.8') {
+  if (!OLD_API.has(version)) {
     // Shared source keeps the flat 1.21.8 entity/model packages. Modern
     // targets need the nested packages; reverse the same authoritative table.
     for (const [from, to] of Object.entries(RENAMES_1218)) {
@@ -142,7 +171,7 @@ function processFile(file) {
       'net.minecraft.client.renderer.rendertype.RenderType'
     );
   }
-  if (version === '1.21.8') {
+  if (OLD_API.has(version)) {
     for (const [from, to] of METHOD_RENAMES_1218) {
       text = text.split(from).join(to);
     }
@@ -173,6 +202,41 @@ function processFile(file) {
       if (oldSimple !== newSimple) {
         text = text.replace(new RegExp(`\\b${oldSimple}\\b`, 'g'), newSimple);
       }
+    }
+  }
+  if (version === '1.21.5') {
+    // 1.21.5 predates the record-style accessors of later Camera versions.
+    // Character classes instead of backslashes keep this block copy-safe.
+    text = text.replace(/(?<![A-Za-z0-9_])([A-Za-z0-9_]*[Cc]amera|getMainCamera[(][)][)]?)(\s*)[.]position[(][)]/g, '$1$2.getPosition()');
+    text = text.replace(/(?<![A-Za-z0-9_])([A-Za-z0-9_]*[Cc]amera)[.]yaw[(][)]/g, '$1.getYRot()');
+    // Window.getGuiScale() is a double here (int later); shared code stores it in floats.
+    text = text.replace(/(?<![A-Za-z0-9_.])([A-Za-z0-9_.]*(?:[Ww]indow|getWindow[(][)]))[.]getGuiScale[(][)]/g, '((float)$1.getGuiScale())');
+    // GUI pose is a PoseStack here (a JOML Matrix3x2fStack later). Retype it and bridge the
+    // 2-D translate/scale calls, which need an explicit z on PoseStack.
+    text = text.replaceAll('org.joml.Matrix3x2fStack', 'com.mojang.blaze3d.vertex.PoseStack');
+    text = text.replace(/(?<![A-Za-z0-9_])Matrix3x2fStack(?![A-Za-z0-9_])/g, 'PoseStack');
+    text = text.replaceAll('.pushMatrix()', '.pushPose()').replaceAll('.popMatrix()', '.popPose()');
+    text = bridgePoseCalls(text);
+    // 1.21.5 GuiGraphics draws tooltips immediately (no deferred frame stage) and has no strata.
+    text = text.replaceAll('setTooltipForNextFrameInternal', 'renderTooltipInternal');
+    text = text.replaceAll('setTooltipForNextFrame', 'renderTooltip');
+    text = text.replace(/[.]nextStratum[(][)]/g, '.flush()');
+    // blit/blitSprite take a RenderType factory here instead of a RenderPipeline.
+    text = text.replace(/(blit(?:Sprite)?[(]\s*)RenderPipelines[.]GUI_TEXTURED(?![A-Za-z_])/g, '$1net.minecraft.client.renderer.RenderType::guiTextured');
+    text = text.replaceAll('.disconnectWithSavingScreen()', '.disconnect()').replaceAll('.disconnectWithProgressScreen()', '.disconnect()');
+    text = text.replaceAll('.leashStates = null', '.leashState = null');
+    // PauseScreen: hook the named onDisconnect() instead of an intermediary-named lambda.
+    text = text.replaceAll('method = "method_72129()V"', 'method = "onDisconnect()V"');
+    text = text.replaceAll('this.minecraft.level.disconnect(net.minecraft.network.chat.Component.literal("Quit"))', '((net.minecraft.client.gui.screens.PauseScreen)(Object)this).onDisconnect()');
+    // Textures are bound as GpuTexture here; the GpuTextureView wrapper arrived in 1.21.6.
+    text = text.replace(/GpuTextureView/g, 'GpuTexture');
+    text = text.replace(/get(Color|Depth)?TextureView[(][)]/g, 'get$1Texture()');
+    text = text.replaceAll('RenderPipelines.MATRICES_PROJECTION_SNIPPET', 'RenderPipelines.MATRICES_COLOR_SNIPPET');
+    // Lighting.Entry (and GameRenderer.getLighting) are 1.21.6+; call sites branch on MC_1_21_5.
+    text = text.replace(/^import com[.]mojang[.]blaze3d[.]platform[.]Lighting[.]Entry;\r?\n/gm, '');
+    // ARGB.color(float alpha, int rgb) and friends are missing; route through ColorUtils.
+    if (!file.endsWith('ColorUtils.java')) {
+      text = text.replaceAll('ARGB.color(', 'dev.tealaxdev.china.client.render.ColorUtils.argb(');
     }
   }
   if (!text.includes('//#')) {
