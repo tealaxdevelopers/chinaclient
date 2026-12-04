@@ -511,6 +511,9 @@ public abstract class PlacementModule extends Module {
          return;
       }
 //#endif
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       this.placedThisCycle = false;
       if (this.skipNextCycle) {
          this.skipNextCycle = false;
