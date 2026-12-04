@@ -69,9 +69,23 @@ jobs:
           mkdir -p gradlebot-output
 
           export JAVA_21_HOME JAVA_25_HOME
-          ./tools/multiversion/build.sh 26.1.2 2>&1 | tee gradlebot-output/build-26.1.2.log
-          ./tools/multiversion/build.sh 1.21.11 2>&1 | tee gradlebot-output/build-1.21.11.log
-          ./tools/multiversion/build.sh 1.21.8 2>&1 | tee gradlebot-output/build-1.21.8.log
+          # Maven Central / Fabric Maven occasionally answer 429 or time out on
+          # shared runners; retry a version with backoff before failing the job.
+          build_version() {
+            local version="$1" attempt
+            for attempt in 1 2 3 4; do
+              if ./tools/multiversion/build.sh "$version" 2>&1 | tee -a "gradlebot-output/build-$version.log"; then
+                return 0
+              fi
+              echo "::warning::Build of $version failed (attempt $attempt/4); retrying after backoff"
+              sleep $((attempt * 45))
+            done
+            return 1
+          }
+
+          build_version 26.1.2
+          build_version 1.21.11
+          build_version 1.21.8
 
           # The build script writes to release/; the release steps read gradlebot-output/.
           cp release/cnclient-fabric-2.4.5.jar gradlebot-output/
