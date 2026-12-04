@@ -100,7 +100,7 @@ Only-legacy (1.21.11 + 1.21.8) files: **5**
 - `src/main/java/dev/tealaxdev/china/client/modules/misc/ChestSearchBarModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/AvoidModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/ElytraFlyModule.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/client/modules/movement/ElytraFollowerModule.java` -> guarded lines
+- `src/main/java/dev/tealaxdev/china/client/modules/movement/ElytraTargetModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/EntityControlPathContext.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/FireworksModule.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/modules/movement/FollowerModule.java` -> legacy-only file (1.21.11 + 1.21.8)

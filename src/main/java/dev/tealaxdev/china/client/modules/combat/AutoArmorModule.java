@@ -140,7 +140,7 @@ public class AutoArmorModule extends Module {
 //#if MC_1_21_11
 //#else
    /**
-    * While ElytraFollower is active it lets AutoArmor decide between elytra and
+    * While ElytraTarget is active it lets AutoArmor decide between elytra and
     * chestplate instead of clicking slots itself.
     */
    public void setFollowFlightActive(boolean active) {

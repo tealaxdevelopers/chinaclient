@@ -62,7 +62,7 @@ import net.minecraft.world.phys.Vec3;
  * handled; otherwise it aims at the target with silent (server-side) rotations
  * and steers vertically on its own.
  */
-public class ElytraFollowerModule extends Module {
+public class ElytraTargetModule extends Module {
    private static final int TRAIL_LENGTH = 40;
    private final Setting<Float> rangeSetting;
    private final Setting<Float> stopRangeSetting;
@@ -122,8 +122,8 @@ public class ElytraFollowerModule extends Module {
    private float aimYaw;
    private float aimPitch;
 
-   public ElytraFollowerModule() {
-      super("ElytraFollower", "Follows a player while elytra flying; uses Baritone to path around obstacles.", ModuleCategory.MOVEMENT);
+   public ElytraTargetModule() {
+      super("ElytraTarget", "Follows a player while elytra flying; uses Baritone to path around obstacles.", ModuleCategory.MOVEMENT);
       this.rangeSetting = this.add(new NumberSetting<>("Range", 64.0F, 8.0F, 256.0F).withUnit("m"));
       this.stopRangeSetting = this.add(new NumberSetting<>("StopRange", 4.0F, 0.0F, 32.0F).withUnit("m"));
       this.sideSetting = this.add(new EnumSetting<>("Side", FollowSideChoice.CENTER));
@@ -262,6 +262,9 @@ public class ElytraFollowerModule extends Module {
          if (wantsTakeOff && this.ensureElytraEquipped()) {
             this.cancelGroundPath();
             this.releaseMovement();
+            // Re-seed the aim from the camera for the coming flight so it does
+            // not start from the yaw/pitch left over from the previous glide.
+            this.aimInitialized = false;
             this.attemptTakeOff(player);
             return;
          }

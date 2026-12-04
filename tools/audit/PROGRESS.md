@@ -237,7 +237,7 @@ Each tick claims up to 3 pending files, dispatches one subagent per file, verifi
 | src/main/java/dev/tealaxdev/china/client/modules/movement/AutoWalkModule.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/movement/AvoidModule.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/movement/ElytraFlyModule.java | pending | |
-| src/main/java/dev/tealaxdev/china/client/modules/movement/ElytraFollowerModule.java | pending | |
+| src/main/java/dev/tealaxdev/china/client/modules/movement/ElytraTargetModule.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/movement/EntityControlModule.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/movement/EntityControlPathContext.java | pending | |
 | src/main/java/dev/tealaxdev/china/client/modules/movement/EntityControlPathfinder.java | pending | |

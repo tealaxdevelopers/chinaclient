@@ -147,7 +147,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraFlyModule())) throw new IllegalStateException("Registration rejected ElytraFlyModule");
 //#if MC_1_21_11
 //#else
-      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraFollowerModule())) throw new IllegalStateException("Registration rejected ElytraFollowerModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraTargetModule())) throw new IllegalStateException("Registration rejected ElytraTargetModule");
 //#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.EntityControlModule())) throw new IllegalStateException("Registration rejected EntityControlModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.ExtraScreenshotModule())) throw new IllegalStateException("Registration rejected ExtraScreenshotModule");
@@ -295,7 +295,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.IgnoreModule())) throw new IllegalStateException("Registration rejected IgnoreModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.ItemFrameDupeModule())) throw new IllegalStateException("Registration rejected ItemFrameDupeModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.GhostBlockModule())) throw new IllegalStateException("Registration rejected GhostBlockModule");
-      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraFollowerModule())) throw new IllegalStateException("Registration rejected ElytraFollowerModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.ElytraTargetModule())) throw new IllegalStateException("Registration rejected ElytraTargetModule");
 
 //#else
 //#endif
