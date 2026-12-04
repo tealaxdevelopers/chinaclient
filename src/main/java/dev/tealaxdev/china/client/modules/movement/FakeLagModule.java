@@ -130,6 +130,21 @@ public class FakeLagModule extends Module {
    private void onConnectionSendPacketEvent(
       PacketEvent.Send event
    ) {
+      // Packets are also sent during login/configuration, when there is no
+      // player to snapshot yet.
+      if (this.isWorldUnavailable()) {
+         return;
+      }
+
+      Packet<?> packetToClassify = event.getPacket();
+      if (!this.shouldBufferPacket(packetToClassify)) {
+         return;
+      }
+      if (event.isCancelled()) {
+         return;
+      }
+      // Only snapshot when a packet is really going to be buffered; doing it
+      // for every unrelated outgoing packet allocated a SidePlayer each time.
       if (this.bufferedPackets.isEmpty()) {
          this.bufferedPlayerSnapshot = new SidePlayer(
             ClientAccess.cnclientMinecraft.player
@@ -139,14 +154,6 @@ public class FakeLagModule extends Module {
 
          Vec3 trackedPosition = ClientContext.playerStateTracker.getPacketPosition();
          snapshot.setPos(trackedPosition);
-      }
-
-      Packet<?> packetToClassify = event.getPacket();
-      if (!this.shouldBufferPacket(packetToClassify)) {
-         return;
-      }
-      if (event.isCancelled()) {
-         return;
       }
       Queue<Packet<?>> packetQueue = this.bufferedPackets;
       Packet<?> packetToBuffer = event.getPacket();

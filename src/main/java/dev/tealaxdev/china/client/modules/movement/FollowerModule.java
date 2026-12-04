@@ -43,18 +43,18 @@ public class FollowerModule extends Module {
 
    @Override
    public void onDisable() {
+      // Input overrides are one-shot, so simply stop requesting; nothing to release.
       this.target = null;
-      this.releaseMovement();
    }
 
    @EventHandler
    private void onLocalPlayerTick(LocalPlayerTickEvent event) {
+      // While Follower has nothing to follow it must leave the player's own
+      // input alone: requestMovement(0, 0) every tick froze manual movement.
       if (this.isWorldUnavailable()) {
-         this.releaseMovement();
          return;
       }
       if (this.onlyFlyingSetting.getValue() && !ClientAccess.cnclientMinecraft.player.isFallFlying()) {
-         this.releaseMovement();
          return;
       }
 
@@ -62,7 +62,6 @@ public class FollowerModule extends Module {
          this.target = this.findTarget();
       }
       if (this.target == null) {
-         this.releaseMovement();
          return;
       }
 

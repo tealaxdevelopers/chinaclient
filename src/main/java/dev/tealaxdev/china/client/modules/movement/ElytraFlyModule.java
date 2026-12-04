@@ -508,6 +508,9 @@ public class ElytraFlyModule extends Module {
          // processTakeoff() owns the STRICT takeoff release but is skipped
          // here, so drop the request when the elytra is removed mid-takeoff.
          ClientContext.tickRateController.releaseMultiplier(this);
+         // The jump phase machine below is skipped too; a phase left at
+         // PRESS/FINISH would inject a stale jump once an elytra is worn again.
+         this.takeoffJumpPhase = null;
          return;
       }
       if (this.modeSetting.getValue() != ModeChoice.PACKET

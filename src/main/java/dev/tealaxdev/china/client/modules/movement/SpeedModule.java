@@ -64,6 +64,8 @@ public class SpeedModule extends Module {
 
    @Override
    public void onEnable() {
+      // Stage/speed left from an interrupted jump would corrupt the first tick.
+      this.reset();
       this.modeHandlers.getSelected().onEnable();
    }
 
@@ -98,7 +100,6 @@ public class SpeedModule extends Module {
    @EventHandler
    private void onClientPacketListenerHandleExplosionEvent(ClientPacketListenerHandleExplosionEvent event) {
       Vec3 explosionPosition = new Vec3(event.getCenterX(), event.getCenterY(), event.getCenterZ());
-      double explosionDamage = DamageUtils.getCrystalDamage(explosionPosition, ClientAccess.cnclientMinecraft.player);
 
       if (!MovementPhysics.isLocalPlayerMoving()) {
          return;
@@ -110,7 +111,12 @@ public class SpeedModule extends Module {
          return;
       }
       double explosionDistance = Math.sqrt(ClientAccess.cnclientMinecraft.player.distanceToSqr(explosionPosition));
-      if (explosionDistance > 6.0D || explosionDamage < 4.0D) {
+      if (explosionDistance > 6.0D) {
+         return;
+      }
+      // The damage raycast is the expensive part, so run it last.
+      double explosionDamage = DamageUtils.getCrystalDamage(explosionPosition, ClientAccess.cnclientMinecraft.player);
+      if (explosionDamage < 4.0D) {
          return;
       }
       this.explosionBoostTimer.reset();

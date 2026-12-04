@@ -114,7 +114,9 @@ public class FlightModule extends Module {
 
       FlightModule.ModeChoice mode = this.modeSetting.getValue();
       mode.handleMovement(this, event);
-      if (this.antiKickSetting.getValue()) {
+      // AntiKick is only exposed for STATIC; a value left over from another
+      // mode must not jitter VANILLA/SOURCE flight.
+      if (mode == ModeChoice.STATIC && this.antiKickSetting.getValue()) {
          if (ClientAccess.cnclientMinecraft.player.onGround()) {
             return;
          }

@@ -231,11 +231,11 @@ public class NoFallModule extends Module {
                this.skipNextMlgTick = false;
                return;
             }
-            InventoryUtils.SwapSlot bucket = InventoryUtils.findSwapSlot(Items.WATER_BUCKET, true);
-            int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
             if (PlayerStateUtils.getTrackedFallDistance() <= 3.0F) {
                return;
             }
+            InventoryUtils.SwapSlot bucket = InventoryUtils.findSwapSlot(Items.WATER_BUCKET, true);
+            int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
             if (!bucket.isFound()) {
                return;
             }

@@ -181,7 +181,7 @@ public class NoSlowModule extends Module {
       if (!handPlayer.getItemInHand(usedHand).has(DataComponents.FOOD)) return;
       BlockPos hitPos = event.getHitResult().getBlockPos();
       if (BlockInteractionUtils.requiresSneakForInteraction(hitPos)) return;
-      ClientAccess.cnclientMinecraft.gameMode.useItem(ClientAccess.cnclientMinecraft.player, InteractionHand.MAIN_HAND);
+      ClientAccess.cnclientMinecraft.gameMode.useItem(ClientAccess.cnclientMinecraft.player, usedHand);
       event.cancel();
    }
 

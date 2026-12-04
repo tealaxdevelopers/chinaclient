@@ -134,6 +134,10 @@ public class EntityControlModule extends Module {
             velocityY = this.useNegativeFlightJitter ? (double)-0.04125F : (double)0.04125F;
          }
       } else {
+         if (vehicle instanceof Boat boat && boat.isNoGravity()) {
+            // Flight was switched off while riding; undo the gravity override.
+            boat.setNoGravity(false);
+         }
          velocityY = event.getY();
       }
       event.setVelocity(new Vec3(horizontalVelocity[0], velocityY, horizontalVelocity[1]));
