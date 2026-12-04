@@ -127,15 +127,11 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public static String capitalize(Object value) {
-//#if MC_1_21_11
-      return Character.toUpperCase(value.toString().charAt(0)) + value.toString().toLowerCase().substring(1);
-//#else
       String text = String.valueOf(value);
       if (text.isEmpty()) {
          return text;
       }
       return Character.toUpperCase(text.charAt(0)) + text.toLowerCase().substring(1);
-//#endif
    }
 
    public static String sanitizeFileName(String name) {

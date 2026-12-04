@@ -157,7 +157,8 @@ public final class AtlasTextRenderer {
             glyphMesh.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          }
          boolean formattingCode = false;
-         for (char character : text.toCharArray()) {
+         for (int index = 0, length = text.length(); index < length; index++) {
+            char character = text.charAt(index);
             if (formattingCode) {
                formattingCode = false;
                ChatFormatting format = FORMATTING_CODES.get(Character.toLowerCase(character));
@@ -223,7 +224,8 @@ public final class AtlasTextRenderer {
       }
       float width = 0.0F;
       boolean formattingCode = false;
-      for (char character : text.toCharArray()) {
+      for (int index = 0, length = text.length(); index < length; index++) {
+         char character = text.charAt(index);
          if (formattingCode) {
             formattingCode = false;
          } else if (character == '\u00a7') {

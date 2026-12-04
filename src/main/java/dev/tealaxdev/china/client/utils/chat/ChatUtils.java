@@ -108,6 +108,12 @@ public final class ChatUtils implements ClientAccess {
    }
 
    public static void sendChatOrCommand(String message) {
+      // Callers include worker threads (Notifications totem messages); chat signing and
+      // the last-seen-message tracker are main-thread state, so hop over first.
+      if (!ClientAccess.cnclientMinecraft.isSameThread()) {
+         ClientAccess.cnclientMinecraft.execute(() -> sendChatOrCommand(message));
+         return;
+      }
       var player = ClientAccess.cnclientMinecraft.player;
       if (player == null) return;
       ClientPacketListener connection = player.connection;

@@ -5,7 +5,6 @@ import com.google.gson.Gson;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -34,9 +33,7 @@ public enum FriendImportFormat {
          if (!file.exists() || !file.isFile()) {
             throw new FileNotFoundException();
          }
-         FileInputStream input = new FileInputStream(file);
-         byte[] bytes = input.readAllBytes();
-         input.close();
+         byte[] bytes = java.nio.file.Files.readAllBytes(file.toPath());
          if (bytes.length == 0) {
             return Collections.emptyList();
          }
@@ -63,9 +60,7 @@ public enum FriendImportFormat {
          if (!file.exists() || !file.isFile()) {
             throw new FileNotFoundException();
          }
-         FileInputStream input = new FileInputStream(file);
-         byte[] bytes = input.readAllBytes();
-         input.close();
+         byte[] bytes = java.nio.file.Files.readAllBytes(file.toPath());
          if (bytes.length == 0) {
             return Collections.emptyList();
          }

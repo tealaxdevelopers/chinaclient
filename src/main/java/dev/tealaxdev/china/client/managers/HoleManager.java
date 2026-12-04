@@ -43,11 +43,38 @@ public final class HoleManager implements ClientAccess {
 
    private boolean inHole;
 
+   // The scan walks 32^3 blocks on the client thread; only run it while something
+   // has asked for hole data recently.
+   private static final long DEMAND_WINDOW_MILLIS = 3000L;
+   private volatile long lastRequestMillis;
+
+   private volatile HoleScanTask scanTask;
+
+   private void markRequested() {
+      boolean wasIdle = !this.isDemanded();
+      this.lastRequestMillis = System.currentTimeMillis();
+      // First read after an idle spell: scan right away (client thread only) so the
+      // caller does not see an empty list until the next periodic pass.
+      HoleScanTask task = this.scanTask;
+      if (wasIdle && task != null && ClientAccess.cnclientMinecraft != null && ClientAccess.cnclientMinecraft.isSameThread()) {
+         task.scanNow();
+      }
+   }
+
+   List<HoleInfo> getHolesNoRequest() {
+      return this.holes;
+   }
+
+   boolean isDemanded() {
+      return System.currentTimeMillis() - this.lastRequestMillis < DEMAND_WINDOW_MILLIS;
+   }
+
    public boolean intersectsHole(BlockPos position) {
       return this.intersectsHole(new AABB(position));
    }
 
    public boolean intersectsHole(AABB bounds) {
+      this.markRequested();
       return this.holes.stream().anyMatch(
          hole -> {
             AABB holeBounds = hole.bounds();
@@ -57,10 +84,12 @@ public final class HoleManager implements ClientAccess {
    }
 
    public List<HoleInfo> getHoles() {
+      this.markRequested();
       return this.holes;
    }
 
    public HoleInfo findIntersectingHole(BlockPos position) {
+      this.markRequested();
       Stream<HoleInfo> matchingHoles = this.holes.stream().filter(
             hole -> {
                AABB holeBounds = hole.bounds();
@@ -72,6 +101,7 @@ public final class HoleManager implements ClientAccess {
    }
 
    public boolean isInHole() {
+      this.markRequested();
       return this.inHole;
    }
 
@@ -79,6 +109,7 @@ public final class HoleManager implements ClientAccess {
       ClientAccess.eventBus.subscribe(this);
       ScheduledExecutorService executor = scanExecutor;
       HoleScanTask scanTask = new HoleScanTask(this);
+      this.scanTask = scanTask;
       TimeUnit scanTimeUnit = TimeUnit.MILLISECONDS;
       // 33^3 block lookups per pass: 50 ms saturated a core and hammered the
       // chunk cache from a worker thread. Four passes per second is plenty for

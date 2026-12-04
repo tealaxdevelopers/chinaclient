@@ -160,7 +160,7 @@ public final class GuiDrawUtils implements ClientAccess {
       Matrix4f matrix, float x, float y, float width, float height, int... colors
    ) {
       if (colors.length >= 2) {
-         float segmentWidth = width / colors.length;
+         float segmentWidth = width / (colors.length - 1);
 
          for (int index = 1; index < colors.length; index++) {
             float segmentEnd = index == colors.length - 1 ? width : segmentWidth * index;
@@ -845,7 +845,7 @@ public final class GuiDrawUtils implements ClientAccess {
       Matrix4f matrix, float x, float y, float width, float height, int... colors
    ) {
       if (colors.length >= 2) {
-         float segmentWidth = width / colors.length;
+         float segmentWidth = width / (colors.length - 1);
 
          for (int index = 1; index < colors.length; index++) {
             float segmentEnd = index == colors.length - 1 ? width : segmentWidth * index;

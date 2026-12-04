@@ -24,6 +24,15 @@ public final class HoleScanTask implements Runnable {
          return;
       }
 
+      if (!this.holeManager.isDemanded()) {
+         // Nothing reads hole data right now: skip the block walk and drop stale data
+         // so the first reader after an idle period never sees an old position's holes.
+         if (!this.holeManager.getHolesNoRequest().isEmpty()) {
+            this.holeManager.setHoles(new ArrayList<>());
+         }
+         return;
+      }
+
       ArrayList<HoleInfo> holes = new ArrayList<>();
       HashSet<Long> coveredPositions = new HashSet<>();
       LocalPlayer player = minecraft.player;
@@ -51,6 +60,17 @@ public final class HoleScanTask implements Runnable {
       }
 
       this.holeManager.setHoles(holes);
+   }
+
+   void scanNow() {
+      try {
+         this.scanNearbyHoles();
+      } catch (Throwable failure) {
+         if (!this.failureLogged) {
+            this.failureLogged = true;
+            LOGGER.warn("Hole scan failed; keeping the previous hole list", failure);
+         }
+      }
    }
 
    public HoleScanTask(HoleManager holeManager) {

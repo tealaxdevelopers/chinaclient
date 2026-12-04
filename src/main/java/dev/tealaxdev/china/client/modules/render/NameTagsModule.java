@@ -699,11 +699,10 @@ public class NameTagsModule extends Module {
             this.visibleEntities.add(entity);
          }
       }
-      this.visibleEntities.sort(Comparator.comparingDouble(sortedEntity -> {
-         Vec3 sortCameraPositionSnapshot = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
-         Vec3 sortEntityPosition = sortedEntity.position();
-         return -sortCameraPositionSnapshot.distanceToSqr(sortEntityPosition);
-      }));
+      // Resolve the camera once; the comparator runs O(n log n) times.
+      Vec3 sortCameraPositionSnapshot = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      this.visibleEntities.sort(Comparator.comparingDouble(sortedEntity ->
+         -sortCameraPositionSnapshot.distanceToSqr(sortedEntity.position())));
    }
    private static boolean isEntityRefreshDue(ElapsedTimer timer) {
       return timer.hasElapsedAndReset(50L);
@@ -1875,11 +1874,10 @@ public class NameTagsModule extends Module {
             this.visibleEntities.add(entity);
          }
       }
-      this.visibleEntities.sort(Comparator.comparingDouble(sortedEntity -> {
-         Vec3 sortCameraPositionSnapshot = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
-         Vec3 sortEntityPosition = sortedEntity.position();
-         return -sortCameraPositionSnapshot.distanceToSqr(sortEntityPosition);
-      }));
+      // Resolve the camera once; the comparator runs O(n log n) times.
+      Vec3 sortCameraPositionSnapshot = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      this.visibleEntities.sort(Comparator.comparingDouble(sortedEntity ->
+         -sortCameraPositionSnapshot.distanceToSqr(sortedEntity.position())));
    }
    private static boolean isEntityRefreshDue(ElapsedTimer timer) {
       return timer.hasElapsedAndReset(50L);

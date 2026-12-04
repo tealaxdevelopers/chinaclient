@@ -72,8 +72,8 @@ public final class ReloadCommand extends Command {
 
                (BiConsumer<Void, Throwable>)(ignoredResult, ignoredFailure) -> {
 
-                  MutableComponent completionMessage = Component.literal("Reload complete!").withStyle((java.util.function.UnaryOperator<Style>)(style -> {
-                     ChatFormatting format = ChatFormatting.GREEN;
+                  MutableComponent completionMessage = Component.literal(ignoredFailure == null ? "Reload complete!" : "Reload failed: " + ignoredFailure.getMessage()).withStyle((java.util.function.UnaryOperator<Style>)(style -> {
+                     ChatFormatting format = ignoredFailure == null ? ChatFormatting.GREEN : ChatFormatting.RED;
                      return style.applyFormat(format);
                   }));
                   ReloadCommand completedCommand = this;
