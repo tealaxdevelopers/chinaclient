@@ -120,6 +120,12 @@ public class CriticalsModule extends Module {
       }
    }
 
+   @Override
+   public void onDisable() {
+      // A queued Grim v3 correction would otherwise fire on the next enable.
+      this.pendingPositionCorrection = false;
+   }
+
    public CriticalsModule.ModeChoice getMode() {
       return this.modeSetting.getValue();
    }

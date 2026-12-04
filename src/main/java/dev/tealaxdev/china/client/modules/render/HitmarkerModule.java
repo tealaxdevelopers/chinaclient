@@ -201,13 +201,13 @@ public class HitmarkerModule extends Module {
       poseStackForPush.pushPose();
 //#if MC_1_21_11
       try {
-         CrosshairModule crosshairForTranslation = crosshair;
-         if (crosshairForTranslation.isToggled()) {
+         CrosshairModule crosshairForTranslation = crosshairForOffset;
+         if (crosshairForTranslation != null && crosshairForTranslation.isToggled()) {
             PoseStack translationStackCapture = event.getPoseStack();
 //#else
       try {
-         CrosshairModule crosshairForTranslation = crosshair;
-         if (crosshairForTranslation.isToggled()) {
+         CrosshairModule crosshairForTranslation = crosshairForOffset;
+         if (crosshairForTranslation != null && crosshairForTranslation.isToggled()) {
             PoseStack translationStackCapture = event.getPoseStack();
 //#endif
 

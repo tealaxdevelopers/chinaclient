@@ -79,6 +79,11 @@ public class AutoLogModule extends Module {
    private long disconnectTimeMillis;
 
    private void requestDisconnect(String reason) {
+      // A delayed (illegal-disconnect) logout is already queued: every tick
+      // this was re-entered and re-sent the invalid chat packet.
+      if (this.pendingDisconnect != null) {
+         return;
+      }
       boolean autoDisable = this.autoDisableSetting.getValue();
 
       ClientPacketListener packetListener = ClientAccess.cnclientMinecraft.player.connection;
@@ -195,11 +200,22 @@ public class AutoLogModule extends Module {
       List visibleWaypoints = ClientContext.waypointRegistry.getVisible();
 
       if (this.waypointsSetting.getValue() && !visibleWaypoints.isEmpty()) {
-         double waypointDistance = ((Waypoint)visibleWaypoints.getFirst()).distanceTo(ClientAccess.cnclientMinecraft.player.getEyePosition());
+         // Check the nearest visible waypoint, not just the first one listed.
+         Waypoint nearestWaypoint = null;
+         double waypointDistance = Double.MAX_VALUE;
+         Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         for (Object waypointEntry : visibleWaypoints) {
+            Waypoint candidate = (Waypoint)waypointEntry;
+            double candidateDistance = candidate.distanceTo(eyePosition);
+            if (candidateDistance < waypointDistance) {
+               waypointDistance = candidateDistance;
+               nearestWaypoint = candidate;
+            }
+         }
          Float distanceLimit = this.distanceSetting.getValue();
-         if (waypointDistance <= distanceLimit.floatValue()) {
+         if (nearestWaypoint != null && waypointDistance <= distanceLimit.floatValue()) {
             Object[] waypointNameArguments = new Object[1];
-            Waypoint nameWaypoint = (Waypoint)visibleWaypoints.getFirst();
+            Waypoint nameWaypoint = nearestWaypoint;
             waypointNameArguments[0] = nameWaypoint.getName();
             String waypointMessage = "You are close to %s waypoint!".formatted(waypointNameArguments);
             this.requestDisconnect(waypointMessage);
