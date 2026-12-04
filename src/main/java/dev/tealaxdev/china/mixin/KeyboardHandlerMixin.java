@@ -32,7 +32,12 @@ public class KeyboardHandlerMixin {
       if (windowHandle == this.minecraft.getWindow().handle() && key >= 0 && this.minecraft.screen == null && action == 1) {
          InputPressEvent event = new InputPressEvent(key, false);
          ClientAccess.eventBus.post(event);
-         if (event.isCancelled()) {
+         // This hook runs at HEAD, before vanilla hands the key to the current screen.
+         // When the press opened a screen (the ClickGUI toggle key), vanilla would then
+         // deliver the very same press to that new screen, which reads it as the
+         // "close" key and shuts it again on the next frame. 1.21.11/26.1.2 hook later
+         // in keyPress, past that delivery, so only 1.21.8 needs the early exit.
+         if (event.isCancelled() || this.minecraft.screen != null) {
             callback.cancel();
          }
       }

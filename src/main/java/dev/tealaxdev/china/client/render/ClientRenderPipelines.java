@@ -73,8 +73,13 @@ public final class ClientRenderPipelines {
    public static final Snippet WORLD_LINES_SNIPPET = RenderPipeline.builder(
          RenderPipelines.GUI_SNIPPET
       )
+//#if MC_1_21_8
+      .withVertexShader("core/position_color")
+      .withFragmentShader("core/position_color")
+//#else
       .withVertexShader("core/cnclient_lines_smooth")
       .withFragmentShader("core/cnclient_lines_smooth")
+//#endif
 //#if MC_1_21_11
       .withBlend(BlendFunction.TRANSLUCENT)
 //#else
@@ -198,6 +203,9 @@ public final class ClientRenderPipelines {
       .build();
    public static final RenderPipeline WORLD_TAG_QUADS = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
       .withLocation("pipeline/cnclient_world_tag_quads")
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.QUADS)
+//#endif
       .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
       .withDepthWrite(false)
       .withCull(false)
@@ -213,6 +221,9 @@ public final class ClientRenderPipelines {
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
       .withLocation("pipeline/world_fill_pipeline")
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.QUADS)
+//#endif
 //#if MC_1_21_11
       .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
       .withBlend(BlendFunction.TRANSLUCENT)
@@ -225,6 +236,9 @@ public final class ClientRenderPipelines {
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
       .withLocation("pipeline/cnclient_world_tag_quads")
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.QUADS)
+//#endif
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
 //#endif
@@ -238,6 +252,9 @@ public final class ClientRenderPipelines {
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
       .withLocation("pipeline/world_fill_light_pipeline")
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.QUADS)
+//#endif
 //#if MC_1_21_11
       .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
       .withBlend(BlendFunction.LIGHTNING)
@@ -255,6 +272,9 @@ public final class ClientRenderPipelines {
          RenderPipelines.DEBUG_FILLED_SNIPPET
       )
       .withLocation("pipeline/world_fill_depth_pipeline")
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.QUADS)
+//#endif
 //#if MC_1_21_11
       .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
       .withBlend(BlendFunction.TRANSLUCENT)

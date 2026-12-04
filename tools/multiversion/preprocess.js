@@ -147,6 +147,9 @@ function processFile(file) {
       text = text.split(from).join(to);
     }
     text = text.replaceAll('DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH', 'DefaultVertexFormat.POSITION_COLOR');
+    // POSITION_COLOR lines carry no normal/width, so they cannot use the vanilla expanded-line
+    // (Mode.LINES) pipeline; plain GL lines (DEBUG_LINES + position_color) match that vertex layout.
+    text = text.replace(/\bMode\.LINES\b/g, 'Mode.DEBUG_LINES');
     text = text.replace(/@Override(\s*)public VertexConsumer setLineWidth/g, 'public VertexConsumer setLineWidth$1');
     text = text.replace(/^[^\n]*avatarState\(\)[^\n]*\r?\n/gm, '');
     text = text.replace(/^[^\n]*addWalkedDistance\([^\n]*\r?\n/gm, '');

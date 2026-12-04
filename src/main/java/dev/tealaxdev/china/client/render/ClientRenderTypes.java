@@ -1,47 +1,113 @@
 package dev.tealaxdev.china.client.render;
 
 //#if MC_1_21_8
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.function.BiFunction;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.texture.AbstractTexture;
+import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 
-// The RenderSetup/GpuSampler-based render-type builder does not exist in 1.21.8.
-// Keep every public entry point returning a valid vanilla RenderType so callers
-// compile and draw into a plain debug/solid type instead.
+// 1.21.8 has no RenderSetup/GpuSampler builder, but its RenderType accepts any
+// RenderPipeline through CompositeState (widened by the access widener). Every
+// type below is backed by a pipeline whose vertex format and primitive mode match
+// the meshes the callers build; handing QUADS/LINES meshes to a vanilla
+// TRIANGLE_STRIP / normal-carrying line pipeline is what produced the huge
+// misplaced polygons in the world.
 public final class ClientRenderTypes {
+   private static final int BUFFER_SIZE = 1536;
+
+   private static final RenderType GUI_TRIANGLE_STRIP = create("gui_trig_strip", ClientRenderPipelines.GUI_TRIANGLE_STRIP);
+   private static final RenderType GUI_TRIANGLES = create("gui_trig", ClientRenderPipelines.GUI_TRIANGLES);
+   private static final RenderType GUI_LINES = create("gui_lines", ClientRenderPipelines.GUI_LINES);
+   private static final RenderType GUI = create("gui", RenderPipelines.DEBUG_QUADS);
+   private static final RenderType WORLD_FILL = create("world_fill", ClientRenderPipelines.WORLD_FILL);
+   private static final RenderType WORLD_FILL_DEPTH = create("world_fill_depth", ClientRenderPipelines.WORLD_FILL_DEPTH);
+   private static final RenderType WORLD_FILL_LIGHTNING = create("world_fill_light", ClientRenderPipelines.WORLD_FILL_LIGHTNING);
+   private static final RenderType WORLD_LINES = create("world_lines", ClientRenderPipelines.WORLD_LINES);
+   private static final RenderType WORLD_LINES_DEPTH = create("world_lines_depth", ClientRenderPipelines.WORLD_LINES_DEPTH);
+   private static final RenderType WORLD_LINES_LIGHTNING = create("world_lines_light", ClientRenderPipelines.WORLD_LINES_LIGHTNING);
+   private static final RenderType WORLD_LINE_STRIP = create("world_lines_strip", ClientRenderPipelines.WORLD_LINE_STRIP);
+   private static final RenderType WORLD_TAG_QUADS = create("cnclient_world_tag_quads", ClientRenderPipelines.WORLD_TAG_QUADS);
+   private static final RenderType ENTITY_SHADER = create("entity_shader", ClientRenderPipelines.ENTITY_SHADER);
+   private static final RenderType BLOCK_ATLAS_IMAGE = createTextured(
+      "cnclient_image", RenderPipelines.GUI_TEXTURED, TextureAtlas.LOCATION_BLOCKS, false, false
+   );
+   private static final BiFunction<Identifier, Boolean, RenderType> FONT = Util.memoize(
+      (texture, linearFiltering) -> createTextured(
+         "cnclient_font", ClientRenderPipelines.FONT, texture, linearFiltering, true
+      )
+   );
+   private static final BiFunction<Identifier, Boolean, RenderType> IMAGE = Util.memoize(
+      (texture, linearFiltering) -> createTextured(
+         "cnclient_image", RenderPipelines.GUI_TEXTURED, texture, linearFiltering, false
+      )
+   );
+
    private ClientRenderTypes() {
       throw new AssertionError();
    }
 
+   private static RenderType create(String name, RenderPipeline pipeline) {
+      return RenderType.create(
+         name, BUFFER_SIZE, pipeline, RenderType.CompositeState.builder().createCompositeState(false)
+      );
+   }
+
+   private static RenderType createTextured(
+      String name, RenderPipeline pipeline, Identifier texture, boolean linearFiltering, boolean mipmaps
+   ) {
+      RenderStateShard.EmptyTextureStateShard textureState = new RenderStateShard.EmptyTextureStateShard(
+         () -> {
+            AbstractTexture abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
+            abstractTexture.setFilter(linearFiltering, mipmaps);
+            RenderSystem.setShaderTexture(0, abstractTexture.getTextureView());
+         },
+         () -> {}
+      );
+      return RenderType.create(
+         name,
+         BUFFER_SIZE,
+         pipeline,
+         RenderType.CompositeState.builder().setTextureState(textureState).createCompositeState(false)
+      );
+   }
+
    public static RenderType guiTriangleStrip() {
-      return RenderType.debugQuads();
+      return GUI_TRIANGLE_STRIP;
    }
 
    public static RenderType worldFillDepth() {
-      return RenderType.debugFilledBox();
+      return WORLD_FILL_DEPTH;
    }
 
    public static RenderType worldLinesDepth() {
-      return RenderType.lines();
+      return WORLD_LINES_DEPTH;
    }
 
    public static RenderType worldLineStrip() {
-      return RenderType.lineStrip();
+      return WORLD_LINE_STRIP;
    }
 
    public static RenderType guiLines() {
-      return RenderType.lines();
+      return GUI_LINES;
    }
 
    public static RenderType entityShader() {
-      return RenderType.debugQuads();
+      return ENTITY_SHADER;
    }
 
    public static RenderType worldTagQuads() {
-      return RenderType.debugQuads();
+      return WORLD_TAG_QUADS;
    }
 
    public static RenderType gui() {
-      return RenderType.debugQuads();
+      return GUI;
    }
 
    public static RenderType armorCutoutNoCull(Identifier texture) {
@@ -57,11 +123,11 @@ public final class ClientRenderTypes {
    }
 
    public static RenderType font(Identifier texture, boolean linearFiltering) {
-      return RenderType.text(texture);
+      return FONT.apply(texture, linearFiltering);
    }
 
    public static RenderType image(Identifier texture, boolean linearFiltering) {
-      return RenderType.debugQuads();
+      return IMAGE.apply(texture, linearFiltering);
    }
 
    public static RenderType image(Identifier texture) {
@@ -73,31 +139,31 @@ public final class ClientRenderTypes {
    }
 
    public static RenderType worldFillLightning() {
-      return RenderType.debugFilledBox();
+      return WORLD_FILL_LIGHTNING;
    }
 
    public static RenderType worldLinesLightning() {
-      return RenderType.lines();
+      return WORLD_LINES_LIGHTNING;
    }
 
    public static RenderType guiTriangles() {
-      return RenderType.debugQuads();
+      return GUI_TRIANGLES;
    }
 
    public static RenderType blockAtlasImage() {
-      return RenderType.debugQuads();
+      return BLOCK_ATLAS_IMAGE;
    }
 
    public static RenderType worldFill() {
-      return RenderType.debugFilledBox();
+      return WORLD_FILL;
    }
 
    public static RenderType worldLines() {
-      return RenderType.lines();
+      return WORLD_LINES;
    }
 
    public static RenderType itemAtlasBlit() {
-      return RenderType.debugQuads();
+      return GUI;
    }
 }
 
