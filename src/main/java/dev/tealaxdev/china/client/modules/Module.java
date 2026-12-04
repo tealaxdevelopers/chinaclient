@@ -157,7 +157,6 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       return null;
    }
 
-   @Override
    private static String defaultSignature(Setting<?> setting) {
       Object defaultValue = setting.getDefaultValue();
       if (defaultValue instanceof Number number) {
@@ -192,6 +191,7 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       }
    }
 
+   @Override
    public void fromJson(JsonElement json) {
       json = dev.tealaxdev.china.client.config.LegacyBranding.migrateModule(getName(), json);
       if (!(json instanceof JsonObject moduleJson)) {
