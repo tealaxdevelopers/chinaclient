@@ -84,6 +84,15 @@ public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
 
    @Override
    public void apply(RenderTarget inputTarget) {
+      if (this.program.programId() < 0) {
+         VulkanShaderProgram vulkan = VulkanShaderProgram.byId(this.program.programId());
+         if (vulkan != null) {
+            VulkanShaderProgram.clear(this.outputTarget);
+            this.updateUniforms();
+            vulkan.drawFullscreen(inputTarget, this.outputTarget, false);
+         }
+         return;
+      }
       RenderUtils.clearColor(
          this.outputTarget
       );

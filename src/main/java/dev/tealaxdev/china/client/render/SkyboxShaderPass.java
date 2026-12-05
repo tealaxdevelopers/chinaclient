@@ -36,6 +36,12 @@ public class SkyboxShaderPass extends BaseShaderPass implements ReloadableShader
    public void reload(BaseShaderPass pass) {
       ReloadableShaderPass.super.reload(pass);
       int programId = this.program.programId();
+      if (programId < 0) {
+         // Vulkan: the Config block is flattened into the shared params
+         // block, uniforms are set by name in updateUniforms.
+         this.configBlock = GL31C.GL_INVALID_INDEX;
+         return;
+      }
       this.configBlock = GL31C.glGetUniformBlockIndex(programId, "Config");
       if (this.configBlock != GL31C.GL_INVALID_INDEX) {
          GL31C.glUniformBlockBinding(programId, this.configBlock, CONFIG_BINDING);
@@ -98,6 +104,14 @@ public class SkyboxShaderPass extends BaseShaderPass implements ReloadableShader
 
    @Override
    public void render(Runnable draw) {
+      if (this.program != null && this.program.programId() < 0) {
+         VulkanShaderProgram vulkan = VulkanShaderProgram.byId(this.program.programId());
+         if (vulkan != null) {
+            this.updateUniforms();
+            vulkan.drawFullscreen(null, null, true);
+         }
+         return;
+      }
       boolean usesConfig = this.configBlock != GL31C.GL_INVALID_INDEX;
       int previousBuffer = usesConfig ? GL11C.glGetInteger(GL31C.GL_UNIFORM_BUFFER_BINDING) : 0;
       int previousIndexedBuffer = usesConfig ? GL30C.glGetIntegeri(GL31C.GL_UNIFORM_BUFFER_BINDING, CONFIG_BINDING) : 0;

@@ -62,6 +62,7 @@ public class PostProcessShaderPass extends BaseShaderPass {
    public void render(Runnable draw) {
 //#if MC_1_21_11
       if (RenderUtils.isVulkan()) {
+         renderVulkan(draw);
          return;
       }
 //#else
@@ -125,6 +126,24 @@ public class PostProcessShaderPass extends BaseShaderPass {
    }
 
    protected void prepareOutput() {
+   }
+
+   private void renderVulkan(Runnable draw) {
+      if (!VulkanShaderProgram.supported() || this.program == null || this.program.programId() >= 0) {
+         return;
+      }
+      ColorOutlineBufferSource buffers = ShaderRegistry.getBufferSource();
+      VulkanShaderProgram.clear(POST_TARGET);
+      this.renderToTarget(draw);
+      if (buffers.hasColor()) {
+         buffers.reset();
+         this.prepareOutput();
+         this.updateUniforms();
+         VulkanShaderProgram vulkan = VulkanShaderProgram.byId(this.program.programId());
+         if (vulkan != null) {
+            vulkan.drawFullscreen(POST_TARGET, null, true);
+         }
+      }
    }
 
    protected void renderToTarget(Runnable draw) {

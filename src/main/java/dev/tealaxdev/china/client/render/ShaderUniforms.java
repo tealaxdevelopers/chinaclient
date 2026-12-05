@@ -17,9 +17,21 @@ public class ShaderUniforms {
    private static final FloatBuffer MATRIX_BUFFER;
    private final Object2IntMap<String> locations = new Object2IntOpenHashMap<>();
    private final int programId;
+   private final VulkanShaderProgram vk;
 
    public ShaderUniforms(int programId) {
       this.programId = programId;
+      this.vk = programId < 0 ? VulkanShaderProgram.byId(programId) : null;
+   }
+
+   public boolean isVulkan() {
+      return this.programId < 0;
+   }
+
+   public void bindDepth(String name, RenderTarget target) {
+      if (this.vk != null) {
+         this.vk.bindDepth(name, target);
+      }
    }
 
    static {
@@ -27,6 +39,12 @@ public class ShaderUniforms {
    }
 
    public void set(String name, int textureUnit, RenderTarget target) {
+      if (this.programId < 0) {
+         if (this.vk != null) {
+            this.vk.bindTarget(name, target);
+         }
+         return;
+      }
       int activeTexture = GL13.GL_TEXTURE0 + textureUnit;
       GL13.glActiveTexture(activeTexture);
       GlTexture colorTexture = (GlTexture)target.getColorTexture();
@@ -38,6 +56,9 @@ public class ShaderUniforms {
    }
 
    public void set(String name, Matrix4f matrix) {
+      if (this.programId < 0) {
+         return;
+      }
       FloatBuffer matrixBuffer = MATRIX_BUFFER;
       matrix.get(matrixBuffer);
       int location = getLocation(name);
@@ -46,27 +67,57 @@ public class ShaderUniforms {
    }
 
    public void set(String name, float value) {
+      if (this.programId < 0) {
+         if (this.vk != null) {
+            this.vk.set(name, value);
+         }
+         return;
+      }
       int location = getLocation(name);
       GL20.glUniform1f(location, value);
    }
 
    public void set(String name, float x, float y) {
+      if (this.programId < 0) {
+         if (this.vk != null) {
+            this.vk.set(name, x, y);
+         }
+         return;
+      }
       int location = getLocation(name);
       GL20.glUniform2f(location, x, y);
    }
 
    public void set(String name, int value) {
+      if (this.programId < 0) {
+         if (this.vk != null) {
+            this.vk.set(name, value);
+         }
+         return;
+      }
       int location = getLocation(name);
       GL20.glUniform1i(location, value);
    }
 
    public void set(String name, boolean enabled) {
+      if (this.programId < 0) {
+         if (this.vk != null) {
+            this.vk.set(name, enabled);
+         }
+         return;
+      }
       int location = getLocation(name);
       int booleanValue = enabled ? 1 : 0;
       GL20.glUniform1i(location, booleanValue);
    }
 
    public void set(String name, Color color) {
+      if (this.programId < 0) {
+         if (this.vk != null) {
+            this.vk.set(name, color.getRed() / 255.0F, color.getGreen() / 255.0F, color.getBlue() / 255.0F, color.getAlpha() / 255.0F);
+         }
+         return;
+      }
       int location = getLocation(name);
       float normalizedRed = color.getRed();
       normalizedRed /= 255.0F;

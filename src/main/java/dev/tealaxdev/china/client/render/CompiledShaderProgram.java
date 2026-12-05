@@ -6,6 +6,10 @@ public record CompiledShaderProgram(int programId) {
 
    public void delete() {
       int programId = this.programId;
+      if (programId < 0) {
+         VulkanShaderProgram.delete(programId);
+         return;
+      }
       GL20.glDeleteProgram(programId);
    }
 
@@ -57,6 +61,9 @@ public record CompiledShaderProgram(int programId) {
    }
 
    public static CompiledShaderProgram compile(String vertexSource, String fragmentSource) {
+      if (VulkanShaderProgram.supported()) {
+         return VulkanShaderProgram.compile(vertexSource, fragmentSource);
+      }
       int programId = GL20.glCreateProgram();
       if (programId == 0) {
          throw new RuntimeException("Failed to create program.");

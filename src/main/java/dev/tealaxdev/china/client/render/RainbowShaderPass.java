@@ -17,11 +17,11 @@ public class RainbowShaderPass extends PreprocessedShaderPass {
    public void updateUniforms() {
       super.updateUniforms();
 
-      GL13.glActiveTexture(GL13.GL_TEXTURE7);
+      if (!this.uniforms.isVulkan()) GL13.glActiveTexture(GL13.GL_TEXTURE7);
 
       int overlayTextureId = PostProcessShaderPass.overlayTextureId;
 
-      GL11.glBindTexture(GL11.GL_TEXTURE_2D, overlayTextureId);
+      if (!this.uniforms.isVulkan()) GL11.glBindTexture(GL11.GL_TEXTURE_2D, overlayTextureId);
       ShaderUniforms capturedProgramForImageEnabled = this.uniforms;
 
       boolean imageEnabled = (shaderModule.imageSetting.getValue());

@@ -25,7 +25,47 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      message_id: ${{ steps.discord.outputs.message_id }}
+    steps:
+      - name: Send commit to Discord
+        id: discord
+        # A missing or broken webhook must never block the release.
+        continue-on-error: true
+        shell: bash
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          COMMIT_MSG: ${{ github.event.head_commit.message || 'Manual run' }}
+          AUTHOR: ${{ github.actor }}
+          HASH: ${{ github.sha }}
+          URL: ${{ github.event.head_commit.url || format('{0}/{1}/commit/{2}', github.server_url, github.repository, github.sha) }}
+          TIMESTAMP: ${{ github.event.head_commit.timestamp }}
+        run: |
+          set -euo pipefail
+          if [ -z "${WEBHOOK:-}" ]; then
+            echo "DISCORD_WEBHOOK secret is not set; skipping."
+            exit 0
+          fi
+          # Commit text is passed through env + jq only, never interpolated
+          # into the script, so quotes/backticks in a message cannot break it.
+          PAYLOAD="$(jq -n             --arg author "$AUTHOR"             --arg url "$URL"             --arg hash "\`$HASH\`"             --arg msg "${COMMIT_MSG:0:1000}"             --arg ts "$TIMESTAMP"             '{embeds: [{
+              author: {name: $author},
+              title: "1 new commit",
+              url: $url,
+              color: 5814783,
+              fields: [
+                {name: "hash", value: $hash},
+                {name: "commit", value: $msg}
+              ]
+            } + (if $ts != "" then {timestamp: $ts} else {} end)]}')"
+          RESPONSE="$(curl -fsS -H "Content-Type: application/json" -X POST -d "$PAYLOAD" "${WEBHOOK}?wait=true")"
+          echo "message_id=$(printf '%s' "$RESPONSE" | jq -r '.id')" >> "$GITHUB_OUTPUT"
+
   build-and-release:
+    needs: notify
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -169,3 +209,28 @@ jobs:
           files: |
             gradlebot-output/cnclient-fabric-*.jar
             gradlebot-output/build-*.log
+
+      - name: Add release link to Discord message
+        if: ${{ always() && needs.notify.outputs.message_id != '' && (success() || failure()) }}
+        continue-on-error: true
+        shell: bash
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+          MESSAGE_ID: ${{ needs.notify.outputs.message_id }}
+          JOB_STATUS: ${{ job.status }}
+          TAG: ${{ steps.notes.outputs.tag }}
+          RELEASE_URL: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ steps.notes.outputs.tag }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          if [ "$JOB_STATUS" = "success" ] && [ -n "$TAG" ]; then
+            NAME="release"
+            VALUE="[$TAG]($RELEASE_URL)"
+          else
+            NAME="release"
+            VALUE="build failed - [run logs]($RUN_URL)"
+          fi
+          # Re-read the posted message and append one field, so the original
+          # embed is preserved exactly.
+          PAYLOAD="$(curl -fsS "$WEBHOOK/messages/$MESSAGE_ID"             | jq --arg n "$NAME" --arg v "$VALUE" '{embeds: (.embeds | map(.fields += [{name: $n, value: $v}]))}')"
+          curl -fsS -H "Content-Type: application/json" -X PATCH -d "$PAYLOAD" "$WEBHOOK/messages/$MESSAGE_ID" >/dev/null
