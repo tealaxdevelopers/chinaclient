@@ -71,6 +71,13 @@ public final class NameTagItemRenderer {
       public VertexConsumer getBuffer(RenderType renderType) {
          RenderType itemType = ClientRenderTypes.nameTagItem(renderType);
 //#if MC_1_21_8
+         // ItemRenderer.getFoilBuffer asks for the glint buffer and the item buffer at the same
+         // time and writes into both. Glint types must therefore own a fixed buffer; as shared
+         // types the item request would end the glint builder mid-write, which dropped every
+         // enchanted item (armor) from the nametag.
+         if (isGlintType(itemType)) {
+            this.fixedBuffers.computeIfAbsent(itemType, type -> new ByteBufferBuilder(type.bufferSize()));
+         }
 //#else
          if (ClientRenderPipelines.isGlint(itemType.state.pipeline)) {
             this.fixedBuffers.computeIfAbsent(itemType, type -> new ByteBufferBuilder(type.bufferSize()));
@@ -78,5 +85,13 @@ public final class NameTagItemRenderer {
 //#endif
          return super.getBuffer(itemType);
       }
+//#if MC_1_21_8
+      private static boolean isGlintType(RenderType renderType) {
+         return renderType == RenderType.glint()
+            || renderType == RenderType.glintTranslucent()
+            || renderType == RenderType.entityGlint()
+            || renderType == RenderType.armorEntityGlint();
+      }
+//#endif
    }
 }

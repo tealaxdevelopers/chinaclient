@@ -111,6 +111,9 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    private void handleSearchKey(int keyCode) {
+      if (this.searchBox.isFocused()) {
+         this.searchBox.moveCursorToEnd(false);
+      }
       String searchText = this.searchBox.getValue();
       switch (keyCode) {
          case GLFW.GLFW_KEY_F:
@@ -277,6 +280,15 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       this.searchCompletion = "";
    }
 
+   @Override
+   public void onClose() {
+      // The screen instance is reused: without this the old query (and its filter) survives a reopen.
+      if (this.searchBox != null) {
+         this.clearSearch();
+      }
+      super.onClose();
+   }
+
    private void clearSearch() {
       this.reset();
       this.searchBox.setValue("");
@@ -308,6 +320,12 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick
 //#endif
    ) {
+      if (this.searchBox.isFocused()) {
+         // The box is drawn by hand and edited only through charTyped/backspace here, so the
+         // caret must always sit at the end. A stray click or setValue elsewhere used to move
+         // it to the start, which made new letters appear in reverse order and corrupted the query.
+         this.searchBox.moveCursorToEnd(false);
+      }
       this.searchFocusAnimation
          .setTarget(
             this.searchBox.isFocused(), 300L

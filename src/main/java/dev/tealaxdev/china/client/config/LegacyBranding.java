@@ -12,6 +12,7 @@ public final class LegacyBranding {
     public static String canonicalModuleName(String name) {
         return switch (name.toLowerCase(Locale.ROOT)) {
             case "antivoid" -> "Avoid";
+            case "elytrafollower" -> "ElytraTarget";
             case "autoupgrade" -> "AutoTemplate";
             case "discordnotifs" -> "WebhookNotifs";
             default -> name;
@@ -29,6 +30,7 @@ public final class LegacyBranding {
         }
         return switch (moduleName) {
             case "Avoid" -> findModuleConfig(config, "AntiVoid");
+            case "ElytraTarget" -> findModuleConfig(config, "ElytraFollower");
             case "AutoTemplate" -> findModuleConfig(config, "AutoUpgrade");
             case "WebhookNotifs" -> findModuleConfig(config, "DiscordNotifs");
             default -> null;

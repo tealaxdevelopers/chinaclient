@@ -102,7 +102,12 @@ public class AbstractContainerScreenMixin implements ClientAccess {
       );
    }
 
+//#if MC_1_21_5
+   // 1.21.5 has no renderContents(); render() is where the hovered slot and mouse are known.
+   @Inject(method = "render", at = @At("HEAD"))
+//#else
    @Inject(method = "renderContents", at = @At("HEAD"))
+//#endif
    private void cnclient$captureHoveredSlotAndMouse(
       GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback
    ) {

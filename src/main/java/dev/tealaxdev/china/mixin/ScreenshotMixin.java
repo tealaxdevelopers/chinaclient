@@ -46,7 +46,11 @@ public class ScreenshotMixin {
       }
    }
 
+//#if MC_1_21_5
+   @ModifyVariable(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;Ljava/util/function/Consumer;)V", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+//#else
    @ModifyVariable(method = "grab(Ljava/io/File;Ljava/lang/String;Lcom/mojang/blaze3d/pipeline/RenderTarget;ILjava/util/function/Consumer;)V", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+//#endif
    private static Consumer suppressVanillaScreenshotMessage(Consumer messageConsumer) {
       ExtraScreenshotModule module = cnclient$ScreenshotMixin$getModule();
       return module != null && module.isToggled() && !module.isModeNone()

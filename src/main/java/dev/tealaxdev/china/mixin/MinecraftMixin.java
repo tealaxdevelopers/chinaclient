@@ -118,10 +118,19 @@ public class MinecraftMixin {
    // Notify listeners before vanilla tears down the connection/level. Modules
    // such as Freecam restore player state in this event; once close() ran the
    // player may already be gone and the cleanup silently no-ops.
+//#if MC_1_21_8
+   // 1.21.8 / 1.21.5 only have disconnect(Screen, boolean); the 3-arg form never matched, so the
+   // event (and Freecam-style cleanup) never fired there.
+   @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;Z)V", at = @At("HEAD"))
+   public void postDisconnectEvent(
+      Screen screen, boolean ignoredDisconnectFlag1, CallbackInfo callback
+   ) {
+//#else
    @Inject(method = "disconnect(Lnet/minecraft/client/gui/screens/Screen;ZZ)V", at = @At("HEAD"))
    public void postDisconnectEvent(
       Screen screen, boolean ignoredDisconnectFlag1, boolean ignoredDisconnectFlag2, CallbackInfo callback
    ) {
+//#endif
       MinecraftDisconnectEvent event = new MinecraftDisconnectEvent();
       ClientAccess.eventBus
          .post(event);

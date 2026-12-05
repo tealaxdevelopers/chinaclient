@@ -154,7 +154,7 @@ public class AutoNameTagModule extends Module {
       this.modeSetting = this.add(new EnumSetting<>("Mode", defaultMode));
       this.rangeSetting = this.add(new NumberSetting<>("Range", 4.0F, 1.0F, 6.0F).withUnit("m"));
       this.frequencySetting = this.add(new NumberSetting<>("Frequency", 1, 1, 8));
-      this.delaySetting = this.add(new NumberSetting<>("Delay", 0.0F, 0.1F, 5.0F).withUnit("s"));
+      this.delaySetting = this.add(new NumberSetting<>("Delay", 0.0F, 0.0F, 5.0F).withUnit("s"));
       Boolean defaultRotate = true;
       this.rotateSetting = this.add(new BooleanSetting("Rotate", defaultRotate));
       ItemSwapMode defaultSwap = ItemSwapMode.NONE;
