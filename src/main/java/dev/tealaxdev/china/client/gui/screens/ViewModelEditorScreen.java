@@ -31,7 +31,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
    private final ViewModelModule viewmodel;
    private final LinkedList<ViewModelSnapshot> undoHistory = new LinkedList<>();
    private final ElapsedTimer scrollSnapshotTimer = new ElapsedTimer();
-   private ViewModelEditMode editMode;
+   private ViewModelEditMode editMode = ViewModelEditMode.NONE;
    private ViewModelSnapshot dragStartSnapshot;
    private double dragStartMouseX;
    private double dragStartMouseY;
@@ -133,14 +133,9 @@ public final class ViewModelEditorScreen extends ClientScreen {
          } else if (this.getEditMode()
             == ViewModelEditMode.SCALE) {
             if (KeyUtils.isShiftDown()) {
-//#if MC_1_21_11
-               horizontalDelta = Math.abs(Math.max(horizontalDelta, verticalDelta)) * Math.signum(horizontalDelta);
-               verticalDelta = Math.abs(Math.max(horizontalDelta, verticalDelta)) * Math.signum(verticalDelta);
-//#else
                float lockedMagnitude = Math.abs(Math.max(horizontalDelta, verticalDelta));
                horizontalDelta = lockedMagnitude * Math.signum(horizontalDelta);
                verticalDelta = lockedMagnitude * Math.signum(verticalDelta);
-//#endif
             }
 
             horizontalDelta = -horizontalDelta;

@@ -39,7 +39,7 @@ public final class ClipCommand extends Command {
          float maximumDistance = 1e+04F;
          float distance = Math.clamp(requestedDistance, minimumDistance, maximumDistance);
          sendAdditionalMovementPackets(distance, false);
-         ChatUtils.printChat(Component.literal("Clipped ").append(this.formatText("%.1f".formatted(distance))).append(" blocks vertically."), ChatUtils.DEFAULT_SIGNATURE);
+         ChatUtils.printChat(Component.literal("Clipped ").append(this.formatText(String.format(java.util.Locale.ROOT, "%.1f", distance))).append(" blocks vertically."), ChatUtils.DEFAULT_SIGNATURE);
          if (player.isPassenger()) {
             Entity vehicle = player.getVehicle();
             if (vehicle != null) {
@@ -73,7 +73,7 @@ public final class ClipCommand extends Command {
          double sineYaw = player.getYRot() + MathConstants.NINETY_DEGREES;
          double sine = Math.sin(Math.toRadians(sineYaw));
          sendAdditionalMovementPackets(distance, true);
-         ChatUtils.printChat(Component.literal("Clipped ").append(this.formatText("%.1f".formatted(distance))).append(" blocks horizontally."), ChatUtils.DEFAULT_SIGNATURE);
+         ChatUtils.printChat(Component.literal("Clipped ").append(this.formatText(String.format(java.util.Locale.ROOT, "%.1f", distance))).append(" blocks horizontally."), ChatUtils.DEFAULT_SIGNATURE);
          if (player.isPassenger()) {
             Entity vehicle = player.getVehicle();
             if (vehicle != null) {

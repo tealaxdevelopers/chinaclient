@@ -80,7 +80,8 @@ public final class ConfigurationManager implements ClientAccess {
                configurable.fromJson(configJson.getAsJsonObject());
             }
          } catch (Throwable loadFailure) {
-            loadFailure.printStackTrace();
+            ClientAccess.logger.warn("Could not load config {}", configurable.getConfigName(), loadFailure);
+            this.backupUnreadableConfig(configurable.getConfigName());
          }
       }
 
@@ -90,6 +91,21 @@ public final class ConfigurationManager implements ClientAccess {
          PresetRegistry presetRegistry = this.presetRegistries.computeIfAbsent(presetCategory, category -> new PresetRegistry(category));
 
          presetRegistry.loadPresets();
+      }
+   }
+
+   /**
+    * A config that failed to parse would otherwise be overwritten with defaults on the
+    * next save; keep a copy so the user can recover it.
+    */
+   private void backupUnreadableConfig(String configName) {
+      try {
+         Path source = ROOT_DIRECTORY.resolve(configName);
+         if (Files.isRegularFile(source)) {
+            Files.copy(source, ROOT_DIRECTORY.resolve(configName + ".corrupt"),
+               java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+         }
+      } catch (Throwable ignoredBackupFailure) {
       }
    }
 
@@ -167,7 +183,7 @@ public final class ConfigurationManager implements ClientAccess {
                JsonObject object = serialized.getAsJsonObject();
                FileUtils.writeUtf8(configPath, gsonSnapshot.toJson(object));
             } catch (Throwable saveFailure) {
-               saveFailure.printStackTrace();
+               ClientAccess.logger.warn("Could not save config {}", configurable.getConfigName(), saveFailure);
             }
          }
       }

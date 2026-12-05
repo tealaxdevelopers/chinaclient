@@ -63,7 +63,10 @@ public abstract class AbstractItemListComponent<T> extends AbstractComponent {
       super.mouseClicked(mouseX, mouseY, button);
       if (this.isMouseOver(mouseX, mouseY) && !this.entries.isEmpty()) {
          int relativeMouseY = (int)(mouseY - this.panel.getY() - this.yOffset);
-         this.selection = this.entries.get(Mth.clamp(this.scrollOffset + relativeMouseY / 16, 0, this.entries.size() - 1));
+         int clickedIndex = this.scrollOffset + Math.max(relativeMouseY, 0) / 16;
+         if (clickedIndex < this.entries.size()) {
+            this.selection = this.entries.get(clickedIndex);
+         }
       }
    }
 
@@ -71,8 +74,7 @@ public abstract class AbstractItemListComponent<T> extends AbstractComponent {
    public void mouseScrolled(double mouseX, double mouseY, double scrollAmount) {
       super.mouseScrolled(mouseX, mouseY, (double)scrollAmount);
       if (this.isMouseOver(mouseX, mouseY)) {
-         this.scrollOffset -= (int)scrollAmount;
-         Objects.requireNonNull((ClientScreen)ClientAccess.cnclientMinecraft.screen);
+         this.scrollOffset -= (int)Math.signum(scrollAmount);
       }
    }
 
@@ -94,7 +96,7 @@ public abstract class AbstractItemListComponent<T> extends AbstractComponent {
          FontRenderer font = FontRenderer.INSTANCE;
          String prefix = label.substring(0, endIndex).trim();
          if (font.getWidth(prefix + "...") + 20.0F >= this.getPanel().getWidth()) {
-            return (label.substring(0, endIndex - 1).trim()) + "...";
+            return (label.substring(0, Math.max(endIndex - 1, 0)).trim()) + "...";
          }
       }
 

@@ -162,7 +162,7 @@ public final class PresetImportScreen extends ClientScreen {
 
    public static boolean openForDroppedFiles(Screen previousScreen, List droppedPaths) {
       ArrayList jsonPaths = new ArrayList();
-      droppedPaths.stream().filter(path -> path.toString().endsWith(".json")).forEach(jsonPaths::add);
+      droppedPaths.stream().filter(path -> path.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".json")).forEach(jsonPaths::add);
       if (jsonPaths.size() != 1) {
          return false;
       }

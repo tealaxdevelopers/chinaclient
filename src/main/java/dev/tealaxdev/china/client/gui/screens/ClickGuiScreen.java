@@ -236,7 +236,8 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
             );
             presetScreen.open();
          } catch (Exception pasteException) {
-            pasteException.printStackTrace();
+            // Ctrl+V with anything that is not a preset is normal; ignore it
+            // instead of printing a stack trace on every paste.
          }
       }
    }

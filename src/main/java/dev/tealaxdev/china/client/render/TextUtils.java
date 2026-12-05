@@ -47,7 +47,12 @@ public class TextUtils {
             line.append(character);
          } else {
             lines.add(line.toString());
-            line = new StringBuilder().append(167).append((char)formattingCode).append(character);
+            line = new StringBuilder();
+            // append(int) would write the digits "167"; the section sign needs a char.
+            if (formattingCode != 65535) {
+               line.append((char)167).append((char)formattingCode);
+            }
+            line.append(character);
          }
       }
       if (line.length() > 0) {

@@ -85,6 +85,8 @@ public final class FileUtils {
    }
 
    public static String readUtf8(Path path) throws IOException {
-      return new String(readBytes(path), StandardCharsets.UTF_8);
+      String text = new String(readBytes(path), StandardCharsets.UTF_8);
+      // Windows editors may prepend a BOM, which Gson rejects.
+      return !text.isEmpty() && text.charAt(0) == '﻿' ? text.substring(1) : text;
    }
 }

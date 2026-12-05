@@ -67,7 +67,7 @@ class RegistryEntryComponent<E> extends ButtonComponent {
             .getText();
          if (!searchText.isEmpty()
             && !this.getLabel()
-               .toLowerCase()
+               .toLowerCase(Locale.ROOT)
                .contains(searchText.toLowerCase(Locale.ROOT))) {
             this.visible = false;
             this.resetVisibilityAnimation = true;
@@ -225,9 +225,12 @@ class RegistryEntryComponent<E> extends ButtonComponent {
             0.0F,
             0.0F
          );
-         super.render(poseStack, mouseX, mouseY);
-         GuiDrawUtils.flush();
-         ScissorStack.pop();
+         try {
+            super.render(poseStack, mouseX, mouseY);
+         } finally {
+            GuiDrawUtils.flush();
+            ScissorStack.pop();
+         }
       } else {
          super.render(poseStack, mouseX, mouseY);
       }

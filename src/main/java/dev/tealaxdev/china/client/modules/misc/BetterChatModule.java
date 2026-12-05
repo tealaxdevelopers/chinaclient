@@ -233,7 +233,7 @@ public class BetterChatModule extends Module {
       }
       Component mentionMessage = event.getMessage();
       String messageText = mentionMessage.getString();
-      String lowercaseMessage = messageText.toLowerCase();
+      String lowercaseMessage = messageText.toLowerCase(java.util.Locale.ROOT);
       Setting<Boolean> privateMessageToggle = this.privateMessageSoundSetting;
       if (privateMessageToggle.getValue()) {
          if (ChatUtils.isIncomingWhisper(lowercaseMessage)) {
@@ -246,7 +246,7 @@ public class BetterChatModule extends Module {
       Minecraft client = ClientAccess.cnclientMinecraft;
       User user = client.getUser();
       String username = user.getName();
-      if (lowercaseMessage.contains(username.toLowerCase())) {
+      if (lowercaseMessage.contains(username.toLowerCase(java.util.Locale.ROOT))) {
          SoundManager soundManager = ClientContext.soundManager;
          Setting<NamedIdentifier> selectedSound = this.mentionSoundModeSetting;
          NamedIdentifier soundId = selectedSound.getValue();

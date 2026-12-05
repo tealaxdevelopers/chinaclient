@@ -108,7 +108,7 @@ public final class MapDataCache implements ClientAccess {
 
    public MapItemSavedData getMapData(ItemStack stack, MapId mapId) {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      MapItemSavedData worldData = MapItem.getSavedData(mapId, level);
+      MapItemSavedData worldData = level == null ? null : MapItem.getSavedData(mapId, level);
       if (mapId.id() != -1 && worldData != null) {
          return worldData;
       }
@@ -162,7 +162,7 @@ public final class MapDataCache implements ClientAccess {
          MapId mapId = (MapId)stack.getOrDefault(DataComponents.MAP_ID, MISSING_MAP_ID);
          this.mapDataByName.compute(name, (ignoredName, previousData) -> {
             ClientLevel level = ClientAccess.cnclientMinecraft.level;
-            return MapItem.getSavedData(mapId, level);
+            return level == null ? previousData : MapItem.getSavedData(mapId, level);
          });
       }
    }

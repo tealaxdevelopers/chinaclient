@@ -185,7 +185,7 @@ public class DisconnectedScreenMixin extends Screen {
          && ClientContext.serverStateManager.autoLogged) {
          return message.append(ChatFormatting.RED + "AutoLogged");
       } else {
-         return showCountdown ? message.append(ChatFormatting.GREEN + "%.1fs".formatted(remainingSeconds)) : message.append(ChatFormatting.RED + "OFF");
+         return showCountdown ? message.append(ChatFormatting.GREEN + String.format(java.util.Locale.ROOT, "%.1fs", remainingSeconds)) : message.append(ChatFormatting.RED + "OFF");
       }
    }
 
@@ -437,7 +437,7 @@ public class DisconnectedScreenMixin extends Screen {
          && ClientContext.serverStateManager.autoLogged) {
          return message.append(ChatFormatting.RED + "AutoLogged");
       } else {
-         return showCountdown ? message.append(ChatFormatting.GREEN + "%.1fs".formatted(remainingSeconds)) : message.append(ChatFormatting.RED + "OFF");
+         return showCountdown ? message.append(ChatFormatting.GREEN + String.format(java.util.Locale.ROOT, "%.1fs", remainingSeconds)) : message.append(ChatFormatting.RED + "OFF");
       }
    }
 

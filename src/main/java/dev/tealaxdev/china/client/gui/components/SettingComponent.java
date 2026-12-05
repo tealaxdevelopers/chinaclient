@@ -138,13 +138,15 @@ public abstract class SettingComponent<T> extends AbstractComponent {
       }
 
       poseStack.translate(scrollOffset, 0.0F, 0.0F);
-      renderer.run();
-      if (scissorRequired) {
-         GuiDrawUtils.flush();
-         ScissorStack.pop();
+      try {
+         renderer.run();
+      } finally {
+         if (scissorRequired) {
+            GuiDrawUtils.flush();
+            ScissorStack.pop();
+         }
+         poseStack.popPose();
       }
-
-      poseStack.popPose();
    }
 
    @Override

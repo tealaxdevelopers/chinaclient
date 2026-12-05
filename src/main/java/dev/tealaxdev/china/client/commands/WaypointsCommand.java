@@ -58,7 +58,7 @@ public final class WaypointsCommand extends Command {
 
             DimensionType currentDimension = WorldUtils.getDimension();
             String dimensionDisplayName = currentDimension.getDisplayName();
-            String dimensionKey = dimensionDisplayName.toLowerCase();
+            String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
 
             Waypoint waypoint = new Waypoint(
                name, position, dimensionKey, getCurrentServerKey()
@@ -84,7 +84,7 @@ public final class WaypointsCommand extends Command {
 
             DimensionType dimension = (DimensionType)context.getArgument("dimension", DimensionType.class);
             String dimensionDisplayName = dimension.getDisplayName();
-            String dimensionKey = dimensionDisplayName.toLowerCase();
+            String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
 
             Waypoint waypoint = new Waypoint(
                name, position, dimensionKey, getCurrentServerKey()
@@ -108,7 +108,7 @@ public final class WaypointsCommand extends Command {
 
             DimensionType currentDimension = WorldUtils.getDimension();
             String dimensionDisplayName = currentDimension.getDisplayName();
-            String dimensionKey = dimensionDisplayName.toLowerCase();
+            String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
             LocalPlayer playerForPosition = ClientAccess.cnclientMinecraft.player;
             Vec3 playerPosition = playerForPosition.position();
 

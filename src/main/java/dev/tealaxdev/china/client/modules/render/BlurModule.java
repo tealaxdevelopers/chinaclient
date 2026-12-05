@@ -86,7 +86,8 @@ public class BlurModule extends Module {
          return;
       }
 //#if MC_1_21_11
-      if (RenderUtils.isVulkan()) {
+      // Vulkan has a shader backend on 1.21.5/1.21.11; elsewhere skip the blur.
+      if (RenderUtils.isVulkan() && !dev.tealaxdev.china.client.render.VulkanShaderProgram.supported()) {
          return;
       }
 //#else

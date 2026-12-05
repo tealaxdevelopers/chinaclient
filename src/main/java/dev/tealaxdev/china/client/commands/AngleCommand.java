@@ -38,7 +38,7 @@ public final class AngleCommand extends Command {
       com.mojang.brigadier.Command<Object> angleAction = commandContext -> {
          Vec3 position = (Vec3)commandContext.getArgument("pos", Vec3.class);
          float[] rotations = RotationManager.getRotationsToPosition(position);
-         String messageText = "Calculated angle. Yaw: %.1f, Pitch: %.1f.".formatted(rotations[0], rotations[1]);
+         String messageText = String.format(java.util.Locale.ROOT, "Calculated angle. Yaw: %.1f, Pitch: %.1f.", rotations[0], rotations[1]);
          Component message = Component.literal(messageText);
          ChatUtils.printChat(message, -1);
          return 1;

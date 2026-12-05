@@ -107,14 +107,19 @@ public final class SocialRegistry extends Registry<SocialEntry> implements Clien
                || roleElement == null || roleElement.isJsonNull()) {
                continue;
             }
-            String name = nameElement.getAsString();
-            EnumJsonConverter<SocialRole> capturedConverter = roleConverter;
-            SocialRole role = (SocialRole)capturedConverter.fromJson(
-               roleElement
-            );
-            SocialEntry allocatedSocial = new SocialEntry(name, role);
+            try {
+               String name = nameElement.getAsString();
+               EnumJsonConverter<SocialRole> capturedConverter = roleConverter;
+               SocialRole role = (SocialRole)capturedConverter.fromJson(
+                  roleElement
+               );
+               SocialEntry allocatedSocial = new SocialEntry(name, role);
 
-            this.registerSocial(allocatedSocial);
+               this.registerSocial(allocatedSocial);
+            } catch (RuntimeException malformedEntry) {
+               // One malformed entry must not drop every remaining friend/enemy.
+               ClientAccess.logger.warn("Skipping malformed social entry", malformedEntry);
+            }
          }
       }
    }

@@ -43,7 +43,7 @@ public final class SoundManager implements ClientAccess {
       try {
          Files.createDirectories(directory);
          try (var paths = Files.list(directory)) {
-            for (Path file : paths.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".ogg")).toList()) {
+            for (Path file : paths.filter(Files::isRegularFile).filter(path -> path.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg")).toList()) {
                try {
                   clips.add(new SoundClip(Files.readAllBytes(file)));
                } catch (IOException failure) {
@@ -59,7 +59,7 @@ public final class SoundManager implements ClientAccess {
 
    private void loadSoundCategory(Path directory, Map<NamedIdentifier, SoundClip> sounds) {
       try (var files = Files.list(directory)) {
-         for (Path file : files.filter(Files::isRegularFile).filter(path -> path.toString().endsWith(".ogg")).toList()) {
+         for (Path file : files.filter(Files::isRegularFile).filter(path -> path.toString().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg")).toList()) {
             String filename = file.getFileName().toString();
             String name = filename.substring(0, filename.length() - 4);
             try {

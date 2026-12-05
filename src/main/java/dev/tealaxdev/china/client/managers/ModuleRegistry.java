@@ -346,7 +346,8 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
                }
 //#endif
                module.fromJson(moduleConfig);
-            } catch (Exception ignoredFailure) {
+            } catch (Exception loadFailure) {
+               ClientAccess.logger.warn("Could not load config of module {}", module.getConfigName(), loadFailure);
             }
          }
       }
@@ -369,7 +370,8 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
                String moduleConfigName = module.getConfigName();
                JsonElement moduleConfig = module.toJson();
                config.add(moduleConfigName, moduleConfig);
-            } catch (Exception ignoredFailure) {
+            } catch (Exception saveFailure) {
+               ClientAccess.logger.warn("Could not save config of module {}", module.getConfigName(), saveFailure);
             }
          }
       }

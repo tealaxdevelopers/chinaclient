@@ -40,7 +40,7 @@ public final class YawCommand extends Command {
          player.setYRot(yaw);
          String suffix = yaw > 180.0F || yaw < -180.0F ? " (%s)".formatted(yaw) : "";
          float wrappedYaw = Mth.wrapDegrees(yaw);
-         String formattedMessage = "Player's yaw has been set to %.2f%s.".formatted(wrappedYaw, suffix);
+         String formattedMessage = String.format(java.util.Locale.ROOT, "Player's yaw has been set to %.2f%s.", wrappedYaw, suffix);
          Component message = Component.literal(formattedMessage);
          ChatUtils.printChat(message, -1);
          return 1;

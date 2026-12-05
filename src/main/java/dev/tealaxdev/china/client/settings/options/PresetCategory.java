@@ -128,7 +128,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
 
                Keybind.Mode keyMode = keybind.mode();
                String modeName = keyMode.name();
-               String modeValue = modeName.toLowerCase();
+               String modeValue = modeName.toLowerCase(java.util.Locale.ROOT);
                moduleJson.addProperty("state", modeValue);
 
                keybind = module.getKeybind();
@@ -431,7 +431,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
    PresetCategory(String displayName) {
       this.displayName = displayName;
       Path presetsDirectory = ConfigurationManager.PRESETS_DIRECTORY;
-      this.directory = presetsDirectory.resolve(displayName.toLowerCase());
+      this.directory = presetsDirectory.resolve(displayName.toLowerCase(java.util.Locale.ROOT));
    }
 
    @Override

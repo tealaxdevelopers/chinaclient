@@ -263,7 +263,7 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
             continue;
          }
          for (String alias : module.getAliases()) {
-            ModuleAliasBuilder aliasBuilder = new ModuleAliasBuilder(alias.toLowerCase());
+            ModuleAliasBuilder aliasBuilder = new ModuleAliasBuilder(alias.toLowerCase(java.util.Locale.ROOT));
             ModuleCommand moduleCommand = new ModuleCommand(module);
             moduleCommand.exec(aliasBuilder);
             commandDispatcher.register(aliasBuilder);
@@ -538,7 +538,7 @@ this.registerCommand(new dev.tealaxdev.china.client.commands.IgnoresCommand());
             continue;
          }
          for (String alias : module.getAliases()) {
-            ModuleAliasBuilder aliasBuilder = new ModuleAliasBuilder(alias.toLowerCase());
+            ModuleAliasBuilder aliasBuilder = new ModuleAliasBuilder(alias.toLowerCase(java.util.Locale.ROOT));
             ModuleCommand moduleCommand = new ModuleCommand(module);
             moduleCommand.exec(aliasBuilder);
             commandDispatcher.register(aliasBuilder);

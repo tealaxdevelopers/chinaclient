@@ -43,12 +43,13 @@ public class SoundSelectionScreen extends ClientScreen {
    public void onFilesDrop(List paths) {
       for (Object pathElement : paths) {
          Path droppedFile = (Path)pathElement;
-         if (droppedFile.toFile().getName().endsWith(".ogg")) {
+         if (droppedFile.toFile().getName().toLowerCase(java.util.Locale.ROOT).endsWith(".ogg")) {
             Path customSoundsDirectory = ConfigurationManager.SOUNDS_DIRECTORY.resolve("custom");
             customSoundsDirectory.toFile().mkdirs();
 
             try {
-               Files.copy(droppedFile, customSoundsDirectory.resolve(droppedFile.getFileName()));
+               Files.copy(droppedFile, customSoundsDirectory.resolve(droppedFile.getFileName()),
+                  java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException exception) {
                exception.printStackTrace();
             }

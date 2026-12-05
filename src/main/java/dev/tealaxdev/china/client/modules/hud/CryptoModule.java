@@ -181,7 +181,7 @@ public class CryptoModule extends HudWidgetModule {
    private Component getDisplayText() {
       MutableComponent text = Component.empty();
       String coinSymbol = this.coinSetting.getValue();
-      String displayCoinSymbol = coinSymbol.toUpperCase();
+      String displayCoinSymbol = coinSymbol.toUpperCase(Locale.ROOT);
       text.append(displayCoinSymbol);
       text.append(" ");
       int priceColor;

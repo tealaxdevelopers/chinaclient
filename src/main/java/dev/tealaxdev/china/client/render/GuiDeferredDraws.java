@@ -142,7 +142,9 @@ public final class GuiDeferredDraws {
 
    private static void drawQueue(List<Object> queue) {
       ScissorState scissor = RenderSystem.getScissorStateForRenderTypeDraws();
-      for (int i = 0; i < queue.size(); i++) {
+      int i = 0;
+      try {
+      for (; i < queue.size(); i++) {
          Object action = queue.get(i);
          if (action instanceof DrawAction draw) {
             applyScissor(scissor, draw);
@@ -174,7 +176,16 @@ public final class GuiDeferredDraws {
             }
          }
       }
-      scissor.disable();
+      } catch (RuntimeException | Error failure) {
+         // Meshes behind the failing action own native memory; release them
+         // instead of dropping the rest of the queue on the floor.
+         if (i + 1 < queue.size()) {
+            closeQueued(queue.subList(i + 1, queue.size()));
+         }
+         throw failure;
+      } finally {
+         scissor.disable();
+      }
    }
 
    private static void applyScissor(ScissorState scissor, DrawAction draw) {
@@ -186,9 +197,29 @@ public final class GuiDeferredDraws {
    }
 
    public static void clear() {
-      QUEUE.clear();
-      PRE_GUI_QUEUE.clear();
+      // Queued meshes own native memory; dropping them without close() leaks
+      // it every time the queue is cleared (screen change, disconnect).
+      closeQueued(QUEUE);
+      closeQueued(PRE_GUI_QUEUE);
+      if (maskCapture != null) {
+         for (DrawAction action : maskCapture) {
+            action.mesh.close();
+         }
+      }
       maskCapture = null;
+   }
+
+   private static void closeQueued(List<Object> queue) {
+      for (Object action : queue) {
+         if (action instanceof DrawAction draw) {
+            draw.mesh.close();
+         } else if (action instanceof MaskAction mask) {
+            for (DrawAction draw : mask.maskDraws) {
+               draw.mesh.close();
+            }
+         }
+      }
+      queue.clear();
    }
 }
 //#endif

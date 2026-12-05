@@ -199,24 +199,20 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    public void updateDragPosition(int mouseX, int mouseY) {
       if (this.dragging) {
          double guiScale = getDragScale();
-         this.setX(
-            (int)Math.clamp(
-               mouseX - this.dragOffsetX,
-               0.0,
-               ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
-                     / guiScale
-                  - this.getWidth()
-            )
+         // Math.clamp throws when max < min, which happens when the panel is
+         // larger than the window (small window or high GUI scale).
+         double maxX = Math.max(0.0,
+            ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+                  / guiScale
+               - this.getWidth()
          );
-         this.setY(
-            (int)Math.clamp(
-               mouseY - this.dragOffsetY,
-               0.0,
-               ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
-                     / guiScale
-                  - this.getHeight()
-            )
+         double maxY = Math.max(0.0,
+            ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+                  / guiScale
+               - this.getHeight()
          );
+         this.setX((int)Math.clamp(mouseX - this.dragOffsetX, 0.0, maxX));
+         this.setY((int)Math.clamp(mouseY - this.dragOffsetY, 0.0, maxY));
       }
    }
 
@@ -415,6 +411,8 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          );
       }
 
+      // A throwing child must not leave its scissor region on the stack.
+      try {
       Color backgroundColor = UIModule.INSTANCE
          .backgroundSetting
          .getValue();
@@ -446,10 +444,11 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
                }
             );
       }
-
-      if (expansionValue != 0.0F) {
-         GuiDrawUtils.flush();
-         ScissorStack.pop();
+      } finally {
+         if (expansionValue != 0.0F) {
+            GuiDrawUtils.flush();
+            ScissorStack.pop();
+         }
       }
 
       poseStack.pushPose();

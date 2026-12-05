@@ -498,12 +498,14 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
             (int)this.animatedHeight - baseHeight
          );
 
-         for (GuiElement child : this.children) {
-            child.render(poseStack, mouseX, mouseY);
+         try {
+            for (GuiElement child : this.children) {
+               child.render(poseStack, mouseX, mouseY);
+            }
+         } finally {
+            GuiDrawUtils.flush();
+            ScissorStack.pop();
          }
-
-         GuiDrawUtils.flush();
-         ScissorStack.pop();
       }
 
       poseStack.popPose();

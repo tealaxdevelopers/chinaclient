@@ -49,7 +49,12 @@ public final class NumberSetting<N extends Number> extends Setting<N> implements
 
    @Override
    public JsonElement toJson() {
-      return new JsonPrimitive(this.getValue());
+      N current = this.getValue();
+      // Gson refuses to serialise NaN/Infinity, which would abort saving the whole config file.
+      if (current != null && !Double.isFinite(current.doubleValue())) {
+         current = this.getDefaultValue();
+      }
+      return new JsonPrimitive(current);
    }
 
    @Override
@@ -72,7 +77,7 @@ public final class NumberSetting<N extends Number> extends Setting<N> implements
    }
 
    public void setNumber(Number number) {
-      if (number == null || this.getValue() == null) {
+      if (number == null || this.getValue() == null || !Double.isFinite(number.doubleValue())) {
          return;
       }
       super.setValue(this.convertToValueType(number));

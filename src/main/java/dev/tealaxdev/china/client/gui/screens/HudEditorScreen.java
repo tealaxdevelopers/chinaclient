@@ -692,6 +692,11 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
          mouseX,
          mouseY
       );
+      if (this.draggingWidget && this.getAnchorGroup(HudAnchor.NONE).getWidgets().isEmpty()) {
+         // The dragged widget was removed mid-drag (Delete toggles its module
+         // off); getLast() on the empty group threw every frame.
+         this.draggingWidget = false;
+      }
       if (this.draggingWidget) {
          HudAnchorGroup freeGroup = this.getAnchorGroup(HudAnchor.NONE);
          HudWidgetRenderer widget = (HudWidgetRenderer)freeGroup.getWidgets()

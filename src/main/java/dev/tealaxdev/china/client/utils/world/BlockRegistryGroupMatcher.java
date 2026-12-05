@@ -179,7 +179,7 @@ public class BlockRegistryGroupMatcher implements RegistryGroupMatcher {
    @Override
    public Collection getGroupEntries(String groupName) {
       Map<String, List<NamedRegistryEntry>> availableGroups = groups;
-      String lowerCaseName = groupName.toLowerCase();
+      String lowerCaseName = groupName.toLowerCase(java.util.Locale.ROOT);
       List<NamedRegistryEntry> emptyGroup = Collections.emptyList();
       return availableGroups.getOrDefault(lowerCaseName, emptyGroup);
    }

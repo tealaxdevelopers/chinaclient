@@ -73,7 +73,16 @@ public final class TaskScheduler implements ClientAccess {
                this.activeTasks.add(this.pendingTasks.poll());
             }
 
-            this.activeTasks.removeIf(CountdownTask::runIfReady);
+            // Iterate a snapshot: a task may clear() this queue (disconnect) or enqueue
+            // more work while running, which would corrupt an in-place removeIf.
+            for (CountdownTask task : new ArrayList<>(this.activeTasks)) {
+               if (!this.activeTasks.contains(task)) {
+                  continue;
+               }
+               if (task.runIfReady()) {
+                  this.activeTasks.remove(task);
+               }
+            }
          }
       }
 

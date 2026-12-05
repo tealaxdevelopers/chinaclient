@@ -16,7 +16,7 @@ public final class KeyUtils implements ClientAccess {
    private static final Map<String, Integer> KEY_ALIASES;
 
    public static boolean isControlDown() {
-      return isPhysicalKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL);
+      return isPhysicalKeyDown(GLFW.GLFW_KEY_LEFT_CONTROL) || isPhysicalKeyDown(GLFW.GLFW_KEY_RIGHT_CONTROL);
    }
 
    public static Map<String, Integer> getKeyAliases() {
@@ -116,7 +116,7 @@ public final class KeyUtils implements ClientAccess {
          String translationKey = key.getName();
 
          String displayName = translationKey.replaceAll("key.keyboard.", "").replace(".", "_");
-         return displayName.toUpperCase();
+         return displayName.toUpperCase(java.util.Locale.ROOT);
       }
    }
 
@@ -136,7 +136,7 @@ public final class KeyUtils implements ClientAccess {
     }
 
    public static boolean isShiftDown() {
-      return isPhysicalKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT);
+      return isPhysicalKeyDown(GLFW.GLFW_KEY_LEFT_SHIFT) || isPhysicalKeyDown(GLFW.GLFW_KEY_RIGHT_SHIFT);
    }
 
 }

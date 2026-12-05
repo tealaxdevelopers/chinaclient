@@ -323,6 +323,9 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
       double maximumValue = (this.setting
             .getMaximumValue())
          .doubleValue();
+      // min == max (or inverted bounds) would divide by zero and feed NaN into
+      // the slider animation.
+      double valueRange = Math.max(maximumValue - minimumValue, 1.0E-9D);
       double roundingStep = (this.setting.getValue())
             .getClass()
             .getSimpleName()
@@ -341,7 +344,7 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
                   )
                   - minimumValue
             )
-            / (maximumValue - minimumValue)
+            / valueRange
       );
       if (this.dragging) {
          if (mouseOffset == 0.0) {
@@ -361,7 +364,7 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
                   );
             }
          } else {
-            float mappedValue = (float)(mouseOffset / sliderWidth * (maximumValue - minimumValue) + minimumValue);
+            float mappedValue = (float)(mouseOffset / sliderWidth * valueRange + minimumValue);
             float roundingFactor = (float)(1.0D / roundingStep);
             double clampedValue = Math.max(minimumValue, Math.min(maximumValue, mappedValue));
             if (roundingStep == 0.1D) {

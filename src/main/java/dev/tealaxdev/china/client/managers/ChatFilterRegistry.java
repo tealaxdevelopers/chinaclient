@@ -110,7 +110,7 @@ public class ChatFilterRegistry implements ClientAccess, JsonConfigurable {
       Setting<Boolean> messageCaseSetting = chatFilterModule.caseSensitiveSetting;
       Boolean messageCaseSensitive = messageCaseSetting.getValue();
       if (!messageCaseSensitive) {
-         message = message.toLowerCase();
+         message = message.toLowerCase(java.util.Locale.ROOT);
       }
 
       synchronized (this.filters) {
@@ -118,7 +118,7 @@ public class ChatFilterRegistry implements ClientAccess, JsonConfigurable {
             String filter = entry.filter();
             Boolean filterCaseSensitive = chatFilterModule.caseSensitiveSetting.getValue();
             if (!filterCaseSensitive) {
-               filter = filter.toLowerCase();
+               filter = filter.toLowerCase(java.util.Locale.ROOT);
             }
             if (message.contains(filter)) {
                return true;
@@ -130,9 +130,9 @@ public class ChatFilterRegistry implements ClientAccess, JsonConfigurable {
 
    public boolean containsId(String id) {
       synchronized (this.filters) {
-         String lowercaseId = id.toLowerCase();
+         String lowercaseId = id.toLowerCase(java.util.Locale.ROOT);
          for (ChatFilterEntry entry : this.filters) {
-            if (entry.id().toLowerCase().equals(lowercaseId)) {
+            if (entry.id().toLowerCase(java.util.Locale.ROOT).equals(lowercaseId)) {
                return true;
             }
          }

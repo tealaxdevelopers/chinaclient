@@ -131,7 +131,7 @@ public final class FontRenderer implements ClientAccess {
       if (text.isEmpty()) {
          return text;
       }
-      return Character.toUpperCase(text.charAt(0)) + text.toLowerCase().substring(1);
+      return Character.toUpperCase(text.charAt(0)) + text.toLowerCase(java.util.Locale.ROOT).substring(1);
    }
 
    public static String sanitizeFileName(String name) {

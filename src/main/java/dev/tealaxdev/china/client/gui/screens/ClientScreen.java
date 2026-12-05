@@ -556,6 +556,25 @@ public class ClientScreen extends Screen implements ClientAccess {
 //#else
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //#endif
+      try {
+         this.renderScreen(graphics, mouseX, mouseY, partialTick);
+      } finally {
+         // A panel that throws mid-render must not leave the swapped GUI scale
+         // or projection active for the rest of the frame (and every later one,
+         // since begin/restore are guarded by saved state). Both restores are
+         // idempotent.
+         GuiScaleUtils.restoreGuiScale();
+//#if MC_1_21_11
+         GuiProjectionUtils.restoreProjection();
+//#endif
+      }
+   }
+
+//#if MC_1_21_11
+   private void renderScreen(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+//#else
+   private void renderScreen(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+//#endif
       PoseStack poseStack = GuiProjectionUtils.toPoseStack(graphics);
 //#if MC_1_21_11
       // 1.21.11 draws this screen straight into the main target with our own

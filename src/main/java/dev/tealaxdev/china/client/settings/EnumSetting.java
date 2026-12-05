@@ -31,7 +31,7 @@ public final class EnumSetting<E extends Enum<E> & NamedEntry> extends Setting<E
 
    @Override
    public void fromJson(JsonElement json) {
-      if (json == null || json.isJsonNull()) {
+      if (json == null || !json.isJsonPrimitive()) {
          return;
       }
       EnumJsonConverter<E> converter = this.converter;
