@@ -60,13 +60,12 @@ public class PostProcessShaderPass extends BaseShaderPass {
 
    @Override
    public void render(Runnable draw) {
-//#if MC_1_21_11
       if (RenderUtils.isVulkan()) {
+         // Real backend on 1.21.11/26.1.2; on versions without one this is a
+         // no-op that also avoids the raw GL calls below.
          renderVulkan(draw);
          return;
       }
-//#else
-//#endif
       TextureManager capturedTextureManager = ClientAccess.cnclientMinecraft.getTextureManager();
       Identifier overlayResource = OVERLAY_TEXTURE;
       AbstractTexture overlayTexture = capturedTextureManager.getTexture(overlayResource);

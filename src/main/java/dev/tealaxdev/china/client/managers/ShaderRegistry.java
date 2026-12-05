@@ -20,6 +20,7 @@ import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.ShaderPass;
 import dev.tealaxdev.china.client.render.SkyboxShaderPass;
 import dev.tealaxdev.china.client.render.SolidShaderPass;
+import dev.tealaxdev.china.client.render.VulkanShaderProgram;
 
 import dev.tealaxdev.china.client.ClientAccess;
 
@@ -46,7 +47,7 @@ public final class ShaderRegistry implements ClientAccess {
    }
 
    public ShaderRegistry() {
-      if (RenderUtils.isVulkan() || ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
+      if ((RenderUtils.isVulkan() && !VulkanShaderProgram.supported()) || ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
          return;
       }
 

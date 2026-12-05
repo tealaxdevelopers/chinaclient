@@ -131,7 +131,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void clearColor(RenderTarget target, Color color) {
-      if (isVulkan()) {
+      if (isVulkan() && !VulkanShaderProgram.supported()) {
          return;
       }
       int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
@@ -203,6 +203,9 @@ public final class RenderUtils implements ClientAccess {
 
    public static void blitToMain(RenderTarget target, RenderPipeline pipeline, FilterMode filter) {
       if (isVulkan()) {
+         if (VulkanShaderProgram.supported()) {
+            VulkanShaderProgram.blit(target, pipeline, filter);
+         }
          return;
       }
       GpuTextureView outputTexture = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTextureView();
