@@ -135,7 +135,18 @@ public final class RenderUtils implements ClientAccess {
          return;
       }
       int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
-      RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), clearColor);
+      var encoder = RenderSystem.getDevice().createCommandEncoder();
+      // VulkanMod keeps one shared framebuffer per encoder and clearColorTexture only
+      // re-attaches the colour image. Whatever depth image was attached last stays
+      // there; after a window resize that is the freed depth of the old target and
+      // beginRendering then hands a null VkImage to vkCmdPipelineBarrier (native
+      // crash). Clearing colour and depth together re-attaches both.
+      com.mojang.blaze3d.textures.GpuTexture depthTexture = isVulkan() ? target.getDepthTexture() : null;
+      if (depthTexture != null) {
+         encoder.clearColorAndDepthTextures(target.getColorTexture(), clearColor, depthTexture, 1.0D);
+      } else {
+         encoder.clearColorTexture(target.getColorTexture(), clearColor);
+      }
    }
 
    public static void clearColor(RenderTarget target) {
@@ -611,7 +622,18 @@ public final class RenderUtils implements ClientAccess {
          return;
       }
       int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
-      RenderSystem.getDevice().createCommandEncoder().clearColorTexture(target.getColorTexture(), clearColor);
+      var encoder = RenderSystem.getDevice().createCommandEncoder();
+      // VulkanMod keeps one shared framebuffer per encoder and clearColorTexture only
+      // re-attaches the colour image. Whatever depth image was attached last stays
+      // there; after a window resize that is the freed depth of the old target and
+      // beginRendering then hands a null VkImage to vkCmdPipelineBarrier (native
+      // crash). Clearing colour and depth together re-attaches both.
+      com.mojang.blaze3d.textures.GpuTexture depthTexture = isVulkan() ? target.getDepthTexture() : null;
+      if (depthTexture != null) {
+         encoder.clearColorAndDepthTextures(target.getColorTexture(), clearColor, depthTexture, 1.0D);
+      } else {
+         encoder.clearColorTexture(target.getColorTexture(), clearColor);
+      }
    }
 
    public static void clearColor(RenderTarget target) {
