@@ -469,6 +469,9 @@ public abstract class PlacementModule extends Module {
       this.placementsThisCycle = 0;
       this.missingBlockAttempts = 0;
       this.skipNextCycle = false;
+      // The scheduled clear can be dropped on disconnect; never start a
+      // session with a stuck cooldown that caps the batch limit at 1.
+      this.batchCooldownActive = false;
    }
 
 //#if MC_1_21_11
@@ -476,6 +479,7 @@ public abstract class PlacementModule extends Module {
    @Override
    public void onDisable() {
       this.phasedInBedrockOnEnable = false;
+      this.batchCooldownActive = false;
    }
 
 //#endif

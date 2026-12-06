@@ -46,9 +46,9 @@ public record TracerEndpoints(
       double horizontalDiagonal = Math.hypot(bounds.getXsize(), bounds.getZsize());
       float tickDelta = RenderUtils.getPartialTick();
       float bodyYaw = Mth.lerp(tickDelta, player.yBodyRotO, player.yBodyRot);
-      float pitch = player.isVisuallyCrawling()
-         ? player.getSwimAmount(tickDelta)
-         : player.getViewXRot(tickDelta);
+      // Both branches must share one unit: getSwimAmount() is a 0..1 animation
+      // amount while getViewXRot() is degrees, and the result is divided by 90.
+      float pitch = player.getViewXRot(tickDelta);
       float pitchFraction = pitch / 90.0F;
       Vec3 viewDirection = player.calculateViewVector(pitch, bodyYaw);
       Vec3 horizontalDirection = player.calculateViewVector(0.0F, bodyYaw);

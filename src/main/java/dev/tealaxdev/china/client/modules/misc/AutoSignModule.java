@@ -257,6 +257,10 @@ public class AutoSignModule extends Module {
       int configuredMaximumLength = 16;
       int lineLength = line.length();
       int endIndex = Math.min(configuredMaximumLength, lineLength);
+      // Never cut between the two halves of a surrogate pair (emoji etc.).
+      if (endIndex > 0 && endIndex < lineLength && Character.isHighSurrogate(line.charAt(endIndex - 1))) {
+         endIndex--;
+      }
       return line.substring(0, endIndex);
    }
 

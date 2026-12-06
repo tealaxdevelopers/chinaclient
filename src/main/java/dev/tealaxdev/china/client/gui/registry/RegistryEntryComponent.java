@@ -128,25 +128,28 @@ class RegistryEntryComponent<E> extends ButtonComponent {
                this.getHeight()
             );
 //#endif
-            GuiDrawUtils.drawItem(
-               poseStack,
-               this.iconStack,
-               this.panel
-                     .getX()
-                  + (3),
-               (int)(
+            try {
+               GuiDrawUtils.drawItem(
+                  poseStack,
+                  this.iconStack,
                   this.panel
-                           .getY()
-                        + this.yOffset
-                     + this.getTextYOffset()
-                     - 2.0F
-               ),
-               0.0F
-            );
+                        .getX()
+                     + (3),
+                  (int)(
+                     this.panel
+                              .getY()
+                           + this.yOffset
+                        + this.getTextYOffset()
+                        - 2.0F
+                  ),
+                  0.0F
+               );
+            } finally {
 //#if MC_1_21_11
 //#else
-            ScissorStack.pop();
+               ScissorStack.pop();
 //#endif
+            }
             iconOffset = 2e+01F;
          }
 

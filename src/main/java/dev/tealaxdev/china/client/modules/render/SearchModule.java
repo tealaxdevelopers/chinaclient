@@ -79,7 +79,6 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class SearchModule extends Module {
    private static ColorsModule colorsModule;
-   private static final MutableBlockPos scanPosition;
    private static final int MAX_CACHED_BLOCKS = 100_000;
    private final Setting<Float> rangeSetting;
    private final Setting<Boolean> blocksSetting;
@@ -243,10 +242,6 @@ public class SearchModule extends Module {
             return;
          }
       }
-   }
-
-   static {
-      scanPosition = new MutableBlockPos();
    }
 
    @Override
@@ -495,6 +490,10 @@ public class SearchModule extends Module {
                return;
             }
 
+            // Local to this scan: a restart can leave the previous worker
+            // running for a while, and a shared mutable position would be
+            // raced by the two scans.
+            MutableBlockPos scanPosition = new MutableBlockPos();
             int firstY = this.heightSetting.getValue() == HeightChoice.OLD
                ? 0
                : this.minimumBuildHeight;

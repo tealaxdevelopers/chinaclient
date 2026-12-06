@@ -260,6 +260,12 @@ public final class VulkanShaderProgram {
       this.values.put(uniform, new float[]{x, y, z, w});
    }
 
+   public void set(String uniform, Matrix4f value) {
+      // Copy: callers keep mutating their matrix (e.g. the model-view stack)
+      // until the draw actually happens.
+      this.values.put(uniform, new Matrix4f(value));
+   }
+
    public void bindTarget(String sampler, RenderTarget target) {
       if (target != null && this.samplers.contains(sampler)) {
          GpuTexture color = target.getColorTexture();
@@ -301,7 +307,7 @@ public final class VulkanShaderProgram {
             case "vec2" -> pass.setUniform(uniformName, component(value, 0), component(value, 1));
             case "vec3" -> pass.setUniform(uniformName, component(value, 0), component(value, 1), component(value, 2));
             case "vec4" -> pass.setUniform(uniformName, component(value, 0), component(value, 1), component(value, 2), component(value, 3));
-            case "mat4" -> pass.setUniform(uniformName, new Matrix4f());
+            case "mat4" -> pass.setUniform(uniformName, value instanceof Matrix4f matrix ? matrix : new Matrix4f());
             default -> pass.setUniform(uniformName, number(value));
          }
       }
@@ -561,6 +567,9 @@ public final class VulkanShaderProgram {
    public void set(String uniform, float x, float y, float z, float w) {
    }
 
+   public void set(String uniform, org.joml.Matrix4f value) {
+   }
+
    public void bindTarget(String sampler, com.mojang.blaze3d.pipeline.RenderTarget target) {
    }
 
@@ -610,6 +619,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.resources.Identifier;
+import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 
 /**
@@ -814,6 +824,12 @@ public final class VulkanShaderProgram {
       this.values.put(uniform, new float[]{x, y, z, w});
    }
 
+   public void set(String uniform, Matrix4f value) {
+      // Copy: callers keep mutating their matrix (e.g. the model-view stack)
+      // until the draw actually happens.
+      this.values.put(uniform, new Matrix4f(value));
+   }
+
    public void bindTarget(String sampler, RenderTarget target) {
       if (target != null && this.samplers.contains(sampler)) {
          this.boundViews.put(sampler, target.getColorTextureView());
@@ -838,7 +854,15 @@ public final class VulkanShaderProgram {
    }
 
    private ByteBuffer pack(MemoryStack stack) {
-      Std140Builder builder = Std140Builder.onStack(stack, (this.uniforms.size() + 2) * 16);
+      // std140 gives every scalar/vector slot at most 16 bytes; a mat4 takes
+      // four vec4 slots, so reserve 48 extra bytes for each one.
+      int size = (this.uniforms.size() + 2) * 16;
+      for (String[] uniform : this.uniforms) {
+         if (uniform[0].equals("mat4")) {
+            size += 48;
+         }
+      }
+      Std140Builder builder = Std140Builder.onStack(stack, size);
       Object texel = this.values.get(ONE_TEXEL);
       if (texel == null) {
          RenderTarget main = ClientAccess.cnclientMinecraft.getMainRenderTarget();
@@ -853,6 +877,7 @@ public final class VulkanShaderProgram {
             case "vec2" -> builder.putVec2(component(value, 0), component(value, 1));
             case "vec3" -> builder.putVec3(component(value, 0), component(value, 1), component(value, 2));
             case "vec4" -> builder.putVec4(component(value, 0), component(value, 1), component(value, 2), component(value, 3));
+            case "mat4" -> builder.putMat4f(value instanceof Matrix4f matrix ? matrix : new Matrix4f());
             default -> builder.putVec4(0.0F, 0.0F, 0.0F, 0.0F);
          }
       }

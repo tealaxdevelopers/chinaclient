@@ -23,10 +23,27 @@ import net.minecraft.world.phys.BlockHitResult;
 public class LootedStorageTracker implements ClientAccess {
    private static final Color LOOTED_COLOR;
    private final Set<BlockPos> lootedPositions;
+   private ClientLevel trackedLevel;
    public static Color getLootedColor() {
       return LOOTED_COLOR;
    }
+
+   /**
+    * Chest coordinates only mean something inside the level they were looted
+    * in. Without this the set survives a disconnect or a dimension change and
+    * every chest that happens to sit on a previously looted coordinate is
+    * reported as looted on the next server.
+    */
+   private void resetOnLevelChange() {
+      ClientLevel currentLevel = ClientAccess.cnclientMinecraft.level;
+      if (currentLevel != this.trackedLevel) {
+         this.trackedLevel = currentLevel;
+         this.lootedPositions.clear();
+      }
+   }
+
    void onBlockUpdate(BlockPos position, BlockState state) {
+      this.resetOnLevelChange();
       if (state.isAir()) {
          this.lootedPositions.remove(position);
       } else {
@@ -58,6 +75,7 @@ public class LootedStorageTracker implements ClientAccess {
    }
 
    public boolean isLooted(BlockEntity blockEntity) {
+      this.resetOnLevelChange();
       if (this.isTrackedStorage(blockEntity)) {
          Set<BlockPos> positions = this.lootedPositions;
          if (positions.contains(blockEntity.getBlockPos())) {
@@ -82,6 +100,7 @@ public class LootedStorageTracker implements ClientAccess {
    }
    void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
       if (!event.isCancelled()) {
+         this.resetOnLevelChange();
          LocalPlayer sneakCheckPlayer = ClientAccess.cnclientMinecraft.player;
          if (!sneakCheckPlayer.isShiftKeyDown()) {
             BlockHitResult hit = event.getHitResult();

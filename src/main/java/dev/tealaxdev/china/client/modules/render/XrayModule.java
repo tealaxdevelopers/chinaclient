@@ -36,7 +36,13 @@ public class XrayModule extends Module {
    @Override
    public void onEnable() {
       OptionInstance<Double> previousGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
-      this.previousGamma = previousGammaOption.get();
+      // Another module (e.g. Ambience fullbright) may already have forced the
+      // gamma far outside the vanilla slider range. Restoring that value on
+      // disable would leave fullbright stuck on, so only accept a real user
+      // setting and fall back to the default otherwise. Same rule as
+      // AmbienceModule.captureSafeGamma.
+      double capturedGamma = previousGammaOption.get();
+      this.previousGamma = capturedGamma >= 0.0D && capturedGamma <= 1.0D ? capturedGamma : 0.5D;
       OptionInstance<Double> gammaOption = ClientAccess.cnclientMinecraft.options.gamma();
       GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
    }

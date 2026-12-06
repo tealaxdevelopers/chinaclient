@@ -51,7 +51,6 @@ public class TunnelsModule extends Module {
    private final Setting<Integer> minLengthSetting;
    private final Setting<Color> fillSetting;
    private final Setting<Color> outlineSetting;
-   private static final MutableBlockPos scanPosition;
    private final ElapsedTimer mergeTimer;
    private final Queue<Tunnel> pendingTunnels;
    private volatile List<Tunnel> tunnels;
@@ -89,10 +88,6 @@ public class TunnelsModule extends Module {
          && !this.isNonSolid(position.south())
          && !this.isNonSolid(position.above().north())
          && !this.isNonSolid(position.above().south());
-   }
-
-   static {
-      scanPosition = new MutableBlockPos();
    }
 
    @Override
@@ -191,7 +186,14 @@ public class TunnelsModule extends Module {
                boolean busy = true;
                AtomicBoolean busyFlag = this.mergeInProgress;
                busyFlag.set(busy);
-               ArrayList<Tunnel> snapshot = new ArrayList<>(this.tunnels);
+               ArrayList<Tunnel> snapshot = new ArrayList<>(this.tunnels.size());
+               // Deep-copy: the merge below mutates Tunnel fields (and clears
+               // cachedBounds) on a worker thread while the render thread is
+               // iterating the live list. Copies keep the visible list stable
+               // until the final volatile swap.
+               for (Tunnel tunnel : this.tunnels) {
+                  snapshot.add(tunnel.copy());
+               }
                Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
                ClientAccess.executorService.submit(
                   (Runnable)() -> this.mergePendingTunnels(snapshot, eyePosition)
@@ -240,6 +242,9 @@ public class TunnelsModule extends Module {
 
    private void scanChunk(ChunkPos chunkPosition, LevelChunk unusedChunk) {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      // Local to this scan: ChunkScanner.restartExecutor() can leave the
+      // previous worker running, so a shared position would be raced.
+      MutableBlockPos scanPosition = new MutableBlockPos();
       int firstY = level.getMinY() + 1;
 
       int topY = (int)WorldUtils.getTopY();
@@ -423,6 +428,10 @@ public class TunnelsModule extends Module {
          this.maxY = maxY;
          this.maxZ = maxZ;
          this.vertical = vertical;
+      }
+
+      public Tunnel copy() {
+         return new Tunnel(this.minX, this.minY, this.minZ, this.maxX, this.maxY, this.maxZ, this.vertical);
       }
 
       public AABB getBounds() {

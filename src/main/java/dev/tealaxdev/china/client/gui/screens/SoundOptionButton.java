@@ -59,7 +59,7 @@ class SoundOptionButton extends ButtonComponent {
 
    @Override
    public void mouseClicked(double mouseX, double mouseY, int button) {
-      if (this.hovered) {
+      if (this.isMouseOver(mouseX, mouseY)) {
          if (button == 0) {
             this.screen
                .getSelectedSetting()

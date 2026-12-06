@@ -141,13 +141,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                      String moduleName = moduleComponent.getModule()
                         .getName();
                      if (moduleName.equalsIgnoreCase(searchValue)) {
-                        moduleComponent.setOpen(
-                           true
-                        );
-                        if (!this.openModuleComponents.contains(moduleComponent)) {
-                           this.openModuleComponents.add(moduleComponent);
-                        }
-                        moduleComponent.startSearchHighlight();
+                        this.openModuleComponentFromSearch(moduleComponent);
                         foundModule = true;
                         break;
                      }
@@ -167,11 +161,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                       if (element instanceof ModuleComponent moduleComponent) {
                          String moduleName = moduleComponent.getModule().getName();
                          if (moduleName.toLowerCase(Locale.ROOT).startsWith(lowerSearch)) {
-                            moduleComponent.setOpen(true);
-                            if (!this.openModuleComponents.contains(moduleComponent)) {
-                               this.openModuleComponents.add(moduleComponent);
-                            }
-                            moduleComponent.startSearchHighlight();
+                            this.openModuleComponentFromSearch(moduleComponent);
                             foundModule = true;
                             break;
                          }
@@ -206,6 +196,29 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                         : searchText.substring(0, searchText.length() - 1)
                   );
             }
+      }
+   }
+
+   /**
+    * Opens a module from the search box through the same bookkeeping as a
+    * mouse click: track it, enforce the three-panel cap and refresh layout.
+    */
+   private void openModuleComponentFromSearch(ModuleComponent moduleComponent) {
+      moduleComponent.setOpen(true);
+      if (!this.openModuleComponents.contains(moduleComponent)) {
+         this.openModuleComponents.add(moduleComponent);
+      }
+      moduleComponent.startSearchHighlight();
+      this.pruneOpenModuleComponents();
+      moduleComponent.getPanel().updateLayout();
+   }
+
+   /** Drops closed entries and keeps at most three module panels open. */
+   private void pruneOpenModuleComponents() {
+      this.openModuleComponents.removeIf((java.util.function.Predicate<dev.tealaxdev.china.client.gui.components.ModuleComponent>)ModuleComponent::isClosed);
+      while (this.openModuleComponents.size() > 3) {
+         ModuleComponent oldest = (ModuleComponent)this.openModuleComponents.remove(0);
+         oldest.setOpen(false);
       }
    }
 
@@ -334,11 +347,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       this.drawSearchDimmer(poseStack);
       int fontHeight = FontRenderer.INSTANCE
          .getHeight();
-      this.openModuleComponents.removeIf((java.util.function.Predicate<dev.tealaxdev.china.client.gui.components.ModuleComponent>)ModuleComponent::isClosed);
-      while (this.openModuleComponents.size() > 3) {
-         ModuleComponent oldest = (ModuleComponent)this.openModuleComponents.remove(0);
-         oldest.setOpen(false);
-      }
+      this.pruneOpenModuleComponents();
       if (this.searchBox.isFocused()) {
          FontRenderer fontRenderer = FontRenderer.INSTANCE;
          String searchText = this.searchBox.getValue();

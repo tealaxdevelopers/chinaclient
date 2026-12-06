@@ -13,6 +13,9 @@ public class ShaderPassRenderState implements RenderState {
    private int savedProgram;
    private int savedMinFilter;
    private int savedMagFilter;
+   private int savedWrapS;
+   private int savedWrapT;
+   private int savedActiveTexture;
    private boolean entered;
 
    private ShaderPassRenderState() {
@@ -47,6 +50,7 @@ public class ShaderPassRenderState implements RenderState {
          this.entered = true;
 
          this.savedProgram = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
+         this.savedActiveTexture = GL11C.glGetInteger(GL13C.GL_ACTIVE_TEXTURE);
 
          GL13C.glActiveTexture(GL13C.GL_TEXTURE15);
 
@@ -57,13 +61,14 @@ public class ShaderPassRenderState implements RenderState {
             GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, textureIdToBind);
             this.savedMinFilter = GL11C.glGetTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER);
             this.savedMagFilter = GL11C.glGetTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER);
+            this.savedWrapS = GL11C.glGetTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S);
+            this.savedWrapT = GL11C.glGetTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T);
             GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, GL11C.GL_LINEAR);
             GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, GL11C.GL_LINEAR);
+            GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S, GL13C.GL_CLAMP_TO_EDGE);
+            GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, GL13C.GL_CLAMP_TO_EDGE);
          }
 
-         GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S, GL13C.GL_CLAMP_TO_EDGE);
-
-         GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, GL13C.GL_CLAMP_TO_EDGE);
          int programId = capturedProgram.programId();
          GL20C.glUseProgram(programId);
          ShaderPass passForUniforms = this.pass;
@@ -82,13 +87,15 @@ public class ShaderPassRenderState implements RenderState {
             GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, this.inputTextureId);
             GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MIN_FILTER, this.savedMinFilter);
             GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_MAG_FILTER, this.savedMagFilter);
+            GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_S, this.savedWrapS);
+            GL11C.glTexParameteri(GL11C.GL_TEXTURE_2D, GL11C.GL_TEXTURE_WRAP_T, this.savedWrapT);
             int textureBindingToRestore = this.savedTextureBinding;
             GL11C.glBindTexture(GL11C.GL_TEXTURE_2D, textureBindingToRestore);
          }
          int programToRestore = this.savedProgram;
          GL20C.glUseProgram(programToRestore);
 
-         GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
+         GL13C.glActiveTexture(this.savedActiveTexture);
       }
    }
 

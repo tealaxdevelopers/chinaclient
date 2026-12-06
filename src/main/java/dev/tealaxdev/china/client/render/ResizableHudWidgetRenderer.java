@@ -64,99 +64,101 @@ public class ResizableHudWidgetRenderer extends HudWidgetRenderer {
       float[] sourceDimensions = this.widget
          .calculateDimensions();
       poses.pushPose();
-      poses.scale(
-         this.getScale(),
-         this.getScale(),
-         1.0F
-      );
-      poses.translate(
-         this.getX()
-            / this.getScale(),
-         this.getY()
-            / this.getScale(),
-         0.0F
-      );
-      this.widget
-         .renderContent(poses);
-      if (!renderingHud
-         && this.resizingEnabled) {
-         boolean handleHovered = this.isResizeHandleHovered(mouseX, mouseY);
-         if (activeResizeRenderer == this) {
-            double contentWidth = sourceDimensions[0];
-            double contentHeight = sourceDimensions[1];
-            double resizeScale = Math.min(
-               (mouseX - this.getX()) / contentWidth,
-               (mouseY - this.getY()) / contentHeight
-            );
-            this.sizeSetting
-               .setValue(
-                  (float)MathUtils.floorToDecimals(
-                     resizeScale,2)
-               );
-         }
-
-         if (handleHovered && this.isMouseButtonPressed(1)) {
-            this.sizeSetting
-               .setValue(
-                  1.0F
-               );
-         }
-
-         if (handleHovered && this.isMouseButtonPressed(0)) {
-            activeResizeRenderer = this;
-         } else if (!this.isMouseButtonPressed(0)) {
-            activeResizeRenderer = null;
-         }
-
-         if (activeResizeRenderer == this) {
-            this.handleAnimation
-               .setTarget(
-                  0.6F,
-                  250L
-               );
-         } else if (handleHovered) {
-            this.handleAnimation
-               .setTarget(
-                  0.4F,
-                  250L
-               );
-         } else {
-            this.handleAnimation
-               .setTarget(
-                  0.2F,
-                  250L
-               );
-         }
-
-         int handleColor = ColorUtils.toArgb(
-            ColorUtils.getThemeColor(),
-            this.handleAnimation
-                  .getValue()
-               * ClientContext.getHudEditor()
-                  .getTransitionOpacity()
+      try {
+         poses.scale(
+            this.getScale(),
+            this.getScale(),
+            1.0F
          );
-         VertexConsumer handleVertices = RenderUtils.getEntityBuffers()
-            .getBuffer(ClientRenderTypes.guiTriangles());
-         handleVertices.addVertex(
-               poses.last(),
-               sourceDimensions[0]
-                  - 5.0F,
-               sourceDimensions[1] + 0.0F,
-               0.0F
-            )
-            .setColor(handleColor);
-         handleVertices.addVertex(poses.last(), sourceDimensions[0] + 0.0F, sourceDimensions[1] + 0.0F, 0.0F).setColor(handleColor);
-         handleVertices.addVertex(
-               poses.last(),
-               sourceDimensions[0] + 0.0F,
-               sourceDimensions[1]
-                  - 5.0F,
-               0.0F
-            )
-            .setColor(handleColor);
-      }
+         poses.translate(
+            this.getX()
+               / this.getScale(),
+            this.getY()
+               / this.getScale(),
+            0.0F
+         );
+         this.widget
+            .renderContent(poses);
+         if (!renderingHud
+            && this.resizingEnabled) {
+            boolean handleHovered = this.isResizeHandleHovered(mouseX, mouseY);
+            if (activeResizeRenderer == this) {
+               double contentWidth = sourceDimensions[0];
+               double contentHeight = sourceDimensions[1];
+               double resizeScale = Math.min(
+                  (mouseX - this.getX()) / contentWidth,
+                  (mouseY - this.getY()) / contentHeight
+               );
+               this.sizeSetting
+                  .setValue(
+                     (float)MathUtils.floorToDecimals(
+                        resizeScale,2)
+                  );
+            }
 
-      poses.popPose();
+            if (handleHovered && this.isMouseButtonPressed(1)) {
+               this.sizeSetting
+                  .setValue(
+                     1.0F
+                  );
+            }
+
+            if (handleHovered && this.isMouseButtonPressed(0)) {
+               activeResizeRenderer = this;
+            } else if (!this.isMouseButtonPressed(0)) {
+               activeResizeRenderer = null;
+            }
+
+            if (activeResizeRenderer == this) {
+               this.handleAnimation
+                  .setTarget(
+                     0.6F,
+                     250L
+                  );
+            } else if (handleHovered) {
+               this.handleAnimation
+                  .setTarget(
+                     0.4F,
+                     250L
+                  );
+            } else {
+               this.handleAnimation
+                  .setTarget(
+                     0.2F,
+                     250L
+                  );
+            }
+
+            int handleColor = ColorUtils.toArgb(
+               ColorUtils.getThemeColor(),
+               this.handleAnimation
+                     .getValue()
+                  * ClientContext.getHudEditor()
+                     .getTransitionOpacity()
+            );
+            VertexConsumer handleVertices = RenderUtils.getEntityBuffers()
+               .getBuffer(ClientRenderTypes.guiTriangles());
+            handleVertices.addVertex(
+                  poses.last(),
+                  sourceDimensions[0]
+                     - 5.0F,
+                  sourceDimensions[1] + 0.0F,
+                  0.0F
+               )
+               .setColor(handleColor);
+            handleVertices.addVertex(poses.last(), sourceDimensions[0] + 0.0F, sourceDimensions[1] + 0.0F, 0.0F).setColor(handleColor);
+            handleVertices.addVertex(
+                  poses.last(),
+                  sourceDimensions[0] + 0.0F,
+                  sourceDimensions[1]
+                     - 5.0F,
+                  0.0F
+               )
+               .setColor(handleColor);
+         }
+      } finally {
+         poses.popPose();
+      }
    }
 
    public boolean isResizeHandleHovered(double mouseX, double mouseY) {

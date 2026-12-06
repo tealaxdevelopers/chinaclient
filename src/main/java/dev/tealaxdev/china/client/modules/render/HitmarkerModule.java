@@ -82,7 +82,7 @@ public class HitmarkerModule extends Module {
       long durationMillis = (long)(secondsCapture * 1e+03F);
       secondsCapture = (this.fadeTimeSetting.getValue());
 
-      long fadeMillis = (long)(secondsCapture * 1e+03F);
+      long fadeMillis = Math.min(durationMillis, (long)(secondsCapture * 1e+03F));
       long elapsedMillis = System.currentTimeMillis() - this.lastHitTime;
       if (elapsedMillis < durationMillis - fadeMillis) {
 

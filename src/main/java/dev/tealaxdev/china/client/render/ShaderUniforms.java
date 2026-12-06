@@ -57,6 +57,9 @@ public class ShaderUniforms {
 
    public void set(String name, Matrix4f matrix) {
       if (this.programId < 0) {
+         if (this.vk != null) {
+            this.vk.set(name, matrix);
+         }
          return;
       }
       FloatBuffer matrixBuffer = MATRIX_BUFFER;

@@ -366,7 +366,10 @@ public class NoRenderModule extends Module {
          if (entity instanceof ItemEntity) {
             int previousCount = itemCount++;
             Integer maximum = this.limitSetting.getValue();
-            if (previousCount > maximum) {
+            // pruneExcessItems keeps at most `maximum` items (it removes from
+            // index >= maximum). The add path must use the same threshold or
+            // one extra item slips in after every prune.
+            if (previousCount >= maximum) {
                event.cancel();
                break;
             }

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
+import dev.tealaxdev.china.client.ClientAccess;
 import net.minecraft.client.renderer.rendertype.RenderType;
 
 public class MeshBuffer implements VertexConsumer {
@@ -135,8 +136,9 @@ public class MeshBuffer implements VertexConsumer {
             if (mesh != null) {
                renderType.draw(mesh);
             }
-         } catch (IllegalStateException ignored) {
+         } catch (IllegalStateException failure) {
             this.builder = null;
+            ClientAccess.logger.warn("MeshBuffer: dropping geometry that could not be built", failure);
          }
       }
    }
