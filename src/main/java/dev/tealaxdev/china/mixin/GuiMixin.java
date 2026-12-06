@@ -37,14 +37,6 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(Gui.class)
 public class GuiMixin {
-//#if MC_1_21_11
-   private static final ExtraTabModule extraTabModule = ClientContext.getModule(ExtraTabModule.class);
-   private static final HUDModule hudModule = ClientContext.getModule(HUDModule.class);
-   private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
-   private static final CrosshairModule crosshair = ClientContext.getModule(CrosshairModule.class);
-   private static final NoHitDelayModule noHitDelayModule = ClientContext.getModule(NoHitDelayModule.class);
-//#else
-//#endif
    @Shadow
    @Final
    private PlayerTabOverlay tabList;
@@ -70,8 +62,8 @@ public class GuiMixin {
 //#if MC_1_21_11
    @Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)
    private void suppressHeldItemTooltip(GuiGraphics graphics, CallbackInfo callback) {
-      if (noRenderModule.isToggled()
-         && noRenderModule.heldTooltipsSetting.getValue()) {
+      if (cnclient$GuiMixin$getNoRenderModule().isToggled()
+         && cnclient$GuiMixin$getNoRenderModule().heldTooltipsSetting.getValue()) {
 //#else
    @Inject(method = "extractSelectedItemName", at = @At("HEAD"), cancellable = true)
    private void suppressHeldItemTooltip(GuiGraphicsExtractor graphics, CallbackInfo callback) {
@@ -95,8 +87,8 @@ public class GuiMixin {
 //#endif
    ) {
 //#if MC_1_21_11
-      if (hudModule.isToggled()
-         && hudModule.iconsSetting
+      if (cnclient$GuiMixin$getHudModule().isToggled()
+         && cnclient$GuiMixin$getHudModule().iconsSetting
 //#else
       if (cnclient$GuiMixin$getHudModule().isToggled()
          && cnclient$GuiMixin$getHudModule().iconsSetting
@@ -110,7 +102,7 @@ public class GuiMixin {
 //#if MC_1_21_11
    @Inject(method = "renderCrosshair", at = @At("HEAD"), cancellable = true)
    private void cancelVanillaCrosshair(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
-      if (!crosshair.isToggled()) {
+      if (!cnclient$GuiMixin$getCrosshair().isToggled()) {
 //#else
    @Inject(method = "extractCrosshair", at = @At("HEAD"), cancellable = true)
    private void cancelVanillaCrosshair(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
@@ -119,7 +111,7 @@ public class GuiMixin {
          return;
       }
 //#if MC_1_21_11
-      if (crosshair.shouldHideVanillaCrosshair()) {
+      if (cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair()) {
 //#else
       if (cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair()) {
 //#endif
@@ -128,7 +120,7 @@ public class GuiMixin {
       }
       float guiScale = this.minecraft.getWindow().getGuiScale();
 //#if MC_1_21_11
-      int pixelScale = Math.max(1, Math.round(guiScale * crosshair.scaleSetting.getValue() / 2.0F));
+      int pixelScale = Math.max(1, Math.round(guiScale * cnclient$GuiMixin$getCrosshair().scaleSetting.getValue() / 2.0F));
 //#else
       int pixelScale = Math.max(1, Math.round(guiScale * cnclient$GuiMixin$getCrosshair().scaleSetting.getValue() / 2.0F));
 //#endif
@@ -147,7 +139,7 @@ public class GuiMixin {
 //#if MC_1_21_11
    @Inject(method = "renderCrosshair", at = @At("RETURN"))
    private void restoreCrosshairPose(GuiGraphics graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
-      if (crosshair.isToggled() && !crosshair.shouldHideVanillaCrosshair()) {
+      if (cnclient$GuiMixin$getCrosshair().isToggled() && !cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair()) {
 //#else
    @Inject(method = "extractCrosshair", at = @At("RETURN"))
    private void restoreCrosshairPose(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback) {
@@ -164,7 +156,7 @@ public class GuiMixin {
 //#endif
    private boolean showVanillaCrosshairInThirdPerson(boolean firstPerson) {
 //#if MC_1_21_11
-      return firstPerson || crosshair.isToggled() && !crosshair.shouldHideVanillaCrosshair() && crosshair.thirdPersonSetting.getValue();
+      return firstPerson || cnclient$GuiMixin$getCrosshair().isToggled() && !cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair() && cnclient$GuiMixin$getCrosshair().thirdPersonSetting.getValue();
 //#else
       return firstPerson || cnclient$GuiMixin$getCrosshair().isToggled() && !cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair() && cnclient$GuiMixin$getCrosshair().thirdPersonSetting.getValue();
 //#endif
@@ -177,7 +169,7 @@ public class GuiMixin {
 //#endif
    public Object suppressCrosshairAttackIndicator(Object originalStatus) {
 //#if MC_1_21_11
-      return noHitDelayModule.isToggled() ? AttackIndicatorStatus.OFF : originalStatus;
+      return cnclient$GuiMixin$getNoHitDelayModule().isToggled() ? AttackIndicatorStatus.OFF : originalStatus;
 //#else
       return cnclient$GuiMixin$getNoHitDelayModule().isToggled() ? AttackIndicatorStatus.OFF : originalStatus;
 //#endif
@@ -196,7 +188,7 @@ public class GuiMixin {
 //#endif
    ) {
 //#if MC_1_21_11
-      if (noRenderModule.isToggled() && noRenderModule.scoreBoardSetting.getValue()) {
+      if (cnclient$GuiMixin$getNoRenderModule().isToggled() && cnclient$GuiMixin$getNoRenderModule().scoreBoardSetting.getValue()) {
 //#else
       if (cnclient$GuiMixin$getNoRenderModule().isToggled() && cnclient$GuiMixin$getNoRenderModule().scoreBoardSetting.getValue()) {
 //#endif
@@ -208,7 +200,7 @@ public class GuiMixin {
          .translate(
             -Math.max(
 //#if MC_1_21_11
-               hudModule.getSafeX()
+               cnclient$GuiMixin$getHudModule().getSafeX()
 //#else
                cnclient$GuiMixin$getHudModule().getSafeX()
 //#endif
@@ -242,8 +234,8 @@ public class GuiMixin {
       // The HEAD hook cancels the whole sidebar, so it never pushes a pose.
       // TAIL injectors still fire on cancelled methods: popping here would
       // unbalance Matrix3x2fStack and break the rest of Gui.render().
-      if (noRenderModule.isToggled()
-         && noRenderModule.scoreBoardSetting.getValue()) {
+      if (cnclient$GuiMixin$getNoRenderModule().isToggled()
+         && cnclient$GuiMixin$getNoRenderModule().scoreBoardSetting.getValue()) {
          return;
       }
 //#endif
@@ -263,8 +255,8 @@ public class GuiMixin {
 //#endif
    ) {
 //#if MC_1_21_11
-      if (noRenderModule.isToggled()
-         && noRenderModule.actionBarSetting.getValue()) {
+      if (cnclient$GuiMixin$getNoRenderModule().isToggled()
+         && cnclient$GuiMixin$getNoRenderModule().actionBarSetting.getValue()) {
 //#else
       if (cnclient$GuiMixin$getNoRenderModule().isToggled()
          && cnclient$GuiMixin$getNoRenderModule().actionBarSetting.getValue()) {
@@ -286,8 +278,8 @@ public class GuiMixin {
 //#endif
    ) {
 //#if MC_1_21_11
-      if (extraTabModule.isToggled()
-         && extraTabModule.smoothSetting.getValue()) {
+      if (cnclient$GuiMixin$getExtraTabModule().isToggled()
+         && cnclient$GuiMixin$getExtraTabModule().smoothSetting.getValue()) {
 //#else
       if (cnclient$GuiMixin$getExtraTabModule().isToggled()
          && cnclient$GuiMixin$getExtraTabModule().smoothSetting.getValue()) {
@@ -297,7 +289,7 @@ public class GuiMixin {
          Objective objective = scoreboard.getDisplayObjective(DisplaySlot.LIST);
          Matrix3x2fStack poses = graphics.pose();
 //#if MC_1_21_11
-         float openProgress = extraTabModule.getOpenProgress();
+         float openProgress = cnclient$GuiMixin$getExtraTabModule().getOpenProgress();
 //#else
          float openProgress = cnclient$GuiMixin$getExtraTabModule().getOpenProgress();
 //#endif
@@ -320,8 +312,8 @@ public class GuiMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;F)V", ordinal = 0)
    )
    private void applyBlindnessOverlayVisibility(Args arguments) {
-      if (noRenderModule.isToggled()
-         && noRenderModule.blindnessSetting.getValue()) {
+      if (cnclient$GuiMixin$getNoRenderModule().isToggled()
+         && cnclient$GuiMixin$getNoRenderModule().blindnessSetting.getValue()) {
          arguments.set(
             2,
             0.0F
@@ -334,8 +326,6 @@ public class GuiMixin {
    // goggles, ...), so modifying it hid the wrong thing. Blindness is fog-based
    // here and already handled by GameRendererMixin/LevelRendererMixin.
 //#endif
-//#if MC_1_21_11
-//#else
    @Unique
    private static ExtraTabModule cnclient$GuiMixin$getExtraTabModule() {
       return ClientContext.getModule(ExtraTabModule.class);
@@ -356,5 +346,4 @@ public class GuiMixin {
    private static NoHitDelayModule cnclient$GuiMixin$getNoHitDelayModule() {
       return ClientContext.getModule(NoHitDelayModule.class);
    }
-//#endif
 }

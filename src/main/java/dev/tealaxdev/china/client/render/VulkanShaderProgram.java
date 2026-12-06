@@ -4,6 +4,9 @@ package dev.tealaxdev.china.client.render;
 //#if MC_1_21_5
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.buffers.BufferType;
+import com.mojang.blaze3d.buffers.BufferUsage;
+import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.shaders.ShaderType;
 import com.mojang.blaze3d.shaders.UniformType;
@@ -25,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.OptionalInt;
 import java.util.Set;
+import java.nio.ByteBuffer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import net.minecraft.client.renderer.texture.AbstractTexture;
@@ -66,6 +70,8 @@ public final class VulkanShaderProgram {
    private static final Pattern MEMBER_LINE = Pattern.compile("^\\s*(\\w+)\\s+(\\w+)\\s*;.*$");
    private static RenderPipeline blitPipeline;
    private static Object blitDevice;
+   private static GpuBuffer fullscreenVertexBuffer;
+   private static Object fullscreenVertexBufferDevice;
    private static int nextId = -2;
 
    private final String name;
@@ -417,6 +423,7 @@ public final class VulkanShaderProgram {
             texture.setTextureFilter(FilterMode.LINEAR, false);
             pass.bindSampler(sampler, texture);
          }
+         pass.setVertexBuffer(0, getFullscreenVertexBuffer(device));
          pass.draw(0, 3);
       }
    }
@@ -485,8 +492,32 @@ public final class VulkanShaderProgram {
       try (RenderPass pass = device.createCommandEncoder().createRenderPass(output, OptionalInt.empty())) {
          pass.setPipeline(blitPipeline);
          pass.bindSampler("InSampler", source);
+         pass.setVertexBuffer(0, getFullscreenVertexBuffer(device));
          pass.draw(0, 3);
       }
+   }
+
+   /**
+    * VulkanMod's draw path unconditionally dereferences vertex buffer 0, even
+    * for an empty-format fullscreen triangle. Bind a tiny dummy buffer so
+    * {@code VkCommandEncoder.drawFromBuffers} does not NPE.
+    */
+   private static GpuBuffer getFullscreenVertexBuffer(GpuDevice device) {
+      GpuBuffer buffer = fullscreenVertexBuffer;
+      if (buffer == null || fullscreenVertexBufferDevice != device) {
+         if (buffer != null) {
+            buffer.close();
+         }
+         buffer = device.createBuffer(
+            () -> "cnclient fullscreen triangle",
+            BufferType.VERTICES,
+            BufferUsage.STATIC_WRITE,
+            ByteBuffer.allocateDirect(12)
+         );
+         fullscreenVertexBuffer = buffer;
+         fullscreenVertexBufferDevice = device;
+      }
+      return buffer;
    }
 }
 //#else
