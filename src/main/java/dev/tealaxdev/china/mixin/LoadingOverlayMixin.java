@@ -46,10 +46,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LoadingOverlay.class)
 public abstract class LoadingOverlayMixin extends Overlay {
-//#if MC_1_21_11
-   private static final SettingsModule settingsModule = ClientContext.getModule(SettingsModule.class);
-//#else
-//#endif
    @Shadow
    private long fadeOutStart;
    @Shadow
@@ -116,11 +112,9 @@ public abstract class LoadingOverlayMixin extends Overlay {
             }
          }
 
-//#if MC_1_21_11
-         NamedIdentifier startupSound = settingsModule.getStartupSound();
-//#else
-         NamedIdentifier startupSound = cnclient$LoadingOverlayMixin$getSettingsModule().getStartupSound();
-//#endif
+         // Resolve lazily: the overlay can render before the module registry exists.
+         SettingsModule settings = cnclient$LoadingOverlayMixin$getSettingsModule();
+         NamedIdentifier startupSound = settings != null ? settings.getStartupSound() : BuiltinSound.BLIP.getIdentifier();
          Calendar calendar = Calendar.getInstance();
          calendar.setTime(new Date());
          if (calendar.get(Calendar.MONTH) == Calendar.OCTOBER
@@ -348,12 +342,9 @@ public abstract class LoadingOverlayMixin extends Overlay {
          callback.cancel();
       }
    }
-//#if MC_1_21_11
-//#else
    @Unique
    private static SettingsModule cnclient$LoadingOverlayMixin$getSettingsModule() {
       return ClientContext.getModule(SettingsModule.class);
    }
-//#endif
 }
 
