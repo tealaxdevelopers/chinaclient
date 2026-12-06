@@ -32,7 +32,8 @@ public final class PbConfig {
       if (Files.isRegularFile(path)) {
          try (InputStream input = Files.newInputStream(path)) {
             this.properties.load(input);
-         } catch (IOException ignored) {
+         } catch (IOException failure) {
+            dev.tealaxdev.china.client.CNClient.LOGGER.warn("Could not read pingbypass.properties", failure);
          }
       }
       this.loaded = true;

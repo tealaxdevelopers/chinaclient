@@ -31,7 +31,10 @@ public final class TradeRegistry extends Registry<TradeDefinition> implements Cl
 
    @Override
    public void fromJson(JsonElement json) {
-      Iterator<JsonElement> iterator = json.getAsJsonObject().getAsJsonArray("trades").iterator();
+      JsonArray trades = json.getAsJsonObject().getAsJsonArray("trades");
+      // Reload is authoritative: a trade removed from trades.json must not survive.
+      this.entries.clear();
+      Iterator<JsonElement> iterator = trades.iterator();
       while (iterator.hasNext()) {
          JsonElement element = iterator.next();
          try {

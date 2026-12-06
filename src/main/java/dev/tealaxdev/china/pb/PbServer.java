@@ -17,7 +17,7 @@ public final class PbServer {
    private final PbConfig config = PbConfig.get();
    private EventLoopGroup bossGroup;
    private EventLoopGroup workerGroup;
-   private Channel channel;
+   private volatile Channel channel;
 
    private PbServer() {
    }
@@ -90,6 +90,18 @@ public final class PbServer {
       }
       if (this.workerGroup != null) {
          this.workerGroup.shutdownGracefully();
+      }
+   }
+
+   /**
+    * Closes the server thread pools. Netty threads are non-daemon, so without
+    * this the JVM stays alive after the game window closes.
+    */
+   public static void stopIfRunning() {
+      PbServer current = instance;
+      if (current != null) {
+         instance = null;
+         current.stop();
       }
    }
 }

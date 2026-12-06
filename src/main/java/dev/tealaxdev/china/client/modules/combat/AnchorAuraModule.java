@@ -123,7 +123,6 @@ public class AnchorAuraModule extends Module {
    private final Setting<Boolean> eatingSetting;
    private final Setting<Float> healthSetting;
    private CompletableFuture<AnchorPlacementResult> calculationFuture;
-   private final MutableBlockPos scanPosition;
    private final ElapsedTimer actionTimer;
    public final AtomicReference placementData;
    public AnchorTargetDamage targetDamage;
@@ -510,6 +509,9 @@ public class AnchorAuraModule extends Module {
    }
 
    private AnchorPlacementResult calculatePlacement() {
+      // Method-local scan position: a completed/cancelled future can leave its
+      // worker running, so overlapping scans must not share one MutableBlockPos.
+      MutableBlockPos scanPosition = new MutableBlockPos();
       AnchorPlacementResult bestPlacement = null;
       for (double offsetX = -Math.floor((this.rangeSetting.getValue()).floatValue());
          offsetX < Math.ceil((this.rangeSetting.getValue()).floatValue()); offsetX += 1.0D) {
@@ -517,7 +519,7 @@ public class AnchorAuraModule extends Module {
             offsetY < Math.ceil((this.rangeSetting.getValue()).floatValue()); offsetY += 1.0D) {
             for (double offsetZ = -Math.floor((this.rangeSetting.getValue()).floatValue());
                offsetZ < Math.ceil((this.rangeSetting.getValue()).floatValue()); offsetZ += 1.0D) {
-               MutableBlockPos scanPositionSnapshot = this.scanPosition;
+               MutableBlockPos scanPositionSnapshot = scanPosition;
 
                double scanXSnapshot = ClientAccess.cnclientMinecraft.player.getX() + offsetX;
 
@@ -525,7 +527,7 @@ public class AnchorAuraModule extends Module {
 
                double scanZ = ClientAccess.cnclientMinecraft.player.getZ() + offsetZ;
                scanPositionSnapshot.set(scanXSnapshot, scanYSnapshot, scanZ);
-               scanPositionSnapshot = this.scanPosition;
+               scanPositionSnapshot = scanPosition;
 
                if (BlockInteractionUtils.isOutsidePlacementBounds(scanPositionSnapshot)) {
                   continue;
@@ -533,7 +535,7 @@ public class AnchorAuraModule extends Module {
 
                boolean miningBlockIgnored = false;
                if (this.shouldIgnoreMiningBlock()) {
-                  scanPositionSnapshot = this.scanPosition;
+                  scanPositionSnapshot = scanPosition;
                   SpeedMineModule sm = getSpeedMine();
 
                   if (sm != null && scanPositionSnapshot.equals(sm.getMiningPos())) {
@@ -541,25 +543,25 @@ public class AnchorAuraModule extends Module {
                   }
                }
 
-               if (WorldUtils.isPlacementOccupied(this.scanPosition) && !miningBlockIgnored) {
+               if (WorldUtils.isPlacementOccupied(scanPosition) && !miningBlockIgnored) {
                   continue;
                }
 
-               AABB boundsSnapshot = new AABB(this.scanPosition);
+               AABB boundsSnapshot = new AABB(scanPosition);
                if (BlockInteractionUtils.hasBlockingEntity(boundsSnapshot, true, true)) {
-                  MutableBlockPos entityAnchorSnapshot = this.scanPosition;
+                  MutableBlockPos entityAnchorSnapshot = scanPosition;
                   if (!this.isAnchorBlock(entityAnchorSnapshot)) {
                      continue;
                   }
                }
 
-               MutableBlockPos samplePosition = this.scanPosition;
+               MutableBlockPos samplePosition = scanPosition;
                BlockSampleMode samplingMode = BlockSampleMode.X8;
                List samples = samplingMode.sampleBlock(samplePosition);
                boolean visible = WorldUtils.canSeeAny(samples);
 
                Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
-               Vec3 center = this.scanPosition.getCenter();
+               Vec3 center = scanPosition.getCenter();
                double distance = eyeSnapshot.distanceTo(center);
                if (!visible) {
                   Float visibilityWallRange = this.wallRangeSetting.getValue();
@@ -573,7 +575,7 @@ public class AnchorAuraModule extends Module {
                   continue;
                }
 
-               scanPositionSnapshot = this.scanPosition;
+               scanPositionSnapshot = scanPosition;
 
                boolean directionModeSnapshot = BlockInteractionUtils.isStrictDirectionEnabled();
 
@@ -581,20 +583,20 @@ public class AnchorAuraModule extends Module {
                Direction direction = BlockInteractionUtils.findSupportDirection(
                   scanPositionSnapshot, directionModeSnapshot, zeroWallRange
                );
-               MutableBlockPos damagePositionSnapshot = this.scanPosition;
+               MutableBlockPos damagePositionSnapshot = scanPosition;
 
                AnchorTargetDamage targetDamage = AnchorTargetDamage.calculateForBase(this, damagePositionSnapshot);
                if (direction == null && this.airPlaceSetting.getValue()) {
                   direction = Direction.DOWN;
                } else {
-                  MutableBlockPos fallbackAnchorSnapshot = this.scanPosition;
+                  MutableBlockPos fallbackAnchorSnapshot = scanPosition;
                   if (this.isAnchorBlock(fallbackAnchorSnapshot)) {
                      direction = Direction.DOWN;
                   }
                }
 
                if (direction == null) {
-                  MutableBlockPos fluidPosition = this.scanPosition;
+                  MutableBlockPos fluidPosition = scanPosition;
 
                   FluidState fluid = ClientAccess.cnclientMinecraft.level.getFluidState(fluidPosition);
                   if (!fluid.isEmpty()) {
@@ -607,13 +609,13 @@ public class AnchorAuraModule extends Module {
                if (direction == null || targetDamage == null) {
                   continue;
                }
-               MutableBlockPos damagePosition = this.scanPosition;
+               MutableBlockPos damagePosition = scanPosition;
                if (this.shouldRejectDamage(damagePosition, targetDamage)) {
                   continue;
                }
 
-               AnchorPlacementResult candidatePlacement = new AnchorPlacementResult(this.scanPosition.immutable(), direction, targetDamage);
-               MutableBlockPos anchorSnapshot = this.scanPosition;
+               AnchorPlacementResult candidatePlacement = new AnchorPlacementResult(scanPosition.immutable(), direction, targetDamage);
+               MutableBlockPos anchorSnapshot = scanPosition;
 
                if (this.isAnchorBlock(anchorSnapshot)) {
                   return candidatePlacement;
@@ -824,7 +826,6 @@ public class AnchorAuraModule extends Module {
       this.miningSetting = this.add(new BooleanSetting("Mining", false).dependsOn(this.pauseSetting));
       this.eatingSetting = this.add(new BooleanSetting("Eating", false).dependsOn(this.pauseSetting));
       this.healthSetting = this.add(new NumberSetting<>("Health", 4.0F, 0.0F, 36.0F).withUnit("hp").dependsOn(this.pauseSetting));
-      this.scanPosition = new MutableBlockPos();
       this.actionTimer = new ElapsedTimer();
       this.placementData = new AtomicReference();
       FeatureBoxRenderer renderer = ClientContext.featureBoxRenderer;

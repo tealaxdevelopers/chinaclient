@@ -3,6 +3,7 @@ package dev.tealaxdev.china.pb;
 import dev.tealaxdev.china.client.CNClient;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.exploit.PingBypassModule;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientConfigurationNetworking;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -60,6 +61,7 @@ public final class PbBootstrap {
       }
       try {
          PbServer.startIfConfigured();
+         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> PbServer.stopIfRunning());
       } catch (Throwable failure) {
          CNClient.LOGGER.error("PingBypass server failed", failure);
       }

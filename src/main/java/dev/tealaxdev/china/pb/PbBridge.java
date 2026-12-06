@@ -121,10 +121,14 @@ public final class PbBridge {
       if (connection == null || !connection.isConnected()) {
          return;
       }
-      if (FORWARDED.size() > 8192) {
-         FORWARDED.clear();
+      // size/clear/put must be atomic together: another proxy thread clearing
+      // in between would drop a packet we just marked as forwarded.
+      synchronized (FORWARDED) {
+         if (FORWARDED.size() > 8192) {
+            FORWARDED.clear();
+         }
+         FORWARDED.put(packet, Boolean.TRUE);
       }
-      FORWARDED.put(packet, Boolean.TRUE);
       connection.send(packet);
    }
 

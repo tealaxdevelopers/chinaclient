@@ -1936,8 +1936,19 @@ public class AutoCrystalModule extends Module {
          && !this.spawnFollowupQueued
          && followupAllowed) {
          this.sequentialPlacementTimer.reset();
-         Runnable placementCallback = this::runPlacementCycle;
-         LockUtils.runWithSharedLock(placementCallback);
+         Runnable placementCallback = LockUtils.wrapWithSharedLock(this::runPlacementCycle);
+         // PacketEvent.Receive runs on the Netty thread; the placement cycle
+         // reads the player/inventory and switches container slots, so it has
+         // to run on the client thread.
+         if (ClientAccess.cnclientMinecraft.isSameThread()) {
+            placementCallback.run();
+         } else {
+            ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+               if (!this.isWorldUnavailable()) {
+                  placementCallback.run();
+               }
+            });
+         }
 
          if (this.sequentialSetting.getValue() == AutoCrystalSequentialChoice.STRICT) {
             this.spawnFollowupQueued = true;
@@ -2100,7 +2111,11 @@ public class AutoCrystalModule extends Module {
       Vec3 explosionPosition = Vec3.upFromBottomCenterOf(base, 1.0D);
       Collection damageIgnoredBlocks;
       if (useIgnoredBlocks) {
-         damageIgnoredBlocks = this.ignoredBlocks;
+         // Called from the placement worker too; copy under the same lock the
+         // client thread uses when it repopulates the set.
+         synchronized (this.ignoredBlocks) {
+            damageIgnoredBlocks = new HashSet(this.ignoredBlocks);
+         }
       } else {
          damageIgnoredBlocks = Collections.emptyList();
       }

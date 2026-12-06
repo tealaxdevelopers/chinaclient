@@ -267,7 +267,13 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
                if (!PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
                   Boolean compensate = this.module.compensateSetting.getValue();
                   if (compensate) {
-                     if (this.bounceCooldownTicks == 0) {
+                     // The cooldown only decreases while airborne and collision-free, so it
+                     // sticks at 2 after landing and the held packets would never be released
+                     // until the next flight or module disable (replaying stale positions).
+                     // Grounded with no fall-flying at tick start means bouncing stopped.
+                     boolean bounceStopped = !this.fallFlyingAtTickStart
+                        && ClientAccess.cnclientMinecraft.player.onGround();
+                     if (this.bounceCooldownTicks == 0 || bounceStopped) {
                         this.flushQueuedPackets();
                      }
                   } else {

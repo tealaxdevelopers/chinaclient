@@ -40,12 +40,22 @@ public class CryptoModule extends HudWidgetModule {
    private String formattedPrice;
    private String coinSlug;
 
+   private void runOnClientThread(Runnable action) {
+      if (ClientAccess.cnclientMinecraft.isSameThread()) {
+         action.run();
+      } else {
+         ClientAccess.cnclientMinecraft.execute(action);
+      }
+   }
+
    private void refreshPrice() {
       if (!this.isCoinSymbolValid()) {
-         this.coinSlug = null;
-         this.coinSetting.setValue("UNKNOWN");
-         this.formattedPrice = "0.00";
-         this.priceChangeAnimation.setValue(0.0F);
+         this.runOnClientThread(() -> {
+            this.coinSlug = null;
+            this.coinSetting.setValue("UNKNOWN");
+            this.formattedPrice = "0.00";
+            this.priceChangeAnimation.setValue(0.0F);
+         });
          return;
       }
 
@@ -78,14 +88,17 @@ public class CryptoModule extends HudWidgetModule {
                   }
                   JsonObject quote = quotes.getAsJsonObject(fiatSymbol);
                   this.updateQuotedPrice(quote.get("price").getAsFloat());
-                  this.coinSlug = coin.get("website_slug").getAsString();
+                  String resolvedCoinSlug = coin.get("website_slug").getAsString();
+                  this.runOnClientThread(() -> this.coinSlug = resolvedCoinSlug);
                   return;
                }
             }
 
             if (this.coinSlug == null) {
-               this.formattedPrice = "UNKNOWN";
-               this.priceChangeAnimation.setValue(0.0F);
+               this.runOnClientThread(() -> {
+                  this.formattedPrice = "UNKNOWN";
+                  this.priceChangeAnimation.setValue(0.0F);
+               });
                return;
             }
          } catch (Exception ignoredException) {
@@ -134,11 +147,10 @@ public class CryptoModule extends HudWidgetModule {
       int statusCode = response.statusCode();
 
       if (statusCode != 200) {
-
-         this.formattedPrice = "UNKNOWN";
-         FloatAnimation statusFailureAnimation = this.priceChangeAnimation;
-
-         statusFailureAnimation.setValue(0.0F);
+         this.runOnClientThread(() -> {
+            this.formattedPrice = "UNKNOWN";
+            this.priceChangeAnimation.setValue(0.0F);
+         });
          return null;
       }
 
@@ -148,14 +160,18 @@ public class CryptoModule extends HudWidgetModule {
       JsonObject responseJson = gson.fromJson(responseBody, responseType);
 
       if (!responseJson.has("data") || !responseJson.has("metadata")) {
-         this.formattedPrice = "UNKNOWN";
-         this.priceChangeAnimation.setValue(0.0F);
+         this.runOnClientThread(() -> {
+            this.formattedPrice = "UNKNOWN";
+            this.priceChangeAnimation.setValue(0.0F);
+         });
          return null;
       }
       JsonObject metadata = responseJson.getAsJsonObject("metadata");
       if (metadata.has("error") && !metadata.get("error").isJsonNull()) {
-         this.formattedPrice = "UNKNOWN";
-         this.priceChangeAnimation.setValue(0.0F);
+         this.runOnClientThread(() -> {
+            this.formattedPrice = "UNKNOWN";
+            this.priceChangeAnimation.setValue(0.0F);
+         });
          return null;
       }
       return responseJson.getAsJsonObject("data");
@@ -164,13 +180,15 @@ public class CryptoModule extends HudWidgetModule {
    private void updateQuotedPrice(float quotedPrice) {
       String priceText = "%.2f".formatted(quotedPrice);
       float roundedPrice = Float.parseFloat(priceText);
-      if (!this.formattedPrice.equalsIgnoreCase("0.00")
-         && !this.formattedPrice.equalsIgnoreCase("UNKNOWN")) {
-
-         this.updatePriceChangeAnimation(roundedPrice);
-      }
-
-      this.formattedPrice = priceText;
+      // The animation and formattedPrice are read by the render thread, so the
+      // whole state transition is published atomically on the client thread.
+      this.runOnClientThread(() -> {
+         if (!this.formattedPrice.equalsIgnoreCase("0.00")
+            && !this.formattedPrice.equalsIgnoreCase("UNKNOWN")) {
+            this.updatePriceChangeAnimation(roundedPrice);
+         }
+         this.formattedPrice = priceText;
+      });
    }
 
    private boolean isCoinSymbolValid() {

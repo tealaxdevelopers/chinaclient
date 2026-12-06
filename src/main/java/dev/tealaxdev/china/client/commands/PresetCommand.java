@@ -226,12 +226,12 @@ public final class PresetCommand extends Command {
       PresetUndoAction undoAction = PresetUndoAction.beforeDelete(presetManager, presetName);
       if (presetManager.deletePreset(presetName)) {
          ClientContext.configurationManager.getPresetUndoState().push(undoAction);
+
+         String deletedMessage = "Preset " + String.valueOf(preset.getName()) + " has been deleted.";
+         MutableComponent deletedMessageComponent = Component.literal(deletedMessage);
+
+         ChatUtils.printChat(deletedMessageComponent, ChatUtils.createSignature(-1));
       }
-
-      String deletedMessage = "Preset " + String.valueOf(preset.getName()) + " has been deleted.";
-      MutableComponent deletedMessageComponent = Component.literal(deletedMessage);
-
-      ChatUtils.printChat(deletedMessageComponent, ChatUtils.createSignature(-1));
       return 1;
    }
 

@@ -65,6 +65,10 @@ public class ChatFilterRegistry implements ClientAccess, JsonConfigurable {
    @Override
    public void fromJson(JsonElement json) {
       if (json instanceof JsonObject root && root.has("filters") && root.get("filters") instanceof JsonArray serializedFilters) {
+         // Reload is authoritative: a filter removed from chatfilter.json must not survive.
+         synchronized (this.filters) {
+            this.filters.clear();
+         }
          for (int filterIndex = 0; filterIndex < serializedFilters.size(); filterIndex++) {
             JsonObject filterObject = serializedFilters.get(filterIndex).getAsJsonObject();
             if (filterObject.has("id") && filterObject.has("filter")) {

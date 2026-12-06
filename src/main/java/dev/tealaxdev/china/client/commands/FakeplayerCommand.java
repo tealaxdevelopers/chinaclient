@@ -74,7 +74,7 @@ public final class FakeplayerCommand extends Command {
    private static final KillEffectsModule killEffects;
    private final List recordedFrames = new ArrayList();
    private final ElapsedTimer logoutSpotTimer = new ElapsedTimer();
-   private FakeplayerCommand.SimulatedPlayer fakePlayer;
+   private volatile FakeplayerCommand.SimulatedPlayer fakePlayer;
    private boolean recording;
    private boolean playing;
    private String name;
@@ -697,7 +697,7 @@ public final class FakeplayerCommand extends Command {
    private static final KillEffectsModule killEffects;
    private final List recordedFrames = new ArrayList();
    private final ElapsedTimer logoutSpotTimer = new ElapsedTimer();
-   private FakeplayerCommand.SimulatedPlayer fakePlayer;
+   private volatile FakeplayerCommand.SimulatedPlayer fakePlayer;
    private boolean recording;
    private boolean playing;
    private String name;
@@ -994,6 +994,13 @@ public final class FakeplayerCommand extends Command {
    private void simulateExplosionDamage(
       PacketEvent.Receive event
    ) {
+      // PacketEvent.Receive is dispatched from the Netty channel thread. This
+      // handler reads and mutates the simulated player entity (attributes,
+      // health, hurt animation), which is only safe on the client thread.
+      if (!ClientAccess.cnclientMinecraft.isSameThread()) {
+         ClientAccess.cnclientMinecraft.execute((Runnable)() -> this.simulateExplosionDamage(event));
+         return;
+      }
       if (event.getPacket() instanceof ClientboundLoginPacket) {
          this.fakePlayer = null;
       }

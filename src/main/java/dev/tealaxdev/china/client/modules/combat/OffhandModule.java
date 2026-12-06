@@ -498,6 +498,13 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    @EventHandler
    private void onPacketReceive(PacketEvent.Receive event) {
       if (this.isWorldUnavailable()) return;
+      // PacketEvent.Receive is dispatched from the Netty channel thread. This
+      // handler shrinks live inventory stacks and swaps container slots, so it
+      // has to run on the client thread like the tick-driven offhand logic.
+      if (!ClientAccess.cnclientMinecraft.isSameThread()) {
+         ClientAccess.cnclientMinecraft.execute((Runnable)() -> this.onPacketReceive(event));
+         return;
+      }
       if (event.getPacket() instanceof ClientboundEntityEventPacket entityEventPacket) {
          if (!this.shouldDiscardTotem()) {
             if (this.canUseCurrentMenu()) {

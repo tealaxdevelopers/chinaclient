@@ -14,21 +14,30 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Window.class)
 public class WindowMixin {
+//#if MC_1_21_11
    @Inject(
       method = "<init>",
       at = @At(value = "INVOKE_ASSIGN", target = "Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J", shift = Shift.BEFORE, remap = false)
    )
    private void configureWindowHints(
-//#if MC_1_21_11
       WindowEventHandler eventHandler, ScreenManager screenManager, DisplayData displayData, String preferredFullscreenMode, String title, CallbackInfo callback
-//#else
-      WindowEventHandler eventHandler, DisplayData displayData, String preferredFullscreenMode, String title, GpuBackend backend, CallbackInfo callback
-//#endif
    ) {
       GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_FORWARD_COMPAT, GLFW.GLFW_FALSE);
    }
+//#else
+   @Inject(
+      method = "createGlfwWindow(IILjava/lang/String;JLcom/mojang/blaze3d/systems/GpuBackend;)J",
+      at = @At(value = "INVOKE_ASSIGN", target = "Lorg/lwjgl/glfw/GLFW;glfwCreateWindow(IILjava/lang/CharSequence;JJ)J", shift = Shift.BEFORE, remap = false)
+   )
+   private static void configureWindowHints(
+      int width, int height, String title, long monitor, GpuBackend backend, CallbackInfoReturnable<Long> callback
+   ) {
+      GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_FORWARD_COMPAT, GLFW.GLFW_FALSE);
+   }
+//#endif
 }
 

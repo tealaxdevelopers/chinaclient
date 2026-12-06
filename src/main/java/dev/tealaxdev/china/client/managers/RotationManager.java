@@ -21,6 +21,7 @@ import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.FireworkRocketEntityTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeHandleInventoryMouseClickEvent;
 import dev.tealaxdev.china.client.events.bus.EventBus;
@@ -115,6 +116,13 @@ public final class RotationManager implements ClientAccess {
       this.deferredActions.clear();
 //#else
 //#endif
+   }
+
+   @EventHandler
+   private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // Queued actions target the old connection; replaying them on the next
+      // server would resend stale packets or inventory clicks.
+      this.deferredActions.clear();
    }
 
    public float getPreviousBodyYaw() {
