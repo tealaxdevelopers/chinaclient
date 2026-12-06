@@ -95,6 +95,19 @@ materialize() {
     "$wt/src/main/resources/cnclient.mixins.json"
 }
 
+# unzip is not installed in Git Bash on Windows; fall back to the JDK jar tool.
+read_manifest() {
+  local jarfile="$1" scratch manifest
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -p "$jarfile" fabric.mod.json 2>/dev/null || true
+    return
+  fi
+  scratch="$(mktemp -d "$WORK_DIR/tmp/manifest.XXXXXX")"
+  manifest="$(cd "$scratch" && jar -xf "$jarfile" fabric.mod.json 2>/dev/null && cat fabric.mod.json || true)"
+  rm -rf "$scratch"
+  printf '%s' "$manifest"
+}
+
 build_version() {
   local version="$1" wt jar sources_jar expected_mc expected_java manifest
   wt="$(mktemp -d "$WORK_DIR/worktrees/tmp.XXXXXX")"
@@ -135,7 +148,7 @@ build_version() {
   (cd "$wt" && ./gradlew build -x test --no-daemon)
 
   # A stale fabric.mod.json would produce an unusable jar.
-  manifest="$(unzip -p "$wt/build/libs/$jar" fabric.mod.json 2>/dev/null || true)"
+  manifest="$(read_manifest "$wt/build/libs/$jar")"
   if [ -z "$manifest" ]; then
     echo "MANIFEST CHECK FAILED: fabric.mod.json missing from $jar" >&2
     exit 1

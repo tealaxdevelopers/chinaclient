@@ -1,9 +1,6 @@
 package dev.tealaxdev.china.mixin;
 
-//#if MC_1_21_11
-//#else
 import org.spongepowered.asm.mixin.Unique;
-//#endif
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.RenderUtils;
