@@ -48,9 +48,12 @@ public abstract class CommandSuggestionsMixin implements ClientAccess {
 
          int cursor = this.input.getCursorPosition();
          if (cursor >= 1 && (this.suggestions == null || !this.keepSuggestions)) {
-            this.pendingSuggestions = dispatcher.getCompletionSuggestions(this.currentParse, cursor);
-            this.pendingSuggestions.thenRun(() -> {
-               if (this.pendingSuggestions.isDone()) {
+            CompletableFuture pending = dispatcher.getCompletionSuggestions(this.currentParse, cursor);
+            this.pendingSuggestions = pending;
+            pending.thenRun(() -> {
+               // Check the future this callback belongs to, not the field: a
+               // newer request may have replaced it meanwhile.
+               if (pending.isDone()) {
                   this.showSuggestions(false);
                }
             });

@@ -247,6 +247,7 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 public abstract class CameraMixin {
 //#if MC_1_21_11
 //#else
+   @Unique
    private float cnclient$alignPartialTick;
 
    @Inject(method = "alignWithEntity(F)V", at = @At("HEAD"))

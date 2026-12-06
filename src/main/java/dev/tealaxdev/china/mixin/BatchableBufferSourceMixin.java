@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.Shadow;
 public class BatchableBufferSourceMixin implements BufferSourceCleanup {
    // ImmediatelyFast renamed these fields (dynamicBuffers/activeRenderTypes -> pendingBuffers/activeLayers).
    // aliases keep older IF builds working without a second mixin.
-   @Shadow(remap = false)
+   @Shadow(remap = false, aliases = {"dynamicBuffers"})
    @Final
    protected Map pendingBuffers;
    @Shadow(remap = false, aliases = {"activeRenderTypes"})

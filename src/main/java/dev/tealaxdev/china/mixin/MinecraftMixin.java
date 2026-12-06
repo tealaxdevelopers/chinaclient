@@ -90,6 +90,7 @@ public class MinecraftMixin {
    @Shadow
    @Nullable
    public Screen screen;
+   @Unique
    private static boolean shutdownSaveStarted = false;
 
    @Inject(method = "startAttack", at = @At("HEAD"))

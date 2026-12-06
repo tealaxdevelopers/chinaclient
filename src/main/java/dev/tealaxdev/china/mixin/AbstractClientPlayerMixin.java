@@ -34,6 +34,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(AbstractClientPlayer.class)
 public abstract class AbstractClientPlayerMixin extends Player {
+   @Unique
    private static final Identifier protectedSkinTexture = Identifier.fromNamespaceAndPath(
       "cnclient-mount", "textures/skin_protect.png"
    );

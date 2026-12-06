@@ -482,7 +482,9 @@ public class AbstractContainerScreenMixin implements ClientAccess {
 //#if MC_1_21_11
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ClickType;)V", ordinal = 9)
 //#else
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", ordinal = 9)
+      // 26.1.2: mouseReleased has 7 slotClicked calls (ordinals 0-6); ordinal 6 is
+      // the final PICKUP/QUICK_MOVE call, the one a normal click release reaches.
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", ordinal = 6)
 //#endif
    )
    private void cnclient$swapBundleReleaseButton(Args arguments) {

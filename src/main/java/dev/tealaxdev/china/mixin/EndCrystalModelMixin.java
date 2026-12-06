@@ -12,6 +12,7 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.EndCrystalModel;
 import net.minecraft.client.renderer.entity.state.EndCrystalRenderState;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -43,13 +44,17 @@ public class EndCrystalModelMixin {
    @Unique
    private float updateCrystalAnimationAndGetSpeed(EndCrystalRenderState renderState) {
       Entity entity = EntityRenderStateAccess.getEntity(renderState);
+      if (!(entity instanceof EndCrystal crystalEntity)) {
+         // Render state without a bound entity: keep the vanilla speed.
+         return 1.0F;
+      }
       float speedMultiplier = 1.0F;
-      if (entity.tickCount < 10
+      if (crystalEntity.tickCount < 10
          && cnclient$EndCrystalModelMixin$getAutoCrystalModule().isToggled()
          && (cnclient$EndCrystalModelMixin$getAutoCrystalModule().instantSetting
                .getValue())
             .isEnabled()
-         && ((EndCrystalState)entity).isClientAttacked()) {
+         && ((EndCrystalState)crystalEntity).isClientAttacked()) {
          speedMultiplier *= 1.5F;
       }
 

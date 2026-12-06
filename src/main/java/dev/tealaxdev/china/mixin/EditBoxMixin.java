@@ -30,17 +30,5 @@ public class EditBoxMixin {
    public String cnclient$obfuscateChatPassword(String original) {
       return NoPeekModule.maskForChat((EditBox)(Object)this, original);
    }
-
-   @ModifyExpressionValue(
-//#if MC_1_21_11
-      method = "renderWidget",
-//#else
-      method = "extractWidgetRenderState",
-//#endif
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/EditBox;getValue()Ljava/lang/String;")
-   )
-   public String cnclient$obfuscateChatPasswordGetValue(String original) {
-      return NoPeekModule.maskForChat((EditBox)(Object)this, original);
-   }
 }
 

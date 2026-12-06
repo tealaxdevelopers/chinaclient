@@ -314,29 +314,26 @@ public class GuiMixin {
       }
    }
 
-   @ModifyArgs(
 //#if MC_1_21_11
+   @ModifyArgs(
       method = "renderCameraOverlays",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;renderTextureOverlay(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/resources/Identifier;F)V", ordinal = 0)
-//#else
-      method = "extractCameraOverlays",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractTextureOverlay(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/resources/Identifier;F)V", ordinal = 0)
-//#endif
    )
    private void applyBlindnessOverlayVisibility(Args arguments) {
-//#if MC_1_21_11
       if (noRenderModule.isToggled()
          && noRenderModule.blindnessSetting.getValue()) {
-//#else
-      if (cnclient$GuiMixin$getNoRenderModule().isToggled()
-         && cnclient$GuiMixin$getNoRenderModule().blindnessSetting.getValue()) {
-//#endif
          arguments.set(
             2,
             0.0F
          );
       }
    }
+//#else
+   // 26.1.2 has no blindness texture overlay in Gui: extractTextureOverlay's only
+   // call in extractCameraOverlays renders the equipment camera overlay (pumpkin,
+   // goggles, ...), so modifying it hid the wrong thing. Blindness is fog-based
+   // here and already handled by GameRendererMixin/LevelRendererMixin.
+//#endif
 //#if MC_1_21_11
 //#else
    @Unique

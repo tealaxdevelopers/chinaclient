@@ -868,6 +868,7 @@ public abstract class GameRendererMixin {
 //#else
    private FogRenderer fogRenderer;
 //#endif
+   @Unique
    private boolean pickingFromFreecam = false;
 
 //#if MC_1_21_11
