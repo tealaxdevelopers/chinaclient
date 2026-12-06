@@ -184,12 +184,15 @@ public final class PlayerStateUtils implements ClientAccess {
       if (!hookWasActive) {
          ElytraFlyModule.hook = true;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      boolean fallFlying = player.isFallFlying();
-      if (!hookWasActive) {
-         ElytraFlyModule.hook = false;
+      try {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         return player.isFallFlying();
+      } finally {
+         // Restore the global hook even if the entity call throws.
+         if (!hookWasActive) {
+            ElytraFlyModule.hook = false;
+         }
       }
-      return fallFlying;
    }
 
    public static boolean isLocalLowProfile() {

@@ -52,7 +52,7 @@ public final class BuiltinResourcePack implements PackResources {
 
    @Override
    public Set getNamespaces(PackType packType) {
-      return null;
+      return Set.of();
    }
 
    @Override

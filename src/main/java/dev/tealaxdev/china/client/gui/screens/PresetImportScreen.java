@@ -14,6 +14,7 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.gui.screens.Screen;
@@ -127,9 +128,13 @@ public final class PresetImportScreen extends ClientScreen {
       String fileName = sourcePath.toFile().getName();
 
       try {
-         Files.copy(sourcePath, targetCategory.getDirectory().resolve(fileName));
+         Files.copy(
+            sourcePath,
+            targetCategory.getDirectory().resolve(fileName),
+            StandardCopyOption.REPLACE_EXISTING
+         );
       } catch (IOException copyFailure) {
-         copyFailure.printStackTrace();
+         ClientAccess.logger.warn("Could not import preset {}", fileName, copyFailure);
       }
 
       ClientContext.configurationManager

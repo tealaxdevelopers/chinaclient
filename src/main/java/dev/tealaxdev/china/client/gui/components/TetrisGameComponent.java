@@ -393,6 +393,11 @@ public class TetrisGameComponent extends GridGameComponent {
                      + shiftColumn] = this.getBoardShape(shiftColumn, shiftRow + 1);
                }
             }
+            // The shift copies rows down but never clears the top row; without
+            // this the full top row survives and the next spawn collides.
+            for (int clearColumn = 0; clearColumn < this.gridColumns; clearColumn++) {
+               this.board[(this.gridRows - 1) * this.gridColumns + clearColumn] = TetrisShape.NoShape;
+            }
          }
       }
 

@@ -30,7 +30,11 @@ public final class LanguageTable {
          Map<String, String> targetTranslations = this.translations;
          Charset encoding = StandardCharsets.UTF_8;
          parseInto(targetTranslations, IOUtils.toString(stream, encoding));
-      } catch (Throwable ignoredFailure) {
+      } catch (Exception languageFailure) {
+         // Do not swallow Error (OOM, linkage); a broken language file should
+         // leave the previous table and a diagnostic instead of failing mute.
+         org.slf4j.LoggerFactory.getLogger(LanguageTable.class)
+            .warn("Could not load language table", languageFailure);
       }
    }
 

@@ -209,7 +209,7 @@ public class SelfFillModule extends Module {
             double width = originalBounds.getXsize();
             double height = originalBounds.getYsize();
             double depth = originalBounds.getZsize();
-            AABB placementBounds = new AABB(-width / 2.0D, 0.0D, -height, width / 2.0D, height, depth / 2.0D)
+            AABB placementBounds = new AABB(-width / 2.0D, 0.0D, -depth / 2.0D, width / 2.0D, height, depth / 2.0D)
                .move(placementPosition);
             emptyBoundsPlayer.setBoundingBox(placementBounds);
             try {

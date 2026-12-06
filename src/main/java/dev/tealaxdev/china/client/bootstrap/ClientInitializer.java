@@ -186,9 +186,11 @@ public final class ClientInitializer {
       if (configuration == null) {
          return;
       }
-      this.deferredReloadDone = true;
       CNClient.LOGGER.info("Game registries bound; reloading configuration for deferred custom registries.");
       configuration.load();
+      // Mark done only after a successful reload so a failed load retries on the
+      // next world join instead of being skipped forever.
+      this.deferredReloadDone = true;
    }
 
 //#endif

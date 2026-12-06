@@ -253,8 +253,9 @@ public final class RenderUtils implements ClientAccess {
       );
       poses.scale(0.025F * (float)scale, -0.025F * (float)scale, 1.0F);
       int halfWidth = (int)(width / 2.0F);
+      int halfHeight = (int)(height / 2.0F);
       GuiDrawUtils.drawTexture(
-         poses, texture, -halfWidth, -halfWidth, 0.0F, 0.0F, (int)width, (int)height, (int)width, (int)height, color.hashCode()
+         poses, texture, -halfWidth, -halfHeight, 0.0F, 0.0F, (int)width, (int)height, (int)width, (int)height, color.hashCode()
       );
       getEntityBuffers().endLastBatch();
       poses.popPose();
@@ -744,8 +745,9 @@ public final class RenderUtils implements ClientAccess {
       );
       poses.scale(0.025F * (float)scale, -0.025F * (float)scale, 1.0F);
       int halfWidth = (int)(width / 2.0F);
+      int halfHeight = (int)(height / 2.0F);
       GuiDrawUtils.drawTexture(
-         poses, texture, -halfWidth, -halfWidth, 0.0F, 0.0F, (int)width, (int)height, (int)width, (int)height, color.hashCode()
+         poses, texture, -halfWidth, -halfHeight, 0.0F, 0.0F, (int)width, (int)height, (int)width, (int)height, color.hashCode()
       );
       getEntityBuffers().endLastBatch();
       poses.popPose();

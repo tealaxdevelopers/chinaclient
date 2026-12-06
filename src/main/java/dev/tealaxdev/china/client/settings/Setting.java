@@ -8,8 +8,11 @@ import dev.tealaxdev.china.client.settings.SettingLabelCondition;
 
 import java.util.Objects;
 import java.util.function.Predicate;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 public abstract class Setting<T> extends NamedFeature implements ValueProvider<T>, JsonConfigurable {
+   private static final Logger LOGGER = LoggerFactory.getLogger(Setting.class);
    private T defaultValue;
    public boolean expanded;
    public boolean visibilityDependency;
@@ -219,7 +222,9 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
       if (this.changeCallback != null) {
          try {
             this.changeCallback.run();
-         } catch (Throwable ignoredFailure) {
+         } catch (Throwable failure) {
+            // Keep the client running, but never hide a broken module callback.
+            LOGGER.warn("Change callback failed for setting {}", this.getName(), failure);
          }
       }
    }

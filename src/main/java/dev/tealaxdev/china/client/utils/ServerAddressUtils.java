@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.utils;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import java.net.InetSocketAddress;
 import java.net.SocketAddress;
 import java.util.Locale;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -23,11 +24,16 @@ public final class ServerAddressUtils {
          ClientPacketListener packetListener = ClientAccess.cnclientMinecraft.getConnection();
          Connection connection = packetListener.getConnection();
          SocketAddress remoteAddress = connection.getRemoteAddress();
-         address = remoteAddress.toString();
-
-         int separatorIndex = address.indexOf(':');
-         if (separatorIndex > 0) {
-            address = address.substring(0, separatorIndex);
+         if (remoteAddress instanceof InetSocketAddress inetAddress) {
+            // getHostString() has no leading '/' and no port, and keeps IPv6
+            // literals intact (toString() would split at the first ':').
+            address = inetAddress.getHostString();
+         } else {
+            address = remoteAddress.toString();
+            int separatorIndex = address.lastIndexOf(':');
+            if (separatorIndex > 0) {
+               address = address.substring(0, separatorIndex);
+            }
          }
 
          while (address.endsWith(".")) {

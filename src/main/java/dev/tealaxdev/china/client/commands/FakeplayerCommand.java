@@ -293,11 +293,11 @@ public final class FakeplayerCommand extends Command {
             && this.fakePlayer != null
             && this.playing
             && !this.recordedFrames.isEmpty()) {
+            FakeplayerCommand.Frame frame = (FakeplayerCommand.Frame)this.recordedFrames.get(this.playbackIndex);
             this.playbackIndex = (
                   this.playbackIndex + 1
                )
                % this.recordedFrames.size();
-            FakeplayerCommand.Frame frame = (FakeplayerCommand.Frame)this.recordedFrames.get(this.playbackIndex);
             float framePitch = frame.pitch();
             float frameYaw = frame.yaw();
             Vec3 framePosition = frame.position();
@@ -940,11 +940,11 @@ public final class FakeplayerCommand extends Command {
             && this.fakePlayer != null
             && this.playing
             && !this.recordedFrames.isEmpty()) {
+            FakeplayerCommand.Frame frame = (FakeplayerCommand.Frame)this.recordedFrames.get(this.playbackIndex);
             this.playbackIndex = (
                   this.playbackIndex + 1
                )
                % this.recordedFrames.size();
-            FakeplayerCommand.Frame frame = (FakeplayerCommand.Frame)this.recordedFrames.get(this.playbackIndex);
             float framePitch = frame.pitch();
             float frameYaw = frame.yaw();
             Vec3 framePosition = frame.position();

@@ -74,7 +74,7 @@ public class AutoLogModule extends Module {
    private final Setting<Float> ySetting;
    private final Setting<Boolean> waypointsSetting;
    private final Setting<Float> distanceSetting;
-   private Runnable pendingDisconnect;
+   private volatile Runnable pendingDisconnect;
    private final ElapsedTimer disconnectTimer;
    private long disconnectTimeMillis;
 

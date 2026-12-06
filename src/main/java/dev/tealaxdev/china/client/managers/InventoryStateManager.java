@@ -282,8 +282,7 @@ public final class InventoryStateManager implements ClientAccess {
          }
       }
 
-      if (event.getPacket() instanceof ServerboundContainerClosePacket
-         || event.getPacket() instanceof ClientboundDisconnectPacket) {
+      if (event.getPacket() instanceof ServerboundContainerClosePacket) {
          this.containerOpen = false;
       }
 
@@ -295,10 +294,6 @@ public final class InventoryStateManager implements ClientAccess {
             capturedSlotEventBus.post(slotChangeEvent);
             this.serverSelectedSlot = carriedItemPacket.getSlot();
          }
-      }
-
-      if (event.getPacket() instanceof ClientboundDisconnectPacket) {
-         this.serverSelectedSlot = -1;
       }
    }
 
@@ -366,6 +361,13 @@ public final class InventoryStateManager implements ClientAccess {
 
       if (event.getPacket() instanceof ClientboundContainerClosePacket closePacket) {
          this.containerOpen = false;
+      }
+
+      if (event.getPacket() instanceof ClientboundDisconnectPacket) {
+         // Clientbound packets never reach the send handler; reset here so a
+         // stale open container does not leak into the next session.
+         this.containerOpen = false;
+         this.serverSelectedSlot = -1;
       }
 
       if (event.getPacket() instanceof ClientboundContainerSetContentPacket) {

@@ -19,6 +19,9 @@ public final class CompressionUtils {
          while (!inflater.finished()) {
             int written = inflater.inflate(buffer);
             if (written == 0) {
+               if (inflater.needsInput() || inflater.needsDictionary()) {
+                  throw new IllegalArgumentException("Truncated compressed data");
+               }
                break;
             }
             output.write(buffer, 0, written);

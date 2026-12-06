@@ -991,7 +991,16 @@ public final class WorldStateManager implements ClientAccess {
       Map<BlockPos, GlassUpdateWindow> windows = this.glassUpdateWindows;
       BlockPos immutableWindowPosition = position.immutable();
       long activeUntilMillis = now + activeDurationMillis;
-      windows.putIfAbsent(immutableWindowPosition, new WorldStateManager.GlassUpdateWindow(activeUntilMillis, now + 10000L));
+      // Refresh an existing window instead of keeping its first (stale)
+      // deadline: repeated updates for the same block must extend activity.
+      windows.merge(
+         immutableWindowPosition,
+         new WorldStateManager.GlassUpdateWindow(activeUntilMillis, now + 10000L),
+         (existingWindow, newWindow) -> new WorldStateManager.GlassUpdateWindow(
+            Math.max(existingWindow.activeUntilMillis(), newWindow.activeUntilMillis()),
+            Math.max(existingWindow.expiresAtMillis(), newWindow.expiresAtMillis())
+         )
+      );
    }
 
    private ItemStack resolveHandStack(InteractionHand hand) {

@@ -8,6 +8,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ConnectScreenConnectEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.settings.JsonConfigurable;
 import dev.tealaxdev.china.client.settings.options.PresetCategory;
 
@@ -113,9 +114,11 @@ public final class AutoPresetRegistry implements ClientAccess, JsonConfigurable 
 
    @Override
    public String getConfigName() {
-      Path presetDirectoryName = ConfigurationManager.PRESETS_DIRECTORY.getFileName();
-
-      return presetDirectoryName.resolve("auto.json").toString();
+      // Relative to the config root so the separator matches the platform;
+      // resolving "presets" + "auto.json" as a name breaks on POSIX.
+      return ConfigurationManager.ROOT_DIRECTORY
+         .relativize(ConfigurationManager.PRESETS_DIRECTORY.resolve("auto.json"))
+         .toString();
    }
 
    public boolean removePreset(String server, PresetCategory category) {
@@ -133,6 +136,12 @@ public final class AutoPresetRegistry implements ClientAccess, JsonConfigurable 
       AutoPresetServerEntry settings = (AutoPresetServerEntry)this.serverSettings.computeIfAbsent(server, (Function<String, AutoPresetServerEntry>)ignoredServer -> new AutoPresetServerEntry(server));
 
       settings.getPresets().put(category, presetName);
+   }
+
+   @EventHandler
+   public void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // Allow the same server to re-apply its preset on the next connection.
+      this.lastServer = null;
    }
 
    @EventHandler

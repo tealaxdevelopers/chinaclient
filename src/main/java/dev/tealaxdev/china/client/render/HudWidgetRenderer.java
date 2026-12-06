@@ -36,7 +36,7 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
    private int verticalDirection;
    private float[] dimensions = new float[2];
    private boolean selected;
-   private long hoverStartMillis;
+   private long hoverStartMillis = -1L;
 
    @Override
    public int getHeight() {

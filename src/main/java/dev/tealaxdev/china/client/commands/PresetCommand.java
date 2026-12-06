@@ -197,18 +197,22 @@ public final class PresetCommand extends Command {
       PresetRegistry presetManager = PresetCategoryArgument.getManager(context, "category");
       PresetUndoAction undoAction = PresetUndoAction.beforeSave(presetManager, presetName);
 
+      boolean saved = false;
       try {
 
          presetManager.savePreset(presetName);
          ClientContext.configurationManager.getPresetUndoState().push(undoAction);
+         saved = true;
       } catch (IOException saveFailure) {
          saveFailure.printStackTrace();
       }
 
-      String savedMessage = "Preset " + String.valueOf(presetName) + " has been saved.";
-      MutableComponent savedMessageComponent = Component.literal(savedMessage);
+      if (saved) {
+         String savedMessage = "Preset " + String.valueOf(presetName) + " has been saved.";
+         MutableComponent savedMessageComponent = Component.literal(savedMessage);
 
-      ChatUtils.printChat(savedMessageComponent, ChatUtils.createSignature(-1));
+         ChatUtils.printChat(savedMessageComponent, ChatUtils.createSignature(-1));
+      }
       return 1;
    }
 

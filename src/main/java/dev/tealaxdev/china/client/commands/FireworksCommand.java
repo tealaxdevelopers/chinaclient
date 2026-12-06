@@ -82,14 +82,19 @@ public final class FireworksCommand extends Command {
          if (useInventorySwap) {
             int menuSlot = InventoryUtils.toMenuSlot(rocketSlot);
             InventoryUtils.swapIntoSelectedSlot(menuSlot);
-            useRocket.run();
-
-            menuSlot = InventoryUtils.toMenuSlot(rocketSlot);
-            InventoryUtils.swapIntoSelectedSlot(menuSlot);
+            try {
+               useRocket.run();
+            } finally {
+               // Restore the hotbar even when using the rocket fails.
+               InventoryUtils.swapIntoSelectedSlot(InventoryUtils.toMenuSlot(rocketSlot));
+            }
          } else {
             InventoryUtils.selectHotbarSlot(rocketSlot);
-            useRocket.run();
-            InventoryUtils.selectHotbarSlot(selectedSlot);
+            try {
+               useRocket.run();
+            } finally {
+               InventoryUtils.selectHotbarSlot(selectedSlot);
+            }
          }
       }
    }

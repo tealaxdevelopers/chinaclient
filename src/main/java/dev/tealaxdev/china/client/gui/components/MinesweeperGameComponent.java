@@ -550,7 +550,7 @@ public class MinesweeperGameComponent extends GridGameComponent {
    private boolean hasWon() {
       for (MinesweeperCell[] row : this.board) {
          for (MinesweeperCell cell : row) {
-            if (cell.state == MinesweeperCellState.COVERED
+            if (cell.state != MinesweeperCellState.OPEN
                && cell.content != MinesweeperCellContent.BOMB) {
                return false;
             }

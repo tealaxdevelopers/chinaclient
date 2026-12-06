@@ -23,11 +23,11 @@ public final class CoordsCommand extends Command {
       }
 
       LocalPlayer playerForX = ClientAccess.cnclientMinecraft.player;
-      int x = (int)playerForX.getX();
+      int x = (int)Math.floor(playerForX.getX());
       LocalPlayer playerForY = ClientAccess.cnclientMinecraft.player;
-      int y = (int)playerForY.getY();
+      int y = (int)Math.floor(playerForY.getY());
       LocalPlayer playerForZ = ClientAccess.cnclientMinecraft.player;
-      int z = (int)playerForZ.getZ();
+      int z = (int)Math.floor(playerForZ.getZ());
 
       DimensionType dimension = WorldUtils.getDimension();
       String dimensionName = dimension.getDisplayName();

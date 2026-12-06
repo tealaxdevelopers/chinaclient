@@ -208,8 +208,12 @@ public class NukerModule extends Module {
          }
          this.internalMining = true;
 
-         this.mineBlock(candidatePos);
-         this.internalMining = false;
+         try {
+            this.mineBlock(candidatePos);
+         } finally {
+            // A throw inside mining must not leave the hook disabled forever.
+            this.internalMining = false;
+         }
          delayTimerWork = this.delayTimer;
 
          delayTimerWork.reset();
@@ -354,6 +358,11 @@ public class NukerModule extends Module {
             bestSlot = hotbarSlot;
          }
 
+      }
+
+      if (bestSlot < 0) {
+         // ItemSaver filtered out every hotbar stack; there is no tool to use.
+         return;
       }
 
       this.lastMinedPos = blockPos;

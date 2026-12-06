@@ -108,6 +108,9 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    ) {
       int entityId = event.getEntityId();
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return;
+      }
 
       if (entityId == player.getId() && this.shouldCancelVelocity()) {
          Vec3 incomingVelocity = event.getVelocity();

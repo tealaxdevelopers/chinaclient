@@ -19,7 +19,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BiFunction;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.PlayerInfo;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundEntityEventPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoRemovePacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket;
@@ -49,8 +48,9 @@ public final class TotemPopTracker implements ClientAccess {
          Player player = (Player)players.next();
          if (player != null) {
             if (!(EntityUtils.getHealthWithAbsorption(player) > 0.0F)) {
-               Component playerName = player.getName();
-               String name = playerName.getString();
+               // popCounts is keyed by the GameProfile name (see onPacketReceive);
+               // the display name may carry server prefixes and would never match.
+               String name = player.getGameProfile().name();
                if (this.popCounts.containsKey(name)) {
                   int count = (Integer)this.popCounts.get(name);
                   this.popCounts.remove(name);
@@ -129,7 +129,12 @@ public final class TotemPopTracker implements ClientAccess {
 
             while (removedProfiles.hasNext()) {
                UUID removedId = (UUID)removedProfiles.next();
-               ClientPacketListener listener = ClientAccess.cnclientMinecraft.player.connection;
+               ClientPacketListener listener = ClientAccess.cnclientMinecraft.player == null
+                  ? null
+                  : ClientAccess.cnclientMinecraft.player.connection;
+               if (listener == null) {
+                  continue;
+               }
                PlayerInfo playerInfo = listener.getPlayerInfo(removedId);
                if (playerInfo != null) {
                   Map removedDisconnectTimes = this.disconnectTimes;

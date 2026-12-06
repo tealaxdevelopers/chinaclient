@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.function.BiPredicate;
 import java.util.regex.Pattern;
+import java.util.regex.PatternSyntaxException;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
 import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AfterInit;
 import net.fabricmc.fabric.api.client.screen.v1.Screens;
@@ -106,8 +107,14 @@ public class ChestSearchController {
       }
       if (query.length() >= 3 && query.startsWith("/") && query.endsWith("/")) {
          query = query.substring(1, query.length() - 1);
-         Pattern searchPattern = Pattern.compile(query);
-         predicate = (candidate, expression) -> searchPattern.matcher(candidate).find();
+         try {
+            Pattern searchPattern = Pattern.compile(query);
+            predicate = (candidate, expression) -> searchPattern.matcher(candidate).find();
+         } catch (PatternSyntaxException invalidPattern) {
+            // Half-typed or malformed regex must not throw on every slot during
+            // render; degrade to a literal substring match until it parses.
+            predicate = String::contains;
+         }
       }
       ItemEnchantments storedEnchantments = stack.get(DataComponents.STORED_ENCHANTMENTS);
       if (storedEnchantments != null) {

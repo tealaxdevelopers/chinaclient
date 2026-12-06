@@ -202,6 +202,10 @@ public final class WorldUtils implements ClientAccess {
       if (hardness == -1.0F) {
          return 0.0;
       }
+      if (hardness == 0.0F) {
+         // Instantly breakable block: 0 would make the progress Infinity.
+         return 1.0;
+      }
       double damagePerHardness = getMiningSpeed(stack, state, onGround) / hardness;
       if (state.requiresCorrectToolForDrops() && !stack.isCorrectToolForDrops(state)) {
          return damagePerHardness / (100);
@@ -527,6 +531,12 @@ public final class WorldUtils implements ClientAccess {
                closestOrigin = origin;
             }
          }
+      }
+      if (closestOrigin == null) {
+         // Ender dragon without loaded parts (or an empty sample list) would
+         // otherwise hand a null origin to the aura aiming code.
+         closestOrigin = basePosition;
+         minimumDistance = distanceToBounds(basePosition, entityBounds);
       }
       return new WorldUtils.EntityRange(minimumDistance, closestOrigin);
    }

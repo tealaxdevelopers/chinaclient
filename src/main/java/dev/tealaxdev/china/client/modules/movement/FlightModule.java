@@ -4,6 +4,7 @@ package dev.tealaxdev.china.client.modules.movement;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.events.LocalPlayerMoveEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.utils.movement.MovementPhysics;
@@ -238,6 +239,10 @@ public class FlightModule extends Module {
          public void handleSendPosition(
             FlightModule module, LocalPlayerSendPositionEvent event
          ) {
+            if (event.getStage() != EventStage.Pre) {
+               // SendPosition is posted twice per tick; the impulse must not double.
+               return;
+            }
             Input jumpInput = ClientAccess.cnclientMinecraft.player.input.keyPresses;
             if (jumpInput.jump()) {
                ClientAccess.cnclientMinecraft.player.setDeltaMovement(ClientAccess.cnclientMinecraft.player.getDeltaMovement().add(0.0, module.computeFlightSpeed() * 0.1, 0.0));

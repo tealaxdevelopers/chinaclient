@@ -102,7 +102,15 @@ public final class EnchantmentUtils implements ClientAccess {
 
    public static Holder getHolder(ResourceKey enchantment) {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      return (Holder)level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(enchantment.identifier()).orElse(null);
+      if (level == null || enchantment == null) {
+         return null;
+      }
+      try {
+         return (Holder)level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).get(enchantment.identifier()).orElse(null);
+      } catch (RuntimeException unavailableRegistry) {
+         // Enchantment registry is not available yet (e.g. very early init).
+         return null;
+      }
    }
 
    public static Holder getHolder(String name) {

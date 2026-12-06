@@ -40,6 +40,7 @@ import net.minecraft.world.level.saveddata.maps.MapItemSavedData;
 
 public final class MapDataCache implements ClientAccess {
    public static final MapId MISSING_MAP_ID = new MapId(-1);
+   private static final int MAX_MAP_ENTRIES = 4096;
    private final ElapsedTimer saveTimer = new ElapsedTimer();
    private final Map<String, MapItemSavedData> mapDataByName = Collections.synchronizedMap(new HashMap<>());
    private String serverAddress = null;
@@ -60,12 +61,16 @@ public final class MapDataCache implements ClientAccess {
          byte[] fileBytes = FileUtils.readBytes(filePath);
          decodedBytes = CompressionUtils.inflate(fileBytes);
       } catch (Exception decodeFailure) {
+         ClientAccess.logger.warn("Could not decode map cache for {}", address, decodeFailure);
          return;
       }
 
       ByteArrayInputStream byteInput = new ByteArrayInputStream(decodedBytes);
       try (DataInputStream input = new DataInputStream(byteInput)) {
          int entryCount = input.readInt();
+         if (entryCount < 0 || entryCount > MAX_MAP_ENTRIES) {
+            throw new IllegalStateException("Invalid map cache entry count: " + entryCount);
+         }
          for (int entryIndex = 0; entryIndex < entryCount; entryIndex++) {
             String name = input.readUTF();
             byte scale = input.readByte();
@@ -79,7 +84,9 @@ public final class MapDataCache implements ClientAccess {
             this.mapDataByName.put(name, mapData);
          }
       } catch (Exception loadFailure) {
-         loadFailure.printStackTrace();
+         // A truncated/corrupt cache must not leave half-loaded maps behind.
+         this.mapDataByName.clear();
+         ClientAccess.logger.warn("Could not load map data for {}", address, loadFailure);
       }
    }
 

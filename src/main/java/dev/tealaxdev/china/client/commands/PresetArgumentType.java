@@ -70,7 +70,8 @@ public class PresetArgumentType implements ArgumentType {
             CompletableFuture suggestionsFuture = SharedSuggestionProvider.suggest(presetNames, builder);
             return (Suggestions)suggestionsFuture.get();
          } catch (Exception ignoredSuggestionFailure) {
-            return null;
+            // Never complete with null; Brigadier expects a Suggestions value.
+            return builder.build();
          }
       };
       return CompletableFuture.supplyAsync(suggestionsSupplier);

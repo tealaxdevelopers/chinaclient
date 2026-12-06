@@ -7,6 +7,7 @@ import dev.tealaxdev.china.client.events.EventHandler;
 
 import java.util.Iterator;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Executors;
 import java.util.function.BiConsumer;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -23,7 +24,7 @@ public class ChunkScanner implements ClientAccess {
    private final BiConsumer chunkLoadCallback;
    private final BiConsumer chunkUnloadCallback;
    private final BiConsumer blockUpdateCallback;
-   private ExecutorService executor;
+   private volatile ExecutorService executor;
 
    public void start() {
 //#if MC_1_21_11
@@ -168,10 +169,17 @@ public class ChunkScanner implements ClientAccess {
    }
 
    private void dispatch(Runnable action) {
-      if (this.workerCount == 0 || this.executor == null) {
+      ExecutorService executorSnapshot = this.executor;
+      if (this.workerCount == 0 || executorSnapshot == null) {
          action.run();
-      } else {
-         this.executor.execute(action);
+         return;
+      }
+      try {
+         executorSnapshot.execute(action);
+      } catch (RejectedExecutionException rejected) {
+         // stop()/restartExecutor() shut the pool down between the check and
+         // the submit; the scan is over, so dropping the callback is safe.
+         ClientAccess.logger.debug("Chunk scanner task rejected after shutdown", rejected);
       }
    }
 

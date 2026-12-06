@@ -68,13 +68,21 @@ public final class FileUtils {
             Files.createDirectories(parent);
          }
          Path temporaryPath = path.resolveSibling(path.getFileName() + ".tmp");
-         try (FileOutputStream output = new FileOutputStream(temporaryPath.toFile())) {
-            output.write(bytes);
-         }
          try {
-            Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
-         } catch (AtomicMoveNotSupportedException fallback) {
-            Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING);
+            try (FileOutputStream output = new FileOutputStream(temporaryPath.toFile())) {
+               output.write(bytes);
+            }
+            try {
+               Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (AtomicMoveNotSupportedException fallback) {
+               Files.move(temporaryPath, path, StandardCopyOption.REPLACE_EXISTING);
+            }
+         } finally {
+            try {
+               Files.deleteIfExists(temporaryPath);
+            } catch (IOException cleanupFailure) {
+               // Keep the original failure; a leftover .tmp file is harmless.
+            }
          }
       }
    }

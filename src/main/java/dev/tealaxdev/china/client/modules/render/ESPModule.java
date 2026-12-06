@@ -409,6 +409,7 @@ public class ESPModule extends Module {
       for (ESPItemGroup group : itemGroups) {
          if (group.tryAddItem(itemEntity)) {
             addedToGroup = true;
+            break;
          }
       }
       if (!addedToGroup) {
@@ -1185,6 +1186,7 @@ public class ESPModule extends Module {
       for (ESPItemGroup group : itemGroups) {
          if (group.tryAddItem(itemEntity)) {
             addedToGroup = true;
+            break;
          }
       }
       if (!addedToGroup) {

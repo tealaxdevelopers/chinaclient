@@ -177,6 +177,8 @@ public class MinecraftMixin {
 
    @Inject(method = "tick", at = @At("HEAD"))
    private void postMinecraftTick(CallbackInfo callback) {
+      // Singleton event: a cancel from one tick must not stick for every later tick.
+      MinecraftTickEvent.INSTANCE.resetCancellation();
       ClientAccess.eventBus
          .post(
             MinecraftTickEvent.INSTANCE

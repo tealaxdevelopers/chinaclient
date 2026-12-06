@@ -343,13 +343,21 @@ public final class EntityChamsRenderer implements ClientAccess {
       double renderX = x + renderOffset.x();
       double renderY = y + renderOffset.y();
       double renderZ = z + renderOffset.z();
-      poses.pushPose();
-      poses.translate(renderX, renderY, renderZ);
-      renderer.submit(renderState, poses, submitNodes, cameraState);
-      poses.popPose();
-      featureDispatcher.renderAllFeatures();
-      submitNodes.endFrame();
-      renderingEntity = false;
+      try {
+         poses.pushPose();
+         try {
+            poses.translate(renderX, renderY, renderZ);
+            renderer.submit(renderState, poses, submitNodes, cameraState);
+         } finally {
+            poses.popPose();
+         }
+         featureDispatcher.renderAllFeatures();
+         submitNodes.endFrame();
+      } finally {
+         // A renderer/feature failure must not keep hiding model parts for
+         // every later entity in the session.
+         renderingEntity = false;
+      }
    }
 
    public static void drawMeshes(RenderType fillType, RenderType outlineType) {

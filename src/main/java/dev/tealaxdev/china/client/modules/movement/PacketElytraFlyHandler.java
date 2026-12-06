@@ -58,6 +58,7 @@ public class PacketElytraFlyHandler extends ElytraFlyModeHandler {
          && this.idleMovementTimer.hasElapsed(2500L)) {
          double radians = Math.toRadians(ClientAccess.cnclientMinecraft.player.tickCount % FULL_TURN_DEGREES);
          event.setHorizontalVelocity(Math.sin(radians) * 0.03D, Math.cos(radians) * 0.03D);
+         this.idleMovementTimer.reset();
          return;
       }
       if (MovementPhysics.isLocalPlayerMoving()) {

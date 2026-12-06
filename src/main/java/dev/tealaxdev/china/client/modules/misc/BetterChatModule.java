@@ -298,7 +298,11 @@ public class BetterChatModule extends Module {
       }
 
       String message = command.substring(parts[0].length()).trim();
-      return this.replyCommand + " " + this.replyTarget + (message.isEmpty() ? "" : " " + message);
+      if (message.isEmpty()) {
+         // Bare "/r" must not become an incomplete "msg <target>" command.
+         return command;
+      }
+      return this.replyCommand + " " + this.replyTarget + " " + message;
    }
 
 //#endif

@@ -374,6 +374,10 @@ public final class FontRenderer implements ClientAccess {
          result.append(capitalize(word));
          result.append(" ");
       }
+      if (result.length() == 0) {
+         // " ".split(" ") is empty; truncating below would go out of bounds.
+         return "";
+      }
 //#if MC_1_21_11
 
       result.deleteCharAt(Math.max(result.length() - 1, 0));

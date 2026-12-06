@@ -102,13 +102,15 @@ public final class RaycastUtils implements ClientAccess {
 
    public static HitResult raycastWithEntityTrace(LocalPlayer player) {
       ReachModule.setNoEntityTraceSuppressed(true);
-      float partialTick = RenderUtils.getPartialTick();
-
-      Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
-
-      HitResult hitResult = player.raycastHitResult(partialTick, cameraEntity);
-      ReachModule.setNoEntityTraceSuppressed(false);
-      return hitResult;
+      try {
+         float partialTick = RenderUtils.getPartialTick();
+         Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
+         return player.raycastHitResult(partialTick, cameraEntity);
+      } finally {
+         // A failed raycast must not leave entity tracing suppressed for the
+         // whole session.
+         ReachModule.setNoEntityTraceSuppressed(false);
+      }
    }
 
    public static int getGroundDistance() {

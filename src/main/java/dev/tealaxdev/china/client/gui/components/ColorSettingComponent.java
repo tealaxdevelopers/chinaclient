@@ -266,7 +266,11 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
       this.updateControls(mouseX, mouseY);
       this.controls.forEach(control -> control.render(poses, mouseX, mouseY));
       Color value = ColorUtils.withAlpha(selectedColor, this.setting.opaqueColor ? 255 : alpha);
-      this.setting.setValue(value);
+      // Setting compares by reference, so writing a fresh Color every frame
+      // would fire the change callback (and config churn) continuously.
+      if (!value.equals(this.setting.getValue())) {
+         this.setting.setValue(value);
+      }
       if (((ColorSetting)this.setting).isRainbow()) {
          Color displayed = this.setting.getValue();
          this.hsb[0] = Color.RGBtoHSB(displayed.getRed(), displayed.getGreen(), displayed.getBlue(), null)[0];

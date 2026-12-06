@@ -51,8 +51,9 @@ public final class BlockBreakTracker implements ClientAccess {
          ItemStack pickaxe = miningPickaxe;
          ResourceKey efficiency = Enchantments.EFFICIENCY;
          Holder enchantment = EnchantmentUtils.getHolder(efficiency);
-
-         pickaxe.enchant(enchantment, 5);
+         if (enchantment != null) {
+            pickaxe.enchant(enchantment, 5);
+         }
       }
 
       return miningPickaxe;

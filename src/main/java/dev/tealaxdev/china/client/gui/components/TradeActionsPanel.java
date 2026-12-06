@@ -53,6 +53,10 @@ public class TradeActionsPanel extends Panel implements ClientAccess {
                .equals(this.trade.getName())
          ))
          .orElse(null);
+      if (registeredTrade == null) {
+         // The trade was deleted or renamed since this panel was built.
+         return;
+      }
       TradeEditorScreen editorScreen = new TradeEditorScreen(registeredTrade);
       editorScreen.setParentScreen(
          this.managerScreen

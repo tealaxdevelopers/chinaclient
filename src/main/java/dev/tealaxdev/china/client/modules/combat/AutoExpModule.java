@@ -317,7 +317,7 @@ public class AutoExpModule extends Module {
    private boolean shouldPauseMending() {
       if (!this.airSetting.getValue()) {
          HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
-         if (hitResult.getType() == Type.MISS) {
+         if (hitResult == null || hitResult.getType() == Type.MISS) {
             return true;
          }
 

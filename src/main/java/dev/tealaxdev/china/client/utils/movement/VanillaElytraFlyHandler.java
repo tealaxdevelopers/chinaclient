@@ -211,15 +211,19 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
          );
          if (fireworkSlot.isFound()) {
             InventoryUtils.swapTo(fireworkSlot);
-            InteractionHand useHand = fireworkSlot.hand();
-            gameMode.useItem(player, useHand);
-            SwingAction swingAction = SwingAction.INTERACT;
-            InteractionHand swingHand = InteractionHand.MAIN_HAND;
-            SwingInteractionManager swingManager = ClientContext.swingManager;
-            if (swingManager != null) {
-               swingManager.swingPacket(swingHand, swingAction);
+            try {
+               InteractionHand useHand = fireworkSlot.hand();
+               gameMode.useItem(player, useHand);
+               SwingAction swingAction = SwingAction.INTERACT;
+               InteractionHand swingHand = InteractionHand.MAIN_HAND;
+               SwingInteractionManager swingManager = ClientContext.swingManager;
+               if (swingManager != null) {
+                  swingManager.swingPacket(swingHand, swingAction);
+               }
+            } finally {
+               // Never leave the hotbar on the firework slot when useItem fails.
+               InventoryUtils.swapBack(selectedSlot, fireworkSlot);
             }
-            InventoryUtils.swapBack(selectedSlot, fireworkSlot);
             ElapsedTimer useTimer = this.lastUseTimer;
 
             useTimer.reset();

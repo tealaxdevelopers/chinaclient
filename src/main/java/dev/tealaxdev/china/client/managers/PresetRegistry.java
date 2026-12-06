@@ -38,7 +38,9 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
             if (presetName.equalsIgnoreCase(name)) {
                PresetCategory category = this.category;
                JsonObject contents = preset.contents();
-               category.fromJson(contents);
+               // fromJson strips keys from the object it receives; applying the
+               // live preset contents twice would lose settings permanently.
+               category.fromJson(contents.deepCopy());
                return true;
             }
          }
@@ -204,13 +206,14 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
 
    public void loadPresets() {
       synchronized (this.getRegistry()) {
+         File directoryFile = this.directory.toFile();
+         File[] files = directoryFile.listFiles();
+         if (files == null) {
+            // Keep the in-memory presets when the directory cannot be read.
+            return;
+         }
          this.entries.clear();
          try {
-            File directoryFile = this.directory.toFile();
-            File[] files = directoryFile.listFiles();
-            if (files == null) {
-               return;
-            }
             for (File file : files) {
                String fileName = file.getName();
                if (fileName.endsWith(".json") && file.length() > 0L) {

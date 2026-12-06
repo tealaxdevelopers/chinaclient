@@ -221,11 +221,24 @@ public class SnakeGameComponent extends GridGameComponent {
       IntPair candidate = this.segments
          .getFirst();
 
-      while (this.segments.contains(candidate)) {
+      int attemptsLeft = this.gridColumns * this.gridRows;
+      while (this.segments.contains(candidate) && attemptsLeft-- > 0) {
          candidate = new IntPair(
             (int)(Math.random() * this.gridColumns),
             (int)(Math.random() * this.gridRows)
          );
+      }
+      if (this.segments.contains(candidate)) {
+         // Board is (almost) full: random retries can never succeed, so scan
+         // for the first free cell instead of freezing the client.
+         for (int row = 0; row < this.gridRows; row++) {
+            for (int column = 0; column < this.gridColumns; column++) {
+               IntPair cell = new IntPair(column, row);
+               if (!this.segments.contains(cell)) {
+                  return cell;
+               }
+            }
+         }
       }
 
       return candidate;

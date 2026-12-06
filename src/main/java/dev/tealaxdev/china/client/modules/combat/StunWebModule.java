@@ -76,7 +76,7 @@ public class StunWebModule extends Module {
          webPosition.getCenter(),
          placementFace,
          false,
-         InteractionHand.MAIN_HAND,
+         webSlot.hand(),
          webSlot.getStack()
       );
       InventoryUtils.swapBack(previousSlot, webSlot);

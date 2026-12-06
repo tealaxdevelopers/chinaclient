@@ -124,6 +124,11 @@ public class LegitCrystalModule extends Module {
 
    @EventHandler
    private void onPacketSend(PacketEvent.Send event) {
+      if (event.isCancelled()) {
+         // The packet will not reach the server; do not update client-side
+         // placement/removal state as if it had.
+         return;
+      }
       if (event.getPacket() instanceof ServerboundUseItemOnPacket useItem) {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
 

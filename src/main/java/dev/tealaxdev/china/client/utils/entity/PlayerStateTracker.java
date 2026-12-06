@@ -132,8 +132,11 @@ public final class PlayerStateTracker implements ClientAccess {
       PlayerStateTracker tracker = ClientContext.playerStateTracker;
       if (!tracker.isSneaking()) {
          this.setSneaking(true);
-         action.run();
-         this.setSneaking(false);
+         try {
+            action.run();
+         } finally {
+            this.setSneaking(false);
+         }
       } else {
          action.run();
       }
@@ -152,8 +155,11 @@ public final class PlayerStateTracker implements ClientAccess {
       PlayerStateTracker tracker = ClientContext.playerStateTracker;
       if (tracker.isSneaking()) {
          this.setSneaking(false);
-         action.run();
-         this.setSneaking(true);
+         try {
+            action.run();
+         } finally {
+            this.setSneaking(true);
+         }
       } else {
          action.run();
       }

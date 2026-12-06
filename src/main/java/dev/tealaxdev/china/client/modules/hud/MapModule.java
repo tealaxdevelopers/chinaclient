@@ -301,8 +301,11 @@ public class MapModule extends HudWidgetModule {
             (int)widgetSize[0],
             (int)widgetSize[1]
          );
-         GuiDrawUtils.flush();
-         ScissorStack.pop();
+         try {
+            GuiDrawUtils.flush();
+         } finally {
+            ScissorStack.pop();
+         }
          this.renderPointer(poses, centerX, centerY);
       }
    }

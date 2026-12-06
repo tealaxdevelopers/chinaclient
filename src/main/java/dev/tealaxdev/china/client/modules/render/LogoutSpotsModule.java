@@ -251,6 +251,10 @@ public class LogoutSpotsModule extends Module {
    @EventHandler
    private void onClientLevelRemoveEntityEvent(ClientLevelRemoveEntityEvent event) {
       ClientLevel capturedLevel = ClientAccess.cnclientMinecraft.level;
+      if (capturedLevel == null) {
+         // Entity removal also fires while the level is being torn down.
+         return;
+      }
       int entityId = event.getId();
       if (capturedLevel.getEntity(entityId) instanceof Player removedPlayer) {
          if (removedPlayer instanceof FakeplayerCommand.SimulatedPlayer) {

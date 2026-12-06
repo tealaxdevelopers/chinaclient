@@ -221,8 +221,10 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
       }
       String updatedPrefix = prefix.substring(0, 1);
       commandPrefix = updatedPrefix;
-      Setting<String> prefixSetting = settingsModule.prefixSetting;
-      prefixSetting.setValue(updatedPrefix);
+      if (settingsModule != null) {
+         Setting<String> prefixSetting = settingsModule.prefixSetting;
+         prefixSetting.setValue(updatedPrefix);
+      }
    }
 
    public boolean registerCommand(Command command) {
@@ -496,8 +498,10 @@ this.registerCommand(new dev.tealaxdev.china.client.commands.IgnoresCommand());
       }
       String updatedPrefix = prefix.substring(0, 1);
       commandPrefix = updatedPrefix;
-      Setting<String> prefixSetting = settingsModule.prefixSetting;
-      prefixSetting.setValue(updatedPrefix);
+      if (settingsModule != null) {
+         Setting<String> prefixSetting = settingsModule.prefixSetting;
+         prefixSetting.setValue(updatedPrefix);
+      }
    }
 
    public boolean registerCommand(Command command) {

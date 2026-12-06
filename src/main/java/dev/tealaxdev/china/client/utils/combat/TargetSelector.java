@@ -43,8 +43,15 @@ public final class TargetSelector implements ClientAccess {
    private Predicate<Entity> predicate;
 
    public TargetSelector() {
-      LocalPlayer comparatorPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
-      this.comparator = Comparator.comparing(comparatorPlayerSnapshot::distanceToSqr);
+      // Resolve the local player at compare time: the constructor can run while
+      // no world is joined, and the player instance changes on respawn.
+      this.comparator = (first, second) -> {
+         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         if (player == null) {
+            return 0;
+         }
+         return Double.compare(player.distanceToSqr(first), player.distanceToSqr(second));
+      };
    }
 
    public Entity select() {

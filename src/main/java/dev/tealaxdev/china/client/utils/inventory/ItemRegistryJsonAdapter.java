@@ -26,6 +26,11 @@ public abstract class ItemRegistryJsonAdapter implements JsonDeserializer<Object
 
    @Override
    public Object deserialize(JsonElement json, Type targetType, JsonDeserializationContext context) {
+      // serialize() writes JsonNull for items missing from the registry; reading
+      // that back must not throw. null means "no item" to the settings layer.
+      if (json == null || json.isJsonNull()) {
+         return null;
+      }
       String serializedIdentifier = json.getAsString();
       return this.resolveItem(serializedIdentifier);
    }

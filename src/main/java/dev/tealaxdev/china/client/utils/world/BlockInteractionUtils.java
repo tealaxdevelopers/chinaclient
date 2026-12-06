@@ -378,20 +378,25 @@ public final class BlockInteractionUtils implements ClientAccess {
          ClientContext.playerStateTracker.setSneaking(true);
       }
 
-      isPlacingBlock = true;
       MultiPlayerGameMode gameModeSnapshot = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
       BlockHitResult hitResultSnapshot = new BlockHitResult(hitPosition, placingInAir ? direction : direction.getOpposite(), neighborSnapshot, false);
-      InteractionResult result = gameModeSnapshot.useItemOn(playerSnapshot, hand, hitResultSnapshot);
-      isPlacingBlock = false;
+      InteractionResult result;
+      isPlacingBlock = true;
+      try {
+         result = gameModeSnapshot.useItemOn(playerSnapshot, hand, hitResultSnapshot);
+      } finally {
+         // useItemOn can throw (packet serialization, mod hooks); never leave the
+         // client sneak-locked or isPlacingBlock stuck true for every later module.
+         isPlacingBlock = false;
+         if (requiresSneak) {
+            ClientContext.playerStateTracker.setSneaking(false);
+         }
+      }
       if (result instanceof Success success) {
          if (success.swingSource() == SwingSource.CLIENT) {
             ClientAccess.cnclientMinecraft.player.swing(hand);
          }
-      }
-
-      if (requiresSneak) {
-         ClientContext.playerStateTracker.setSneaking(false);
       }
 
       return true;
@@ -682,7 +687,11 @@ public final class BlockInteractionUtils implements ClientAccess {
    public static boolean placeBlockIgnoringCrystals(
       BlockPos position, Vec3 hitPosition, Direction direction, boolean airPlace, InteractionHand hand
    ) {
-      return placeBlockIgnoringCrystals(position, hitPosition, direction, airPlace, hand, ClientAccess.cnclientMinecraft.player.getItemInHand(hand));
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
+      return placeBlockIgnoringCrystals(position, hitPosition, direction, airPlace, hand, player.getItemInHand(hand));
    }
 
    public static boolean placeBlockIgnoringCrystals(

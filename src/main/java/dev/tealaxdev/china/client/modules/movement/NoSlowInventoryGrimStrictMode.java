@@ -166,8 +166,12 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
 
    private synchronized void runReplayedAction(Runnable action) {
       this.replayingAction = true;
-      action.run();
-      this.replayingAction = false;
+      try {
+         action.run();
+      } finally {
+         // A failed replay must not block every later inventory click.
+         this.replayingAction = false;
+      }
    }
 
    @Override
