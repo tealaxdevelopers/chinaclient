@@ -259,43 +259,11 @@ public abstract class GameRendererMixin {
 
    @Inject(method = "render", at = @At("HEAD"))
    private void updateFrameTimingAndChatHeight(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback) {
-      cnclient$logStartupDiagnostics();
       AmbienceModule.applyGammaOverrideFromRender();
       hud.updateChatInputHeight(ClientAccess.cnclientMinecraft.screen instanceof ChatScreen ? 12.0F : 0.0F);
       if (ClientContext.frameTiming != null) {
          ClientContext.frameTiming.recordFrame();
       }
-   }
-
-   // Temporary startup diagnostics (1.21.5): during the first minute, log the overlay
-   // and screen state every 3 s so a stuck loading overlay can be told apart from a
-   // renderer that stopped presenting frames.
-   @Unique
-   private static long cnclient$diagStartMs = -1L;
-   @Unique
-   private static long cnclient$diagNextMs;
-   @Unique
-   private static int cnclient$diagFrames;
-
-   @Unique
-   private void cnclient$logStartupDiagnostics() {
-      long now = System.currentTimeMillis();
-      if (cnclient$diagStartMs < 0L) {
-         cnclient$diagStartMs = now;
-         cnclient$diagNextMs = now;
-      }
-      cnclient$diagFrames++;
-      if (now - cnclient$diagStartMs > 60000L || now < cnclient$diagNextMs) {
-         return;
-      }
-      cnclient$diagNextMs = now + 3000L;
-      org.slf4j.LoggerFactory.getLogger("cnclient").info(
-         "[diag] t={}s frames={} overlay={} screen={}",
-         (now - cnclient$diagStartMs) / 1000L,
-         cnclient$diagFrames,
-         this.minecraft.getOverlay() == null ? "none" : this.minecraft.getOverlay().getClass().getSimpleName(),
-         this.minecraft.screen == null ? "none" : this.minecraft.screen.getClass().getSimpleName()
-      );
    }
 
    @Unique

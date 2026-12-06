@@ -42,6 +42,12 @@ public class FontsModule extends Module {
 
    private static final Runnable RELOAD_RENDERER = () -> {
       if (INSTANCE != null && INSTANCE.isToggled()) {
+         // Config load runs before the render device exists; defer the rebuild to
+         // the tick handler instead of failing the callback.
+         if (com.mojang.blaze3d.systems.RenderSystem.tryGetDevice() == null) {
+            reloadRequested.set(true);
+            return;
+         }
          FontRenderer.INSTANCE.reloadRenderer();
       }
    };
