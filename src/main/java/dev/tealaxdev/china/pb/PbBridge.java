@@ -52,6 +52,7 @@ public final class PbBridge {
    private static volatile long lastTeleportLog;
    private static volatile long lastPingLog;
    private static volatile ClientboundPlayerPositionPacket lastServerTeleport;
+   private static volatile Connection lastServerTeleportConnection;
 
    private PbBridge() {
    }
@@ -166,6 +167,7 @@ public final class PbBridge {
          // A relative teleport carries deltas, so resolve the absolute
          // position against the bot's live state on the main thread instead.
          lastServerTeleport = position;
+         lastServerTeleportConnection = connection;
          long now = System.currentTimeMillis();
          if (now - lastTeleportLog > 1000L) {
             lastTeleportLog = now;
@@ -178,6 +180,12 @@ public final class PbBridge {
                position.relatives()
             );
          }
+      }
+      if (packet instanceof net.minecraft.network.protocol.game.ClientboundLoginPacket
+         || packet instanceof net.minecraft.network.protocol.game.ClientboundRespawnPacket) {
+         // New world or new server session: a teleport captured before it is stale.
+         lastServerTeleport = null;
+         lastServerTeleportConnection = null;
       }
       if (packet instanceof ClientboundSetChunkCacheCenterPacket center
          && (center.getX() != lastCenterX || center.getZ() != lastCenterZ)) {
@@ -201,7 +209,8 @@ public final class PbBridge {
 
    public static Vec3 lastServerPosition() {
       ClientboundPlayerPositionPacket teleport = lastServerTeleport;
-      if (teleport == null) {
+      if (teleport == null || lastServerTeleportConnection != targetConnection()) {
+         // Never resolve a teleport captured on another connection or server.
          return null;
       }
       if (teleport.relatives().isEmpty()) {
@@ -226,6 +235,15 @@ public final class PbBridge {
       }
       if (consumeForwarded(packet)) {
          return false;
+      }
+      if (packet instanceof net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket accept) {
+         ClientboundPlayerPositionPacket teleport = lastServerTeleport;
+         if (teleport != null && teleport.id() == accept.getId()) {
+            // The bot's client applied this teleport: a later join must use the
+            // live player position instead of resolving it a second time.
+            lastServerTeleport = null;
+            lastServerTeleportConnection = null;
+         }
       }
       boolean playing = hasPlayingSession();
       if (packet instanceof ServerboundMovePlayerPacket) {
@@ -255,6 +273,7 @@ public final class PbBridge {
          || packet instanceof net.minecraft.network.protocol.common.ServerboundClientInformationPacket
          || packet instanceof net.minecraft.network.protocol.game.ServerboundPlayerAbilitiesPacket
          || packet instanceof net.minecraft.network.protocol.game.ServerboundContainerClosePacket
+         || packet instanceof net.minecraft.network.protocol.common.ServerboundPongPacket
          || packet instanceof net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
    }
 

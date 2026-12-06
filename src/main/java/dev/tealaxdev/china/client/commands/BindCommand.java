@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.commands;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.InputPressEvent;
+import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.bus.EventBus;
 import dev.tealaxdev.china.client.utils.KeyUtils;
@@ -180,12 +181,25 @@ public final class BindCommand extends Command {
          eventBus.unsubscribe(this);
          return;
       }
+      if (!event.isMouse() && event.getCode() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+         this.cancelPendingCapture();
+         ChatUtils.printChat(Component.literal("Bind capture cancelled"), ChatUtils.createSignature(-1));
+         return;
+      }
       Keybind keybind = new Keybind(
          readInputCode(event), readPendingMode(), event.isMouse()
       );
       this.applyKeybind(moduleForBind, keybind);
       this.pendingModule = null;
       eventBus.unsubscribe(this);
+   }
+
+   @EventHandler
+   private void onScreenChange(ScreenChangeEvent.Before event) {
+      // Opening a screen (pause menu, chat, inventory, ...) ends the capture.
+      if (event.getNewScreen() != null) {
+         this.cancelPendingCapture();
+      }
    }
 
    private static int readInputCode(InputPressEvent event) {

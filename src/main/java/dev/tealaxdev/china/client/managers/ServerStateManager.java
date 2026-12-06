@@ -62,6 +62,9 @@ public final class ServerStateManager implements ClientAccess {
    private volatile boolean inEnd;
    private ServerData serverData;
    private volatile int footerLatencyMillis;
+   // Packet handlers run on the Netty thread and must never touch the tab-list
+   // player map; the client thread refreshes this once per tick instead.
+   private volatile int cachedLatencyMillis;
    private int peakLatencyMillis;
    public boolean autoLogged;
 
@@ -139,7 +142,10 @@ public final class ServerStateManager implements ClientAccess {
    }
 
    public int getLatencyTicks() {
-      return (int)Math.ceil(this.getLatencyMillis() / 50.0F);
+      // Read the tick-cached value: callers include Netty-thread packet
+      // handlers (WorldStateManager glass windows), where querying
+      // ClientPacketListener player info is not thread-safe.
+      return (int)Math.ceil(this.cachedLatencyMillis / 50.0F);
    }
 
    public int getPeakLatencyMillis() {
@@ -180,6 +186,7 @@ public final class ServerStateManager implements ClientAccess {
       }
 
       int latencyMillis = this.getLatencyMillis();
+      this.cachedLatencyMillis = latencyMillis;
       if (this.peakLatencyTimer.hasElapsed(10.0D, TimeUnit.SECONDS) || latencyMillis > this.peakLatencyMillis) {
          this.peakLatencyMillis = latencyMillis;
          this.peakLatencyTimer.reset();
@@ -242,6 +249,7 @@ public final class ServerStateManager implements ClientAccess {
    private void onConnectScreenConnectEvent(ConnectScreenConnectEvent event) {
       this.autoLogged = false;
       this.footerLatencyMillis = 0;
+      this.cachedLatencyMillis = 0;
       this.peakLatencyMillis = 0;
       this.peakLatencyTimer.setTime(-1L);
       // Everything below belongs to one connection. Without the reset a stale

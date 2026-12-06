@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.commands;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.InputPressEvent;
+import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.managers.MacroRegistry;
 import dev.tealaxdev.china.client.render.FontRenderer;
@@ -491,8 +492,14 @@ public final class MacroCommand extends Command {
 
    @EventHandler
    private void onInputPress(InputPressEvent event) {
-      if (this.waitingForKey
-         && this.pendingMacroType != null
+      if (!this.waitingForKey) {
+         return;
+      }
+      if (!event.isMouse() && event.getCode() == org.lwjgl.glfw.GLFW.GLFW_KEY_ESCAPE) {
+         this.cancelPendingCapture();
+         return;
+      }
+      if (this.pendingMacroType != null
          && this.pendingMacroName != null) {
          MacroType capturedType = this.pendingMacroType;
          String capturedName = this.pendingMacroName;
@@ -509,6 +516,24 @@ public final class MacroCommand extends Command {
          ChatUtils.printChat(createdMessage, ChatUtils.DEFAULT_SIGNATURE);
          this.waitingForKey = false;
       }
+   }
+
+   @EventHandler
+   private void onScreenChange(ScreenChangeEvent.Before event) {
+      // Opening a screen (pause menu, chat, inventory, ...) ends the capture.
+      if (this.waitingForKey && event.getNewScreen() != null) {
+         this.cancelPendingCapture();
+      }
+   }
+
+   private void cancelPendingCapture() {
+      if (!this.waitingForKey) {
+         return;
+      }
+      this.waitingForKey = false;
+      this.pendingMacroName = null;
+      this.pendingMacroType = null;
+      ChatUtils.printChat(Component.literal("Key capture cancelled"), ChatUtils.DEFAULT_SIGNATURE);
    }
 
    private Component formatRemoveAction(Macro macro, int lineNumber) {

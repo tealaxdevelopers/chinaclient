@@ -114,8 +114,6 @@ public class PusherModule extends Module {
          }
 
          if (placement != null) {
-            this.powerPlacementFound = true;
-
             if (this.rotateSetting.getValue()) {
                RotationManager rotationSnapshot = ClientContext.rotationManager;
                BlockPos anglePosition = placement.position();
@@ -130,19 +128,21 @@ public class PusherModule extends Module {
                return;
             }
             InventoryUtils.swapTo(powerSlot);
+            boolean powerPlaced = false;
             try {
                BlockPos placePositionSnapshot = placement.position();
                Direction placeDirectionSnapshot = placement.direction();
                InteractionHand placeHand = InteractionHand.MAIN_HAND;
 
-               BlockInteractionUtils.placeBlockIgnoringCrystals(placePositionSnapshot, placeDirectionSnapshot, false, placeHand);
+               powerPlaced = BlockInteractionUtils.placeBlockIgnoringCrystals(placePositionSnapshot, placeDirectionSnapshot, false, placeHand);
                InteractionHand swingHand = InteractionHand.MAIN_HAND;
                PacketSender.sendSwing(swingHand);
             } finally {
                InventoryUtils.swapBack(originalSlot, powerSlot);
             }
 
-            if (this.renderSetting.getValue()) {
+            this.powerPlacementFound = powerPlaced;
+            if (powerPlaced && this.renderSetting.getValue()) {
                FeatureBoxRenderer rendererSnapshot = ClientContext.featureBoxRenderer;
                BlockPos renderPosition = placement.position();
 

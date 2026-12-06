@@ -25,7 +25,8 @@ import net.minecraft.network.protocol.game.ServerboundCommandSuggestionPacket;
 
 public final class PluginsCommand extends Command {
    private final ElapsedTimer stopwatch = new ElapsedTimer();
-   private boolean queryPending;
+   // Written from the command thread and read from Netty packet handlers.
+   private volatile boolean queryPending;
 
    public PluginsCommand() {
       super("plugins");
@@ -75,48 +76,42 @@ public final class PluginsCommand extends Command {
    private void onPacketReceive(
       PacketEvent.Receive event
    ) {
-      if (this.queryPending) {
-         ElapsedTimer capturedTimer = this.stopwatch;
+      if (!this.queryPending) {
+         return;
+      }
+      // This runs on the Netty thread. Decide here (the timer is volatile) and
+      // do everything that touches client state on the client thread.
+      ClientboundCommandSuggestionsPacket suggestionsPacket =
+         event.getPacket() instanceof ClientboundCommandSuggestionsPacket packet ? packet : null;
+      if (suggestionsPacket == null && !this.stopwatch.hasElapsed(3000L)) {
+         return;
+      }
+      this.queryPending = false;
+      ClientAccess.cnclientMinecraft.execute(() -> this.handleQueryResponse(suggestionsPacket));
+   }
 
-         if (capturedTimer.hasElapsed(3000L)) {
-            this.queryPending = false;
-            ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
-            var dispatcher = connection.getCommands();
-            var commandRoot = dispatcher.getRoot();
-
-            List<String> commandNames = commandRoot.getChildren().stream()
-               .map(CommandNode::getName)
-               .filter(commandName -> !commandName.contains("fabric-command-api-v2"))
-               .toList();
-            if (commandNames.isEmpty()) {
-
-               MutableComponent failureMessage = Component.literal("Couldn't get plugins");
-
-               ChatUtils.printChat(
-                  failureMessage, ChatUtils.createSignature(-3)
-               );
-            } else {
-
-               Component fallbackMessage = this.formatPlugins(commandNames);
-
-               ChatUtils.printChat(
-                  fallbackMessage, ChatUtils.createSignature(-3)
-               );
-            }
-         }
-
-         if (event.getPacket() instanceof ClientboundCommandSuggestionsPacket suggestionsPacket) {
-            this.queryPending = false;
-            Suggestions suggestions = suggestionsPacket.toSuggestions();
-
-            List<String> suggestionTexts = suggestions.getList().stream().map(Suggestion::getText).toList();
-
-            Component suggestionMessage = this.formatPlugins(suggestionTexts);
-
-            ChatUtils.printChat(
-               suggestionMessage, ChatUtils.createSignature(-3)
-            );
-         }
+   private void handleQueryResponse(ClientboundCommandSuggestionsPacket suggestionsPacket) {
+      if (suggestionsPacket != null) {
+         Suggestions suggestions = suggestionsPacket.toSuggestions();
+         List<String> suggestionTexts = suggestions.getList().stream().map(Suggestion::getText).toList();
+         ChatUtils.printChat(this.formatPlugins(suggestionTexts), ChatUtils.createSignature(-3));
+         return;
+      }
+      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player == null
+         ? null
+         : ClientAccess.cnclientMinecraft.player.connection;
+      List<String> commandNames = connection == null
+         ? List.of()
+         : connection.getCommands().getRoot().getChildren().stream()
+            .map(CommandNode::getName)
+            .filter(commandName -> !commandName.contains("fabric-command-api-v2"))
+            .toList();
+      if (commandNames.isEmpty()) {
+         MutableComponent failureMessage = Component.literal("Couldn't get plugins");
+         ChatUtils.printChat(failureMessage, ChatUtils.createSignature(-3));
+      } else {
+         Component fallbackMessage = this.formatPlugins(commandNames);
+         ChatUtils.printChat(fallbackMessage, ChatUtils.createSignature(-3));
       }
    }
 

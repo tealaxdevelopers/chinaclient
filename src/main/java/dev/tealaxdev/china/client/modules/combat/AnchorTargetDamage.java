@@ -1,9 +1,11 @@
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.utils.combat.DamageUtils;
+import dev.tealaxdev.china.client.utils.entity.EntityUtils;
 import dev.tealaxdev.china.client.utils.math.MathConstants;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Iterator;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -17,39 +19,69 @@ public record AnchorTargetDamage(
    Player target,
    double damage
 ) implements ClientAccess {
+   /**
+    * Client-thread snapshot of one candidate target. The async anchor scan must
+    * not read live entity state from a worker thread, so bounds and health are
+    * captured before the scan is dispatched.
+    */
+   public record PlayerSample(
+      Player player,
+      AABB bounds,
+      float health
+   ) {
+   }
+
+   static List<PlayerSample> snapshotPlayers(AnchorAuraModule module) {
+      List<PlayerSample> samples = new ArrayList<>();
+      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return samples;
+      }
+      double validationRange = (module.targetRangeSetting.getValue()).floatValue();
+      for (Player candidate : level.players()) {
+         if (AnchorTargetDamage.isInvalidTarget(candidate, validationRange)) {
+            continue;
+         }
+         samples.add(new PlayerSample(
+            candidate, candidate.getBoundingBox(), EntityUtils.getHealthWithAbsorption(candidate)
+         ));
+      }
+      return samples;
+   }
+
    static AnchorTargetDamage calculateForBase(AnchorAuraModule module, BlockPos position) {
+      return calculateForBase(module, position, snapshotPlayers(module));
+   }
+
+   static AnchorTargetDamage calculateForBase(
+      AnchorAuraModule module, BlockPos position, List<PlayerSample> players
+   ) {
       boolean ignoreMiningBlock = module.shouldIgnoreMiningBlock();
       AnchorTargetDamage bestDamage = null;
 
-      List playerList = ClientAccess.cnclientMinecraft.level.players();
-      Iterator players = playerList.iterator();
+      for (PlayerSample sample : players) {
+         Player candidate = sample.player();
 
-      while (players.hasNext()) {
-         Player candidate = (Player)players.next();
+         Vec3 explosionPositionSnapshot = position.getCenter();
+         AABB boundsSnapshot = sample.bounds();
 
-         double validationRange = (module.targetRangeSetting.getValue()).floatValue();
-         if (!AnchorTargetDamage.isInvalidTarget(candidate, validationRange)) {
-            Vec3 explosionPositionSnapshot = position.getCenter();
-            AABB boundsSnapshot = candidate.getBoundingBox();
+         BlockPos ignoredBaseSnapshot = !module.isAnchorBlock(position)
+               && !ignoreMiningBlock
+            ? null
+            : position;
+         double damage = DamageUtils.getExplosionDamage(
+            explosionPositionSnapshot, candidate, boundsSnapshot, 5.0D, true, ignoredBaseSnapshot, (BlockPos)null
+         );
 
-            BlockPos ignoredBaseSnapshot = !module.isAnchorBlock(position)
-                  && !ignoreMiningBlock
-               ? null
-               : position;
-            double damage = DamageUtils.getExplosionDamage(
-               explosionPositionSnapshot, candidate, boundsSnapshot, 5.0D, true, ignoredBaseSnapshot, (BlockPos)null
-            );
-
-            if (!((module.minDamageSetting.getValue()).floatValue() > damage)
-               && !(damage < MathConstants.ONE_HALF)) {
-               if (bestDamage != null) {
-                  if (!(damage > bestDamage.damage())) {
-                     continue;
-                  }
+         if (!((module.minDamageSetting.getValue()).floatValue() > damage)
+            && !(damage < MathConstants.ONE_HALF)) {
+            if (bestDamage != null) {
+               if (!(damage > bestDamage.damage())) {
+                  continue;
                }
-
-               bestDamage = new AnchorTargetDamage(candidate, damage);
             }
+
+            bestDamage = new AnchorTargetDamage(candidate, damage);
          }
       }
 

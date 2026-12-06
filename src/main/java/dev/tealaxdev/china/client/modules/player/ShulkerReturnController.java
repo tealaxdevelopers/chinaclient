@@ -14,6 +14,7 @@ import dev.tealaxdev.china.client.managers.WorldStateManager;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Queue;
@@ -250,7 +251,9 @@ public class ShulkerReturnController extends ChestStealerController {
 
                if (!InventoryStateManager.wouldReachClickLimit(inventoryCoordinator, (byte)1)) {
                   this.handlingReturnClick = true;
-                  for (TrackedShulker selectedShulker : this.trackedShulkers) {
+                  Iterator<TrackedShulker> trackedIterator = this.trackedShulkers.iterator();
+                  while (trackedIterator.hasNext()) {
+                     TrackedShulker selectedShulker = trackedIterator.next();
                      int matchingSlot = this.findTrackedShulkerSlot(selectedShulker);
                      if (matchingSlot != -1) {
                         if (matchingSlot >= (54)
@@ -265,11 +268,13 @@ public class ShulkerReturnController extends ChestStealerController {
 
                         this.returnedThisTick = true;
                         this.leftEnderChest = false;
+                        // Only drop shulkers that were actually returned; the
+                        // rest must be retried on the next ender chest open.
+                        trackedIterator.remove();
                      }
                   }
 
                   this.handlingReturnClick = false;
-                  this.trackedShulkers.clear();
                }
             }
          }

@@ -261,6 +261,11 @@ public class LongJumpModule extends Module {
       Predicate<Object> autoJumpVisible = ignored -> this.modeSetting.getValue() == ModeChoice.SPEAR;
       this.autoJumpSetting = this.add(new BooleanSetting("AutoJump", true, autoJumpVisible));
       this.useTimerSetting = this.add(new BooleanSetting("UseTimer", true));
+      this.useTimerSetting.setChangeCallback(() -> {
+         if (!this.useTimerSetting.getValue()) {
+            ClientContext.tickRateController.releaseMultiplier(this);
+         }
+      });
       this.autoDisableSetting = this.add(new BooleanSetting("AutoDisable", true));
 
       this.movementStage = 4;
@@ -584,6 +589,11 @@ public class LongJumpModule extends Module {
       Predicate<Object> autoJumpVisible = ignored -> this.modeSetting.getValue() == ModeChoice.SPEAR;
       this.autoJumpSetting = this.add(new BooleanSetting("AutoJump", true, autoJumpVisible));
       this.useTimerSetting = this.add(new BooleanSetting("UseTimer", true));
+      this.useTimerSetting.setChangeCallback(() -> {
+         if (!this.useTimerSetting.getValue()) {
+            ClientContext.tickRateController.releaseMultiplier(this);
+         }
+      });
       this.autoDisableSetting = this.add(new BooleanSetting("AutoDisable", true));
 
       this.movementStage = 4;

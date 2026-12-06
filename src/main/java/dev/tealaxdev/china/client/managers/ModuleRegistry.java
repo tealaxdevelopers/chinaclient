@@ -472,7 +472,10 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
          if (keybind.mode() == Keybind.Mode.TOGGLE) {
             continue;
          }
-         if (ClientAccess.cnclientMinecraft.screen != null && module.isToggled() != holdBinding) {
+         if (ClientAccess.cnclientMinecraft.screen != null && !module.isToggled()) {
+            // While a screen is open a hold binding may only be released,
+            // never activated: otherwise opening a GUI would turn a
+            // HOLD_REVERSE module on (it rests in the toggled state).
             continue;
          }
          boolean shouldToggle = holdBinding == KeyUtils.isPhysicallyDown(keybind);
@@ -490,7 +493,9 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
    public boolean registerModule(Module module) {
       Class moduleType = module.getClass();
       if (ExperimentalFeatures.isClassHidden(moduleType)) {
-         return false;
+         // A hidden experimental module is intentionally absent, not a
+         // registration failure; every constructor call treats false as fatal.
+         return true;
       }
       ExperimentalFeatures.unregisterHiddenSettings(module);
       if (!super.registerEntry(module)) {

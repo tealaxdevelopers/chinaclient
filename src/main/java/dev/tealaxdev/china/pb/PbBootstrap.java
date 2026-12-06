@@ -133,12 +133,21 @@ public final class PbBootstrap {
    }
 
    private static void tick(Minecraft client) {
-      if (client.screen instanceof DisconnectedScreen screen && screen != lastDisconnect) {
-         lastDisconnect = screen;
-         logDisconnect(screen);
-         // AntiBot systems blacklist an IP that reconnects every few seconds.
-         // Back off long enough for the verification and the blacklist to settle.
-         retryDelay = 300_000L;
+      if (client.screen instanceof DisconnectedScreen screen) {
+         if (screen != lastDisconnect) {
+            lastDisconnect = screen;
+            logDisconnect(screen);
+            // AntiBot systems blacklist an IP that reconnects every few seconds.
+            // Back off long enough for the verification and the blacklist to settle.
+            retryDelay = 300_000L;
+            // Start the backoff now, not at the last connect attempt: a long
+            // session would otherwise make the delay look already expired.
+            lastAttempt = System.currentTimeMillis();
+            ticks = 0;
+         }
+      } else {
+         // Do not keep the last DisconnectedScreen (and its whole UI tree) alive.
+         lastDisconnect = null;
       }
       if (client.getConnection() != null) {
          connecting = false;
@@ -154,10 +163,13 @@ public final class PbBootstrap {
       if (client.screen == null) {
          return;
       }
+      // The backoff must also apply when a previous attempt already finished:
+      // connecting is cleared as soon as the connection exists, so checking the
+      // delay only inside `if (connecting)` skipped it after every reconnect.
+      if (lastAttempt != 0L && System.currentTimeMillis() - lastAttempt < retryDelay) {
+         return;
+      }
       if (connecting) {
-         if (System.currentTimeMillis() - lastAttempt < retryDelay) {
-            return;
-         }
          connecting = false;
          ticks = 0;
       }

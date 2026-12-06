@@ -164,6 +164,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    @Override
    public void onLostControl() {
       this.reset();
+      this.closeContext();
       this.goal = null;
       this.motion = Vec3.ZERO;
       this.motionTick = -1;
@@ -233,6 +234,21 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
       this.stuckTicks = 0;
       this.lastRepathPosition = null;
       this.repeatedRepaths = 0;
+   }
+
+   /**
+    * Releases the native path context, its executor and its level reference.
+    *
+    * <p>Called from the module lifecycle because the context is owned by this
+    * pathfinder; without it the native memory survives every disable and the
+    * old level stays referenced after a disconnect.
+    */
+   void closeContext() {
+      if (this.context != null) {
+         this.context.close();
+         this.context = null;
+      }
+      this.calculation = null;
    }
 
    private EntityControlPathContext getContext(Entity vehicle) {

@@ -40,8 +40,11 @@ public class ScreenshotMixin {
       if (module == null || !module.isToggled() || module.isModeNone()) {
          return;
       }
-      module.processScreenshot(image);
-      if (module.shouldDeleteFile()) {
+      // Decide once: reading the setting again after processScreenshot() could
+      // disagree with the close decision made there and leak or double-close.
+      boolean deleteFile = module.shouldDeleteFile();
+      module.processScreenshot(image, deleteFile);
+      if (deleteFile) {
          callback.cancel();
       }
    }

@@ -92,7 +92,8 @@ public final class MacroRegistry extends Registry<Macro> implements ClientAccess
                }
             }
             this.registerEntry(macro);
-         } catch (Exception ignoredException) {
+         } catch (Exception macroFailure) {
+            ClientAccess.logger.warn("Could not load macro entry {}; skipping it", macroJson, macroFailure);
          }
       }
    }

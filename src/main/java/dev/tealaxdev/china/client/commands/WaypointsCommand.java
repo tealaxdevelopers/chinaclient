@@ -318,7 +318,8 @@ public final class WaypointsCommand extends Command {
 
             String server = getCurrentServerKey();
 
-            return candidate.matches(name, server);
+            // Legacy configs may have no server field; matches() would NPE on it.
+            return candidate.getServer() != null && candidate.matches(name, server);
          });
       Waypoint waypoint = (Waypoint)waypointResult.orElse(null);
       if (waypoint == null) {
@@ -335,7 +336,7 @@ public final class WaypointsCommand extends Command {
       Stream<String> names = ((List<Waypoint>)waypointRegistry.getRegistry()).stream()
          .filter(candidate -> {
             String candidateServerSnapshot = candidate.getServer();
-            return candidateServerSnapshot.equalsIgnoreCase(server);
+            return candidateServerSnapshot != null && candidateServerSnapshot.equalsIgnoreCase(server);
          })
          .map(Waypoint::getName);
       return SharedSuggestionProvider.suggest(names, builder);
@@ -344,6 +345,10 @@ public final class WaypointsCommand extends Command {
    static String formatServerSuggestion(Waypoint waypoint) {
 
       String server = waypoint.getServer();
+      if (server == null) {
+         // Legacy configs may not carry a server field.
+         return "";
+      }
       String lowercaseServer = server.toLowerCase(Locale.ROOT);
       if (lowercaseServer.contains(":")) {
          return "\"" + lowercaseServer + "\"";
@@ -357,6 +362,7 @@ public final class WaypointsCommand extends Command {
    ) {
       WaypointRegistry waypointRegistry = ClientContext.waypointRegistry;
       Stream<String> servers = ((List<Waypoint>)waypointRegistry.getRegistry()).stream()
+         .filter(waypoint -> waypoint.getServer() != null)
          .map(WaypointsCommand::formatServerSuggestion)
          .distinct();
       return SharedSuggestionProvider.suggest(servers, builder);

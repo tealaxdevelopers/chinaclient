@@ -25,20 +25,24 @@ public class ArrayArgumentType implements ArgumentType<Object[]> {
 
    @Override
    public Object[] parse(StringReader reader) throws CommandSyntaxException {
-      String remainingInput = reader.getRemaining();
-      int inputLength = reader.getTotalLength();
-      reader.setCursor(inputLength);
-      String[] elements = remainingInput.split(" ");
-      Class<?> componentType = this.elementType;
-      Object[] parsedElements = (Object[])Array.newInstance(componentType, elements.length);
-
-      for (int index = 0; index < elements.length; index++) {
-         ArgumentType<?> argument = this.elementArgument;
-         StringReader elementReader = new StringReader(elements[index]);
-         parsedElements[index] = argument.parse(elementReader);
+      java.util.List<Object> parsed = new java.util.ArrayList<>();
+      while (reader.canRead()) {
+         reader.skipWhitespace();
+         if (!reader.canRead()) {
+            break;
+         }
+         int elementStart = reader.getCursor();
+         Object element = this.elementArgument.parse(reader);
+         if (reader.getCursor() == elementStart) {
+            // The element argument consumed nothing: stop instead of looping
+            // forever or inventing an empty token.
+            break;
+         }
+         parsed.add(element);
       }
-
-      return parsedElements;
+      Class<?> componentType = this.elementType;
+      Object[] parsedElements = (Object[])Array.newInstance(componentType, parsed.size());
+      return parsed.toArray(parsedElements);
    }
 
    @Override

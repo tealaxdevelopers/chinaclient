@@ -100,7 +100,7 @@ public final class AutoMaceModule extends Module {
    private final ElapsedTimer elytraSwapTimer;
    private float verticalDisplacement;
    private int savedChestplateSlot;
-   private int pendingChestSwapSlot;
+   private int pendingChestSwapSlot = -1;
    private boolean striking;
    private boolean maceAvailable;
    private boolean elytraSwapPending;
@@ -121,8 +121,29 @@ public final class AutoMaceModule extends Module {
          this.pendingChestSwapSlot = -1;
          return;
       }
+      // A deferred restore may find the saved slot repurposed; never swap a
+      // non-chest item into the armor slot.
+      if (!this.isChestArmor(menu.getSlot(swapSlot).getItem())) {
+         this.pendingChestSwapSlot = -1;
+         return;
+      }
       InventoryUtils.swapMenuSlots(swapSlot, chestContainerSlot);
       this.pendingChestSwapSlot = -1;
+   }
+
+   private void retryChestSwapWhenPossible() {
+      if (this.pendingChestSwapSlot == -1) {
+         return;
+      }
+      this.restoreChestSwap();
+      if (this.pendingChestSwapSlot == -1) {
+         return;
+      }
+      if (this.isWorldUnavailable()) {
+         this.pendingChestSwapSlot = -1;
+         return;
+      }
+      ClientAccess.cnclientMinecraft.execute(this::retryChestSwapWhenPossible);
    }
 
    private boolean hasApproachPath(Entity candidate) {
@@ -443,13 +464,19 @@ public final class AutoMaceModule extends Module {
    @Override
    public void onEnable() {
       if (!this.isWorldUnavailable()) {
+         // Finish a chestplate restore deferred while the module was disabled.
+         this.restoreChestSwap();
+
          this.selectTarget();
 
          this.targetRenderer.reset();
          this.strikePlanner.reset();
 
          this.strikeTimer.clear();
-         this.savedChestplateSlot = this.pendingChestSwapSlot = -1;
+         this.savedChestplateSlot = -1;
+         if (ClientAccess.cnclientMinecraft.player.containerMenu == ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+            this.pendingChestSwapSlot = -1;
+         }
          this.striking = false;
          this.elytraSwapPending = false;
          this.elytraSwapTimer.clear();
@@ -474,14 +501,20 @@ public final class AutoMaceModule extends Module {
                this.pendingChestSwapSlot = this.savedChestplateSlot;
             }
             this.restoreChestSwap();
+            // restoreChestSwap() clears the pending slot on success. If a container
+            // screen blocked it, retry on the client thread instead of losing the swap.
+            this.retryChestSwapWhenPossible();
+         } else {
+            this.pendingChestSwapSlot = -1;
          }
+      } else {
+         this.pendingChestSwapSlot = -1;
       }
 
       this.target = null;
       this.striking = false;
       this.maceAvailable = false;
       this.savedChestplateSlot = -1;
-      this.pendingChestSwapSlot = -1;
       this.elytraSwapPending = false;
       this.elytraSwapTimer.clear();
       this.strikePlanner.reset();

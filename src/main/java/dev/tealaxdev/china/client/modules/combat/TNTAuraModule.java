@@ -302,7 +302,12 @@ public class TNTAuraModule extends Module {
       }
       for (Direction direction : HORIZONTAL) {
          BlockPos neighbor = roof.relative(direction);
-         if (this.inRange(neighbor) && WorldUtils.isReplaceable(neighbor) && !WorldUtils.isPlacementOccupied(neighbor)) {
+         // A free neighbour only hosts the roof ring if the ring block itself can
+         // be supported there; once placed it is what supports the roof TNT.
+         if (this.inRange(neighbor)
+            && WorldUtils.isReplaceable(neighbor)
+            && !WorldUtils.isPlacementOccupied(neighbor)
+            && BlockInteractionUtils.findSupportDirection(neighbor, false, false) != null) {
             return true;
          }
       }

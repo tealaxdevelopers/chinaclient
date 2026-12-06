@@ -85,7 +85,16 @@ public class PresetArgumentType implements ArgumentType {
       Predicate<PresetData> presetFilter = candidate -> {
          return candidate.getName().equalsIgnoreCase(presetName);
       };
-      Optional presetResult = registryForLookup.findFirst(presetFilter);
+      Optional presetResult;
+      synchronized (registryForLookup.getRegistry()) {
+         presetResult = registryForLookup.findFirst(presetFilter);
+         if (presetResult.isEmpty()) {
+            // The suggestion list also offers presets that only exist on disk;
+            // load them before declaring the name unknown.
+            registryForLookup.loadPresets();
+            presetResult = registryForLookup.findFirst(presetFilter);
+         }
+      }
       if (presetResult.isEmpty()) {
          DynamicCommandExceptionType notFoundException = new DynamicCommandExceptionType(
             missingName -> {

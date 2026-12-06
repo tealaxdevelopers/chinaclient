@@ -509,6 +509,8 @@ public class SpeedMineModule extends Module {
       reset(this);
       this.lastMiningPos = null;
       swapPending.set(false);
+      // The scheduled task that clears this flag is dropped on disconnect.
+      restartPending.set(false);
 
       this.renderQueue.clear();
    }
@@ -523,6 +525,7 @@ public class SpeedMineModule extends Module {
       this.pendingBreakPositions.clear();
       this.renderQueue.clear();
       swapPending.set(false);
+      restartPending.set(false);
       this.waitingForRebreak = false;
    }
 
@@ -769,6 +772,9 @@ public class SpeedMineModule extends Module {
       reset(this);
       this.lastMiningPos = null;
       this.extraBreakTarget = null;
+      // TaskScheduler drops the queued restart task on disconnect, so the
+      // pending flag would otherwise stay set and block mining next session.
+      restartPending.set(false);
    }
 
    @EventHandler

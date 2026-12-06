@@ -20,6 +20,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class SpiralModule extends Module {
    private static final double WAYPOINT_REACHED_DISTANCE = 3.0D;
+   private static final int WAYPOINT_TIMEOUT_TICKS = 200;
    private static final double RENDER_DISTANCE_SQUARED = 256.0D * 256.0D;
    private static final int LEG_SPACING_BLOCKS = 3;
    private static final int[][] SPIRAL_DIRECTIONS = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
@@ -29,6 +30,7 @@ public class SpiralModule extends Module {
    private final Setting<Color> colorSetting;
    private final List<Vec3> waypoints;
    private int waypointIndex;
+   private int waypointTicks;
 
    public SpiralModule() {
       super("Spiral", "Walks an expanding square spiral around where you enabled it.", ModuleCategory.MOVEMENT);
@@ -41,6 +43,7 @@ public class SpiralModule extends Module {
    @Override
    public void onEnable() {
       this.waypointIndex = 0;
+      this.waypointTicks = 0;
       this.waypoints.clear();
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player != null) {
@@ -51,6 +54,7 @@ public class SpiralModule extends Module {
    @Override
    public void onDisable() {
       this.waypointIndex = 0;
+      this.waypointTicks = 0;
       this.waypoints.clear();
    }
 
@@ -107,6 +111,7 @@ public class SpiralModule extends Module {
       if (this.waypoints.isEmpty()) {
          this.buildWaypoints(player.position());
          this.waypointIndex = 0;
+         this.waypointTicks = 0;
       }
       if (this.waypointIndex >= this.waypoints.size()) {
          return;
@@ -117,6 +122,12 @@ public class SpiralModule extends Module {
       player.setYRot(rotations[0]);
       if (Vec3Utils.horizontalDistance(player.position(), waypoint) < WAYPOINT_REACHED_DISTANCE) {
          this.waypointIndex++;
+         this.waypointTicks = 0;
+      } else if (++this.waypointTicks >= WAYPOINT_TIMEOUT_TICKS) {
+         // A waypoint inside a wall or behind an obstacle is unreachable;
+         // skip it instead of stalling the spiral forever.
+         this.waypointIndex++;
+         this.waypointTicks = 0;
       }
    }
 }

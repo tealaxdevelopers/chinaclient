@@ -18,6 +18,12 @@ public final class PbStatusHandler implements ServerStatusPacketListener {
 
    @Override
    public void handleStatusRequest(ServerboundStatusRequestPacket packet) {
+      if (!PbConfig.get().replyToStatus()) {
+         // The status protocol has no disconnect packet; closing the channel is
+         // the only way to stay silent in the server list.
+         this.session.channel().close();
+         return;
+      }
       ServerStatus status = new ServerStatus(
          Component.literal("PingBypass"),
          java.util.Optional.of(new ServerStatus.Players(0, 0, java.util.List.of())),

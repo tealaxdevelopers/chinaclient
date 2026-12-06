@@ -201,6 +201,9 @@ final class EntityControlPathContext {
    }
 
    void close() {
+      if (this.executor.isShutdown()) {
+         return;
+      }
       this.cancel();
       this.executor.execute(() -> {
          if (this.isValid()) {

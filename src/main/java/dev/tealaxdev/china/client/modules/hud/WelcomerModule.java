@@ -38,10 +38,13 @@ public class WelcomerModule extends HudWidgetModule {
    private final ElapsedTimer connectionScreenTimer;
    private String lastMusicNotificationText;
    private boolean connectionScreenPending;
+   private boolean serverWelcomeShown;
 
    private boolean tryAddServerWelcomeNotification() {
       ElapsedTimer timer = this.connectionScreenTimer;
-      if (timer.hasElapsed(50L)) {
+      // The 50ms window stays open for several frames; without this flag each
+      // frame added another "Welcome to ..." notification.
+      if (this.serverWelcomeShown || timer.hasElapsed(50L)) {
          return false;
       }
       Minecraft minecraft = ClientAccess.cnclientMinecraft;
@@ -58,6 +61,7 @@ public class WelcomerModule extends HudWidgetModule {
          3000L,
          this.getHudColor(this.renderer.getY())
       ));
+      this.serverWelcomeShown = true;
       return true;
    }
 
@@ -330,6 +334,7 @@ public class WelcomerModule extends HudWidgetModule {
       if (event.getNewScreen() == null
          && this.connectionScreenPending) {
          this.connectionScreenPending = false;
+         this.serverWelcomeShown = false;
          this.connectionScreenTimer.reset();
       }
    }

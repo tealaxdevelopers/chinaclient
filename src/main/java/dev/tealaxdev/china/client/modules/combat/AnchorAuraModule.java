@@ -127,6 +127,61 @@ public class AnchorAuraModule extends Module {
    public final AtomicReference placementData;
    public AnchorTargetDamage targetDamage;
 
+   /**
+    * Client-thread snapshot handed to the async placement scan. The scan runs on
+    * a worker thread and must not read live player/entity state.
+    */
+   private record ScanSnapshot(
+      Vec3 eyePosition,
+      double playerX,
+      double playerEyeY,
+      double playerZ,
+      AABB selfBounds,
+      float selfHealth,
+      List<AnchorTargetDamage.PlayerSample> players
+   ) {
+      AnchorTargetDamage.PlayerSample sampleOf(Player player) {
+         for (AnchorTargetDamage.PlayerSample sample : this.players) {
+            if (sample.player() == player) {
+               return sample;
+            }
+         }
+         return null;
+      }
+
+      AABB boundsOf(Player player) {
+         AnchorTargetDamage.PlayerSample sample = this.sampleOf(player);
+         return sample != null ? sample.bounds() : player.getBoundingBox();
+      }
+
+      float healthOf(Player player) {
+         AnchorTargetDamage.PlayerSample sample = this.sampleOf(player);
+         return sample != null ? sample.health() : EntityUtils.getHealthWithAbsorption(player);
+      }
+   }
+
+   private ScanSnapshot createScanSnapshot() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      return new ScanSnapshot(
+         player.getEyePosition(),
+         player.getX(),
+         player.getEyeY(),
+         player.getZ(),
+         player.getBoundingBox(),
+         EntityUtils.getPlayerHealthWithAbsorption(),
+         AnchorTargetDamage.snapshotPlayers(this)
+      );
+   }
+
+   private boolean hasBlockingPlayer(AABB bounds, List<AnchorTargetDamage.PlayerSample> players) {
+      for (AnchorTargetDamage.PlayerSample sample : players) {
+         if (sample.bounds().intersects(bounds)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    private InteractionHand selectAnchorHand() {
       boolean offhandFlag = false;
 
@@ -294,6 +349,12 @@ public class AnchorAuraModule extends Module {
    }
 
    private boolean shouldRejectDamage(BlockPos position, AnchorTargetDamage targetDamage) {
+      return this.shouldRejectDamage(position, targetDamage, null);
+   }
+
+   private boolean shouldRejectDamage(
+      BlockPos position, AnchorTargetDamage targetDamage, ScanSnapshot snapshot
+   ) {
       if (targetDamage == null) {
          return true;
       }
@@ -310,7 +371,9 @@ public class AnchorAuraModule extends Module {
       Vec3 selfCenter = Vec3.atCenterOf(position);
       LocalPlayer selfPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
 
-      AABB selfBoundsSnapshot = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB selfBoundsSnapshot = snapshot != null
+         ? snapshot.selfBounds()
+         : ClientAccess.cnclientMinecraft.player.getBoundingBox();
 
       BlockPos selfIgnoredSnapshot = this.isAnchorBlock(position)
          ? position
@@ -322,13 +385,18 @@ public class AnchorAuraModule extends Module {
       double storedDamage = targetDamage.damage();
 
       Player lethalTargetPlayer = targetDamage.target();
-      boolean lethalTarget = storedDamage >= EntityUtils.getHealthWithAbsorption(lethalTargetPlayer);
+      float targetHealth = snapshot != null
+         ? snapshot.healthOf(lethalTargetPlayer)
+         : EntityUtils.getHealthWithAbsorption(lethalTargetPlayer);
+      boolean lethalTarget = storedDamage >= targetHealth;
       Vec3 targetCenter = Vec3.atCenterOf(position);
 
       Player damageTargetSnapshot = targetDamage.target();
 
       Player boundsTarget = targetDamage.target();
-      AABB targetBoundsSnapshot = boundsTarget.getBoundingBox();
+      AABB targetBoundsSnapshot = snapshot != null
+         ? snapshot.boundsOf(boundsTarget)
+         : boundsTarget.getBoundingBox();
 
       BlockPos targetIgnoredSnapshot = this.isAnchorBlock(position)
          ? position
@@ -342,7 +410,10 @@ public class AnchorAuraModule extends Module {
          selfRejectionFlag = selfDamage >= maximumSelfDamage.floatValue();
       }
 
-      if (!selfRejectionFlag && selfDamage >= EntityUtils.getPlayerHealthWithAbsorption()) {
+      float selfHealth = snapshot != null
+         ? snapshot.selfHealth()
+         : EntityUtils.getPlayerHealthWithAbsorption();
+      if (!selfRejectionFlag && selfDamage >= selfHealth) {
          selfRejectionFlag = this.antiSuicideSetting.getValue();
       }
 
@@ -508,7 +579,7 @@ public class AnchorAuraModule extends Module {
       }
    }
 
-   private AnchorPlacementResult calculatePlacement() {
+   private AnchorPlacementResult calculatePlacement(ScanSnapshot snapshot) {
       // Method-local scan position: a completed/cancelled future can leave its
       // worker running, so overlapping scans must not share one MutableBlockPos.
       MutableBlockPos scanPosition = new MutableBlockPos();
@@ -521,11 +592,11 @@ public class AnchorAuraModule extends Module {
                offsetZ < Math.ceil((this.rangeSetting.getValue()).floatValue()); offsetZ += 1.0D) {
                MutableBlockPos scanPositionSnapshot = scanPosition;
 
-               double scanXSnapshot = ClientAccess.cnclientMinecraft.player.getX() + offsetX;
+               double scanXSnapshot = snapshot.playerX() + offsetX;
 
-               double scanYSnapshot = ClientAccess.cnclientMinecraft.player.getEyeY() + offsetY;
+               double scanYSnapshot = snapshot.playerEyeY() + offsetY;
 
-               double scanZ = ClientAccess.cnclientMinecraft.player.getZ() + offsetZ;
+               double scanZ = snapshot.playerZ() + offsetZ;
                scanPositionSnapshot.set(scanXSnapshot, scanYSnapshot, scanZ);
                scanPositionSnapshot = scanPosition;
 
@@ -548,7 +619,7 @@ public class AnchorAuraModule extends Module {
                }
 
                AABB boundsSnapshot = new AABB(scanPosition);
-               if (BlockInteractionUtils.hasBlockingEntity(boundsSnapshot, true, true)) {
+               if (this.hasBlockingPlayer(boundsSnapshot, snapshot.players())) {
                   MutableBlockPos entityAnchorSnapshot = scanPosition;
                   if (!this.isAnchorBlock(entityAnchorSnapshot)) {
                      continue;
@@ -560,7 +631,7 @@ public class AnchorAuraModule extends Module {
                List samples = samplingMode.sampleBlock(samplePosition);
                boolean visible = WorldUtils.canSeeAny(samples);
 
-               Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+               Vec3 eyeSnapshot = snapshot.eyePosition();
                Vec3 center = scanPosition.getCenter();
                double distance = eyeSnapshot.distanceTo(center);
                if (!visible) {
@@ -585,7 +656,9 @@ public class AnchorAuraModule extends Module {
                );
                MutableBlockPos damagePositionSnapshot = scanPosition;
 
-               AnchorTargetDamage targetDamage = AnchorTargetDamage.calculateForBase(this, damagePositionSnapshot);
+               AnchorTargetDamage targetDamage = AnchorTargetDamage.calculateForBase(
+                  this, damagePositionSnapshot, snapshot.players()
+               );
                if (direction == null && this.airPlaceSetting.getValue()) {
                   direction = Direction.DOWN;
                } else {
@@ -610,7 +683,7 @@ public class AnchorAuraModule extends Module {
                   continue;
                }
                MutableBlockPos damagePosition = scanPosition;
-               if (this.shouldRejectDamage(damagePosition, targetDamage)) {
+               if (this.shouldRejectDamage(damagePosition, targetDamage, snapshot)) {
                   continue;
                }
 
@@ -665,7 +738,8 @@ public class AnchorAuraModule extends Module {
          }
       }
 
-      Supplier<AnchorPlacementResult> calculation = this::calculatePlacement;
+      ScanSnapshot scanSnapshot = this.createScanSnapshot();
+      Supplier<AnchorPlacementResult> calculation = () -> this.calculatePlacement(scanSnapshot);
       Executor calculationExecutor = ClientAccess.executorService;
       CompletableFuture<AnchorPlacementResult> future = CompletableFuture.supplyAsync(calculation, calculationExecutor);
       Function<Throwable, AnchorPlacementResult> failureHandler = failure -> null;
@@ -763,6 +837,9 @@ public class AnchorAuraModule extends Module {
                      Vec3 detonationCenter = Vec3.atCenterOf(position);
                      InteractionHand detonationHand = InteractionHand.MAIN_HAND;
                      this.interactWithAnchor(position, direction, detonationCenter, detonationHand);
+                     // chargeAnchor() resets the timer, but the already-charged path
+                     // skips it; reset here so Delay + latency gates every detonation.
+                     this.actionTimer.reset();
 
                      if (this.inhibitSetting.getValue()) {
                         ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;

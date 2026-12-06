@@ -42,7 +42,20 @@ public class RegistryEntryArgument implements ArgumentType, ClientAccess {
 
       String input = reader.readString();
       Registry registrySnapshot = this.registry;
-      Identifier id = Identifier.parse(input);
+      Identifier id;
+      try {
+         id = Identifier.parse(input);
+      } catch (RuntimeException invalidIdentifier) {
+         // Identifier.parse throws an unchecked exception; Brigadier needs a
+         // CommandSyntaxException to show it as a command error.
+         DynamicCommandExceptionType invalidIdException = new DynamicCommandExceptionType(
+            invalidValue -> {
+               String argumentText = String.valueOf(invalidValue);
+               return Component.nullToEmpty("Invalid identifier ".concat(argumentText));
+            }
+         );
+         throw invalidIdException.create(input);
+      }
       Optional<?> entry = registrySnapshot.get(id);
       Supplier<CommandSyntaxException> missingEntry = () -> {
          DynamicCommandExceptionType exceptionTypeSnapshot = new DynamicCommandExceptionType(
@@ -113,7 +126,20 @@ public class RegistryEntryArgument implements ArgumentType, ClientAccess {
          }
 
          Registry registrySnapshot = this.registry;
-         Identifier id = Identifier.parse(input);
+         Identifier id;
+         try {
+            id = Identifier.parse(input);
+         } catch (RuntimeException invalidIdentifier) {
+            // Identifier.parse throws an unchecked exception; Brigadier needs a
+            // CommandSyntaxException to show it as a command error.
+            DynamicCommandExceptionType invalidIdException = new DynamicCommandExceptionType(
+               invalidValue -> {
+                  String argumentText = String.valueOf(invalidValue);
+                  return Component.nullToEmpty("Invalid identifier ".concat(argumentText));
+               }
+            );
+            throw invalidIdException.create(input);
+         }
          Optional<?> entry = registrySnapshot.get(id);
          Supplier<CommandSyntaxException> missingEntry = () -> {
             DynamicCommandExceptionType exceptionTypeSnapshot = new DynamicCommandExceptionType(

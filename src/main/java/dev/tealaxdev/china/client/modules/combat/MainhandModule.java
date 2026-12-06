@@ -392,16 +392,28 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
                }
                KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
                if (KeyUtils.isPhysicallyDown(useKey) && replacementStack.has(DataComponents.FOOD)) {
-                  if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
-                     if (ClientAccess.cnclientMinecraft.player.getUsedItemHand() == InteractionHand.OFF_HAND) {
-                        ClientAccess.cnclientMinecraft.player.releaseUsingItem();
-                     }
+                  LocalPlayer playerForUse = ClientAccess.cnclientMinecraft.player;
+                  // The gapple was swapped into the configured hotbar slot above, so
+                  // use whichever hand actually holds it instead of assuming offhand.
+                  InteractionHand foodHand;
+                  if (playerForUse.getMainHandItem().is(replacementStack.getItem())) {
+                     foodHand = InteractionHand.MAIN_HAND;
+                  } else if (playerForUse.getOffhandItem().is(replacementStack.getItem())) {
+                     foodHand = InteractionHand.OFF_HAND;
+                  } else {
+                     foodHand = null;
                   }
 
-                  MultiPlayerGameMode gameModeForUse = ClientAccess.cnclientMinecraft.gameMode;
-                  LocalPlayer playerForUse = ClientAccess.cnclientMinecraft.player;
-                  InteractionHand offhand = InteractionHand.OFF_HAND;
-                  gameModeForUse.useItem(playerForUse, offhand);
+                  if (foodHand != null) {
+                     if (playerForUse.isUsingItem()) {
+                        if (playerForUse.getUsedItemHand() == foodHand) {
+                           playerForUse.releaseUsingItem();
+                        }
+                     }
+
+                     MultiPlayerGameMode gameModeForUse = ClientAccess.cnclientMinecraft.gameMode;
+                     gameModeForUse.useItem(playerForUse, foodHand);
+                  }
                }
             }
          }

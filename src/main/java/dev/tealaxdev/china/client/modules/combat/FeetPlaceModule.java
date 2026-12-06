@@ -365,7 +365,8 @@ public class FeetPlaceModule extends PlacementModule {
             }
 
             super.runPlacementCycle();
-         } catch (Throwable ignoredFailure) {
+         } catch (Throwable placementFailure) {
+            ClientAccess.logger.debug("FeetPlace placement cycle failed", placementFailure);
          }
       }
    }

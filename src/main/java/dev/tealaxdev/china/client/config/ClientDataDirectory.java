@@ -2,15 +2,14 @@ package dev.tealaxdev.china.client.config;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileSystemLoopException;
 import java.nio.file.FileVisitResult;
-import java.nio.file.FileVisitOption;
 import java.nio.file.Files;
 import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.SimpleFileVisitor;
 import java.nio.file.StandardCopyOption;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.util.EnumSet;
 
 public final class ClientDataDirectory {
     private ClientDataDirectory() {
@@ -36,9 +35,17 @@ public final class ClientDataDirectory {
             }
             staging = Files.createTempDirectory(destination.toAbsolutePath().getParent(), ".cnclient-migration-");
             Path copied = staging;
-            Files.walkFileTree(legacy, EnumSet.of(FileVisitOption.FOLLOW_LINKS), Integer.MAX_VALUE, new SimpleFileVisitor<>() {
+            // Never follow links: a junction pointing at an ancestor would loop
+            // forever, and this runs from a static initializer so the failure
+            // would abort client startup.
+            Files.walkFileTree(legacy, new SimpleFileVisitor<>() {
                 @Override
                 public FileVisitResult preVisitDirectory(Path directory, BasicFileAttributes attributes) throws IOException {
+                    if (!directory.equals(legacy) && attributes.isOther()) {
+                        // Windows junctions are reported as directories even
+                        // without FOLLOW_LINKS; descending would loop.
+                        return FileVisitResult.SKIP_SUBTREE;
+                    }
                     if (!directory.equals(legacy)) {
                         Files.createDirectory(copied.resolve(legacy.relativize(directory)));
                     }
@@ -47,9 +54,21 @@ public final class ClientDataDirectory {
 
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attributes) throws IOException {
+                    if (!attributes.isRegularFile()) {
+                        // Symlinks and other special files are not migrated.
+                        return FileVisitResult.CONTINUE;
+                    }
 
                     Files.copy(file, copied.resolve(legacy.relativize(file)), StandardCopyOption.COPY_ATTRIBUTES);
                     return FileVisitResult.CONTINUE;
+                }
+
+                @Override
+                public FileVisitResult visitFileFailed(Path file, IOException failure) throws IOException {
+                    if (failure instanceof FileSystemLoopException) {
+                        return FileVisitResult.CONTINUE;
+                    }
+                    throw failure;
                 }
             });
 

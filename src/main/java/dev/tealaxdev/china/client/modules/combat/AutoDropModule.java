@@ -286,7 +286,10 @@ public class AutoDropModule extends PlacementModule {
 
             MutableBlockPos mutableProbeSnapshot = supportProbePosition;
             int probeX = dropPosition.getX() + direction.getStepX();
-            int probeY = dropPosition.getY() - depth;
+            // Horizontal probes descend the side column looking for a floor;
+            // vertical probes must follow the direction instead of always descending.
+            int probeY = dropPosition.getY()
+               + (direction.getAxis() == Direction.Axis.Y ? direction.getStepY() : -1) * depth;
             int probeZ = dropPosition.getZ() + direction.getStepZ();
             mutableProbeSnapshot.set(probeX, probeY, probeZ);
             MutableBlockPos probePosition = supportProbePosition;

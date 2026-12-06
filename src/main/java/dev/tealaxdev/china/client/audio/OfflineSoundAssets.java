@@ -15,12 +15,12 @@ public final class OfflineSoundAssets {
 
     public static void installKillstreaks(Path path) {
         Path directory = path.toAbsolutePath().normalize();
-        if (Files.isDirectory(directory)) {
-            return;
-        }
         try {
             String manifest;
-            if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS)) {
+            // Do not return early when the directory already exists: a previous
+            // install may have been interrupted, and the manifest loop below
+            // copies exactly the files that are still missing.
+            if (Files.exists(directory, LinkOption.NOFOLLOW_LINKS) && !Files.isDirectory(directory)) {
                 throw new IOException("Sound-pack path is occupied by a file: " + directory);
             }
             try (InputStream inputStream = OfflineSoundAssets.class.getResourceAsStream(PREFIX + "manifest.txt")) {

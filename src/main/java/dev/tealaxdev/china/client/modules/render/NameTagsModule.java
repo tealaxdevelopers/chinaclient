@@ -1877,7 +1877,10 @@ public class NameTagsModule extends Module {
 //#if MC_1_21_11
          if (RotationManager.isVisible(boundsSnapshot)) {
 //#else
-         if (entity.isInvisible() || RotationManager.isVisible(boundsSnapshot)) {
+         // Invisible entities still get their nametag drawn (renderState.isInvisible
+         // is forced false below), so they must be frustum-culled like any other
+         // entity instead of always being queued.
+         if (RotationManager.isVisible(boundsSnapshot)) {
 //#endif
             this.visibleEntities.add(entity);
          }

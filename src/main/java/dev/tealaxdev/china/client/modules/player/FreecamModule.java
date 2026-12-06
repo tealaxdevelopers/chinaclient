@@ -97,6 +97,13 @@ public class FreecamModule extends Module {
       this.savedPlayerRotation = savedRotation;
       this.previousCameraYaw = this.cameraYaw = this.savedPlayerRotation[0];
       this.previousCameraPitch = this.cameraPitch = this.savedPlayerRotation[1];
+      this.clampCameraY();
+   }
+
+   private void clampCameraY() {
+      if (!this.clampCameraYSetting.getValue()) {
+         return;
+      }
       float cameraY = (float)this.cameraPosition.y();
       float minimumY = this.minimumYSetting.getValue();
       float maximumY = this.maximumYSetting.getValue();
@@ -105,7 +112,7 @@ public class FreecamModule extends Module {
          minimumY = this.maximumYSetting.getValue();
       }
 
-      if ((this.clampCameraYSetting.getValue()) && (cameraY > maximumY || cameraY < minimumY)) {
+      if (cameraY > maximumY || cameraY < minimumY) {
          Vec3 positionBeforeClamp = this.cameraPosition;
          Axis yAxis = Axis.Y;
          double replacementY = (this.replacementYSetting.getValue()).floatValue();
@@ -248,6 +255,7 @@ public class FreecamModule extends Module {
          this.cameraPosition = positionBeforeSneak.subtract(0.0, capturedDownSpeed, 0.0);
       }
 
+      this.clampCameraY();
       this.freecamInput.tick();
    }
 

@@ -171,7 +171,7 @@ public class ExtraScreenshotModule extends Module {
       }
    }
 
-   public void processScreenshot(NativeImage image) {
+   public void processScreenshot(NativeImage image, boolean deleteFile) {
       byte[] imageBytes;
       try {
          try {
@@ -185,7 +185,10 @@ public class ExtraScreenshotModule extends Module {
             return;
          }
       } finally {
-         if (this.shouldDeleteFile()) {
+         // Decided once by the caller: closing here while the vanilla save
+         // still runs (or skipping it while the save is cancelled) would
+         // double-close or leak the NativeImage.
+         if (deleteFile) {
             image.close();
          }
       }

@@ -33,6 +33,7 @@ public final class StashRegistry extends Registry<StashEntry> implements ClientA
       JsonArray stashes = object.getAsJsonArray("stashes");
       this.entries.clear();
       Iterator<JsonElement> iterator = stashes.iterator();
+      int stashIndex = 0;
       while (iterator.hasNext()) {
          JsonElement stashElement = iterator.next();
          try {
@@ -42,8 +43,10 @@ public final class StashRegistry extends Registry<StashEntry> implements ClientA
             if (stash != null) {
                stashEntries.add(stash);
             }
-         } catch (Exception ignored) {
+         } catch (Exception stashFailure) {
+            ClientAccess.logger.warn("Could not load stash entry #{}; skipping it", stashIndex, stashFailure);
          }
+         stashIndex++;
       }
    }
 

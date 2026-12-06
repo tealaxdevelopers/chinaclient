@@ -52,8 +52,10 @@ public class ShieldBreakerModule extends Module {
          return;
       }
 
+      // swapTo() cannot move an offhand axe into the main hand, and the attack
+      // below always uses the main hand, so an offhand-only axe would break nothing.
       InventoryUtils.SwapSlot axeSlot = InventoryUtils.findSwapSlot(ItemUtils::isAxe, false);
-      if (!axeSlot.isFound()) {
+      if (!axeSlot.isFound() || axeSlot.hand() == InteractionHand.OFF_HAND) {
          return;
       }
 

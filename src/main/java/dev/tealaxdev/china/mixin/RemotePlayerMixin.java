@@ -23,6 +23,10 @@ public abstract class RemotePlayerMixin extends Player implements ClientAccess, 
 
    @Override
    public boolean damageSuper(DamageSource source, float amount) {
-      return super.hurtServer((ServerLevel)this.level(), source, amount);
+      if (!(this.level() instanceof ServerLevel serverLevel)) {
+         // RemotePlayer is client-side: there is no server level to delegate to.
+         return false;
+      }
+      return super.hurtServer(serverLevel, source, amount);
    }
 }

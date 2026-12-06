@@ -167,7 +167,10 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
             return false;
          }
          File file = this.directory.resolve(name + ".json").toFile();
-         file.delete();
+         if (file.exists() && !file.delete()) {
+            ClientAccess.logger.warn("Could not delete preset file '{}': preset '{}' was kept", file, name);
+            return false;
+         }
          return this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
       }
    }
@@ -183,10 +186,13 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
             return false;
          }
 
-         File sourceFile = this.directory.resolve(oldName + ".json").toFile();
-         if (sourceFile.exists()) {
-            File targetFile = this.directory.resolve(newName + ".json").toFile();
-            if (!sourceFile.renameTo(targetFile)) {
+         Path sourcePath = this.directory.resolve(oldName + ".json");
+         if (Files.exists(sourcePath)) {
+            Path targetPath = this.directory.resolve(newName + ".json");
+            try {
+               Files.move(sourcePath, targetPath, StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException moveFailure) {
+               ClientAccess.logger.warn("Could not rename preset '{}' to '{}'", oldName, newName, moveFailure);
                return false;
             }
          } else {

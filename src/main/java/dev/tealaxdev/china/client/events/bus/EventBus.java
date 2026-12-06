@@ -15,6 +15,7 @@ import org.slf4j.LoggerFactory;
 public class EventBus implements EventDispatcher {
    private static final Logger LOGGER = LoggerFactory.getLogger(EventBus.class);
    private static final long FAILURE_LOG_WINDOW_MILLIS = 30_000L;
+   private static final int FAILURE_LOG_STATE_LIMIT = 256;
 
    // Repeated packet-driven failures used to emit one full stack trace per
    // packet. Keyed failures are logged in full once per window and throttled
@@ -165,8 +166,12 @@ public class EventBus implements EventDispatcher {
       String key = System.identityHashCode(listener) + "|"
          + event.getClass().getName() + "|"
          + failure.getClass().getName() + "|" + origin;
+      long now = System.currentTimeMillis();
+      if (this.failureLogStates.size() >= FAILURE_LOG_STATE_LIMIT) {
+         this.pruneFailureLogStates(now);
+      }
       FailureLogState state = this.failureLogStates.computeIfAbsent(key, ignored -> new FailureLogState());
-      FailureLogDecision decision = state.record(System.currentTimeMillis());
+      FailureLogDecision decision = state.record(now);
       if (decision.logFull()) {
          if (decision.suppressed() == 0L) {
             LOGGER.error("Event listener {} failed while handling {}", listener, event.getClass().getName(), failure);
@@ -182,6 +187,16 @@ public class EventBus implements EventDispatcher {
             listener, event.getClass().getName(), failure.toString()
          );
       }
+   }
+
+   /**
+    * Failure keys are effectively unique per listener, event and origin, so
+    * the throttle map must not grow forever. Entries silent for a whole log
+    * window are dropped; they only affect log throttling, never behaviour.
+    */
+   private void pruneFailureLogStates(long now) {
+      long cutoff = now - FAILURE_LOG_WINDOW_MILLIS;
+      this.failureLogStates.entrySet().removeIf(entry -> entry.getValue().isStaleSince(cutoff));
    }
 
    private record FailureLogDecision(boolean logFull, long suppressed) {
@@ -201,6 +216,10 @@ public class EventBus implements EventDispatcher {
          }
          this.suppressed++;
          return new FailureLogDecision(false, this.suppressed);
+      }
+
+      synchronized boolean isStaleSince(long cutoffMillis) {
+         return this.lastLogMillis < cutoffMillis;
       }
    }
 }

@@ -700,6 +700,7 @@ public class AutoTrapModule extends PlacementModule {
       try {
          positions = this.collectTrapPositions(new ArrayList<>(), BlockPos.containing(targetPosition), 0);
       } catch (Throwable failure) {
+         ClientAccess.logger.debug("AutoTrap position collection failed", failure);
          return Collections.emptyList();
       }
 

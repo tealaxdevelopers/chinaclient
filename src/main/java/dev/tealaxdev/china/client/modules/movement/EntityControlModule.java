@@ -44,6 +44,8 @@ public class EntityControlModule extends Module {
    private long accelerationStartMillis;
    private volatile boolean grimOverflowActive;
    private final Supplier<Vec3> pathfinderMotion;
+   private final EntityControlPathfinder pathfinder;
+   private Boat gravityOverriddenBoat;
 
    public EntityControlModule() {
       super("EntityControl", "Helps with riding entities.", ModuleCategory.MOVEMENT, new String[0]);
@@ -65,16 +67,34 @@ public class EntityControlModule extends Module {
       this.flightSetting = this.add(new BooleanSetting("Flight", false, flightVisibility).markVisibilityDependency());
       this.verticalSetting = this.add(new NumberSetting<>("Vertical", 10.0F, 0.0F, 20.0F).dependsOn(this.flightSetting, this.entitySpeedSetting));
       this.speedSetting.setChangeCallback(() -> this.accelerationStartMillis = System.currentTimeMillis());
-      this.pathfinderMotion = ClientContext.baritoneBridge != null && ClientContext.baritoneBridge.isAvailable()
-         ? new EntityControlPathfinder(this)::getMotion
-         : null;
+      if (ClientContext.baritoneBridge != null && ClientContext.baritoneBridge.isAvailable()) {
+         this.pathfinder = new EntityControlPathfinder(this);
+         this.pathfinderMotion = this.pathfinder::getMotion;
+      } else {
+         this.pathfinder = null;
+         this.pathfinderMotion = null;
+      }
    }
 
    @Override
    public void onDisable() {
       this.grimOverflowActive = false;
-      if (!this.isWorldUnavailable() && ClientAccess.cnclientMinecraft.player.getVehicle() instanceof Boat boat) {
-         boat.setNoGravity(false);
+      this.restoreBoatGravity();
+      if (this.pathfinder != null) {
+         this.pathfinder.closeContext();
+      }
+   }
+
+   /**
+    * Undoes the flight gravity override on whichever boat received it.
+    *
+    * <p>Restoring only the currently ridden boat leaked the override when the
+    * player dismounted before disabling the module.
+    */
+   private void restoreBoatGravity() {
+      if (this.gravityOverriddenBoat != null) {
+         this.gravityOverriddenBoat.setNoGravity(false);
+         this.gravityOverriddenBoat = null;
       }
    }
 
@@ -85,6 +105,10 @@ public class EntityControlModule extends Module {
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       Entity vehicle = player.getVehicle();
+      if (this.gravityOverriddenBoat != null && vehicle != this.gravityOverriddenBoat) {
+         // Dismounted or switched vehicles: the old boat must get its gravity back.
+         this.restoreBoatGravity();
+      }
       if (vehicle == null) {
          return;
       }
@@ -117,6 +141,10 @@ public class EntityControlModule extends Module {
       double velocityY;
       if (this.flightSetting.getValue()) {
          if (vehicle instanceof Boat boat) {
+            if (this.gravityOverriddenBoat != boat) {
+               this.restoreBoatGravity();
+               this.gravityOverriddenBoat = boat;
+            }
             boat.setNoGravity(true);
          }
          boolean descend = KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keySprint);
@@ -134,10 +162,8 @@ public class EntityControlModule extends Module {
             velocityY = this.useNegativeFlightJitter ? (double)-0.04125F : (double)0.04125F;
          }
       } else {
-         if (vehicle instanceof Boat boat && boat.isNoGravity()) {
-            // Flight was switched off while riding; undo the gravity override.
-            boat.setNoGravity(false);
-         }
+         // Flight was switched off while riding; undo the gravity override.
+         this.restoreBoatGravity();
          velocityY = event.getY();
       }
       event.setVelocity(new Vec3(horizontalVelocity[0], velocityY, horizontalVelocity[1]));
@@ -178,6 +204,10 @@ public class EntityControlModule extends Module {
    @EventHandler
    private void resetGrimOverflow(MinecraftDisconnectEvent event) {
       this.grimOverflowActive = false;
+      this.restoreBoatGravity();
+      if (this.pathfinder != null) {
+         this.pathfinder.closeContext();
+      }
    }
 
    public boolean isGrimOverflowActive() {

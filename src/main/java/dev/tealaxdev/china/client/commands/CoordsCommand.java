@@ -68,7 +68,10 @@ public final class CoordsCommand extends Command {
 
                MessageSignature signature = ChatUtils.createSignature(-1);
                ChatUtils.printChat(confirmation, signature);
-            } catch (Exception ignoredFailure) {
+            } catch (Exception clipboardFailure) {
+               ClientAccess.logger.warn("Could not copy coordinates to the clipboard", clipboardFailure);
+               MessageSignature signature = ChatUtils.createSignature(-1);
+               ChatUtils.printChat(Component.literal("Could not copy coordinates to the clipboard."), signature);
             }
 
             return 1;

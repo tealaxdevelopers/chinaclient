@@ -102,6 +102,9 @@ public final class FireworksModule extends Module {
    public void onToggle() {
       this.removeFakeRocket();
       ClientContext.tickRateController.releaseMultiplier(this);
+      // A disconnect drops the scheduled swap-back task, so the flag could
+      // otherwise stay set and permanently block ElytraFly's durability swap.
+      temporaryElytraSwapActive.set(false);
       // Transient launch/swap state must not survive a toggle: a stale
       // countdown would auto-launch and a stale swap-back would swap on re-enable.
       this.fastLaunchTicksRemaining = 0;

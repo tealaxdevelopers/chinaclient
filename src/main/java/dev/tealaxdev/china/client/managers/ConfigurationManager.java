@@ -110,14 +110,23 @@ public final class ConfigurationManager implements ClientAccess {
    }
 
    public void prepareDirectories() {
-      try {
-         Path legacyAutoEzPath = ROOT_DIRECTORY.resolve("autoez");
+      Path legacyAutoEzPath = ROOT_DIRECTORY.resolve("autoez");
+      if (Files.isDirectory(legacyAutoEzPath)) {
          File legacyAutoEz = legacyAutoEzPath.toFile();
-         if (legacyAutoEz.isDirectory()) {
-            File killsayTarget = KILLSAY_DIRECTORY.toFile();
-            legacyAutoEz.renameTo(killsayTarget);
+         File killsayTarget = KILLSAY_DIRECTORY.toFile();
+         // renameTo silently fails when the target exists or the paths are on
+         // different drives; fall back to Files.move so the legacy data is
+         // not stranded without any trace.
+         if (!legacyAutoEz.renameTo(killsayTarget)) {
+            try {
+               Files.move(legacyAutoEzPath, KILLSAY_DIRECTORY, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (IOException migrationFailure) {
+               ClientAccess.logger.warn(
+                  "Could not migrate legacy autoez directory to {}; its files remain in {}",
+                  KILLSAY_DIRECTORY, legacyAutoEzPath, migrationFailure
+               );
+            }
          }
-      } catch (Exception ignoredMigrationFailure) {
       }
 
       for (Path path : directories) {

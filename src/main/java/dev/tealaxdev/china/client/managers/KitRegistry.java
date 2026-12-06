@@ -113,6 +113,16 @@ public final class KitRegistry extends dev.tealaxdev.china.client.managers.Regis
                      DefaultedRegistry itemRegistry = BuiltInRegistries.ITEM;
                      Identifier parsedIdentifier = Identifier.parse(itemIdentifier);
                      Item resolvedItem = (Item)itemRegistry.getValue(parsedIdentifier);
+                     if (resolvedItem == null) {
+                        continue;
+                     }
+                     Optional resolvedKey = itemRegistry.getResourceKey(resolvedItem);
+                     if (resolvedKey.isEmpty()
+                        || !((ResourceKey)resolvedKey.get()).identifier().equals(parsedIdentifier)) {
+                        // Unknown ids resolve to the registry default (air);
+                        // storing that would overwrite the slot with air.
+                        continue;
+                     }
                      loadedItemId = Item.getId(resolvedItem);
                   }
                   String potionSignature = null;

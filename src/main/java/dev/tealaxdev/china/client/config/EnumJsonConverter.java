@@ -55,6 +55,13 @@ public final class EnumJsonConverter<E extends Enum<E>> {
          }
       }
 
+      for (E candidate : this.enumClass.getEnumConstants()) {
+         // The fallback must never hand out a hidden @Experimental constant.
+         if (!ExperimentalFeatures.isEnumConstantHidden(candidate)) {
+            return candidate;
+         }
+      }
+
       return this.enumClass.getEnumConstants()[0];
    }
 

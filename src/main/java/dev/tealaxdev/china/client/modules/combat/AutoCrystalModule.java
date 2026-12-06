@@ -2346,7 +2346,8 @@ public class AutoCrystalModule extends Module {
                }
 
                this.onCrystalSpawn(spawnPacket);
-            } catch (Throwable ignoredFailure) {
+            } catch (Throwable spawnFailure) {
+               ClientAccess.logger.debug("Crystal spawn handling failed", spawnFailure);
             }
          }
       }

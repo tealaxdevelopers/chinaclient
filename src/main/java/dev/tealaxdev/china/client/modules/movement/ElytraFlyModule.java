@@ -148,6 +148,7 @@ public class ElytraFlyModule extends Module {
    @Override
    public void onEnable() {
       this.enableTimer.clear();
+      this.fireworkUsePending = false;
       if (!this.isWorldUnavailable()) {
          this.getActiveMode().onEnable();
       }
@@ -162,6 +163,10 @@ public class ElytraFlyModule extends Module {
       } finally {
          ClientContext.tickRateController.releaseMultiplier(this);
          this.fireworkUseTimer.reset();
+         // The deferred firework use must not survive a disable: the
+         // durability-swap branch that consumes it will not run again until
+         // a later enable, where it would fire a stale rocket.
+         this.fireworkUsePending = false;
          // The jump-phase machine is advanced only by the keyboard handler,
          // which is unsubscribed while the module is disabled. A phase left at
          // PRESS/FINISH would inject a stale jump after the next re-enable.

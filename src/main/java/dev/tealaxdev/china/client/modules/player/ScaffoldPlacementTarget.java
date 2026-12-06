@@ -147,15 +147,23 @@ public record ScaffoldPlacementTarget(
          for (Direction searchDirection : Direction.values()) {
             if (searchDirection != Direction.UP) {
                BlockPos neighborPosition = position.relative(searchDirection, searchDistance);
+               BlockPos neighborTargetPosition = position.relative(searchDirection);
 
                boolean neighborSupportFlags = BlockInteractionUtils.isStrictDirectionEnabled();
                Direction neighborSupportSide = BlockInteractionUtils.findSupportDirection(
                   neighborPosition, neighborSupportFlags
                );
                if (neighborSupportSide != null) {
-                  BlockPos neighborTargetPosition = position.relative(searchDirection);
-
-                  return new ScaffoldPlacementTarget(neighborTargetPosition, neighborSupportSide, false);
+                  if (searchDistance > 1) {
+                     // The support was found beyond the returned target; the
+                     // side must describe the block we actually click.
+                     neighborSupportSide = BlockInteractionUtils.findSupportDirection(
+                        neighborTargetPosition, neighborSupportFlags
+                     );
+                  }
+                  if (neighborSupportSide != null) {
+                     return new ScaffoldPlacementTarget(neighborTargetPosition, neighborSupportSide, false);
+                  }
                }
             }
          }

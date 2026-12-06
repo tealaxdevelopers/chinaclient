@@ -53,7 +53,9 @@ public final class GlintCommand extends Command {
       GlintRegistry.GlintMode capturedGlintMode = (GlintRegistry.GlintMode)commandContext.getArgument("glint", GlintRegistry.GlintMode.class);
       GlintRegistry glintManager = ClientContext.glintRegistry;
       RegistrySetSetting<?> configuredItems = glintManager.getItems(capturedGlintMode);
-      configuredItems.getValue().clear();
+      // modifyEntries runs the setting's change callback; clearing the backing
+      // set directly would leave listeners with a stale copy.
+      configuredItems.modifyEntries(entries -> entries.clear());
       ChatUtils.printChat(Component.literal("Glint list \"").append(this.formatText(capturedGlintMode.getName())).append("\" has been cleared"), ChatUtils.DEFAULT_SIGNATURE);
       return 1;
    }

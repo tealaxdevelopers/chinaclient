@@ -99,16 +99,23 @@ public final class ReloadCommand extends Command {
       soundManager.reload();
       HashSet mountedTextures = new HashSet();
       Minecraft textureClient = ClientAccess.cnclientMinecraft;
-      Iterator textures = ((TextureManagerAccessor)textureClient.getTextureManager()).getAllTextures().keySet().iterator();
-      while (textures.hasNext()) {
-         Identifier texture = (Identifier)textures.next();
-         String textureNamespace = texture.getNamespace();
-         if (textureNamespace.equals("cnclient-mount")) {
-            mountedTextures.add(texture);
+      // getAllTextures() is the client thread's live map: iterating it from this
+      // worker races with texture registration. Snapshot the keys on the client
+      // thread first, then validate files here.
+      CompletableFuture<HashSet<Identifier>> mountedSnapshot = new CompletableFuture<>();
+      textureClient.execute((Runnable)() -> {
+         HashSet<Identifier> mounted = new HashSet<>();
+         for (Object textureKey : ((TextureManagerAccessor)textureClient.getTextureManager()).getAllTextures().keySet()) {
+            Identifier texture = (Identifier)textureKey;
+            String textureNamespace = texture.getNamespace();
+            if (textureNamespace.equals("cnclient-mount")) {
+               mounted.add(texture);
+            }
          }
-      }
-
-      textures = mountedTextures.iterator();
+         mountedSnapshot.complete(mounted);
+      });
+      mountedTextures.addAll(mountedSnapshot.join());
+      Iterator textures = mountedTextures.iterator();
       while (textures.hasNext()) {
          Identifier mountedTexture = (Identifier)textures.next();
          Path dataDirectory = ConfigurationManager.ROOT_DIRECTORY;

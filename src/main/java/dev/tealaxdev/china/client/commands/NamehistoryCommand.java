@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.client.commands;
 
+import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.TaskScheduler;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
@@ -87,12 +88,18 @@ public final class NamehistoryCommand extends Command {
 
       ArgumentBuilder openArgument = Command.argument("name", new PlayerNameArgumentType())
          .executes((com.mojang.brigadier.Command<Object>)openContext -> {
+            String profileName = (String)openContext.getArgument("name", String.class);
             try {
                URI profileUri = new URI(
-                  "https://namemc.com/profile/" + String.valueOf((String)openContext.getArgument("name", String.class))
+                  "https://namemc.com/profile/" + String.valueOf(profileName)
                );
                Util.getPlatform().openUri(profileUri);
-            } catch (Throwable ignoredBrowserFailure) {
+            } catch (Throwable browserFailure) {
+               ClientAccess.logger.warn("Could not open the NameMC profile for {}", profileName, browserFailure);
+               ChatUtils.printChat(
+                  Component.literal("Could not open the browser for " + profileName + "."),
+                  ChatUtils.createSignature(-1)
+               );
             }
 
             return 1;

@@ -37,7 +37,20 @@ public class EnchantmentIdArgumentType implements ArgumentType, ClientAccess {
          RegistryAccess registryAccess = level.registryAccess();
          ResourceKey enchantmentKey = Registries.ENCHANTMENT;
          Registry enchantments = registryAccess.lookupOrThrow(enchantmentKey);
-         Identifier identifier = Identifier.parse(enchantmentId);
+         Identifier identifier;
+         try {
+            identifier = Identifier.parse(enchantmentId);
+         } catch (RuntimeException invalidIdentifier) {
+            // Identifier.parse throws an unchecked exception; Brigadier needs a
+            // CommandSyntaxException to show it as a command error.
+            DynamicCommandExceptionType invalidIdType = new DynamicCommandExceptionType(
+               argument -> {
+                  String argumentText = String.valueOf(argument);
+                  return Component.nullToEmpty("Invalid identifier ".concat(argumentText));
+               }
+            );
+            throw invalidIdType.create(enchantmentId);
+         }
          Optional<?> enchantment = enchantments.get(identifier);
          Supplier<CommandSyntaxException> exceptionSupplier = () -> {
             DynamicCommandExceptionType unknownEnchantmentType = new DynamicCommandExceptionType(
