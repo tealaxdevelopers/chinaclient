@@ -247,7 +247,9 @@ public class TracersModule extends Module {
          Setting<Float> maximumSetting = this.maxDistanceSetting;
          float maximum = maximumSetting.getValue();
          float minimum = this.minDistanceSetting.getValue();
-         maximumSetting.setValue(Math.max(maximum, minimum));
+         if (maximum < minimum) {
+            maximumSetting.setValue(minimum);
+         }
       };
       minimumCallbackSetting.setChangeCallback(minimumDistanceCallback);
       Setting<Float> maximumCallbackSetting = this.maxDistanceSetting;
@@ -255,7 +257,9 @@ public class TracersModule extends Module {
          Setting<Float> capturedMinimumSetting = this.minDistanceSetting;
          float maximum = this.maxDistanceSetting.getValue();
          float minimum = this.minDistanceSetting.getValue();
-         capturedMinimumSetting.setValue(Math.min(maximum, minimum));
+         if (minimum > maximum) {
+            capturedMinimumSetting.setValue(maximum);
+         }
       };
       maximumCallbackSetting.setChangeCallback(maximumDistanceCallback);
    }

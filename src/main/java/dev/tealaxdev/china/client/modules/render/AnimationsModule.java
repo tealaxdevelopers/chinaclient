@@ -73,6 +73,10 @@ public class AnimationsModule extends Module {
    }
 
    public void resetCrystalModelVisibility() {
+      if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.level == null
+         || ClientAccess.cnclientMinecraft.getEntityRenderDispatcher() == null) {
+         return; // config load runs before the client has a level/render dispatcher
+      }
       EndCrystal crystal = new EndCrystal(
          EntityType.END_CRYSTAL, ClientAccess.cnclientMinecraft.level
       );

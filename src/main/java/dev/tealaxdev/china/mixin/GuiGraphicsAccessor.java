@@ -22,7 +22,11 @@ import org.spongepowered.asm.mixin.gen.Invoker;
 //#endif
 public interface GuiGraphicsAccessor {
 //#if MC_1_21_11
+//#if MC_1_21_5
+   @Invoker("renderTooltipInternal")
+//#else
    @Invoker("renderTooltip")
+//#endif
 //#else
    /**
     * MC 26.1.2: GuiGraphicsExtractor.renderTooltip(Font, List, int, int,
