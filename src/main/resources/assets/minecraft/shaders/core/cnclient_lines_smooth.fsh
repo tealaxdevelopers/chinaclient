@@ -1,3 +1,9 @@
+//#if MC_1_21_5
+// See cnclient_lines_smooth.vsh: unused on 1.21.5 but must stay valid GLSL.
+#version 330 core
+void main() {
+}
+//#else
 #version 330
 
 #moj_import <minecraft:fog.glsl>
@@ -28,3 +34,4 @@ void main() {
         FogRenderDistanceStart, FogRenderDistanceEnd, FogColor
     );
 }
+//#endif

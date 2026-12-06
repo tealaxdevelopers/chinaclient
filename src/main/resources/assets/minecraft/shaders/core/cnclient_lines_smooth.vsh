@@ -1,3 +1,13 @@
+//#if MC_1_21_5
+// 1.21.5 has no globals.glsl/dynamictransforms.glsl includes and world lines use
+// the vanilla core/position_color program (see ClientRenderPipelines), so this
+// shader is never bound there. It must still be valid, non-empty GLSL: the
+// shader loader reads every file under assets/*/shaders during resource reload.
+#version 330 core
+void main() {
+    gl_Position = vec4(0.0, 0.0, 0.0, 1.0);
+}
+//#else
 #version 330
 
 #moj_import <minecraft:fog.glsl>
@@ -66,3 +76,4 @@ void main() {
     cylindricalVertexDistance = fog_cylindrical_distance(Position);
     vertexColor = Color;
 }
+//#endif

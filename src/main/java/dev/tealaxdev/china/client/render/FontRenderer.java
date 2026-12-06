@@ -153,10 +153,15 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public void reloadRenderer() {
-      if (this.renderer != null) {
-         this.renderer.release();
-         this.renderer = null;
+      if (this.renderer == null) {
+         // Nothing has been uploaded yet (lazy creation). The next getRenderer()
+         // picks up the new font settings and runs after the GPU device exists;
+         // creating it here during config load crashes on Vulkan ("Can't getDevice()
+         // before it was initialized").
+         return;
       }
+      this.renderer.release();
+      this.renderer = null;
       this.renderer = this.createRenderer();
    }
 
