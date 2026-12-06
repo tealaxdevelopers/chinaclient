@@ -164,13 +164,23 @@ public abstract class LoadingOverlayMixin extends Overlay {
    }
 
 //#if MC_1_21_11
+//#if MC_1_21_5
+   // 1.21.5 draws the brand background with fill(RenderType, ...) on the guiOverlay
+   // layer, which sits above our own fill, so it has to be cancelled by this signature.
+   @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(Lnet/minecraft/client/renderer/RenderType;IIIII)V"))
+//#else
    @WrapWithCondition(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphics;fill(IIIII)V"))
+//#endif
 //#else
    @WrapWithCondition(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V"))
 //#endif
    private boolean allowVanillaBackgroundFill(
 //#if MC_1_21_11
+//#if MC_1_21_5
+      GuiGraphics graphics, net.minecraft.client.renderer.RenderType renderType, int left, int top, int right, int bottom, int color
+//#else
       GuiGraphics graphics, int left, int top, int right, int bottom, int color
+//#endif
 //#else
       GuiGraphicsExtractor graphics, int left, int top, int right, int bottom, int color
 //#endif
