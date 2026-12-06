@@ -226,13 +226,11 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       }
    }
 
-   @Inject(
-      method = "renderLevel",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;prepareCullFrustum(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V", shift = Shift.AFTER)
-   )
+   // 1.21.5 has no prepareCullFrustum; the culling frustum is already up to date
+   // when setupRender runs.
+   @Inject(method = "setupRender", at = @At("HEAD"))
    private void captureCullFrustum(
-      GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag, Camera camera,
-      GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback
+      Camera camera, net.minecraft.client.renderer.culling.Frustum frustum, boolean renderFlag1, boolean renderFlag2, CallbackInfo callback
    ) {
       RotationManager.setFrustum(this.cullingFrustum);
    }
@@ -564,14 +562,10 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
       }
    }
 
-   @Inject(
-      method = "renderLevel",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;prepareCullFrustum(Lnet/minecraft/world/phys/Vec3;Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)V", shift = Shift.AFTER)
-   )
+   // prepareCullFrustum is not called from renderLevel on 1.21.8; hook the method itself.
+   @Inject(method = "prepareCullFrustum", at = @At("RETURN"))
    private void captureCullFrustum(
-      GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag1, Camera camera,
-      Matrix4f inputMatrix1, Matrix4f inputMatrix2, GpuBufferSlice inputBuffer, Vector4f inputColor,
-      boolean renderFlag2, CallbackInfo callback
+      net.minecraft.world.phys.Vec3 cameraPosition, Matrix4f modelViewMatrix, Matrix4f projectionMatrix, CallbackInfo callback
    ) {
       RotationManager.setFrustum(this.cullingFrustum);
    }
