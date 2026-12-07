@@ -173,13 +173,20 @@ def preprocessJava = tasks.register('preprocessJava') {
             into outDir
         }
         cnExecOps.exec {
-            commandLine 'node', file("$rootDir/tools/multiversion/preprocess.js"), outDir.absolutePath, '26.1.2'
+            commandLine javaToolchains.launcherFor {
+                languageVersion = JavaLanguageVersion.of(25)
+            }.get().executablePath.toString(),
+               file("$rootDir/tools/multiversion/MultiversionTool.java"),
+               'preprocess', outDir.absolutePath, '26.1.2'
         }
         // Metadata must match the preprocessed source: a listed mixin or
         // entrypoint that no longer exists aborts the client at startup.
         cnExecOps.exec {
-            commandLine 'node', file("$rootDir/tools/multiversion/validate.js"),
-               outDir.absolutePath, file('src/main/resources').absolutePath
+            commandLine javaToolchains.launcherFor {
+                languageVersion = JavaLanguageVersion.of(25)
+            }.get().executablePath.toString(),
+               file("$rootDir/tools/multiversion/MultiversionTool.java"),
+               'validate', outDir.absolutePath, file('src/main/resources').absolutePath
         }
     }
 }

@@ -92,7 +92,7 @@ build/libs/
 
 ### Сборка всех версий Minecraft
 
-Обычная задача `build` выше собирает Minecraft 26.1.2. Чтобы собрать все релизные JAR из одного дерева исходников, используйте скрипт multiversion. Он требует **Git**, **Node.js**, Java 21 и Java 25:
+Обычная задача `build` выше собирает Minecraft 26.1.2. Чтобы собрать все релизные JAR из одного дерева исходников, используйте скрипт multiversion. Он требует **Git**, Java 21 и Java 25:
 
 ```bash
 ./tools/multiversion/build.sh all

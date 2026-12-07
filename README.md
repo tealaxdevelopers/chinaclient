@@ -92,7 +92,7 @@ Use the **Java 25** toolchain. Gradle may download it automatically if it is not
 
 ### Building all Minecraft versions
 
-The plain `build` task above targets Minecraft 26.1.2. To produce all release JARs from the same source tree, use the multiversion script. It requires **Git**, **Node.js**, Java 21 and Java 25:
+The plain `build` task above targets Minecraft 26.1.2. To produce all release JARs from the same source tree, use the multiversion script. It requires **Git**, Java 21 and Java 25:
 
 ```bash
 ./tools/multiversion/build.sh all

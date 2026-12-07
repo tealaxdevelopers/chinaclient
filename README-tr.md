@@ -90,7 +90,7 @@ build/libs/
 
 ### Tüm Minecraft sürümlerini birden derleme
 
-Yukarıdaki normal `build` görevi Minecraft 26.1.2'yi hedefler. Aynı kaynak ağacından tüm release JAR'larını üretmek için multiversion script'ini kullanın. **Git**, **Node.js**, Java 21 ve Java 25 gerekir:
+Yukarıdaki normal `build` görevi Minecraft 26.1.2'yi hedefler. Aynı kaynak ağacından tüm release JAR'larını üretmek için multiversion script'ini kullanın. **Git**, Java 21 ve Java 25 gerekir:
 
 ```bash
 ./tools/multiversion/build.sh all

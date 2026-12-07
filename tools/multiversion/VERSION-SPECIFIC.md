@@ -11,7 +11,7 @@ and 1.21.5; `MC_1_21_8` guards for 1.21.8 and 1.21.5; `MC_1_21_5` guards narrow
 a block down to 1.21.5 only (immediate-mode GUI, `FogParameters`, no
 `GpuBufferSlice` render stack). The preprocessor also
 rewrites fully-qualified Minecraft class names that were repackaged between
-1.21.8 and 1.21.11 (see `preprocess.js`).
+1.21.8 and 1.21.11 (see `MultiversionTool.java`).
 
 Total guarded source files: **189**
 Only-26.1.2 files: **10**

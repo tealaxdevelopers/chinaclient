@@ -3,13 +3,23 @@
 #
 # The authoritative source tree is src/. Version differences are expressed as
 # line-level guards inside that tree (//#if MC_1_21_11 / //#else / //#endif).
-# preprocess.js materializes the requested version into a temporary worktree;
+# MultiversionTool.java materializes the requested version into a temporary worktree;
 # only build configuration and a small set of resource files genuinely differ
 # between targets and live in config/<version>/.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TOOLS="$ROOT/tools/multiversion"
+
+# The preprocessor is plain Java: only a JDK is required, no Node.js.
+JAVA_BIN="${JAVA_HOME:+$JAVA_HOME/bin/java}"
+if [ ! -x "$JAVA_BIN" ]; then
+  JAVA_BIN="$(command -v java || true)"
+fi
+if [ -z "$JAVA_BIN" ]; then
+  echo "java not found; install a JDK 21+ or set JAVA_HOME." >&2
+  exit 1
+fi
 
 # Pin the Gradle cache to the repository so every temporary worktree shares it.
 # gradlew's own default is relative to its current APP_HOME, which is a fresh
@@ -68,7 +78,7 @@ materialize() {
   local wt="$1" version="$2"
 
   # Collapse the version guards in a COPY. The repository source is never touched.
-  node "$TOOLS/preprocess.js" "$wt/src/main" "$version"
+  "$JAVA_BIN" "$TOOLS/MultiversionTool.java" preprocess "$wt/src/main" "$version"
 
   if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ] || [ "$version" = "1.21.5" ]; then
     local cfg="$TOOLS/config/$version"
@@ -90,13 +100,13 @@ materialize() {
 
   # A trailing comma or other JSON typo in an overlaid resource would only
   # surface at client launch; fail the build while the worktree still exists.
-  node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){try{JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){console.error("INVALID JSON: "+f+": "+e.message);process.exit(1)}}' \
+  "$JAVA_BIN" "$TOOLS/MultiversionTool.java" check-json \
     "$wt/src/main/resources/fabric.mod.json" \
     "$wt/src/main/resources/cnclient.mixins.json"
 
   # Registered mixins/entrypoints must exist in this version's source, or the
   # client aborts at startup with "The specified mixin was not found".
-  node "$TOOLS/validate.js" "$wt/src/main/java" "$wt/src/main/resources"
+  "$JAVA_BIN" "$TOOLS/MultiversionTool.java" validate "$wt/src/main/java" "$wt/src/main/resources"
 }
 
 # unzip is not installed in Git Bash on Windows; fall back to the JDK jar tool.

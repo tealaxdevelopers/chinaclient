@@ -16,7 +16,7 @@ no module is duplicated per version.
 
 On Windows use Git Bash: `bash tools/multiversion/build.sh all`.
 
-Requires Git with worktree support, Node.js 12+ (for the preprocessor), `unzip`
+Requires Git with worktree support and a JDK 25 toolchain (Gradle 9 and Loom run on it; the multiversion tool itself is plain Java, so Node.js is not needed). `unzip`
 (to inspect the produced jars), and a JDK 25 toolchain (Gradle 9 and Loom run on
 it). JDK 21 is used to launch the 1.21.11 build; its bytecode targets Java 21.
 The Gradle wrapper fetches Gradle and dependencies, and the Foojay resolver in
@@ -46,7 +46,7 @@ legacy111Call();
 //#endif
 ```
 
-`preprocess.js` materializes one variant into a temporary worktree. It never
+`MultiversionTool.java` materializes one variant into a temporary worktree. It never
 writes to the repository source. Unchanged files are compiled from the same
 bytes for both targets.
 
