@@ -45,6 +45,12 @@ public final class CrashReporter implements ClientAccess {
       if (details == null || details.isEmpty() || !STARTED.compareAndSet(false, true)) {
          return;
       }
+      // Only triage-relevant lines: no chat, player list, world or session
+      // data ever leaves the client.
+      String filteredDetails = CrashDetailsFilter.filter(details);
+      if (filteredDetails.isEmpty()) {
+         return;
+      }
       Properties config = loadConfig();
       String server = config.getProperty("server", "").trim();
       if (server.isEmpty()) {
@@ -71,7 +77,7 @@ public final class CrashReporter implements ClientAccess {
          payload.setProperty("token", token);
       }
       boolean includeMods = Boolean.parseBoolean(config.getProperty("includeMods", "true"));
-      payload.setProperty("body", buildBody(details, includeMods).toString());
+      payload.setProperty("body", buildBody(filteredDetails, includeMods).toString());
 
       try {
          Path payloadFile = Files.createTempFile("cnclient-crash-", ".properties");
