@@ -45,7 +45,15 @@ public final class CrashReporter implements ClientAccess {
    }
 
    public static void capture(String details) {
-      if (details == null || details.isEmpty() || !STARTED.compareAndSet(false, true)) {
+      if (details == null || details.isEmpty()) {
+         return;
+      }
+      // CrashReport.preload() builds a template report before the game exists;
+      // there is nothing useful to report yet and it must not burn STARTED.
+      if (Minecraft.getInstance() == null) {
+         return;
+      }
+      if (!STARTED.compareAndSet(false, true)) {
          return;
       }
       // Only triage-relevant lines: no chat, player list, world or session
@@ -82,7 +90,14 @@ public final class CrashReporter implements ClientAccess {
          payload.setProperty("token", token);
       }
       boolean includeMods = Boolean.parseBoolean(config.getProperty("includeMods", "true"));
-      payload.setProperty("body", buildBody(filteredDetails, includeMods).toString());
+      String body;
+      try {
+         body = buildBody(filteredDetails, includeMods).toString();
+      } catch (RuntimeException buildFailure) {
+         logger.warn("Could not build the crash report body ({})", buildFailure.getClass().getSimpleName());
+         return;
+      }
+      payload.setProperty("body", body);
 
       try {
          Path payloadFile = Files.createTempFile("cnclient-crash-", ".properties");
@@ -154,7 +169,8 @@ public final class CrashReporter implements ClientAccess {
             .orElse("unknown")
       );
       Minecraft minecraft = Minecraft.getInstance();
-      User user = minecraft.getUser();
+      // Pre-bootstrap reports are built before the game instance exists.
+      User user = minecraft == null ? null : minecraft.getUser();
       body.addProperty("username", user == null ? "" : user.getName());
       body.addProperty("os", System.getProperty("os.name", "") + " " + System.getProperty("os.version", ""));
       body.addProperty("java", System.getProperty("java.version", ""));
