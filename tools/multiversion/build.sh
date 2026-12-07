@@ -93,6 +93,10 @@ materialize() {
   node -e 'const fs=require("fs");for(const f of process.argv.slice(1)){try{JSON.parse(fs.readFileSync(f,"utf8"))}catch(e){console.error("INVALID JSON: "+f+": "+e.message);process.exit(1)}}' \
     "$wt/src/main/resources/fabric.mod.json" \
     "$wt/src/main/resources/cnclient.mixins.json"
+
+  # Registered mixins/entrypoints must exist in this version's source, or the
+  # client aborts at startup with "The specified mixin was not found".
+  node "$TOOLS/validate.js" "$wt/src/main/java" "$wt/src/main/resources"
 }
 
 # unzip is not installed in Git Bash on Windows; fall back to the JDK jar tool.
