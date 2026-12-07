@@ -149,8 +149,8 @@ public class RichPresence {
          secrets.addProperty("match", this.matchSecret);
       }
 
-      activity.addProperty("type", this.activityType.ordinal());
-      activity.addProperty("status_display_type", this.statusDisplayType.ordinal());
+      activity.addProperty("type", this.activityType == null ? ActivityType.Playing.ordinal() : this.activityType.ordinal());
+      activity.addProperty("status_display_type", this.statusDisplayType == null ? StatusDisplayType.Name.ordinal() : this.statusDisplayType.ordinal());
       if (this.state != null && !this.state.isEmpty()) {
          activity.addProperty("state", this.state);
          if (this.stateUrl != null && !this.stateUrl.isEmpty()) {
@@ -173,7 +173,7 @@ public class RichPresence {
          activity.add("timestamps", timestamps);
       }
 
-      if (assets.has("large_image")) {
+      if (assets.size() > 0) {
          activity.add("assets", assets);
       }
 

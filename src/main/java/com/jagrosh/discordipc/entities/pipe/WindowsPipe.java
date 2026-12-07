@@ -51,7 +51,12 @@ public class WindowsPipe extends Pipe {
          return new Packet(Packet.OpCode.CLOSE, null, this.ipcClient.getEncoding());
       }
 
-      Packet.OpCode opcode = Packet.OpCode.values()[Integer.reverseBytes(this.file.readInt())];
+      int opcodeIndex = Integer.reverseBytes(this.file.readInt());
+      Packet.OpCode[] codes = Packet.OpCode.values();
+      if (opcodeIndex < 0 || opcodeIndex >= codes.length) {
+         throw new IOException("Unknown IPC opcode: " + opcodeIndex);
+      }
+      Packet.OpCode opcode = codes[opcodeIndex];
       int length = Integer.reverseBytes(this.file.readInt());
       byte[] payload = new byte[length];
       this.file.readFully(payload);

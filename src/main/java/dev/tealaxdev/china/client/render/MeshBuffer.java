@@ -106,8 +106,9 @@ public class MeshBuffer implements VertexConsumer {
             if (mesh != null) {
                MeshDrawContext.draw(mesh);
             }
-         } catch (IllegalStateException ignored) {
+         } catch (IllegalStateException failure) {
             // Buffer was never begun or already flushed; nothing to draw.
+            ClientAccess.logger.warn("MeshBuffer: dropping geometry that could not be built", failure);
          }
       }
    }
@@ -164,6 +165,35 @@ public class MeshBuffer implements VertexConsumer {
             this.builder
          );
          this.builder = null;
+      }
+   }
+
+   /**
+    * Releases an unfinished builder without drawing its content.
+    *
+    * <p>The reserved bytes are still handed back to the shared
+    * {@link ByteBufferBuilder} so the next {@link #begin} starts at a clean
+    * boundary; otherwise the leftover vertices would be folded into the next
+    * mesh and shift every vertex after them.
+    */
+   public void abort() {
+      if (this.builder != null) {
+         try {
+            MeshData mesh = this.builder.build();
+            if (mesh != null) {
+               mesh.close();
+            }
+         } catch (IllegalStateException failure) {
+            // A half-written vertex cannot be built; reclaim the bytes it
+            // reserved so the next mesh does not start with that vertex.
+            ByteBufferBuilder.Result leftover = this.byteBuffer.build();
+            if (leftover != null) {
+               leftover.close();
+            }
+            ClientAccess.logger.warn("MeshBuffer: aborting geometry that could not be built", failure);
+         } finally {
+            this.builder = null;
+         }
       }
    }
 

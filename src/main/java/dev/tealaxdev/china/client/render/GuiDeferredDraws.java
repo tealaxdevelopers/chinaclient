@@ -6,6 +6,7 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
 import com.mojang.blaze3d.vertex.MeshData;
 import dev.tealaxdev.china.client.ClientAccess;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -54,6 +55,8 @@ public final class GuiDeferredDraws {
    private static final List<Object> QUEUE = new ArrayList<>();
    /** Fullscreen post effects that must sample the world before the GUI pass. */
    private static final List<Object> PRE_GUI_QUEUE = new ArrayList<>();
+   /** Capturas de mascara anidadas: la ultima abierta es maskCapture. */
+   private static final ArrayDeque<List<DrawAction>> MASK_CAPTURE_STACK = new ArrayDeque<>();
    private static List<DrawAction> maskCapture;
    /** Active mientras GameRendererMixin recorre extractGui. */
    public static boolean deferEnabled;
@@ -98,6 +101,12 @@ public final class GuiDeferredDraws {
 
    /** Comienza a capturar quads para una mascara; el caller debe cerrarla. */
    public static void beginMaskCapture() {
+      // Anidar capturas (una mascara dibujada dentro de otra) no debe
+      // descartar la lista exterior: sus meshes quedarian sin dueno y el
+      // end exterior emparejaria con la lista equivocada.
+      if (maskCapture != null) {
+         MASK_CAPTURE_STACK.addLast(maskCapture);
+      }
       maskCapture = new ArrayList<>();
    }
 
@@ -111,7 +120,7 @@ public final class GuiDeferredDraws {
 
    public static void endMaskCapture(Runnable setup, Runnable effect, boolean beforeGui) {
       List<DrawAction> captured = maskCapture;
-      maskCapture = null;
+      maskCapture = MASK_CAPTURE_STACK.pollLast();
       if (captured == null || captured.isEmpty()) {
          return;
       }
@@ -154,12 +163,15 @@ public final class GuiDeferredDraws {
             task.task().run();
          } else if (action instanceof MaskAction mask) {
    RenderTarget savedMain = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+   int drawIndex = 0;
+   boolean drawing = false;
    try {
       if (mask.setup != null) {
          mask.setup.run();
       }
-      for (int j = 0; j < mask.maskDraws.size(); j++) {
-         DrawAction draw = mask.maskDraws.get(j);
+      drawing = true;
+      for (; drawIndex < mask.maskDraws.size(); drawIndex++) {
+         DrawAction draw = mask.maskDraws.get(drawIndex);
          applyScissor(scissor, draw);
          try {
             draw.type.draw(draw.mesh);
@@ -167,6 +179,14 @@ public final class GuiDeferredDraws {
             scissor.disable();
          }
       }
+   } catch (RuntimeException | Error failure) {
+      // RenderType.draw closes the failing mesh itself; only the draws that
+      // were never submitted still own native memory.
+      int firstUnowned = drawing ? drawIndex + 1 : drawIndex;
+      for (int remaining = firstUnowned; remaining < mask.maskDraws.size(); remaining++) {
+         mask.maskDraws.get(remaining).mesh.close();
+      }
+      throw failure;
    } finally {
       RenderTargetUtils.setMainRenderTarget(savedMain);
       scissor.disable();
@@ -202,9 +222,10 @@ public final class GuiDeferredDraws {
       closeQueued(QUEUE);
       closeQueued(PRE_GUI_QUEUE);
       if (maskCapture != null) {
-         for (DrawAction action : maskCapture) {
-            action.mesh.close();
-         }
+         closeDraws(maskCapture);
+      }
+      while (!MASK_CAPTURE_STACK.isEmpty()) {
+         closeDraws(MASK_CAPTURE_STACK.removeLast());
       }
       maskCapture = null;
    }
@@ -214,12 +235,17 @@ public final class GuiDeferredDraws {
          if (action instanceof DrawAction draw) {
             draw.mesh.close();
          } else if (action instanceof MaskAction mask) {
-            for (DrawAction draw : mask.maskDraws) {
-               draw.mesh.close();
-            }
+            closeDraws(mask.maskDraws);
          }
       }
       queue.clear();
+   }
+
+   private static void closeDraws(List<DrawAction> draws) {
+      for (DrawAction draw : draws) {
+         draw.mesh.close();
+      }
+      draws.clear();
    }
 }
 //#endif

@@ -22,6 +22,8 @@ public final class TradeManagerScreen extends ClientScreen {
    public TradeManagerScreen() {
       this.tradeListPanel
          .updateLayout();
+      this.actionPanel
+         .updateLayout();
       this.getPanels()
          .add(this.tradeListPanel);
       this.getPanels()
@@ -55,6 +57,13 @@ public final class TradeManagerScreen extends ClientScreen {
 
          this.getPanels()
             .add(this.actionPanel);
+         // Added after the screen init pass: initialise it here or its
+         // children keep constructor offsets and the panel stays 0 high
+         // until its first render calls updateLayout.
+         this.actionPanel
+            .init();
+         this.actionPanel
+            .updateLayout();
          this.pendingPanelRequest = null;
       }
    }

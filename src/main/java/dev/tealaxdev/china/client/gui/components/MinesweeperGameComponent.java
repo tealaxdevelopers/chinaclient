@@ -251,6 +251,11 @@ public class MinesweeperGameComponent extends GridGameComponent {
          );
          SPRITE_BUFFER.draw();
       } finally {
+         if (SPRITE_BUFFER.isBuilding()) {
+            // A throwing sprite draw must not leave the shared buffer open:
+            // its abandoned vertices would corrupt the next frame's mesh.
+            SPRITE_BUFFER.abort();
+         }
          RenderStateManager.reset();
       }
    }

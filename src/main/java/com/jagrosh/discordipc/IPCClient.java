@@ -266,13 +266,13 @@ public final class IPCClient implements Closeable {
 
    @Override
    public void close() {
-      if (this.pipe == null || this.getStatus() != PipeStatus.CONNECTED) {
-         // Already disconnected (Discord closed or restarted): nothing left to close, and throwing here only hides cleanup.
+      Pipe current = this.pipe;
+      if (current == null || current.getStatus() == PipeStatus.CLOSED) {
          return;
       }
 
       try {
-         this.pipe.close();
+         current.close();
       } catch (IOException failure) {
          if (this.debugMode) {
             this.getCurrentLogger(LOGGER).info(String.format("[DEBUG] Failed to close pipe: %s", failure));
