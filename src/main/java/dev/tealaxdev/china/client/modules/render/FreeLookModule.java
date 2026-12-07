@@ -137,7 +137,7 @@ public class FreeLookModule extends Module {
    @EventHandler(priority = -200)
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
       FreecamModule freecam = freecamModule;
-      if (freecam.isToggled()) {
+      if (freecam != null && freecam.isToggled()) {
          return;
       }
       Options options = ClientAccess.cnclientMinecraft.options;

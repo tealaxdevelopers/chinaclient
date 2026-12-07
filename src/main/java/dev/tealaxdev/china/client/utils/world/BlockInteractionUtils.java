@@ -98,6 +98,9 @@ public final class BlockInteractionUtils implements ClientAccess {
 
    public static boolean requiresSneakForInteraction(BlockPos position) {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null || position == null) {
+         return false;
+      }
       BlockState state = level.getBlockState(position);
       Block block = state.getBlock();
       if (block == Blocks.RESPAWN_ANCHOR) {
@@ -167,6 +170,9 @@ public final class BlockInteractionUtils implements ClientAccess {
             continue;
          }
          ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         if (level == null) {
+            return null;
+         }
          WorldBorder borderSnapshot = level.getWorldBorder();
          double x = neighbor.getX();
          double z = neighbor.getZ();
@@ -403,6 +409,9 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    private static Block getHeldBlock(InteractionHand hand) {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return null;
+      }
       if (ClientAccess.cnclientMinecraft.player.getItemInHand(hand).getItem() instanceof BlockItem blockItem) {
          return blockItem.getBlock();
       }
@@ -508,6 +517,9 @@ public final class BlockInteractionUtils implements ClientAccess {
       AABB bounds, boolean playersOnly, boolean ignoreCrystals
    ) {
       ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+      if (entityLevel == null) {
+         return false;
+      }
       Class<Entity> entityType = Entity.class;
       Predicate<Entity> entityFilter = candidateEntity -> !(candidateEntity instanceof ThrownExperienceBottle)
          && !(candidateEntity instanceof ItemEntity)
@@ -628,6 +640,9 @@ public final class BlockInteractionUtils implements ClientAccess {
                continue;
             }
             ClientLevel playerLevel = ClientAccess.cnclientMinecraft.level;
+            if (playerLevel == null) {
+               return null;
+            }
             Class<Player> playerType = Player.class;
             AABB playerBounds = new AABB(candidate);
             Predicate<Player> playerFilter = candidatePlayer -> checkPlayers;
@@ -655,12 +670,19 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static boolean isCollidable(BlockPos position) {
-      return ((BlockBehaviourAccessor)getBlock(position))
+      Block collidableBlock = getBlock(position);
+      if (collidableBlock == null) {
+         return false;
+      }
+      return ((BlockBehaviourAccessor)collidableBlock)
          .isCollidable();
    }
 
    public static boolean isOutsidePlacementBounds(BlockPos position) {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null || position == null) {
+         return true;
+      }
       WorldBorder borderSnapshot = level.getWorldBorder();
       if (!borderSnapshot.isWithinBounds(position)) {
          return true;
@@ -681,6 +703,9 @@ public final class BlockInteractionUtils implements ClientAccess {
       }
 
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return null;
+      }
       return level.getBlockState(position).getBlock();
    }
 
@@ -731,6 +756,9 @@ public final class BlockInteractionUtils implements ClientAccess {
                break;
             }
             ClientLevel playerLevel = ClientAccess.cnclientMinecraft.level;
+            if (playerLevel == null) {
+               return Collections.emptyList();
+            }
             Class<Player> playerType = Player.class;
             AABB playerBounds = new AABB(candidate);
             Predicate<Player> playerFilter = candidatePlayer -> checkPlayers;
@@ -783,6 +811,9 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static boolean canPlayerInteract() {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return false;
+      }
       if (ClientAccess.cnclientMinecraft.player.isSpectator()) {
          return false;
       }
@@ -838,12 +869,15 @@ public final class BlockInteractionUtils implements ClientAccess {
       }
 
       BlockHitResult hitResultSnapshot = new BlockHitResult(hitPosition, placingInAir ? direction : direction.getOpposite(), neighborSnapshot, false);
-      PacketSender.sendUseItemOn(hand, hitResultSnapshot);
-      SwingInteractionManager swingManager = ClientContext.swingManager;
-      SwingAction interactionKind = SwingAction.INTERACT;
-      swingManager.swing(hand, interactionKind);
-      if (requiresSneak) {
-         ClientContext.playerStateTracker.setSneaking(false);
+      try {
+         PacketSender.sendUseItemOn(hand, hitResultSnapshot);
+         SwingInteractionManager swingManager = ClientContext.swingManager;
+         SwingAction interactionKind = SwingAction.INTERACT;
+         swingManager.swing(hand, interactionKind);
+      } finally {
+         if (requiresSneak) {
+            ClientContext.playerStateTracker.setSneaking(false);
+         }
       }
 
       return true;
@@ -860,6 +894,9 @@ public final class BlockInteractionUtils implements ClientAccess {
          for (Direction direction : placementDirections) {
             BlockPos neighbor = position.relative(direction);
             ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            if (level == null) {
+               break;
+            }
             BlockState neighborState = level.getBlockState(neighbor);
             if (WorldUtils.isPlacementOccupied(neighbor)) {
                if (neighborState.isSolidRender()) {

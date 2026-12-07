@@ -58,6 +58,16 @@ import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.freelook;
 
 @Mixin(Minecraft.class)
 public class MinecraftMixin {
+   /**
+    * Fabric runs the mod entrypoints from inside the Minecraft constructor,
+    * before vanilla assigns Minecraft.instance. ClientAccess caches
+    * Minecraft.getInstance() in a static final, so publish the instance first.
+    */
+   @Inject(method = "<init>", at = @At("HEAD"))
+   private void cnclient$publishInstance(CallbackInfo ci) {
+      MinecraftAccessor.cnclient$setInstance((Minecraft) (Object) this);
+   }
+
    @Unique
    private Screen previousScreen;
 //#if MC_1_21_11
@@ -250,7 +260,9 @@ public class MinecraftMixin {
 
    @Inject(method = "close", at = @At("HEAD"))
    public void closeDiscordClient(CallbackInfo callback) {
-      discordModule.closeClient();
+      if (discordModule != null) {
+         discordModule.closeClient();
+      }
    }
 
 //#if MC_1_21_11

@@ -88,7 +88,8 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
          return null;
       }
 
-      return identifier.toShortLanguageKey();
+      // Non-vanilla namespaces must stay "namespace:path" so parseEntry() can read them back.
+      return "minecraft".equals(identifier.getNamespace()) ? identifier.toShortLanguageKey() : identifier.toString();
    }
 
    public Registry<E> getRegistry() {

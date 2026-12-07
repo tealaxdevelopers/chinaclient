@@ -41,7 +41,7 @@ public class InventoryTweaksModule extends Module {
    public final Setting<Boolean> bundleTweaksSetting;
    public final Setting<Boolean> xCarryTweaksSetting;
    private final Setting<Boolean> noOffhandSwapSetting;
-   private int lastQuickMovedSlotId;
+   private int lastQuickMovedSlotId = -1;
 
    @EventHandler
    private void onSwapOffhandKey(InputPressEvent event) {

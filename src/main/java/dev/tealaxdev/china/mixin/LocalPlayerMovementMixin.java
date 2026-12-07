@@ -280,10 +280,10 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
 
    @Inject(method = "isMovingSlowly", at = @At("HEAD"), cancellable = true)
    private void overrideMovingSlowly(CallbackInfoReturnable<Boolean> callback) {
-      boolean bypassCrawl = ClientAccess.cnclientMinecraft.player.isVisuallyCrawling()
+      boolean bypassCrawl = this.isVisuallyCrawling()
          && cnclient$LocalPlayerMovementMixin$getNoSlowModule().crawlSetting.getValue();
       boolean bypassSneak = !bypassCrawl
-         && ClientAccess.cnclientMinecraft.player.isShiftKeyDown()
+         && this.isShiftKeyDown()
          && cnclient$LocalPlayerMovementMixin$getNoSlowModule().sneakSetting.getValue();
       if (cnclient$LocalPlayerMovementMixin$getNoSlowModule().isToggled() && (bypassCrawl || bypassSneak)) {
          callback.setReturnValue(false);

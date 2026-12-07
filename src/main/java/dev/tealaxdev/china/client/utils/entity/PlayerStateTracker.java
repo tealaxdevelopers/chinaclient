@@ -69,7 +69,11 @@ public final class PlayerStateTracker implements ClientAccess {
    }
 
    public Vec3 getTickDisplacement() {
-      return this.tickDisplacement != null ? this.tickDisplacement : ClientAccess.cnclientMinecraft.player.getDeltaMovement();
+      if (this.tickDisplacement != null) {
+         return this.tickDisplacement;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      return player != null ? player.getDeltaMovement() : Vec3.ZERO;
    }
 
    public Vec3 getPacketPosition() {
@@ -105,6 +109,9 @@ public final class PlayerStateTracker implements ClientAccess {
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
 
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       if (PlayerStateUtils.isFallFlying()) {
          this.fallFlyingTimer.reset();
       }
@@ -205,6 +212,9 @@ public final class PlayerStateTracker implements ClientAccess {
 
    @EventHandler
    private void onAbstractClientPlayerTickEvent(AbstractClientPlayerTickEvent event) {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       double previousY = ClientAccess.cnclientMinecraft.player.yo;
       LocalPlayer heightPlayer = ClientAccess.cnclientMinecraft.player;
       double downwardDistance = previousY - heightPlayer.getY();

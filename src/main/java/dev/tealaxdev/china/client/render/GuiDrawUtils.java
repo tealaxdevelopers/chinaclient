@@ -195,9 +195,8 @@ public final class GuiDrawUtils implements ClientAccess {
    public static void drawText(
       PoseStack poseStack, String text, int x, int y, int color, boolean shadow
    ) {
-      if (shadow) {
-
-         FontRenderer initializedFontRenderer = FontRenderer.INSTANCE;
+      if (ClientAccess.cnclientMinecraft.font == null) {
+         return;
       }
       ClientAccess.cnclientMinecraft.font
          .drawInBatch(
@@ -881,9 +880,8 @@ public final class GuiDrawUtils implements ClientAccess {
       PoseStack poseStack, String text, int x, int y, int color, boolean shadow
    ) {
 //#if MC_1_21_11
-      if (shadow) {
-
-         FontRenderer initializedFontRenderer = FontRenderer.INSTANCE;
+      if (ClientAccess.cnclientMinecraft.font == null) {
+         return;
       }
       ClientAccess.cnclientMinecraft.font
          .drawInBatch(

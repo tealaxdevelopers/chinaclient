@@ -44,7 +44,8 @@ public class MaterialInfoMixin {
       CallbackInfoReturnable<BakedQuad.MaterialInfo> callback
    ) {
       // Misma condicion que el hook de Material.renderType en 1.21.11.
-      if (noRenderModule.getHandOpacity()
+      if (noRenderModule != null
+         && noRenderModule.getHandOpacity()
             != 1.0F
          && RenderUtils.getRenderColor()[3]
             != 255) {

@@ -60,6 +60,10 @@ public class PostProcessShaderPass extends BaseShaderPass {
 
    @Override
    public void render(Runnable draw) {
+      // A pass whose shader failed to compile has no program/uniforms; every frame would NPE.
+      if (this.program == null || this.uniforms == null) {
+         return;
+      }
       if (RenderUtils.isVulkan()) {
          // Real backend on 1.21.11/26.1.2; on versions without one this is a
          // no-op that also avoids the raw GL calls below.

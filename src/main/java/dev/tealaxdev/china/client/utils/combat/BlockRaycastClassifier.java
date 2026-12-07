@@ -25,7 +25,7 @@ public interface BlockRaycastClassifier {
    }
 
    static BlockRaycastClassifier ignorePositions(Collection<?> ignoredPositions) {
-      if (ignoredPositions.isEmpty()) {
+      if (ignoredPositions == null || ignoredPositions.isEmpty()) {
          return NO_OVERRIDE;
       }
       if (ignoredPositions instanceof Set<?> positions) {

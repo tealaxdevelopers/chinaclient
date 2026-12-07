@@ -57,6 +57,9 @@ public final class TargetSelector implements ClientAccess {
    public Entity select() {
       Entity selected = null;
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null || ClientAccess.cnclientMinecraft.player == null) {
+         return null;
+      }
 
       for (Entity candidate : level.entitiesForRendering()) {
          if (candidate instanceof ExperienceOrb) {

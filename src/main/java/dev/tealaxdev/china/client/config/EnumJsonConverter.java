@@ -40,6 +40,25 @@ public final class EnumJsonConverter<E extends Enum<E>> {
       return -1;
    }
 
+   /** Exact (case-insensitive) match by display name, or null when nothing matches. */
+   public E find(JsonElement json) {
+      if (json == null || !json.isJsonPrimitive()) {
+         return null;
+      }
+      String jsonName = json.getAsString();
+      for (E candidate : this.enumClass.getEnumConstants()) {
+         if (!(candidate instanceof NamedEntry namedCandidate)) {
+            throw new IllegalArgumentException();
+         }
+
+         if (!ExperimentalFeatures.isEnumConstantHidden(candidate)
+            && jsonName.equalsIgnoreCase(namedCandidate.getName())) {
+            return candidate;
+         }
+      }
+      return null;
+   }
+
    public E fromJson(JsonElement json) {
       for (E candidate : this.enumClass.getEnumConstants()) {
          if (!(candidate instanceof NamedEntry namedCandidate)) {

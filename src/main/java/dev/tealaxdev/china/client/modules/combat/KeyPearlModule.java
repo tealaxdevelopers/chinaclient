@@ -106,6 +106,9 @@ public class KeyPearlModule extends Module {
 
    @EventHandler(priority = 100)
    private void onSendPosition(LocalPlayerSendPositionEvent event) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
+         return;
+      }
       if (event.getStage() == EventStage.Pre) {
          if (this.awaitSetting.getValue()) {
             if (PlayerStateUtils.isEnderPearlOnCooldown()) {

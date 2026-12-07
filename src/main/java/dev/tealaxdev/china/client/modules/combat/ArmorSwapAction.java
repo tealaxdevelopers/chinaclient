@@ -60,6 +60,7 @@ public class ArmorSwapAction implements ClientAccess {
       int sourceContainerSlot = InventoryUtils.toMenuSlot(this.inventorySlot);
 
       ClientContext.inventoryStateManager.setClickBatching(true);
+      try {
       if (this.alternative && !firstModeBlocked) {
          boolean canPlaceCarriedStack = true;
          ItemStack carriedBeforePlacement = InventoryUtils.getCarriedStack();
@@ -79,8 +80,9 @@ public class ArmorSwapAction implements ClientAccess {
          destinationContainerSlot -= destinationArmorKind.getArmorIndex();
          InventoryUtils.swapSlotsWithPickup(sourceContainerSlot, destinationContainerSlot);
       }
-
-      ClientContext.inventoryStateManager.setClickBatching(false);
+      } finally {
+         ClientContext.inventoryStateManager.setClickBatching(false);
+      }
    }
 
    private boolean returnCarriedStack(ItemStack carriedStack) {

@@ -20,11 +20,11 @@ public class DeltaEncodedCharacterRange implements CharacterRange {
    public DeltaEncodedCharacterRange(int baseCodePoint, InputStream input) {
       this.baseCodePoint = baseCodePoint;
 
-      try {
-         byte[] bytes = input.readAllBytes();
+      try (InputStream stream = input) {
+         byte[] bytes = stream.readAllBytes();
          this.deltas = readShorts(bytes);
       } catch (Throwable failure) {
-         throw new RuntimeException("Couldn't accumulate character range.");
+         throw new RuntimeException("Couldn't accumulate character range.", failure);
       }
    }
 

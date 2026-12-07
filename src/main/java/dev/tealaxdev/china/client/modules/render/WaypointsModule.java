@@ -216,7 +216,7 @@ public class WaypointsModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
-      if (ClientAccess.cnclientMinecraft.options.hideGui) {
+      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.options.hideGui) {
          return;
       }
 

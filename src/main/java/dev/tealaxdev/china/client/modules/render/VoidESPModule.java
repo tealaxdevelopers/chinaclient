@@ -44,7 +44,7 @@ public class VoidESPModule extends Module {
    private final Setting<Color> fillSetting;
    private final Setting<Color> lineSetting;
    private final Set<BlockPos> voidBlocks;
-   private boolean resetPending;
+   private volatile boolean resetPending;
 
    private boolean shouldRemoveVoidBlock(BlockPos position) {
       if (ClientAccess.cnclientMinecraft.gameRenderer == null || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {

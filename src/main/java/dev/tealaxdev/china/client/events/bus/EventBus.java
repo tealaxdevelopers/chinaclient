@@ -64,12 +64,25 @@ public class EventBus implements EventDispatcher {
 
    private List<EventListener> collectListeners(Class<?> listenerClass, Object subscriber) {
       List<EventListener> listeners = new ArrayList<>();
+      // An overridden handler must be registered once (the most derived one);
+      // otherwise the virtual call would run the override once per class level.
+      java.util.Set<String> seenInstanceHandlers = new java.util.HashSet<>();
       for (Class<?> type = listenerClass; type != null; type = type.getSuperclass()) {
          for (Method method : type.getDeclaredMethods()) {
             if (method.isAnnotationPresent(EventHandler.class)
                && method.getReturnType() == void.class
                && method.getParameterCount() == 1
                && !method.getParameterTypes()[0].isPrimitive()) {
+               boolean isStaticHandler = java.lang.reflect.Modifier.isStatic(method.getModifiers());
+               // Static subscription has no receiver: binding an instance handler
+               // to null would throw and abort the whole subscription.
+               if (subscriber == null && !isStaticHandler) {
+                  continue;
+               }
+               if (!isStaticHandler && !java.lang.reflect.Modifier.isPrivate(method.getModifiers())
+                  && !seenInstanceHandlers.add(method.getName() + "#" + method.getParameterTypes()[0].getName())) {
+                  continue;
+               }
                listeners.add(new MethodEventListener(type, subscriber, method));
             }
          }

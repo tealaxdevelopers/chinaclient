@@ -75,7 +75,7 @@ public final class InventoryStateManager implements ClientAccess {
          if (!(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)) {
             if (RotationManager.isMovementSyncEnabled()) {
                XCarryModule xCarryModule = xCarry;
-               if (!xCarryModule.isToggled()
+               if (!(xCarryModule != null && xCarryModule.isToggled())
                   && !this.clickBatching
                   && this.clickBatchCompleted) {
                   this.close();
@@ -103,6 +103,10 @@ public final class InventoryStateManager implements ClientAccess {
    }
 
    public void close() {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         this.containerOpen = false;
+         return;
+      }
       Packet packet = new ServerboundContainerClosePacket(ClientAccess.cnclientMinecraft.player.containerMenu.containerId);
       PacketSender.send(packet);
       this.containerOpen = false;
@@ -110,7 +114,7 @@ public final class InventoryStateManager implements ClientAccess {
 
    public static boolean wouldReachClickLimit(InventoryStateManager manager, int additionalClicks) {
       java.util.Objects.requireNonNull(manager);
-      return antiCheat.is2b2tEnabled() && manager.clickTimestamps.size() + additionalClicks >= 71;
+      return antiCheat != null && antiCheat.is2b2tEnabled() && manager.clickTimestamps.size() + additionalClicks >= 71;
    }
 
    private void resendHeldSlot(int slot) {
@@ -143,6 +147,9 @@ public final class InventoryStateManager implements ClientAccess {
       SelectedSlotChangeEvent.ClientPacketListenerHandleSetHeldSlotEvent event
    ) {
       this.serverSelectedSlot = event.getSlot();
+      if (ClientAccess.cnclientMinecraft.player == null || antiCheat == null) {
+         return;
+      }
       int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
       Minecraft minecraft = ClientAccess.cnclientMinecraft;
       if (!minecraft.isLocalServer()) {
@@ -161,9 +168,9 @@ public final class InventoryStateManager implements ClientAccess {
                TaskScheduler scheduler = ClientContext.taskScheduler;
                Runnable restoreHeldSlot = () -> {
                   PacketSender.sendSelectedSlot(selectedSlot);
-                  if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
-                     MultiPlayerGameMode releaseGameMode = ClientAccess.cnclientMinecraft.gameMode;
-                     LocalPlayer releasePlayer = ClientAccess.cnclientMinecraft.player;
+                  LocalPlayer releasePlayer = ClientAccess.cnclientMinecraft.player;
+                  MultiPlayerGameMode releaseGameMode = ClientAccess.cnclientMinecraft.gameMode;
+                  if (releasePlayer != null && releaseGameMode != null && releasePlayer.isUsingItem()) {
                      releaseGameMode.releaseUsingItem(releasePlayer);
                   }
                };
@@ -317,16 +324,21 @@ public final class InventoryStateManager implements ClientAccess {
          while (slotsIterator.hasNext()) {
             Integer readySlot = slotsIterator.next();
             InventoryStateManager.DeferredSlotUpdate removedUpdate = this.deferredSlotUpdates.remove(readySlot);
+            if (ClientAccess.cnclientMinecraft.player == null || removedUpdate == null) {
+               continue;
+            }
             ClientPacketListener capturedConnection = ClientAccess.cnclientMinecraft.player.connection;
 
             ClientboundContainerSetSlotPacket packet = removedUpdate.packet();
 
-            capturedConnection.handleContainerSetSlot(packet);
+            if (capturedConnection != null) {
+               capturedConnection.handleContainerSetSlot(packet);
+            }
          }
       }
 
       this.localEntityEventPending = false;
-      if (xCarry.isToggled()
+      if ((xCarry != null && xCarry.isToggled())
          || ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen) {
          return;
       }

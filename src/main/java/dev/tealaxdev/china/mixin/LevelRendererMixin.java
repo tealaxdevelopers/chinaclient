@@ -1148,9 +1148,9 @@ public abstract class LevelRendererMixin implements ClientAccess, LevelRendererF
                || entity == null
                || !noRenderModule.shouldHideEntity(entity)
          )
-         && !chamsModule.shouldRenderThroughWalls(
+         && (entity == null || !chamsModule.shouldRenderThroughWalls(
             entity
-         );
+         ));
 //#else
       NoRenderModule noRender = getNoRender();
       ChamsModule chams = getChams();

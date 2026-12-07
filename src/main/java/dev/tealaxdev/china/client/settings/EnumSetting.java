@@ -35,7 +35,12 @@ public final class EnumSetting<E extends Enum<E> & NamedEntry> extends Setting<E
          return;
       }
       EnumJsonConverter<E> converter = this.converter;
-      this.setValue(converter.fromJson(json));
+      // Unknown names must leave the setting untouched instead of silently
+      // snapping it to the first constant.
+      E match = converter.find(json);
+      if (match != null) {
+         this.setValue(match);
+      }
    }
 
    @Override

@@ -31,7 +31,9 @@ public class LiquidBlockMixin {
       BlockState blockState, BlockGetter level, BlockPos blockPos, CollisionContext collisionContext, CallbackInfoReturnable<VoxelShape> callback
    ) {
       Minecraft client = Minecraft.getInstance();
-      if (reach.isToggled()
+      if (client.player != null
+         && client.gameRenderer != null
+         && reach.isToggled()
          && reach.liquidPlaceSetting.getValue()
          && (client.player.getMainHandItem().getItem() instanceof BlockItem || client.player.getOffhandItem().getItem() instanceof BlockItem)) {
          boolean hasAdjacentAir = false;

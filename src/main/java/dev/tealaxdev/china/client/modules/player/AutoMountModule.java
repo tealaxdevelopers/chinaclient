@@ -36,6 +36,9 @@ public final class AutoMountModule extends Module {
 
    @EventHandler
    private void onRotationRequest(RotationRequestEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       if (ClientAccess.cnclientMinecraft.player.isPassenger()) {
          return;
       }

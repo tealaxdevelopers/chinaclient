@@ -275,7 +275,7 @@ public final class DamageUtils implements ClientAccess {
       Vec3 horizontalDirection = new Vec3(attackDirection.x, 0.0, attackDirection.z);
       attackDirection = horizontalDirection.normalize();
       double dot = attackDirection.dot(viewVector);
-      double angle = Math.acos(dot);
+      double angle = Math.acos(Mth.clamp(dot, -1.0D, 1.0D));
 
       return blocksAttacks.resolveBlockedDamage(damageSource, damage, angle);
    }

@@ -46,6 +46,9 @@ public final class PlayerStateUtils implements ClientAccess {
    private static final ItemStack ENDER_PEARL_STACK;
 
    public static Direction getMovementDirection() {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return Direction.NORTH;
+      }
       ClientInput inputSnapshot = ClientAccess.cnclientMinecraft.player.input;
       float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
 
@@ -59,6 +62,9 @@ public final class PlayerStateUtils implements ClientAccess {
    }
 
    public static Vec3 getMovementVector() {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return Vec3.ZERO;
+      }
       ClientInput inputSnapshot = ClientAccess.cnclientMinecraft.player.input;
       float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
       double[] motion = MovementPhysics.getHorizontalMotion(yaw, inputSnapshot, 1.0D);
@@ -67,6 +73,9 @@ public final class PlayerStateUtils implements ClientAccess {
 
    public static boolean isLocalHeightBelowOne() {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null) {
+         return false;
+      }
       AABB bounds = player.getBoundingBox();
       double height = bounds.getYsize();
 
@@ -79,7 +88,7 @@ public final class PlayerStateUtils implements ClientAccess {
 
    public static boolean isHungerLimited() {
       LocalPlayer creativePlayer = ClientAccess.cnclientMinecraft.player;
-      if (creativePlayer.isCreative()) {
+      if (creativePlayer == null || creativePlayer.isCreative()) {
          return false;
       }
       LocalPlayer spectatorPlayer = ClientAccess.cnclientMinecraft.player;
@@ -94,6 +103,9 @@ public final class PlayerStateUtils implements ClientAccess {
 
    public static Stream<Vec3> streamBodySamplePositions() {
       Builder<Vec3> positions = Stream.builder();
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return positions.build();
+      }
 
       for (float height : BODY_SAMPLE_HEIGHTS) {
          LocalPlayer scalePlayer = ClientAccess.cnclientMinecraft.player;
@@ -109,12 +121,18 @@ public final class PlayerStateUtils implements ClientAccess {
 
    public static BlockPos getLocalRoundedBlockPosition() {
       LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+      if (playerSnapshot == null) {
+         return BlockPos.ZERO;
+      }
 
       return getRoundedBlockPosition(playerSnapshot);
    }
 
    public static float getTrackedFallDistance() {
       PlayerStateTracker trackerSnapshot = ClientContext.playerStateTracker;
+      if (trackerSnapshot == null) {
+         return 0.0F;
+      }
 
       return trackerSnapshot.getFallDistance();
    }
@@ -167,6 +185,9 @@ public final class PlayerStateUtils implements ClientAccess {
 
    public static boolean isInCobweb(Player player) {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null || player == null) {
+         return false;
+      }
       AABB bounds = player.getBoundingBox();
       return level.getBlockStates(bounds).anyMatch(state -> {
          Block cobweb = Blocks.COBWEB;
@@ -176,7 +197,7 @@ public final class PlayerStateUtils implements ClientAccess {
 
    public static boolean isLocalWearingElytra() {
       LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
-      return isWearingElytra(playerSnapshot);
+      return playerSnapshot != null && isWearingElytra(playerSnapshot);
    }
 
    public static boolean isFallFlying() {
@@ -186,7 +207,7 @@ public final class PlayerStateUtils implements ClientAccess {
       }
       try {
          LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-         return player.isFallFlying();
+         return player != null && player.isFallFlying();
       } finally {
          // Restore the global hook even if the entity call throws.
          if (!hookWasActive) {
@@ -197,14 +218,17 @@ public final class PlayerStateUtils implements ClientAccess {
 
    public static boolean isLocalLowProfile() {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      return isLowProfile(player);
+      return player != null && isLowProfile(player);
    }
 
    public static boolean isEnderPearlOnCooldown() {
       ServerStateManager counterSnapshot = ClientContext.serverStateManager;
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (counterSnapshot == null || player == null) {
+         return false;
+      }
 
       int partialTickCount = counterSnapshot.getLatencyTicks();
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       ItemCooldowns cooldownsSnapshot = player.getCooldowns();
       float partialTick = partialTickCount;
       ItemStack pearlStack = ENDER_PEARL_STACK;

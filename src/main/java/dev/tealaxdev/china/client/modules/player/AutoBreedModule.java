@@ -82,6 +82,9 @@ public class AutoBreedModule extends Module {
 
    @EventHandler
    private void onRotationRequest(RotationRequestEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       this.breedingCooldowns.forEach(cooldown -> cooldown.elapsedTicks++);
       this.breedingCooldowns.removeIf(cooldownEntry -> {
             int elapsedTicks = cooldownEntry.elapsedTicks;

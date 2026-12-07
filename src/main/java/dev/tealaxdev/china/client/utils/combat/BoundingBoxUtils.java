@@ -25,6 +25,9 @@ public final class BoundingBoxUtils implements ClientAccess {
    public static double blockCornerInset = 0.0625D;
 
    public static AABB getBlockShapeBounds(BlockPos position) {
+      if (ClientAccess.cnclientMinecraft.level == null) {
+         return new AABB(position);
+      }
       BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
       if (state.isAir()) {
          return new AABB(position);
@@ -61,6 +64,9 @@ public final class BoundingBoxUtils implements ClientAccess {
          new Vec3(bounds.minX, y, bounds.maxZ),
          new Vec3(bounds.maxX, y, bounds.maxZ)
       ));
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return corners;
+      }
       corners.sort(Comparator.comparingDouble(corner -> {
          double distanceSquared = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceToSqr(corner);
          return distanceSquared;
@@ -84,7 +90,9 @@ public final class BoundingBoxUtils implements ClientAccess {
    public static AABB getBlockCollisionBounds(BlockPos position, Block block) {
       BlockState collisionState = block.defaultBlockState();
 
-      VoxelShape shape = collisionState.getCollisionShape(ClientAccess.cnclientMinecraft.level, position);
+      VoxelShape shape = ClientAccess.cnclientMinecraft.level == null
+         ? Shapes.empty()
+         : collisionState.getCollisionShape(ClientAccess.cnclientMinecraft.level, position);
 
       if (shape.isEmpty()) {
          shape = Shapes.box(0.0, 0.0, 0.0, 1.0D, 1.0D, 1.0D);

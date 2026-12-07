@@ -176,6 +176,9 @@ public final class SourceFillModule extends Module {
 
    @EventHandler
    private void onRotationRequest(RotationRequestEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       ElapsedTimer timer = this.placementTimer;
       long delayMillis = (this.delaySetting.getValue()).intValue();
       if (!timer.hasElapsed(delayMillis)) {

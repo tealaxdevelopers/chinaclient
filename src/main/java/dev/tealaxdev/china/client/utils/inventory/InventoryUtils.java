@@ -49,6 +49,7 @@ public final class InventoryUtils implements ClientAccess {
 
    public static void selectHotbarSlot(int slot) {
       if (slot < 0 || slot >= 9) return;
+      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.gameMode == null) return;
       ClientAccess.cnclientMinecraft.player.getInventory().setSelectedSlot(slot);
       ((MultiPlayerGameModeAccessor)ClientAccess.cnclientMinecraft.gameMode).sync();
    }
@@ -118,6 +119,7 @@ public final class InventoryUtils implements ClientAccess {
 //#else
    public static void clickSlot(int slot, int button, ContainerInput clickType) {
 //#endif
+      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.gameMode == null) return;
       int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
 //#if MC_1_21_11
       ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(
@@ -135,6 +137,7 @@ public final class InventoryUtils implements ClientAccess {
 //#endif
       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (gameMode == null || player == null) return;
 
 //#if MC_1_21_11
       gameMode.handleInventoryMouseClick(containerId, slot, button, clickType, player);
@@ -173,6 +176,7 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static int findMenuSlot(Item item, Predicate<ItemStack> predicate, boolean includeCrafting) {
+      if (ClientAccess.cnclientMinecraft.player == null) return -1;
       if (!ClientContext.inventoryStateManager.hasPendingLocalEntityEvent()) {
          ItemStack offhand = ClientAccess.cnclientMinecraft.player.getOffhandItem();
          if (offhand.is(item) && predicate.test(offhand)) return -1;
@@ -204,6 +208,7 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static int findHotbarSlotInItemOrder(Item... items) {
+      if (ClientAccess.cnclientMinecraft.player == null) return -1;
       for (Item item : items) {
          for (int slot = 0; slot < 9; slot++) {
             if (ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot).is(item)) return slot;
@@ -237,6 +242,7 @@ public final class InventoryUtils implements ClientAccess {
 
    public static int countItems(Predicate<ItemStack> predicate) {
       int count = 0;
+      if (ClientAccess.cnclientMinecraft.player == null) return 0;
       Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
       for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
          ItemStack stack = inventory.getItem(slot);
@@ -249,6 +255,7 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static InteractionHand getHandForItem(Item item) {
+      if (ClientAccess.cnclientMinecraft.player == null) return null;
       if (ClientAccess.cnclientMinecraft.player.getOffhandItem().getItem() == item) {
          return InteractionHand.OFF_HAND;
       }
@@ -275,6 +282,7 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static boolean isInventoryFull() {
+      if (ClientAccess.cnclientMinecraft.player == null) return false;
       for (int slot = 0; slot < 36; slot++) {
          if (ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot).isEmpty()) return false;
       }
@@ -282,6 +290,7 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static boolean isHotbarFull() {
+      if (ClientAccess.cnclientMinecraft.player == null) return false;
       for (int slot = 0; slot < 9; slot++) {
          if (ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot).isEmpty()) return false;
       }

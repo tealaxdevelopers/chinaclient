@@ -73,7 +73,11 @@ public class LegitCrystalModule extends Module {
          long delay = this.attackDelayMillis;
 
          if (this.attackTimer.hasElapsed(delay) && entity instanceof EndCrystal) {
-            if (this.placementTimes.containsKey(entity.blockPosition().below())) {
+            boolean placedByUs;
+            synchronized (this.placementTimes) {
+               placedByUs = this.placementTimes.containsKey(entity.blockPosition().below());
+            }
+            if (placedByUs) {
                ((MinecraftAccessor)ClientAccess.cnclientMinecraft).attack();
                double randomDelay = Math.random();
 
@@ -142,7 +146,9 @@ public class LegitCrystalModule extends Module {
             BlockHitResult hit = useItem.getHitResult();
 
             BlockPos position = hit.getBlockPos();
-            placements.compute(position, (ignoredKey, ignoredValue) -> System.currentTimeMillis());
+            synchronized (placements) {
+               placements.put(position.immutable(), System.currentTimeMillis());
+            }
          }
       }
 

@@ -38,6 +38,9 @@ public class MobEffectInstanceMixin implements MobEffectDurationAccess {
 
    @Override
    public float cnclient$getDurationRatio() {
+      if (this.cnclient$initialDuration == 0) {
+         return 0.0F;
+      }
       return (float)this.duration / this.cnclient$initialDuration;
    }
 }

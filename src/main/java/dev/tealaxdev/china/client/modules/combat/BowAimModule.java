@@ -112,6 +112,9 @@ public class BowAimModule extends Module {
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
       this.cachedRotations = null;
+      if (this.isWorldUnavailable()) {
+         return;
+      }
 
       Item mainHandItem = ClientAccess.cnclientMinecraft.player.getMainHandItem().getItem();
       boolean projectileWeapon = mainHandItem instanceof ProjectileWeaponItem;

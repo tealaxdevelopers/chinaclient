@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.modules.movement;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.WorldRenderEvent;
@@ -120,6 +121,8 @@ public class SpiralModule extends Module {
       Vec3 waypoint = this.waypoints.get(this.waypointIndex);
       float[] rotations = RotationManager.getRotationsToPosition(waypoint);
       player.setYRot(rotations[0]);
+      ClientContext.inputOverrides.requestForwardMovement(1.0F);
+      ClientContext.inputOverrides.requestForward(true);
       if (Vec3Utils.horizontalDistance(player.position(), waypoint) < WAYPOINT_REACHED_DISTANCE) {
          this.waypointIndex++;
          this.waypointTicks = 0;

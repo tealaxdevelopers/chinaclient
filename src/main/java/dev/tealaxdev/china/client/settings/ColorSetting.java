@@ -84,6 +84,14 @@ public final class ColorSetting extends Setting<Color> {
       if (json == null || json.isJsonNull()) {
          return;
       }
+      try {
+         this.readJson(json);
+      } catch (RuntimeException malformed) {
+         // A malformed color entry must not abort loading the rest of the module.
+      }
+   }
+
+   private void readJson(JsonElement json) {
       if (json.isJsonArray() || json.isJsonPrimitive()) {
          this.setColor(this.colorCodec.fromJson(json));
       } else if (json.isJsonObject()) {
@@ -106,8 +114,10 @@ public final class ColorSetting extends Setting<Color> {
    public JsonElement toJson() {
       JsonObject json = new JsonObject();
       ColorJsonConverter codec = this.colorCodec;
-      Color color = this.getColor();
-      json.add("rgba", codec.toJson(color));
+      // Persist the raw user color: getColor() folds in the live rainbow phase
+      // or the synced theme color, which would overwrite the real base color.
+      Color color = super.getValue();
+      json.add("rgba", codec.toJson(color == null ? Color.WHITE : color));
       json.addProperty("rainbow", this.isRainbowRaw());
       json.addProperty("sync", this.isSynced());
       return json;

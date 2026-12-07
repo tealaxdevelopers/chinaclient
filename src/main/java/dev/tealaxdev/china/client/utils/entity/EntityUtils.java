@@ -51,6 +51,9 @@ public final class EntityUtils implements ClientAccess {
    public static Set<BlockPos> getFireworkPositions() {
       HashSet<BlockPos> positions = new HashSet<>();
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return positions;
+      }
       Iterator<Entity> iterator = level.entitiesForRendering().iterator();
 
       while (iterator.hasNext()) {
@@ -83,10 +86,10 @@ public final class EntityUtils implements ClientAccess {
          AssetInfo assets = variant.adultInfo();
 //#endif
 //#if MC_1_21_8
-         return currentTexture == assets.angry().texturePath();
+         return currentTexture != null && currentTexture.equals(assets.angry().texturePath());
 //#else
          ResourceTexture angryTexture = assets.angry();
-         return currentTexture == angryTexture.texturePath();
+         return currentTexture != null && currentTexture.equals(angryTexture.texturePath());
 //#endif
       }
       if (entity instanceof NeutralMob neutralMob) {
@@ -121,6 +124,9 @@ public final class EntityUtils implements ClientAccess {
       float headYaw = livingEntity.getYHeadRot();
       Vec3 viewDirection = livingEntity.calculateViewVector(pitch, headYaw);
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || ClientAccess.cnclientMinecraft.level == null) {
+         return false;
+      }
       double playerAlignment = getViewAlignment(eyePosition, viewDirection, player);
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       AABB bounds = livingEntity.getBoundingBox();
@@ -151,8 +157,12 @@ public final class EntityUtils implements ClientAccess {
    }
 
    public static float getHealthFraction(LivingEntity entity) {
+      float maxHealth = entity.getMaxHealth();
+      if (maxHealth <= 0.0F) {
+         return 0.0F;
+      }
       float healthFraction = getHealthWithAbsorption(entity);
-      healthFraction /= entity.getMaxHealth();
+      healthFraction /= maxHealth;
       float maximum = 1.0F;
       return Mth.clamp(healthFraction, 0.0F, maximum);
    }
@@ -179,7 +189,9 @@ public final class EntityUtils implements ClientAccess {
    public static void setStepHeight(LivingEntity entity, float height) {
       Holder<Attribute> stepHeightAttribute = Attributes.STEP_HEIGHT;
       AttributeInstance attributeSnapshot = entity.getAttribute(stepHeightAttribute);
-      attributeSnapshot.setBaseValue(height);
+      if (attributeSnapshot != null) {
+         attributeSnapshot.setBaseValue(height);
+      }
    }
 
    public static boolean isFirstPersonCameraEntity(Entity entity) {
@@ -197,6 +209,9 @@ public final class EntityUtils implements ClientAccess {
 
    public static boolean hasFirework(Entity shooter) {
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if (level == null) {
+         return false;
+      }
       Iterator<Entity> iterator = level.entitiesForRendering().iterator();
 
       while (iterator.hasNext()) {
@@ -220,6 +235,9 @@ public final class EntityUtils implements ClientAccess {
    public static float getStepHeight(LivingEntity entity) {
       Holder<Attribute> stepHeightAttribute = Attributes.STEP_HEIGHT;
       AttributeInstance attribute = entity.getAttribute(stepHeightAttribute);
+      if (attribute == null) {
+         return 0.6F;
+      }
       return (float)attribute.getValue();
    }
 

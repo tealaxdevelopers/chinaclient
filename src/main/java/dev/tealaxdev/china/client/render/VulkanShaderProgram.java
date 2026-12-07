@@ -380,6 +380,8 @@ public final class VulkanShaderProgram {
       } catch (Throwable failure) {
          this.pipelines[index] = null;
          this.failed = true;
+         // Remember the device so drawFullscreen stops retrying (and re-logging) every frame.
+         this.compiledDevice = device;
          Throwable root = failure;
          while (root.getCause() != null) {
             root = root.getCause();
@@ -948,6 +950,8 @@ public final class VulkanShaderProgram {
       } catch (Throwable failure) {
          this.pipelines[index] = null;
          this.failed = true;
+         // Remember the device so drawFullscreen stops retrying (and re-logging) every frame.
+         this.compiledDevice = device;
          Throwable root = failure;
          while (root.getCause() != null) {
             root = root.getCause();
@@ -1042,6 +1046,7 @@ public final class VulkanShaderProgram {
             try {
                device.precompilePipeline(pipeline);
             } catch (Throwable failure) {
+               VANILLA_COMPILED.remove(pipeline);
                ShaderDiagnostics.logError("Vulkan blit pipeline failed: " + failure.getMessage());
                return;
             }

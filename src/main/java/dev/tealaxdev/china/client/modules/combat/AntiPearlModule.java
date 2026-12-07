@@ -97,6 +97,9 @@ public class AntiPearlModule extends PlacementModule {
    }
 
    private void processPearlSpawn(int pearlId, Vec3 position, Vec3 movement) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       double verticalMotion = movement.y;
 
       if (!(verticalMotion < -1.4D)) {

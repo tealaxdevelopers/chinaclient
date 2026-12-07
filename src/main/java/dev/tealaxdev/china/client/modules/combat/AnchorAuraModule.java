@@ -721,6 +721,9 @@ public class AnchorAuraModule extends Module {
                this.targetDamage = completedPlacement.targetDamage();
             }
          } catch (InterruptedException | ExecutionException failure) {
+            if (failure instanceof InterruptedException) {
+               Thread.currentThread().interrupt();
+            }
             failure.printStackTrace();
          }
       }

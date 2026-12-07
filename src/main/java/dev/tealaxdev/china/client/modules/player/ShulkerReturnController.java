@@ -61,6 +61,9 @@ public class ShulkerReturnController extends ChestStealerController {
    }
 
    public void onContainerSlotUpdate(int containerId, ItemStack stack) {
+      if (ClientAccess.cnclientMinecraft.player == null) {
+         return;
+      }
       Screen screen = ClientAccess.cnclientMinecraft.screen;
       if (!InventoryUtils.isEnderChestScreen(screen)) {
          if (containerId == ClientAccess.cnclientMinecraft.player.inventoryMenu.containerId) {

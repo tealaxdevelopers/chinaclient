@@ -69,6 +69,9 @@ public class SelfWebModule extends Module {
 
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       Setting<Float> rangeSettingSnapshot = this.enemyRangeSetting;
 
       Entity nearestEnemy = this.findNearestEnemy(rangeSettingSnapshot);
@@ -145,15 +148,17 @@ public class SelfWebModule extends Module {
       LocalPlayer clearBoundsPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
       AABB emptyBounds = new AABB(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
       clearBoundsPlayerSnapshot.setBoundingBox(emptyBounds);
+      try {
       InteractionHand placementHand = InteractionHand.MAIN_HAND;
       boolean placementFlag = false;
       Direction placementFace = placementDirection;
       BlockInteractionUtils.placeBlockIgnoringCrystals(
          feetPosition, placementFace, placementFlag, placementHand
       );
-      AABB restoredBounds = previousBounds;
-
-      ClientAccess.cnclientMinecraft.player.setBoundingBox(restoredBounds);
+      } finally {
+         AABB restoredBounds = previousBounds;
+         ClientAccess.cnclientMinecraft.player.setBoundingBox(restoredBounds);
+      }
 
       InventoryUtils.selectHotbarSlotForPlacement(previousSlot);
 

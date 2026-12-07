@@ -30,4 +30,9 @@ public interface MinecraftAccessor {
 
    @Accessor("mainRenderTarget")
    RenderTarget cnclient$getFrambuffer();
+
+   @Accessor("instance")
+   static void cnclient$setInstance(Minecraft instance) {
+      throw new UnsupportedOperationException();
+   }
 }

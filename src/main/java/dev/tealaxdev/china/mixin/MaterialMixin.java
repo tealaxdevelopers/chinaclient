@@ -27,7 +27,8 @@ public class MaterialMixin {
 
    @Inject(method = "renderType", at = @At("HEAD"), cancellable = true)
    private void applyTranslucentHandMaterial(Function renderTypeFactory, CallbackInfoReturnable<RenderType> callback) {
-      if (noRenderModule.getHandOpacity()
+      if (noRenderModule != null
+         && noRenderModule.getHandOpacity()
             != 1.0F
          && RenderUtils.getRenderColor()[3]
             != 255) {

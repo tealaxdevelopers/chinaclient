@@ -45,6 +45,9 @@ public class AutoClickerModule extends Module {
    @EventHandler
    private void onWorldRender(WorldRenderEvent.BeforeBufferSource event) {
       this.recentClickTimes.removeIf(timestamp -> System.currentTimeMillis() - timestamp >= 1000L);
+      if (this.isWorldUnavailable()) {
+         return;
+      }
 
       float clicksPerSecond = this.cpsSetting.getValue();
       if (clicksPerSecond <= 0.0F) return;

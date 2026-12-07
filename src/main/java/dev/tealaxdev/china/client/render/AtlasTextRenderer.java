@@ -59,7 +59,7 @@ public final class AtlasTextRenderer {
 
    public void flush() {
       if (glyphMesh.isBuilding()) {
-         boolean antiAlias = FONTS.antiAliasSetting.getValue();
+         boolean antiAlias = FontsModule.INSTANCE.antiAliasSetting.getValue();
          MeshDrawContext.setRenderType(ClientRenderTypes.font(FontAtlas.ATLAS_TEXTURE, antiAlias));
          MeshBuffer.draw(glyphMesh);
       }
@@ -147,7 +147,7 @@ public final class AtlasTextRenderer {
       return new AtlasTextRenderer(atlas);
    }
 
-   private void renderString(PoseStack poses, String text, int baseColor) {
+   private void renderString(PoseStack poses, String text, int baseColor, boolean shadowPass) {
       int color = baseColor;
       poses.pushPose();
       try {
@@ -165,7 +165,13 @@ public final class AtlasTextRenderer {
                if (format == null || format == ChatFormatting.RESET) {
                   color = baseColor;
                } else if (format.getColor() != null) {
-                  color = format.getColor();
+                  // ChatFormatting colours carry no alpha; keep the caller's alpha
+                  // (and the shadow darkening) or the text turns fully transparent.
+                  int rgb = format.getColor();
+                  if (shadowPass) {
+                     rgb = (rgb & 0x00FCFCFC) >>> 2;
+                  }
+                  color = (baseColor & 0xFF000000) | (rgb & 0x00FFFFFF);
                }
             } else if (character == '\u00a7') {
                formattingCode = true;
@@ -195,7 +201,7 @@ public final class AtlasTextRenderer {
       }
       this.cursorX = x / ATLAS_SCALE;
       this.cursorY = y / ATLAS_SCALE;
-      this.renderString(poses, text, argb);
+      this.renderString(poses, text, argb, shadowPass);
       return (int)(this.cursorX * ATLAS_SCALE);
    }
 

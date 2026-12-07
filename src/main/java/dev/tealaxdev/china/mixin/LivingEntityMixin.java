@@ -179,7 +179,7 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
    private void restoreTravelRotation(Vec3 movement, CallbackInfo callback) {
       if ((Object)this == Minecraft.getInstance().player) {
          ElytraFlyModule.hook = false;
-         if (this.rotationEvent.isCancelled()) {
+         if (this.rotationEvent != null && this.rotationEvent.isCancelled()) {
             this.setYRot(this.travelYaw);
             this.setXRot(this.travelPitch);
             this.yRotO = this.travelYawO;
@@ -190,6 +190,9 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
 
    @ModifyExpressionValue(method = "jumpFromGround", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;getYRot()F"))
    private float modifyJumpYaw(float originalYaw) {
+      if (!ClientAccess.isLocalPlayer(this)) {
+         return originalYaw;
+      }
       this.rotationEvent = new LivingEntityRotationEvent(
          this.getYRot(), this.getXRot(), true
       );

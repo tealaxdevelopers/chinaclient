@@ -12,8 +12,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class KeyMappingMixin {
    @Inject(method = "isDown", at = @At("HEAD"), cancellable = true)
    public void overrideSprintKeyState(CallbackInfoReturnable<Boolean> callback) {
-      if ((Object)this == Minecraft.getInstance().options.keySprint
-         && SprintModule.forceSprintKeyDown) {
+      Minecraft client = Minecraft.getInstance();
+      if (SprintModule.forceSprintKeyDown
+         && client != null
+         && client.options != null
+         && (Object)this == client.options.keySprint) {
          callback.setReturnValue(true);
       }
    }

@@ -27,7 +27,17 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.ARGB;
 
 public final class FontRenderer implements ClientAccess {
-   private static final NameProtectModule nameProtect = (NameProtectModule)ClientContext.getModule(NameProtectModule.class);
+   private static NameProtectModule nameProtectCache;
+
+   private static NameProtectModule nameProtect() {
+      // ClientContext's registry may not exist yet when this class loads; resolve lazily.
+      NameProtectModule module = nameProtectCache;
+      if (module == null) {
+         module = (NameProtectModule)ClientContext.getModule(NameProtectModule.class);
+         nameProtectCache = module;
+      }
+      return module;
+   }
 //#if MC_1_21_11
 //#else
    // 26.1.2 splits extract/apply for the GUI. Vanilla text meshes must reach the
@@ -72,7 +82,9 @@ public final class FontRenderer implements ClientAccess {
 
    public void flush() {
 //#if MC_1_21_11
-      this.getRenderer().flush();
+      if (this.renderer != null) {
+         this.renderer.flush();
+      }
 //#else
       if (this.renderer != null) {
          this.renderer.flush();
@@ -115,7 +127,9 @@ public final class FontRenderer implements ClientAccess {
    }
 
    public float getWidth(String text) {
-      if (nameProtect.isToggled()
+      NameProtectModule nameProtect = nameProtect();
+      if (nameProtect != null
+         && nameProtect.isToggled()
          && !this.isWorldUnavailable()) {
          text = nameProtect.protectNames(text);
       }
@@ -123,7 +137,7 @@ public final class FontRenderer implements ClientAccess {
       return FontsModule.INSTANCE.isToggled()
             && this.renderer != null
          ? this.getRenderer().getWidth(text)
-         : ClientAccess.cnclientMinecraft.font.width(text);
+         : (ClientAccess.cnclientMinecraft.font == null ? 0.0F : ClientAccess.cnclientMinecraft.font.width(text));
    }
 
    public static String capitalize(Object value) {
@@ -282,7 +296,7 @@ public final class FontRenderer implements ClientAccess {
    public static void drawVanillaText(
       PoseStack poses, Component text, float x, float y, int argb, boolean shadow, DisplayMode displayMode
    ) {
-      if (ARGB.alpha(argb) == 0) {
+      if (ARGB.alpha(argb) == 0 || ClientAccess.cnclientMinecraft.font == null) {
          return;
       }
       ClientAccess.cnclientMinecraft.font

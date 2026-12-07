@@ -41,6 +41,9 @@ public class CrystalInteractionManager implements ClientAccess {
    private int lastAttackedEntityId;
 
    public int getMinimumCrystalAge() {
+      if (autoCrystal == null) {
+         return 0;
+      }
       return autoCrystal.ticksExistedSetting.getValue();
    }
 
@@ -49,11 +52,11 @@ public class CrystalInteractionManager implements ClientAccess {
    }
 
    public boolean isRotationEnabled() {
-      return autoCrystal.rotateSetting.getValue();
+      return autoCrystal != null && autoCrystal.rotateSetting.getValue();
    }
 
    public boolean isInstantAttackEnabled() {
-      return autoCrystal.instantSetting.getValue() != AutoCrystalInstantChoice.NONE;
+      return autoCrystal != null && autoCrystal.instantSetting.getValue() != AutoCrystalInstantChoice.NONE;
    }
 
    private boolean selectWeaknessWeapon() {
@@ -89,6 +92,9 @@ public class CrystalInteractionManager implements ClientAccess {
    }
 
    public int getAttackDelayMillis() {
+      if (autoCrystal == null) {
+         return 0;
+      }
       return autoCrystal.breakDelaySetting.getValue();
    }
 
@@ -159,6 +165,12 @@ public class CrystalInteractionManager implements ClientAccess {
    }
 
    public boolean attackEntity(int entityId, boolean instantAttack) {
+      if (autoCrystal == null || swing == null
+         || ClientAccess.cnclientMinecraft == null
+         || ClientAccess.cnclientMinecraft.player == null
+         || ClientAccess.cnclientMinecraft.level == null) {
+         return false;
+      }
       if (!this.isInstantAttackEnabled() && instantAttack) {
          return false;
       }

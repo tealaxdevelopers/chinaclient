@@ -139,6 +139,11 @@ public class MeshBuffer implements VertexConsumer {
             }
          } catch (IllegalStateException failure) {
             this.builder = null;
+            // Hand the reserved bytes back so the next mesh does not inherit them.
+            ByteBufferBuilder.Result leftover = this.byteBuffer.build();
+            if (leftover != null) {
+               leftover.close();
+            }
             ClientAccess.logger.warn("MeshBuffer: dropping geometry that could not be built", failure);
          }
       }
