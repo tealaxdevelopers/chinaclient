@@ -14,5 +14,6 @@ public class CrashReportMixin {
       details.append("\n\n-- https://github.com/tealaxdevelopers/chinaclient --\n");
       details.append("Details:\n");
       details.append("\tMagic: b9edAc3b3Ba4eD721B4efaEe\n\n");
+      dev.tealaxdev.china.client.utils.CrashReporter.capture(details.toString());
    }
 }

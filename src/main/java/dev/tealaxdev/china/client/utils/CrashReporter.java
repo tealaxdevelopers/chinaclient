@@ -1,0 +1,163 @@
+package dev.tealaxdev.china.client.utils;
+
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.CNClient;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Instant;
+import java.util.Locale;
+import java.util.Properties;
+import java.util.concurrent.atomic.AtomicBoolean;
+import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.loader.api.ModContainer;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
+
+/**
+ * Crash hook that hands the report to a separate short-lived Java process
+ * ({@link CrashReporterMain}), which posts it to the collector. The child owns
+ * the network work, so a crash during shutdown still has a chance to deliver,
+ * and a normal process kill (which never reaches a CrashReport) sends nothing.
+ *
+ * <p>Configuration lives in {@code cnclient-fabric/crash-reporter.properties}:
+ * <pre>
+ * server=https://your-collector.example/report   # empty disables reporting
+ * token=shared-secret                          # optional, must match the collector
+ * includeMods=true                             # attach the mod list
+ * </pre>
+ */
+public final class CrashReporter implements ClientAccess {
+   private static final AtomicBoolean STARTED = new AtomicBoolean();
+   private static final int MAX_DETAILS_LENGTH = 50_000;
+   private static final String CONFIG_FILE = "crash-reporter.properties";
+
+   private CrashReporter() {
+   }
+
+   public static void capture(String details) {
+      if (details == null || details.isEmpty() || !STARTED.compareAndSet(false, true)) {
+         return;
+      }
+      Properties config = loadConfig();
+      String server = config.getProperty("server", "").trim();
+      if (server.isEmpty()) {
+         return;
+      }
+      URI destination;
+      try {
+         destination = URI.create(server);
+      } catch (IllegalArgumentException invalidUrl) {
+         logger.warn("Crash reporter has an invalid collector URL; skipping.");
+         return;
+      }
+      String scheme = destination.getScheme();
+      if (destination.getHost() == null
+         || !("https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme))) {
+         logger.warn("Crash reporter needs an http(s) collector URL; skipping.");
+         return;
+      }
+
+      Properties payload = new Properties();
+      payload.setProperty("url", destination.toString());
+      String token = config.getProperty("token", "").trim();
+      if (!token.isEmpty()) {
+         payload.setProperty("token", token);
+      }
+      boolean includeMods = Boolean.parseBoolean(config.getProperty("includeMods", "true"));
+      payload.setProperty("body", buildBody(details, includeMods).toString());
+
+      try {
+         Path payloadFile = Files.createTempFile("cnclient-crash-", ".properties");
+         try (OutputStream output = Files.newOutputStream(payloadFile)) {
+            payload.store(output, null);
+         }
+         spawnReporter(payloadFile);
+      } catch (IOException | RuntimeException failure) {
+         logger.warn("Could not start the crash reporter process ({})", failure.getClass().getSimpleName());
+      }
+   }
+
+   private static Properties loadConfig() {
+      Properties properties = new Properties();
+      Path configFile = FabricLoader.getInstance()
+         .getGameDir()
+         .resolve("cnclient-fabric")
+         .resolve(CONFIG_FILE);
+      if (Files.isRegularFile(configFile)) {
+         try (InputStream input = Files.newInputStream(configFile)) {
+            properties.load(input);
+         } catch (IOException failure) {
+            logger.warn("Could not read {}", CONFIG_FILE, failure);
+         }
+      }
+      return properties;
+   }
+
+   private static void spawnReporter(Path payloadFile) throws IOException {
+      String javaHome = System.getProperty("java.home", "");
+      boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).contains("win");
+      Path javaBinary = javaHome.isEmpty()
+         ? Path.of(windows ? "java.exe" : "java")
+         : Path.of(javaHome, "bin", windows ? "java.exe" : "java");
+      String executable = Files.isExecutable(javaBinary) ? javaBinary.toString() : (windows ? "java.exe" : "java");
+      // The child only needs this mod jar (or classes dir) plus the JDK, so the
+      // huge game classpath is not inherited.
+      ProcessBuilder builder = new ProcessBuilder(
+         executable,
+         "-cp", ownClassPath(),
+         CrashReporterMain.class.getName(),
+         payloadFile.toString()
+      );
+      builder.redirectErrorStream(true);
+      builder.redirectOutput(ProcessBuilder.Redirect.DISCARD);
+      builder.start();
+   }
+
+   private static String ownClassPath() {
+      try {
+         var source = CrashReporterMain.class.getProtectionDomain().getCodeSource();
+         if (source != null && source.getLocation() != null) {
+            return Path.of(source.getLocation().toURI()).toString();
+         }
+      } catch (Exception ignoredLocationFailure) {
+      }
+      return System.getProperty("java.class.path", "");
+   }
+
+   private static JsonObject buildBody(String details, boolean includeMods) {
+      JsonObject body = new JsonObject();
+      body.addProperty("timestamp", Instant.now().toString());
+      body.addProperty("clientVersion", CNClient.VERSION);
+      body.addProperty(
+         "minecraftVersion",
+         FabricLoader.getInstance()
+            .getModContainer("minecraft")
+            .map(container -> container.getMetadata().getVersion().getFriendlyString())
+            .orElse("unknown")
+      );
+      Minecraft minecraft = Minecraft.getInstance();
+      User user = minecraft.getUser();
+      body.addProperty("username", user == null ? "" : user.getName());
+      body.addProperty("os", System.getProperty("os.name", "") + " " + System.getProperty("os.version", ""));
+      body.addProperty("java", System.getProperty("java.version", ""));
+      body.addProperty(
+         "details",
+         details.length() > MAX_DETAILS_LENGTH ? details.substring(0, MAX_DETAILS_LENGTH) : details
+      );
+      if (includeMods) {
+         JsonArray mods = new JsonArray();
+         for (ModContainer mod : FabricLoader.getInstance().getAllMods()) {
+            mods.add(mod.getMetadata().getId() + " " + mod.getMetadata().getVersion().getFriendlyString());
+         }
+         body.add("mods", mods);
+      }
+      return body;
+   }
+}
