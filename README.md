@@ -114,6 +114,32 @@ The optional `runClient` task supports a local Prism Launcher instance. Set `pri
 .\gradlew.bat runClient -PprismMinecraftDir="D:/Path/To/Prism/instance/minecraft" -PprismAccountsPath="D:/Path/To/Prism/accounts.json"
 ```
 
+## FAQ
+
+### Is the client safe?
+
+As safe as a client-side utility mod can be: cnclient is open source, so you can read every line and build the JAR yourself from this repository. It does not run hidden services or upload your data anywhere by default. The `örnekler/` folder at the repository root only holds open-source reference clients used during development - it is not part of the client and is never loaded at runtime. Code scanners and antivirus tools sometimes flag that folder because it vendors third-party sources and binaries from other projects; those warnings are about the reference code, not about cnclient. The only outbound feature is the **Webhook** notification module, and it is **disabled by default** - it sends nothing until you configure your own destination. Set it in-game with `;webhook set <url>` (or `;webhook telegram <bot-token> <chat-id>`), or from the Click GUI under **Misc → WebhookNotifs**; its settings live in `cnclient-fabric/webhook.json` inside your Minecraft folder. Keep in mind that many servers forbid utility clients - the account risk of using one is yours.
+
+### Where do the modules come from?
+
+When a module is added or fixed, the implementation is checked against open-source reference clients kept in the `örnekler/` folder at the root of this repository. Each subfolder is one upstream project; they are reference material only and are not shipped inside the built JAR. If you want to contribute a module or see how a feature is implemented elsewhere, start in `örnekler/`.
+
+### Which Minecraft versions are supported?
+
+26.1.2 (primary), 1.21.11, 1.21.8 and 1.21.5 (early development port - see the note above).
+
+### Where are my settings stored?
+
+Everything lives in the `cnclient-fabric` folder inside your Minecraft directory: `modules.json`, `hud.json`, `colors.json`, `webhook.json`, `presets/`, and so on. Settings can also be changed in-game with the `;` command prefix or the Click GUI (default key: Right Shift).
+
+### How do I build it?
+
+See the build section above. All you need is Git and a JDK - on Windows the multiversion script runs through Git Bash.
+
+### Where do I report bugs?
+
+Open an issue at https://github.com/tealaxdevelopers/chinaclient/issues or join the Discord (https://discord.gg/rS8XsYKway).
+
 ## License
 
 This project is licensed under the [MIT License](LICENSE). Bundled third-party libraries keep their own licenses.

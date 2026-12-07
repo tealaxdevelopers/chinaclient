@@ -112,6 +112,32 @@ Tüm JAR'lar `release/` dizinine yazılır.
 .\gradlew.bat runClient -PprismMinecraftDir="D:/Path/To/Prism/instance/minecraft" -PprismAccountsPath="D:/Path/To/Prism/accounts.json"
 ```
 
+## SSS
+
+### Client güvenli mi?
+
+İstemci tarafı bir mod için olabileceği kadar: cnclient açık kaynaktır, her satırını okuyabilir ve JAR'ı kendin bu repodan derleyebilirsin. Varsayılan olarak gizli servis çalıştırmaz ve verilerini bir yere yüklemez. Repo kökündeki `örnekler/` klasörü yalnızca geliştirme sırasında bakılan açık kaynak referans clientları barındırır - istemcinin parçası değildir ve çalışma anında hiç yüklenmez. Kod tarayıcıları ve antivirüs araçları bu klasörü bazen işaretler çünkü başka projelerin kaynak ve binary'leri orada durur; bu uyarılar referans koduyla ilgilidir, cnclient ile değil. Tek dışa giden özellik **Webhook** bildirim modülüdür ve **varsayılan olarak kapalıdır** - kendi hedefini ayarlamadıkça hiçbir şey göndermez. Oyun içinde `;webhook set <url>` (veya `;webhook telegram <bot-token> <chat-id>`) ile ya da Click GUI'de **Misc → WebhookNotifs** altından ayarlayabilirsin; ayarları Minecraft klasöründeki `cnclient-fabric/webhook.json` dosyasında tutulur. Birçok sunucunun utility client'ları yasakladığını unutma - kullanımın hesap riski sana aittir.
+
+### Modüller nereden geliyor?
+
+Bir modül eklenirken veya düzeltilirken uygulama, bu reponun kökündeki `örnekler/` klasöründe tutulan açık kaynak referans clientlarla karşılaştırılır. Her alt klasör bir upstream projedir; bunlar yalnızca referanstır ve derlenen JAR'ın içinde gelmez. Bir modül katkısı yapacaksan ya da bir özelliğin başka yerde nasıl yapıldığını göreceksen `örnekler/`'den başla.
+
+### Hangi Minecraft sürümleri destekleniyor?
+
+26.1.2 (birincil), 1.21.11, 1.21.8 ve 1.21.5 (erken geliştirme portu - yukarıdaki nota bak).
+
+### Ayarlarım nerede saklanıyor?
+
+Her şey Minecraft klasöründeki `cnclient-fabric` dizinindedir: `modules.json`, `hud.json`, `colors.json`, `webhook.json`, `presets/` ve benzeri. Ayarlar oyun içinde `;` komut önekiyle veya Click GUI'den (varsayılan tuş: Right Shift) de değiştirilebilir.
+
+### Nasıl derleyeceğim?
+
+Yukarıdaki derleme bölümüne bak. Gereken sadece Git ve JDK - Windows'ta multiversion script'i Git Bash üzerinden çalışır.
+
+### Hatayı nereye bildireceğim?
+
+https://github.com/tealaxdevelopers/chinaclient/issues adresinde issue aç veya Discord'a katıl (https://discord.gg/rS8XsYKway).
+
 ## Lisans
 
 Bu proje [MIT Lisansı](LICENSE) altında lisanslıdır. İçine paketlenen üçüncü taraf kütüphaneler kendi lisanslarını korur.
