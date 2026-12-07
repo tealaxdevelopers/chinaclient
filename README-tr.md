@@ -96,7 +96,7 @@ Yukarıdaki normal `build` görevi Minecraft 26.1.2'yi hedefler. Aynı kaynak a�
 ./tools/multiversion/build.sh all
 ```
 
-Windows'ta Git Bash ile çalıştırın:
+Windows'ta da çalıştırabilirsin - `.sh` dosyalarını Git Bash açar ve Git Bash, Git for Windows ile birlikte gelir; Linux, WSL veya ikinci bir makine gerekmez. Repo klasöründe Git Bash açıp (veya `bash` bulunan herhangi bir terminalde) şunu çalıştır:
 
 ```bash
 bash tools/multiversion/build.sh all

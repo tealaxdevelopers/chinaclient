@@ -98,7 +98,7 @@ build/libs/
 ./tools/multiversion/build.sh all
 ```
 
-В Windows запустите его через Git Bash:
+В Windows скрипт `.sh` тоже можно запустить - Git Bash устанавливается вместе с Git for Windows; Linux, WSL или вторая машина не нужны. Откройте Git Bash в папке репозитория (или любой терминал, где доступен `bash`) и выполните:
 
 ```bash
 bash tools/multiversion/build.sh all

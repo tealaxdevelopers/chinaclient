@@ -98,7 +98,7 @@ The plain `build` task above targets Minecraft 26.1.2. To produce all release JA
 ./tools/multiversion/build.sh all
 ```
 
-On Windows, run it with Git Bash:
+On Windows you can still run the `.sh` script - Git Bash is installed together with Git for Windows, so no Linux, WSL or second machine is needed. Open Git Bash in the repository folder (or use any terminal where `bash` is available) and run:
 
 ```bash
 bash tools/multiversion/build.sh all

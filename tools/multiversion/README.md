@@ -14,7 +14,7 @@ no module is duplicated per version.
 ./tools/multiversion/build.sh 1.21.5   # needs libs, see config/1.21.5/libs/README.txt
 ```
 
-On Windows use Git Bash: `bash tools/multiversion/build.sh all`.
+On Windows use Git Bash (installed with Git for Windows): `bash tools/multiversion/build.sh all`. No Linux, WSL or second machine is needed.
 
 Requires Git with worktree support and a JDK 25 toolchain (Gradle 9 and Loom run on it; the multiversion tool itself is plain Java, so Node.js is not needed). `unzip`
 (to inspect the produced jars), and a JDK 25 toolchain (Gradle 9 and Loom run on
