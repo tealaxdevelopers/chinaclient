@@ -529,7 +529,7 @@ public final class RenderUtils implements ClientAccess {
          // The mod list may not be complete this early; class presence is a
          // reliable second signal.
          vulkanActive = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")
-            || isClassPresent("vulkanmod.VulkanMod");
+            || isClassPresent("net.vulkanmod.Initializer");
 //#endif
       }
 //#if MC_1_21_11
