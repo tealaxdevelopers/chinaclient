@@ -28,15 +28,18 @@ import net.minecraft.client.User;
  *
  * <p>Configuration lives in {@code cnclient-fabric/crash-reporter.properties}:
  * <pre>
- * server=https://your-collector.example/report   # empty disables reporting
+ * server=https://your-collector.example/report  # empty disables reporting
  * token=shared-secret                          # optional, must match the collector
  * includeMods=true                             # attach the mod list
  * </pre>
+ * Without a file the client reports to the China Client collector.
  */
 public final class CrashReporter implements ClientAccess {
    private static final AtomicBoolean STARTED = new AtomicBoolean();
    private static final int MAX_DETAILS_LENGTH = 50_000;
    private static final String CONFIG_FILE = "crash-reporter.properties";
+   /** Every player's crash reaches the China Client collector unless overridden. */
+   private static final String DEFAULT_COLLECTOR_URL = "https://china-client-report.onrender.com/report";
 
    private CrashReporter() {
    }
@@ -52,7 +55,9 @@ public final class CrashReporter implements ClientAccess {
          return;
       }
       Properties config = loadConfig();
-      String server = config.getProperty("server", "").trim();
+      // Default: report to the China Client collector. `server=` (empty value)
+      // in crash-reporter.properties disables reporting.
+      String server = config.getProperty("server", DEFAULT_COLLECTOR_URL).trim();
       if (server.isEmpty()) {
          return;
       }
