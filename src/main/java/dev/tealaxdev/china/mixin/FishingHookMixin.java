@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(FishingHook.class)
-public class FishingHookMixin implements ClientAccess {
+public class FishingHookMixin {
    @Inject(method = "pullEntity", at = @At("HEAD"), cancellable = true)
    private void postFishingHookPullEvent(Entity entity, CallbackInfo callback) {
       FishingHookPullEntityEvent event = new FishingHookPullEntityEvent(entity);

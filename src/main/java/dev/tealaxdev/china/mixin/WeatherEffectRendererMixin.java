@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(WeatherEffectRenderer.class)
-public class WeatherEffectRendererMixin implements ClientAccess {
+public class WeatherEffectRendererMixin {
 //#if MC_1_21_11
    private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
 //#else

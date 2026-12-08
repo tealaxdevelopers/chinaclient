@@ -65,7 +65,7 @@ import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(ChatComponent.class)
-public abstract class ChatComponentMixin implements ClientAccess, VisibleChatLinesAccess {
+public abstract class ChatComponentMixin implements VisibleChatLinesAccess {
 //#if MC_1_21_11
    private static final BetterChatModule betterChatModule = ClientContext.getModule(BetterChatModule.class);
    private static final ChatModule chatModule = ClientContext.getModule(ChatModule.class);

@@ -11,7 +11,7 @@ import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Mixin;
 
 @Mixin(RemotePlayer.class)
-public abstract class RemotePlayerMixin extends Player implements ClientAccess, RemotePlayerDamageAccess {
+public abstract class RemotePlayerMixin extends Player implements RemotePlayerDamageAccess {
 
    public RemotePlayerMixin(Level level, GameProfile profile) {
 //#if MC_1_21_5

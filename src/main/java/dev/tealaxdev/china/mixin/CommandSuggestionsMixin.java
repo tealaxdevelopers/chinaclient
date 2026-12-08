@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(CommandSuggestions.class)
-public abstract class CommandSuggestionsMixin implements ClientAccess {
+public abstract class CommandSuggestionsMixin {
    @Shadow
    @Final
    EditBox input;

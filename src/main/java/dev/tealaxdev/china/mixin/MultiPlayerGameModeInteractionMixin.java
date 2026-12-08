@@ -68,7 +68,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(MultiPlayerGameMode.class)
-public abstract class MultiPlayerGameModeInteractionMixin implements ClientAccess, BlockBreakingState {
+public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreakingState {
 //#if MC_1_21_11
    private static final AutoToolModule autoToolModule = ClientContext.getModule(AutoToolModule.class);
    private static final AutoClickerModule autoClickerModule = ClientContext.getModule(AutoClickerModule.class);

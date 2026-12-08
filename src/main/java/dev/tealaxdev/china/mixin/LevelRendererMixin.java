@@ -64,7 +64,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * Sky background/sky color/dark disc overrides are not available here.
  */
 @Mixin(LevelRenderer.class)
-public abstract class LevelRendererMixin implements ClientAccess, LevelRendererFramebufferAccess {
+public abstract class LevelRendererMixin implements LevelRendererFramebufferAccess {
    private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
    private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
    private static final FreecamModule freecam = ClientContext.getModule(FreecamModule.class);
@@ -321,7 +321,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LevelRenderer.class)
-public abstract class LevelRendererMixin implements ClientAccess, LevelRendererFramebufferAccess {
+public abstract class LevelRendererMixin implements LevelRendererFramebufferAccess {
    private static final ViewClipModule viewClip = ClientContext.getModule(ViewClipModule.class);
    private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
    private static final NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
@@ -677,7 +677,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LevelRenderer.class)
-public abstract class LevelRendererMixin implements ClientAccess, LevelRendererFramebufferAccess {
+public abstract class LevelRendererMixin implements LevelRendererFramebufferAccess {
 //#if MC_1_21_11
    private static final ViewClipModule viewClip = ClientContext.getModule(ViewClipModule.class);
    private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);

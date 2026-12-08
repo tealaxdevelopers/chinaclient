@@ -43,7 +43,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LocalPlayer.class)
-public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer implements ClientAccess, LocalPlayerTickAccess {
+public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer implements LocalPlayerTickAccess {
    @Unique
    private LocalPlayerSendPositionEvent sendPositionEvent;
    @Shadow

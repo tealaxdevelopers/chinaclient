@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(AbstractBoat.class)
-public abstract class AbstractBoatMixin extends Entity implements ClientAccess {
+public abstract class AbstractBoatMixin extends Entity {
    @Unique
    private VehicleMoveEvent vehicleMoveEvent;
 

@@ -25,10 +25,10 @@ public class BatchableBufferSourceMixin implements BufferSourceCleanup {
    // aliases keep older IF builds working without a second mixin.
    @Shadow(remap = false, aliases = {"dynamicBuffers"})
    @Final
-   protected Map pendingBuffers;
+   private Map pendingBuffers;
    @Shadow(remap = false, aliases = {"activeRenderTypes"})
    @Final
-   protected Set activeLayers;
+   private Set activeLayers;
 
    @Override
    public void cnclient$cleanAll() {

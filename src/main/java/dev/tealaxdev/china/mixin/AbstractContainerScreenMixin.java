@@ -42,7 +42,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(AbstractContainerScreen.class)
-public class AbstractContainerScreenMixin implements ClientAccess {
+public class AbstractContainerScreenMixin {
    private static final ChestSearchBarModule cnclient$chestSearchBar = ClientContext.getModule(ChestSearchBarModule.class);
    private static final TooltipsModule cnclient$tooltips = ClientContext.getModule(TooltipsModule.class);
    private static final InventoryTweaksModule cnclient$inventoryTweaks = ClientContext.getModule(InventoryTweaksModule.class);
@@ -324,7 +324,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(AbstractContainerScreen.class)
-public class AbstractContainerScreenMixin implements ClientAccess {
+public class AbstractContainerScreenMixin {
 //#if MC_1_21_11
    private static final ChestSearchBarModule cnclient$chestSearchBar = ClientContext.getModule(ChestSearchBarModule.class);
    private static final TooltipsModule cnclient$tooltips = ClientContext.getModule(TooltipsModule.class);

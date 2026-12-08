@@ -39,7 +39,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(value = LivingEntityRenderer.class, priority = 9999)
-public abstract class LivingEntityRendererMixin implements ClientAccess {
+public abstract class LivingEntityRendererMixin {
    @Shadow
    protected EntityModel model;
    private static final AnimationsModule animationsModule = ClientContext.getModule(AnimationsModule.class);
@@ -177,7 +177,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = LivingEntityRenderer.class, priority = 9999)
-public abstract class LivingEntityRendererMixin implements ClientAccess {
+public abstract class LivingEntityRendererMixin {
    @Shadow
    protected EntityModel model;
 //#if MC_1_21_11
