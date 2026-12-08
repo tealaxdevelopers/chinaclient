@@ -28,7 +28,7 @@ public final class PrintCommand extends Command {
       StringArgumentType messageType = StringArgumentType.greedyString();
       RequiredArgumentBuilder messageArgument = Command.argument("message", messageType);
       com.mojang.brigadier.Command<Object> printMessage = context -> {
-         Gui gui = ClientAccess.cnclientMinecraft.gui;
+         Gui gui = ClientAccess.mc().gui;
          ChatComponent chat = gui.getChat();
          Class<String> messageClass = String.class;
          String message = context.getArgument("message", messageClass);

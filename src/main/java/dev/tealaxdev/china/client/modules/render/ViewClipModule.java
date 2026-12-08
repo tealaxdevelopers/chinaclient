@@ -41,10 +41,10 @@ public class ViewClipModule extends Module {
       if (!enabled) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.gameRenderer == null || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+      if (ClientAccess.mc().gameRenderer == null || ClientAccess.mc().gameRenderer.getMainCamera() == null) {
          return;
       }
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
       if (!camera.isDetached()) {
          return;
       }
@@ -86,10 +86,10 @@ public class ViewClipModule extends Module {
       float difference = this.scrollTargetOffset - this.scrollOffset;
       double exponent = -1e+01F * frameFactor;
       this.scrollOffset = currentOffset + difference * (1.0F - (float)Math.exp(exponent));
-      if (ClientAccess.cnclientMinecraft.gameRenderer == null || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+      if (ClientAccess.mc().gameRenderer == null || ClientAccess.mc().gameRenderer.getMainCamera() == null) {
          return;
       }
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
       if (camera.isDetached()) {
          ClampedInterpolatedFloat animation = this.clipAnimation;
          animation.setTarget(true);

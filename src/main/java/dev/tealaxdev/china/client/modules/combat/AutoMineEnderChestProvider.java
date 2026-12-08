@@ -27,7 +27,7 @@ public final class AutoMineEnderChestProvider extends AutoMineProviderBase {
       while (blockEntities.hasNext()) {
          BlockEntity blockEntity = blockEntities.next();
 
-         Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
 
          BlockPos blockPosition = blockEntity.getBlockPos();
          Vec3 blockCenter = blockPosition.getCenter();

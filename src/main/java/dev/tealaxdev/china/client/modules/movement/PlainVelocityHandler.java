@@ -30,7 +30,7 @@ public class PlainVelocityHandler extends VelocityModeHandler {
 
    @Override
    public void onEntityMotion(ClientPacketListenerHandleSetEntityMotionEvent event) {
-      if (event.getEntityId() != ClientAccess.cnclientMinecraft.player.getId()) {
+      if (event.getEntityId() != ClientAccess.mc().player.getId()) {
          return;
       }
       int horizontalPercent = this.velocityModule.horizontalSetting.getValue();

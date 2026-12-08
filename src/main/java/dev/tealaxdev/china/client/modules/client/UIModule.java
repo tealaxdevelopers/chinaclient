@@ -83,10 +83,10 @@ public final class UIModule extends Module {
 
    @Override
    public void onEnable() {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.screen instanceof ClickGuiScreen) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().screen instanceof ClickGuiScreen) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.screen instanceof ChatScreen) {
+      if (ClientAccess.mc().screen instanceof ChatScreen) {
          TaskScheduler guiScheduler = ClientContext.taskScheduler;
          Runnable guiOpenTask = () -> {
             ClickGuiScreen deferredScreen = ClientContext.getClickGui();
@@ -111,7 +111,7 @@ public final class UIModule extends Module {
 
    @Override
    public void onDisable() {
-      if (ClientAccess.cnclientMinecraft.screen instanceof ClickGuiScreen) {
+      if (ClientAccess.mc().screen instanceof ClickGuiScreen) {
          ClientContext.getClickGui()
             .closeWithTransition();
       }
@@ -119,7 +119,7 @@ public final class UIModule extends Module {
 
    @EventHandler
    private void onMinecraftTick(MinecraftTickEvent event) {
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       Window window = minecraft.getWindow();
       if (window == null) {
          return;
@@ -140,14 +140,14 @@ public final class UIModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTick(LocalPlayerTickEvent event) {
-      if (!(ClientAccess.cnclientMinecraft.screen instanceof ClientScreen)) {
+      if (!(ClientAccess.mc().screen instanceof ClientScreen)) {
          this.toggle();
       }
    }
 
    @EventHandler
    private static void onCursorTick(MinecraftTickEvent event) {
-      if (!(ClientAccess.cnclientMinecraft.screen instanceof ClientScreen)) {
+      if (!(ClientAccess.mc().screen instanceof ClientScreen)) {
          CursorType cursor = CursorType.STANDARD;
          cursor.apply();
       }

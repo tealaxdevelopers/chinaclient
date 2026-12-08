@@ -45,18 +45,18 @@ public class PacketElytraFlyHandler extends ElytraFlyModeHandler {
       }
       double[] horizontalMotion = MovementPhysics.applyHorizontalMotion(event, this.flightSpeed);
       float glideMotion = -this.module.glideSetting.getValue();
-      ClientAccess.cnclientMinecraft.player.setDeltaMovement(horizontalMotion[0], glideMotion, horizontalMotion[1]);
+      ClientAccess.mc().player.setDeltaMovement(horizontalMotion[0], glideMotion, horizontalMotion[1]);
       event.setY(glideMotion);
-      if (ClientAccess.cnclientMinecraft.player.input.keyPresses.shift()) {
+      if (ClientAccess.mc().player.input.keyPresses.shift()) {
          event.setY(-0.5D);
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-            ClientAccess.cnclientMinecraft.player.getDeltaMovement().with(Axis.Y, -0.5D)
+         ClientAccess.mc().player.setDeltaMovement(
+            ClientAccess.mc().player.getDeltaMovement().with(Axis.Y, -0.5D)
          );
       }
       PacketSender.sendStartFallFlying();
       if (this.module.antiAfkSetting.getValue() && event.getX() == 0.0 && event.getZ() == 0.0
          && this.idleMovementTimer.hasElapsed(2500L)) {
-         double radians = Math.toRadians(ClientAccess.cnclientMinecraft.player.tickCount % FULL_TURN_DEGREES);
+         double radians = Math.toRadians(ClientAccess.mc().player.tickCount % FULL_TURN_DEGREES);
          event.setHorizontalVelocity(Math.sin(radians) * 0.03D, Math.cos(radians) * 0.03D);
          this.idleMovementTimer.reset();
          return;

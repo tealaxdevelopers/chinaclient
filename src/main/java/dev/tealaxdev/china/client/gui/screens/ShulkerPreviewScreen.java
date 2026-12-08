@@ -53,7 +53,7 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
       if (keyCode == 256) {
          Screen capturedParent = this.parentScreen;
-         ClientAccess.cnclientMinecraft.setScreen(capturedParent);
+         ClientAccess.mc().setScreen(capturedParent);
          return true;
       } else {
          return super.keyPressed(keyCode, scanCode, modifiers);
@@ -64,7 +64,7 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
       int keyCode = event.key();
       if (keyCode == 256) {
          Screen capturedParent = this.parentScreen;
-         ClientAccess.cnclientMinecraft.setScreen(capturedParent);
+         ClientAccess.mc().setScreen(capturedParent);
          return true;
       } else {
          return super.keyPressed(event);

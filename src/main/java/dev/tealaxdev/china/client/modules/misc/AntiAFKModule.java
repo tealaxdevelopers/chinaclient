@@ -64,12 +64,12 @@ public class AntiAFKModule extends Module {
          Random rotationRandom = new Random();
          actions.add(
             () -> {
-               LocalPlayer rotationPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer rotationPlayerSnapshot = ClientAccess.mc().player;
                float yaw = rotationRandom.nextFloat(
                   MathConstants.FULL_TURN_DEGREES
                );
                rotationPlayerSnapshot.setYRot(yaw);
-               rotationPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
+               rotationPlayerSnapshot = ClientAccess.mc().player;
 
                float pitch = rotationRandom.nextFloat(1.8e+02F)
                   - MathConstants.NINETY_DEGREES;
@@ -85,11 +85,11 @@ public class AntiAFKModule extends Module {
             Setting<Boolean> onlySwingSnapshot = this.onlySwingSetting;
             Boolean onlySwing = onlySwingSnapshot.getValue();
             if (onlySwing) {
-               LocalPlayer swingPlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer swingPlayer = ClientAccess.mc().player;
                InteractionHand swingHand = InteractionHand.MAIN_HAND;
                swingPlayer.swing(swingHand);
             } else {
-               ((MinecraftAccessor)ClientAccess.cnclientMinecraft).attack();
+               ((MinecraftAccessor)ClientAccess.mc()).attack();
             }
          });
       }
@@ -137,13 +137,13 @@ public class AntiAFKModule extends Module {
       if (!this.isIdle()) {
          return;
       }
-      KeyMapping jumpKeySnapshot = ClientAccess.cnclientMinecraft.options.keyJump;
+      KeyMapping jumpKeySnapshot = ClientAccess.mc().options.keyJump;
       if (jumpKeySnapshot.isDown()) {
          Setting<Boolean> jumpSettingSnapshot = this.jumpSetting;
          Boolean jumpEnabled = jumpSettingSnapshot.getValue();
          if (jumpEnabled) {
             boolean jumpPressed = false;
-            KeyMapping jumpKey = ClientAccess.cnclientMinecraft.options.keyJump;
+            KeyMapping jumpKey = ClientAccess.mc().options.keyJump;
             jumpKey.setDown(jumpPressed);
          }
       }
@@ -200,11 +200,11 @@ public class AntiAFKModule extends Module {
          return;
       }
 
-      BlockableEventLoop<?> replyClient = ClientAccess.cnclientMinecraft;
+      BlockableEventLoop<?> replyClient = ClientAccess.mc();
       Runnable replyAction = () -> {
          // executeIfPossible() defers this to the client thread; the player can
          // disconnect between the chat event and the actual reply.
-         LocalPlayer replyPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer replyPlayer = ClientAccess.mc().player;
          if (replyPlayer == null || replyPlayer.connection == null) {
             return;
          }

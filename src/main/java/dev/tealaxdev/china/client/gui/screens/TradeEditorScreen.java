@@ -43,7 +43,7 @@ public class TradeEditorScreen extends ClientScreen {
       GuiDrawUtils.flush();
       if (this.tooltipStack != null) {
          graphics.setTooltipForNextFrame(
-            ClientAccess.cnclientMinecraft.font,
+            ClientAccess.mc().font,
             this.tooltipStack,
             mouseX,
             mouseY

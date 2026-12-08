@@ -58,18 +58,18 @@ public class InventoryCleanerModule extends Module {
       }
       Boolean cleanContainers = this.containersSetting.getValue();
       if (!cleanContainers
-         && ClientAccess.cnclientMinecraft.player.inventoryMenu
-            != ClientAccess.cnclientMinecraft.player.containerMenu) {
+         && ClientAccess.mc().player.inventoryMenu
+            != ClientAccess.mc().player.containerMenu) {
          return;
       }
-      Screen screen = ClientAccess.cnclientMinecraft.screen;
+      Screen screen = ClientAccess.mc().screen;
       boolean supportedScreen = screen instanceof InventoryScreen || screen instanceof ContainerScreen
          || (screen instanceof ShulkerBoxScreen && !(screen instanceof ShulkerPreviewScreen));
       if ((this.onlyUISetting.getValue()) && !supportedScreen) {
          return;
       }
-      boolean playerInventoryMenu = ClientAccess.cnclientMinecraft.player.containerMenu instanceof InventoryMenu;
-      AbstractContainerMenu menu = ClientAccess.cnclientMinecraft.player.containerMenu;
+      boolean playerInventoryMenu = ClientAccess.mc().player.containerMenu instanceof InventoryMenu;
+      AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
       int menuSlotCount = menu.slots.size();
       int offhandMenuSlot = -1;
       for (int candidateIndex = Math.max(0, menuSlotCount - 10); candidateIndex < menuSlotCount; candidateIndex++) {
@@ -80,7 +80,7 @@ public class InventoryCleanerModule extends Module {
       }
       int slotCountForHotbar = (offhandMenuSlot >= 0 ? offhandMenuSlot : menuSlotCount) - 9;
 
-      Iterator<Slot> slots = ClientAccess.cnclientMinecraft.player.containerMenu.slots.iterator();
+      Iterator<Slot> slots = ClientAccess.mc().player.containerMenu.slots.iterator();
 
       while (slots.hasNext()) {
          Slot slot = slots.next();

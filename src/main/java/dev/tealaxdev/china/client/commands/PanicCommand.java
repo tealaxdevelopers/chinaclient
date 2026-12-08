@@ -60,10 +60,10 @@ public final class PanicCommand extends Command {
          }
       }
 
-      Gui recentChatGui = ClientAccess.cnclientMinecraft.gui;
+      Gui recentChatGui = ClientAccess.mc().gui;
       ChatComponent recentChat = recentChatGui.getChat();
       recentChat.getRecentChat().removeIf((Predicate<String>)message -> message.startsWith(previousPrefix));
-      Gui visibleChatGui = ClientAccess.cnclientMinecraft.gui;
+      Gui visibleChatGui = ClientAccess.mc().gui;
       ((VisibleChatLinesAccess)visibleChatGui.getChat()).getVisible().removeIf((Predicate<Line>)line -> {
          ChatLineAccess access = (ChatLineAccess)(Object)line;
          if (access.getSignature() != null) {
@@ -75,7 +75,7 @@ public final class PanicCommand extends Command {
          }
          return false;
       });
-      Gui remainingChatGui = ClientAccess.cnclientMinecraft.gui;
+      Gui remainingChatGui = ClientAccess.mc().gui;
       ChatComponent remainingChat = remainingChatGui.getChat();
       remainingChat.getRecentChat().removeIf((Predicate<String>)message -> message.startsWith(previousPrefix));
    }
@@ -84,13 +84,13 @@ public final class PanicCommand extends Command {
    public void exec(LiteralArgumentBuilder builder) {
       com.mojang.brigadier.Command<Object> command = context -> {
          this.scheduleRotationTask(() -> {
-            Minecraft minecraft = ClientAccess.cnclientMinecraft;
+            Minecraft minecraft = ClientAccess.mc();
             ConfirmScreen confirmationScreen = new ConfirmScreen(
                (BooleanConsumer)(confirmed -> {
                   if (confirmed) {
                      this.unload();
                   }
-                  Minecraft currentMinecraft = ClientAccess.cnclientMinecraft;
+                  Minecraft currentMinecraft = ClientAccess.mc();
                   currentMinecraft.setScreen(null);
                }),
                Component.literal("Unload the client."),

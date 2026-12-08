@@ -127,7 +127,7 @@ public class BedPlacementScanner implements ClientAccess {
       while (samples.hasNext()) {
          Vec3 sample = (Vec3)samples.next();
 
-         if (!(sample.distanceTo(ClientAccess.cnclientMinecraft.player.getEyePosition()) > this.range)) {
+         if (!(sample.distanceTo(ClientAccess.mc().player.getEyePosition()) > this.range)) {
             double yaw = RotationManager.getRotationsToPosition(sample)[0];
             Direction sampleFacing = Direction.fromYRot(yaw);
             if (facing == sampleFacing) {
@@ -169,7 +169,7 @@ public class BedPlacementScanner implements ClientAccess {
    private BedPlacementCandidate evaluatePlacement(LivingEntity target, BlockPos headPosition) {
       BlockPos statePosition = headPosition;
 
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(statePosition);
+      BlockState state = ClientAccess.mc().level.getBlockState(statePosition);
       if (!state.canBeReplaced()) {
          BedPart headPart = BedPart.HEAD;
          BlockPos headCheckPosition = headPosition;
@@ -218,7 +218,7 @@ public class BedPlacementScanner implements ClientAccess {
          return null;
       }
 
-      Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
       AABB footBounds = new AABB(footPosition);
 
       if (eyeSnapshot.distanceTo(BoundingBoxUtils.clampToBounds(eyeSnapshot, footBounds)) > this.range) {
@@ -238,7 +238,7 @@ public class BedPlacementScanner implements ClientAccess {
       }
 
       explosionCenterSnapshot = headPosition.getCenter();
-      LocalPlayer selfPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer selfPlayer = ClientAccess.mc().player;
 
       float selfDamage = DamageUtils.getBedDamage(explosionCenterSnapshot, selfPlayer);
 

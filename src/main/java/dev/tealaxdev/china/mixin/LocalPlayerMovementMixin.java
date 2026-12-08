@@ -83,8 +83,8 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
 
    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;tick()V", shift = Shift.BEFORE))
    public void postTickBeforeSuperclassTick(CallbackInfo callback) {
-      if (ClientAccess.cnclientMinecraft.player != null
-         && ClientAccess.cnclientMinecraft.level != null) {
+      if (ClientAccess.mc().player != null
+         && ClientAccess.mc().level != null) {
          ClientAccess.eventBus.post(
             new LocalPlayerPreTickEvent()
          );
@@ -93,8 +93,8 @@ public abstract class LocalPlayerMovementMixin extends AbstractClientPlayer impl
 
    @Inject(method = "tick", at = @At("RETURN"))
    public void postTickReturnEvent(CallbackInfo callback) {
-      if (ClientAccess.cnclientMinecraft.player != null
-         && ClientAccess.cnclientMinecraft.level != null) {
+      if (ClientAccess.mc().player != null
+         && ClientAccess.mc().level != null) {
          ClientAccess.eventBus.post(
             new LocalPlayerTickEvent()
          );

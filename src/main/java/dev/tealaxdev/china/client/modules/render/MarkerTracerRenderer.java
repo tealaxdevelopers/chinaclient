@@ -111,18 +111,18 @@ public final class MarkerTracerRenderer extends TracerRenderer {
 
    @Override
    public void render(PoseStack poseStack, float tickDelta) {
-      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().player == null || ClientAccess.mc().level == null) {
          return;
       }
 
       float[] cameraAngles = getCameraAngles();
-      Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
-      Vec3 localPosition = ClientAccess.cnclientMinecraft.player.getPosition(tickDelta);
+      Entity cameraEntity = ClientAccess.mc().getCameraEntity();
+      Vec3 localPosition = ClientAccess.mc().player.getPosition(tickDelta);
       if (cameraEntity != null) {
          MeshDrawContext.getBuffer().begin(
             Mode.TRIANGLES, DefaultVertexFormat.POSITION_COLOR
          );
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          Iterator players = level.players().iterator();
 
          while (players.hasNext()) {
@@ -147,9 +147,9 @@ public final class MarkerTracerRenderer extends TracerRenderer {
                   float yawDifference = Mth.degreesDifferenceAbs(targetYaw, cameraYaw);
                   cameraPosition = BoundingBoxUtils.clampToBounds(localPosition, bounds);
                   float boundsDistance = (float)cameraPosition.distanceTo(localPosition);
-                  OptionInstance firstFovSetting = ClientAccess.cnclientMinecraft.options.fov();
+                  OptionInstance firstFovSetting = ClientAccess.mc().options.fov();
                   float fovValue = ((Integer)firstFovSetting.get()).intValue();
-                  OptionInstance secondFovSetting = ClientAccess.cnclientMinecraft.options.fov();
+                  OptionInstance secondFovSetting = ClientAccess.mc().options.fov();
                   int secondFovValue = ((Integer)secondFovSetting.get());
                   float fovEnd = secondFovValue + 20;
                   opacity *= MathUtils.rangeProgress(
@@ -171,7 +171,7 @@ public final class MarkerTracerRenderer extends TracerRenderer {
                   Setting<Integer> capturedShadowSetting = this.module.shadowSetting;
 
                   if (!capturedShadowSetting.isAtMinimum()) {
-                     Window shadowWidthWindow = ClientAccess.cnclientMinecraft.getWindow();
+                     Window shadowWidthWindow = ClientAccess.mc().getWindow();
                      if (shadowWidthWindow != null) {
                         float scaledShadowHeight = shadowWidthWindow.getGuiScaledHeight();
                         float scaledShadowWidth = shadowWidthWindow.getGuiScaledWidth();
@@ -197,7 +197,7 @@ public final class MarkerTracerRenderer extends TracerRenderer {
                   Setting<Float> distanceSetting = this.module.distanceSetting;
                   Float distance = distanceSetting.getValue();
                   float configuredRadius = distance;
-                  Window markerWindow = ClientAccess.cnclientMinecraft.getWindow();
+                  Window markerWindow = ClientAccess.mc().getWindow();
                   if (markerWindow != null) {
                      float scaledHeight = markerWindow.getGuiScaledHeight();
                      float scaledWidth = markerWindow.getGuiScaledWidth();
@@ -231,16 +231,16 @@ public final class MarkerTracerRenderer extends TracerRenderer {
    }
 
    private static float[] getCameraAngles() {
-      Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
+      Entity cameraEntity = ClientAccess.mc().getCameraEntity();
 //#if MC_1_21_11
-      if (cameraEntity != null && !cameraEntity.equals(ClientAccess.cnclientMinecraft.player)) {
+      if (cameraEntity != null && !cameraEntity.equals(ClientAccess.mc().player)) {
 //#else
       // 26.1.2: durante el teardown del disconnect (clearClientLevel ->
       // setScreenAndShow -> extractGui) getCameraEntity puede ser null mientras
       // renderClientHud sigue posteeando HudRenderEvent; antes explotaba
       // (cameraEntity.equals -> NPE) y arrastraba el NPE de gameMode.tick del
       // re-join. Sin camara no hay angulos que protegir.
-      if (cameraEntity != null && !cameraEntity.equals(ClientAccess.cnclientMinecraft.player)) {
+      if (cameraEntity != null && !cameraEntity.equals(ClientAccess.mc().player)) {
 //#endif
 
          float[] entityAngles = new float[2];
@@ -253,12 +253,12 @@ public final class MarkerTracerRenderer extends TracerRenderer {
 
          float[] playerAngles = new float[2];
          float interpolationTickDelta = RenderUtils.getPartialTick();
-         float previousYawBob = ClientAccess.cnclientMinecraft.player.yBobO;
-         float currentYawBob = ClientAccess.cnclientMinecraft.player.yBob;
+         float previousYawBob = ClientAccess.mc().player.yBobO;
+         float currentYawBob = ClientAccess.mc().player.yBob;
          playerAngles[0] = Mth.lerp(interpolationTickDelta, previousYawBob, currentYawBob);
          interpolationTickDelta = RenderUtils.getPartialTick();
-         float previousPitchBob = ClientAccess.cnclientMinecraft.player.xBobO;
-         float currentPitchBob = ClientAccess.cnclientMinecraft.player.xBob;
+         float previousPitchBob = ClientAccess.mc().player.xBobO;
+         float currentPitchBob = ClientAccess.mc().player.xBob;
          playerAngles[1] = Mth.lerp(interpolationTickDelta, previousPitchBob, currentPitchBob);
          return playerAngles;
       }

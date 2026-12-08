@@ -81,7 +81,7 @@ public class AntiPearlModule extends PlacementModule {
    }
 
    private void refreshAirbornePearls() {
-      Iterable renderableEntities = ClientAccess.cnclientMinecraft.level.entitiesForRendering();
+      Iterable renderableEntities = ClientAccess.mc().level.entitiesForRendering();
       Iterator entities = renderableEntities.iterator();
 
       while (entities.hasNext()) {
@@ -128,7 +128,7 @@ public class AntiPearlModule extends PlacementModule {
       double nearestDistance = 999.0D;
       AbstractClientPlayer nearestPlayer = null;
 
-      List levelPlayers = ClientAccess.cnclientMinecraft.level.players();
+      List levelPlayers = ClientAccess.mc().level.players();
       Iterator players = levelPlayers.iterator();
 
       while (players.hasNext()) {
@@ -144,7 +144,7 @@ public class AntiPearlModule extends PlacementModule {
       }
 
       if (nearestPlayer != null) {
-         if (nearestPlayer != ClientAccess.cnclientMinecraft.player) {
+         if (nearestPlayer != ClientAccess.mc().player) {
             if (!ClientContext.socialRegistry.isFriendPlayer(nearestPlayer)) {
                Map<Integer, AbstractClientPlayer> playerMap = this.nearbyPlayerByPearlId;
                Integer playerPearlId = pearlId;
@@ -280,7 +280,7 @@ public class AntiPearlModule extends PlacementModule {
 
          Vec3 positionCenterSnapshot = positionArgument.getCenter();
 
-         double distance = positionCenterSnapshot.distanceTo(ClientAccess.cnclientMinecraft.player.getEyePosition());
+         double distance = positionCenterSnapshot.distanceTo(ClientAccess.mc().player.getEyePosition());
 
          Float range = this.rangeSetting.getValue();
          return distance > range.floatValue() || this.placementExpiryByPosition.containsKey(position);
@@ -296,7 +296,7 @@ public class AntiPearlModule extends PlacementModule {
       if (event.getPacket() instanceof ClientboundAddEntityPacket spawnPacket) {
          if (spawnPacket.getType() == EntityType.ENDER_PEARL) {
             Vec3 spawnPosition = new Vec3(spawnPacket.getX(), spawnPacket.getY(), spawnPacket.getZ());
-            var taskExecutor = ClientAccess.cnclientMinecraft;
+            var taskExecutor = ClientAccess.mc();
             Runnable processSpawn = () -> {
                int queuedIdSnapshot = spawnPacket.getId();
                //#if MC_1_21_8

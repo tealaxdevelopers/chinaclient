@@ -27,7 +27,7 @@ final class AutoCrystalTargeting {
 
    synchronized void refresh() {
       this.targets.clear();
-      for (Entity entity : ClientAccess.cnclientMinecraft.level.entitiesForRendering()) {
+      for (Entity entity : ClientAccess.mc().level.entitiesForRendering()) {
          if (!(entity instanceof LivingEntity candidate) || this.module.isInvalidTarget(candidate)) {
             continue;
          }
@@ -55,7 +55,7 @@ final class AutoCrystalTargeting {
          while (players.hasNext()) {
             LivingEntity candidate = (LivingEntity)players.next();
 
-            double distance = ClientAccess.cnclientMinecraft.player.distanceTo(candidate);
+            double distance = ClientAccess.mc().player.distanceTo(candidate);
             if (!this.module.isInvalidTarget(candidate)
                && !(distance > nearestDistance)) {
                nearestDistance = distance;
@@ -73,7 +73,7 @@ final class AutoCrystalTargeting {
    }
 
    boolean hasObsidianDropNear(LivingEntity proximityTarget) {
-      Iterator entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator entities = ClientAccess.mc().level.entitiesForRendering().iterator();
       while (entities.hasNext()) {
          Entity entity = (Entity)entities.next();
          if (entity instanceof ItemEntity item) {

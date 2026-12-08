@@ -137,9 +137,9 @@ public abstract class ChatScreenMixin extends Screen {
       return false;
 //#else
       float chatInputHeight = cnclient$ChatScreenMixin$getHudModule().getChatInputHeight();
-      float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
-      float screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
-      int backgroundArgb = ClientAccess.cnclientMinecraft.options.getBackgroundColor(-2147483648);
+      float screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight();
+      float screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth();
+      int backgroundArgb = ClientAccess.mc().options.getBackgroundColor(-2147483648);
       Color backgroundColor = ColorUtils.multiplyAlpha(
          new Color(backgroundArgb, true), chatInputHeight / 12.0F
       );

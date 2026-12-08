@@ -47,12 +47,12 @@ public final class CrystalPlacementValidator implements ClientAccess {
 
    public boolean canPlace(BlockPos base) {
 //#if MC_1_21_11
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {
          return false;
       }
 //#else
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {
          return false;
       }
@@ -73,11 +73,11 @@ public final class CrystalPlacementValidator implements ClientAccess {
       BlockPos crystalSpace = base.offset(0, 1, 0);
 
 //#if MC_1_21_11
-      BlockState spaceState = ClientAccess.cnclientMinecraft.level.getBlockState(crystalSpace);
+      BlockState spaceState = ClientAccess.mc().level.getBlockState(crystalSpace);
 //#else
       BlockState spaceState = this.useServerBlocks
          ? ClientContext.worldStateManager.getServerBlockState(crystalSpace)
-         : ClientAccess.cnclientMinecraft.level.getBlockState(crystalSpace);
+         : ClientAccess.mc().level.getBlockState(crystalSpace);
 //#endif
       Block spaceBlock = spaceState.getBlock();
       boolean clearSpace;
@@ -113,7 +113,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
       }
 
       if (this.requireUpperAir) {
-         ClientLevel upperLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel upperLevel = ClientAccess.mc().level;
          BlockPos upperSpace = base.offset(0, 2, 0);
 //#if MC_1_21_11
          BlockState upperState = upperLevel.getBlockState(upperSpace);
@@ -149,7 +149,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
       AABB collisionBox = spaceBounds.setMaxY(top);
       int collisionCount = 0;
 
-      Iterator<?> entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator<?> entities = ClientAccess.mc().level.entitiesForRendering().iterator();
       while (entities.hasNext()) {
          Entity entity = (Entity)entities.next();
          if (entity == null) {
@@ -160,18 +160,18 @@ public final class CrystalPlacementValidator implements ClientAccess {
             continue;
          }
 
-         if (this.ignoreSelf && entity == ClientAccess.cnclientMinecraft.player) {
+         if (this.ignoreSelf && entity == ClientAccess.mc().player) {
             // ForceSuicide places the crystal inside the local hitbox on purpose.
             continue;
          }
 
          AABB entityBounds = entity.getBoundingBox();
 //#if MC_1_21_11
-         if (entity instanceof Player && entity != ClientAccess.cnclientMinecraft.player) {
+         if (entity instanceof Player && entity != ClientAccess.mc().player) {
 //#else
          if (this.ignorePlayers
             && entity instanceof Player
-            && entity != ClientAccess.cnclientMinecraft.player) {
+            && entity != ClientAccess.mc().player) {
             continue;
          }
          if (this.exactServerHitbox) {
@@ -181,14 +181,14 @@ public final class CrystalPlacementValidator implements ClientAccess {
                continue;
             }
             if (entity instanceof EndCrystal && !this.blockNearbyCrystals) {
-               if (ClientAccess.cnclientMinecraft.player.getEyePosition().distanceToSqr(entity.position()) <= this.ignoredCrystalRangeSquared) {
+               if (ClientAccess.mc().player.getEyePosition().distanceToSqr(entity.position()) <= this.ignoredCrystalRangeSquared) {
                   continue;
                }
             }
             if (entity instanceof ItemEntity && this.ignoreYoungItems && entity.tickCount < 3) {
                continue;
             }
-         } else if (entity instanceof Player && entity != ClientAccess.cnclientMinecraft.player) {
+         } else if (entity instanceof Player && entity != ClientAccess.mc().player) {
 //#endif
             entityBounds = BoundingBoxUtils.getInterpolationBounds(((LivingEntity)entity));
             if (this.expandMovingPlayers) {
@@ -211,7 +211,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
             }
          } else {
             if (entity instanceof EndCrystal && !this.blockNearbyCrystals) {
-               if (ClientAccess.cnclientMinecraft.player.getEyePosition().distanceToSqr(entity.position()) <= this.ignoredCrystalRangeSquared) {
+               if (ClientAccess.mc().player.getEyePosition().distanceToSqr(entity.position()) <= this.ignoredCrystalRangeSquared) {
                   continue;
                }
             }

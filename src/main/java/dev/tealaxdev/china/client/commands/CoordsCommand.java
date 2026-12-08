@@ -26,15 +26,15 @@ public final class CoordsCommand extends Command {
    private static final long SUFFIX_MODULUS = 100000L;
 
    private String formatCoordinates() {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return "";
       }
 
-      LocalPlayer playerForX = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForX = ClientAccess.mc().player;
       int x = (int)Math.floor(playerForX.getX());
-      LocalPlayer playerForY = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForY = ClientAccess.mc().player;
       int y = (int)Math.floor(playerForY.getY());
-      LocalPlayer playerForZ = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForZ = ClientAccess.mc().player;
       int z = (int)Math.floor(playerForZ.getZ());
 
       DimensionType dimension = WorldUtils.getDimension();
@@ -65,7 +65,7 @@ public final class CoordsCommand extends Command {
       LiteralArgumentBuilder clipboardRoot = (LiteralArgumentBuilder)root.then(nameArgument);
       com.mojang.brigadier.Command<Object> clipboardAction = context -> {
             try {
-               KeyboardHandler capturedKeyboard = ClientAccess.cnclientMinecraft.keyboardHandler;
+               KeyboardHandler capturedKeyboard = ClientAccess.mc().keyboardHandler;
 
                String coordinates = this.formatCoordinates();
                capturedKeyboard.setClipboard(coordinates);
@@ -88,7 +88,7 @@ public final class CoordsCommand extends Command {
    private void whisperCoordinates(String recipient, String coordinates) {
 
       String whisperCommand = "w " + String.valueOf(recipient) + " " + String.valueOf(coordinates);
-      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connection = ClientAccess.mc().player.connection;
       connection.sendCommand(whisperCommand);
 
       // The server echoes a /w back as a plain system message, which AntiSpam

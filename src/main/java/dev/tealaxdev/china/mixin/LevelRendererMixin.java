@@ -91,10 +91,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       poses.pushPose();
       RenderUtils.applyCameraRotation(poses);
       ClientAccess.eventBus.post(WorldRenderEvent.BeforeDepthClear.create(poses, partialTick));
-      RenderUtils.clearDepth(ClientAccess.cnclientMinecraft.getMainRenderTarget());
+      RenderUtils.clearDepth(ClientAccess.mc().getMainRenderTarget());
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
       ClientAccess.eventBus.post(WorldRenderEvent.Main.create(poses, partialTick));
-      RenderUtils.clearDepth(ClientAccess.cnclientMinecraft.getMainRenderTarget());
+      RenderUtils.clearDepth(ClientAccess.mc().getMainRenderTarget());
       ClientAccess.eventBus.post(WorldRenderEvent.Overlay.create(poses, partialTick));
       poses.popPose();
       RenderSystem.setShaderFog(previousFog);
@@ -130,10 +130,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 
    @Inject(method = "renderBlockOutline", at = @At("HEAD"), cancellable = true)
    private void shouldRenderBlockOutline(Camera camera, BufferSource bufferSource, PoseStack poseStack, boolean translucent, CallbackInfo callback) {
-      if (!(ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult hitResult)) return;
+      if (!(ClientAccess.mc().hitResult instanceof BlockHitResult hitResult)) return;
       BlockPos blockPos = hitResult.getBlockPos();
       BlockOutlineRenderEvent event = new BlockOutlineRenderEvent(
-         poseStack, null, blockPos, ClientAccess.cnclientMinecraft.level.getBlockState(blockPos)
+         poseStack, null, blockPos, ClientAccess.mc().level.getBlockState(blockPos)
       );
       ClientAccess.eventBus.post(event);
       if (event.isCancelled()) {
@@ -210,8 +210,8 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    ) {
       if (freecam.shouldHideHands() && IrisShaderBridge.isHandRendererAvailable()) {
          this.savedHideGui = new AtomicBoolean();
-         this.savedHideGui.setPlain(ClientAccess.cnclientMinecraft.options.hideGui);
-         ClientAccess.cnclientMinecraft.options.hideGui = true;
+         this.savedHideGui.setPlain(ClientAccess.mc().options.hideGui);
+         ClientAccess.mc().options.hideGui = true;
       }
    }
 
@@ -221,7 +221,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback
    ) {
       if (freecam.shouldHideHands() && this.savedHideGui != null) {
-         ClientAccess.cnclientMinecraft.options.hideGui = this.savedHideGui.getPlain();
+         ClientAccess.mc().options.hideGui = this.savedHideGui.getPlain();
          this.savedHideGui = null;
       }
    }
@@ -346,14 +346,14 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       PoseStack poses = new PoseStack();
       float partialTick = RenderUtils.getPartialTick();
       GpuBufferSlice previousFog = RenderSystem.getShaderFog();
-      RenderSystem.setShaderFog(ClientAccess.cnclientMinecraft.gameRenderer.fogRenderer.getBuffer(FogMode.NONE));
+      RenderSystem.setShaderFog(ClientAccess.mc().gameRenderer.fogRenderer.getBuffer(FogMode.NONE));
       poses.pushPose();
       RenderUtils.applyCameraRotation(poses);
       ClientAccess.eventBus.post(WorldRenderEvent.BeforeDepthClear.create(poses, partialTick));
-      RenderUtils.clearDepth(ClientAccess.cnclientMinecraft.getMainRenderTarget());
+      RenderUtils.clearDepth(ClientAccess.mc().getMainRenderTarget());
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
       ClientAccess.eventBus.post(WorldRenderEvent.Main.create(poses, partialTick));
-      RenderUtils.clearDepth(ClientAccess.cnclientMinecraft.getMainRenderTarget());
+      RenderUtils.clearDepth(ClientAccess.mc().getMainRenderTarget());
       ClientAccess.eventBus.post(WorldRenderEvent.Overlay.create(poses, partialTick));
       poses.popPose();
       RenderSystem.setShaderFog(previousFog);
@@ -400,10 +400,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    private boolean shouldRenderBlockOutline(
       LevelRenderer renderer, Camera camera, BufferSource bufferSource, PoseStack poseStack, boolean translucent
    ) {
-      if (!(ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult hitResult)) return true;
+      if (!(ClientAccess.mc().hitResult instanceof BlockHitResult hitResult)) return true;
       BlockPos blockPos = hitResult.getBlockPos();
       BlockOutlineRenderEvent event = new BlockOutlineRenderEvent(
-         poseStack, null, blockPos, ClientAccess.cnclientMinecraft.level.getBlockState(blockPos)
+         poseStack, null, blockPos, ClientAccess.mc().level.getBlockState(blockPos)
       );
       ClientAccess.eventBus.post(event);
       return !event.isCancelled();
@@ -545,8 +545,8 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    ) {
       if (freecam.shouldHideHands() && IrisShaderBridge.isHandRendererAvailable()) {
          this.savedHideGui = new AtomicBoolean();
-         this.savedHideGui.setPlain(ClientAccess.cnclientMinecraft.options.hideGui);
-         ClientAccess.cnclientMinecraft.options.hideGui = true;
+         this.savedHideGui.setPlain(ClientAccess.mc().options.hideGui);
+         ClientAccess.mc().options.hideGui = true;
       }
    }
 
@@ -557,7 +557,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       boolean renderFlag2, CallbackInfo callback
    ) {
       if (freecam.shouldHideHands() && this.savedHideGui != null) {
-         ClientAccess.cnclientMinecraft.options.hideGui = this.savedHideGui.getPlain();
+         ClientAccess.mc().options.hideGui = this.savedHideGui.getPlain();
          this.savedHideGui = null;
       }
    }
@@ -806,7 +806,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       float partialTick = RenderUtils.getPartialTick();
       GpuBufferSlice previousFog = RenderSystem.getShaderFog();
       RenderSystem.setShaderFog(
-         ClientAccess.cnclientMinecraft.gameRenderer
+         ClientAccess.mc().gameRenderer
             .fogRenderer
             .getBuffer(FogMode.NONE)
       );
@@ -819,7 +819,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
          beforeDepthEvent
       );
       RenderUtils.clearDepth(
-         ClientAccess.cnclientMinecraft.getMainRenderTarget()
+         ClientAccess.mc().getMainRenderTarget()
       );
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
       WorldRenderEvent.Main mainEvent = WorldRenderEvent.Main.create(
@@ -829,7 +829,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
          mainEvent
       );
       RenderUtils.clearDepth(
-         ClientAccess.cnclientMinecraft.getMainRenderTarget()
+         ClientAccess.mc().getMainRenderTarget()
       );
       WorldRenderEvent.Overlay overlayEvent = WorldRenderEvent.Overlay.create(
          poses, partialTick
@@ -979,14 +979,14 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    private boolean shouldRenderBlockOutline(
       LevelRenderer renderer, BufferSource bufferSource, PoseStack poseStack, boolean translucent, LevelRenderState renderState
    ) {
-      if (!(ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult)) {
+      if (!(ClientAccess.mc().hitResult instanceof BlockHitResult)) {
          return true;
       }
 
-      BlockPos blockPos = ((BlockHitResult)ClientAccess.cnclientMinecraft.hitResult)
+      BlockPos blockPos = ((BlockHitResult)ClientAccess.mc().hitResult)
          .getBlockPos();
       BlockOutlineRenderEvent event = new BlockOutlineRenderEvent(
-         poseStack, null, blockPos, ClientAccess.cnclientMinecraft.level.getBlockState(blockPos)
+         poseStack, null, blockPos, ClientAccess.mc().level.getBlockState(blockPos)
       );
       ClientAccess.eventBus.post(
          event
@@ -1019,16 +1019,16 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    private boolean applyCameraSpectatorOverride(boolean originalSpectator) {
 //#if MC_1_21_11
       return freecam.isToggled()
-         || (viewClip.isToggled() && ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().isDetached())
+         || (viewClip.isToggled() && ClientAccess.mc().gameRenderer.getMainCamera().isDetached())
          || originalSpectator;
 //#else
       FreecamModule freecam = getFreecam();
       ViewClipModule viewClip = getViewClip();
       boolean freecamActive = freecam != null && freecam.isToggled();
       boolean viewClipActive = viewClip != null && viewClip.isToggled()
-         && ClientAccess.cnclientMinecraft.gameRenderer != null
-         && ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() != null
-         && ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().isDetached();
+         && ClientAccess.mc().gameRenderer != null
+         && ClientAccess.mc().gameRenderer.getMainCamera() != null
+         && ClientAccess.mc().gameRenderer.getMainCamera().isDetached();
       return freecamActive || viewClipActive || originalSpectator;
 //#endif
    }
@@ -1270,8 +1270,8 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
          && IrisShaderBridge.isHandRendererAvailable()) {
          this.savedHideGui = new AtomicBoolean();
          this.savedHideGui
-            .setPlain(ClientAccess.cnclientMinecraft.options.hideGui);
-         ClientAccess.cnclientMinecraft.options.hideGui = true;
+            .setPlain(ClientAccess.mc().options.hideGui);
+         ClientAccess.mc().options.hideGui = true;
       }
    }
 
@@ -1306,7 +1306,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
          && freecam.shouldHideHands()
 //#endif
          && this.savedHideGui != null) {
-         ClientAccess.cnclientMinecraft.options.hideGui = this.savedHideGui
+         ClientAccess.mc().options.hideGui = this.savedHideGui
             .getPlain();
          this.savedHideGui = null;
       }

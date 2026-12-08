@@ -101,16 +101,16 @@ public abstract class ItemInHandRendererMixin {
          && cnclient$ItemInHandRendererMixin$getNoHitDelayModule().hasUseKeyDelayElapsed()
          && hand == InteractionHand.MAIN_HAND
          && (
-            !ClientAccess.cnclientMinecraft.player.isUsingItem()
+            !ClientAccess.mc().player.isUsingItem()
                || !(
-                  ClientAccess.cnclientMinecraft
+                  ClientAccess.mc()
                      .player
                      .getOffhandItem()
                      .getItem() instanceof ShieldItem
                )
          )
-         && ItemUtils.isSword(ClientAccess.cnclientMinecraft.player.getMainHandItem())) {
-         if (ClientAccess.cnclientMinecraft.player.getMainArm()
+         && ItemUtils.isSword(ClientAccess.mc().player.getMainHandItem())) {
+         if (ClientAccess.mc().player.getMainArm()
             == HumanoidArm.LEFT) {
             this.itemRotation
                .set(
@@ -131,14 +131,14 @@ public abstract class ItemInHandRendererMixin {
 
       if (cnclient$ItemInHandRendererMixin$getViewModel().isToggled()) {
          boolean consumable = itemStack.has(DataComponents.FOOD) || itemStack.getItem() instanceof PotionItem;
-         boolean activeItemMatches = ClientAccess.cnclientMinecraft
+         boolean activeItemMatches = ClientAccess.mc()
                .player
                .getUseItem()
                .getItem()
             == itemStack.getItem();
          if (consumable
             && activeItemMatches
-            && ClientAccess.cnclientMinecraft.player.isUsingItem()
+            && ClientAccess.mc().player.isUsingItem()
             && !cnclient$ItemInHandRendererMixin$getViewModel().eatingSetting.getValue()) {
             return;
          }
@@ -179,7 +179,7 @@ public abstract class ItemInHandRendererMixin {
          pose.scale(scale.x, scale.y, scale.z);
       }
 
-      if (ClientAccess.cnclientMinecraft.player.getMainArm()
+      if (ClientAccess.mc().player.getMainArm()
          == HumanoidArm.LEFT) {
          offsetX = -offsetX;
       }
@@ -207,7 +207,7 @@ public abstract class ItemInHandRendererMixin {
       if (cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
          && cnclient$ItemInHandRendererMixin$getViewModel().armSetting.getValue()) {
          float offsetX = -cnclient$ItemInHandRendererMixin$getViewModel().mainXSetting.getValue();
-         if (ClientAccess.cnclientMinecraft.player.getMainArm()
+         if (ClientAccess.mc().player.getMainArm()
             == HumanoidArm.LEFT) {
             offsetX = -offsetX;
          }
@@ -293,7 +293,7 @@ public abstract class ItemInHandRendererMixin {
 
          boolean itemChanged = !ItemStack.isSameItemSameComponents(
             this.mainHandItem,
-            ClientAccess.cnclientMinecraft.player.getMainHandItem()
+            ClientAccess.mc().player.getMainHandItem()
          );
          float minimumStep = legacySwing ? -0.6F : -0.4F;
          return Mth.clamp((itemChanged ? 0.0F : attackStrength * attackStrength * attackStrength) - this.mainHandHeight, minimumStep, 0.4F);
@@ -309,7 +309,7 @@ public abstract class ItemInHandRendererMixin {
             != SwingModule.TypeChoice.VANILLA) {
          boolean itemChanged = !ItemStack.isSameItemSameComponents(
             this.offHandItem,
-            ClientAccess.cnclientMinecraft.player.getOffhandItem()
+            ClientAccess.mc().player.getOffhandItem()
          );
          if (cnclient$ItemInHandRendererMixin$getSwing().typeSetting.getValue()
                == SwingModule.TypeChoice.ONE_TWELVE
@@ -338,7 +338,7 @@ public abstract class ItemInHandRendererMixin {
    ) {
       if (cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
          && cnclient$ItemInHandRendererMixin$getViewModel().instantSwapSetting.getValue()
-         && !ClientAccess.cnclientMinecraft
+         && !ClientAccess.mc()
             .player
             .getItemHeldByArm(arm)
             .is(Items.SHIELD)) {

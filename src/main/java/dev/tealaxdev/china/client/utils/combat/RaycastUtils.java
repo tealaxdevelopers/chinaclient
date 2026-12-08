@@ -36,11 +36,11 @@ public final class RaycastUtils implements ClientAccess {
    public static BlockHitResult raycast(BlockRaycastContext context) {
       Vec3 start = context.getStart();
       Vec3 end = context.getEnd();
-      if (ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().level == null) {
          return BlockHitResult.miss(start, Direction.UP, BlockPos.containing(end));
       }
       BiFunction<BlockRaycastContext, BlockPos, BlockHitResult> clipBlock = (blockContext, blockPos) -> {
-         BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
+         BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
          BlockRaycastClassifier classifier = blockContext.getClassifier();
 
          BlockRaycastOverride override = classifier.test(blockPos, state);
@@ -54,9 +54,9 @@ public final class RaycastUtils implements ClientAccess {
             state = bedrock.defaultBlockState();
          }
 
-         ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel shapeLevel = ClientAccess.mc().level;
          VoxelShape shape = blockContext.getBlockShape(state, shapeLevel, blockPos);
-         ClientLevel interactionLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel interactionLevel = ClientAccess.mc().level;
          Vec3 blockStart = blockContext.getStart();
          Vec3 blockEnd = blockContext.getEnd();
          return interactionLevel.clipWithInteractionOverride(blockStart, blockEnd, blockPos, shape, state);
@@ -91,7 +91,7 @@ public final class RaycastUtils implements ClientAccess {
       double scaledDirectionY = direction.y * range;
       double offsetZ = direction.z * range;
       Vec3 end = origin.add(scaledDirectionX, scaledDirectionY, offsetZ);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return BlockHitResult.miss(origin, Direction.UP, BlockPos.containing(end));
       }
@@ -100,7 +100,7 @@ public final class RaycastUtils implements ClientAccess {
          end,
          net.minecraft.world.level.ClipContext.Block.OUTLINE,
          Fluid.NONE,
-         ClientAccess.cnclientMinecraft.player
+         ClientAccess.mc().player
       );
 
       return level.clip(clipContext);
@@ -113,7 +113,7 @@ public final class RaycastUtils implements ClientAccess {
       ReachModule.setNoEntityTraceSuppressed(true);
       try {
          float partialTick = RenderUtils.getPartialTick();
-         Entity cameraEntity = ClientAccess.cnclientMinecraft.getCameraEntity();
+         Entity cameraEntity = ClientAccess.mc().getCameraEntity();
          return player.raycastHitResult(partialTick, cameraEntity);
       } finally {
          // A failed raycast must not leave entity tracing suppressed for the
@@ -123,45 +123,45 @@ public final class RaycastUtils implements ClientAccess {
    }
 
    public static int getGroundDistance() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      if (level == null || ClientAccess.cnclientMinecraft.player == null) {
+      ClientLevel level = ClientAccess.mc().level;
+      if (level == null || ClientAccess.mc().player == null) {
          return 0;
       }
       ClipContext clipContext = new ClipContext(
          groundTraceOrigin(),
-         new Vec3(ClientAccess.cnclientMinecraft.player.getX(), groundTraceMinimumY(), ClientAccess.cnclientMinecraft.player.getZ()),
+         new Vec3(ClientAccess.mc().player.getX(), groundTraceMinimumY(), ClientAccess.mc().player.getZ()),
          net.minecraft.world.level.ClipContext.Block.COLLIDER,
          Fluid.NONE,
-         ClientAccess.cnclientMinecraft.player
+         ClientAccess.mc().player
       );
       BlockHitResult groundHit = level.clip(clipContext);
 
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      double playerY = ClientAccess.mc().player.getY();
       double verticalDifference = playerY - groundHit.getLocation().y;
       return (int)Math.round(verticalDifference);
    }
 
    private static Vec3 groundTraceOrigin() {
-      return ClientAccess.cnclientMinecraft.player.position();
+      return ClientAccess.mc().player.position();
    }
 
    private static double groundTraceMinimumY() {
-      return ClientAccess.cnclientMinecraft.level.getMinY();
+      return ClientAccess.mc().level.getMinY();
    }
 
    public static int getCollisionBlockYOffset() {
-      if (ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().level == null || ClientAccess.mc().player == null) {
          return 0;
       }
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      double playerY = ClientAccess.mc().player.getY();
       int roundedBaseY = (int)Math.round(playerY) + 1;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       ClipContext clipContext = new ClipContext(
-         ClientAccess.cnclientMinecraft.player.position(),
-         new Vec3(ClientAccess.cnclientMinecraft.player.getX(), WorldUtils.getTopY(), ClientAccess.cnclientMinecraft.player.getZ()),
+         ClientAccess.mc().player.position(),
+         new Vec3(ClientAccess.mc().player.getX(), WorldUtils.getTopY(), ClientAccess.mc().player.getZ()),
          net.minecraft.world.level.ClipContext.Block.COLLIDER,
          Fluid.NONE,
-         ClientAccess.cnclientMinecraft.player
+         ClientAccess.mc().player
       );
       BlockHitResult collisionHit = level.clip(clipContext);
       BlockPos hitBlockPos = collisionHit.getBlockPos();
@@ -169,7 +169,7 @@ public final class RaycastUtils implements ClientAccess {
    }
 
    public static boolean hasVisibleEntitySample(Entity entity) {
-      if (entity == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (entity == null || ClientAccess.mc().player == null) {
          return false;
       }
       AABB bounds = entity.getBoundingBox();
@@ -182,7 +182,7 @@ public final class RaycastUtils implements ClientAccess {
          double sampleY = bounds.minY + (bounds.maxY - bounds.minY) * heightFraction;
          List samplePoints = BoundingBoxUtils.getCornersByDistance(bounds, sampleY);
          for (int pointIndex = 0; pointIndex < samplePoints.size(); pointIndex++) {
-            Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+            Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
             Vec3 endPoint = (Vec3)samplePoints.get(pointIndex);
             if (isLineVisible(eyePosition, endPoint)) {
                return true;
@@ -194,7 +194,7 @@ public final class RaycastUtils implements ClientAccess {
    }
 
    public static boolean isLineVisible(Vec3 startPoint, Vec3 endPoint) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }
@@ -203,7 +203,7 @@ public final class RaycastUtils implements ClientAccess {
          endPoint,
          net.minecraft.world.level.ClipContext.Block.COLLIDER,
          Fluid.NONE,
-         ClientAccess.cnclientMinecraft.player
+         ClientAccess.mc().player
       );
 
       BlockHitResult clipResult = level.clip(clipContext);

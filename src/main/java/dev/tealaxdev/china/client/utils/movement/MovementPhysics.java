@@ -22,12 +22,12 @@ public class MovementPhysics implements ClientAccess {
    public static float scaledBaseMoveSpeed = baseMoveSpeed * 0.2F;
 
    public static float getMovementYaw() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player != null ? getMovementYaw(player.getYRot()) : 0.0F;
    }
 
    public static double getJumpBoost() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || !player.hasEffect(MobEffects.JUMP_BOOST)) {
          return 0.0;
       }
@@ -35,7 +35,7 @@ public class MovementPhysics implements ClientAccess {
    }
 
    public static float getMovementYaw(float yaw) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.input == null) {
          return yaw;
       }
@@ -60,7 +60,7 @@ public class MovementPhysics implements ClientAccess {
    }
 
    public static double applySpeedEffects(boolean includeSlowness, double baseSpeed) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return baseSpeed;
       }
@@ -117,7 +117,7 @@ public class MovementPhysics implements ClientAccess {
          return new double[]{0.0, 0.0};
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       float yaw = player.getViewYRot(RenderUtils.getPartialTick());
       double[] motion = getHorizontalMotion(yaw, player.input, speed);
       event.setHorizontalVelocity(motion[0], motion[1]);
@@ -133,14 +133,14 @@ public class MovementPhysics implements ClientAccess {
    }
 
    public static double findStepHeight(double maximumHeight) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!player.onGround() || !player.horizontalCollision) {
          return 0.0;
       }
       AABB probeBounds = player.getBoundingBox().move(0.0, 0.05D, 0.0).inflate(0.05D);
       probeBounds = probeBounds.setMaxY(probeBounds.maxY + maximumHeight);
       double height = -1.0D;
-      for (VoxelShape shape : ClientAccess.cnclientMinecraft.level.getCollisions(player, probeBounds)) {
+      for (VoxelShape shape : ClientAccess.mc().level.getCollisions(player, probeBounds)) {
          for (AABB collisionBox : shape.toAabbs()) {
             if (collisionBox.maxY > height) {
                height = collisionBox.maxY;
@@ -152,7 +152,7 @@ public class MovementPhysics implements ClientAccess {
    }
 
    public static boolean isLocalPlayerMoving() {
-      return isMoving(ClientAccess.cnclientMinecraft.player);
+      return isMoving(ClientAccess.mc().player);
    }
 
    public static boolean isMoving(Player player) {
@@ -174,7 +174,7 @@ public class MovementPhysics implements ClientAccess {
    }
 
    public static boolean isMovingToward(Vec3 target) {
-      return isMovingToward(ClientAccess.cnclientMinecraft.player, target);
+      return isMovingToward(ClientAccess.mc().player, target);
    }
 
    public static double getBaseMoveSpeed(boolean includeSlowness) {

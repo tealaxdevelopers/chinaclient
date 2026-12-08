@@ -34,7 +34,7 @@ public class PlayerNameArgumentType implements ClientAccess, ReifiedArgumentType
 
    @Override
    public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
-      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connection = ClientAccess.mc().player.connection;
       Stream<String> names = connection.getOnlinePlayers().stream().map(playerInfo -> {
          GameProfile profile = playerInfo.getProfile();
          return profile.name();

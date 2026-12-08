@@ -51,11 +51,11 @@ public final class AntiCheatMovementHandler implements ClientAccess {
       }
 
       if (packet != null) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return false;
          }
-         boolean inventoryScreenWithPlayerMenu = ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
+         boolean inventoryScreenWithPlayerMenu = ClientAccess.mc().screen instanceof AbstractContainerScreen
             && player.containerMenu == player.inventoryMenu;
          if (!packet.hasRotation() && !inventoryScreenWithPlayerMenu) {
             return false;
@@ -74,7 +74,7 @@ public final class AntiCheatMovementHandler implements ClientAccess {
 
    public void prepareMovement() {
       if (this.shouldPrepareMovement()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return;
          }

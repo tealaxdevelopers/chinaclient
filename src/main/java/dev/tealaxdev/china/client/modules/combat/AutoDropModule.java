@@ -66,12 +66,12 @@ public class AutoDropModule extends PlacementModule {
       double nearestDistance = 1.7976931348623157e+308D;
       DropTargetPlan selectedTarget = null;
 
-      Iterator players = ClientAccess.cnclientMinecraft.level.players().iterator();
+      Iterator players = ClientAccess.mc().level.players().iterator();
 
       while (players.hasNext()) {
          AbstractClientPlayer candidate = (AbstractClientPlayer)players.next();
 
-         if (candidate.isAlive() && ClientAccess.cnclientMinecraft.player != candidate) {
+         if (candidate.isAlive() && ClientAccess.mc().player != candidate) {
             if (!ClientContext.socialRegistry.isFriendPlayer(candidate)) {
                if (this.ignoreNakedsSetting.getValue()) {
                   if (!PlayerStateUtils.hasArmor(candidate)) {
@@ -82,13 +82,13 @@ public class AutoDropModule extends PlacementModule {
                if (!this.isPlayerInCobweb(candidate)) {
                   BlockPos dropPosition = this.getDropPosition(candidate);
 
-                  Vec3 playerEyes = ClientAccess.cnclientMinecraft.player.getEyePosition();
+                  Vec3 playerEyes = ClientAccess.mc().player.getEyePosition();
                   Vec3 candidatePosition = candidate.position();
                   double distance = playerEyes.distanceTo(candidatePosition);
 
                   Float targetRange = this.targetRangeSetting.getValue();
                   if (!(distance > targetRange.floatValue())) {
-                     ClientLevel levelForBelowSnapshot = ClientAccess.cnclientMinecraft.level;
+                     ClientLevel levelForBelowSnapshot = ClientAccess.mc().level;
                      BlockPos belowPosition = dropPosition.below();
 
                      BlockState belowState = levelForBelowSnapshot.getBlockState(belowPosition);
@@ -294,7 +294,7 @@ public class AutoDropModule extends PlacementModule {
             mutableProbeSnapshot.set(probeX, probeY, probeZ);
             MutableBlockPos probePosition = supportProbePosition;
 
-            BlockState probeState = ClientAccess.cnclientMinecraft.level.getBlockState(probePosition);
+            BlockState probeState = ClientAccess.mc().level.getBlockState(probePosition);
             if (!probeState.canBeReplaced()) {
                supportDepth = depth;
                break;

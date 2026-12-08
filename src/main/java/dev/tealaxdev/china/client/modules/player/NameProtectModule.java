@@ -26,12 +26,12 @@ public class NameProtectModule extends Module {
       if (replacementBypassed || text == null || text.isEmpty()) {
          return text;
       }
-      String nameToReplace = ClientAccess.cnclientMinecraft.getUser().getName();
+      String nameToReplace = ClientAccess.mc().getUser().getName();
 
       String protectedName = this.getProtectedName();
       text = this.replaceWholeName(text, nameToReplace, protectedName);
-      if ((this.othersSetting.getValue()) && ClientAccess.cnclientMinecraft.level != null) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      if ((this.othersSetting.getValue()) && ClientAccess.mc().level != null) {
+         ClientLevel level = ClientAccess.mc().level;
          Iterator<? extends AbstractClientPlayer> players = level.players().iterator();
 
          while (players.hasNext()) {

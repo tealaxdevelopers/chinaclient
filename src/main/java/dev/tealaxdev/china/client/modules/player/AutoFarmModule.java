@@ -134,7 +134,7 @@ public class AutoFarmModule extends Module {
    }
 
    private void processFarmPosition(BlockPos position, Direction harvestFace) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState state = level.getBlockState(position);
       Block sugarCaneBlock = Blocks.SUGAR_CANE;
       boolean sugarCane = state.is(sugarCaneBlock);
@@ -178,10 +178,10 @@ public class AutoFarmModule extends Module {
    }
 
    private Direction findHarvestFace(BlockPos position) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 eyePosition = player.getEyePosition();
       ClipBlockStateContext clipContext = new ClipBlockStateContext(eyePosition, position.getCenter(), state -> true);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Direction hitFace = level.isBlockInLine(clipContext).getDirection();
 
       List<Direction> validFaces = BlockInteractionUtils.getStrictDirections(position);
@@ -192,11 +192,11 @@ public class AutoFarmModule extends Module {
    }
 
    private InteractionHand findItemHand(Item item) {
-      if (ClientAccess.cnclientMinecraft.player.getMainHandItem().is(item)) {
+      if (ClientAccess.mc().player.getMainHandItem().is(item)) {
          return InteractionHand.MAIN_HAND;
       }
 
-      return ClientAccess.cnclientMinecraft.player.getOffhandItem().is(item) ? InteractionHand.OFF_HAND : null;
+      return ClientAccess.mc().player.getOffhandItem().is(item) ? InteractionHand.OFF_HAND : null;
    }
 
    private boolean isMelonStem(Block block) {
@@ -229,7 +229,7 @@ public class AutoFarmModule extends Module {
                return false;
             }
             AABB plantBounds = new AABB(position.above());
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             AABB playerBounds = player.getBoundingBox();
             if (plantBounds.intersects(playerBounds)) {
                return false;
@@ -237,7 +237,7 @@ public class AutoFarmModule extends Module {
 
             TagKey supportDirtTag = BlockTags.DIRT;
             if (state.is(supportDirtTag)) {
-               ClientLevel treeLevel = ClientAccess.cnclientMinecraft.level;
+               ClientLevel treeLevel = ClientAccess.mc().level;
                BlockPos treePlantPosition = position.above();
                BlockState treePlantState = treeLevel.getBlockState(treePlantPosition);
                Block treeAirBlock = Blocks.AIR;
@@ -252,7 +252,7 @@ public class AutoFarmModule extends Module {
          if (block instanceof NetherWartBlock) {
             Block soulSand = Blocks.SOUL_SAND;
             if (state.is(soulSand)) {
-               ClientLevel wartLevel = ClientAccess.cnclientMinecraft.level;
+               ClientLevel wartLevel = ClientAccess.mc().level;
                BlockPos wartPlantPosition = position.above();
                BlockState wartPlantState = wartLevel.getBlockState(wartPlantPosition);
                Block wartAirBlock = Blocks.AIR;
@@ -269,7 +269,7 @@ public class AutoFarmModule extends Module {
          }
 
          if (block instanceof SugarCaneBlock) {
-            ClientLevel sugarCaneLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+            ClientLevel sugarCaneLevelSnapshot = ClientAccess.mc().level;
             BlockPos canePlantPosition = position.above();
             BlockState canePlantState = sugarCaneLevelSnapshot.getBlockState(canePlantPosition);
             Block caneAirBlock = Blocks.AIR;
@@ -287,10 +287,10 @@ public class AutoFarmModule extends Module {
 
             Plane horizontalPlane = Plane.HORIZONTAL;
             for (Direction direction : horizontalPlane) {
-               sugarCaneLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+               sugarCaneLevelSnapshot = ClientAccess.mc().level;
                BlockPos neighborFluidPosition = position.relative(direction);
                FluidState neighborFluid = sugarCaneLevelSnapshot.getFluidState(neighborFluidPosition);
-               sugarCaneLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+               sugarCaneLevelSnapshot = ClientAccess.mc().level;
                BlockPos neighborBlockPosition = position.relative(direction);
                state = sugarCaneLevelSnapshot.getBlockState(neighborBlockPosition);
                TagKey waterTag = FluidTags.WATER;
@@ -312,7 +312,7 @@ public class AutoFarmModule extends Module {
 
       Block farmland = Blocks.FARMLAND;
       if (state.is(farmland)) {
-         ClientLevel cropLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel cropLevel = ClientAccess.mc().level;
          BlockPos cropPlantPosition = position.above();
          BlockState cropPlantState = cropLevel.getBlockState(cropPlantPosition);
          Block cropAirBlock = Blocks.AIR;
@@ -340,7 +340,7 @@ public class AutoFarmModule extends Module {
 
          return state.getValue(wartAgeProperty) == (3);
       } else if (block instanceof SugarCaneBlock) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          BlockPos belowPosition = position.below();
          BlockState belowState = level.getBlockState(belowPosition);
          Block sugarCaneBlock = Blocks.SUGAR_CANE;
@@ -361,11 +361,11 @@ public class AutoFarmModule extends Module {
    ) {
       InventoryUtils.swapTo(plantingItem);
       BlockHitResult hitResult = new BlockHitResult(position.getCenter(), Direction.UP, position, false);
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      LocalPlayer player = ClientAccess.mc().player;
       InteractionHand hand = plantingItem.hand();
       gameMode.useItemOn(player, hand, hitResult);
-      LocalPlayer swingPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer swingPlayer = ClientAccess.mc().player;
       InteractionHand swingHand = plantingItem.hand();
       swingPlayer.swing(swingHand);
 
@@ -390,11 +390,11 @@ public class AutoFarmModule extends Module {
          rotationManager.requestRotation(targetRotation, rotationPriority);
       }
 
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      LocalPlayer player = ClientAccess.mc().player;
       BlockHitResult hitResult = new BlockHitResult(Vec3.atBottomCenterOf(position), Direction.UP, position, false);
       gameMode.useItemOn(player, hand, hitResult);
-      ClientAccess.cnclientMinecraft.player.swing(hand);
+      ClientAccess.mc().player.swing(hand);
 
       this.actionsThisTick++;
    }
@@ -433,7 +433,7 @@ public class AutoFarmModule extends Module {
    private void harvestAt(
       BlockPos position, Direction face, boolean readyToHarvest
    ) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Block block = level.getBlockState(position).getBlock();
       if (block instanceof SaplingBlock) {
          return;
@@ -459,9 +459,9 @@ public class AutoFarmModule extends Module {
             return;
          }
       }
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
       gameMode.continueDestroyBlock(position, face);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       InteractionHand hand = InteractionHand.MAIN_HAND;
       player.swing(hand);
       this.actionsThisTick++;
@@ -558,7 +558,7 @@ public class AutoFarmModule extends Module {
       CROSSHAIR("Crosshair") {
          @Override
          public List<BlockPos> getTargets(AutoFarmModule module) {
-            HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
+            HitResult hitResult = ClientAccess.mc().hitResult;
             if (!(hitResult instanceof BlockHitResult blockHit) || blockHit.getType() == HitResult.Type.MISS) {
                return List.of();
             }
@@ -568,7 +568,7 @@ public class AutoFarmModule extends Module {
       SPHERE("Sphere") {
          @Override
          public List<BlockPos> getTargets(AutoFarmModule module) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             Vec3 playerPosition = player.position();
             float rangeSnapshot = module.rangeSetting.getValue();
             return WorldUtils.collectSphereBlocks(playerPosition, rangeSnapshot, true);

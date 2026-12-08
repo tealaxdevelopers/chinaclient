@@ -58,11 +58,11 @@ public final class DefaultsCommand extends Command {
                this.scheduleRotationTask(() -> ChatUtils.printChat(Component.literal("All modules have been reset to defaults."), ChatUtils.DEFAULT_SIGNATURE));
             }
 
-            Minecraft client = ClientAccess.cnclientMinecraft;
+            Minecraft client = ClientAccess.mc();
             client.setScreen(null);
          }), resetConfirmationTitle(), Component.nullToEmpty("Continue?"));
          Runnable showConfirmation = () -> {
-            Minecraft client = ClientAccess.cnclientMinecraft;
+            Minecraft client = ClientAccess.mc();
             client.setScreen(confirmationScreen);
          };
          this.scheduleRotationTask(showConfirmation);

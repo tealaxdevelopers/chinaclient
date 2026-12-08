@@ -21,7 +21,7 @@ public final class LandingPredictor implements ClientAccess {
    }
 
    public static Vec3 predict(Entity entity, int maxTicks) {
-      if (ClientAccess.cnclientMinecraft.level == null || entity == null) {
+      if (ClientAccess.mc().level == null || entity == null) {
          return null;
       }
       Vec3 position = entity.position();
@@ -34,14 +34,14 @@ public final class LandingPredictor implements ClientAccess {
             velocity = velocity.add(0.0D, -0.08D, 0.0D).scale(0.98D);
          }
          Vec3 next = position.add(velocity);
-         HitResult hit = ClientAccess.cnclientMinecraft.level.clip(
+         HitResult hit = ClientAccess.mc().level.clip(
             new ClipContext(position, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)
          );
          if (hit.getType() != HitResult.Type.MISS) {
             return groundBelow(hit.getLocation(), entity);
          }
          position = next;
-         if (position.y < ClientAccess.cnclientMinecraft.level.getMinY() - 64.0D) {
+         if (position.y < ClientAccess.mc().level.getMinY() - 64.0D) {
             break;
          }
       }
@@ -68,7 +68,7 @@ public final class LandingPredictor implements ClientAccess {
    }
 
    private static Vec3 groundBelow(Vec3 from, Entity entity) {
-      HitResult ground = ClientAccess.cnclientMinecraft.level.clip(
+      HitResult ground = ClientAccess.mc().level.clip(
          new ClipContext(from, from.add(0.0D, -384.0D, 0.0D), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, entity)
       );
       return ground.getType() != HitResult.Type.MISS ? ground.getLocation() : from;

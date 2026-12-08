@@ -91,7 +91,7 @@ public class FeetPlaceModule extends PlacementModule {
    @Override
    protected BlockPos getPlacementOrigin() {
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          // No local player during a world transition. getPlacementPositions()
          // already returns an empty list in that window; this is a safe
@@ -164,9 +164,9 @@ public class FeetPlaceModule extends PlacementModule {
    }
 
    private void countNearbyCrystals() {
-      Set<BlockPos> occupiedPositions = PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player);
+      Set<BlockPos> occupiedPositions = PlayerStateUtils.getSurroundPositions(ClientAccess.mc().player);
 
-      Iterable<Entity> renderEntities = ClientAccess.cnclientMinecraft.level.entitiesForRendering();
+      Iterable<Entity> renderEntities = ClientAccess.mc().level.entitiesForRendering();
       Iterator<Entity> entities = renderEntities.iterator();
 
       while (entities.hasNext()) {
@@ -200,14 +200,14 @@ public class FeetPlaceModule extends PlacementModule {
 
    private Set<BlockPos> collectEnemyPositions() {
       Set<BlockPos> positions = new HashSet<>();
-      for (Player player : ClientAccess.cnclientMinecraft.level.players()) {
-         if (!player.isAlive() || player == ClientAccess.cnclientMinecraft.player
-            || player.distanceTo(ClientAccess.cnclientMinecraft.player) > 4.0F
+      for (Player player : ClientAccess.mc().level.players()) {
+         if (!player.isAlive() || player == ClientAccess.mc().player
+            || player.distanceTo(ClientAccess.mc().player) > 4.0F
             || ClientContext.socialRegistry.isFriendPlayer(player)) {
             continue;
          }
          for (BlockPos occupied : PlayerStateUtils.getOccupiedBlockPositions(player)) {
-            BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(occupied);
+            BlockState state = ClientAccess.mc().level.getBlockState(occupied);
             if (state.isAir() || BlockRaycastClassifier.IGNORE_LOW_RESISTANCE.test(occupied, state) == BlockRaycastOverride.IGNORE) {
                for (Vec3i offset : BlockerTargetOffsets.SURROUND.getOffsets()) {
                   positions.add(occupied.offset(offset));
@@ -219,7 +219,7 @@ public class FeetPlaceModule extends PlacementModule {
    }
 
    private int getPlayerHeightInBlocks() {
-      double height = ClientAccess.cnclientMinecraft.player.getBbHeight();
+      double height = ClientAccess.mc().player.getBbHeight();
       return (int)Math.ceil(height);
    }
 
@@ -227,7 +227,7 @@ public class FeetPlaceModule extends PlacementModule {
       BlockPos placementPosition = ClientContext.worldStateManager.getUnconfirmedBreak();
 
       if (ClientContext.holeManager.intersectsHole(position)) {
-         if (!this.phasedSetting.getValue() && !ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (!this.phasedSetting.getValue() && !ClientAccess.mc().player.onGround()) {
             return true;
          }
       }
@@ -259,7 +259,7 @@ public class FeetPlaceModule extends PlacementModule {
       Comparator<BlockPos> directionComparator;
       if (latency <= 10.0D) {
          Function<BlockPos, Float> playerYawKey = position -> {
-            float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+            float playerYaw = ClientAccess.mc().player.getYRot();
             BlockPos targetPosition = position;
             float capturedYaw = playerYaw;
 
@@ -291,7 +291,7 @@ public class FeetPlaceModule extends PlacementModule {
    }
 
    public static boolean centerPlayer() {
-      if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (!ClientAccess.mc().player.onGround()) {
          return false;
       }
 
@@ -303,11 +303,11 @@ public class FeetPlaceModule extends PlacementModule {
          return false;
       }
 
-      Vec3 originalPosition = ClientAccess.cnclientMinecraft.player.position();
+      Vec3 originalPosition = ClientAccess.mc().player.position();
       Vec3 centerPosition = new Vec3(
-         Math.floor(ClientAccess.cnclientMinecraft.player.getX()) + 0.5D,
-         ClientAccess.cnclientMinecraft.player.getY(),
-         Math.floor(ClientAccess.cnclientMinecraft.player.getZ()) + 0.5D
+         Math.floor(ClientAccess.mc().player.getX()) + 0.5D,
+         ClientAccess.mc().player.getY(),
+         Math.floor(ClientAccess.mc().player.getZ()) + 0.5D
       );
       Vec3 centerDelta = centerPosition.subtract(originalPosition);
       double distance = centerDelta.length();
@@ -322,7 +322,7 @@ public class FeetPlaceModule extends PlacementModule {
          centerPosition = originalPosition.add(stepDelta);
       }
 
-      ClientAccess.cnclientMinecraft.player.setPos(centerPosition);
+      ClientAccess.mc().player.setPos(centerPosition);
       double movedDistance = originalPosition.distanceTo(centerPosition);
 
       return movedDistance <= 0.01D;
@@ -332,14 +332,14 @@ public class FeetPlaceModule extends PlacementModule {
    protected void runPlacementCycle() {
 
 
-      if (!ClientAccess.cnclientMinecraft.player.isPassenger()) {
+      if (!ClientAccess.mc().player.isPassenger()) {
          ElapsedTimer timer = ClientContext.serverStateManager.getTeleportAckTimer();
 
          this.recentPositionCorrection = !timer.hasElapsed(
             100L
          );
          if (this.recentPositionCorrection) {
-            LocalPlayer heightPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer heightPlayer = ClientAccess.mc().player;
             this.placementBaselineY = heightPlayer.getY();
          }
 
@@ -348,7 +348,7 @@ public class FeetPlaceModule extends PlacementModule {
                MultiTaskModule multiTask = multiTaskModule;
 
                if (!multiTask.isItemUseRestricted()) {
-                  Minecraft client = ClientAccess.cnclientMinecraft;
+                  Minecraft client = ClientAccess.mc();
                   Runnable processFireworks = () -> {
                      FeetPlaceFireworkSupport support = this.fireworkSupport;
                      Setting<Boolean> placementAirPlaceSettingSnapshot = this.placementAirPlaceSetting;
@@ -421,7 +421,7 @@ public class FeetPlaceModule extends PlacementModule {
          }
 
          BlockState collisionState = placementState;
-         ClientLevel collisionLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel collisionLevel = ClientAccess.mc().level;
          BlockPos collisionOrigin = BlockPos.ZERO;
          VoxelShape collisionShape = collisionState.getCollisionShape(collisionLevel, collisionOrigin);
          AABB workingBounds;
@@ -436,7 +436,7 @@ public class FeetPlaceModule extends PlacementModule {
 
          this.breakInstantlyMineableBlock(position);
 
-         BlockState positionState = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+         BlockState positionState = ClientAccess.mc().level.getBlockState(position);
          boolean occupied = !positionState.canBeReplaced();
 
          if (ClientContext.worldStateManager.hasActiveGlassUpdate(position)) {
@@ -444,7 +444,7 @@ public class FeetPlaceModule extends PlacementModule {
          }
 
          if (occupied) {
-            workingBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+            workingBounds = ClientAccess.mc().player.getBoundingBox();
             AABB positionBounds = new AABB(position);
 
             if (!BoundingBoxUtils.hasVolumeOverlap(workingBounds, positionBounds)) {
@@ -452,10 +452,10 @@ public class FeetPlaceModule extends PlacementModule {
             }
          }
 
-         ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel entityLevel = ClientAccess.mc().level;
          Class<LivingEntity> entityType = LivingEntity.class;
          Predicate<LivingEntity> blocksPlacement = entity -> {
-            if (entity != ClientAccess.cnclientMinecraft.player) {
+            if (entity != ClientAccess.mc().player) {
                LivingEntity candidateEntity = entity;
 
                AABB entityBounds = candidateEntity.getBoundingBox();
@@ -561,7 +561,7 @@ public class FeetPlaceModule extends PlacementModule {
 
       BlockPos playerBlockPosition = PlayerStateUtils.getLocalRoundedBlockPosition();
       if (positionY == playerBlockPosition.getY()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
 
          if (this.hasNontrivialSurroundCollision(player)) {
             BlockPos distanceOrigin = PlayerStateUtils.getLocalRoundedBlockPosition();
@@ -598,7 +598,7 @@ public class FeetPlaceModule extends PlacementModule {
       }
       if (!this.centered) {
          if (this.centerSetting.getValue()) {
-            if (!ClientAccess.cnclientMinecraft.player.isPassenger()) {
+            if (!ClientAccess.mc().player.isPassenger()) {
                this.centered = centerPlayer();
             }
          }
@@ -651,7 +651,7 @@ public class FeetPlaceModule extends PlacementModule {
          return;
       }
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket positionPacket) {
-         Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 playerPosition = ClientAccess.mc().player.position();
 
          PositionMoveRotation packetChange = positionPacket.change();
          Vec3 packetPosition = packetChange.position();
@@ -673,10 +673,10 @@ public class FeetPlaceModule extends PlacementModule {
                double spawnY = entityPacket.getY();
                double spawnZ = entityPacket.getZ();
                BlockPos crystalPosition = BlockPos.containing(spawnX, spawnY, spawnZ);
-               Minecraft client = ClientAccess.cnclientMinecraft;
+               Minecraft client = ClientAccess.mc();
                Runnable countSpawnedCrystal = () -> {
                    // Deferred to the client thread; the player may be gone by then.
-                   LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+                   LocalPlayer localPlayer = ClientAccess.mc().player;
                    if (localPlayer == null) {
                       return;
                    }
@@ -715,8 +715,8 @@ public class FeetPlaceModule extends PlacementModule {
       while (positions.hasNext()) {
          BlockPos position = positions.next();
 
-         BlockState blockState = ClientAccess.cnclientMinecraft.level.getBlockState(position);
-         ClientLevel collisionLevel = ClientAccess.cnclientMinecraft.level;
+         BlockState blockState = ClientAccess.mc().level.getBlockState(position);
+         ClientLevel collisionLevel = ClientAccess.mc().level;
          BlockPos collisionOrigin = BlockPos.ZERO;
          VoxelShape shape = blockState.getCollisionShape(collisionLevel, collisionOrigin);
          if (!shape.isEmpty()) {

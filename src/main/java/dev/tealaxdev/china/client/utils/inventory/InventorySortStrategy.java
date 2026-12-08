@@ -8,7 +8,7 @@ import net.minecraft.world.item.ItemStack;
 
 public interface InventorySortStrategy {
    static ItemStack getInventoryStack(int inventorySlot) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player.getInventory().getItem(inventorySlot);
    }
 

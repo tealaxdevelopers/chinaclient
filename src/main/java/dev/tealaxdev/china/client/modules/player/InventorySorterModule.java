@@ -141,7 +141,7 @@ public class InventorySorterModule extends Module {
       if (multiTaskModule.shouldPauseModule(this)) {
          return true;
       }
-      if (ClientAccess.cnclientMinecraft.player.inventoryMenu != ClientAccess.cnclientMinecraft.player.containerMenu) {
+      if (ClientAccess.mc().player.inventoryMenu != ClientAccess.mc().player.containerMenu) {
          return true;
       }
       if (this.modeSetting.getValue() == InventorySorterModeChoice.KIT) {
@@ -151,7 +151,7 @@ public class InventorySorterModule extends Module {
          }
       }
       Boolean silent = this.silentSetting.getValue();
-      if (!silent && !(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)) {
+      if (!silent && !(ClientAccess.mc().screen instanceof AbstractContainerScreen)) {
          return true;
       }
       ElapsedTimer timer = this.sortTimer;

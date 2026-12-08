@@ -13,12 +13,12 @@ import net.minecraft.world.entity.Entity;
 
 public enum EntitySortChoice implements NamedEntry {
    DISTANCE("Distance", Comparator.comparingDouble((Entity entity) -> {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       float distance = entity.distanceTo(player);
       return distance;
    })),
    CROSSHAIR("Crosshair", Comparator.comparingDouble((Entity entity) -> {
-      GameRenderer renderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer renderer = ClientAccess.mc().gameRenderer;
       Camera camera = renderer.getMainCamera();
       float cameraYaw = camera.yaw();
       float targetYaw = RotationManager.getRotationsToEntity(entity)[0];

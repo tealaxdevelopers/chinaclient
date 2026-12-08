@@ -12,23 +12,23 @@ import net.minecraft.world.phys.Vec2;
 
 public final class MovementInputProcessor implements ClientAccess {
    public void applyInputPreservingBobbing() {
-      float previousYawBob = ClientAccess.cnclientMinecraft.player.yBobO;
-      float previousPitchBob = ClientAccess.cnclientMinecraft.player.xBobO;
-      float pitchBob = ClientAccess.cnclientMinecraft.player.xBob;
-      float yawBob = ClientAccess.cnclientMinecraft.player.yBob;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      float previousYawBob = ClientAccess.mc().player.yBobO;
+      float previousPitchBob = ClientAccess.mc().player.xBobO;
+      float pitchBob = ClientAccess.mc().player.xBob;
+      float yawBob = ClientAccess.mc().player.yBob;
+      LocalPlayer player = ClientAccess.mc().player;
 
       player.applyInput();
-      ClientAccess.cnclientMinecraft.player.yBobO = previousYawBob;
-      ClientAccess.cnclientMinecraft.player.xBobO = previousPitchBob;
-      ClientAccess.cnclientMinecraft.player.xBob = pitchBob;
-      ClientAccess.cnclientMinecraft.player.yBob = yawBob;
+      ClientAccess.mc().player.yBobO = previousYawBob;
+      ClientAccess.mc().player.xBobO = previousPitchBob;
+      ClientAccess.mc().player.xBob = pitchBob;
+      ClientAccess.mc().player.yBob = yawBob;
    }
 
    public Vec2 normalizeInput(Vec2 input) {
       ProtocolVersionAccess targetVersion = ProtocolCompatibility.getTargetVersion();
       if (targetVersion.olderEq_1_21_4()) {
-         return ((LocalPlayerAccessor)ClientAccess.cnclientMinecraft.player)
+         return ((LocalPlayerAccessor)ClientAccess.mc().player)
             .cnclient$applyMovementSpeedFactors(input);
       }
 

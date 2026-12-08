@@ -115,7 +115,7 @@ public final class PresetImportScreen extends ClientScreen {
 
    @Override
    public void closeWithTransition() {
-      ClientAccess.cnclientMinecraft.setScreen(
+      ClientAccess.mc().setScreen(
          this.returnScreen
       );
    }
@@ -140,7 +140,7 @@ public final class PresetImportScreen extends ClientScreen {
       ClientContext.configurationManager
          .getPresetRegistry(targetCategory)
          .loadPresets();
-      ClientAccess.cnclientMinecraft.setScreen(
+      ClientAccess.mc().setScreen(
          this.returnScreen
       );
    }
@@ -172,7 +172,7 @@ public final class PresetImportScreen extends ClientScreen {
          return false;
       }
 
-      ClientAccess.cnclientMinecraft.setScreen(
+      ClientAccess.mc().setScreen(
          new PresetImportScreen(previousScreen, (Path)jsonPaths.getFirst())
       );
       return true;

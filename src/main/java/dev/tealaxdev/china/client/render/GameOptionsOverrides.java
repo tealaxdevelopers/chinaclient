@@ -25,7 +25,7 @@ public final class GameOptionsOverrides implements ClientAccess {
 
    public static void registerCameraOverride(NamedEntry owner) {
       if (CAMERA_OVERRIDE_OWNERS.isEmpty()) {
-         Options gameOptions = ClientAccess.cnclientMinecraft.options;
+         Options gameOptions = ClientAccess.mc().options;
          savedCameraType = gameOptions.getCameraType();
       }
 
@@ -40,7 +40,7 @@ public final class GameOptionsOverrides implements ClientAccess {
       owners.remove(ownerName);
       if (CAMERA_OVERRIDE_OWNERS.isEmpty()
          && savedCameraType != null) {
-         Options gameOptions = ClientAccess.cnclientMinecraft.options;
+         Options gameOptions = ClientAccess.mc().options;
          CameraType cameraTypeToRestore = savedCameraType;
          gameOptions.setCameraType(cameraTypeToRestore);
          savedCameraType = null;

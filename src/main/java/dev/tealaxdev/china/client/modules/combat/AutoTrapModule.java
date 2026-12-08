@@ -85,7 +85,7 @@ public class AutoTrapModule extends PlacementModule {
       Vec3 currentPosition = player.position();
       if (player instanceof FakeplayerCommand.SimulatedPlayer
          || player instanceof SidePlayer
-         || player == ClientAccess.cnclientMinecraft.player
+         || player == ClientAccess.mc().player
          || !RotationManager.isMovementSyncEnabled()) {
          return currentPosition;
       }
@@ -102,7 +102,7 @@ public class AutoTrapModule extends PlacementModule {
       Setting<Boolean> raytraceSetting = this.placementRaytraceSetting;
 
       if (raytraceSetting.getValue()) {
-         Vec3 positionSnapshot = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 positionSnapshot = ClientAccess.mc().player.position();
          Vec3 blockCenter = blockPos.getCenter();
          return -positionSnapshot.distanceToSqr(blockCenter);
       } else {
@@ -203,7 +203,7 @@ public class AutoTrapModule extends PlacementModule {
    }
 
    protected boolean hasLogoutAbovePosition(BlockPos blockPos) {
-      Iterator entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator entities = ClientAccess.mc().level.entitiesForRendering().iterator();
 
       while (entities.hasNext()) {
          Entity entity = (Entity)entities.next();
@@ -229,7 +229,7 @@ public class AutoTrapModule extends PlacementModule {
          }
       }
 
-      Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
       Vec3 blockCenter = blockPos.getCenter();
       double distance = eyeSnapshot.distanceTo(blockCenter);
 
@@ -259,7 +259,7 @@ public class AutoTrapModule extends PlacementModule {
 
    protected boolean isValidTarget(Player player) {
       if (!player.isDeadOrDying()) {
-         if (player.isAlive() && player != ClientAccess.cnclientMinecraft.player) {
+         if (player.isAlive() && player != ClientAccess.mc().player) {
             if (ClientContext.socialRegistry.isFriendPlayer(player)) {
                return false;
             }
@@ -312,7 +312,7 @@ public class AutoTrapModule extends PlacementModule {
                maximumRange = 14.0F;
             }
 
-            return this.getTargetPosition(player).distanceTo(ClientAccess.cnclientMinecraft.player.getEyePosition()) <= maximumRange;
+            return this.getTargetPosition(player).distanceTo(ClientAccess.mc().player.getEyePosition()) <= maximumRange;
          }
       }
 
@@ -497,7 +497,7 @@ public class AutoTrapModule extends PlacementModule {
          }
 
          if (!this.shouldSkipAirPlacement(candidatePos, offset)) {
-            ClientLevel collisionLevel = ClientAccess.cnclientMinecraft.level;
+            ClientLevel collisionLevel = ClientAccess.mc().level;
             Class<Player> collisionEntityType = Player.class;
             AABB collisionBounds = new AABB(candidatePos);
             Predicate<Player> anyPlayer = unused -> true;
@@ -617,7 +617,7 @@ public class AutoTrapModule extends PlacementModule {
 
          if (raytraceSettingRef.getValue()) {
             positions.sort(Comparator.comparingDouble((BlockPos sortPos) -> {
-               LocalPlayer sortPosition = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer sortPosition = ClientAccess.mc().player;
 
                Vec3 positionValue = sortPosition.position();
                BlockPos positionForCenter = sortPos;
@@ -641,7 +641,7 @@ public class AutoTrapModule extends PlacementModule {
       Optional<Player> targetOptional = players.stream()
          .filter(this::isValidTarget)
          .min(Comparator.comparing((Player candidate) -> {
-            float yawSnapshot = ClientAccess.cnclientMinecraft.player.getYRot();
+            float yawSnapshot = ClientAccess.mc().player.getYRot();
 
             float targetYaw = RotationManager.getRotationsToEntity(candidate)[0];
             float yawDifference = Mth.degreesDifferenceAbs(yawSnapshot, targetYaw);
@@ -651,7 +651,7 @@ public class AutoTrapModule extends PlacementModule {
    }
 
    private List<? extends Player> getWorldPlayers() {
-      return ClientAccess.cnclientMinecraft.level.players();
+      return ClientAccess.mc().level.players();
    }
 
    @Override

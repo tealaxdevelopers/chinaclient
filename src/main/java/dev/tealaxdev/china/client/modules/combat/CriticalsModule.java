@@ -71,7 +71,7 @@ public class CriticalsModule extends Module {
 
    protected boolean canPerformCritical() {
       if (this.onlyWeaponSetting.getValue()) {
-         ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+         ItemStack heldStack = ClientAccess.mc().player.getMainHandItem();
          if (!this.isCriticalWeapon(heldStack)) {
             return false;
          }
@@ -90,13 +90,13 @@ public class CriticalsModule extends Module {
 
       if (this.modeSetting.getValue() == CriticalsModule.ModeChoice.GRIMV3) {
          if (this.onlyFullSetting.getValue()) {
-            double eyeY = ClientAccess.cnclientMinecraft.player.getEyeY();
+            double eyeY = ClientAccess.mc().player.getEyeY();
             if (!WallsVelocityHandler.hasPlayerCollisionAtHeight(eyeY)) {
                return false;
             }
          }
 
-         if (ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (ClientAccess.mc().player.onGround()) {
             if (WallsVelocityHandler.hasUsableGroundCollision()) {
                return true;
             }
@@ -104,14 +104,14 @@ public class CriticalsModule extends Module {
          return false;
       } else {
          if (this.modeSetting.getValue() == CriticalsModule.ModeChoice.GRIM) {
-            if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+            if (!ClientAccess.mc().player.onGround()) {
                return true;
             }
          }
 
-         if (ClientAccess.cnclientMinecraft.player.onGround() && ClientAccess.cnclientMinecraft.player.verticalCollision) {
-            if (!ClientAccess.cnclientMinecraft.player.isInLava()) {
-               if (!ClientAccess.cnclientMinecraft.player.isInWater()) {
+         if (ClientAccess.mc().player.onGround() && ClientAccess.mc().player.verticalCollision) {
+            if (!ClientAccess.mc().player.isInLava()) {
+               if (!ClientAccess.mc().player.isInWater()) {
                   return true;
                }
             }
@@ -133,10 +133,10 @@ public class CriticalsModule extends Module {
    @EventHandler
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent ignoredEvent) {
       float[] rotations = new float[2];
-      LocalPlayer yawSource = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer yawSource = ClientAccess.mc().player;
 
       rotations[0] = yawSource.getYRot();
-      LocalPlayer pitchSource = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer pitchSource = ClientAccess.mc().player;
       rotations[1] = pitchSource.getXRot();
 
       if (auraModule != null && auraModule.isToggled() && auraModule.getTarget() != null) {
@@ -144,12 +144,12 @@ public class CriticalsModule extends Module {
       }
 
       if (this.pendingPositionCorrection) {
-         double playerX = ClientAccess.cnclientMinecraft.player.getX();
+         double playerX = ClientAccess.mc().player.getX();
          double x = playerX + 9.999999747378752e-05D;
 
-         double y = ClientAccess.cnclientMinecraft.player.getY();
+         double y = ClientAccess.mc().player.getY();
 
-         double z = ClientAccess.cnclientMinecraft.player.getZ();
+         double z = ClientAccess.mc().player.getZ();
          float yaw = rotations[0];
          float pitch = rotations[1];
          float pitchAdjustment = AntiCheatModule.ROTATION_JITTER_STEP;
@@ -174,10 +174,10 @@ public class CriticalsModule extends Module {
             if (!event.isCancelled()) {
                this.performCritical();
             }
-            BlockableEventLoop executor = ClientAccess.cnclientMinecraft;
+            BlockableEventLoop executor = ClientAccess.mc();
             Runnable criticalEffect = () -> {
-               if (ClientAccess.cnclientMinecraft.player != null) {
-                  ClientAccess.cnclientMinecraft.player.crit(target);
+               if (ClientAccess.mc().player != null) {
+                  ClientAccess.mc().player.crit(target);
                }
             };
 //#else
@@ -207,9 +207,9 @@ public class CriticalsModule extends Module {
       }
 //#if MC_1_21_11
 //#else
-      ClientAccess.cnclientMinecraft.execute(() -> {
-         if (ClientAccess.cnclientMinecraft.player != null) {
-            ClientAccess.cnclientMinecraft.player.crit(target);
+      ClientAccess.mc().execute(() -> {
+         if (ClientAccess.mc().player != null) {
+            ClientAccess.mc().player.crit(target);
          }
       });
 //#endif
@@ -217,10 +217,10 @@ public class CriticalsModule extends Module {
 
    protected void performCritical() {
       float[] rotations = new float[2];
-      LocalPlayer yawSource = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer yawSource = ClientAccess.mc().player;
 
       rotations[0] = yawSource.getYRot();
-      LocalPlayer pitchSource = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer pitchSource = ClientAccess.mc().player;
       rotations[1] = pitchSource.getXRot();
 
       if (auraModule != null && auraModule.isToggled() && auraModule.getTarget() != null) {
@@ -229,7 +229,7 @@ public class CriticalsModule extends Module {
 
       switch ((this.modeSetting.getValue())) {
          case NCP:
-            LocalPlayer ncpPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer ncpPlayer = ClientAccess.mc().player;
 
             if (PlayerStateUtils.isInCobweb(ncpPlayer)) {
                double[] offsets = new double[3];
@@ -245,12 +245,12 @@ public class CriticalsModule extends Module {
             }
             break;
          case GRIM:
-            LocalPlayer grimXSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer grimXSource = ClientAccess.mc().player;
             double grimX = grimXSource.getX();
-            LocalPlayer grimYSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer grimYSource = ClientAccess.mc().player;
             double grimPlayerY = grimYSource.getY();
             double grimY = grimPlayerY - 1e-06D;
-            LocalPlayer grimZSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer grimZSource = ClientAccess.mc().player;
             double grimZ = grimZSource.getZ();
             float grimYaw = rotations[0];
             float grimPitch = rotations[1];
@@ -258,12 +258,12 @@ public class CriticalsModule extends Module {
             PacketSender.sendPositionRotation(grimX, grimY, grimZ, grimYaw, grimPitch, grimOnGround);
             break;
          case GRIMV3:
-            LocalPlayer firstXSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer firstXSource = ClientAccess.mc().player;
             double firstX = firstXSource.getX();
-            LocalPlayer firstYSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer firstYSource = ClientAccess.mc().player;
             double firstPlayerY = firstYSource.getY();
             double firstY = firstPlayerY + 0.0626D;
-            LocalPlayer firstZSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer firstZSource = ClientAccess.mc().player;
             double firstZ = firstZSource.getZ();
             float firstYaw = rotations[0];
             float firstPitch = rotations[1] + AntiCheatModule.ROTATION_JITTER_STEP;
@@ -271,12 +271,12 @@ public class CriticalsModule extends Module {
             boolean firstOnGround = false;
             PacketSender.sendPositionRotation(firstX, firstY, firstZ, firstYaw, firstClampedPitch, firstOnGround);
 
-            LocalPlayer secondXSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer secondXSource = ClientAccess.mc().player;
             double secondX = secondXSource.getX();
-            LocalPlayer secondYSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer secondYSource = ClientAccess.mc().player;
             double secondPlayerY = secondYSource.getY();
             double secondY = secondPlayerY + 0.0455D;
-            LocalPlayer secondZSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer secondZSource = ClientAccess.mc().player;
             double secondZ = secondZSource.getZ();
             float secondYaw = rotations[0];
             float secondPitch = rotations[1] - AntiCheatModule.ROTATION_JITTER_STEP;
@@ -294,11 +294,11 @@ public class CriticalsModule extends Module {
 
    private void sendPositionOffsets(double... offsets) {
       for (double offset : offsets) {
-         double x = ClientAccess.cnclientMinecraft.player.getX();
+         double x = ClientAccess.mc().player.getX();
 
-         double y = ClientAccess.cnclientMinecraft.player.getY() + offset;
+         double y = ClientAccess.mc().player.getY() + offset;
 
-         double z = ClientAccess.cnclientMinecraft.player.getZ();
+         double z = ClientAccess.mc().player.getZ();
 
          PacketSender.sendPosition(x, y, z, false);
       }

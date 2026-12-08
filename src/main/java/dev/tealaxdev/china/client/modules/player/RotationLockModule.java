@@ -72,10 +72,10 @@ public class RotationLockModule extends Module {
          this.targetName = null;
          return;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Stream<AbstractClientPlayer> candidates = level.players().stream()
          .filter(candidate -> {
-            if (ClientAccess.cnclientMinecraft.player != candidate) {
+            if (ClientAccess.mc().player != candidate) {
                SocialRegistry friends = ClientContext.socialRegistry;
                return !friends.isFriendPlayer(candidate);
             }
@@ -88,7 +88,7 @@ public class RotationLockModule extends Module {
             return false;
          })
          .filter(candidate -> {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             Vec3 eyePosition = player.getEyePosition();
             Vec3 candidatePosition = candidate.position();
             double distance = eyePosition.distanceTo(candidatePosition);
@@ -134,7 +134,7 @@ public class RotationLockModule extends Module {
          if (!this.disableRangeSetting.isAtMinimum()) {
             Vec3 targetPosition = this.findTargetEyePosition();
             if (targetPosition != null) {
-               LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer player = ClientAccess.mc().player;
                Vec3 playerEyePosition = player.getEyePosition();
                double distance = targetPosition.distanceTo(playerEyePosition);
                Float threshold = this.disableRangeSetting.getValue();
@@ -149,9 +149,9 @@ public class RotationLockModule extends Module {
       if (!useSilentRotation) {
          RotationLockModule.LockedRotation rotation = this.getLockedRotation();
          if (rotation.yawLocked()) {
-            LocalPlayer yawDestination = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer yawDestination = ClientAccess.mc().player;
             float yawInterpolation = event.getPartialTick();
-            LocalPlayer yawSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer yawSource = ClientAccess.mc().player;
             float yawPartialTick = RenderUtils.getPartialTick();
             float currentYaw = yawSource.getYRot(yawPartialTick);
             float lockedYaw = rotation.getResolvedYaw();
@@ -159,9 +159,9 @@ public class RotationLockModule extends Module {
             yawDestination.setYRot(interpolatedYaw);
          }
          if (rotation.pitchLocked()) {
-            LocalPlayer pitchDestination = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer pitchDestination = ClientAccess.mc().player;
             float pitchInterpolation = event.getPartialTick();
-            LocalPlayer pitchSource = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer pitchSource = ClientAccess.mc().player;
             float pitchPartialTick = RenderUtils.getPartialTick();
             float currentPitch = pitchSource.getXRot(pitchPartialTick);
             float lockedPitch = rotation.getResolvedPitch();
@@ -172,7 +172,7 @@ public class RotationLockModule extends Module {
    }
 
    private float getTargetYawDistance(Entity target) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       float playerYaw = player.getYRot();
       float targetYaw = RotationManager.getRotationsToEntity(target)[0];
       return Mth.degreesDifferenceAbs(playerYaw, targetYaw);
@@ -190,7 +190,7 @@ public class RotationLockModule extends Module {
       if (this.targetName == null) {
          return null;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Optional<Vec3> targetPosition = level.players().stream()
          .filter(candidate -> {
             return candidate.getGameProfile().name().equals(this.targetName);
@@ -259,7 +259,7 @@ public class RotationLockModule extends Module {
             return new RotationLockModule.LockedRotation();
          }
          RotationLockModule eyePositionOwner = RotationLockModule.this;
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          Vec3 playerPosition = eyePositionOwner.getInterpolatedEyePosition(player);
          float[] angles = RotationManager.calculateRotations(playerPosition, targetPosition);
          if (PlayerStateUtils.isFallFlying()) {
@@ -278,7 +278,7 @@ public class RotationLockModule extends Module {
       }
 
       private float getMovementYaw() {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          Vec3 motion = MathUtils.getPositionDelta(player);
          return motion.horizontalDistance() < 0.05D
             ? player.getYRot() : (float)Math.toDegrees(Math.atan2(-motion.x, motion.z));
@@ -325,7 +325,7 @@ public class RotationLockModule extends Module {
       }
 
       private boolean isDirectionClear(float yaw, float pitch) {
-         Vec3 eyes = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 eyes = ClientAccess.mc().player.getEyePosition();
          Vec3 destination = eyes.add(Vec3.directionFromRotation(pitch, yaw).scale(6.0D));
          return RaycastUtils.isLineVisible(eyes, destination);
       }
@@ -343,7 +343,7 @@ public class RotationLockModule extends Module {
 
       private float getYawForLock() {
          RotationLockModule yawOwner = RotationLockModule.this;
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          float currentYaw = player.getYRot();
          return yawOwner.calculateYaw(currentYaw);
       }
@@ -366,7 +366,7 @@ public class RotationLockModule extends Module {
 
       public float getResolvedYaw() {
          if (!this.yawLocked) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             return player.getYRot();
          }
          return this.yaw;
@@ -374,7 +374,7 @@ public class RotationLockModule extends Module {
 
       public float getResolvedPitch() {
          if (!this.pitchLocked) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             return player.getXRot();
          }
          return this.pitch;

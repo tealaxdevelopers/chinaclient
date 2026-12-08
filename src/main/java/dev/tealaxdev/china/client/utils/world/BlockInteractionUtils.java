@@ -97,7 +97,7 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static boolean requiresSneakForInteraction(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null || position == null) {
          return false;
       }
@@ -169,7 +169,7 @@ public final class BlockInteractionUtils implements ClientAccess {
          if (neighbor.getY() >= WorldUtils.getTopY()) {
             continue;
          }
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          if (level == null) {
             return null;
          }
@@ -242,7 +242,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       }
 
       BlockPos crystalPosition = basePosition.offset(0, 1, 0);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
 //#if MC_1_21_11
       if (level == null || !level.isLoaded(basePosition) || !level.isLoaded(crystalPosition)) {
          return false;
@@ -277,7 +277,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       }
 
       if (requireTwoAirBlocks) {
-         ClientLevel upperLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel upperLevel = ClientAccess.mc().level;
          BlockPos upperPosition = basePosition.offset(0, 2, 0);
 //#if MC_1_21_11
          if (upperLevel.getBlockState(upperPosition).getBlock() != Blocks.AIR) {
@@ -296,7 +296,7 @@ public final class BlockInteractionUtils implements ClientAccess {
          crystalPosition.getX() + 1, (double)crystalPosition.getY() + (shortHeight ? 0.9D : 2.0D), crystalPosition.getZ() + 1
       );
       boolean blocked = false;
-      ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel entityLevel = ClientAccess.mc().level;
       for (Entity entity : entityLevel.entitiesForRendering()) {
          if (entity.isRemoved()) {
             continue;
@@ -308,13 +308,13 @@ public final class BlockInteractionUtils implements ClientAccess {
 //#else
          if (ignorePlayers
             && entity instanceof Player
-            && entity != ClientAccess.cnclientMinecraft.player) {
+            && entity != ClientAccess.mc().player) {
             continue;
          }
 //#endif
          AABB entityBounds = entity.getBoundingBox();
          if (entity instanceof Player
-            && entity != ClientAccess.cnclientMinecraft.player
+            && entity != ClientAccess.mc().player
             && expandPlayers) {
             entityBounds = entityBounds.inflate(0.01D);
          } else if (entity instanceof EndCrystal && !checkCrystals) {
@@ -339,9 +339,9 @@ public final class BlockInteractionUtils implements ClientAccess {
    public static boolean placeBlock(
       BlockPos position, Vec3 hitPosition, Direction direction, boolean airPlace, InteractionHand hand
    ) {
-      if (ClientAccess.cnclientMinecraft.level == null
-         || ClientAccess.cnclientMinecraft.player == null
-         || ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (ClientAccess.mc().level == null
+         || ClientAccess.mc().player == null
+         || ClientAccess.mc().gameMode == null) {
          return false;
       }
       Block heldBlockSnapshot = getHeldBlock(hand);
@@ -357,7 +357,7 @@ public final class BlockInteractionUtils implements ClientAccess {
          }
 
          Direction fallbackDirection;
-         if (ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult targetHitResult) {
+         if (ClientAccess.mc().hitResult instanceof BlockHitResult targetHitResult) {
             fallbackDirection = targetHitResult.getDirection();
          } else {
             fallbackDirection = Direction.DOWN;
@@ -384,8 +384,8 @@ public final class BlockInteractionUtils implements ClientAccess {
          ClientContext.playerStateTracker.setSneaking(true);
       }
 
-      MultiPlayerGameMode gameModeSnapshot = ClientAccess.cnclientMinecraft.gameMode;
-      LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameModeSnapshot = ClientAccess.mc().gameMode;
+      LocalPlayer playerSnapshot = ClientAccess.mc().player;
       BlockHitResult hitResultSnapshot = new BlockHitResult(hitPosition, placingInAir ? direction : direction.getOpposite(), neighborSnapshot, false);
       InteractionResult result;
       isPlacingBlock = true;
@@ -401,7 +401,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       }
       if (result instanceof Success success) {
          if (success.swingSource() == SwingSource.CLIENT) {
-            ClientAccess.cnclientMinecraft.player.swing(hand);
+            ClientAccess.mc().player.swing(hand);
          }
       }
 
@@ -409,10 +409,10 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    private static Block getHeldBlock(InteractionHand hand) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return null;
       }
-      if (ClientAccess.cnclientMinecraft.player.getItemInHand(hand).getItem() instanceof BlockItem blockItem) {
+      if (ClientAccess.mc().player.getItemInHand(hand).getItem() instanceof BlockItem blockItem) {
          return blockItem.getBlock();
       }
       return null;
@@ -427,7 +427,7 @@ public final class BlockInteractionUtils implements ClientAccess {
 
    public static EndCrystal findCrystalAt(BlockPos position, int minimumAge) {
 //#endif
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
 //#if MC_1_21_11
       if (level == null) {
          return null;
@@ -493,7 +493,7 @@ public final class BlockInteractionUtils implements ClientAccess {
          shapeSnapshot = Shapes.empty();
       } else {
          BlockState collisionState = block.defaultBlockState();
-         ClientLevel collisionLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel collisionLevel = ClientAccess.mc().level;
          BlockPos collisionPosition = BlockPos.ZERO;
          shapeSnapshot = collisionState.getCollisionShape(collisionLevel, collisionPosition);
       }
@@ -516,7 +516,7 @@ public final class BlockInteractionUtils implements ClientAccess {
    public static boolean hasBlockingEntity(
       AABB bounds, boolean playersOnly, boolean ignoreCrystals
    ) {
-      ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel entityLevel = ClientAccess.mc().level;
       if (entityLevel == null) {
          return false;
       }
@@ -529,7 +529,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       for (Entity entity : entityLevel.getEntitiesOfClass(entityType, bounds, entityFilter)) {
          AABB entityBounds = entity.getBoundingBox();
          if (!BoundingBoxUtils.hasVolumeOverlap(bounds, entityBounds)
-            && entity != ClientAccess.cnclientMinecraft.player) {
+            && entity != ClientAccess.mc().player) {
             continue;
          }
          if (entity instanceof EndCrystal && ignoreCrystals) {
@@ -582,7 +582,7 @@ public final class BlockInteractionUtils implements ClientAccess {
 //#endif
          }
 
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
 //#if MC_1_21_11
          if (player != null) {
             player.resetOnlyAttackStrengthTicker();
@@ -605,8 +605,8 @@ public final class BlockInteractionUtils implements ClientAccess {
          return;
       }
 //#endif
-      MultiPlayerGameMode gameModeSnapshot = ClientAccess.cnclientMinecraft.gameMode;
-      LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameModeSnapshot = ClientAccess.mc().gameMode;
+      LocalPlayer playerSnapshot = ClientAccess.mc().player;
 //#if MC_1_21_11
       if (gameModeSnapshot == null || playerSnapshot == null) {
          return;
@@ -619,8 +619,8 @@ public final class BlockInteractionUtils implements ClientAccess {
       EntityHitResult hitResultSnapshot = new EntityHitResult(entity);
 //#if MC_1_21_11
       gameModeSnapshot.interactAt(playerSnapshot, entity, hitResultSnapshot, hand);
-      ClientAccess.cnclientMinecraft.gameMode.interact(ClientAccess.cnclientMinecraft.player, entity, hand);
-      ClientAccess.cnclientMinecraft.player.swing(hand);
+      ClientAccess.mc().gameMode.interact(ClientAccess.mc().player, entity, hand);
+      ClientAccess.mc().player.swing(hand);
 //#else
       gameModeSnapshot.interact(playerSnapshot, entity, hitResultSnapshot, hand);
       playerSnapshot.swing(hand);
@@ -639,7 +639,7 @@ public final class BlockInteractionUtils implements ClientAccess {
             if (findSupportDirection(candidate, strictDirection) == null) {
                continue;
             }
-            ClientLevel playerLevel = ClientAccess.cnclientMinecraft.level;
+            ClientLevel playerLevel = ClientAccess.mc().level;
             if (playerLevel == null) {
                return null;
             }
@@ -679,7 +679,7 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static boolean isOutsidePlacementBounds(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null || position == null) {
          return true;
       }
@@ -694,7 +694,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       if (position.getY() >= WorldUtils.getTopY()) {
          return true;
       }
-      return !(position.getY() >= ClientAccess.cnclientMinecraft.level.getMinY());
+      return !(position.getY() >= ClientAccess.mc().level.getMinY());
    }
 
    public static Block getBlock(BlockPos position) {
@@ -702,7 +702,7 @@ public final class BlockInteractionUtils implements ClientAccess {
          return null;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return null;
       }
@@ -712,7 +712,7 @@ public final class BlockInteractionUtils implements ClientAccess {
    public static boolean placeBlockIgnoringCrystals(
       BlockPos position, Vec3 hitPosition, Direction direction, boolean airPlace, InteractionHand hand
    ) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -722,9 +722,9 @@ public final class BlockInteractionUtils implements ClientAccess {
    public static boolean placeBlockIgnoringCrystals(
       BlockPos position, Vec3 hitPosition, Direction direction, boolean airPlace, InteractionHand hand, ItemStack heldStack
    ) {
-      if (ClientAccess.cnclientMinecraft.level == null
-         || ClientAccess.cnclientMinecraft.player == null
-         || ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (ClientAccess.mc().level == null
+         || ClientAccess.mc().player == null
+         || ClientAccess.mc().gameMode == null) {
          return false;
       }
       Block heldBlock;
@@ -755,7 +755,7 @@ public final class BlockInteractionUtils implements ClientAccess {
             if (!predicate.test(candidate)) {
                break;
             }
-            ClientLevel playerLevel = ClientAccess.cnclientMinecraft.level;
+            ClientLevel playerLevel = ClientAccess.mc().level;
             if (playerLevel == null) {
                return Collections.emptyList();
             }
@@ -811,20 +811,20 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static boolean canPlayerInteract() {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return false;
       }
-      if (ClientAccess.cnclientMinecraft.player.isSpectator()) {
+      if (ClientAccess.mc().player.isSpectator()) {
          return false;
       }
-      LocalPlayer alivePlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer alivePlayer = ClientAccess.mc().player;
       if (!alivePlayer.isAlive()) {
          return false;
       }
-      if (ClientAccess.cnclientMinecraft.player.isHandsBusy()) {
+      if (ClientAccess.mc().player.isHandsBusy()) {
          return false;
       }
-      LocalPlayer sleepingPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer sleepingPlayer = ClientAccess.mc().player;
       return !sleepingPlayer.isSleeping();
    }
 
@@ -893,7 +893,7 @@ public final class BlockInteractionUtils implements ClientAccess {
       if (strictDirection == AntiCheatStrictDirectionChoice.NCP) {
          for (Direction direction : placementDirections) {
             BlockPos neighbor = position.relative(direction);
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            ClientLevel level = ClientAccess.mc().level;
             if (level == null) {
                break;
             }
@@ -910,7 +910,7 @@ public final class BlockInteractionUtils implements ClientAccess {
          directions.remove(Direction.UP);
       }
 
-      var player = ClientAccess.cnclientMinecraft.player;
+      var player = ClientAccess.mc().player;
       if (player == null) return directions;
       double deltaX = (player.getEyePosition().x) - position.getCenter().x;
       double deltaZ = (player.getEyePosition().z) - position.getCenter().z;
@@ -950,11 +950,11 @@ public final class BlockInteractionUtils implements ClientAccess {
             directions.remove(Direction.DOWN);
          }
       } else {
-         if ((ClientAccess.cnclientMinecraft.player.getEyePosition().y) < position.getY()) {
+         if ((ClientAccess.mc().player.getEyePosition().y) < position.getY()) {
             directions.remove(Direction.UP);
          }
 
-         if ((ClientAccess.cnclientMinecraft.player.getEyePosition().y) > position.getY()) {
+         if ((ClientAccess.mc().player.getEyePosition().y) > position.getY()) {
             directions.remove(Direction.DOWN);
          }
       }

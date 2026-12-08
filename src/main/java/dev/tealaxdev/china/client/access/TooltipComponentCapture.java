@@ -66,7 +66,7 @@ public final class TooltipComponentCapture {
       GuiGraphics graphics, List text, Optional tooltipComponent
    ) {
       captureEnabled = true;
-      Font font = ClientAccess.cnclientMinecraft.font;
+      Font font = ClientAccess.mc().font;
       graphics.setTooltipForNextFrame(font, text, tooltipComponent, 0, 0);
       captureEnabled = false;
       return capturedComponents == null

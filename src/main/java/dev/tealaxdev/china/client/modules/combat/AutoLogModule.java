@@ -88,7 +88,7 @@ public class AutoLogModule extends Module {
       }
       boolean autoDisable = this.autoDisableSetting.getValue();
 
-      ClientPacketListener packetListener = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener packetListener = ClientAccess.mc().player.connection;
 
       Connection connection = packetListener.getConnection();
       if (connection != null) {
@@ -168,16 +168,16 @@ public class AutoLogModule extends Module {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isSpectator()) {
+      if (ClientAccess.mc().player.isSpectator()) {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.hasInfiniteMaterials()) {
+      if (ClientAccess.mc().player.hasInfiniteMaterials()) {
          return;
       }
 
       if (this.gearedOnlySetting.getValue()) {
-         if (!PlayerStateUtils.hasArmor(ClientAccess.cnclientMinecraft.player)) {
+         if (!PlayerStateUtils.hasArmor(ClientAccess.mc().player)) {
             return;
          }
       }
@@ -190,7 +190,7 @@ public class AutoLogModule extends Module {
       }
 
       if (this.yLevelSetting.getValue()) {
-         double currentY = ClientAccess.cnclientMinecraft.player.getY();
+         double currentY = ClientAccess.mc().player.getY();
          Float heightLimit = this.ySetting.getValue();
          if (currentY < heightLimit.floatValue()) {
             Object heightMessageValue = this.ySetting.getValue();
@@ -205,7 +205,7 @@ public class AutoLogModule extends Module {
          // Check the nearest visible waypoint, not just the first one listed.
          Waypoint nearestWaypoint = null;
          double waypointDistance = Double.MAX_VALUE;
-         Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
          for (Object waypointEntry : visibleWaypoints) {
             Waypoint candidate = (Waypoint)waypointEntry;
             double candidateDistance = candidate.distanceTo(eyePosition);
@@ -225,7 +225,7 @@ public class AutoLogModule extends Module {
          }
       }
 
-      float ticksSinceSpawn = ClientAccess.cnclientMinecraft.player.tickCount;
+      float ticksSinceSpawn = ClientAccess.mc().player.tickCount;
       float secondsSinceSpawn = ticksSinceSpawn / 20.0F;
       Float invincibilityTimeout = this.invincTimeoutSetting.getValue();
       if (secondsSinceSpawn < invincibilityTimeout) {
@@ -233,7 +233,7 @@ public class AutoLogModule extends Module {
       }
 
       if (this.onRenderSetting.getValue()) {
-         Iterator players = ClientAccess.cnclientMinecraft.level.players().iterator();
+         Iterator players = ClientAccess.mc().level.players().iterator();
 
          while (players.hasNext()) {
             Player renderedPlayer = (Player)players.next();
@@ -243,7 +243,7 @@ public class AutoLogModule extends Module {
                String renderedPlayerName = renderedPlayer.getName().getString();
 
                if (!friendManagerSnapshot.isFriendName(renderedPlayerName)
-                  && renderedPlayer != ClientAccess.cnclientMinecraft.player) {
+                  && renderedPlayer != ClientAccess.mc().player) {
                   String renderMessage = renderedPlayer.getName().getString() + " has entered your render distance!";
                   this.requestDisconnect(renderMessage);
                }
@@ -251,9 +251,9 @@ public class AutoLogModule extends Module {
          }
       }
 
-      ClientLevel minecartLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel minecartLevel = ClientAccess.mc().level;
 
-      AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
       Class<MinecartTNT> minecartType = MinecartTNT.class;
       AABB expandedMinecartBounds = playerBounds.inflate(8.0D);
       Predicate<MinecartTNT> primedMinecart = MinecartTNT::isPrimed;
@@ -265,16 +265,16 @@ public class AutoLogModule extends Module {
       }
 
       if (this.crystalSetting.getValue()) {
-         ClientAccess.cnclientMinecraft.level.entitiesForRendering().forEach(
+         ClientAccess.mc().level.entitiesForRendering().forEach(
             (Consumer<Entity>)entity -> {
                if (entity instanceof EndCrystal) {
                   Entity distanceCrystal = entity;
 
-                  double crystalDistanceSquared = ClientAccess.cnclientMinecraft.player.distanceToSqr(distanceCrystal);
+                  double crystalDistanceSquared = ClientAccess.mc().player.distanceToSqr(distanceCrystal);
                   if (crystalDistanceSquared <= 128.0D) {
                      Entity positionCrystal = entity;
                      Vec3 crystalPosition = positionCrystal.position();
-                     LocalPlayer damagePlayer = ClientAccess.cnclientMinecraft.player;
+                     LocalPlayer damagePlayer = ClientAccess.mc().player;
 
                      double explosionDamage = DamageUtils.getCrystalDamage(
                         crystalPosition, damagePlayer
@@ -294,23 +294,23 @@ public class AutoLogModule extends Module {
 
       int health = (int)EntityUtils.getPlayerHealthWithAbsorption();
 
-      if (ClientAccess.cnclientMinecraft.player.isDeadOrDying() || health == 0) {
+      if (ClientAccess.mc().player.isDeadOrDying() || health == 0) {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.isWindowActive()) {
+      if (ClientAccess.mc().isWindowActive()) {
          if (this.unfocusedOnlySetting.getValue()) {
             return;
          }
       }
 
-      int totemCount = ClientAccess.cnclientMinecraft.player.getInventory().getNonEquipmentItems().stream().filter((Predicate<ItemStack>)stack -> {
+      int totemCount = ClientAccess.mc().player.getInventory().getNonEquipmentItems().stream().filter((Predicate<ItemStack>)stack -> {
             Item totem = Items.TOTEM_OF_UNDYING;
             ItemStack totemStack = stack;
 
             return totemStack.is(totem);
          }).mapToInt((ToIntFunction<ItemStack>)ItemStack::getCount).sum();
-      InventoryMenu inventoryMenu = ClientAccess.cnclientMinecraft.player.inventoryMenu;
+      InventoryMenu inventoryMenu = ClientAccess.mc().player.inventoryMenu;
 
       totemCount += inventoryMenu.getInputGridSlots().stream()
          .filter((Predicate<Slot>)this::containsTotem)
@@ -320,8 +320,8 @@ public class AutoLogModule extends Module {
                return slotStack.getCount();
          }).sum();
 
-      if (ClientAccess.cnclientMinecraft.player.getOffhandItem().getItem() == Items.TOTEM_OF_UNDYING) {
-         ItemStack offhandCountStack = ClientAccess.cnclientMinecraft.player.getOffhandItem();
+      if (ClientAccess.mc().player.getOffhandItem().getItem() == Items.TOTEM_OF_UNDYING) {
+         ItemStack offhandCountStack = ClientAccess.mc().player.getOffhandItem();
          totemCount += offhandCountStack.getCount();
       }
 
@@ -356,7 +356,7 @@ public class AutoLogModule extends Module {
       if (event.getKind() != PlayerTotemEvent.Kind.TOTEM_POP) {
          return;
       }
-      if (event.getPlayer() != ClientAccess.cnclientMinecraft.player) {
+      if (event.getPlayer() != ClientAccess.mc().player) {
          return;
       }
       this.requestDisconnect("Your totem popped!");
@@ -377,7 +377,7 @@ public class AutoLogModule extends Module {
    }
 
    private boolean isElytraDurabilityUnsafe() {
-      Inventory equippedInventorySnapshot = ClientAccess.cnclientMinecraft.player.getInventory();
+      Inventory equippedInventorySnapshot = ClientAccess.mc().player.getInventory();
       EquipmentSlot chestSlotSnapshot = EquipmentSlot.CHEST;
       int chestIndex = chestSlotSnapshot.getIndex(36);
 
@@ -394,7 +394,7 @@ public class AutoLogModule extends Module {
             }
 
             if (this.assumeInventorySetting.getValue()) {
-               NonNullList nonEquipmentStacks = ClientAccess.cnclientMinecraft.player.getInventory().getNonEquipmentItems();
+               NonNullList nonEquipmentStacks = ClientAccess.mc().player.getInventory().getNonEquipmentItems();
                Iterator inventoryStacks = nonEquipmentStacks.iterator();
 
                while (inventoryStacks.hasNext()) {

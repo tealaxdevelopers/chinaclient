@@ -73,7 +73,7 @@ public class PostProcessShaderPass extends BaseShaderPass {
          renderVulkan(draw);
          return;
       }
-      TextureManager capturedTextureManager = ClientAccess.cnclientMinecraft.getTextureManager();
+      TextureManager capturedTextureManager = ClientAccess.mc().getTextureManager();
       Identifier overlayResource = OVERLAY_TEXTURE;
       AbstractTexture overlayTexture = capturedTextureManager.getTexture(overlayResource);
       GlTexture overlayGlTexture = (GlTexture)overlayTexture.getTexture();

@@ -251,7 +251,7 @@ public class AutoSignModule extends Module {
    private String formatLine(Setting<String> lineSetting) {
       String line = lineSetting.getValue();
       line = line.replace("<date>", this.formatDate());
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       User user = minecraft.getUser();
       line = line.replace("<name>", user.getName());
       int configuredMaximumLength = 16;

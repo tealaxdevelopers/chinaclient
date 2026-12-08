@@ -295,7 +295,7 @@ public final class VulkanShaderProgram {
    private void applyUniforms(RenderPass pass) {
       Object texel = this.values.get(ONE_TEXEL);
       if (texel == null) {
-         RenderTarget main = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+         RenderTarget main = ClientAccess.mc().getMainRenderTarget();
          texel = new float[]{1.0F / Math.max(1, main.width), 1.0F / Math.max(1, main.height)};
       }
       pass.setUniform(ONE_TEXEL, component(texel, 0), component(texel, 1));
@@ -357,7 +357,7 @@ public final class VulkanShaderProgram {
       if (type == ShaderType.FRAGMENT && fragmentId != null && shaderId.equals(fragmentId)) {
          return fragment;
       }
-      return ClientAccess.cnclientMinecraft.getShaderManager().getShader(shaderId, type);
+      return ClientAccess.mc().getShaderManager().getShader(shaderId, type);
    }
 
    /** Returns null on success, otherwise the failure text. */
@@ -406,7 +406,7 @@ public final class VulkanShaderProgram {
          ShaderDiagnostics.logError("Vulkan shader '" + this.name + "' failed to compile: " + error);
          return;
       }
-      RenderTarget target = output != null ? output : ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      RenderTarget target = output != null ? output : ClientAccess.mc().getMainRenderTarget();
       GpuTexture outputTexture = target.getColorTexture();
       if (outputTexture == null) {
          return;
@@ -438,7 +438,7 @@ public final class VulkanShaderProgram {
 
    private static GpuTexture overlayTexture() {
       try {
-         AbstractTexture texture = ClientAccess.cnclientMinecraft.getTextureManager().getTexture(OVERLAY_TEXTURE);
+         AbstractTexture texture = ClientAccess.mc().getTextureManager().getTexture(OVERLAY_TEXTURE);
          return texture.getTexture();
       } catch (Throwable ignored) {
          return null;
@@ -494,7 +494,7 @@ public final class VulkanShaderProgram {
             }
          }
       }
-      GpuTexture output = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTexture();
+      GpuTexture output = ClientAccess.mc().getMainRenderTarget().getColorTexture();
       GpuTexture source = input.getColorTexture();
       source.setTextureFilter(filter, false);
       try (RenderPass pass = device.createCommandEncoder().createRenderPass(output, OptionalInt.empty())) {
@@ -867,7 +867,7 @@ public final class VulkanShaderProgram {
       Std140Builder builder = Std140Builder.onStack(stack, size);
       Object texel = this.values.get(ONE_TEXEL);
       if (texel == null) {
-         RenderTarget main = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+         RenderTarget main = ClientAccess.mc().getMainRenderTarget();
          texel = new float[]{1.0F / Math.max(1, main.width), 1.0F / Math.max(1, main.height)};
       }
       builder.putVec2(component(texel, 0), component(texel, 1));
@@ -942,7 +942,7 @@ public final class VulkanShaderProgram {
             if (type == ShaderType.FRAGMENT && shaderId.equals(this.fragmentId)) {
                return this.glsl;
             }
-            return ClientAccess.cnclientMinecraft.getShaderManager().getShader(shaderId, type);
+            return ClientAccess.mc().getShaderManager().getShader(shaderId, type);
          };
          device.precompilePipeline(pipeline, source);
          this.compiledDevice = device;
@@ -976,7 +976,7 @@ public final class VulkanShaderProgram {
          ShaderDiagnostics.logError("Vulkan shader '" + this.name + "' failed to compile: " + error);
          return;
       }
-      RenderTarget target = output != null ? output : ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      RenderTarget target = output != null ? output : ClientAccess.mc().getMainRenderTarget();
       GpuTextureView outputView = target.getColorTextureView();
       if (outputView == null) {
          return;
@@ -1012,7 +1012,7 @@ public final class VulkanShaderProgram {
 
    private static GpuTextureView overlayView() {
       try {
-         AbstractTexture texture = ClientAccess.cnclientMinecraft.getTextureManager().getTexture(OVERLAY_TEXTURE);
+         AbstractTexture texture = ClientAccess.mc().getTextureManager().getTexture(OVERLAY_TEXTURE);
          return texture.getTextureView();
       } catch (Throwable ignored) {
          return null;
@@ -1052,7 +1052,7 @@ public final class VulkanShaderProgram {
             }
          }
       }
-      GpuTextureView output = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTextureView();
+      GpuTextureView output = ClientAccess.mc().getMainRenderTarget().getColorTextureView();
       try (RenderPass pass = device.createCommandEncoder().createRenderPass(() -> "cnclient blit", output, OptionalInt.empty())) {
          pass.setPipeline(pipeline);
          RenderSystem.bindDefaultUniforms(pass);

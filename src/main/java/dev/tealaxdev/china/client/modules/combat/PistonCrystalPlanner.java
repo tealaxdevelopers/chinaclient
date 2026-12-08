@@ -49,7 +49,7 @@ final class PistonCrystalPlanner {
       // One entity snapshot per search: hasBlockingEntities() used to walk the
       // full entity list for every piston position and every candidate.
       List<Entity> entities = new ArrayList<>();
-      for (Entity entity : ClientAccess.cnclientMinecraft.level.entitiesForRendering()) {
+      for (Entity entity : ClientAccess.mc().level.entitiesForRendering()) {
          entities.add(entity);
       }
       this.searchEntities = entities;
@@ -78,7 +78,7 @@ final class PistonCrystalPlanner {
       for (Candidate candidate : this.candidates(target)) {
          BlockPos position = candidate.position().offset(0, height, 0);
          Direction outward = candidate.outward();
-         double candidateScore = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(position.getCenter());
+         double candidateScore = ClientAccess.mc().player.getEyePosition().distanceTo(position.getCenter());
          if (candidateScore >= score) {
             continue;
          }
@@ -103,11 +103,11 @@ final class PistonCrystalPlanner {
       List<Direction> directions = BlockInteractionUtils.getStrictDirections(base);
       Direction face = directions.isEmpty() ? Direction.UP : directions.getFirst();
       Vec3 crystalHit = base.getCenter().relative(face, 0.5D);
-      if (ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(crystalHit) > this.module.placeRangeSetting.getValue()) {
+      if (ClientAccess.mc().player.getEyePosition().distanceTo(crystalHit) > this.module.placeRangeSetting.getValue()) {
          return null;
       }
       Vec3 attackPosition = crystalPosition.getCenter().relative(outward.getOpposite(), 0.02D);
-      if (attackPosition.distanceTo(ClientAccess.cnclientMinecraft.player.getEyePosition()) > this.module.attackRangeSetting.getValue()) {
+      if (attackPosition.distanceTo(ClientAccess.mc().player.getEyePosition()) > this.module.attackRangeSetting.getValue()) {
          return null;
       }
       PistonPlacement placement = this.findPiston(crystalPosition, outward);
@@ -138,7 +138,7 @@ final class PistonCrystalPlanner {
       PistonPlacement selected = null;
       double distance = Double.MAX_VALUE;
       for (BlockPos position : this.pistonPositions(crystalPosition, outward)) {
-         double candidateDistance = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(position.getCenter());
+         double candidateDistance = ClientAccess.mc().player.getEyePosition().distanceTo(position.getCenter());
          if (candidateDistance >= distance) {
             continue;
          }
@@ -146,11 +146,11 @@ final class PistonCrystalPlanner {
          if (position.relative(inward).equals(crystalPosition) && WorldUtils.isPlacementOccupied(position.relative(inward, 2))) {
             continue;
          }
-         var existingState = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+         var existingState = ClientAccess.mc().level.getBlockState(position);
          boolean existingFacingCorrect = existingState.is(Blocks.PISTON)
             && existingState.getValue(DirectionalBlock.FACING) == outward.getOpposite();
          BlockHitResult hit = existingFacingCorrect ? null : this.findHit(position, this.module.rotateSetting.getValue() ? outward : null, true, (support, direction) -> {
-            var state = ClientAccess.cnclientMinecraft.level.getBlockState(support);
+            var state = ClientAccess.mc().level.getBlockState(support);
             Block block = state.getBlock();
             return !state.isAir() && !(block instanceof PistonBaseBlock) && !(block instanceof PistonHeadBlock)
                && !(block instanceof MovingPistonBlock) && !(block instanceof FireBlock);
@@ -206,7 +206,7 @@ final class PistonCrystalPlanner {
                   || this.hasBlockingEntities(new AABB(position), this::isPlayer)) {
                   continue;
                }
-               var state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+               var state = ClientAccess.mc().level.getBlockState(position);
                Block block = state.getBlock();
                if (block instanceof PistonBaseBlock) {
                   if (state.getValue(DirectionalBlock.FACING) == outward.getOpposite()) {
@@ -225,7 +225,7 @@ final class PistonCrystalPlanner {
       int height = (int)target.getEyeHeight(target.getPose());
       Set<Candidate> candidates = new HashSet<>();
       for (BlockPos occupied : PlayerStateUtils.getOccupiedBlockPositions(target)) {
-         if (ClientAccess.cnclientMinecraft.level.getBlockState(occupied).canBeReplaced()) {
+         if (ClientAccess.mc().level.getBlockState(occupied).canBeReplaced()) {
             for (Direction outward : Direction.Plane.HORIZONTAL) {
                BlockPos position = occupied.relative(outward);
                if (!BoundingBoxUtils.intersectsBlock(target.getBoundingBox(), position)) {
@@ -248,11 +248,11 @@ final class PistonCrystalPlanner {
          if (position.equals(crystalPosition)) {
             continue;
          }
-         double candidateDistance = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(position.getCenter());
+         double candidateDistance = ClientAccess.mc().player.getEyePosition().distanceTo(position.getCenter());
          if (candidateDistance >= distance) {
             continue;
          }
-         var state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+         var state = ClientAccess.mc().level.getBlockState(position);
          if (!state.canBeReplaced() && !(state.getBlock() instanceof RedstoneTorchBlock) && !(state.getBlock() instanceof FireBlock)) {
             continue;
          }
@@ -260,7 +260,7 @@ final class PistonCrystalPlanner {
             if (side == Direction.UP && !WorldUtils.isPlacementOccupied(position.below()) || support.equals(piston)) {
                return false;
             }
-            Block block = ClientAccess.cnclientMinecraft.level.getBlockState(support).getBlock();
+            Block block = ClientAccess.mc().level.getBlockState(support).getBlock();
             return !(block instanceof TorchBlock) && !(block instanceof PistonBaseBlock) && !(block instanceof PistonHeadBlock);
          });
          if (hit != null) {
@@ -282,11 +282,11 @@ final class PistonCrystalPlanner {
          if (position.equals(crystalPosition) || position.getY() < crystalPosition.getY()) {
             continue;
          }
-         double candidateDistance = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(position.getCenter());
+         double candidateDistance = ClientAccess.mc().player.getEyePosition().distanceTo(position.getCenter());
          if (candidateDistance >= distance) {
             continue;
          }
-         var state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+         var state = ClientAccess.mc().level.getBlockState(position);
          if (!state.canBeReplaced() && !state.is(Blocks.REDSTONE_BLOCK) || this.hasBlockingEntities(new AABB(position), this::isPlayer)) {
             continue;
          }
@@ -323,7 +323,7 @@ final class PistonCrystalPlanner {
 
    private Vec3 selectHitPoint(BlockPos position, Direction side, Direction facing, float range) {
       for (Vec3 point : BlockSampleMode.X8.sampleFace(position, side)) {
-         if (point.distanceTo(ClientAccess.cnclientMinecraft.player.getEyePosition()) > range) {
+         if (point.distanceTo(ClientAccess.mc().player.getEyePosition()) > range) {
             continue;
          }
          if (facing == null) {
@@ -338,14 +338,14 @@ final class PistonCrystalPlanner {
    }
 
    private boolean isPistonAngleValid(BlockPos position) {
-      Vec3 eyes = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyes = ClientAccess.mc().player.getEyePosition();
       double dx = eyes.x - position.getX() - 0.5D;
       double dz = eyes.z - position.getZ() - 0.5D;
       return Math.sqrt(dx * dx + dz * dz) > Math.abs(eyes.y - position.getY() - 0.5D);
    }
 
    private boolean allowsPistonHead(BlockPos position) {
-      Block block = ClientAccess.cnclientMinecraft.level.getBlockState(position).getBlock();
+      Block block = ClientAccess.mc().level.getBlockState(position).getBlock();
       return block instanceof AirBlock || block instanceof FireBlock || block instanceof PistonHeadBlock
          || block instanceof MovingPistonBlock || block instanceof RedstoneTorchBlock;
    }

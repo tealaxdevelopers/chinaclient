@@ -50,9 +50,9 @@ public class CrawlTrapModule extends PlacementModule {
    @Override
    public List<BlockPos> getPlacementPositions() {
       List<BlockPos> positions = new ArrayList<>();
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
 
-      for (Player target : ClientAccess.cnclientMinecraft.level.players()) {
+      for (Player target : ClientAccess.mc().level.players()) {
          if (target == localPlayer
             || !target.isAlive()
             || ClientContext.socialRegistry.isFriendPlayer(target)
@@ -64,11 +64,11 @@ public class CrawlTrapModule extends PlacementModule {
          }
 
          BlockPos targetPosition = target.blockPosition();
-         if (!ClientAccess.cnclientMinecraft.level.getBlockState(targetPosition).canBeReplaced()) {
+         if (!ClientAccess.mc().level.getBlockState(targetPosition).canBeReplaced()) {
             continue;
          }
          BlockPos abovePosition = targetPosition.above();
-         if (!ClientAccess.cnclientMinecraft.level.getBlockState(abovePosition).canBeReplaced()) {
+         if (!ClientAccess.mc().level.getBlockState(abovePosition).canBeReplaced()) {
             continue;
          }
          positions.add(abovePosition);
@@ -83,14 +83,14 @@ public class CrawlTrapModule extends PlacementModule {
          return;
       }
 
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
+      BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
       if (!(state.getBlock() instanceof TrapDoorBlock) || state.getValue(TrapDoorBlock.OPEN)) {
          return;
       }
 
       BlockHitResult hitResult = new BlockHitResult(blockPos.getCenter(), Direction.UP, blockPos, false);
-      ClientAccess.cnclientMinecraft.gameMode.useItemOn(
-         ClientAccess.cnclientMinecraft.player, InteractionHand.MAIN_HAND, hitResult
+      ClientAccess.mc().gameMode.useItemOn(
+         ClientAccess.mc().player, InteractionHand.MAIN_HAND, hitResult
       );
    }
 }

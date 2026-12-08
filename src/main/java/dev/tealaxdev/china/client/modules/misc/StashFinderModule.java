@@ -73,7 +73,7 @@ public class StashFinderModule extends Module {
    private final ElapsedTimer soundTimer;
 
    private boolean isNaturalStorage(BlockPos position) {
-      ChunkAccess chunkSnapshot = ClientAccess.cnclientMinecraft.level.getChunk(position);
+      ChunkAccess chunkSnapshot = ClientAccess.mc().level.getChunk(position);
       Setting<Boolean> fortressOption = this.fortressSetting;
       boolean fortressSnapshot = fortressOption.getValue();
       Setting<Boolean> bastionOption = this.bastionSetting;
@@ -91,7 +91,7 @@ public class StashFinderModule extends Module {
    }
 
    private boolean hasChestEntity(ChunkPos chunk) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Iterator entities = level.entitiesForRendering().iterator();
 
       while (entities.hasNext()) {
@@ -220,7 +220,7 @@ public class StashFinderModule extends Module {
 
       DimensionType dimensionOption = WorldUtils.getDimension();
       String dimension = dimensionOption == null ? "unknown" : dimensionOption.name();
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
       ClientPacketListener serverCheckConnection = localPlayer == null ? null : localPlayer.connection;
       String serverAddress = "singleplayer";
       if (serverCheckConnection != null && serverCheckConnection.getServerData() != null) {
@@ -341,7 +341,7 @@ public class StashFinderModule extends Module {
    private int countStackedMinecarts(ChunkPos chunk) {
       int overlappingCount = 0;
       ArrayList<MinecartChest> seenMinecarts = new ArrayList<>();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Iterator entities = level.entitiesForRendering().iterator();
 
       while (entities.hasNext()) {

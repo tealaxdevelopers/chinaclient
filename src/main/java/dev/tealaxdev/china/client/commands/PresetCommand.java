@@ -160,7 +160,7 @@ public final class PresetCommand extends Command {
 
       ArgumentBuilder importBranch = Command.literal("import").executes((com.mojang.brigadier.Command<Object>)context -> {
             try {
-               KeyboardHandler keyboard = ClientAccess.cnclientMinecraft.keyboardHandler;
+               KeyboardHandler keyboard = ClientAccess.mc().keyboardHandler;
                String clipboardConfig = keyboard.getClipboard();
                ConfigurationManager configurationManager = ClientContext.configurationManager;
                importModulePreset(configurationManager, clipboardConfig);
@@ -179,7 +179,7 @@ public final class PresetCommand extends Command {
       root.then(Command.literal("undo").executes(restoreBranch.getCommand()));
       root.executes((com.mojang.brigadier.Command<Object>)context -> {
          command.scheduleRotationTask((Runnable)() -> {
-            Minecraft minecraft = ClientAccess.cnclientMinecraft;
+            Minecraft minecraft = ClientAccess.mc();
             PresetScreen screen = new PresetScreen();
             minecraft.setScreen(screen);
          });
@@ -357,7 +357,7 @@ public final class PresetCommand extends Command {
       Module module = (Module)(context.getArgument("module", Module.class));
       ConfigurationManager configurationManager = ClientContext.configurationManager;
       ModulePresetCodec moduleConfigCodec = configurationManager.getModulePresetCodec();
-      KeyboardHandler keyboard = ClientAccess.cnclientMinecraft.keyboardHandler;
+      KeyboardHandler keyboard = ClientAccess.mc().keyboardHandler;
 
       String encodedModuleConfig = moduleConfigCodec.encode(module);
       keyboard.setClipboard(encodedModuleConfig);

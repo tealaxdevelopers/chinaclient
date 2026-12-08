@@ -21,7 +21,7 @@ public final class PlayerTickExecutor implements ClientAccess {
       // An extra tick can still be scheduled while the client is leaving a
       // world. Without a player there is nothing to tick; bail out instead of
       // dereferencing a null player across the whole method body.
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }

@@ -43,7 +43,7 @@ public class MiddleClickModule extends Module {
    private boolean launchAgainNextTick;
 
    private void handleMiddleClick() {
-      HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
+      HitResult hitResult = ClientAccess.mc().hitResult;
       boolean canLaunch = true;
       if (!PlayerStateUtils.isFallFlying()) {
          FireworksModule fireworksSnapshot = fireworksModule;
@@ -58,7 +58,7 @@ public class MiddleClickModule extends Module {
             }
          }
       }
-      LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer groundPlayer = ClientAccess.mc().player;
       if (groundPlayer.onGround()) {
          Setting<Boolean> onGroundOption = this.onGroundSetting;
          Boolean allowOnGround = onGroundOption.getValue();
@@ -71,7 +71,7 @@ public class MiddleClickModule extends Module {
          Setting<Boolean> fireworksOption = this.fireworksSetting;
          Boolean useFireworks = fireworksOption.getValue();
          if (useFireworks) {
-            LocalPlayer launchGroundPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer launchGroundPlayer = ClientAccess.mc().player;
             if (launchGroundPlayer.onGround()) {
                InputOverrideManager jumpManagerSnapshot = ClientContext.inputOverrides;
                jumpManagerSnapshot.requestJump((true));
@@ -115,7 +115,7 @@ public class MiddleClickModule extends Module {
       Item rocketItem = Items.FIREWORK_ROCKET;
 
       InteractionHand heldRocketHand = InventoryUtils.getHandForItem(rocketItem);
-      LocalPlayer selectionPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer selectionPlayer = ClientAccess.mc().player;
       Inventory selectionInventory = selectionPlayer.getInventory();
       int previousHotbarSlot = selectionInventory.getSelectedSlot();
       Item inventoryRocketItem = Items.FIREWORK_ROCKET;
@@ -124,8 +124,8 @@ public class MiddleClickModule extends Module {
 
       int hotbarRocketSlot = InventoryUtils.findHotbarSlot(rocketItem);
       if (heldRocketHand != null) {
-         MultiPlayerGameMode heldGameMode = ClientAccess.cnclientMinecraft.gameMode;
-         LocalPlayer heldUsePlayer = ClientAccess.cnclientMinecraft.player;
+         MultiPlayerGameMode heldGameMode = ClientAccess.mc().gameMode;
+         LocalPlayer heldUsePlayer = ClientAccess.mc().player;
          heldGameMode.useItem(heldUsePlayer, heldRocketHand);
       } else if (inventoryRocketSlot != -1) {
          boolean useInventorySwap = true;
@@ -136,12 +136,12 @@ public class MiddleClickModule extends Module {
          }
 
          this.selectOrSwapRocket(hotbarRocketSlot, inventoryRocketSlot, useInventorySwap);
-         MultiPlayerGameMode inventoryGameMode = ClientAccess.cnclientMinecraft.gameMode;
-         LocalPlayer inventoryUsePlayer = ClientAccess.cnclientMinecraft.player;
+         MultiPlayerGameMode inventoryGameMode = ClientAccess.mc().gameMode;
+         LocalPlayer inventoryUsePlayer = ClientAccess.mc().player;
          InteractionHand inventoryUseHand = InteractionHand.MAIN_HAND;
          inventoryGameMode.useItem(inventoryUsePlayer, inventoryUseHand);
          RocketExtenderModule extender = rocketExtenderModule;
-         LocalPlayer launchPositionPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer launchPositionPlayer = ClientAccess.mc().player;
          extender.launchPosition = launchPositionPlayer.position();
          this.selectOrSwapRocket(previousHotbarSlot, inventoryRocketSlot, useInventorySwap);
       }
@@ -184,8 +184,8 @@ public class MiddleClickModule extends Module {
          this.launchAgainNextTick = false;
       }
 
-      if (ClientAccess.cnclientMinecraft.screen == null) {
-         Minecraft pressClient = ClientAccess.cnclientMinecraft;
+      if (ClientAccess.mc().screen == null) {
+         Minecraft pressClient = ClientAccess.mc();
          Window pressWindow = pressClient.getWindow();
          long windowHandle = pressWindow.handle();
 
@@ -195,7 +195,7 @@ public class MiddleClickModule extends Module {
 
             this.handleMiddleClick();
          } else {
-            Minecraft releaseClient = ClientAccess.cnclientMinecraft;
+            Minecraft releaseClient = ClientAccess.mc();
             Window releaseWindow = releaseClient.getWindow();
             windowHandle = releaseWindow.handle();
 

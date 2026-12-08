@@ -57,8 +57,8 @@ public class AvoidModule extends Module {
    }
 
    private boolean areNearbyChunksLoaded() {
-      ClientChunkCache chunks = ClientAccess.cnclientMinecraft.level.getChunkSource();
-      ChunkPos playerChunk = ClientAccess.cnclientMinecraft.player.chunkPosition();
+      ClientChunkCache chunks = ClientAccess.mc().level.getChunkSource();
+      ChunkPos playerChunk = ClientAccess.mc().player.chunkPosition();
       for (int x = -1; x <= 1; x++) {
          for (int z = -1; z <= 1; z++) {
 //#if MC_1_21_11
@@ -81,34 +81,34 @@ public class AvoidModule extends Module {
    }
 
    private void preventVoidFall() {
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player.onGround()) {
          return;
       }
       if (PlayerStateUtils.getTrackedFallDistance() <= 0.0F) {
          return;
       }
-      ClientLevel rayLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel rayLevel = ClientAccess.mc().level;
       ClipBlockStateContext rayContext = new ClipBlockStateContext(
-         ClientAccess.cnclientMinecraft.player.position(),
-         new Vec3(ClientAccess.cnclientMinecraft.player.getX(), ClientAccess.cnclientMinecraft.level.getMinY() - 1, ClientAccess.cnclientMinecraft.player.getZ()),
+         ClientAccess.mc().player.position(),
+         new Vec3(ClientAccess.mc().player.getX(), ClientAccess.mc().level.getMinY() - 1, ClientAccess.mc().player.getZ()),
          state -> state.isSolid()
       );
       if (rayLevel.isBlockInLine(rayContext).getType() != Type.MISS) {
          return;
       }
-      int minimumY = ClientAccess.cnclientMinecraft.level.getMinY();
+      int minimumY = ClientAccess.mc().level.getMinY();
       Integer configuredHeight = this.heightSetting.getValue();
       double triggerY = minimumY + configuredHeight;
-      if (triggerY < ClientAccess.cnclientMinecraft.player.getY()) {
+      if (triggerY < ClientAccess.mc().player.getY()) {
          return;
       }
       if (this.modeSetting.getValue() == AvoidModule.ModeChoice.TELEPORT) {
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(0.0, 10.0D, 0.0);
+         ClientAccess.mc().player.setDeltaMovement(0.0, 10.0D, 0.0);
       } else {
-         LocalPlayer stopPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer stopPlayer = ClientAccess.mc().player;
          Vec3 stoppedVelocity = stopPlayer.getDeltaMovement().with(Axis.Y, 0.0);
          stopPlayer.setDeltaMovement(stoppedVelocity);
-         ClientAccess.cnclientMinecraft.player.setOnGround(true);
+         ClientAccess.mc().player.setOnGround(true);
       }
    }
    public AvoidModule() {

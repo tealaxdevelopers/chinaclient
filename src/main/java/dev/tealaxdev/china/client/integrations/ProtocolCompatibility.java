@@ -62,7 +62,7 @@ public final class ProtocolCompatibility {
    private static final class LegacyPackets {
       private static void setSneaking(boolean sneaking) {
          UserConnection connection = ProtocolTranslator.getPlayNetworkUserConnection();
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (connection == null || player == null) {
             return;
          }

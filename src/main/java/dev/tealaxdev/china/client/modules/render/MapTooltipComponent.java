@@ -52,7 +52,7 @@ public record MapTooltipComponent(int mapId, MapItemSavedData mapData)
             TOOLTIP_SIZE, TOOLTIP_SIZE, BACKGROUND_TEXTURE_SIZE, BACKGROUND_TEXTURE_SIZE, 0xFFFFFFFF);
          poses.translate(BORDER, BORDER);
          poses.scale((float)MAP_SIZE / MAP_TEXTURE_SIZE, (float)MAP_SIZE / MAP_TEXTURE_SIZE);
-         MapRenderer renderer = cnclientMinecraft.getMapRenderer();
+         MapRenderer renderer = ClientAccess.mc().getMapRenderer();
          renderer.extractRenderState(new MapId(this.mapId), this.mapData, MAP_RENDER_STATE);
 //#if MC_1_21_5
          renderer.render(MAP_RENDER_STATE, poses, graphics.bufferSource, false, 15728880);
@@ -63,7 +63,7 @@ public record MapTooltipComponent(int mapId, MapItemSavedData mapData)
          graphics.map(MAP_RENDER_STATE);
 //#endif
 //#endif
-         (cnclientMinecraft.renderBuffers().bufferSource()).endBatch();
+         (ClientAccess.mc().renderBuffers().bufferSource()).endBatch();
       } finally {
          poses.popMatrix();
       }

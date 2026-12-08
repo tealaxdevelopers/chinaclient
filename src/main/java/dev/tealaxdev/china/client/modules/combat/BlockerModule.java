@@ -74,16 +74,16 @@ public class BlockerModule extends PlacementModule {
 
    private boolean shouldProtectBelow() {
 //#if MC_1_21_11
-      if (!this.fishSetting.getValue() || ClientAccess.cnclientMinecraft.player == null) {
+      if (!this.fishSetting.getValue() || ClientAccess.mc().player == null) {
 //#else
-      if (!this.fishSetting.getValue() || ClientAccess.cnclientMinecraft.player == null) {
+      if (!this.fishSetting.getValue() || ClientAccess.mc().player == null) {
 //#endif
          return false;
       }
 
-      AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
 
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      double playerY = ClientAccess.mc().player.getY();
       AABB feetBounds = playerBounds.setMaxY(playerY);
       double minX = feetBounds.minX;
       int minBlockX = Mth.floor(minX);
@@ -101,17 +101,17 @@ public class BlockerModule extends PlacementModule {
 //#else
    private List<BlockPos> getCevPositions() {
       ArrayList<BlockPos> positions = new ArrayList<>();
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return positions;
       }
 
-      for (BlockPos occupiedPosition : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.cnclientMinecraft.player)) {
+      for (BlockPos occupiedPosition : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.mc().player)) {
          positions.add(occupiedPosition.above(2));
          positions.add(occupiedPosition.above(3));
       }
 
       if (this.extendedSetting.getValue()) {
-         for (BlockPos surroundPosition : PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player)) {
+         for (BlockPos surroundPosition : PlayerStateUtils.getSurroundPositions(ClientAccess.mc().player)) {
             positions.add(surroundPosition.above());
          }
       }
@@ -123,12 +123,12 @@ public class BlockerModule extends PlacementModule {
    private List<BlockPos> getTargetOffsets() {
       ArrayList<BlockPos> offsets = new ArrayList<>();
 //#if MC_1_21_11
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return offsets;
       }
-      Collection<BlockPos> surroundPositions = PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player);
+      Collection<BlockPos> surroundPositions = PlayerStateUtils.getSurroundPositions(ClientAccess.mc().player);
 //#else
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return offsets;
       }
 //#endif
@@ -137,13 +137,13 @@ public class BlockerModule extends PlacementModule {
 //#if MC_1_21_11
          offsets.addAll(surroundPositions);
 //#else
-         offsets.addAll(PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player));
+         offsets.addAll(PlayerStateUtils.getSurroundPositions(ClientAccess.mc().player));
 //#endif
       }
 
       if (this.cevSetting.getValue()) {
 //#if MC_1_21_11
-         for (BlockPos position : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.cnclientMinecraft.player)) {
+         for (BlockPos position : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.mc().player)) {
             offsets.add(position.above(2));
             offsets.add(position.above(3));
          }
@@ -173,11 +173,11 @@ public class BlockerModule extends PlacementModule {
    @Override
    public List<BlockPos> getPlacementPositions() {
 //#if MC_1_21_11
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return Collections.emptyList();
       }
 //#else
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return Collections.emptyList();
       }
 
@@ -201,7 +201,7 @@ public class BlockerModule extends PlacementModule {
          BlockPos belowPlayerPosition = playerBlockPosition.below();
 
          if (this.isTargetTriggered(belowPlayerPosition)) {
-            Iterator<BlockPos> belowSurroundIterator = PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player).iterator();
+            Iterator<BlockPos> belowSurroundIterator = PlayerStateUtils.getSurroundPositions(ClientAccess.mc().player).iterator();
 
             while (belowSurroundIterator.hasNext()) {
                BlockPos belowSurroundPosition = belowSurroundIterator.next();
@@ -218,9 +218,9 @@ public class BlockerModule extends PlacementModule {
       }
 
       Iterator<BlockPos> targetIterator = triggeredTargets.iterator();
-      BlockPos localBlockPosition = BlockPos.containing((Position)ClientAccess.cnclientMinecraft.player.position());
+      BlockPos localBlockPosition = BlockPos.containing((Position)ClientAccess.mc().player.position());
 //#if MC_1_21_11
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      double playerY = ClientAccess.mc().player.getY();
 //#else
 //#endif
 
@@ -346,7 +346,7 @@ public class BlockerModule extends PlacementModule {
             return blockDamage >= minimumDamage;
          case INSTANT:
 //#if MC_1_21_11
-            return !BlockStateUtils.isBlastResistantUnbreakable(ClientAccess.cnclientMinecraft.level.getBlockState(position));
+            return !BlockStateUtils.isBlastResistantUnbreakable(ClientAccess.mc().level.getBlockState(position));
 //#else
             if (ClientContext.blockBreakTracker == null) {
                return false;
@@ -418,7 +418,7 @@ public class BlockerModule extends PlacementModule {
             // Ignore updates for positions that were already empty or
             // replaceable (liquids, fire, post-destroy confirmations). Only a
             // solid block that just turned to air is a real destroy.
-            BlockState previousState = ClientAccess.cnclientMinecraft.level.getBlockState(updatedPosition);
+            BlockState previousState = ClientAccess.mc().level.getBlockState(updatedPosition);
             if (previousState.isAir() || previousState.canBeReplaced()) {
                continue;
             }

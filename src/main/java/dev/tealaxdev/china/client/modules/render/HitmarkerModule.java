@@ -130,10 +130,10 @@ public class HitmarkerModule extends Module {
             soundManagerCapture.playSound(soundIdentifierCapture, volume);
          }
       }
-      if (ClientAccess.cnclientMinecraft.options.hideGui) {
+      if (ClientAccess.mc().options.hideGui) {
          return;
       }
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return;
       }
@@ -166,7 +166,7 @@ public class HitmarkerModule extends Module {
       if (!drawEnabled) {
          return;
       }
-      var window = ClientAccess.cnclientMinecraft.getWindow();
+      var window = ClientAccess.mc().getWindow();
       if (window == null) {
          return;
       }
@@ -357,7 +357,7 @@ public class HitmarkerModule extends Module {
       }
 //#else
 //#endif
-      ClientLevel levelCapture = ClientAccess.cnclientMinecraft.level;
+      ClientLevel levelCapture = ClientAccess.mc().level;
 //#if MC_1_21_11
       int entityId = ((ServerboundInteractPacketAccessor)packet).getEntityId();
 //#else
@@ -383,7 +383,7 @@ public class HitmarkerModule extends Module {
       if (target == null) {
          return;
       }
-      if (target.level() == null || target == ClientAccess.cnclientMinecraft.player) {
+      if (target.level() == null || target == ClientAccess.mc().player) {
          return;
       }
       Level targetLevel = target.level();

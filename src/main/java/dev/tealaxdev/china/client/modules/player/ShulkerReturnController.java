@@ -61,12 +61,12 @@ public class ShulkerReturnController extends ChestStealerController {
    }
 
    public void onContainerSlotUpdate(int containerId, ItemStack stack) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return;
       }
-      Screen screen = ClientAccess.cnclientMinecraft.screen;
+      Screen screen = ClientAccess.mc().screen;
       if (!InventoryUtils.isEnderChestScreen(screen)) {
-         if (containerId == ClientAccess.cnclientMinecraft.player.inventoryMenu.containerId) {
+         if (containerId == ClientAccess.mc().player.inventoryMenu.containerId) {
             for (TrackedShulker trackedShulker : this.trackedShulkers) {
                if (trackedShulker.matchesItemAndName(stack)) {
                   this.reopenRequested = true;
@@ -79,10 +79,10 @@ public class ShulkerReturnController extends ChestStealerController {
    public void onInventoryMouseClick(
       MultiPlayerGameModeHandleInventoryMouseClickEvent event
    ) {
-      Screen screen = ClientAccess.cnclientMinecraft.screen;
+      Screen screen = ClientAccess.mc().screen;
       if (InventoryUtils.isEnderChestScreen(screen)
          && !this.handlingReturnClick) {
-         AbstractContainerMenu menu = ClientAccess.cnclientMinecraft.player.containerMenu;
+         AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
          int clickedSlotId = event.getSlotId();
          if (clickedSlotId < 0 || clickedSlotId >= menu.slots.size()) {
             return;
@@ -139,7 +139,7 @@ public class ShulkerReturnController extends ChestStealerController {
             return -1;
          }
 
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.containerMenu.getSlot(slotIndex).getItem();
+         ItemStack stack = ClientAccess.mc().player.containerMenu.getSlot(slotIndex).getItem();
          if (trackedShulker.matchesItemAndName(stack)) {
             return slotIndex;
          }
@@ -188,7 +188,7 @@ public class ShulkerReturnController extends ChestStealerController {
 
          double hitOffset = 0.5D;
          BlockHitResult hitResult = new BlockHitResult(position.getCenter().relative(direction, hitOffset), direction, position, false);
-         ClientAccess.cnclientMinecraft.player.closeContainer();
+         ClientAccess.mc().player.closeContainer();
          InteractionHand interactionHand = InteractionHand.MAIN_HAND;
          PacketSender.sendUseItemOn(interactionHand, hitResult);
          SwingInteractionManager swingManager = ClientContext.swingManager;
@@ -206,7 +206,7 @@ public class ShulkerReturnController extends ChestStealerController {
    private BlockPos findReopenPosition() {
       BlockPos lastInteracted = ChestStealerModule.getLastInteractedBlock(this.module);
       if (lastInteracted != null && this.isWithinReopenRange(lastInteracted)
-         && ClientAccess.cnclientMinecraft.level.getBlockState(lastInteracted).is(Blocks.ENDER_CHEST)) {
+         && ClientAccess.mc().level.getBlockState(lastInteracted).is(Blocks.ENDER_CHEST)) {
          return lastInteracted;
       }
       BlockPos nearest = null;
@@ -217,7 +217,7 @@ public class ShulkerReturnController extends ChestStealerController {
             continue;
          }
          BlockPos candidate = blockEntity.getBlockPos();
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          Vec3 eyePosition = player.getEyePosition();
          Vec3 center = candidate.getCenter();
          double distance = eyePosition.distanceTo(center);
@@ -230,7 +230,7 @@ public class ShulkerReturnController extends ChestStealerController {
    }
 
    private boolean isWithinReopenRange(BlockPos position) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 eyePosition = player.getEyePosition();
       Vec3 center = position.getCenter();
       return eyePosition.distanceTo(center) <= 5.0D;
@@ -238,7 +238,7 @@ public class ShulkerReturnController extends ChestStealerController {
 
    public void tick() {
       this.returnedThisTick = false;
-      Screen screen = ClientAccess.cnclientMinecraft.screen;
+      Screen screen = ClientAccess.mc().screen;
       if (!InventoryUtils.isEnderChestScreen(screen)) {
          this.leftEnderChest = true;
          while (!this.pendingShulkers.isEmpty()) {
@@ -248,7 +248,7 @@ public class ShulkerReturnController extends ChestStealerController {
          if (!this.module.hasScreenOpenTimedOut()) {
             return;
          }
-         if (ClientAccess.cnclientMinecraft.player.containerMenu instanceof ChestMenu menu) {
+         if (ClientAccess.mc().player.containerMenu instanceof ChestMenu menu) {
             if (menu.getRowCount() == (3)) {
                InventoryStateManager inventoryCoordinator = ClientContext.inventoryStateManager;
 

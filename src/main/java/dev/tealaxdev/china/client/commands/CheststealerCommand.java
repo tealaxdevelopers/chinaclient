@@ -48,7 +48,7 @@ public final class CheststealerCommand extends Command {
    }
 
    private BlockPos findPlacementPosition() {
-      LocalPlayer playerForEyePosition = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForEyePosition = ClientAccess.mc().player;
       Vec3 eyePosition = playerForEyePosition.getEyePosition();
       Stream<BlockPos> positions = WorldUtils.streamSphereBlocks((eyePosition), 4.0F);
       Predicate<BlockPos> reachable = candidatePosition ->
@@ -57,7 +57,7 @@ public final class CheststealerCommand extends Command {
       Predicate<BlockPos> placeable = this::canPlaceEnderChest;
       Stream<BlockPos> placeablePositions = reachablePositions.filter(placeable);
       Function<BlockPos, Double> distanceFromPlayer = positionForDistance -> {
-         LocalPlayer playerForDistance = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForDistance = ClientAccess.mc().player;
          Vec3 playerEyePosition = playerForDistance.getEyePosition();
          return (double)(positionForDistance.distToCenterSqr(playerEyePosition));
       };
@@ -155,7 +155,7 @@ public final class CheststealerCommand extends Command {
    }
 
    private boolean hasReachAndClearance(BlockPos position) {
-      LocalPlayer playerForEyePosition = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForEyePosition = ClientAccess.mc().player;
       Vec3 eyePosition = playerForEyePosition.getEyePosition();
       Vec3 blockCenter = position.getCenter();
       double distance = eyePosition.distanceTo(blockCenter);
@@ -164,9 +164,9 @@ public final class CheststealerCommand extends Command {
       }
       BlockPos abovePosition = position.above();
       BlockPos positionForBlockState = abovePosition;
-      ClientLevel levelForBlockState = ClientAccess.cnclientMinecraft.level;
+      ClientLevel levelForBlockState = ClientAccess.mc().level;
       var aboveBlockState = levelForBlockState.getBlockState(positionForBlockState);
-      ClientLevel levelForCollision = ClientAccess.cnclientMinecraft.level;
+      ClientLevel levelForCollision = ClientAccess.mc().level;
       VoxelShape aboveCollision = aboveBlockState.getCollisionShape(levelForCollision, abovePosition);
       return aboveCollision.isEmpty();
    }

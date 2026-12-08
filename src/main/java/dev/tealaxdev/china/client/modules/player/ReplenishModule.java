@@ -82,7 +82,7 @@ public class ReplenishModule extends Module {
    }
 
    private boolean replenishStack(int hotbarSlot) {
-      Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+      Inventory inventory = ClientAccess.mc().player.getInventory();
       ItemStack target = inventory.getItem(hotbarSlot);
       if (!ListFilterMode.matches(this.selectionSetting.getValue(), target.getItem(),
             this.itemsSetting.getValue()) || target.isEmpty() || !target.isStackable()) return false;
@@ -98,8 +98,8 @@ public class ReplenishModule extends Module {
          }
       }
       XCarryModule xc = getXCarryModule();
-      if (xc != null && xc.isToggled() && !(ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
-         CraftingContainer crafting = ClientAccess.cnclientMinecraft.player.inventoryMenu.getCraftSlots();
+      if (xc != null && xc.isToggled() && !(ClientAccess.mc().screen instanceof InventoryScreen)) {
+         CraftingContainer crafting = ClientAccess.mc().player.inventoryMenu.getCraftSlots();
          for (int slot = 0; slot < 4; slot++) {
             ItemStack candidate = crafting.getItem(slot);
             if (!candidate.isEmpty() && ItemStack.isSameItemSameComponents(candidate, target) && candidate.getCount() > source.getCount()) {
@@ -165,7 +165,7 @@ public class ReplenishModule extends Module {
    }
 
    private boolean areOtherScannedSlotsOccupied(int excludedSlot) {
-      Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+      Inventory inventory = ClientAccess.mc().player.getInventory();
       for (int slot = 0; slot < 9; slot++) {
          if (slot != excludedSlot && inventory.getItem(slot).isEmpty()) return false;
       }
@@ -175,13 +175,13 @@ public class ReplenishModule extends Module {
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
       if (this.isWorldUnavailable() || !this.replenishTimer.hasElapsed((this.delaySetting.getValue()).longValue())) return;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!player.containerMenu.getCarried().isEmpty()) return;
       if (MovementPhysics.isLocalPlayerMoving() && this.motionSetting.getValue()) return;
       if (player.getDeltaMovement().y() > 0.0D && this.fallingSetting.getValue()) return;
       MultiTaskModule mt = getMultiTaskModule();
       if (mt != null && mt.isItemUseRestricted()) return;
-      boolean containerOpen = ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen;
+      boolean containerOpen = ClientAccess.mc().screen instanceof AbstractContainerScreen;
       for (int slot = 0; slot < 9; slot++) {
          ItemStack stack = player.getInventory().getItem(slot);
          RememberedStack remembered = this.rememberedHotbar.get(slot);
@@ -196,7 +196,7 @@ public class ReplenishModule extends Module {
          }
          this.rememberedHotbar.set(slot, RememberedStack.from(stack));
       }
-      if (containerOpen && !(ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) return;
+      if (containerOpen && !(ClientAccess.mc().screen instanceof InventoryScreen)) return;
       for (int slot = 0; slot < 9; slot++) {
          if (this.replenishStack(slot)) {
             this.replenishTimer.reset();
@@ -215,7 +215,7 @@ public class ReplenishModule extends Module {
       AutoCrystalModule ac = getAutoCrystalModule();
       boolean forceSuicide = ac != null && ac.isToggled() && ac.forceSuicideSetting.getValue();
       Predicate<ItemStack> restorePredicate = candidateStack -> {
-         LocalPlayer offhandPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer offhandPlayer = ClientAccess.mc().player;
          return candidateStack != offhandPlayer.getOffhandItem()
             && (!forceSuicide || candidateStack.getItem() != Items.TOTEM_OF_UNDYING);
       };
@@ -224,7 +224,7 @@ public class ReplenishModule extends Module {
          Predicate<ItemStack> fallbackPredicate = candidateStack -> {
             Item fallbackItem = candidateStack.getItem();
             if (fallbackItem == Items.ENCHANTED_GOLDEN_APPLE || fallbackItem == Items.GOLDEN_APPLE) {
-               LocalPlayer offhandPlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer offhandPlayer = ClientAccess.mc().player;
                return candidateStack != offhandPlayer.getOffhandItem();
             }
 
@@ -244,8 +244,8 @@ public class ReplenishModule extends Module {
       if (sourceSlot >= 0) {
 //#endif
          if (this.areOtherScannedSlotsOccupied(hotbarSlot)) {
-            MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-            int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+            MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+            int containerId = ClientAccess.mc().player.containerMenu.containerId;
             int clickSourceSlot = sourceSlot;
             byte mouseButton = 0;
 //#if MC_1_21_11
@@ -253,7 +253,7 @@ public class ReplenishModule extends Module {
 //#else
             ContainerInput quickMove = ContainerInput.QUICK_MOVE;
 //#endif
-            LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer clickPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
             gameMode.handleInventoryMouseClick(containerId, clickSourceSlot, mouseButton, quickMove, clickPlayer);
 //#else

@@ -47,7 +47,7 @@ public class StringSettingComponent extends SettingComponent<String> {
       switch (key) {
          case 86:
             if (GLFW.glfwGetKey(
-                  ClientAccess.cnclientMinecraft.getWindow().handle(),
+                  ClientAccess.mc().getWindow().handle(),
                   341
                )
                == 1) {
@@ -56,7 +56,7 @@ public class StringSettingComponent extends SettingComponent<String> {
                   )
                   .insert(
                      this.cursorIndex,
-                     ClientAccess.cnclientMinecraft.keyboardHandler.getClipboard()
+                     ClientAccess.mc().keyboardHandler.getClipboard()
                   )
                   .toString();
             }

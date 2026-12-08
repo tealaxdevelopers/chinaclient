@@ -127,10 +127,10 @@ public class BaritoneModule extends PermanentModule {
       if (!(event.getPacket() instanceof ClientboundPlayerCombatKillPacket packet)) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft == null) {
+      if (ClientAccess.mc() == null) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || packet.playerId() != player.getId()) {
          return;
       }

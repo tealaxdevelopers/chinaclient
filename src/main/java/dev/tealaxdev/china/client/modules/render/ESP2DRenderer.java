@@ -47,7 +47,7 @@ final class ESP2DRenderer implements ClientAccess {
    }
 
    void render(HudRenderEvent event, Iterable<Entity> entities) {
-      Vec3 camera = cnclientMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 camera = ClientAccess.mc().gameRenderer.getMainCamera().position();
       this.targets.clear();
       for (Entity entity : entities) {
          if (this.module.renderHelper.shouldRenderEntity(entity) && !(entity instanceof net.minecraft.world.entity.projectile.ThrownEnderpearl)) {
@@ -58,7 +58,7 @@ final class ESP2DRenderer implements ClientAccess {
       Matrix4f view = new Matrix4f(event.getPoseStack().last().pose());
       RenderUtils.applyCameraRotation(view);
       RenderUtils.WORLD_PROJECTION_MATRIX.mul(view, this.projection);
-      var window = cnclientMinecraft.getWindow();
+      var window = ClientAccess.mc().getWindow();
       if (window == null) {
          return;
       }
@@ -82,8 +82,8 @@ final class ESP2DRenderer implements ClientAccess {
       AABB bounds = BoundingBoxUtils.getRenderBounds(entity, event.getPartialTick());
       if (entity instanceof Player) bounds = bounds.inflate(0.125, 0.075, 0.125).move(0.0, 0.1, 0.0);
       else if (entity instanceof ThrownExperienceBottle) bounds = bounds.move(0.0, 0.2, 0.0);
-      if (!projectBounds(this.projection, bounds, camera, cnclientMinecraft.getWindow().getScreenWidth(),
-         cnclientMinecraft.getWindow().getScreenHeight(), this.corners, this.screenBounds)) return;
+      if (!projectBounds(this.projection, bounds, camera, ClientAccess.mc().getWindow().getScreenWidth(),
+         ClientAccess.mc().getWindow().getScreenHeight(), this.corners, this.screenBounds)) return;
       if (entity instanceof ItemEntity || entity instanceof ThrownExperienceBottle) squareBounds(this.screenBounds);
       int color = this.module.renderHelper.getBaseEntityColor(entity).getRGB();
       int deathTicks = entity instanceof LivingEntity living ? living.deathTime : 0;
@@ -128,7 +128,7 @@ final class ESP2DRenderer implements ClientAccess {
       }
       List<Component> below = new ArrayList<>();
       if (this.module.distanceSetting.getValue()) {
-         double distance = cnclientMinecraft.player.distanceTo(entity);
+         double distance = ClientAccess.mc().player.distanceTo(entity);
          below.add(Component.literal(String.format(Locale.ROOT, "%.1f%s", distance > 1000.0 ? distance / 1000.0 : distance, distance > 1000.0 ? "km" : "m")));
       }
       if (entity instanceof LivingEntity living) {

@@ -147,7 +147,7 @@ public class FakeLagModule extends Module {
       // for every unrelated outgoing packet allocated a SidePlayer each time.
       if (this.bufferedPackets.isEmpty()) {
          this.bufferedPlayerSnapshot = new SidePlayer(
-            ClientAccess.cnclientMinecraft.player
+            ClientAccess.mc().player
          );
          ((ForcedEntityLayers)this.bufferedPlayerSnapshot).cnclient$setForcedLayers(true);
          SidePlayer snapshot = this.bufferedPlayerSnapshot;
@@ -182,9 +182,9 @@ public class FakeLagModule extends Module {
          }
       }
 
-      if (event.getPacket() instanceof ClientboundDamageEventPacket damagePacket && ClientAccess.cnclientMinecraft.player != null) {
+      if (event.getPacket() instanceof ClientboundDamageEventPacket damagePacket && ClientAccess.mc().player != null) {
          int damagedEntityId = damagePacket.entityId();
-         if (damagedEntityId == ClientAccess.cnclientMinecraft.player.getId()) {
+         if (damagedEntityId == ClientAccess.mc().player.getId()) {
             if (this.autoDisableSetting.getValue()) {
                if (this.onDamageSetting.getValue()) {
                   this.toggle();
@@ -195,7 +195,7 @@ public class FakeLagModule extends Module {
    }
 
    private AABB captureTrackedPositionBounds() {
-      AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB bounds = ClientAccess.mc().player.getBoundingBox();
       Vec3 bottomCenter = bounds.getBottomCenter();
       double originScale = -1.0D;
       Vec3 originOffset = bottomCenter.scale(originScale);
@@ -282,11 +282,11 @@ public class FakeLagModule extends Module {
          Vec3 rollbackPosition = BoundingBoxUtils.getBottomCenter(
             rollbackBounds
          );
-         ClientAccess.cnclientMinecraft.player.xo = rollbackPosition.x;
-         ClientAccess.cnclientMinecraft.player.yo = rollbackPosition.y;
-         ClientAccess.cnclientMinecraft.player.zo = rollbackPosition.z;
-         ClientAccess.cnclientMinecraft.player.setPos(rollbackPosition);
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(Vec3.ZERO);
+         ClientAccess.mc().player.xo = rollbackPosition.x;
+         ClientAccess.mc().player.yo = rollbackPosition.y;
+         ClientAccess.mc().player.zo = rollbackPosition.z;
+         ClientAccess.mc().player.setPos(rollbackPosition);
+         ClientAccess.mc().player.setDeltaMovement(Vec3.ZERO);
          this.bufferedPackets.clear();
          this.disable();
       };

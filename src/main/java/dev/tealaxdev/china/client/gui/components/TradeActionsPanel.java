@@ -61,7 +61,7 @@ public class TradeActionsPanel extends Panel implements ClientAccess {
       editorScreen.setParentScreen(
          this.managerScreen
       );
-      ClientAccess.cnclientMinecraft.setScreen(editorScreen);
+      ClientAccess.mc().setScreen(editorScreen);
    }
 
    private void deleteIfConfirmed() {

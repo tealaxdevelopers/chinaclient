@@ -25,8 +25,8 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
 
    @Override
    public boolean shouldFill(HoleInfo hole) {
-      ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
-      if (levelSnapshot == null || ClientAccess.cnclientMinecraft.player == null) {
+      ClientLevel levelSnapshot = ClientAccess.mc().level;
+      if (levelSnapshot == null || ClientAccess.mc().player == null) {
          return false;
       }
 
@@ -40,7 +40,7 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
       }
 
       for (AbstractClientPlayer player : levelSnapshot.players()) {
-         if (player == null || player.isDeadOrDying() || ClientAccess.cnclientMinecraft.player == player) {
+         if (player == null || player.isDeadOrDying() || ClientAccess.mc().player == player) {
             continue;
          }
 
@@ -129,7 +129,7 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
    }
 
    private boolean isSelfSafetySatisfied(HoleInfo hole) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return true;
       }
 
@@ -138,10 +138,10 @@ public class SmartHoleFillPolicy extends PlainHoleFillPolicy {
          return true;
       }
 
-      BlockPos playerBlockPosSnapshot = BlockPos.containing((Position)ClientAccess.cnclientMinecraft.player.position());
+      BlockPos playerBlockPosSnapshot = BlockPos.containing((Position)ClientAccess.mc().player.position());
 
       if (!holeManagerSnapshot.intersectsHole(playerBlockPosSnapshot)) {
-         Vec3 playerPositionSnapshot = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 playerPositionSnapshot = ClientAccess.mc().player.position();
 
          BlockPos holePos = hole.pos();
          Vec3 holeCenter = holePos.getCenter();

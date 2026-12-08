@@ -35,22 +35,22 @@ public class FastSwimModule extends Module {
    private long accelerationStartMillis;
 
    private boolean shouldSkipSwimming() {
-      if (!ClientAccess.cnclientMinecraft.player.isInLava()) {
-         if (!PlayerStateUtils.isInWater(ClientAccess.cnclientMinecraft.player)) {
+      if (!ClientAccess.mc().player.isInLava()) {
+         if (!PlayerStateUtils.isInWater(ClientAccess.mc().player)) {
             return true;
          }
       }
-      if (ClientAccess.cnclientMinecraft.player.isInLava()) {
+      if (ClientAccess.mc().player.isInLava()) {
          if (!this.lavaSetting.getValue()) {
             return true;
          }
       }
-      if (PlayerStateUtils.isInWater(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInWater(ClientAccess.mc().player)) {
          if (!this.waterSetting.getValue()) {
             return true;
          }
       }
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.mc().player.isFallFlying()) {
          return true;
       }
       if (!ClientContext.serverStateManager.getSetbackTimer().hasElapsed(500L)) {
@@ -75,7 +75,7 @@ public class FastSwimModule extends Module {
    @EventHandler
    private void onPlayerTick(LocalPlayerTickEvent event) {
       if (!this.shouldSkipSwimming()) {
-         ClientAccess.cnclientMinecraft.player.avatarState().walkDist = 0.0F;
+         ClientAccess.mc().player.avatarState().walkDist = 0.0F;
       }
    }
 
@@ -91,7 +91,7 @@ public class FastSwimModule extends Module {
       float verticalSpeed = this.verticalSetting.getValue() ? 0.12F * this.vSpeedSetting.getValue() : 0.0F;
       float minimumSpeed = 0.12F * this.accelMinSetting.getValue();
       double horizontalSpeed = 0.12F * this.lavaSpeedSetting.getValue();
-      if (this.waterSetting.getValue() && PlayerStateUtils.isInWater(ClientAccess.cnclientMinecraft.player)) {
+      if (this.waterSetting.getValue() && PlayerStateUtils.isInWater(ClientAccess.mc().player)) {
          horizontalSpeed = 0.12F * this.waterSpeedSetting.getValue();
       }
       if (this.accelerateSetting.getValue() && minimumSpeed < horizontalSpeed) {
@@ -100,7 +100,7 @@ public class FastSwimModule extends Module {
          float progress = Mth.clamp(elapsedMillis / (accelerationSeconds * 1000.0F), 0.0F, 1.0F);
          horizontalSpeed = Math.min(minimumSpeed + (horizontalSpeed - minimumSpeed) * progress, horizontalSpeed);
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.input.keyPresses.jump()) {
          event.setY(verticalSpeed);
          player.setDeltaMovement(player.getDeltaMovement().with(Axis.Y, verticalSpeed));

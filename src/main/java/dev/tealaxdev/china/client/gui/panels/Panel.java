@@ -132,7 +132,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
 
    protected int getHeightLimit() {
       float guiScale = 1.0F;
-      if (ClientAccess.cnclientMinecraft.screen instanceof ClientScreen clientScreen
+      if (ClientAccess.mc().screen instanceof ClientScreen clientScreen
          )
        {
          guiScale = clientScreen.getGuiScale();
@@ -202,12 +202,12 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          // Math.clamp throws when max < min, which happens when the panel is
          // larger than the window (small window or high GUI scale).
          double maxX = Math.max(0.0,
-            ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+            ClientAccess.mc().getWindow().getGuiScaledWidth()
                   / guiScale
                - this.getWidth()
          );
          double maxY = Math.max(0.0,
-            ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+            ClientAccess.mc().getWindow().getGuiScaledHeight()
                   / guiScale
                - this.getHeight()
          );

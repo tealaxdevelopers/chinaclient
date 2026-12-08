@@ -32,19 +32,19 @@ public final class NameTagItemRenderer {
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
       submitNodes,
 //#if MC_1_21_11
-      ClientAccess.cnclientMinecraft.getBlockRenderer(),
+      ClientAccess.mc().getBlockRenderer(),
 //#else
-      ClientAccess.cnclientMinecraft.getModelManager(),
+      ClientAccess.mc().getModelManager(),
 //#endif
       buffers,
-      ClientAccess.cnclientMinecraft.getAtlasManager(),
+      ClientAccess.mc().getAtlasManager(),
       NoOpOutlineBufferSource.INSTANCE,
       DiscardingBufferSource.INSTANCE,
 //#if MC_1_21_11
-      ClientAccess.cnclientMinecraft.font
+      ClientAccess.mc().font
 //#else
-      ClientAccess.cnclientMinecraft.font,
-      ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState()
+      ClientAccess.mc().font,
+      ClientAccess.mc().gameRenderer.getGameRenderState()
 //#endif
    );
 

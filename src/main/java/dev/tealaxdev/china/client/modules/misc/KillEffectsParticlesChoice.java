@@ -45,7 +45,7 @@ public enum KillEffectsParticlesChoice implements ClientAccess, NamedEntry {
       ThreadLocalRandom random = ThreadLocalRandom.current();
 
       for (int index = 0; index < random.nextInt(35) + 25; index++) {
-         ParticleEngine particleEngine = ClientAccess.cnclientMinecraft.particleEngine;
+         ParticleEngine particleEngine = ClientAccess.mc().particleEngine;
          double x = position.x();
          x += random.nextGaussian() * 0.2;
          double y = position.y() + 2.0;

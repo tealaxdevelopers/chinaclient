@@ -138,10 +138,10 @@ public final class AuraModule extends Module {
       float[] angles = RotationManager.getRotationsToEntity(candidate);
       float targetYaw = angles[0];
 
-      float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      float playerYaw = ClientAccess.mc().player.getYRot();
       float yawDifference = Mth.degreesDifferenceAbs(targetYaw, playerYaw);
 
-      float pitchDelta = ClientAccess.cnclientMinecraft.player.getXRot() - angles[1];
+      float pitchDelta = ClientAccess.mc().player.getXRot() - angles[1];
       float pitchDifference = Math.abs(pitchDelta);
       Float yawLimit = this.fovSetting.getValue();
       return yawDifference <= yawLimit && pitchDifference <= this.fovSetting.getValue();
@@ -161,7 +161,7 @@ public final class AuraModule extends Module {
       if (maceSlot.isFound()) {
          float fallDistance = PlayerStateUtils.getTrackedFallDistance();
          if (fallDistance > 1.0F) {
-            Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+            Inventory inventory = ClientAccess.mc().player.getInventory();
             return maceSlot.slot() == inventory.getSelectedSlot() ? 0.1F : 0.25F;
          }
       }
@@ -197,7 +197,7 @@ public final class AuraModule extends Module {
    private void updateCrosshairTarget() {
       if (!this.fovSetting.isAtMinimum()) {
          this.crosshairTarget = null;
-      } else if (ClientAccess.cnclientMinecraft.hitResult instanceof EntityHitResult hit) {
+      } else if (ClientAccess.mc().hitResult instanceof EntityHitResult hit) {
          this.crosshairTarget = hit.getEntity();
       } else {
          this.crosshairTarget = null;
@@ -245,7 +245,7 @@ public final class AuraModule extends Module {
          return;
       }
       if (!targetSnapshot.isAlive()
-         || ClientAccess.cnclientMinecraft.level.getEntity(targetSnapshot.getId()) != targetSnapshot) {
+         || ClientAccess.mc().level.getEntity(targetSnapshot.getId()) != targetSnapshot) {
          this.target = null;
          return;
       }
@@ -259,11 +259,11 @@ public final class AuraModule extends Module {
       InventoryUtils.SwapSlot weaponSlot = this.findWeaponSlot();
       boolean swapRequired = this.isSwapWeaponMode();
       if (this.target instanceof EndCrystal) {
-         LocalPlayer weaknessPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer weaknessPlayer = ClientAccess.mc().player;
          Holder weaknessEffect = MobEffects.WEAKNESS;
          swapRequired = weaknessPlayer.hasEffect(weaknessEffect);
          if (swapRequired) {
-            LocalPlayer strengthPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer strengthPlayer = ClientAccess.mc().player;
             Holder strengthEffect = MobEffects.STRENGTH;
             swapRequired = !strengthPlayer.hasEffect(strengthEffect);
          }
@@ -282,18 +282,18 @@ public final class AuraModule extends Module {
       Entity capturedReadinessTarget = this.target;
 
       float attackStrength = this.attackCooldown.getAttackStrength(weaponSlot.isFound()
-         ? weaponSlot.getStack() : ClientAccess.cnclientMinecraft.player.getMainHandItem());
+         ? weaponSlot.getStack() : ClientAccess.mc().player.getMainHandItem());
       if (!capturedReadiness.canAttack(capturedReadinessTarget, attackStrength)) {
          return;
       }
       boolean inventorySwap = weaponSlot.isFound() && !weaponSlot.hotbar() && !weaponSlot.isInHand();
-      if (swapRequired && inventorySwap && ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+      if (swapRequired && inventorySwap && ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) {
          return;
       }
       if (swapRequired) {
          MultiTaskModule mt = getMultiTask();
          if (mt != null && mt.shouldPauseModule(this)) {
-            if (ClientAccess.cnclientMinecraft.player.getUsedItemHand() == InteractionHand.MAIN_HAND && weaponSlot.slot() != originalSlot && weaponSlot.isFound()) {
+            if (ClientAccess.mc().player.getUsedItemHand() == InteractionHand.MAIN_HAND && weaponSlot.slot() != originalSlot && weaponSlot.isFound()) {
                return;
             }
          }
@@ -352,7 +352,7 @@ public final class AuraModule extends Module {
 
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return;
       }
       this.updateCrosshairTarget();
@@ -360,7 +360,7 @@ public final class AuraModule extends Module {
       MultiTaskModule mt = getMultiTask();
       boolean multiTaskBlocked = mt != null && mt.shouldPauseModule(this) && mt.getMode() == MultiTaskModeChoice.NONE;
 
-      Item heldItem = ClientAccess.cnclientMinecraft.player.getMainHandItem().getItem();
+      Item heldItem = ClientAccess.mc().player.getMainHandItem().getItem();
       boolean missingWeapon = !this.isAllowedWeapon(heldItem) && this.weaponSetting.getValue() == AuraWeaponChoice.REQUIRE;
       AutoMaceModule am = getAutoMace();
       if (am != null && am.isToggled() && am.isStrikingTarget()) {
@@ -372,7 +372,7 @@ public final class AuraModule extends Module {
          return;
       }
       AntiCheatModule ac = getAntiCheat();
-      if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu
+      if (ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu
          && ac != null && ac.is2b2tEnabled()) {
          return;
       }
@@ -495,7 +495,7 @@ public final class AuraModule extends Module {
          }
       }
 
-      boolean densityAllowed = !ClientAccess.cnclientMinecraft.player.isFallFlying() && PlayerStateUtils.getTrackedFallDistance() > 2.0F;
+      boolean densityAllowed = !ClientAccess.mc().player.isFallFlying() && PlayerStateUtils.getTrackedFallDistance() > 2.0F;
       Predicate<ItemStack> configuredMacePredicate = candidateStack ->
          ItemUtils.isMace(candidateStack) && (this.maceSetting.getValue()).matches(candidateStack);
       InventoryUtils.SwapSlot maceSlot = InventoryUtils.findSwapSlot(configuredMacePredicate, this.alternativeMaceSetting.getValue());
@@ -543,7 +543,7 @@ public final class AuraModule extends Module {
    }
 
    private void sendAttack(Entity target) {
-      boolean wasSprinting = ClientAccess.cnclientMinecraft.player.isSprinting();
+      boolean wasSprinting = ClientAccess.mc().player.isSprinting();
       boolean desiredSprint = !(this.magnetSetting.getValue() && this.rotateSetting.getValue());
       boolean changeSprint = desiredSprint != wasSprinting;
       if (RotationManager.is2b2tMode() && RotationManager.isMovementSyncEnabled() && wasSprinting && changeSprint) {
@@ -562,10 +562,10 @@ public final class AuraModule extends Module {
          PacketSender.sendPlayerCommand(action);
       }
       if (!PlayerStateUtils.isFallFlying()) {
-         ClientAccess.cnclientMinecraft.player.attack(target);
+         ClientAccess.mc().player.attack(target);
       }
 
-      ClientAccess.cnclientMinecraft.player.resetAttackStrengthTicker();
+      ClientAccess.mc().player.resetAttackStrengthTicker();
    }
 
    public static void bindModuleRegistry(ModuleRegistry modules) {

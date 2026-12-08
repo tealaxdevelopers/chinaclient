@@ -118,10 +118,10 @@ public class BreakHighlightModule extends Module {
          }
          Color fillColor = this.fillSetting.getValue();
          Color outlineColor = this.outlineSetting.getValue();
-         ClientLevel stateLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel stateLevel = ClientAccess.mc().level;
          BlockPos shapeStatePosition = entry.getPosition();
          BlockState blockState = stateLevel.getBlockState(shapeStatePosition);
-         ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel shapeLevel = ClientAccess.mc().level;
          BlockPos shapePosition = entry.getPosition();
          VoxelShape shape = blockState.getShape(shapeLevel, shapePosition);
          float partialTickSnapshot = event.getPartialTick();
@@ -187,7 +187,7 @@ public class BreakHighlightModule extends Module {
              breakerName = breakerEntity.getName().getString();
           }
           if (breakerName != null && !breakerName.isEmpty()) {
-             Camera camera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+             Camera camera = ClientAccess.mc().getEntityRenderDispatcher().camera;
              Vec3 cameraPosition = camera.position();
              Vec3 blockCenter = entry.getPosition().getCenter();
              PoseStack namePose = event.getPoseStack();
@@ -201,7 +201,7 @@ public class BreakHighlightModule extends Module {
           }
       }
 
-       MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+       MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
        if (gameMode != null) {
           MultiPlayerGameModeAccessor accessor = (MultiPlayerGameModeAccessor) gameMode;
            BlockPos miningPos = accessor.cnclient$getDestroyBlockPos();
@@ -212,8 +212,8 @@ public class BreakHighlightModule extends Module {
              AABB miningBox = new AABB(miningPos);
              WorldBoxRenderer.fillBox(event.getPoseStack(), miningBox, fillColor);
              WorldBoxRenderer.outlineBox(event.getPoseStack(), miningBox, outlineColor, 1.0F);
-             String localName = ClientAccess.cnclientMinecraft.player.getName().getString();
-             Camera localCamera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+             String localName = ClientAccess.mc().player.getName().getString();
+             Camera localCamera = ClientAccess.mc().getEntityRenderDispatcher().camera;
              Vec3 localCamPos = localCamera.position();
              Vec3 localBlockCenter = miningPos.getCenter();
              PoseStack localPose = event.getPoseStack();

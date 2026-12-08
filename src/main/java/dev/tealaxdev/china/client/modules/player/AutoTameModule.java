@@ -65,7 +65,7 @@ public class AutoTameModule extends Module {
          return;
       }
       int interactionCount = 0;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (!(entity instanceof TamableAnimal animal)) {
             continue;
@@ -73,7 +73,7 @@ public class AutoTameModule extends Module {
          if (!this.isTargetEnabled(animal)) {
             continue;
          }
-         LocalPlayer distancePlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer distancePlayer = ClientAccess.mc().player;
 
          float distance = entity.distanceTo(distancePlayer);
          Float range = this.rangeSetting.getValue();
@@ -186,7 +186,7 @@ public class AutoTameModule extends Module {
             if (animal.isInSittingPose()) {
                return null;
             }
-            if (animal.isOrderedToSit() || ClientAccess.cnclientMinecraft.player != animal.getOwner()) {
+            if (animal.isOrderedToSit() || ClientAccess.mc().player != animal.getOwner()) {
                return null;
             }
             return interactUnlessHoldingFood(animal);
@@ -199,7 +199,7 @@ public class AutoTameModule extends Module {
             if (!animal.isInSittingPose() && !animal.isOrderedToSit()) {
                return null;
             }
-            if (ClientAccess.cnclientMinecraft.player != animal.getOwner()) {
+            if (ClientAccess.mc().player != animal.getOwner()) {
                return null;
             }
             return interactUnlessHoldingFood(animal);
@@ -207,7 +207,7 @@ public class AutoTameModule extends Module {
 
       };
       final Vec3 interactUnlessHoldingFood(TamableAnimal animal) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          ItemStack heldStack = player.getMainHandItem();
          if (animal.isFood(heldStack)) {
             return null;

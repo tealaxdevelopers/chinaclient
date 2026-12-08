@@ -54,7 +54,7 @@ public class FollowerModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (this.onlyFlyingSetting.getValue() && !ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (this.onlyFlyingSetting.getValue() && !ClientAccess.mc().player.isFallFlying()) {
          return;
       }
 
@@ -71,7 +71,7 @@ public class FollowerModule extends Module {
       Vec3 aim = predicted.add(0.0, this.target.getBbHeight() * 0.5D, 0.0);
       ClientContext.rotationManager.requestRotation(RotationManager.getRotationsToPosition(aim), 200);
 
-      double distance = ClientAccess.cnclientMinecraft.player.position().distanceTo(predicted);
+      double distance = ClientAccess.mc().player.position().distanceTo(predicted);
       if (distance > this.stopRangeSetting.getValue()) {
          ClientContext.inputOverrides.requestMovement(1.0F, 0.0F);
          ClientContext.inputOverrides.requestForward(true);
@@ -100,8 +100,8 @@ public class FollowerModule extends Module {
 
    private boolean isValidTarget(Entity entity) {
       return entity.isAlive()
-         && entity != ClientAccess.cnclientMinecraft.player
-         && ClientAccess.cnclientMinecraft.player.distanceTo(entity) <= this.rangeSetting.getValue()
+         && entity != ClientAccess.mc().player
+         && ClientAccess.mc().player.distanceTo(entity) <= this.rangeSetting.getValue()
          && (ClientContext.socialRegistry == null
             || this.matchesFriendFilter((Player)entity));
    }

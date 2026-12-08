@@ -66,7 +66,7 @@ public class ParticlesModule extends Module {
    private void onParticleEngineAddEvent(ParticleEngineAddEvent event) {
       if (event.getParticle() instanceof TotemParticle totem) {
          if (this.ignoreSelfSetting.getValue()) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             if (player != null && player.getBoundingBox().intersects(totem.getBoundingBox())) {
                event.cancel();
             }

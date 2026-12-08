@@ -41,12 +41,12 @@ public class PlayerModelModule extends HudWidgetModule {
 
    @Override
    public void renderContent(PoseStack poses) {
-      if (ClientAccess.cnclientMinecraft.gameRenderer == null) {
+      if (ClientAccess.mc().gameRenderer == null) {
          return;
       }
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      if (camera != null && camera.position() != null && ClientAccess.cnclientMinecraft.player != null) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
+      if (camera != null && camera.position() != null && ClientAccess.mc().player != null) {
+         LocalPlayer player = ClientAccess.mc().player;
          Quaternionf quaternion = new Quaternionf();
 
          float rotationZ = 3.1415927F;
@@ -122,12 +122,12 @@ public class PlayerModelModule extends HudWidgetModule {
 
    @Override
    public void renderContent(PoseStack poses) {
-      if (ClientAccess.cnclientMinecraft.gameRenderer == null) {
+      if (ClientAccess.mc().gameRenderer == null) {
          return;
       }
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      if (camera != null && camera.position() != null && ClientAccess.cnclientMinecraft.player != null) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
+      if (camera != null && camera.position() != null && ClientAccess.mc().player != null) {
+         LocalPlayer player = ClientAccess.mc().player;
          Quaternionf quaternion = new Quaternionf();
 
          float rotationZ = 3.1415927F;
@@ -162,7 +162,7 @@ public class PlayerModelModule extends HudWidgetModule {
       if (entity == null || scale <= 0.0F) {
          return;
       }
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return;
       }
@@ -180,7 +180,7 @@ public class PlayerModelModule extends HudWidgetModule {
          RenderTargetUtils.overrideRenderTargets(
             PostProcessShaderPass.POST_TARGET
          );
-         Lighting lighting = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
+         Lighting lighting = ClientAccess.mc().gameRenderer.getLighting();
          poses.pushPose();
          try {
             poses.translate(x, y, 50.0D);
@@ -194,11 +194,11 @@ public class PlayerModelModule extends HudWidgetModule {
             poses.mulPose(rotation);
             Entry entityLightingEntry = Entry.ENTITY_IN_UI;
             lighting.setupFor(entityLightingEntry);
-            SubmitNodeStorage submitNodes = ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage();
+            SubmitNodeStorage submitNodes = ClientAccess.mc().gameRenderer.getSubmitNodeStorage();
 //#if MC_1_21_11
-            CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+            CameraRenderState cameraState = ClientAccess.mc().gameRenderer.getLevelRenderState().cameraRenderState;
 //#else
-            CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+            CameraRenderState cameraState = ClientAccess.mc().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
 //#endif
             Minecraft clientForEntityRenderer = Minecraft.getInstance();
             EntityRenderDispatcher entityRenderer = clientForEntityRenderer.getEntityRenderDispatcher();
@@ -221,7 +221,7 @@ public class PlayerModelModule extends HudWidgetModule {
          } finally {
             poses.popPose();
          }
-         GameRenderer rendererForItemLighting = ClientAccess.cnclientMinecraft.gameRenderer;
+         GameRenderer rendererForItemLighting = ClientAccess.mc().gameRenderer;
          lighting = rendererForItemLighting.getLighting();
          Entry itemLightingEntry = Entry.ITEMS_FLAT;
          lighting.setupFor(itemLightingEntry);

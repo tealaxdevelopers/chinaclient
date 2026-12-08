@@ -64,12 +64,12 @@ public class MoreKBModule extends Module {
       }
 
       if (this.modeSetting.getValue() == ModeChoice.LEGIT_FAST) {
-         ClientAccess.cnclientMinecraft.options.keySprint.setDown(false);
+         ClientAccess.mc().options.keySprint.setDown(false);
          this.restoreSprint = true;
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       PacketSender.send(new ServerboundPlayerCommandPacket(player, ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
       PacketSender.send(new ServerboundPlayerCommandPacket(player, ServerboundPlayerCommandPacket.Action.START_SPRINTING));
       PacketSender.send(new ServerboundPlayerCommandPacket(player, ServerboundPlayerCommandPacket.Action.STOP_SPRINTING));
@@ -91,7 +91,7 @@ public class MoreKBModule extends Module {
          return;
       }
       this.restoreSprint = false;
-      ClientAccess.cnclientMinecraft.options.keySprint.setDown(KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keySprint));
+      ClientAccess.mc().options.keySprint.setDown(KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keySprint));
    }
 
    private enum ModeChoice implements NamedEntry {

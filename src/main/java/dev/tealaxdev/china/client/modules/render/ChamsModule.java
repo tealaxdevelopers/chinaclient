@@ -177,7 +177,7 @@ public class ChamsModule extends Module {
       }
       float maskOpacity = resolvedMaskOpacity;
       RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
-      RenderTarget mainTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      RenderTarget mainTarget = ClientAccess.mc().getMainRenderTarget();
       if (maskTarget == null || mainTarget == null) {
          return;
       }
@@ -220,11 +220,11 @@ public class ChamsModule extends Module {
    @EventHandler(priority = -1000)
    private void onWorldRenderFinished(WorldRenderEvent.Main event) {
 //#if MC_1_21_11
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
          return;
       }
 //#else
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
          return;
       }
 //#endif
@@ -234,7 +234,7 @@ public class ChamsModule extends Module {
       }
       Float lineWidthValue = this.lineWidthSetting.getValue();
       EntityChamsRenderer.setLineWidth(lineWidthValue.floatValue());
-      Iterator<Entity> entityIterator = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator<Entity> entityIterator = ClientAccess.mc().level.entitiesForRendering().iterator();
       while (entityIterator.hasNext()) {
          Entity entity = entityIterator.next();
          if (this.shouldRenderEntityInRange(entity)) {
@@ -257,7 +257,7 @@ public class ChamsModule extends Module {
                               RenderUtils renderer = RenderUtils.INSTANCE;
                               float partialTick = event.getPartialTick();
                               PoseStack poseStackSnapshot = event.getPoseStack();
-                              RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
+                              RenderBuffers renderBuffers = ClientAccess.mc().renderBuffers();
                               renderer.renderEntity(
                                  entity, partialTick, poseStackSnapshot, renderBuffers.bufferSource()
                               );
@@ -336,13 +336,13 @@ public class ChamsModule extends Module {
    private void renderGlintBatch(EntityRenderRelation relation, MeshBuffer buffer) {
       if (!buffer.isEmpty()) {
          this.activeGlintRelation = relation;
-         OptionInstance optionSnapshot = ClientAccess.cnclientMinecraft.options.glintSpeed();
+         OptionInstance optionSnapshot = ClientAccess.mc().options.glintSpeed();
          double previousSpeed = ((Double)optionSnapshot.get());
-         OptionInstance glintStrengthOption = ClientAccess.cnclientMinecraft.options.glintStrength();
+         OptionInstance glintStrengthOption = ClientAccess.mc().options.glintStrength();
          double previousStrength = ((Double)glintStrengthOption.get());
 //#if MC_1_21_11
          try {
-            OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+            OptionInstance speedOption = ClientAccess.mc().options.glintSpeed();
             double requestedSpeed = (this.speedSetting.getValue()).doubleValue();
             GameOptionsOverrides.forceSetOptionValue(speedOption, requestedSpeed);
             double capturedStrength = (this.strengthSetting.getValue()).floatValue();
@@ -356,12 +356,12 @@ public class ChamsModule extends Module {
             // session (the 26.1.2 branch already restores them here).
             renderingGlintBatch = false;
             this.updateGlobalGlintStrength(previousStrength);
-            OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+            OptionInstance speedOption = ClientAccess.mc().options.glintSpeed();
             speedOption.set(previousSpeed);
          }
 //#else
          try {
-            OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+            OptionInstance speedOption = ClientAccess.mc().options.glintSpeed();
             double requestedSpeed = (this.speedSetting.getValue()).doubleValue();
             GameOptionsOverrides.forceSetOptionValue(speedOption, requestedSpeed);
             double capturedStrength = (this.strengthSetting.getValue()).floatValue();
@@ -372,7 +372,7 @@ public class ChamsModule extends Module {
          } finally {
             renderingGlintBatch = false;
             this.updateGlobalGlintStrength(previousStrength);
-            OptionInstance speedOption = ClientAccess.cnclientMinecraft.options.glintSpeed();
+            OptionInstance speedOption = ClientAccess.mc().options.glintSpeed();
             speedOption.set(previousSpeed);
          }
 //#endif
@@ -381,7 +381,7 @@ public class ChamsModule extends Module {
 
    public boolean shouldRenderGlintForEntity(Entity entity) {
       ChamsColorProvider style = (ChamsColorProvider)(getStyleSetting(this, entity)).getValue();
-      boolean usesStyleOrIsSelf = style.isEnabled() || entity == ClientAccess.cnclientMinecraft.player;
+      boolean usesStyleOrIsSelf = style.isEnabled() || entity == ClientAccess.mc().player;
       if (this.isToggled() && usesStyleOrIsSelf) {
          Boolean shineValue = this.shineSetting.getValue();
          if (shineValue && renderingShineModels) {
@@ -405,7 +405,7 @@ public class ChamsModule extends Module {
       try {
          AABB entityBounds = entity.getBoundingBox();
          outsideFrustum = !RotationManager.isVisible(entityBounds);
-         Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+         Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
          if (checkRange) {
             Vec3 entityPosition = entity.position();
             double cameraDistance = cameraPosition.distanceTo(entityPosition);
@@ -445,9 +445,9 @@ public class ChamsModule extends Module {
          FreecamModule freecamSnapshot = freecamModule;
          boolean selfVisibleInCamera = true;
          if (!freecamSnapshot.isToggled()) {
-            selfVisibleInCamera = ClientAccess.cnclientMinecraft.options.getCameraType() != CameraType.FIRST_PERSON;
+            selfVisibleInCamera = ClientAccess.mc().options.getCameraType() != CameraType.FIRST_PERSON;
          }
-         if (entity != ClientAccess.cnclientMinecraft.player) {
+         if (entity != ClientAccess.mc().player) {
             ChamsStyle styleChoice2 = this.playerStyleSetting.getValue();
             return styleChoice2.isEnabled();
          } else {
@@ -496,7 +496,7 @@ public class ChamsModule extends Module {
 //#endif
       float fadePercent = (this.fadeRadiusSetting.getValue()).intValue();
       float fadeStart = fadePercent / 1e+02F;
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       Vec3 entityPosition = entity.position();
       double cameraDistance = cameraPosition.distanceTo(entityPosition);
       EntityType entityType = entity.getType();
@@ -527,30 +527,30 @@ public class ChamsModule extends Module {
    }
 //#else
    private void updateGlobalGlintStrength(double strength) {
-      if (ClientAccess.cnclientMinecraft.gameRenderer == null) {
+      if (ClientAccess.mc().gameRenderer == null) {
          return;
       }
-      var window = ClientAccess.cnclientMinecraft.getWindow();
+      var window = ClientAccess.mc().getWindow();
       if (window == null) {
          return;
       }
-      GlobalSettingsUniform globalSettings = ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
+      GlobalSettingsUniform globalSettings = ((GameRendererAccessor)ClientAccess.mc().gameRenderer)
          .getGlobalSettings();
       int windowWidth = window.getWidth();
       int windowHeight = window.getHeight();
       if (windowWidth <= 0 || windowHeight <= 0) {
          return;
       }
-      long gameTime = ClientAccess.cnclientMinecraft.level == null
+      long gameTime = ClientAccess.mc().level == null
          ? 0L
-         : ClientAccess.cnclientMinecraft.level.getGameTime();
-      DeltaTracker deltaTracker = ClientAccess.cnclientMinecraft.getDeltaTracker();
-      Options currentOptions = ClientAccess.cnclientMinecraft.options;
+         : ClientAccess.mc().level.getGameTime();
+      DeltaTracker deltaTracker = ClientAccess.mc().getDeltaTracker();
+      Options currentOptions = ClientAccess.mc().options;
 //#if MC_1_21_8
       globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness());
 //#else
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      OptionInstance filteringOption = ClientAccess.cnclientMinecraft.options.textureFiltering();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
+      OptionInstance filteringOption = ClientAccess.mc().options.textureFiltering();
       boolean rgssFiltering = filteringOption.get() == TextureFilteringMethod.RGSS;
 //#if MC_1_21_11
       globalSettings.update(windowWidth, windowHeight, strength, gameTime, deltaTracker, currentOptions.getMenuBackgroundBlurriness(), camera, rgssFiltering);
@@ -562,7 +562,7 @@ public class ChamsModule extends Module {
 //#endif
 
    private static Setting<ChamsStyle> getStyleSetting(ChamsModule owner, Entity entity) {
-      if (entity == ClientAccess.cnclientMinecraft.player) {
+      if (entity == ClientAccess.mc().player) {
          return owner.selfSetting;
       } else if (entity instanceof EndCrystal) {
          return owner.crystalStyleSetting;
@@ -603,7 +603,7 @@ public class ChamsModule extends Module {
    private void onEntityRender(EntityRenderEvent.Pre event) {
       if (!ClientContext.shaderRegistry.renderingIntoTarget) {
          Entity entity = event.getEntity();
-         Vec3 positionSnapshot = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+         Vec3 positionSnapshot = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
          Boolean cullingValue = this.cullingSetting.getValue();
          boolean outsideCullingRange = false;
          if (cullingValue) {
@@ -641,9 +641,9 @@ public class ChamsModule extends Module {
             }
          }
          Player player = event.getPlayer();
-         if (player != ClientAccess.cnclientMinecraft.player) {
+         if (player != ClientAccess.mc().player) {
             SidePlayer ghost = new SidePlayer(
-               ClientAccess.cnclientMinecraft.level
+               ClientAccess.mc().level
             );
             ghost.copyPlayerState(player);
             WalkAnimationState walkAnimation = ghost.walkAnimation;
@@ -813,12 +813,12 @@ public class ChamsModule extends Module {
 
    @EventHandler(priority = 200)
    private void onWorldRenderStarted(WorldRenderEvent.BeforeBufferSource event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
          return;
       }
       EntityCullingOverrides.disableCulling();
       try {
-      Iterator<Entity> entityIterator = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator<Entity> entityIterator = ClientAccess.mc().level.entitiesForRendering().iterator();
       while (entityIterator.hasNext()) {
          Entity entity = entityIterator.next();
          if (this.shouldRenderEntityInRange(entity)) {

@@ -44,7 +44,7 @@ public class GrimSpeedHandler extends SpeedModeHandler {
    @Override
    public void onSendPosition(LocalPlayerSendPositionEvent event) {
       if (EventStage.Post == event.getStage()) {
-         this.lastPlayerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+         this.lastPlayerBounds = ClientAccess.mc().player.getBoundingBox();
       }
    }
 
@@ -68,9 +68,9 @@ public class GrimSpeedHandler extends SpeedModeHandler {
          }
       }
       float collisionBoost = (antiCheatModule != null && antiCheatModule.is2b2tEnabled()) ? 0.06F : 0.08F;
-      for (Entity entity : ClientAccess.cnclientMinecraft.level.entitiesForRendering()) {
+      for (Entity entity : ClientAccess.mc().level.entitiesForRendering()) {
          if (!(entity instanceof FakeplayerCommand.SimulatedPlayer)
-            && entity != ClientAccess.cnclientMinecraft.player
+            && entity != ClientAccess.mc().player
             && entity.isPushable() && this.intersectsNearbyEntity(entity)) {
             if (entity instanceof Boat) {
                collisionWeight += 4;

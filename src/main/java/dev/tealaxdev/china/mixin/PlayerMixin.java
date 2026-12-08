@@ -116,7 +116,7 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
 
    @Inject(method = "isStayingOnGroundSurface", at = @At("HEAD"), cancellable = true)
    private void onIsStayingOnGroundSurface(CallbackInfoReturnable<Boolean> callback) {
-      if (ClientAccess.cnclientMinecraft.player != null) {
+      if (ClientAccess.mc().player != null) {
          PlayerIsStayingOnGroundSurfaceEvent event = new PlayerIsStayingOnGroundSurfaceEvent();
          ClientAccess.eventBus
             .post(event);
@@ -128,19 +128,19 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
 
    @ModifyExpressionValue(method = "maybeBackOffFromEdge", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;maxUpStep()F"))
    private float modifySafeWalkStepHeight(float originalHeight) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return originalHeight;
       }
 
       if (!scaffoldModule.isToggled() || !scaffoldModule.safeWalkSetting.getValue()) {
          return originalHeight;
       }
-      Item heldItem = ClientAccess.cnclientMinecraft.player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
+      Item heldItem = ClientAccess.mc().player.getItemInHand(InteractionHand.MAIN_HAND).getItem();
       if (!(heldItem instanceof BlockItem blockItem)) {
          return originalHeight;
       }
       VoxelShape collisionShape = blockItem.getBlock().defaultBlockState().getCollisionShape(
-         ClientAccess.cnclientMinecraft.level, BlockPos.ZERO
+         ClientAccess.mc().level, BlockPos.ZERO
       );
       return collisionShape != null && !collisionShape.isEmpty() ? (float)collisionShape.bounds().getYsize() : originalHeight;
    }
@@ -191,7 +191,7 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
       LivingEntity entity, double strength, double directionX, double directionZ
    ) {
       return !((Object)this instanceof FakeplayerCommand.SimulatedPlayer)
-         || entity != ClientAccess.cnclientMinecraft.player;
+         || entity != ClientAccess.mc().player;
    }
 
    @Inject(method = "entityInteractionRange", at = @At("HEAD"), cancellable = true)

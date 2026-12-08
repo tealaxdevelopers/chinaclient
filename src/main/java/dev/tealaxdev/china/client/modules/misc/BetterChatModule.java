@@ -153,7 +153,7 @@ public class BetterChatModule extends Module {
       if (!this.isToggled() || !this.highlightSetting.getValue()) return text;
       List<NameHighlight> names = new ArrayList<>();
       if (this.selfHighlightSetting.getValue()) {
-         names.add(new NameHighlight(ClientAccess.cnclientMinecraft.getUser().getName(), this.colorSetting.getValue()));
+         names.add(new NameHighlight(ClientAccess.mc().getUser().getName(), this.colorSetting.getValue()));
       }
       var socials = ClientContext.socialRegistry;
       if (socials != null) {
@@ -243,7 +243,7 @@ public class BetterChatModule extends Module {
       if (this.outgoingMessagePending) {
          return;
       }
-      Minecraft client = ClientAccess.cnclientMinecraft;
+      Minecraft client = ClientAccess.mc();
       User user = client.getUser();
       String username = user.getName();
       if (lowercaseMessage.contains(username.toLowerCase(java.util.Locale.ROOT))) {
@@ -319,7 +319,7 @@ public class BetterChatModule extends Module {
       if (!ChatUtils.isIncomingWhisper(messageText)) {
          return;
       }
-      Minecraft soundClient = ClientAccess.cnclientMinecraft;
+      Minecraft soundClient = ClientAccess.mc();
       Runnable soundTask = () -> {
          SoundManager soundManager = ClientContext.soundManager;
          Setting<NamedIdentifier> selectedSound = this.privateMessageSoundModeSetting;

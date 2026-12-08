@@ -98,7 +98,7 @@ public class AutoBreedModule extends Module {
 
       if (delayTimer.hasElapsed(delaySecondsValue, delayUnit)) {
          int interactions = 0;
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          Iterator<Entity> entities = level.entitiesForRendering().iterator();
 
          entityScan:
@@ -115,7 +115,7 @@ public class AutoBreedModule extends Module {
                }
 
                if (this.isTargetEnabled(livingEntity)) {
-                  LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+                  LocalPlayer player = ClientAccess.mc().player;
                   float distance = livingEntity.distanceTo(player);
                   Float rangeValue = this.rangeSetting.getValue();
                   if (distance <= rangeValue) {

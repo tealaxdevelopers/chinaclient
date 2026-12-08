@@ -188,7 +188,7 @@ public class VisualRangeModule extends Module {
 
    @EventHandler
    private void onClientLevelRemoveEntityEvent(ClientLevelRemoveEntityEvent event) {
-      ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
+      ClientLevel levelSnapshot = ClientAccess.mc().level;
       // Entity removal also fires while the client level is being torn down.
       if (levelSnapshot == null) {
          return;
@@ -311,12 +311,12 @@ public class VisualRangeModule extends Module {
    }
 
    private boolean shouldNotifyPlayer(Player player) {
-      if (ClientAccess.cnclientMinecraft.player == player) {
+      if (ClientAccess.mc().player == player) {
          return false;
       }
       GameProfile profile = player.getGameProfile();
       String playerName = profile.name();
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
       if (localPlayer == null) {
          return false;
       }

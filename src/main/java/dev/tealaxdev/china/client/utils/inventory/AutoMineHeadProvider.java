@@ -129,8 +129,8 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
          }
       }
       if (target.isVisuallyCrawling() && occupiedPositions.size() == 1) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
-         BlockPos selfPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
+         ClientLevel level = ClientAccess.mc().level;
+         BlockPos selfPosition = ClientAccess.mc().player.blockPosition();
          if (level.getBlockState(selfPosition).isAir()) {
             Consumer<AutoMineCandidates> crawlUpdate = output -> output.setSecondaryPosition(selectedPrimary);
             candidates.offer(650, crawlUpdate);
@@ -147,7 +147,7 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
       }
       boolean pistonBlock = this.isPistonBlock(position);
       boolean baseAllowed = pistonBlock || BlockInteractionUtils.getBlock(position) == Blocks.OBSIDIAN || this.isAlternateHeadModeEnabled();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockPos abovePosition = position.above();
       boolean aboveAllowed = pistonBlock || level.isEmptyBlock(abovePosition) || this.isAlternateHeadModeEnabled();
       if ((!this.canStartMiningPosition(position) || !baseAllowed) && !this.isAlreadyMining(position)) {
@@ -163,7 +163,7 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
 
    private boolean intersectsPlayer(BlockPos position) {
       AABB blockBounds = new AABB(position);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Iterator<AbstractClientPlayer> players = level.players().iterator();
       while (players.hasNext()) {
          AABB playerBounds = players.next().getBoundingBox();

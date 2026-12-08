@@ -64,12 +64,12 @@ public class AimAssistModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.screen != null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().screen != null) {
          return;
       }
 
-      if (!(ClientAccess.cnclientMinecraft.player.getMainHandItem().getItem() instanceof AxeItem)) {
-         if (!ItemUtils.isSword(ClientAccess.cnclientMinecraft.player.getMainHandItem())) {
+      if (!(ClientAccess.mc().player.getMainHandItem().getItem() instanceof AxeItem)) {
+         if (!ItemUtils.isSword(ClientAccess.mc().player.getMainHandItem())) {
             if (this.onlyWeaponSetting.getValue()) {
                return;
             }
@@ -81,9 +81,9 @@ public class AimAssistModule extends Module {
          keepTarget = this.lockTargetSetting.getValue();
       }
       if (!keepTarget) {
-         Stream<AbstractClientPlayer> players = ClientAccess.cnclientMinecraft.level.players().stream();
+         Stream<AbstractClientPlayer> players = ClientAccess.mc().level.players().stream();
          Comparator<AbstractClientPlayer> byDistance = Comparator.comparing(candidate -> {
-            return ClientAccess.cnclientMinecraft.player.distanceTo(candidate);
+            return ClientAccess.mc().player.distanceTo(candidate);
          });
          this.targetPlayer = players.sorted(byDistance).filter(this::isValidTarget).findFirst().orElse(null);
       }
@@ -94,7 +94,7 @@ public class AimAssistModule extends Module {
          this.targetPlayer = null;
          return;
       }
-      if (ClientAccess.cnclientMinecraft.crosshairPickEntity == this.targetPlayer) {
+      if (ClientAccess.mc().crosshairPickEntity == this.targetPlayer) {
          return;
       }
 
@@ -102,7 +102,7 @@ public class AimAssistModule extends Module {
       AABB bounds = aimedTarget.getBoundingBox();
       Vec3 center = bounds.getCenter();
       float[] rotations = RotationManager.getRotationsToPosition(center);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       float targetYaw = rotations[0];
       float targetPitch = Mth.clamp(rotations[1], -90.0F, 90.0F);
 
@@ -130,7 +130,7 @@ public class AimAssistModule extends Module {
    }
 
    private boolean isValidTarget(Entity entity) {
-      if (!(entity instanceof Player) || entity == ClientAccess.cnclientMinecraft.player) {
+      if (!(entity instanceof Player) || entity == ClientAccess.mc().player) {
          return false;
       }
 
@@ -147,7 +147,7 @@ public class AimAssistModule extends Module {
          return false;
       }
 
-      float distance = ClientAccess.cnclientMinecraft.player.distanceTo(entity);
+      float distance = ClientAccess.mc().player.distanceTo(entity);
 
       Float rangeValue = this.rangeSetting.getValue();
       if (!(distance <= rangeValue)) {
@@ -167,20 +167,20 @@ public class AimAssistModule extends Module {
    }
 
    private boolean hasLineOfSight(Entity entity) {
-      Vec3 start = new Vec3(ClientAccess.cnclientMinecraft.player.getX(),
-         ClientAccess.cnclientMinecraft.player.getY() + ClientAccess.cnclientMinecraft.player.getEyeHeight(),
-         ClientAccess.cnclientMinecraft.player.getZ());
+      Vec3 start = new Vec3(ClientAccess.mc().player.getX(),
+         ClientAccess.mc().player.getY() + ClientAccess.mc().player.getEyeHeight(),
+         ClientAccess.mc().player.getZ());
       Vec3 feet = new Vec3(entity.getX(), entity.getY(), entity.getZ());
-      ClientLevel feetWorld = ClientAccess.cnclientMinecraft.level;
-      ClipContext feetRay = new ClipContext(start, feet, Block.COLLIDER, Fluid.NONE, ClientAccess.cnclientMinecraft.player);
+      ClientLevel feetWorld = ClientAccess.mc().level;
+      ClipContext feetRay = new ClipContext(start, feet, Block.COLLIDER, Fluid.NONE, ClientAccess.mc().player);
 
       BlockHitResult feetHit = ((BlockGetter)feetWorld).clip(feetRay);
       if (feetHit.getType() == Type.MISS) {
          return true;
       }
       Vec3 eyes = new Vec3(entity.getX(), entity.getY() + entity.getEyeHeight(), entity.getZ());
-      ClientLevel eyesWorld = ClientAccess.cnclientMinecraft.level;
-      ClipContext eyesRay = new ClipContext(start, eyes, Block.COLLIDER, Fluid.NONE, ClientAccess.cnclientMinecraft.player);
+      ClientLevel eyesWorld = ClientAccess.mc().level;
+      ClipContext eyesRay = new ClipContext(start, eyes, Block.COLLIDER, Fluid.NONE, ClientAccess.mc().player);
       BlockHitResult eyesHit = ((BlockGetter)eyesWorld).clip(eyesRay);
       return eyesHit.getType() == Type.MISS;
    }
@@ -190,7 +190,7 @@ public class AimAssistModule extends Module {
          return true;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       float partialTick = RenderUtils.getPartialTick();
       float viewYaw = player.getViewYRot(partialTick);
       double yawDifference = Mth.degreesDifference(viewYaw, yawToEntity(entity));
@@ -199,11 +199,11 @@ public class AimAssistModule extends Module {
 
    private static float yawToEntity(Entity entity) {
       double targetX = entity.getX();
-      LocalPlayer xPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer xPlayer = ClientAccess.mc().player;
 
       double deltaX = targetX - xPlayer.getX();
       double targetZ = entity.getZ();
-      LocalPlayer zPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer zPlayer = ClientAccess.mc().player;
       double deltaZ = targetZ - zPlayer.getZ();
       double angle = Math.atan2(deltaX, deltaZ);
       double degrees = angle * 57.2957795D;

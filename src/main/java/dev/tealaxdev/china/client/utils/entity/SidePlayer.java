@@ -115,8 +115,8 @@ public class SidePlayer extends RemotePlayer {
 
    public void readSnapshot(DataInputStream input) throws IOException {
       int snapshotTickCount = input.readInt();
-      if (ClientAccess.cnclientMinecraft.player == null
-         || ClientAccess.cnclientMinecraft.level == null
+      if (ClientAccess.mc().player == null
+         || ClientAccess.mc().level == null
          || snapshotTickCount < 0) {
          throw new IllegalStateException();
       }
@@ -126,7 +126,7 @@ public class SidePlayer extends RemotePlayer {
       double capturedY = input.readDouble();
       double capturedZ = input.readDouble();
       this.capturedPosition = new Vec3(capturedX, capturedY, capturedZ);
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
       Vec3 capturedPositionForDistance = this.capturedPosition;
       double capturedDistance = eyePosition.distanceTo(capturedPositionForDistance);
 
@@ -137,7 +137,7 @@ public class SidePlayer extends RemotePlayer {
       double positionX = input.readDouble();
       double positionY = input.readDouble();
       double positionZ = input.readDouble();
-      LocalPlayer localPlayerForPositionDistance = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayerForPositionDistance = ClientAccess.mc().player;
       eyePosition = localPlayerForPositionDistance.getEyePosition();
       Vec3 snapshotPositionForDistance = new Vec3(positionX, positionY, positionZ);
       double positionDistance = eyePosition.distanceTo(snapshotPositionForDistance);

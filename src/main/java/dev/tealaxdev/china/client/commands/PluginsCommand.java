@@ -87,7 +87,7 @@ public final class PluginsCommand extends Command {
          return;
       }
       this.queryPending = false;
-      ClientAccess.cnclientMinecraft.execute(() -> this.handleQueryResponse(suggestionsPacket));
+      ClientAccess.mc().execute(() -> this.handleQueryResponse(suggestionsPacket));
    }
 
    private void handleQueryResponse(ClientboundCommandSuggestionsPacket suggestionsPacket) {
@@ -97,9 +97,9 @@ public final class PluginsCommand extends Command {
          ChatUtils.printChat(this.formatPlugins(suggestionTexts), ChatUtils.createSignature(-3));
          return;
       }
-      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player == null
+      ClientPacketListener connection = ClientAccess.mc().player == null
          ? null
-         : ClientAccess.cnclientMinecraft.player.connection;
+         : ClientAccess.mc().player.connection;
       List<String> commandNames = connection == null
          ? List.of()
          : connection.getCommands().getRoot().getChildren().stream()

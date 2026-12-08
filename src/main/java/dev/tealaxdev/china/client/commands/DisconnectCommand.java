@@ -29,7 +29,7 @@ public final class DisconnectCommand extends Command {
       LiteralArgumentBuilder commandWithIllegal = (LiteralArgumentBuilder)builder.then(illegalCommand);
       com.mojang.brigadier.Command<Object> disconnect = context -> {
          if (!this.isWorldUnavailable()) {
-            ClientPacketListener listener = ClientAccess.cnclientMinecraft.player.connection;
+            ClientPacketListener listener = ClientAccess.mc().player.connection;
             Connection connection = listener.getConnection();
             Component reason = Component.nullToEmpty("Disconnected");
             connection.disconnect(reason);

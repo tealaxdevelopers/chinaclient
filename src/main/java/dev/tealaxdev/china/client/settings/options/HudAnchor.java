@@ -80,10 +80,10 @@ public enum HudAnchor implements ClientAccess, NamedEntry {
       return this.getBounds()
          .contains(
             Mth.clamp(
-               mouseX, 0.0, ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+               mouseX, 0.0, ClientAccess.mc().getWindow().getGuiScaledWidth()
             ),
             Mth.clamp(
-               mouseY, 0.0, ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+               mouseY, 0.0, ClientAccess.mc().getWindow().getGuiScaledHeight()
             )
          );
    }
@@ -91,8 +91,8 @@ public enum HudAnchor implements ClientAccess, NamedEntry {
    public FloatBounds getBounds() {
       return this.boundsFactory
          .apply(
-            ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth(),
-            ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+            ClientAccess.mc().getWindow().getGuiScaledWidth(),
+            ClientAccess.mc().getWindow().getGuiScaledHeight()
          );
    }
 

@@ -16,7 +16,7 @@ public record BlockStateSnapshot(
    }
 
    public static BlockState captureState(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       return level.getBlockState(position);
    }
 }

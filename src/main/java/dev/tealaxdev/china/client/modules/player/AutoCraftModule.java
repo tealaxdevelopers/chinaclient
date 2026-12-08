@@ -125,9 +125,9 @@ public class AutoCraftModule extends Module {
          return null;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       ContextMap displayContext = SlotDisplayContext.fromLevel(level);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       ClientRecipeBook recipeBook = player.getRecipeBook();
       for (RecipeCollection collection : recipeBook.getCollections()) {
          CraftableStatus status = CraftableStatus.ANY;
@@ -150,9 +150,9 @@ public class AutoCraftModule extends Module {
    }
 
    private void cacheRecipeDisplays() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       ContextMap displayContext = SlotDisplayContext.fromLevel(level);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       ClientRecipeBook recipeBook = player.getRecipeBook();
       for (RecipeCollection collection : recipeBook.getCollections()) {
          CraftableStatus status = CraftableStatus.ANY;
@@ -171,13 +171,13 @@ public class AutoCraftModule extends Module {
    }
 
    private ObjectPair findCraftingTable() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 capturedEyes = player.getEyePosition();
       float capturedRange = this.rangeSetting.getValue();
       boolean searchFlag = true;
 
       for (BlockPos position : WorldUtils.collectSphereBlocks(capturedEyes, capturedRange, searchFlag)) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          BlockState capturedState = level.getBlockState(position);
          Block craftingTable = Blocks.CRAFTING_TABLE;
          if (!capturedState.is(craftingTable)) {
@@ -229,15 +229,15 @@ public class AutoCraftModule extends Module {
       if (wasOpen) {
          return;
       }
-      ClientRecipeBook stateBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
+      ClientRecipeBook stateBook = ClientAccess.mc().player.getRecipeBook();
       RecipeBookType stateType = RecipeBookType.CRAFTING;
       if (!stateBook.isOpen(stateType)) {
          return;
       }
-      ClientRecipeBook closeBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
+      ClientRecipeBook closeBook = ClientAccess.mc().player.getRecipeBook();
       RecipeBookType closeType = RecipeBookType.CRAFTING;
       closeBook.setOpen(closeType, false);
-      ClientRecipeBook filterBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
+      ClientRecipeBook filterBook = ClientAccess.mc().player.getRecipeBook();
       RecipeBookType filterType = RecipeBookType.CRAFTING;
       boolean filtering = filterBook.isFiltering(filterType);
       PacketSender.send(new ServerboundRecipeBookChangeSettingsPacket(RecipeBookType.CRAFTING, false, filtering));
@@ -249,7 +249,7 @@ public class AutoCraftModule extends Module {
       }
 
       HashMap<Item, Integer> itemCounts = new HashMap<>();
-      NonNullList<Slot> slots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+      NonNullList<Slot> slots = ClientAccess.mc().player.containerMenu.slots;
       for (Slot slot : slots) {
          ItemStack stack = slot.getItem();
          itemCounts.compute(stack.getItem(), (item, previousCount) -> {
@@ -321,11 +321,11 @@ public class AutoCraftModule extends Module {
       }
       if (event.getNewScreen() instanceof CraftingScreen) {
          if (this.recipeBookWasOpen == null) {
-            ClientRecipeBook stateBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
+            ClientRecipeBook stateBook = ClientAccess.mc().player.getRecipeBook();
             RecipeBookType stateType = RecipeBookType.CRAFTING;
             this.recipeBookWasOpen = stateBook.isOpen(stateType);
          }
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          ClientRecipeBook capturedRecipeBook = player.getRecipeBook();
          boolean open = true;
          RecipeBookType recipeBookType = RecipeBookType.CRAFTING;
@@ -346,15 +346,15 @@ public class AutoCraftModule extends Module {
             byte width = 0;
 
             ((dev.tealaxdev.china.mixin.ScreenAccessor)capturedScreen)
-               .cnclient$init(ClientAccess.cnclientMinecraft, width, height);
+               .cnclient$init(ClientAccess.mc(), width, height);
 
             event.cancel();
             TaskScheduler closeScheduler = ClientContext.taskScheduler;
             Runnable closeCallback = () -> {
-               int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+               int containerId = ClientAccess.mc().player.containerMenu.containerId;
                ServerboundContainerClosePacket closePacket = new ServerboundContainerClosePacket(containerId);
                PacketSender.send(closePacket);
-               ClientAccess.cnclientMinecraft.player.containerMenu = ClientAccess.cnclientMinecraft.player
+               ClientAccess.mc().player.containerMenu = ClientAccess.mc().player
                   .inventoryMenu;
             };
             closeScheduler.scheduleRotationTask(closeCallback, 0);
@@ -365,14 +365,14 @@ public class AutoCraftModule extends Module {
    @EventHandler
    private void craftSelectedItems(LocalPlayerPreTickEvent event) {
       if (this.recipeBookWasOpen != null
-         && !(ClientAccess.cnclientMinecraft.screen instanceof CraftingScreen)
-         && !(ClientAccess.cnclientMinecraft.player.containerMenu instanceof CraftingMenu)) {
+         && !(ClientAccess.mc().screen instanceof CraftingScreen)
+         && !(ClientAccess.mc().player.containerMenu instanceof CraftingMenu)) {
          this.restoreRecipeBook();
       }
       RecipeDisplayEntry recipe = this.findCraftableRecipe();
       if (this.autoOpenSetting.getValue()) {
          if (this.openTimer.hasElapsed(500L)
-            && !(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)) {
+            && !(ClientAccess.mc().screen instanceof AbstractContainerScreen)) {
             ObjectPair craftingTable = this.findCraftingTable();
             if (craftingTable != null && (recipe != null || this.hasPotentialRecipe())) {
                if (this.rotateSetting.getValue()) {
@@ -380,7 +380,7 @@ public class AutoCraftModule extends Module {
 
                   float[] capturedAngles = RotationManager.getRotationsToPosition(
                      tableCenter);
-                  boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+                  boolean onGround = ClientAccess.mc().player.onGround();
 
                   PacketSender.sendRotation(capturedAngles, onGround);
                }
@@ -410,10 +410,10 @@ public class AutoCraftModule extends Module {
       if (recipe == null) {
          return;
       }
-      if (!(ClientAccess.cnclientMinecraft.player.containerMenu instanceof CraftingMenu)
+      if (!(ClientAccess.mc().player.containerMenu instanceof CraftingMenu)
          && !(this.inInventorySetting.getValue()
-            && ClientAccess.cnclientMinecraft.player.containerMenu == ClientAccess.cnclientMinecraft.player.inventoryMenu
-            && ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
+            && ClientAccess.mc().player.containerMenu == ClientAccess.mc().player.inventoryMenu
+            && ClientAccess.mc().screen instanceof InventoryScreen)) {
          return;
       }
       if ((this.itemsSetting.getValue()).isEmpty()) {
@@ -424,9 +424,9 @@ public class AutoCraftModule extends Module {
       if (!capturedCraftTimer.hasElapsed(delayMillis)) {
          return;
       }
-      AbstractContainerMenu craftingMenu = ClientAccess.cnclientMinecraft.player
+      AbstractContainerMenu craftingMenu = ClientAccess.mc().player
          .containerMenu;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       ContextMap displayContext = SlotDisplayContext.fromLevel(level);
 
       RecipeDisplay display = recipe.display();
@@ -442,7 +442,7 @@ public class AutoCraftModule extends Module {
                break;
             }
 
-            MultiPlayerGameMode capturedRecipeGameMode = ClientAccess.cnclientMinecraft.gameMode;
+            MultiPlayerGameMode capturedRecipeGameMode = ClientAccess.mc().gameMode;
             int capturedRecipeContainerId = craftingMenu.containerId;
 
             RecipeDisplayId capturedRecipeId = recipe.id();
@@ -451,7 +451,7 @@ public class AutoCraftModule extends Module {
             capturedRecipeGameMode.handlePlaceRecipe(capturedRecipeContainerId, capturedRecipeId, placeAll);
          }
       } else {
-         boolean inventoryCrafting = craftingMenu == ClientAccess.cnclientMinecraft.player.inventoryMenu;
+         boolean inventoryCrafting = craftingMenu == ClientAccess.mc().player.inventoryMenu;
          int gunpowderSlot = -1;
          int paperSlot = -1;
          int gunpowderUnits = 0;
@@ -589,7 +589,7 @@ public class AutoCraftModule extends Module {
 
    private int countInventoryItems(Item item) {
       int inventoryCount = 0;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       NonNullList<ItemStack> inventoryItems = player.getInventory().getNonEquipmentItems();
       for (ItemStack stack : inventoryItems) {
          if (stack.is(item)) {
@@ -818,9 +818,9 @@ public class AutoCraftModule extends Module {
          return null;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       ContextMap displayContext = SlotDisplayContext.fromLevel(level);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       ClientRecipeBook recipeBook = player.getRecipeBook();
       for (RecipeCollection collection : recipeBook.getCollections()) {
          CraftableStatus status = CraftableStatus.ANY;
@@ -843,9 +843,9 @@ public class AutoCraftModule extends Module {
    }
 
    private void cacheRecipeDisplays() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       ContextMap displayContext = SlotDisplayContext.fromLevel(level);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       ClientRecipeBook recipeBook = player.getRecipeBook();
       for (RecipeCollection collection : recipeBook.getCollections()) {
          CraftableStatus status = CraftableStatus.ANY;
@@ -864,13 +864,13 @@ public class AutoCraftModule extends Module {
    }
 
    private ObjectPair findCraftingTable() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 capturedEyes = player.getEyePosition();
       float capturedRange = this.rangeSetting.getValue();
       boolean searchFlag = true;
 
       for (BlockPos position : WorldUtils.collectSphereBlocks(capturedEyes, capturedRange, searchFlag)) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          BlockState capturedState = level.getBlockState(position);
          Block craftingTable = Blocks.CRAFTING_TABLE;
          if (!capturedState.is(craftingTable)) {
@@ -922,15 +922,15 @@ public class AutoCraftModule extends Module {
       if (wasOpen) {
          return;
       }
-      ClientRecipeBook stateBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
+      ClientRecipeBook stateBook = ClientAccess.mc().player.getRecipeBook();
       RecipeBookType stateType = RecipeBookType.CRAFTING;
       if (!stateBook.isOpen(stateType)) {
          return;
       }
-      ClientRecipeBook closeBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
+      ClientRecipeBook closeBook = ClientAccess.mc().player.getRecipeBook();
       RecipeBookType closeType = RecipeBookType.CRAFTING;
       closeBook.setOpen(closeType, false);
-      ClientRecipeBook filterBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
+      ClientRecipeBook filterBook = ClientAccess.mc().player.getRecipeBook();
       RecipeBookType filterType = RecipeBookType.CRAFTING;
       boolean filtering = filterBook.isFiltering(filterType);
       PacketSender.send(new ServerboundRecipeBookChangeSettingsPacket(RecipeBookType.CRAFTING, false, filtering));
@@ -942,7 +942,7 @@ public class AutoCraftModule extends Module {
       }
 
       HashMap<Item, Integer> itemCounts = new HashMap<>();
-      NonNullList<Slot> slots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+      NonNullList<Slot> slots = ClientAccess.mc().player.containerMenu.slots;
       for (Slot slot : slots) {
          ItemStack stack = slot.getItem();
          itemCounts.compute(stack.getItem(), (item, previousCount) -> {
@@ -1014,11 +1014,11 @@ public class AutoCraftModule extends Module {
       }
       if (event.getNewScreen() instanceof CraftingScreen) {
          if (this.recipeBookWasOpen == null) {
-            ClientRecipeBook stateBook = ClientAccess.cnclientMinecraft.player.getRecipeBook();
+            ClientRecipeBook stateBook = ClientAccess.mc().player.getRecipeBook();
             RecipeBookType stateType = RecipeBookType.CRAFTING;
             this.recipeBookWasOpen = stateBook.isOpen(stateType);
          }
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          ClientRecipeBook capturedRecipeBook = player.getRecipeBook();
          boolean open = true;
          RecipeBookType recipeBookType = RecipeBookType.CRAFTING;
@@ -1043,10 +1043,10 @@ public class AutoCraftModule extends Module {
             event.cancel();
             TaskScheduler closeScheduler = ClientContext.taskScheduler;
             Runnable closeCallback = () -> {
-               int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+               int containerId = ClientAccess.mc().player.containerMenu.containerId;
                ServerboundContainerClosePacket closePacket = new ServerboundContainerClosePacket(containerId);
                PacketSender.send(closePacket);
-               ClientAccess.cnclientMinecraft.player.containerMenu = ClientAccess.cnclientMinecraft.player
+               ClientAccess.mc().player.containerMenu = ClientAccess.mc().player
                   .inventoryMenu;
             };
             closeScheduler.scheduleRotationTask(closeCallback, 0);
@@ -1057,14 +1057,14 @@ public class AutoCraftModule extends Module {
    @EventHandler
    private void craftSelectedItems(LocalPlayerPreTickEvent event) {
       if (this.recipeBookWasOpen != null
-         && !(ClientAccess.cnclientMinecraft.screen instanceof CraftingScreen)
-         && !(ClientAccess.cnclientMinecraft.player.containerMenu instanceof CraftingMenu)) {
+         && !(ClientAccess.mc().screen instanceof CraftingScreen)
+         && !(ClientAccess.mc().player.containerMenu instanceof CraftingMenu)) {
          this.restoreRecipeBook();
       }
       RecipeDisplayEntry recipe = this.findCraftableRecipe();
       if (this.autoOpenSetting.getValue()) {
          if (this.openTimer.hasElapsed(500L)
-            && !(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)) {
+            && !(ClientAccess.mc().screen instanceof AbstractContainerScreen)) {
             ObjectPair craftingTable = this.findCraftingTable();
             if (craftingTable != null && (recipe != null || this.hasPotentialRecipe())) {
                if (this.rotateSetting.getValue()) {
@@ -1072,7 +1072,7 @@ public class AutoCraftModule extends Module {
 
                   float[] capturedAngles = RotationManager.getRotationsToPosition(
                      tableCenter);
-                  boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+                  boolean onGround = ClientAccess.mc().player.onGround();
 
                   PacketSender.sendRotation(capturedAngles, onGround);
                }
@@ -1102,10 +1102,10 @@ public class AutoCraftModule extends Module {
       if (recipe == null) {
          return;
       }
-      if (!(ClientAccess.cnclientMinecraft.player.containerMenu instanceof CraftingMenu)
+      if (!(ClientAccess.mc().player.containerMenu instanceof CraftingMenu)
          && !(this.inInventorySetting.getValue()
-            && ClientAccess.cnclientMinecraft.player.containerMenu == ClientAccess.cnclientMinecraft.player.inventoryMenu
-            && ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
+            && ClientAccess.mc().player.containerMenu == ClientAccess.mc().player.inventoryMenu
+            && ClientAccess.mc().screen instanceof InventoryScreen)) {
          return;
       }
       if ((this.itemsSetting.getValue()).isEmpty()) {
@@ -1116,9 +1116,9 @@ public class AutoCraftModule extends Module {
       if (!capturedCraftTimer.hasElapsed(delayMillis)) {
          return;
       }
-      AbstractContainerMenu craftingMenu = ClientAccess.cnclientMinecraft.player
+      AbstractContainerMenu craftingMenu = ClientAccess.mc().player
          .containerMenu;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       ContextMap displayContext = SlotDisplayContext.fromLevel(level);
 
       RecipeDisplay display = recipe.display();
@@ -1134,7 +1134,7 @@ public class AutoCraftModule extends Module {
                break;
             }
 
-            MultiPlayerGameMode capturedRecipeGameMode = ClientAccess.cnclientMinecraft.gameMode;
+            MultiPlayerGameMode capturedRecipeGameMode = ClientAccess.mc().gameMode;
             int capturedRecipeContainerId = craftingMenu.containerId;
 
             RecipeDisplayId capturedRecipeId = recipe.id();
@@ -1143,7 +1143,7 @@ public class AutoCraftModule extends Module {
             capturedRecipeGameMode.handlePlaceRecipe(capturedRecipeContainerId, capturedRecipeId, placeAll);
          }
       } else {
-         boolean inventoryCrafting = craftingMenu == ClientAccess.cnclientMinecraft.player.inventoryMenu;
+         boolean inventoryCrafting = craftingMenu == ClientAccess.mc().player.inventoryMenu;
          int gunpowderSlot = -1;
          int paperSlot = -1;
          int gunpowderUnits = 0;
@@ -1302,7 +1302,7 @@ public class AutoCraftModule extends Module {
 
    private int countInventoryItems(Item item) {
       int inventoryCount = 0;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       NonNullList<ItemStack> inventoryItems = player.getInventory().getNonEquipmentItems();
       for (ItemStack stack : inventoryItems) {
          if (stack.is(item)) {

@@ -72,10 +72,10 @@ public final class FontRenderer implements ClientAccess {
          && this.renderer != null) {
          return this.getRenderer().getHeight() - 1;
       } else {
-         if (ClientAccess.cnclientMinecraft.font == null) {
+         if (ClientAccess.mc().font == null) {
             return 9;
          }
-         java.util.Objects.requireNonNull(ClientAccess.cnclientMinecraft.font);
+         java.util.Objects.requireNonNull(ClientAccess.mc().font);
          return 9;
       }
    }
@@ -137,7 +137,7 @@ public final class FontRenderer implements ClientAccess {
       return FontsModule.INSTANCE.isToggled()
             && this.renderer != null
          ? this.getRenderer().getWidth(text)
-         : (ClientAccess.cnclientMinecraft.font == null ? 0.0F : ClientAccess.cnclientMinecraft.font.width(text));
+         : (ClientAccess.mc().font == null ? 0.0F : ClientAccess.mc().font.width(text));
    }
 
    public static String capitalize(Object value) {
@@ -216,7 +216,7 @@ public final class FontRenderer implements ClientAccess {
             );
       } else {
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.font
+         ClientAccess.mc().font
             .drawInBatch(
                text,
                (int)x,
@@ -261,7 +261,7 @@ public final class FontRenderer implements ClientAccess {
             );
       } else {
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.font
+         ClientAccess.mc().font
             .drawInBatch(
                text,
                (int)x,
@@ -296,10 +296,10 @@ public final class FontRenderer implements ClientAccess {
    public static void drawVanillaText(
       PoseStack poses, Component text, float x, float y, int argb, boolean shadow, DisplayMode displayMode
    ) {
-      if (ARGB.alpha(argb) == 0 || ClientAccess.cnclientMinecraft.font == null) {
+      if (ARGB.alpha(argb) == 0 || ClientAccess.mc().font == null) {
          return;
       }
-      ClientAccess.cnclientMinecraft.font
+      ClientAccess.mc().font
          .drawInBatch(
             text,
             (int)x,

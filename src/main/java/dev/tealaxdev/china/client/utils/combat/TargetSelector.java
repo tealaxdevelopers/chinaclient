@@ -46,7 +46,7 @@ public final class TargetSelector implements ClientAccess {
       // Resolve the local player at compare time: the constructor can run while
       // no world is joined, and the player instance changes on respawn.
       this.comparator = (first, second) -> {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return 0;
          }
@@ -56,8 +56,8 @@ public final class TargetSelector implements ClientAccess {
 
    public Entity select() {
       Entity selected = null;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      if (level == null || ClientAccess.cnclientMinecraft.player == null) {
+      ClientLevel level = ClientAccess.mc().level;
+      if (level == null || ClientAccess.mc().player == null) {
          return null;
       }
 

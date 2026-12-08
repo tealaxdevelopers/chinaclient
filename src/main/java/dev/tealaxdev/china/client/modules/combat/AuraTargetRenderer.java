@@ -72,7 +72,7 @@ final class AuraTargetRenderer implements ClientAccess {
 
       float radius = Math.min(((float)(horizontalSize / 2.0D)), 4.0F);
 
-      Camera camera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+      Camera camera = ClientAccess.mc().getEntityRenderDispatcher().camera;
       Vec3 cameraPosition = camera.position();
       Vec3 bottomCenter = bounds.getBottomCenter();
       Vec3 relativeCenter = bottomCenter.subtract(cameraPosition);

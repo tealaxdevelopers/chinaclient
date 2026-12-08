@@ -21,7 +21,7 @@ public final class ServerAddressUtils {
       String address = null;
 
       try {
-         ClientPacketListener packetListener = ClientAccess.cnclientMinecraft.getConnection();
+         ClientPacketListener packetListener = ClientAccess.mc().getConnection();
          Connection connection = packetListener.getConnection();
          SocketAddress remoteAddress = connection.getRemoteAddress();
          if (remoteAddress instanceof InetSocketAddress inetAddress) {
@@ -46,7 +46,7 @@ public final class ServerAddressUtils {
    }
 
    public static String getCurrentServerHost() {
-      ServerData server = ClientAccess.cnclientMinecraft.getCurrentServer();
+      ServerData server = ClientAccess.mc().getCurrentServer();
       if (server != null && server.ip != null) {
          return server.ip.toLowerCase(Locale.ROOT);
       }

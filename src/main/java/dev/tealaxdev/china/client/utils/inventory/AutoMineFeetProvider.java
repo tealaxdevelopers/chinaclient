@@ -65,13 +65,13 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
          }
       }
 
-      AABB boundsSnapshot = ClientAccess.cnclientMinecraft.player.getBoundingBox();
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      AABB boundsSnapshot = ClientAccess.mc().player.getBoundingBox();
+      double playerY = ClientAccess.mc().player.getY();
       AABB insetBounds = boundsSnapshot.setMaxY(playerY).deflate(0.0, -1.0D, 0.0);
 
       List<BlockPos> occupiedPositions = BlockPos.betweenClosedStream(insetBounds)
          .map(BlockPos::immutable).filter(occupiedPosition -> {
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            ClientLevel level = ClientAccess.mc().level;
 
             return level.getBlockState(occupiedPosition).getBlock().getExplosionResistance() >= 6e+02F;
          }).toList();
@@ -96,7 +96,7 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
       double targetY = target.getY();
       AABB footBounds = targetBounds.setMaxY(targetY);
       return BlockPos.betweenClosedStream(footBounds).map(BlockPos::immutable).allMatch(position -> {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          BlockState state = level.getBlockState(position);
          Block bedrock = Blocks.BEDROCK;
          return state.is(bedrock);
@@ -129,7 +129,7 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
    private void refreshProtectedPositions() {
       this.protectedPositions.clear();
       boolean movementMode = RotationManager.isMovementSyncEnabled();
-      LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerSnapshot = ClientAccess.mc().player;
 
       Iterator<BlockPos> occupiedIterator = PlayerStateUtils.getSurroundPositions(playerSnapshot).iterator();
 
@@ -144,9 +144,9 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
       }
 
       if (!movementMode) {
-         double playerHeight = ClientAccess.cnclientMinecraft.player.getBoundingBox().getYsize();
+         double playerHeight = ClientAccess.mc().player.getBoundingBox().getYsize();
          int upperOffset = (int)Math.ceil(playerHeight);
-         LocalPlayer upperPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer upperPlayer = ClientAccess.mc().player;
          Stream<BlockPos> upperPositions = PlayerStateUtils.getOccupiedBlockPositions(upperPlayer).stream().map((Function<BlockPos, BlockPos>)position -> {
                return position.above(upperOffset);
             });
@@ -196,7 +196,7 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
       net.minecraft.world.phys.Vec3 targetCoordinates = target.position();
       BlockPos targetPosition = BlockPos.containing(targetCoordinates);
       ArrayList<BlockPos> footPositions = new ArrayList<>(PlayerStateUtils.getSurroundPositions(target));
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Block baseBlock = level.getBlockState(targetPosition).getBlock();
       boolean suppressPreviousSelection = baseBlock.getExplosionResistance() >= 6e+02F && baseBlock != Blocks.AIR;
       if (this.autoMine.miningTracker.hasRecentDelayElapsed(500L)) {
@@ -232,20 +232,20 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
          && fishPriority;
 
       BlockPos selfPosition = PlayerStateUtils.getLocalRoundedBlockPosition();
-      LocalPlayer selfPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer selfPlayer = ClientAccess.mc().player;
       int selfOccupiedCount = PlayerStateUtils.getOccupiedBlockPositions(selfPlayer).size();
       BlockPos primaryPosition = null;
       BlockPos secondaryPosition = null;
       boolean primaryIsCurrentMining = false;
       footPositions.sort(Comparator.comparing((Function<BlockPos, Double>)position -> {
-               AABB boundsSnapshot = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+               AABB boundsSnapshot = ClientAccess.mc().player.getBoundingBox();
                AABB blockBounds = new AABB(position);
 
                if (boundsSnapshot.intersects(blockBounds)) {
                   return 9999.0D;
                }
 
-               LocalPlayer occupiedPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer occupiedPlayerSnapshot = ClientAccess.mc().player;
 
                if (PlayerStateUtils.getSurroundPositions(occupiedPlayerSnapshot).contains(position)) {
                   return 999.0D;
@@ -267,7 +267,7 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
                   }
                }
 
-               net.minecraft.world.phys.Vec3 distancePosition = ClientAccess.cnclientMinecraft.player.position();
+               net.minecraft.world.phys.Vec3 distancePosition = ClientAccess.mc().player.position();
 
                double distanceScore = position.distToCenterSqr(distancePosition);
                if (!hasCrystalBase) {

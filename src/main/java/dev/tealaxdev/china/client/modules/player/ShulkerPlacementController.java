@@ -26,16 +26,16 @@ public class ShulkerPlacementController extends ChestStealerController {
    }
 
    public void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       InteractionHand hand = event.getHand();
       ItemStack heldStack = player.getItemInHand(hand);
       TagKey shulkerTag = ItemTags.SHULKER_BOXES;
       if (heldStack.is(shulkerTag)) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          BlockPos clickedPosition = event.getHitResult().getBlockPos();
          Block clickedBlock = level.getBlockState(clickedPosition).getBlock();
          if (BlockInteractionUtils.isInteractiveBlock(clickedBlock)) {
-            LocalPlayer sneakingPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer sneakingPlayer = ClientAccess.mc().player;
             if (!sneakingPlayer.isShiftKeyDown()) {
                return;
             }

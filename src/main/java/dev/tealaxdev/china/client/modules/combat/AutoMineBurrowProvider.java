@@ -49,7 +49,7 @@ public final class AutoMineBurrowProvider extends AutoMineProviderBase {
             .map(BlockPos::immutable)
             .filter(this::canMinePosition)
             .filter(position -> {
-               BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+               BlockState state = ClientAccess.mc().level.getBlockState(position);
 
                Block block = state.getBlock();
 

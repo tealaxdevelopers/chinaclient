@@ -164,7 +164,7 @@ public class AnchorAuraModule extends Module {
    }
 
    private ScanSnapshot createScanSnapshot() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return new ScanSnapshot(
          player.getEyePosition(),
          player.getX(),
@@ -238,17 +238,17 @@ public class AnchorAuraModule extends Module {
          return true;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isSleeping()) {
+      if (ClientAccess.mc().player.isSleeping()) {
          return true;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+      if (ClientAccess.mc().player.isUsingItem()) {
          if (this.eatingSetting.getValue()) {
             return true;
          }
       }
 
-      if (ClientAccess.cnclientMinecraft.gameMode.isDestroying()) {
+      if (ClientAccess.mc().gameMode.isDestroying()) {
          if (this.miningSetting.getValue()) {
             return true;
          }
@@ -383,11 +383,11 @@ public class AnchorAuraModule extends Module {
 
       boolean existingAnchor = this.isAnchorBlock(position);
       Vec3 selfCenter = Vec3.atCenterOf(position);
-      LocalPlayer selfPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer selfPlayerSnapshot = ClientAccess.mc().player;
 
       AABB selfBoundsSnapshot = snapshot != null
          ? snapshot.selfBounds()
-         : ClientAccess.cnclientMinecraft.player.getBoundingBox();
+         : ClientAccess.mc().player.getBoundingBox();
 
       BlockPos selfIgnoredSnapshot = this.isAnchorBlock(position)
          ? position
@@ -457,7 +457,7 @@ public class AnchorAuraModule extends Module {
    }
 
    boolean isAnchorBlock(BlockPos position) {
-      BlockState stateSnapshot = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      BlockState stateSnapshot = ClientAccess.mc().level.getBlockState(position);
       Block anchorBlock = Blocks.RESPAWN_ANCHOR;
       return stateSnapshot.is(anchorBlock);
    }
@@ -477,14 +477,14 @@ public class AnchorAuraModule extends Module {
       Optional<Vec3> selectedSample = samples.stream()
          .filter(sample -> {
             if (!WorldUtils.canSeeFromEyes(sample)) {
-               double sampleDistance = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(sample);
+               double sampleDistance = ClientAccess.mc().player.getEyePosition().distanceTo(sample);
                Float wallRange = this.wallRangeSetting.getValue();
                return sampleDistance <= wallRange.floatValue();
             }
             return true;
          })
          .min(Comparator.comparing((Vec3 sample) -> {
-            return ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(sample);
+            return ClientAccess.mc().player.getEyePosition().distanceTo(sample);
          }));
       Vec3 fallbackCenter = position.getCenter();
       return selectedSample.orElse(fallbackCenter);
@@ -507,13 +507,13 @@ public class AnchorAuraModule extends Module {
          return true;
       }
 
-      Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
       Vec3 center = position.getCenter();
       if (eyeSnapshot.distanceTo(center) > placementRange) {
          return true;
       }
 
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      BlockState state = ClientAccess.mc().level.getBlockState(position);
       if (state.isAir()) {
          boolean hasSupport = false;
          if (this.selectSupportDirection(position) != null) {
@@ -541,7 +541,7 @@ public class AnchorAuraModule extends Module {
          return;
       }
       if (!(this.isAnchorBlock(position))) {
-         int originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+         int originalSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
          Item anchorItemSnapshot = Items.RESPAWN_ANCHOR;
          int anchorSlot = InventoryUtils.findHotbarSlot(anchorItemSnapshot);
          InventoryUtils.SwapSlot alternativeSlot = null;
@@ -564,7 +564,7 @@ public class AnchorAuraModule extends Module {
                rotationSnapshot.requestRotation(RotationManager.getRotationsToFace(center, direction), 100);
             }
 
-            ItemStack mainStackSnapshot = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+            ItemStack mainStackSnapshot = ClientAccess.mc().player.getMainHandItem();
             Item anchorBlockItem = Items.RESPAWN_ANCHOR;
             boolean selectedSwap = !mainStackSnapshot.is(anchorBlockItem);
             if (selectedSwap) {
@@ -701,7 +701,7 @@ public class AnchorAuraModule extends Module {
                if (direction == null) {
                   MutableBlockPos fluidPosition = scanPosition;
 
-                  FluidState fluid = ClientAccess.cnclientMinecraft.level.getFluidState(fluidPosition);
+                  FluidState fluid = ClientAccess.mc().level.getFluidState(fluidPosition);
                   if (!fluid.isEmpty()) {
                      if (this.liquidPlaceSetting.getValue()) {
                         direction = Direction.DOWN;
@@ -833,9 +833,9 @@ public class AnchorAuraModule extends Module {
                   BlockPos position = placement.base();
                   this.damageRenderer.showDamage(position, placement.targetDamage().damage());
 
-                  BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+                  BlockState state = ClientAccess.mc().level.getBlockState(position);
 
-                  int originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+                  int originalSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
                   Block anchorBlock = Blocks.RESPAWN_ANCHOR;
                   if (state.is(anchorBlock)) {
                      Direction direction = this.selectSupportDirection(position);
@@ -876,7 +876,7 @@ public class AnchorAuraModule extends Module {
                      this.actionTimer.reset();
 
                      if (this.inhibitSetting.getValue()) {
-                        ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
+                        ClientLevel levelSnapshot = ClientAccess.mc().level;
                         Block airBlock = Blocks.AIR;
                         BlockState airState = airBlock.defaultBlockState();
                         levelSnapshot.setBlockAndUpdate(position, airState);

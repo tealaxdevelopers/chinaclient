@@ -13,7 +13,7 @@ public final class VanillaSpeedHandler extends SpeedModeHandler {
    @Override
    public void onMove(LocalPlayerMoveEvent event) {
       if (this.speedModule.shouldPauseInBlocks() || this.speedModule.shouldPauseInLiquid()
-         || ClientAccess.cnclientMinecraft.player.isFallFlying() || this.speedModule.shouldYieldToObstaclePasser()) {
+         || ClientAccess.mc().player.isFallFlying() || this.speedModule.shouldYieldToObstaclePasser()) {
          return;
       }
       double speed = this.speedModule.speedSetting.getValue();

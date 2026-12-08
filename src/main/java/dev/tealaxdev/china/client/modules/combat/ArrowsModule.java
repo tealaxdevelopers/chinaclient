@@ -79,7 +79,7 @@ public class ArrowsModule extends Module {
    }
 
    private void interceptProjectileUse(CancellableEvent event, InteractionHand hand) {
-      if (ClientAccess.cnclientMinecraft.player.getItemInHand(hand).getItem() instanceof ProjectileWeaponItem) {
+      if (ClientAccess.mc().player.getItemInHand(hand).getItem() instanceof ProjectileWeaponItem) {
          if (this.allowNextProjectileUse) {
             this.allowNextProjectileUse = false;
          } else {
@@ -106,13 +106,13 @@ public class ArrowsModule extends Module {
    private void onMultiPlayerGameModeReleaseUsingItemEvent(
       MultiPlayerGameModeReleaseUsingItemEvent event
    ) {
-      InteractionHand hand = ClientAccess.cnclientMinecraft.player.getUsedItemHand();
+      InteractionHand hand = ClientAccess.mc().player.getUsedItemHand();
 
       Player target = this.findEffectTarget();
 
-      if (ClientAccess.cnclientMinecraft.player.getItemInHand(hand).getItem() instanceof ProjectileWeaponItem) {
+      if (ClientAccess.mc().player.getItemInHand(hand).getItem() instanceof ProjectileWeaponItem) {
          if (target == null || this.selectedArrowSlot != -1
-            && this.scoreArrow(ClientAccess.cnclientMinecraft.player.getInventory().getItem(this.selectedArrowSlot), target) > 0) {
+            && this.scoreArrow(ClientAccess.mc().player.getInventory().getItem(this.selectedArrowSlot), target) > 0) {
             this.rememberReleasedEffects();
 
             if (!this.beforePullSetting.getValue()) {
@@ -122,7 +122,7 @@ public class ArrowsModule extends Module {
             return;
          }
 
-         int previousHotbarSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+         int previousHotbarSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
          int temporarySlotIndex = previousHotbarSlot + 1;
 
          temporarySlotIndex %= 9;
@@ -141,7 +141,7 @@ public class ArrowsModule extends Module {
    private int scoreArrow(ItemStack stack, Player player) {
       if (stack.getItem() instanceof ArrowItem && player != null) {
          Potion potion = PotionUtils.getPotion(stack);
-         boolean beneficialTarget = player == ClientAccess.cnclientMinecraft.player
+         boolean beneficialTarget = player == ClientAccess.mc().player
             || ClientContext.socialRegistry.isFriendPlayer(player);
          int score = 0;
          if (potion.getEffects().isEmpty()) {
@@ -198,7 +198,7 @@ public class ArrowsModule extends Module {
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
       Player target = this.findEffectTarget();
       if (target == null) {
-         target = ClientAccess.cnclientMinecraft.player;
+         target = ClientAccess.mc().player;
       }
 
       this.recentEffectTimes.entrySet().removeIf(entry -> {
@@ -210,8 +210,8 @@ public class ArrowsModule extends Module {
       });
       int bestScore = -1;
       int bestSlot = -1;
-      for (int slot = 0; slot < ClientAccess.cnclientMinecraft.player.getInventory().getContainerSize(); slot++) {
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot);
+      for (int slot = 0; slot < ClientAccess.mc().player.getInventory().getContainerSize(); slot++) {
+         ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
          Player effectTarget = target;
          int score = this.scoreArrow(stack, effectTarget);
          if (score >= 0 && score > bestScore) {
@@ -222,7 +222,7 @@ public class ArrowsModule extends Module {
 
       this.selectedArrowSlot = bestSlot;
       if (this.selectedArrowSlot != -1) {
-         ItemStack selectedStackSnapshot = ClientAccess.cnclientMinecraft.player.getInventory().getItem(this.selectedArrowSlot);
+         ItemStack selectedStackSnapshot = ClientAccess.mc().player.getInventory().getItem(this.selectedArrowSlot);
 
          this.selectedArrowPotion = PotionUtils.getPotion(
             selectedStackSnapshot
@@ -256,8 +256,8 @@ public class ArrowsModule extends Module {
          return;
       }
 
-      ItemStack arrowStackSnapshot = ClientAccess.cnclientMinecraft.player.getInventory().getItem(this.selectedArrowSlot);
-      LocalPlayer effectTarget = ClientAccess.cnclientMinecraft.player;
+      ItemStack arrowStackSnapshot = ClientAccess.mc().player.getInventory().getItem(this.selectedArrowSlot);
+      LocalPlayer effectTarget = ClientAccess.mc().player;
       if (this.scoreArrow(arrowStackSnapshot, effectTarget) <= 0) {
          this.disable();
          return;
@@ -276,7 +276,7 @@ public class ArrowsModule extends Module {
             Item bowItem = Items.BOW;
 
             if (InventoryUtils.findHotbarSlot(bowItem) != -1) {
-               if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+               if (!ClientAccess.mc().player.isUsingItem()) {
                   return true;
                }
 
@@ -309,32 +309,32 @@ public class ArrowsModule extends Module {
    }
 
    private void clearItemUseCooldown() {
-      ((MinecraftAccessor)ClientAccess.cnclientMinecraft).setItemUseCooldown(0);
+      ((MinecraftAccessor)ClientAccess.mc()).setItemUseCooldown(0);
    }
 
    private void startAutoShot() {
-      int previousHotbarSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int previousHotbarSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       Item bowItem = Items.BOW;
 
       int bowSlot = InventoryUtils.findHotbarSlot(bowItem);
       RotationManager rotationManagerSnapshot = ClientContext.rotationManager;
 
       float[] rotationArray = new float[2];
-      LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer yawPlayer = ClientAccess.mc().player;
       rotationArray[0] = yawPlayer.getYRot();
 
       rotationArray[1] = -MathConstants.NINETY_DEGREES;
 
       rotationManagerSnapshot.requestRotation(rotationArray, 999);
       if (bowSlot != -1) {
-         if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) {
-            float previousPitch = ClientAccess.cnclientMinecraft.player.getXRot();
+         if (!ClientAccess.mc().player.isUsingItem()) {
+            float previousPitch = ClientAccess.mc().player.getXRot();
 
             InventoryUtils.selectHotbarSlot(bowSlot);
 
-            ClientAccess.cnclientMinecraft.player.setXRot(-MathConstants.NINETY_DEGREES);
-            MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-            LocalPlayer usePlayer = ClientAccess.cnclientMinecraft.player;
+            ClientAccess.mc().player.setXRot(-MathConstants.NINETY_DEGREES);
+            MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+            LocalPlayer usePlayer = ClientAccess.mc().player;
             InteractionHand useHand = InteractionHand.MAIN_HAND;
             boolean useStarted = false;
             try {
@@ -351,7 +351,7 @@ public class ArrowsModule extends Module {
                autoShotInProgress.set(true);
                TaskScheduler scheduler = ClientContext.taskScheduler;
                Runnable releaseShot = () -> {
-                  ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(ClientAccess.cnclientMinecraft.player);
+                  ClientAccess.mc().gameMode.releaseUsingItem(ClientAccess.mc().player);
 
                   InventoryUtils.selectHotbarSlot(previousHotbarSlot);
                   TaskScheduler finishScheduler = ClientContext.taskScheduler;
@@ -370,28 +370,28 @@ public class ArrowsModule extends Module {
 
    private Player findEffectTarget() {
       if (this.autoShootSetting.getValue()) {
-         return ClientAccess.cnclientMinecraft.player;
+         return ClientAccess.mc().player;
       }
 
-      float angleValue = ClientAccess.cnclientMinecraft.player.getXRot();
+      float angleValue = ClientAccess.mc().player.getXRot();
 
       if (angleValue < -85.0F) {
-         return ClientAccess.cnclientMinecraft.player;
+         return ClientAccess.mc().player;
       }
 
       AbstractClientPlayer bestPlayer = null;
 
       double bestAngleDistance = 3.4028234663852886e+38D;
 
-      Iterator<AbstractClientPlayer> players = ClientAccess.cnclientMinecraft.level.players().iterator();
+      Iterator<AbstractClientPlayer> players = ClientAccess.mc().level.players().iterator();
 
       while (players.hasNext()) {
          AbstractClientPlayer candidate = (AbstractClientPlayer)players.next();
-         if (ClientAccess.cnclientMinecraft.player != candidate) {
+         if (ClientAccess.mc().player != candidate) {
             if (!ClientContext.socialRegistry.isFriendPlayer(candidate)) {
                float[] rotations = RotationManager.getRotationsToEntity(candidate);
 
-               angleValue = ClientAccess.cnclientMinecraft.player.getYRot();
+               angleValue = ClientAccess.mc().player.getYRot();
                float targetYaw = rotations[0];
 
                angleValue = Mth.degreesDifferenceAbs(angleValue, targetYaw);
@@ -401,7 +401,7 @@ public class ArrowsModule extends Module {
 
                float yawDistance = angleValue - targetWidth * 0.5F;
 
-               angleValue = ClientAccess.cnclientMinecraft.player.getXRot();
+               angleValue = ClientAccess.mc().player.getXRot();
                float targetPitch = rotations[1];
 
                angleValue = Mth.degreesDifferenceAbs(angleValue, targetPitch);
@@ -437,8 +437,8 @@ public class ArrowsModule extends Module {
       if (!timerSnapshot.hasElapsed(50L)) {
          return;
       }
-      for (int slot = 0; slot < ClientAccess.cnclientMinecraft.player.getInventory().getContainerSize(); slot++) {
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot);
+      for (int slot = 0; slot < ClientAccess.mc().player.getInventory().getContainerSize(); slot++) {
+         ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
          if (!(stack.getItem() instanceof ArrowItem)) {
             continue;
          }

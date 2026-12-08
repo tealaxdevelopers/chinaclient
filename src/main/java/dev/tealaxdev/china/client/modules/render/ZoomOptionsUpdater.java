@@ -21,10 +21,10 @@ public class ZoomOptionsUpdater implements ClientAccess {
    private void onMinecraftRunTickEvent(MinecraftRunTickEvent event) {
       ZoomModule fovModule = this.zoomModule;
       int fov = fovModule.calculateFov();
-      OptionInstance fovOption = ClientAccess.cnclientMinecraft.options.fov();
+      OptionInstance fovOption = ClientAccess.mc().options.fov();
       Integer fovValue = fov;
       GameOptionsOverrides.forceSetOptionValue(fovOption, fovValue);
-      Options cameraOptions = ClientAccess.cnclientMinecraft.options;
+      Options cameraOptions = ClientAccess.mc().options;
       ZoomModule toggleModule = this.zoomModule;
       if (toggleModule.isToggled()) {
          Setting<Boolean> smoothCameraSetting = this.zoomModule.smoothCameraSetting;

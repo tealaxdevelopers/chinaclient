@@ -182,13 +182,13 @@ public class AutoArmorModule extends Module {
          }
       }
 
-      if (EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)) {
+      if (EntityUtils.hasCollisionBelow(ClientAccess.mc().player)) {
          return false;
       }
 
-      if (PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
          if (!PlayerStateUtils.isFallFlying()) {
-            if (ClientAccess.cnclientMinecraft.player.isInLava()) {
+            if (ClientAccess.mc().player.isInLava()) {
                if (!this.jumpToggleTimer.hasElapsed(200L)) {
                   return true;
                }
@@ -209,11 +209,11 @@ public class AutoArmorModule extends Module {
    }
 
    private void updateNearestAdultPiglinDistance() {
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
 
       double nearestDistance = Double.MAX_VALUE;
 
-      Iterator entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator entities = ClientAccess.mc().level.entitiesForRendering().iterator();
 
       while (entities.hasNext()) {
          Entity entity = (Entity)entities.next();
@@ -243,11 +243,11 @@ public class AutoArmorModule extends Module {
    }
 
    private void updateArmorSafetyState() {
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.mc().player.isFallFlying()) {
          this.lastGlideTimer.reset();
       }
 
-      double height = ClientAccess.cnclientMinecraft.player.getY();
+      double height = ClientAccess.mc().player.getY();
       boolean heightPredicate = WallsVelocityHandler.hasPlayerCollisionAtHeight(height);
       boolean previousSafety = this.previousSafetyPredicate;
       HoleManager holeManager = ClientContext.holeManager;
@@ -274,10 +274,10 @@ public class AutoArmorModule extends Module {
    }
 
    private boolean hasRelevantPlayerInRange() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (AbstractClientPlayer player : level.players()) {
-         if (player != ClientAccess.cnclientMinecraft.player) {
-            float distance = player.distanceTo(ClientAccess.cnclientMinecraft.player);
+         if (player != ClientAccess.mc().player) {
+            float distance = player.distanceTo(ClientAccess.mc().player);
             Float range = this.rangeSetting.getValue();
             if (distance <= range) {
                SocialRegistry socialRegistry = ClientContext.socialRegistry;
@@ -298,8 +298,8 @@ public class AutoArmorModule extends Module {
    }
 
    private static void updateJumpToggle(AutoArmorModule owner) {
-      KeyMapping jumpKey = ClientAccess.cnclientMinecraft.options.keyJump;
-      boolean jumpDown = jumpKey.isDown() && ClientAccess.cnclientMinecraft.screen == null;
+      KeyMapping jumpKey = ClientAccess.mc().options.keyJump;
+      boolean jumpDown = jumpKey.isDown() && ClientAccess.mc().screen == null;
 
       if (ClientContext.playerStateTracker.getGroundedTicks() > 1) {
          owner.jumpToggleActive = false;
@@ -327,7 +327,7 @@ public class AutoArmorModule extends Module {
          return;
       }
       this.updateArmorSafetyState();
-      Screen currentScreen = ClientAccess.cnclientMinecraft.screen;
+      Screen currentScreen = ClientAccess.mc().screen;
 
       if (!this.isArmorScreenAllowed(currentScreen)) return;
       if (this.helmetSetting.getValue().isGold() || isGoldenBootsEnabled(this)) {
@@ -365,7 +365,7 @@ public class AutoArmorModule extends Module {
    private List<ArmorSwapAction> collectArmorChanges() {
       List<ArmorSwapAction> armorChanges = new ArrayList<>();
       for (ArmorSlot armorKind : ArmorSlot.values()) {
-         Inventory equippedInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+         Inventory equippedInventory = ClientAccess.mc().player.getInventory();
          int equippedSlot = armorKind.getInventoryIndex();
          ItemStack equippedStack = equippedInventory.getItem(equippedSlot);
          ResourceKey bindingCurse = Enchantments.BINDING_CURSE;
@@ -387,7 +387,7 @@ public class AutoArmorModule extends Module {
                break;
             }
 
-            ItemStack candidateStack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(candidateSlot);
+            ItemStack candidateStack = ClientAccess.mc().player.getInventory().getItem(candidateSlot);
             double candidateScore = this.scoreArmor(candidateStack, armorKind);
             if (candidateScore > bestScore) {
                bestScore = candidateScore;
@@ -397,7 +397,7 @@ public class AutoArmorModule extends Module {
          }
       }
       if (this.shouldRemoveHelmet() && armorChanges.isEmpty()) {
-         Inventory helmetInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+         Inventory helmetInventory = ClientAccess.mc().player.getInventory();
          ArmorSlot helmetKind = ArmorSlot.HELMET;
          int helmetSlot = helmetKind.getInventoryIndex();
          ItemStack helmetStack = helmetInventory.getItem(helmetSlot);
@@ -594,12 +594,12 @@ public class AutoArmorModule extends Module {
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
       this.performArmorUpdates();
 
-      if (PlayerStateUtils.isWearingElytra(ClientAccess.cnclientMinecraft.player)) {
-         if (!ClientAccess.cnclientMinecraft.player.isFallFlying()) {
-            if (!EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isWearingElytra(ClientAccess.mc().player)) {
+         if (!ClientAccess.mc().player.isFallFlying()) {
+            if (!EntityUtils.hasCollisionBelow(ClientAccess.mc().player)) {
                if (!this.swapDelayTimer.hasElapsed(300L) && this.lastGlideTimer.hasElapsed(500L)) {
                   PacketSender.sendStartFallFlying();
-                  ClientAccess.cnclientMinecraft.player.startFallFlying();
+                  ClientAccess.mc().player.startFallFlying();
                   this.lastGlideTimer.reset();
                }
             }
@@ -617,7 +617,7 @@ public class AutoArmorModule extends Module {
                if (!InventoryStateManager.isClickRateLimited(ClientContext.inventoryStateManager)) {
                   if (event.getPreviousScreen() instanceof AbstractContainerScreen previousContainer) {
                      AbstractContainerMenu previousMenu = previousContainer.getMenu();
-                     if (previousMenu == ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+                     if (previousMenu == ClientAccess.mc().player.inventoryMenu) {
                         return;
                      }
                   }

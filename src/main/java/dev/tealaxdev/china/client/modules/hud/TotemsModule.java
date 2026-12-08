@@ -38,7 +38,7 @@ public class TotemsModule extends HudWidgetModule {
       if (this.lockSetting.getValue() && this.totemStack != null) {
          return;
       }
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
       if (!localPlayer.isSpectator()) {
          this.totemStack = new ItemStack(
             Items.TOTEM_OF_UNDYING,

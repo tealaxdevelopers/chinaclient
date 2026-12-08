@@ -47,7 +47,7 @@ public final class BlockStateUtils implements ClientAccess {
             return false;
          }
       }
-      BlockGetter collisionLevel = ClientAccess.cnclientMinecraft.level;
+      BlockGetter collisionLevel = ClientAccess.mc().level;
       BlockPos collisionPosition = BlockPos.ZERO;
       VoxelShape shape = state.getCollisionShape(collisionLevel, collisionPosition);
       if (shape.isEmpty()) {
@@ -62,12 +62,12 @@ public final class BlockStateUtils implements ClientAccess {
    }
 
    public static boolean isBlocking(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       return isBlocking(level.getBlockState(position));
    }
 
    public static boolean isBlockingExceptCarpet(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState state = level.getBlockState(position);
       return isBlocking(state) && !(state.getBlock() instanceof CarpetBlock);
    }

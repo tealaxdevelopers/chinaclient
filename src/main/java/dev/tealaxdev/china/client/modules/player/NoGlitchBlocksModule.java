@@ -28,7 +28,7 @@ public class NoGlitchBlocksModule extends Module {
    @EventHandler
    private void onMultiPlayerGameModeUseItemOnEvent(MultiPlayerGameModeUseItemOnEvent event) {
       InteractionHand interactionHand = event.getHand();
-      Item heldItem = ClientAccess.cnclientMinecraft.player.getItemInHand(interactionHand).getItem();
+      Item heldItem = ClientAccess.mc().player.getItemInHand(interactionHand).getItem();
       if ((this.placeSetting.getValue()) && heldItem instanceof BlockItem blockItem) {
          BlockPos clickedPos = event.getHitResult().getBlockPos();
          Direction clickedFace = event.getHitResult().getDirection();
@@ -38,7 +38,7 @@ public class NoGlitchBlocksModule extends Module {
             InteractionHand packetHand = event.getHand();
             BlockHitResult packetHit = event.getHitResult();
             PacketSender.sendUseItemOn(packetHand, packetHit);
-            LocalPlayer playerForSwing = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForSwing = ClientAccess.mc().player;
             InteractionHand swingHand = event.getHand();
             playerForSwing.swing(swingHand);
             event.cancel();

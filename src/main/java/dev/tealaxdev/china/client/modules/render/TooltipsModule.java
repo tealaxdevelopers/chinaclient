@@ -201,22 +201,22 @@ public class TooltipsModule extends Module {
             if (!containerItems.stream().allMatch(ItemStack::isEmpty)) {
                Boolean contentsEnabled = this.shulkerContentSetting.getValue();
                if (contentsEnabled) {
-                  var window = ClientAccess.cnclientMinecraft.getWindow();
-                  if (window != null && ClientAccess.cnclientMinecraft.player != null) {
+                  var window = ClientAccess.mc().getWindow();
+                  if (window != null && ClientAccess.mc().player != null) {
                      long windowHandle = window.handle();
 
                      if (GLFW.glfwGetMouseButton(windowHandle, GLFW.GLFW_MOUSE_BUTTON_MIDDLE) == GLFW.GLFW_PRESS) {
                         if (!(
                            event.getScreen() instanceof ShulkerPreviewScreen
                         )) {
-                           Minecraft capturedScreenClient = ClientAccess.cnclientMinecraft;
+                           Minecraft capturedScreenClient = ClientAccess.mc();
 
-                           Inventory menuInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+                           Inventory menuInventory = ClientAccess.mc().player.getInventory();
 
                            ShulkerBoxMenu previewMenu = new ShulkerBoxMenu(
                               1337, menuInventory, new SimpleContainer((ItemStack[])containerItems.toArray(new ItemStack[SHULKER_SLOT_COUNT]))
                            );
-                           Inventory previewInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+                           Inventory previewInventory = ClientAccess.mc().player.getInventory();
                            Component previewTitle = hoveredStack.getHoverName();
                            ShulkerPreviewScreen previewScreen = new ShulkerPreviewScreen(
                               previewMenu, previewInventory, previewTitle, event.getScreen()
@@ -333,7 +333,7 @@ public class TooltipsModule extends Module {
             Boolean serializedSizeEnabled = this.sizeSetting.getValue();
             if (serializedSizeEnabled) {
                CountingDataOutput counter = new CountingDataOutput();
-               Provider tooltipRegistries = ClientAccess.cnclientMinecraft.player.registryAccess();
+               Provider tooltipRegistries = ClientAccess.mc().player.registryAccess();
                NbtOps tooltipNbtOps = NbtOps.INSTANCE;
                RegistryOps registryOps = tooltipRegistries.createSerializationContext(tooltipNbtOps);
                Codec<ItemStack> itemCodec = ItemStack.CODEC;
@@ -391,7 +391,7 @@ public class TooltipsModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      Screen screen = ClientAccess.cnclientMinecraft.screen;
+      Screen screen = ClientAccess.mc().screen;
       if (!(screen instanceof AbstractContainerScreen) || ((AbstractContainerScreenAccessor)screen).cnclient$getFocusedSlot() == null) {
 
          this.setTooltipColor(null);
@@ -413,9 +413,9 @@ public class TooltipsModule extends Module {
    @EventHandler
    private void onMinecraftRunTickEvent(MinecraftRunTickEvent event) {
       if (this.inventorySnapshotDirty
-         && ClientAccess.cnclientMinecraft.player != null) {
+         && ClientAccess.mc().player != null) {
          this.inventoryContainerSnapshots.clear();
-         NonNullList<Slot> menuSlots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+         NonNullList<Slot> menuSlots = ClientAccess.mc().player.containerMenu.slots;
          Iterator<Slot> slots = menuSlots.iterator();
 
          while (slots.hasNext()) {
@@ -433,7 +433,7 @@ public class TooltipsModule extends Module {
    }
 
    private void readLegacyContainerItems(ItemStack stack, List<ItemStack> slots) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
 //#if MC_1_21_11
       if (player == null) {
          return;

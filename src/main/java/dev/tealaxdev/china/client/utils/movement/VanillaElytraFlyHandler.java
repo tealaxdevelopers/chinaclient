@@ -38,7 +38,7 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
       if (this.isWorldUnavailable()) {
          return 40.0F;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player.getXRot();
    }
 
@@ -60,7 +60,7 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
    private boolean isFlightActive() {
       return this.module.infDurabilitySetting.getValue().isDisabled()
          ? PlayerStateUtils.isFallFlying()
-         : this.module.isDurabilityBypassActive() && !PlayerStateUtils.isInWater(ClientAccess.cnclientMinecraft.player);
+         : this.module.isDurabilityBypassActive() && !PlayerStateUtils.isInWater(ClientAccess.mc().player);
    }
 
    private boolean isGrimAutoLaunchActive() {
@@ -77,17 +77,17 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
          this.targetPitch = this.computeInitialPitch();
       } else {
          if (antiCheatModule != null && antiCheatModule.is2b2tEnabled()) {
-            if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+            if (ClientAccess.mc().player.isUsingItem()) {
                return;
             }
          }
 
-         if (!EntityUtils.hasFirework(ClientAccess.cnclientMinecraft.player) || grimAutoLaunch) {
+         if (!EntityUtils.hasFirework(ClientAccess.mc().player) || grimAutoLaunch) {
             if (this.fireworkAction.isUsePending()) {
                this.fireworkAction.run();
             } else {
                if (!this.descendingPhase) {
-                  double fireworkHeight = ClientAccess.cnclientMinecraft.player.getY();
+                  double fireworkHeight = ClientAccess.mc().player.getY();
                   Integer fireworkMinimumValue = this.module.minYSetting.getValue();
                   int fireworkMinimumY = fireworkMinimumValue;
 
@@ -95,14 +95,14 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
                      <= fireworkMinimumY - 10) {
                      Boolean triggerFirework = this.module.useFireworkSetting.getValue();
                      if (triggerFirework) {
-                        if (ClientAccess.cnclientMinecraft.player.getDeltaMovement().y < 0.0) {
+                        if (ClientAccess.mc().player.getDeltaMovement().y < 0.0) {
                            this.fireworkAscentPending = true;
                         }
                      }
                   }
                }
 
-               double ascentHeight = ClientAccess.cnclientMinecraft.player.getY();
+               double ascentHeight = ClientAccess.mc().player.getY();
                if (ascentHeight >= this.getMaximumAltitude()) {
                   this.fireworkAscentPending = false;
                }
@@ -115,11 +115,11 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
                   }
                }
 
-               double descentHeight = ClientAccess.cnclientMinecraft.player.getY();
+               double descentHeight = ClientAccess.mc().player.getY();
                if (descentHeight >= this.getMaximumAltitude()) {
                   this.descendingPhase = true;
                } else {
-                  double currentMinimumHeight = ClientAccess.cnclientMinecraft.player.getY();
+                  double currentMinimumHeight = ClientAccess.mc().player.getY();
                   Integer descentMinimumY = this.module.minYSetting.getValue();
                   if (currentMinimumHeight <= descentMinimumY.intValue() && this.descendingPhase) {
                      this.descendingPhase = false;
@@ -150,10 +150,10 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
 
          if (this.isFlightActive()) {
             if (event.hasPendingTicks()) {
-               if (EntityUtils.hasFirework(ClientAccess.cnclientMinecraft.player)) {
+               if (EntityUtils.hasFirework(ClientAccess.mc().player)) {
 
                   if (this.isGrimAutoLaunchActive()) {
-                     ClientAccess.cnclientMinecraft.player.setXRot(this.targetPitch);
+                     ClientAccess.mc().player.setXRot(this.targetPitch);
                   } else {
                      this.targetPitch = -75.0F;
                   }
@@ -194,11 +194,11 @@ public class VanillaElytraFlyHandler extends ElytraFlyModeHandler {
 
       @Override
       public void run() {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return;
          }
-         MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+         MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
          if (gameMode == null) {
             return;
          }

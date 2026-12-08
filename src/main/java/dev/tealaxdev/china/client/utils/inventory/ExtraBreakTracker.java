@@ -44,7 +44,7 @@ public final class ExtraBreakTracker implements ClientAccess {
       Map<BlockPos, Long> breaksSnapshot = this.trackedBreaks;
       long trackedAt = System.currentTimeMillis();
       breaksSnapshot.put(position, trackedAt);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState blockState = level.getBlockState(position);
       if (!blockState.isAir()) {
          this.lastBlock = blockState.getBlock();

@@ -278,7 +278,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
          this.editingOffhand = mouseX
                * GuiScaleUtils.calculateScaleMultiplier(
                   this.guiScale)
-            < ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+            < ClientAccess.mc().getWindow().getGuiScaledWidth()
                / 2.0F;
          this.dragStartMouseX = mouseX;
          this.dragStartMouseY = mouseY;
@@ -299,7 +299,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
       boolean overOffhand = mouseX
             * GuiScaleUtils.calculateScaleMultiplier(
                this.guiScale)
-         < ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+         < ClientAccess.mc().getWindow().getGuiScaledWidth()
             / 2.0F;
       float depthDelta = (float)(verticalScroll * -0.10000000149011612D);
       if (this.scrollSnapshotTimer
@@ -395,12 +395,12 @@ public final class ViewModelEditorScreen extends ClientScreen {
 
    @Override
    public void renderBackgroundOverlay(PoseStack poseStack) {
-      float screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
+      float screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth();
 //#if MC_1_21_11
-      float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getScreenHeight();
+      float screenHeight = ClientAccess.mc().getWindow().getScreenHeight();
       RenderUtils.INSTANCE
 //#else
-      float screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
+      float screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight();
       dev.tealaxdev.china.client.render.GuiDrawUtils
 //#endif
          .fillRect(

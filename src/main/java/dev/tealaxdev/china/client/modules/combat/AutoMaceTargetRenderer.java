@@ -68,7 +68,7 @@ public final class AutoMaceTargetRenderer implements ClientAccess {
       Pose pose = poseStack.last();
       Matrix4f matrix = pose.pose();
 
-      Camera camera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+      Camera camera = ClientAccess.mc().getEntityRenderDispatcher().camera;
 
       Vec3 cameraPosition = camera.position();
       Supplier<Vec3> positionSupplier = marker.positionSupplier();

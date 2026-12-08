@@ -36,7 +36,7 @@ public class TitleScreenMixin extends Screen {
       GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback, @Local(ordinal = 1) float opacity
    ) {
       if (!PanicCommand.unloaded) {
-         Minecraft client = ClientAccess.cnclientMinecraft;
+         Minecraft client = ClientAccess.mc();
          int hudColor = (hudModule.fadeSetting.getValue()).getColor(hudModule, 0.0F).getRGB();
          String versionText = ChatFormatting.WHITE + watermarkModule.getVersionText();
          graphics.drawString(
@@ -116,7 +116,7 @@ public class TitleScreenMixin extends Screen {
 //#endif
    ) {
       if (!PanicCommand.unloaded) {
-         Minecraft client = ClientAccess.cnclientMinecraft;
+         Minecraft client = ClientAccess.mc();
 //#if MC_1_21_11
          int hudColor = (hudModule.fadeSetting.getValue()).getColor(hudModule, 0.0F).getRGB();
          String versionText = ChatFormatting.WHITE + watermarkModule.getVersionText();

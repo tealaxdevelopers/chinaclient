@@ -63,7 +63,7 @@ public class IgnoreModule extends Module {
         }
         UUID senderUuid = packet.sender();
         String senderName = null;
-        ClientPacketListener connection = ClientAccess.cnclientMinecraft.getConnection();
+        ClientPacketListener connection = ClientAccess.mc().getConnection();
         if (connection != null && senderUuid != null) {
             var info = connection.getPlayerInfo(senderUuid);
             if (info != null && info.getProfile() != null) {

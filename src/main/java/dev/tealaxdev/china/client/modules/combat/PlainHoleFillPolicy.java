@@ -28,7 +28,7 @@ public class PlainHoleFillPolicy implements ClientAccess {
    }
 
    public boolean shouldFill(HoleInfo hole) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return false;
       }
 
@@ -55,14 +55,14 @@ public class PlainHoleFillPolicy implements ClientAccess {
          }
       }
 
-      Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
       BlockPos rangePosition = hole.pos();
       Vec3 holeCenter = rangePosition.getCenter();
       double distance = eyeSnapshot.distanceTo(holeCenter);
 
       Float configuredRange = this.holeFillModule.rangeSetting.getValue();
       if (distance <= configuredRange.floatValue()) {
-         double eyeY = ClientAccess.cnclientMinecraft.player.getEyePosition().y;
+         double eyeY = ClientAccess.mc().player.getEyePosition().y;
          BlockPos verticalPosition = hole.pos();
          double verticalDifference = eyeY - verticalPosition.getCenter().y;
          double absoluteVerticalDifference = Math.abs(verticalDifference);

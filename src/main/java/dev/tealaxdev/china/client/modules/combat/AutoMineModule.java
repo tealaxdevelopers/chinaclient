@@ -164,7 +164,7 @@ public final class AutoMineModule extends Module {
 
       SpeedMineModule.automatedMiningStart = miningFlag;
 
-      ClientAccess.cnclientMinecraft.gameMode.startDestroyBlock(position, direction);
+      ClientAccess.mc().gameMode.startDestroyBlock(position, direction);
       SpeedMineModule.automatedMiningStart = false;
    }
 

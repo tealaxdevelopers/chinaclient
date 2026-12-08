@@ -64,7 +64,7 @@ public final class BlockBreakTracker implements ClientAccess {
    }
 
    private void onBlockRemoved(BlockPos position) {
-      ClientAccess.cnclientMinecraft.execute(() -> {
+      ClientAccess.mc().execute(() -> {
          Iterator<BlockBreakEntry> iterator = this.entries.iterator();
 
          while (iterator.hasNext()) {
@@ -102,7 +102,7 @@ public final class BlockBreakTracker implements ClientAccess {
 
       while (iterator.hasNext()) {
          BlockBreakEntry entry = iterator.next();
-         ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
+         ClientLevel levelSnapshot = ClientAccess.mc().level;
 
          BlockPos statePosition = entry.getPosition();
 
@@ -218,7 +218,7 @@ public final class BlockBreakTracker implements ClientAccess {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundBlockDestructionPacket destructionPacket) {
-         ClientAccess.cnclientMinecraft.execute(() -> {
+         ClientAccess.mc().execute(() -> {
             if (destructionPacket.getProgress() >= 0) {
                int breakStage = destructionPacket.getProgress();
 

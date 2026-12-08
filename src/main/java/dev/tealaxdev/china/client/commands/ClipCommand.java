@@ -29,7 +29,7 @@ public final class ClipCommand extends Command {
       ArgumentType verticalType = FloatArgumentType.floatArg();
       RequiredArgumentBuilder verticalValue = Command.argument("value", verticalType);
       com.mojang.brigadier.Command<Object> verticalAction = context -> {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return 0;
          }
@@ -59,7 +59,7 @@ public final class ClipCommand extends Command {
       ArgumentType horizontalType = FloatArgumentType.floatArg();
       RequiredArgumentBuilder horizontalValue = Command.argument("value", horizontalType);
       com.mojang.brigadier.Command<Object> horizontalAction = context -> {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return 0;
          }
@@ -104,14 +104,14 @@ public final class ClipCommand extends Command {
       }
 
       for (int packetIndex = 0; packetIndex < packetCount - 1; packetIndex++) {
-         LocalPlayer playerForPassengerCheck = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForPassengerCheck = ClientAccess.mc().player;
          if (playerForPassengerCheck.isPassenger()) {
-            LocalPlayer playerForVehicle = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForVehicle = ClientAccess.mc().player;
             Entity vehicle = playerForVehicle.getVehicle();
             Packet packet = ServerboundMoveVehiclePacket.fromEntity(vehicle);
             PacketSender.send(packet);
          } else {
-            Packet packet = new StatusOnly(true, ClientAccess.cnclientMinecraft.player.horizontalCollision);
+            Packet packet = new StatusOnly(true, ClientAccess.mc().player.horizontalCollision);
             PacketSender.send(packet);
          }
       }

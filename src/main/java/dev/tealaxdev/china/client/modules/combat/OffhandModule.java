@@ -169,13 +169,13 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       float threshold = owner.safeInBlocksSetting.getValue();
       if (threshold >= EntityUtils.getPlayerHealthWithAbsorption()) return false;
 
-      Set surroundingBlockPositions = PlayerStateUtils.getOccupiedBlockPositions((net.minecraft.world.entity.LivingEntity)ClientAccess.cnclientMinecraft.player);
+      Set surroundingBlockPositions = PlayerStateUtils.getOccupiedBlockPositions((net.minecraft.world.entity.LivingEntity)ClientAccess.mc().player);
       int qualifyingBlockCount = 0;
       Iterator blockIterator = surroundingBlockPositions.iterator();
       while (blockIterator.hasNext()) {
          BlockPos blockPos = (BlockPos)blockIterator.next();
 
-         BlockState blockState = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
+         BlockState blockState = ClientAccess.mc().level.getBlockState(blockPos);
          if (BlockStateUtils.isBlastResistantBreakable(blockState)) qualifyingBlockCount++;
          Block bedrock = Blocks.BEDROCK;
          if (blockState.is(bedrock)) return true;
@@ -199,9 +199,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       boolean useCrapple = owner.crappleSetting.getValue();
       Item gappleItem = gappleChoice.getItem(useCrapple);
 
-      if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
-         if (ClientAccess.cnclientMinecraft.player.getUsedItemHand() == InteractionHand.OFF_HAND) {
-            if (ClientAccess.cnclientMinecraft.player.getUseItem().is(gappleItem)) {
+      if (ClientAccess.mc().player.isUsingItem()) {
+         if (ClientAccess.mc().player.getUsedItemHand() == InteractionHand.OFF_HAND) {
+            if (ClientAccess.mc().player.getUseItem().is(gappleItem)) {
                if (owner.itemSetting.getValue() != OffhandItemChoice.Crystal) {
                   if (!owner.isMainhandManagingTotemOrFood()) return true;
                }
@@ -243,16 +243,16 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          boolean useCrapple = owner.crappleSetting.getValue();
          if (incomingChoice.getItem(useCrapple) instanceof ShieldItem) return incomingChoice;
       }
-      HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
+      HitResult hitResult = ClientAccess.mc().hitResult;
       if (WorldUtils.isInteractive(hitResult)) {
-         if (ClientAccess.cnclientMinecraft.player != null && !ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+         if (ClientAccess.mc().player != null && !ClientAccess.mc().player.isShiftKeyDown()) {
             NoInteractModule ni = getNoInteract();
             if (ni == null || !ni.isToggled()) return incomingChoice;
          }
       }
       float currentHealthWithAbsorption = EntityUtils.getPlayerHealthWithAbsorption();
 
-      Item mainhandItem = ClientAccess.cnclientMinecraft.player.getMainHandItem().getItem();
+      Item mainhandItem = ClientAccess.mc().player.getMainHandItem().getItem();
 
       boolean gappleHealthGate = owner.safeSetting.getValue() < currentHealthWithAbsorption;
       Float blockHealthThreshold = owner.safeInBlocksSetting.getValue();
@@ -261,8 +261,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          if (!owner.safeInBlocksSetting.isAtMinimum()) {
             boolean blockSafe = owner.isGappleBindSafeInBlocks();
             if (!blockSafe) {
-               if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
-                  blockSafe = ClientAccess.cnclientMinecraft.player.getUsedItemHand() == InteractionHand.OFF_HAND;
+               if (ClientAccess.mc().player.isUsingItem()) {
+                  blockSafe = ClientAccess.mc().player.getUsedItemHand() == InteractionHand.OFF_HAND;
                }
             }
             gappleHealthGate = blockSafe;
@@ -273,12 +273,12 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (!owner.hasInventoryTotem) gappleHealthGate = true;
 
       if (owner.gappleBindSetting.getValue()) {
-         KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
+         KeyMapping useKey = ClientAccess.mc().options.keyUse;
          if (useKey.isDown() && gappleHealthGate) {
-            if (owner.canUseGappleBind(mainhandItem) && ClientAccess.cnclientMinecraft.screen == null) {
+            if (owner.canUseGappleBind(mainhandItem) && ClientAccess.mc().screen == null) {
                Item gappleItem = OffhandItemChoice.Gapple.getItem(owner.crappleSetting.getValue());
                if (owner.itemSetting.getValue() != OffhandItemChoice.Gapple
-                  || ClientAccess.cnclientMinecraft.player.getOffhandItem().is(gappleItem)) {
+                  || ClientAccess.mc().player.getOffhandItem().is(gappleItem)) {
                   return OffhandItemChoice.Gapple;
                }
             }
@@ -295,7 +295,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
    void swapToChosenItem() {
       if (this.isWorldUnavailable()) return;
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
       if (!localPlayer.isAlive()) return;
       if (localPlayer.isUsingItem()
          && localPlayer.getUsedItemHand() == InteractionHand.OFF_HAND
@@ -304,9 +304,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          this.swapDelayTimer.reset();
          return;
       }
-      Class menuClass = ClientAccess.cnclientMinecraft.player.containerMenu.getClass();
+      Class menuClass = ClientAccess.mc().player.containerMenu.getClass();
       OffhandItemChoice chosenItemChoice = this.selectOffhandChoice();
-      int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+      int containerId = ClientAccess.mc().player.containerMenu.containerId;
 
       boolean allowCrapple = this.crappleSetting.getValue();
       int chosenContainerSlot = chosenItemChoice.findContainerSlot(allowCrapple);
@@ -314,21 +314,21 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          this.swapDelayTimer.reset();
          return;
       }
-      if (chosenContainerSlot >= ClientAccess.cnclientMinecraft.player.containerMenu.slots.size()) {
+      if (chosenContainerSlot >= ClientAccess.mc().player.containerMenu.slots.size()) {
          this.swapDelayTimer.reset();
          return;
       }
 
-      boolean canReusePreviousSlot = !(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)
-         || ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen;
+      boolean canReusePreviousSlot = !(ClientAccess.mc().screen instanceof AbstractContainerScreen)
+         || ClientAccess.mc().screen instanceof InventoryScreen;
       if (this.previousSwapSlot != -1 && canReusePreviousSlot
          && menuClass == this.previousMenuClass) {
          int previousSlot = this.previousSwapSlot;
-         AbstractContainerMenu previousMenu = ClientAccess.cnclientMinecraft.player.containerMenu;
+         AbstractContainerMenu previousMenu = ClientAccess.mc().player.containerMenu;
          if (previousSlot >= 0 && previousSlot < previousMenu.slots.size()) {
             Slot previousMenuSlot = previousMenu.getSlot(previousSlot);
             ItemStack previousSlotStack = previousMenuSlot.getItem();
-            AbstractContainerMenu chosenMenu = ClientAccess.cnclientMinecraft.player.containerMenu;
+            AbstractContainerMenu chosenMenu = ClientAccess.mc().player.containerMenu;
             Slot chosenMenuSlot = chosenMenu.getSlot(chosenContainerSlot);
             ItemStack chosenSlotStack = chosenMenuSlot.getItem();
             Item previousItem = previousSlotStack.getItem();
@@ -338,19 +338,19 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (chosenContainerSlot == -1) return;
 
       if (!this.containersSetting.getValue()
-         && ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
-         && !(ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
+         && ClientAccess.mc().screen instanceof AbstractContainerScreen
+         && !(ClientAccess.mc().screen instanceof InventoryScreen)) {
          this.swapDelayTimer.reset();
          return;
       }
-      NonNullList menuSlots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+      NonNullList menuSlots = ClientAccess.mc().player.containerMenu.slots;
       if (chosenContainerSlot >= menuSlots.size()) {
          this.swapDelayTimer.reset();
          return;
       }
 
       ItemStack carriedStackBeforeSwap = InventoryUtils.getCarriedStack();
-      AbstractContainerMenu targetMenu = ClientAccess.cnclientMinecraft.player.containerMenu;
+      AbstractContainerMenu targetMenu = ClientAccess.mc().player.containerMenu;
       Slot targetSlot = targetMenu.getSlot(chosenContainerSlot);
       ItemStack targetSlotStack = targetSlot.getItem();
       DataComponentType targetFoodComponent = DataComponents.FOOD;
@@ -384,13 +384,13 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       boolean swapApplied;
       if (useDirectSwap) {
          this.previousSwapSlot = chosenContainerSlot;
-         MultiPlayerGameMode swapGameMode = ClientAccess.cnclientMinecraft.gameMode;
+         MultiPlayerGameMode swapGameMode = ClientAccess.mc().gameMode;
 //#if MC_1_21_11
          ClickType swapClick = ClickType.SWAP;
 //#else
          ContainerInput swapClick = ContainerInput.SWAP;
 //#endif
-         LocalPlayer swapPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer swapPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
          swapGameMode.handleInventoryMouseClick(containerId, chosenContainerSlot, 40, swapClick, swapPlayer);
 //#else
@@ -411,17 +411,17 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          RECENT_SWAP_TIMER.reset();
       }
       this.endInventorySwap();
-      KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
+      KeyMapping useKey = ClientAccess.mc().options.keyUse;
       if (swapApplied && KeyUtils.isPhysicallyDown(useKey)) {
          DataComponentType swapFoodComponent = DataComponents.FOOD;
          if (targetSlotStack.has(swapFoodComponent)) {
-            if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
-               if (ClientAccess.cnclientMinecraft.player.getUsedItemHand() == InteractionHand.OFF_HAND) {
-                  ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(ClientAccess.cnclientMinecraft.player);
+            if (ClientAccess.mc().player.isUsingItem()) {
+               if (ClientAccess.mc().player.getUsedItemHand() == InteractionHand.OFF_HAND) {
+                  ClientAccess.mc().gameMode.releaseUsingItem(ClientAccess.mc().player);
                }
             }
-            MultiPlayerGameMode gameModeForUse = ClientAccess.cnclientMinecraft.gameMode;
-            LocalPlayer playerForUse = ClientAccess.cnclientMinecraft.player;
+            MultiPlayerGameMode gameModeForUse = ClientAccess.mc().gameMode;
+            LocalPlayer playerForUse = ClientAccess.mc().player;
             InteractionHand offhand = InteractionHand.OFF_HAND;
             gameModeForUse.useItem(playerForUse, offhand);
          }
@@ -429,10 +429,10 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
 
    private boolean canUseCurrentMenu() {
-      if (ClientAccess.cnclientMinecraft.screen instanceof CreativeModeInventoryScreen) return false;
+      if (ClientAccess.mc().screen instanceof CreativeModeInventoryScreen) return false;
       if (this.directSwapSetting.getValue()) return true;
-      return ClientAccess.cnclientMinecraft.player.inventoryMenu == ClientAccess.cnclientMinecraft.player.containerMenu
-         && !(ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen);
+      return ClientAccess.mc().player.inventoryMenu == ClientAccess.mc().player.containerMenu
+         && !(ClientAccess.mc().screen instanceof ContainerScreen);
    }
 //#if MC_1_21_11
 //#else
@@ -448,12 +448,12 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
 //#endif
    private boolean swapSlotToOffhand(int containerSlot) {
-      if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) return false;
+      if (ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) return false;
       ElapsedTimer delayTimer = this.swapDelayTimer;
 
       long delayMillis = (this.delaySetting.getValue()).intValue();
       if (!delayTimer.hasElapsed(delayMillis)) return false;
-      NonNullList menuSlots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+      NonNullList menuSlots = ClientAccess.mc().player.containerMenu.slots;
       int menuSlotCount = menuSlots.size();
       if (menuSlotCount <= 45) return false;
       InventoryUtils.swapSlotsWithPickup(containerSlot, 45);
@@ -479,18 +479,18 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
 
    @EventHandler
    private void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) return;
+      if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) return;
       if (event.getHand() != InteractionHand.MAIN_HAND) return;
       OffhandItemChoice bindChoice = this.applyGappleBind(null);
       if (bindChoice == null) return;
 
       Item gappleItem = OffhandItemChoice.Gapple.getItem(this.crappleSetting.getValue());
-      if (!ClientAccess.cnclientMinecraft.player.getOffhandItem().is(gappleItem)) return;
+      if (!ClientAccess.mc().player.getOffhandItem().is(gappleItem)) return;
 
       AntiCheatModule ac = getAntiCheat();
       if (ac != null && ac.is2b2tEnabled()) return;
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      LocalPlayer player = ClientAccess.mc().player;
       InteractionHand offhand = InteractionHand.OFF_HAND;
       gameMode.useItem(player, offhand);
       event.cancel();
@@ -501,27 +501,27 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       // PacketEvent.Receive is dispatched from the Netty channel thread. This
       // handler shrinks live inventory stacks and swaps container slots, so it
       // has to run on the client thread like the tick-driven offhand logic.
-      if (!ClientAccess.cnclientMinecraft.isSameThread()) {
-         ClientAccess.cnclientMinecraft.execute((Runnable)() -> this.onPacketReceive(event));
+      if (!ClientAccess.mc().isSameThread()) {
+         ClientAccess.mc().execute((Runnable)() -> this.onPacketReceive(event));
          return;
       }
       if (event.getPacket() instanceof ClientboundEntityEventPacket entityEventPacket) {
          if (!this.shouldDiscardTotem()) {
             if (this.canUseCurrentMenu()) {
-               if (entityEventPacket.getEntity(ClientAccess.cnclientMinecraft.level) == ClientAccess.cnclientMinecraft.player) {
+               if (entityEventPacket.getEntity(ClientAccess.mc().level) == ClientAccess.mc().player) {
                   byte entityEventId = entityEventPacket.getEventId();
                   if (entityEventId == 35) {
-                     ItemStack mainhandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+                     ItemStack mainhandStack = ClientAccess.mc().player.getMainHandItem();
                      Item mainhandTotemItem = Items.TOTEM_OF_UNDYING;
                      if (mainhandStack.is(mainhandTotemItem)) {
-                        LocalPlayer shrinkingPlayer = ClientAccess.cnclientMinecraft.player;
+                        LocalPlayer shrinkingPlayer = ClientAccess.mc().player;
 
                         shrinkingPlayer.getMainHandItem().shrink(1);
                      } else {
-                        ItemStack offhandStack = ClientAccess.cnclientMinecraft.player.getOffhandItem();
+                        ItemStack offhandStack = ClientAccess.mc().player.getOffhandItem();
                         Item offhandTotemItem = Items.TOTEM_OF_UNDYING;
                         if (offhandStack.is(offhandTotemItem)) {
-                           LocalPlayer shrinkingPlayer = ClientAccess.cnclientMinecraft.player;
+                           LocalPlayer shrinkingPlayer = ClientAccess.mc().player;
 
                            shrinkingPlayer.getOffhandItem().shrink(1);
                         }
@@ -551,7 +551,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       }
 //#if MC_1_21_11
       if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null || killPacket.playerId() != player.getId()) {
             return;
          }
@@ -561,7 +561,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          // The kill packet is broadcast for every player death. Only the local
          // player's death is relevant to totem diagnostics; another player dying
          // while we hold a totem would otherwise produce a false death report.
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null || killPacket.playerId() != player.getId()) {
             return;
          }
@@ -622,7 +622,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
    void endInventorySwap() {
       ClientContext.inventoryStateManager.setClickBatching(false);
-      if (!(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)) {
+      if (!(ClientAccess.mc().screen instanceof AbstractContainerScreen)) {
          ClientContext.inventoryStateManager.close();
       }
    }
@@ -652,9 +652,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    boolean isFallDistanceSafe() {
       if (!this.lethalSetting.getValue()) return true;
 
-      if (ClientAccess.cnclientMinecraft.player.getAbilities().invulnerable) return true;
+      if (ClientAccess.mc().player.getAbilities().invulnerable) return true;
 
-      if (ClientAccess.cnclientMinecraft.player.hasEffect(MobEffects.SLOW_FALLING)) return true;
+      if (ClientAccess.mc().player.hasEffect(MobEffects.SLOW_FALLING)) return true;
 
       NoFallModule nf = getNoFall();
       if (nf != null && nf.isToggled()) return true;
@@ -664,7 +664,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
 
    @Override
    public boolean isLethalCheckEnabled() {
-      ItemStack mainhandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+      ItemStack mainhandStack = ClientAccess.mc().player.getMainHandItem();
       Item totemItem = Items.TOTEM_OF_UNDYING;
       if (mainhandStack.is(totemItem)) return false;
 
@@ -672,7 +672,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    }
    private void updateOffhand() {
       if (this.isWorldUnavailable()) return;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!player.isAlive()) return;
       if (player.tickCount <= 1) return;
 
@@ -684,7 +684,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          Item totemItem = Items.TOTEM_OF_UNDYING;
          if (offhandStack.is(totemItem) && this.tickAllowsSwap && player.containerMenu == player.inventoryMenu) {
             int discardContainerId = player.containerMenu.containerId;
-            MultiPlayerGameMode discardGameMode = ClientAccess.cnclientMinecraft.gameMode;
+            MultiPlayerGameMode discardGameMode = ClientAccess.mc().gameMode;
 //#if MC_1_21_11
             ClickType discardClickType = ClickType.THROW;
 //#else
@@ -743,11 +743,11 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       MainhandModule mh = getMainhand();
       if (mh == null || !mh.isToggled()) return false;
 
-      if (ClientAccess.cnclientMinecraft.player == null) return false;
-      int selectedHotbarSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      if (ClientAccess.mc().player == null) return false;
+      int selectedHotbarSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       if (selectedHotbarSlot != mh.getConfiguredHotbarSlot()) return false;
 
-      ItemStack mainhandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+      ItemStack mainhandStack = ClientAccess.mc().player.getMainHandItem();
       Item totemItem = Items.TOTEM_OF_UNDYING;
       if (mainhandStack.is(totemItem)) return true;
       DataComponentType mainhandFoodComponent = DataComponents.FOOD;
@@ -756,7 +756,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    private static void updateTotemAvailability(OffhandModule owner) {
       if (owner.isWorldUnavailable()) return;
       boolean totemFound = false;
-      NonNullList inventorySlots = ClientAccess.cnclientMinecraft.player.inventoryMenu.slots;
+      NonNullList inventorySlots = ClientAccess.mc().player.inventoryMenu.slots;
       Iterator slotIterator = inventorySlots.iterator();
       while (slotIterator.hasNext()) {
          ItemStack slotStack = ((Slot)slotIterator.next()).getItem();

@@ -138,7 +138,7 @@ public class ViewModelModule extends Module {
       Runnable callback = () -> {
          Boolean openAdjust = this.adjustSetting.getValue();
          if (openAdjust) {
-            Minecraft minecraft = ClientAccess.cnclientMinecraft;
+            Minecraft minecraft = ClientAccess.mc();
             ViewModelEditorScreen screen = new ViewModelEditorScreen(this);
             minecraft.setScreen(screen);
             this.adjustSetting.setValue(false);

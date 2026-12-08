@@ -134,7 +134,7 @@ public final class MacroRegistry extends Registry<Macro> implements ClientAccess
 
    @EventHandler
    private void onInputPress(InputPressEvent event) {
-      if (ClientAccess.cnclientMinecraft.screen == null && !this.isWorldUnavailable()) {
+      if (ClientAccess.mc().screen == null && !this.isWorldUnavailable()) {
          Iterator<Macro> macroIterator = this.entries.iterator();
          while (macroIterator.hasNext()) {
             Macro macro = macroIterator.next();
@@ -156,7 +156,7 @@ public final class MacroRegistry extends Registry<Macro> implements ClientAccess
 
    @EventHandler
    private void onTick(WorldRenderEvent.Main event) {
-      if (ClientAccess.cnclientMinecraft.screen == null && !this.isWorldUnavailable()) {
+      if (ClientAccess.mc().screen == null && !this.isWorldUnavailable()) {
          Iterator<Macro> macroIterator = this.entries.iterator();
          while (macroIterator.hasNext()) {
             Macro macro = macroIterator.next();

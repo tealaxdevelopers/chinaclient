@@ -72,7 +72,7 @@ public class DiscordModule extends Module {
                this.reconnectTimer.reset();
                return;
             }
-            ClientAccess.cnclientMinecraft.execute(() -> {
+            ClientAccess.mc().execute(() -> {
                if (this.connectionFuture == pending && this.isToggled()) this.toggle();
             });
          } else if (client != null && this.connectionCancelled) {
@@ -130,9 +130,9 @@ public class DiscordModule extends Module {
          if (showServer) {
             String serverDetails = "Not playing";
             if (!this.isWorldUnavailable()) {
-               ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+               ClientPacketListener connection = ClientAccess.mc().player.connection;
                ServerData serverData = connection.getServerData();
-               Minecraft minecraft = ClientAccess.cnclientMinecraft;
+               Minecraft minecraft = ClientAccess.mc();
                String serverLocation;
                if (!minecraft.isLocalServer() && serverData != null) {
                   String serverAddress = serverData.ip;

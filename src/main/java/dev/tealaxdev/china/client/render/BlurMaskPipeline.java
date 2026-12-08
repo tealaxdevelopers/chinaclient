@@ -7,7 +7,7 @@ import com.mojang.blaze3d.pipeline.RenderTarget;
 public class BlurMaskPipeline extends ShaderPipeline {
 
    public BlurMaskPipeline() {
-      super(ClientAccess.cnclientMinecraft.getMainRenderTarget());
+      super(ClientAccess.mc().getMainRenderTarget());
 
       CompiledShaderProgram program = CompiledShaderProgram.fromResources("base.vert", "multi/blur_mask.frag");
       ShaderStage verticalStage = new BlurMaskPipeline.DirectionalStage(

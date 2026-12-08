@@ -63,7 +63,7 @@ public class NotificationsModule extends Module {
    }
 
    private void printTotemNotification(String playerName, String actionText, int popCount) {
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       OptionInstance visibilityOption = options.chatVisibility();
       if (visibilityOption.get() != ChatVisiblity.HIDDEN) {
          MutableComponent messageBuilder = Component.empty();
@@ -189,7 +189,7 @@ public class NotificationsModule extends Module {
 
    @EventHandler
    private void onPlayerTotem(PlayerTotemEvent event) {
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
       boolean self = localPlayer == event.getPlayer();
       Setting<Boolean> popsOption = this.totemPopsSetting;
       Boolean notifyPops = popsOption.getValue();
@@ -254,7 +254,7 @@ public class NotificationsModule extends Module {
       }
 
       List<String> messageSnapshot = List.copyOf(this.totemMessages);
-      LocalPlayer playerAtSubmit = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerAtSubmit = ClientAccess.mc().player;
       ClientPacketListener connectionAtSubmit = playerAtSubmit == null ? null : playerAtSubmit.connection;
       ClientAccess.executorService.submit(() -> {
             try {
@@ -274,7 +274,7 @@ public class NotificationsModule extends Module {
                if (messageSnapshot.isEmpty()) {
                   return;
                }
-               LocalPlayer playerNow = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer playerNow = ClientAccess.mc().player;
                if (playerNow == null || playerNow.connection != connectionAtSubmit) {
                   return;
                }

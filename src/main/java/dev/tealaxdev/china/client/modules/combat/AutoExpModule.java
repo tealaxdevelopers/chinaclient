@@ -131,7 +131,7 @@ public class AutoExpModule extends Module {
             aa.pauseRotations();
          }
 
-         Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+         Inventory inventory = ClientAccess.mc().player.getInventory();
          this.originalSelectedSlot = inventory.getSelectedSlot();
       }
    }
@@ -144,7 +144,7 @@ public class AutoExpModule extends Module {
       } else {
          restoreInventorySwap(this);
 
-         if (ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot() != this.originalSelectedSlot) {
+         if (ClientAccess.mc().player.getInventory().getSelectedSlot() != this.originalSelectedSlot) {
             if (this.modeSetting.getValue() == AutoExpModule.ModeChoice.NORMAL) {
                InventoryUtils.selectHotbarSlotForPlacement(this.originalSelectedSlot);
             }
@@ -160,12 +160,12 @@ public class AutoExpModule extends Module {
 
    private static void performMending(AutoExpModule owner) {
 //#if MC_1_21_11
-      LocalPlayer mendPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer mendPlayer = ClientAccess.mc().player;
       if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {
          return;
       }
 //#else
-      LocalPlayer mendPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer mendPlayer = ClientAccess.mc().player;
       if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {
          return;
       }
@@ -177,7 +177,7 @@ public class AutoExpModule extends Module {
          InventoryUtils.SwapSlot bottleSlot = InventoryUtils.findSwapSlot(
             bottleToFind, false
          );
-         LocalPlayer holdingPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer holdingPlayer = ClientAccess.mc().player;
          Item bottleItem = Items.EXPERIENCE_BOTTLE;
          boolean holdingBottles = holdingPlayer.isHolding(bottleItem);
          if (!holdingBottles) {
@@ -192,7 +192,7 @@ public class AutoExpModule extends Module {
             if (owner.stopSetting.getValue()) {
                boolean allItemsRepaired = true;
 
-               Iterator<ItemStack> armorItems = EquipmentUtils.getArmorStacks(ClientAccess.cnclientMinecraft.player).iterator();
+               Iterator<ItemStack> armorItems = EquipmentUtils.getArmorStacks(ClientAccess.mc().player).iterator();
 
                while (armorItems.hasNext()) {
                   ItemStack armorStack = armorItems.next();
@@ -204,8 +204,8 @@ public class AutoExpModule extends Module {
                }
 
                heldToolsChecked: {
-                  if (!owner.needsMending(ClientAccess.cnclientMinecraft.player.getMainHandItem())) {
-                     if (!owner.needsMending(ClientAccess.cnclientMinecraft.player.getOffhandItem())) {
+                  if (!owner.needsMending(ClientAccess.mc().player.getMainHandItem())) {
+                     if (!owner.needsMending(ClientAccess.mc().player.getOffhandItem())) {
                         break heldToolsChecked;
                      }
                   }
@@ -230,7 +230,7 @@ public class AutoExpModule extends Module {
                if (delayTimer.hasElapsed(delayMillis)) {
                   owner.stopped = false;
 
-                  int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+                  int previousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
                   InventoryUtils.swapTo(bottleSlot);
                   for (int bottlesThrown = 0; bottlesThrown < owner.frequencySetting.getValue(); bottlesThrown++) {
                      if (owner.rotateSetting.getValue()) {
@@ -283,7 +283,7 @@ public class AutoExpModule extends Module {
 
       int bottleInventorySlot = InventoryUtils.findMenuSlot(bottleItem);
 
-      int selectedHotbarSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int selectedHotbarSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       if (bottleInventorySlot == -1) {
          return false;
       }
@@ -316,13 +316,13 @@ public class AutoExpModule extends Module {
 
    private boolean shouldPauseMending() {
       if (!this.airSetting.getValue()) {
-         HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
+         HitResult hitResult = ClientAccess.mc().hitResult;
          if (hitResult == null || hitResult.getType() == Type.MISS) {
             return true;
          }
 
-         if (ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult blockHit) {
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         if (ClientAccess.mc().hitResult instanceof BlockHitResult blockHit) {
+            ClientLevel level = ClientAccess.mc().level;
 
             BlockPos position = blockHit.getBlockPos();
 
@@ -334,7 +334,7 @@ public class AutoExpModule extends Module {
       }
 
       if (!OffhandModule.isRecentSwapWindowActive()) {
-         return ClientAccess.cnclientMinecraft.player.isFallFlying() && !this.canMendDuringFlight();
+         return ClientAccess.mc().player.isFallFlying() && !this.canMendDuringFlight();
       } else {
          return true;
       }
@@ -355,9 +355,9 @@ public class AutoExpModule extends Module {
 
    private float[] calculateThrowRotations() {
       if (this.canMendDuringFlight()) {
-         return new float[]{ClientAccess.cnclientMinecraft.player.getYRot(), -90.0F};
+         return new float[]{ClientAccess.mc().player.getYRot(), -90.0F};
       }
-      AABB playerBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(ClientAccess.cnclientMinecraft.player, 1);
+      AABB playerBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(ClientAccess.mc().player, 1);
       return RotationManager.getRotationsToPosition(BoundingBoxUtils.getBottomCenter(playerBounds));
    }
 

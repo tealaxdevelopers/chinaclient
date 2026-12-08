@@ -81,14 +81,14 @@ public class HoleSnapModule extends Module {
          ClientContext.inputOverrides.requestForwardMovement(1.0F);
       }
 
-      AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
+      double playerY = ClientAccess.mc().player.getY();
       AABB feetBounds = playerBounds.setMaxY(playerY).inflate(0.05D);
-      if (!ClientAccess.cnclientMinecraft.player.isInWater()) {
+      if (!ClientAccess.mc().player.isInWater()) {
          return;
       }
       HoleManager holeManager = ClientContext.holeManager;
-      BlockPos belowPlayer = ClientAccess.cnclientMinecraft.player.blockPosition().below();
+      BlockPos belowPlayer = ClientAccess.mc().player.blockPosition().below();
       if (!holeManager.intersectsHole(belowPlayer) || BlockPos.betweenClosedStream(feetBounds).count() != 1L) {
          return;
       }
@@ -137,7 +137,7 @@ public class HoleSnapModule extends Module {
       }
 
       Vec3 targetPosition = target.position();
-      Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+      Vec3 playerPosition = ClientAccess.mc().player.position();
       Vec3 direction = targetPosition.subtract(playerPosition).with(Axis.Y, 0.0).normalize();
 
       double movementSpeed = MovementPhysics.getBaseMoveSpeed(
@@ -159,7 +159,7 @@ public class HoleSnapModule extends Module {
          end,
          Block.COLLIDER,
          Fluid.NONE,
-         ClientAccess.cnclientMinecraft.player,
+         ClientAccess.mc().player,
          BlockRaycastClassifier.NO_OVERRIDE
       );
       BlockHitResult hit = RaycastUtils.raycast(context);
@@ -173,7 +173,7 @@ public class HoleSnapModule extends Module {
       this.alignmentTarget = this.findAlignmentTarget();
 
       boolean inHole = ClientContext.holeManager.isInHole();
-      if (ClientAccess.cnclientMinecraft.player.onGround() && inHole != this.wasInHole) {
+      if (ClientAccess.mc().player.onGround() && inHole != this.wasInHole) {
          this.wasInHole = inHole;
 
          this.stepPauseTimer.reset();
@@ -205,7 +205,7 @@ public class HoleSnapModule extends Module {
    }
 
    private boolean shouldPauseSnapping() {
-      float playerPitch = ClientAccess.cnclientMinecraft.player.getXRot();
+      float playerPitch = ClientAccess.mc().player.getXRot();
       Float requiredPitch = this.pitchSetting.getValue();
       if (playerPitch < requiredPitch) {
          if (this.pitchSetting.getValue() != 0.0F) {
@@ -214,8 +214,8 @@ public class HoleSnapModule extends Module {
       }
 
       if (ClientContext.serverStateManager.getSetbackTimer().hasElapsed(250L)) {
-         if (!ClientAccess.cnclientMinecraft.player.isSpectator()) {
-            if (!ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+         if (!ClientAccess.mc().player.isSpectator()) {
+            if (!ClientAccess.mc().player.isFallFlying()) {
                return false;
             }
          }
@@ -231,10 +231,10 @@ public class HoleSnapModule extends Module {
       if (!ClientContext.holeManager.isInHole()) {
          return null;
       }
-      if (!ClientAccess.cnclientMinecraft.player.onGround() || MovementPhysics.isLocalPlayerMoving()) {
+      if (!ClientAccess.mc().player.onGround() || MovementPhysics.isLocalPlayerMoving()) {
          return null;
       }
-      float pitch = ClientAccess.cnclientMinecraft.player.getXRot();
+      float pitch = ClientAccess.mc().player.getXRot();
       Float minimumPitch = this.alignPitchSetting.getValue();
       if (pitch < minimumPitch) {
          if (!this.alignPitchSetting.isAtMinimum()) {
@@ -253,7 +253,7 @@ public class HoleSnapModule extends Module {
          return null;
       }
       Vec3 holeCenter = BoundingBoxUtils.getBottomCenter(holeBounds);
-      double distance = ClientAccess.cnclientMinecraft.player.position().distanceTo(holeCenter);
+      double distance = ClientAccess.mc().player.position().distanceTo(holeCenter);
       double minimumDistance = RotationManager.isMovementSyncEnabled() ? 0.1D : 0.0;
       if (distance < minimumDistance) {
          return null;
@@ -283,8 +283,8 @@ public class HoleSnapModule extends Module {
       HoleInfo bestHole = null;
       Vec3 bestPosition = null;
 
-      Vec3 footPosition = ClientAccess.cnclientMinecraft.player.position().add(0.0, 0.01D, 0.0);
-      double heightOffsetY = ClientAccess.cnclientMinecraft.player.getBbHeight();
+      Vec3 footPosition = ClientAccess.mc().player.position().add(0.0, 0.01D, 0.0);
+      double heightOffsetY = ClientAccess.mc().player.getBbHeight();
       Vec3 headPosition = footPosition.add(0.0, heightOffsetY, 0.0);
 
       for (Object holeEntry : ClientContext.holeManager.getHoles()) {
@@ -304,9 +304,9 @@ public class HoleSnapModule extends Module {
             candidatePosition = candidatePosition.with(yAxis, clampedY);
          } else {
             candidatePosition = candidatePosition.add(0.0, 0.5D, 0.0);
-            Vec3 capturedPlayerPosition = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 capturedPlayerPosition = ClientAccess.mc().player.position();
             candidateDistance = Vec3Utils.horizontalDistance(candidatePosition, capturedPlayerPosition);
-            double verticalDifference = ClientAccess.cnclientMinecraft.player.getY() - candidatePosition.y;
+            double verticalDifference = ClientAccess.mc().player.getY() - candidatePosition.y;
             double heightDifference = Math.abs(verticalDifference);
             Setting<Float> heightSettingSnapshot = this.heightSetting;
             Float maximumHeight = heightSettingSnapshot.getValue();
@@ -331,9 +331,9 @@ public class HoleSnapModule extends Module {
          if (candidateDistance > range.floatValue()) {
             continue;
          }
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          AABB collisionBounds = hole.bounds();
-         double playerMaxY = ClientAccess.cnclientMinecraft.player.getBoundingBox().maxY;
+         double playerMaxY = ClientAccess.mc().player.getBoundingBox().maxY;
          AABB boundsForCollision = collisionBounds.setMaxY(playerMaxY);
          if (!level.noCollision(boundsForCollision)) {
             continue;

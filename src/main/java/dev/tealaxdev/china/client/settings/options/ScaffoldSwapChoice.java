@@ -20,7 +20,7 @@ public enum ScaffoldSwapChoice implements ClientAccess, NamedEntry {
 
       @Override
       public void runWithSlot(int slot, Runnable action) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          Inventory inventory = player.getInventory();
          int originalSlot = inventory.getSelectedSlot();
 
@@ -44,7 +44,7 @@ public enum ScaffoldSwapChoice implements ClientAccess, NamedEntry {
    }
 
    public void runWithSlot(int slot, Runnable action) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Inventory inventory = player.getInventory();
       if (inventory.getSelectedSlot() == slot) {
          action.run();

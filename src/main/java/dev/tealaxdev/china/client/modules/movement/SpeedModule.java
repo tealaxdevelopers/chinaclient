@@ -79,13 +79,13 @@ public class SpeedModule extends Module {
    @EventHandler
    private void onLocalPlayerAiStepEvent(LocalPlayerAiStepEvent event) {
       if (this.modeSetting.getValue() == ModeChoice.StrafeStrict && !this.shouldPauseSpeed()) {
-         ClientAccess.cnclientMinecraft.player.setSprinting(true);
+         ClientAccess.mc().player.setSprinting(true);
       }
    }
 
    @EventHandler
    private void onStepHeight(StepHeightEvent event) {
-      if (EventStage.Post == event.getStage() && ClientAccess.cnclientMinecraft.player.onGround() && event.getHeight() > 0.6D) {
+      if (EventStage.Post == event.getStage() && ClientAccess.mc().player.onGround() && event.getHeight() > 0.6D) {
          this.skipNextMoveAfterStep = true;
       }
    }
@@ -110,12 +110,12 @@ public class SpeedModule extends Module {
       if (!(this.boostSetting.getValue())) {
          return;
       }
-      double explosionDistance = Math.sqrt(ClientAccess.cnclientMinecraft.player.distanceToSqr(explosionPosition));
+      double explosionDistance = Math.sqrt(ClientAccess.mc().player.distanceToSqr(explosionPosition));
       if (explosionDistance > 6.0D) {
          return;
       }
       // The damage raycast is the expensive part, so run it last.
-      double explosionDamage = DamageUtils.getCrystalDamage(explosionPosition, ClientAccess.cnclientMinecraft.player);
+      double explosionDamage = DamageUtils.getCrystalDamage(explosionPosition, ClientAccess.mc().player);
       if (explosionDamage < 4.0D) {
          return;
       }
@@ -154,17 +154,17 @@ public class SpeedModule extends Module {
    }
 
    public boolean shouldPauseInBlocks() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       AABB playerBounds = player.getBoundingBox();
       BlockPos position = player.blockPosition();
       AABB column = new AABB(position.getX(), playerBounds.minY, position.getZ(),
          position.getX() + 1.0D, playerBounds.maxY, position.getZ() + 1.0D).deflate(1e-7D);
-      return ClientAccess.cnclientMinecraft.level.collidesWithSuffocatingBlock(player, column)
+      return ClientAccess.mc().level.collidesWithSuffocatingBlock(player, column)
          && this.pauseInBlocksSetting.getValue();
    }
 
    public boolean shouldPauseInLiquid() {
-      return PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player) && !this.inLiquidSetting.getValue();
+      return PlayerStateUtils.isInLiquid(ClientAccess.mc().player) && !this.inLiquidSetting.getValue();
    }
 
    @EventHandler
@@ -176,8 +176,8 @@ public class SpeedModule extends Module {
 
    public boolean shouldPauseSpeed() {
       return this.isWorldUnavailable() || this.shouldPauseInBlocks() || this.shouldPauseInLiquid()
-         || PlayerStateUtils.isHungerLimited() || ClientAccess.cnclientMinecraft.player.isFallFlying()
-         || ClientAccess.cnclientMinecraft.player.isSpectator() || ClientContext.baritoneBridge.isPathingOrCalculating();
+         || PlayerStateUtils.isHungerLimited() || ClientAccess.mc().player.isFallFlying()
+         || ClientAccess.mc().player.isSpectator() || ClientContext.baritoneBridge.isPathingOrCalculating();
    }
 
    public static void bindReferencedModules(ModuleRegistry registry) {

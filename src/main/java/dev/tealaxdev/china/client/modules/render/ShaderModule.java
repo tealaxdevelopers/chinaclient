@@ -154,14 +154,14 @@ public class ShaderModule extends Module {
 //#if MC_1_21_5
 //#else
    private GpuBufferSlice getHandProjectionBuffer() {
-      DeltaTracker deltaTracker = ClientAccess.cnclientMinecraft.getDeltaTracker();
+      DeltaTracker deltaTracker = ClientAccess.mc().getDeltaTracker();
       float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      CachedPerspectiveProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
-      var window = ClientAccess.cnclientMinecraft.getWindow();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
+      CachedPerspectiveProjectionMatrixBuffer projectionBuffer = ClientAccess.mc().gameRenderer.hud3dProjectionMatrixBuffer;
+      var window = ClientAccess.mc().getWindow();
       int width = Math.max(1, window != null ? window.getWidth() : 1);
       int height = Math.max(1, window != null ? window.getHeight() : 1);
-      float fov = ClientAccess.cnclientMinecraft.gameRenderer
+      float fov = ClientAccess.mc().gameRenderer
          .getFov(camera, partialTick, false);
       return projectionBuffer.getBuffer(width, height, fov);
    }
@@ -189,7 +189,7 @@ public class ShaderModule extends Module {
 
    @EventHandler(priority = -1000)
    private void onWorldRender(WorldRenderEvent.Overlay event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
          return;
       }
 
@@ -202,14 +202,14 @@ public class ShaderModule extends Module {
       String shaderId = shader.getId();
       ObjectArrayList<RenderTargetEntry> targetsToClear = this.renderTargets;
       targetsToClear.clear();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      var gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      ClientLevel level = ClientAccess.mc().level;
+      var gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return;
       }
       for (Entity entity : level.entitiesForRendering()) {
          if (this.isShaderTarget(entity)) {
-            Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+            Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
             Vec3 entityPosition = entity.position();
             double negativeDistanceSquared = -cameraPosition.distanceToSqr(entityPosition);
             ObjectArrayList<RenderTargetEntry> targetsForAdd = this.renderTargets;
@@ -231,7 +231,7 @@ public class ShaderModule extends Module {
       if (nameTagsEnabled && nameTagTarget != null) {
          NameTagsModule nameTagsForBlit = nameTagsModule;
          if (nameTagsForBlit != null && nameTagsForBlit.isToggled()) {
-            RenderTarget mainRenderTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+            RenderTarget mainRenderTarget = ClientAccess.mc().getMainRenderTarget();
             GpuTextureView mainColorTexture = mainRenderTarget != null ? mainRenderTarget.getColorTextureView() : null;
             if (mainColorTexture != null) {
                nameTagTarget.blitAndBlendToTexture(mainColorTexture);
@@ -320,11 +320,11 @@ public class ShaderModule extends Module {
          if (noRenderForToggle != null && noRenderForToggle.isToggled()) {
             Boolean noClusterEnabled = noRenderForToggle.noClusterSetting.getValue();
             if (noClusterEnabled) {
-               Vec3 playerPositionValue = ClientAccess.cnclientMinecraft.player.position();
+               Vec3 playerPositionValue = ClientAccess.mc().player.position();
                Vec3 entityPosition = entity.position();
                double distance = playerPositionValue.distanceTo(entityPosition);
                float entityWidth = entity.getBbWidth();
-               if (distance <= entityWidth && entity != ClientAccess.cnclientMinecraft.player) {
+               if (distance <= entityWidth && entity != ClientAccess.mc().player) {
                   float distanceFraction = (float)(distance / entityWidth);
                   float rawClusterAlphaPercent = (noRenderForToggle.clusterAlphaSetting.getValue()).intValue();
 
@@ -395,7 +395,7 @@ public class ShaderModule extends Module {
 
    private void renderHands(WorldRenderEvent event) {
       boolean cameraSleeping;
-      Minecraft clientForCameraEntity = ClientAccess.cnclientMinecraft;
+      Minecraft clientForCameraEntity = ClientAccess.mc();
       if (clientForCameraEntity.getCameraEntity() instanceof LivingEntity cameraEntity) {
          cameraSleeping = cameraEntity.isSleeping();
       } else {
@@ -409,16 +409,16 @@ public class ShaderModule extends Module {
          ProjectionType projectionType = ProjectionType.PERSPECTIVE;
          RenderSystem.setProjectionMatrix(projectionBuffer, projectionType);
 //#endif
-         Quaternionf cameraRotation = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).rotation();
+         Quaternionf cameraRotation = (ClientAccess.mc().gameRenderer.getMainCamera()).rotation();
          Quaternionf inverseRotationDestination = new Quaternionf();
          Quaternionf inverseCameraRotation = cameraRotation.conjugate(inverseRotationDestination);
          Matrix4f viewMatrix = new Matrix4f();
          viewMatrix.rotation(inverseCameraRotation);
 //#if MC_1_21_5
          // renderItemInHand installs its own perspective projection on 1.21.5.
-         ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera(), event.getPartialTick(), viewMatrix);
+         ClientAccess.mc().gameRenderer.renderItemInHand(ClientAccess.mc().gameRenderer.getMainCamera(), event.getPartialTick(), viewMatrix);
 //#else
-         ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(event.getPartialTick(), cameraSleeping, viewMatrix);
+         ClientAccess.mc().gameRenderer.renderItemInHand(event.getPartialTick(), cameraSleeping, viewMatrix);
 //#endif
       } finally {
          // A throw from item submission must not leave the 3D-HUD perspective
@@ -432,7 +432,7 @@ public class ShaderModule extends Module {
       AABB entityBoundsValue = entity.getBoundingBox();
       boolean outsideViewOrRange;
       if (RotationManager.isVisible(entityBoundsValue)) {
-         outsideViewOrRange = ClientAccess.cnclientMinecraft.player.distanceTo(entity) > range;
+         outsideViewOrRange = ClientAccess.mc().player.distanceTo(entity) > range;
       } else {
          outsideViewOrRange = true;
       }
@@ -451,17 +451,17 @@ public class ShaderModule extends Module {
          return false;
       }
 
-      boolean detachedView = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).isDetached();
+      boolean detachedView = (ClientAccess.mc().gameRenderer.getMainCamera()).isDetached();
       if (!detachedView) {
          FreecamModule freecamForToggle = freecamModule;
          detachedView = freecamForToggle != null && freecamForToggle.isToggled();
       }
 
       if (entity instanceof Player) {
-         if (detachedView && this.selfSetting.getValue() && entity == ClientAccess.cnclientMinecraft.player) {
+         if (detachedView && this.selfSetting.getValue() && entity == ClientAccess.mc().player) {
             return this.playersSetting.getValue();
          }
-         return this.playersSetting.getValue() && entity != ClientAccess.cnclientMinecraft.player;
+         return this.playersSetting.getValue() && entity != ClientAccess.mc().player;
       }
 
       return (entity instanceof ItemEntity && this.itemsSetting.getValue())
@@ -797,24 +797,24 @@ public class ShaderModule extends Module {
    }
 
    private GpuBufferSlice getHandProjectionBuffer() {
-      DeltaTracker deltaTracker = ClientAccess.cnclientMinecraft.getDeltaTracker();
+      DeltaTracker deltaTracker = ClientAccess.mc().getDeltaTracker();
       float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
 //#if MC_1_21_11
-      CachedPerspectiveProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
+      CachedPerspectiveProjectionMatrixBuffer projectionBuffer = ClientAccess.mc().gameRenderer.hud3dProjectionMatrixBuffer;
 //#else
-      ProjectionMatrixBuffer projectionBuffer = ClientAccess.cnclientMinecraft.gameRenderer.hud3dProjectionMatrixBuffer;
+      ProjectionMatrixBuffer projectionBuffer = ClientAccess.mc().gameRenderer.hud3dProjectionMatrixBuffer;
 //#endif
-      var window = ClientAccess.cnclientMinecraft.getWindow();
+      var window = ClientAccess.mc().getWindow();
       int width = Math.max(1, window != null ? window.getWidth() : 1);
       int height = Math.max(1, window != null ? window.getHeight() : 1);
 //#if MC_1_21_11
-      float fov = ClientAccess.cnclientMinecraft.gameRenderer
+      float fov = ClientAccess.mc().gameRenderer
          .getFov(camera, partialTick, false);
       return projectionBuffer.getBuffer(width, height, fov);
 //#else
       CameraRenderState cameraState =
-         ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+         ClientAccess.mc().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
       Projection projection = new Projection();
       // 26.1.2: same values the vanilla 3D-HUD path feeds into Projection.setupPerspective
       projection.setupPerspective(0.05F, 100.0F, cameraState.hudFov, width, height);
@@ -838,11 +838,11 @@ public class ShaderModule extends Module {
 
       PoseStack poseStack = event.getPoseStack();
 //#if MC_1_21_11
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraState = ClientAccess.mc().gameRenderer.getLevelRenderState().cameraRenderState;
 //#else
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+      CameraRenderState cameraState = ClientAccess.mc().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
 //#endif
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       float partialTick = event.getPartialTick();
       double xPartialTick = partialTick;
       double previousX = entity.xOld;
@@ -894,10 +894,10 @@ public class ShaderModule extends Module {
       byte renderColorArgb = -1;
       ShaderRegistry.setRenderColor(renderColorArgb);
       RenderUtils.setColorAlpha(distanceAlpha);
-      EntityRenderDispatcher dispatcherForExtraction = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
+      EntityRenderDispatcher dispatcherForExtraction = ClientAccess.mc().getEntityRenderDispatcher();
       float extractPartialTick = partialTick;
       EntityRenderState renderState = dispatcherForExtraction.extractEntity(entity, extractPartialTick);
-      EntityRenderDispatcher dispatcherForRenderer = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
+      EntityRenderDispatcher dispatcherForRenderer = ClientAccess.mc().getEntityRenderDispatcher();
       EntityRenderer entityRenderer = dispatcherForRenderer.getRenderer(renderState);
       Vec3 renderOffset = entityRenderer.getRenderOffset(renderState);
       poseStack.pushPose();
@@ -937,11 +937,11 @@ public class ShaderModule extends Module {
    @EventHandler(priority = -1000)
    private void onWorldRender(WorldRenderEvent.Overlay event) {
 //#if MC_1_21_11
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
          return;
       }
 //#else
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
          return;
       }
 //#endif
@@ -955,21 +955,21 @@ public class ShaderModule extends Module {
       String shaderId = shader.getId();
       ObjectArrayList<RenderTargetEntry> targetsToClear = this.renderTargets;
       targetsToClear.clear();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
 //#if MC_1_21_11
-      var gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      var gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return;
       }
 //#else
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return;
       }
 //#endif
       for (Entity entity : level.entitiesForRendering()) {
          if (this.isShaderTarget(entity)) {
-            Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+            Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
             Vec3 entityPosition = entity.position();
             double negativeDistanceSquared = -cameraPosition.distanceToSqr(entityPosition);
             ObjectArrayList<RenderTargetEntry> targetsForAdd = this.renderTargets;
@@ -995,7 +995,7 @@ public class ShaderModule extends Module {
       if (nameTagsEnabled && nameTagTarget != null) {
          NameTagsModule nameTagsForBlit = nameTagsModule;
          if (nameTagsForBlit != null && nameTagsForBlit.isToggled()) {
-            RenderTarget mainRenderTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+            RenderTarget mainRenderTarget = ClientAccess.mc().getMainRenderTarget();
             GpuTextureView mainColorTexture = mainRenderTarget != null ? mainRenderTarget.getColorTextureView() : null;
             if (mainColorTexture != null) {
                nameTagTarget.blitAndBlendToTexture(mainColorTexture);
@@ -1084,11 +1084,11 @@ public class ShaderModule extends Module {
          if (noRenderForToggle != null && noRenderForToggle.isToggled()) {
             Boolean noClusterEnabled = noRenderForToggle.noClusterSetting.getValue();
             if (noClusterEnabled) {
-               Vec3 playerPositionValue = ClientAccess.cnclientMinecraft.player.position();
+               Vec3 playerPositionValue = ClientAccess.mc().player.position();
                Vec3 entityPosition = entity.position();
                double distance = playerPositionValue.distanceTo(entityPosition);
                float entityWidth = entity.getBbWidth();
-               if (distance <= entityWidth && entity != ClientAccess.cnclientMinecraft.player) {
+               if (distance <= entityWidth && entity != ClientAccess.mc().player) {
                   float distanceFraction = (float)(distance / entityWidth);
                   float rawClusterAlphaPercent = (noRenderForToggle.clusterAlphaSetting.getValue()).intValue();
 
@@ -1159,7 +1159,7 @@ public class ShaderModule extends Module {
 
    private void renderHands(WorldRenderEvent event) {
       boolean cameraSleeping;
-      Minecraft clientForCameraEntity = ClientAccess.cnclientMinecraft;
+      Minecraft clientForCameraEntity = ClientAccess.mc();
       if (clientForCameraEntity.getCameraEntity() instanceof LivingEntity cameraEntity) {
          cameraSleeping = cameraEntity.isSleeping();
       } else {
@@ -1170,18 +1170,18 @@ public class ShaderModule extends Module {
          GpuBufferSlice projectionBuffer = this.getHandProjectionBuffer();
          ProjectionType projectionType = ProjectionType.PERSPECTIVE;
          RenderSystem.setProjectionMatrix(projectionBuffer, projectionType);
-         Quaternionf cameraRotation = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).rotation();
+         Quaternionf cameraRotation = (ClientAccess.mc().gameRenderer.getMainCamera()).rotation();
          Quaternionf inverseRotationDestination = new Quaternionf();
          Quaternionf inverseCameraRotation = cameraRotation.conjugate(inverseRotationDestination);
          Matrix4f viewMatrix = new Matrix4f();
          viewMatrix.rotation(inverseCameraRotation);
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(event.getPartialTick(), cameraSleeping, viewMatrix);
+         ClientAccess.mc().gameRenderer.renderItemInHand(event.getPartialTick(), cameraSleeping, viewMatrix);
 //#else
          CameraRenderState cameraRenderState =
-            ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+            ClientAccess.mc().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
          // 26.1.2: no sleeping flag in renderItemInHand anymore; the camera render state
-         ClientAccess.cnclientMinecraft.gameRenderer.renderItemInHand(cameraRenderState, event.getPartialTick(), viewMatrix);
+         ClientAccess.mc().gameRenderer.renderItemInHand(cameraRenderState, event.getPartialTick(), viewMatrix);
 //#endif
       } finally {
          // A throw from item submission must not leave the 3D-HUD perspective
@@ -1195,7 +1195,7 @@ public class ShaderModule extends Module {
       AABB entityBoundsValue = entity.getBoundingBox();
       boolean outsideViewOrRange;
       if (RotationManager.isVisible(entityBoundsValue)) {
-         outsideViewOrRange = ClientAccess.cnclientMinecraft.player.distanceTo(entity) > range;
+         outsideViewOrRange = ClientAccess.mc().player.distanceTo(entity) > range;
       } else {
          outsideViewOrRange = true;
       }
@@ -1214,17 +1214,17 @@ public class ShaderModule extends Module {
          return false;
       }
 
-      boolean detachedView = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).isDetached();
+      boolean detachedView = (ClientAccess.mc().gameRenderer.getMainCamera()).isDetached();
       if (!detachedView) {
          FreecamModule freecamForToggle = freecamModule;
          detachedView = freecamForToggle != null && freecamForToggle.isToggled();
       }
 
       if (entity instanceof Player) {
-         if (detachedView && this.selfSetting.getValue() && entity == ClientAccess.cnclientMinecraft.player) {
+         if (detachedView && this.selfSetting.getValue() && entity == ClientAccess.mc().player) {
             return this.playersSetting.getValue();
          }
-         return this.playersSetting.getValue() && entity != ClientAccess.cnclientMinecraft.player;
+         return this.playersSetting.getValue() && entity != ClientAccess.mc().player;
       }
 
       return (entity instanceof ItemEntity && this.itemsSetting.getValue())

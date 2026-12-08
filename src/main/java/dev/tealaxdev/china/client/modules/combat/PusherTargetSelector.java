@@ -28,13 +28,13 @@ public final class PusherTargetSelector implements ClientAccess {
 
    private boolean isValidTarget(Player target) {
       BlockPos position = target.blockPosition();
-      ClientLevel headLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+      ClientLevel headLevelSnapshot = ClientAccess.mc().level;
       BlockPos headPosition = position.above();
 
       BlockState headState = headLevelSnapshot.getBlockState(headPosition);
 
       if (!excludedHeadBlocks.contains(headState.getBlock())) {
-         float headResistance = headState.getDestroySpeed(ClientAccess.cnclientMinecraft.level, position.above());
+         float headResistance = headState.getDestroySpeed(ClientAccess.mc().level, position.above());
 
          if (headResistance != -1.0F) {
             WorldStateManager blockTrackerSnapshot = ClientContext.worldStateManager;
@@ -50,7 +50,7 @@ public final class PusherTargetSelector implements ClientAccess {
 
                if (this.module.onlySafeSetting.getValue()) {
                   if (!ClientContext.holeManager.intersectsHole(position)) {
-                     headLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+                     headLevelSnapshot = ClientAccess.mc().level;
 
                      BlockState safeState = headLevelSnapshot.getBlockState(target.blockPosition());
                      Block safeBlock = safeState.getBlock();
@@ -85,14 +85,14 @@ public final class PusherTargetSelector implements ClientAccess {
    }
 
    public Player selectTarget() {
-      Optional<AbstractClientPlayer> selectedSnapshot = ClientAccess.cnclientMinecraft.level.players().stream().filter((Predicate<AbstractClientPlayer>)candidate -> {
-            if (candidate.isAlive() && candidate != ClientAccess.cnclientMinecraft.player) {
+      Optional<AbstractClientPlayer> selectedSnapshot = ClientAccess.mc().level.players().stream().filter((Predicate<AbstractClientPlayer>)candidate -> {
+            if (candidate.isAlive() && candidate != ClientAccess.mc().player) {
                AABB bounds = candidate.getBoundingBox();
                double height = bounds.getYsize();
 
                if (height > 1.0D) {
                   if (EntityUtils.hasCollisionBelow(candidate)) {
-                     float distance = ClientAccess.cnclientMinecraft.player.distanceTo(candidate);
+                     float distance = ClientAccess.mc().player.distanceTo(candidate);
                      PusherModule moduleSnapshot = this.module;
 
                      if (distance <= moduleSnapshot.getRange()) {
@@ -114,7 +114,7 @@ public final class PusherTargetSelector implements ClientAccess {
 
             return true;
          }).filter(this::isValidTarget).min(Comparator.comparing((Function<AbstractClientPlayer, Float>)candidate -> {
-            float yawSnapshot = ClientAccess.cnclientMinecraft.player.getYRot();
+            float yawSnapshot = ClientAccess.mc().player.getYRot();
 
             float candidateYaw = RotationManager.getRotationsToEntity(candidate)[0];
 

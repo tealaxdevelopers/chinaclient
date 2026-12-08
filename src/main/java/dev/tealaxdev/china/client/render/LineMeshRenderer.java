@@ -68,21 +68,21 @@ public final class LineMeshRenderer implements ClientAccess {
       if (relativeToCamera) {
          x = (float)(
             x
-               - ClientAccess.cnclientMinecraft.getEntityRenderDispatcher()
+               - ClientAccess.mc().getEntityRenderDispatcher()
                   .camera
                   .position()
                   .x()
          );
          y = (float)(
             y
-               - ClientAccess.cnclientMinecraft.getEntityRenderDispatcher()
+               - ClientAccess.mc().getEntityRenderDispatcher()
                   .camera
                   .position()
                   .y()
          );
          z = (float)(
             z
-               - ClientAccess.cnclientMinecraft.getEntityRenderDispatcher()
+               - ClientAccess.mc().getEntityRenderDispatcher()
                   .camera
                   .position()
                   .z()
@@ -214,7 +214,7 @@ public final class LineMeshRenderer implements ClientAccess {
    }
 
    private static Vector2f projectTracer(Vec3 position) {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.position();
+      Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher().camera.position();
       projectionMatrix.transform(
          clipPosition.set(
             (float)(position.x - cameraPosition.x),

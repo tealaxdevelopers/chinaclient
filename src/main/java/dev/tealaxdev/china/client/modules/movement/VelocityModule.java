@@ -110,7 +110,7 @@ public class VelocityModule extends Module {
 
    @EventHandler
    private void onFishingHookPullEntityEvent(FishingHookPullEntityEvent event) {
-      if (this.fishingBobberSetting.getValue() && event.getEntity() == ClientAccess.cnclientMinecraft.player) {
+      if (this.fishingBobberSetting.getValue() && event.getEntity() == ClientAccess.mc().player) {
          event.cancel();
       }
       this.modeHandlers.getSelected().onFishingPull(event);
@@ -147,7 +147,7 @@ public class VelocityModule extends Module {
        //#else
        if (event.getPacket() instanceof ServerboundPlayerActionPacket actionPacket
          && Action.STAB == actionPacket.getAction()
-         && EnchantmentUtils.hasEnchantment(Enchantments.LUNGE, ClientAccess.cnclientMinecraft.player.getMainHandItem())) {
+         && EnchantmentUtils.hasEnchantment(Enchantments.LUNGE, ClientAccess.mc().player.getMainHandItem())) {
          this.lungeMotionPending = true;
       }
       //#endif

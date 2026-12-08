@@ -15,7 +15,7 @@ public class AlternativeSwapStrategy implements ActionSwapStrategy {
          sourceSlot = InventoryUtils.findInventorySlot(items);
       }
 
-      return new SwapSlots(sourceSlot, ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot());
+      return new SwapSlots(sourceSlot, ClientAccess.mc().player.getInventory().getSelectedSlot());
    }
 
    @Override

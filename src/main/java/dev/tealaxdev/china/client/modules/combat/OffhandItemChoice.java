@@ -70,11 +70,11 @@ public enum OffhandItemChoice implements ClientAccess, NamedEntry {
 
    public int findContainerSlot(boolean useCrapple) {
       Item itemToFind = this.getItem(useCrapple);
-      if (itemToFind == null || ClientAccess.cnclientMinecraft.player == null) return -1;
+      if (itemToFind == null || ClientAccess.mc().player == null) return -1;
 
-      if (ClientAccess.cnclientMinecraft.player.getOffhandItem().is(itemToFind)) return -1;
-      if (ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) {
-         NonNullList<Slot> containerSlots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+      if (ClientAccess.mc().player.getOffhandItem().is(itemToFind)) return -1;
+      if (ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) {
+         NonNullList<Slot> containerSlots = ClientAccess.mc().player.containerMenu.slots;
          for (Slot slot : containerSlots) {
             ItemStack slotStack = slot.getItem();
             if (slotStack.is(itemToFind)) return slot.index;

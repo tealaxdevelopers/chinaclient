@@ -46,8 +46,8 @@ public class InventoryTweaksModule extends Module {
    @EventHandler
    private void onSwapOffhandKey(InputPressEvent event) {
       if (!this.noOffhandSwapSetting.getValue() || this.isWorldUnavailable() || event.isMouse()) return;
-      if (ClientAccess.cnclientMinecraft.screen != null) return;
-      var swapKey = ((KeyMappingAccessor)ClientAccess.cnclientMinecraft.options.keySwapOffhand).getKey();
+      if (ClientAccess.mc().screen != null) return;
+      var swapKey = ((KeyMappingAccessor)ClientAccess.mc().options.keySwapOffhand).getKey();
       if (swapKey.getValue() != event.getCode()) return;
       event.cancel();
    }
@@ -55,9 +55,9 @@ public class InventoryTweaksModule extends Module {
    @EventHandler
    private void onDropKey(InputPressEvent event) {
       if (!this.lockSlotSetting.getValue() || this.isWorldUnavailable() || event.isMouse()) return;
-      var dropKey = ((KeyMappingAccessor)ClientAccess.cnclientMinecraft.options.keyDrop).getKey();
-      if (dropKey.getValue() != event.getCode() || ClientAccess.cnclientMinecraft.screen != null) return;
-      if (ClientAccess.cnclientMinecraft.player.getMainHandItem().getMaxStackSize() != 1 || !this.dropTimer.hasElapsed(300L)) return;
+      var dropKey = ((KeyMappingAccessor)ClientAccess.mc().options.keyDrop).getKey();
+      if (dropKey.getValue() != event.getCode() || ClientAccess.mc().screen != null) return;
+      if (ClientAccess.mc().player.getMainHandItem().getMaxStackSize() != 1 || !this.dropTimer.hasElapsed(300L)) return;
       this.dropTimer.reset();
       event.cancel();
    }
@@ -65,7 +65,7 @@ public class InventoryTweaksModule extends Module {
    private int getClickSlotId(Slot slot) {
       CreativeModeTab selectedTab = CreativeModeInventoryScreen.selectedTab;
       boolean inventoryTab = Type.INVENTORY == selectedTab.getType();
-      if (ClientAccess.cnclientMinecraft.screen instanceof CreativeModeInventoryScreen && inventoryTab) {
+      if (ClientAccess.mc().screen instanceof CreativeModeInventoryScreen && inventoryTab) {
          return slot.getContainerSlot();
       }
       return slot.index;
@@ -79,7 +79,7 @@ public class InventoryTweaksModule extends Module {
       if (!bundleTweaksEnabled || (mouseButton != 1 && mouseButton != 0) || slot == null) {
          return false;
       }
-      ItemStack carriedStack = ClientAccess.cnclientMinecraft.player.containerMenu.getCarried();
+      ItemStack carriedStack = ClientAccess.mc().player.containerMenu.getCarried();
       TagKey bundleTag = ItemTags.BUNDLES;
       if (carriedStack.is(bundleTag)) {
          ItemStack targetStack = slot.getItem();
@@ -99,19 +99,19 @@ public class InventoryTweaksModule extends Module {
    private void onMinecraftRunTickEvent(MinecraftRunTickEvent unusedEvent) {
       Boolean fastMoveEnabled = this.fastMoveSetting.getValue();
       if (!fastMoveEnabled
-         || ClientAccess.cnclientMinecraft.player == null
-         || !(ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen)) {
+         || ClientAccess.mc().player == null
+         || !(ClientAccess.mc().screen instanceof AbstractContainerScreen)) {
          return;
       }
-      if ((this.onlyContainerSetting.getValue()) && !(ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen)
-         && !(ClientAccess.cnclientMinecraft.screen instanceof ShulkerBoxScreen)) {
+      if ((this.onlyContainerSetting.getValue()) && !(ClientAccess.mc().screen instanceof ContainerScreen)
+         && !(ClientAccess.mc().screen instanceof ShulkerBoxScreen)) {
          return;
       }
-      ItemStack carriedStack = ClientAccess.cnclientMinecraft.player.containerMenu.getCarried();
+      ItemStack carriedStack = ClientAccess.mc().player.containerMenu.getCarried();
       if (!carriedStack.isEmpty()) {
          return;
       }
-      Slot focusedSlot = ((AbstractContainerScreenAccessor)ClientAccess.cnclientMinecraft.screen).cnclient$getFocusedSlot();
+      Slot focusedSlot = ((AbstractContainerScreenAccessor)ClientAccess.mc().screen).cnclient$getFocusedSlot();
       if (focusedSlot == null) {
          return;
       }
@@ -130,15 +130,15 @@ public class InventoryTweaksModule extends Module {
          mouseButton = 0;
       }
       if (KeyUtils.isPhysicalKeyDown(340) && mouseButton != -1) {
-         MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-         int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+         MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+         int containerId = ClientAccess.mc().player.containerMenu.containerId;
          int clickedSlotId = this.getClickSlotId(focusedSlot);
 //#if MC_1_21_11
          ClickType clickType = ClickType.QUICK_MOVE;
 //#else
          ContainerInput clickType = ContainerInput.QUICK_MOVE;
 //#endif
-         LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer clickPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
          gameMode.handleInventoryMouseClick(containerId, clickedSlotId, mouseButton, clickType, clickPlayer);
 //#else

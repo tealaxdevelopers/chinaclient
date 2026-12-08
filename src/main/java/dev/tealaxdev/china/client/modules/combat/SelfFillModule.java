@@ -84,7 +84,7 @@ public class SelfFillModule extends Module {
             this.skipCenteredTick = true;
          }
 
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
 
          this.placementBaselineY = player.getY();
          this.fillCompleted = false;
@@ -92,13 +92,13 @@ public class SelfFillModule extends Module {
    }
 
    private int findClearVerticalOffset() {
-      BlockPos playerPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
+      BlockPos playerPosition = ClientAccess.mc().player.blockPosition();
       for (int offsetY = -8; offsetY < 8; offsetY++) {
          if (offsetY == 0 || offsetY == 1) {
             continue;
          }
          BlockPos position = playerPosition.offset(0, offsetY, 0);
-         var level = ClientAccess.cnclientMinecraft.level;
+         var level = ClientAccess.mc().level;
          if (level.getBlockState(position).getCollisionShape(level, position).isEmpty()) {
             return offsetY;
          }
@@ -144,7 +144,7 @@ public class SelfFillModule extends Module {
    private void executeFill(
       Iterable<BlockPos> positions, int previousSlot, InventoryUtils.SwapSlot fillSlot, int verticalOffset
    ) {
-      LocalPlayer inventoryPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer inventoryPlayer = ClientAccess.mc().player;
 
       ItemStack fillStack = fillSlot.getStack();
 
@@ -158,7 +158,7 @@ public class SelfFillModule extends Module {
                break;
             }
 
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            ClientLevel level = ClientAccess.mc().level;
             BlockPos abovePosition = clearancePosition.above(clearanceY);
 
             BlockState aboveState = level.getBlockState(abovePosition);
@@ -187,15 +187,15 @@ public class SelfFillModule extends Module {
                Setting<ModeChoice> modeSettingSnapshot = this.modeSetting;
 
                for (double jumpOffset : (modeSettingSnapshot.getValue()).jumpOffsets) {
-                  double packetX = ClientAccess.cnclientMinecraft.player.getX();
+                  double packetX = ClientAccess.mc().player.getX();
 
-                  double packetY = ClientAccess.cnclientMinecraft.player.getY() + jumpOffset;
+                  double packetY = ClientAccess.mc().player.getY() + jumpOffset;
 
-                  double packetZ = ClientAccess.cnclientMinecraft.player.getZ();
+                  double packetZ = ClientAccess.mc().player.getZ();
 
                   placementPosition = new Vec3(packetX, packetY, packetZ);
 
-                  float packetYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+                  float packetYaw = ClientAccess.mc().player.getYRot();
                   float packetPitch = MathConstants.NINETY_DEGREES;
                   PacketSender.sendPositionRotation(
                      packetX, packetY, packetZ, packetYaw, packetPitch, false
@@ -203,9 +203,9 @@ public class SelfFillModule extends Module {
                }
             }
 
-            LocalPlayer boundsPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer boundsPlayer = ClientAccess.mc().player;
             AABB originalBounds = boundsPlayer.getBoundingBox();
-            LocalPlayer emptyBoundsPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer emptyBoundsPlayer = ClientAccess.mc().player;
             double width = originalBounds.getXsize();
             double height = originalBounds.getYsize();
             double depth = originalBounds.getZsize();
@@ -243,7 +243,7 @@ public class SelfFillModule extends Module {
 
    @EventHandler
    private void disableAfterJump(LocalPlayerTickEvent event) {
-      if (!(ClientAccess.cnclientMinecraft.player.getY() > this.placementBaselineY)) {
+      if (!(ClientAccess.mc().player.getY() > this.placementBaselineY)) {
          return;
       }
 
@@ -268,9 +268,9 @@ public class SelfFillModule extends Module {
 
       Entity obstruction = BlockInteractionUtils.attackCrystalAt(position, 0);
 
-      ItemStack mainHandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+      ItemStack mainHandStack = ClientAccess.mc().player.getMainHandItem();
 
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      BlockState state = ClientAccess.mc().level.getBlockState(position);
       if (!state.canBeReplaced()) {
          double breakDelta = WorldUtils.getBreakProgress(
             mainHandStack, state, true
@@ -304,7 +304,7 @@ public class SelfFillModule extends Module {
          BlockPos nearestPosition = null;
          double nearestDistanceSquared = 999.0D;
          for (BlockPos position : positions) {
-            Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 playerPosition = ClientAccess.mc().player.position();
             Vec3 center = position.getCenter();
             double distanceSquared = playerPosition.distanceToSqr(center);
             if (distanceSquared < nearestDistanceSquared) {
@@ -341,22 +341,22 @@ public class SelfFillModule extends Module {
    }
 
    private boolean canFillPosition(BlockPos position) {
-      ItemStack mainHandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
-      ClientLevel collisionLevel = ClientAccess.cnclientMinecraft.level;
+      ItemStack mainHandStack = ClientAccess.mc().player.getMainHandItem();
+      ClientLevel collisionLevel = ClientAccess.mc().level;
       Class<Player> playerType = Player.class;
       AABB collisionBounds = new AABB(position);
-      Predicate<Player> otherPlayers = otherPlayer -> otherPlayer != ClientAccess.cnclientMinecraft.player;
+      Predicate<Player> otherPlayers = otherPlayer -> otherPlayer != ClientAccess.mc().player;
 
       List<Player> intersectingPlayers = collisionLevel.getEntitiesOfClass(playerType, collisionBounds, otherPlayers);
       if (!intersectingPlayers.isEmpty()) {
          return false;
       }
 
-      if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (!ClientAccess.mc().player.onGround()) {
          return false;
       }
 
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      BlockState state = ClientAccess.mc().level.getBlockState(position);
       boolean replaceable = state.canBeReplaced();
 
       if (this.attackSetting.getValue()) {
@@ -377,53 +377,53 @@ public class SelfFillModule extends Module {
 
    private void applyPostFillShift(double verticalOffset) {
       if (this.modeSetting.getValue() == SelfFillModule.ModeChoice.NO_LAG) {
-         LocalPlayer movementPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer movementPlayer = ClientAccess.mc().player;
 
-         double x = ClientAccess.cnclientMinecraft.player.getX();
+         double x = ClientAccess.mc().player.getX();
 
-         double y = ClientAccess.cnclientMinecraft.player.getY();
+         double y = ClientAccess.mc().player.getY();
 
          y += 1.0D;
 
-         double z = ClientAccess.cnclientMinecraft.player.getZ();
+         double z = ClientAccess.mc().player.getZ();
          movementPlayer.setPos(x, y, z);
 
-         ClientAccess.cnclientMinecraft.player.setOnGround(true);
+         ClientAccess.mc().player.setOnGround(true);
       } else {
          if (this.modeSetting.getValue() == SelfFillModule.ModeChoice.PACKET_SHIFT) {
-            double packetX = ClientAccess.cnclientMinecraft.player.getX();
+            double packetX = ClientAccess.mc().player.getX();
 
-            double packetY = ClientAccess.cnclientMinecraft.player.getY();
+            double packetY = ClientAccess.mc().player.getY();
 
             packetY += 1.15D;
 
-            double packetZ = ClientAccess.cnclientMinecraft.player.getZ();
+            double packetZ = ClientAccess.mc().player.getZ();
 
-            float packetYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+            float packetYaw = ClientAccess.mc().player.getYRot();
             float packetPitch = MathConstants.NINETY_DEGREES;
             PacketSender.sendPositionRotation(
                packetX, packetY, packetZ, packetYaw, packetPitch, false
             );
 
-            packetX = ClientAccess.cnclientMinecraft.player.getX();
+            packetX = ClientAccess.mc().player.getX();
 
-            packetY = ClientAccess.cnclientMinecraft.player.getY();
+            packetY = ClientAccess.mc().player.getY();
 
-            packetZ = ClientAccess.cnclientMinecraft.player.getZ();
+            packetZ = ClientAccess.mc().player.getZ();
 
-            packetYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+            packetYaw = ClientAccess.mc().player.getYRot();
             packetPitch = MathConstants.NINETY_DEGREES;
             PacketSender.sendPositionRotation(
                packetX, packetY, packetZ, packetYaw, packetPitch, false
             );
          } else {
-            double packetX = ClientAccess.cnclientMinecraft.player.getX();
+            double packetX = ClientAccess.mc().player.getX();
 
-            double packetY = ClientAccess.cnclientMinecraft.player.getY() + verticalOffset;
+            double packetY = ClientAccess.mc().player.getY() + verticalOffset;
 
-            double packetZ = ClientAccess.cnclientMinecraft.player.getZ();
+            double packetZ = ClientAccess.mc().player.getZ();
 
-            float packetYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+            float packetYaw = ClientAccess.mc().player.getYRot();
             float packetPitch = MathConstants.NINETY_DEGREES;
             PacketSender.sendPositionRotation(
                packetX, packetY, packetZ, packetYaw, packetPitch, false
@@ -434,11 +434,11 @@ public class SelfFillModule extends Module {
 
    @EventHandler
    private void prepareFillTick(LocalPlayerPreTickEvent event) {
-      if (!ClientAccess.cnclientMinecraft.player.isPassenger()) {
+      if (!ClientAccess.mc().player.isPassenger()) {
          if (this.skipCenteredTick) {
             this.skipCenteredTick = false;
          } else {
-            AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+            AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
             double cornerInset = -BoundingBoxUtils.blockCornerInset;
             AABB bounds = playerBounds.inflate(cornerInset);
             double minimumY = bounds.minY;
@@ -456,7 +456,7 @@ public class SelfFillModule extends Module {
             if (verticalOffset != 999) {
                InventoryUtils.SwapSlot fillSlot = this.findFillBlockSlot();
 
-               int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+               int previousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
                if (!fillSlot.isFound()) {
                   String moduleName = this.getName();
                   MutableComponent message = Component.literal(moduleName);
@@ -468,7 +468,7 @@ public class SelfFillModule extends Module {
                   ChatUtils.printChat(outOfBlocksMessage, signature, priority);
                   this.disable();
                } else {
-                  Set<BlockPos> positions = PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.cnclientMinecraft.player);
+                  Set<BlockPos> positions = PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.mc().player);
                   Predicate<BlockPos> invalidPosition = positionToCheck -> {
                      return !this.canFillPosition(positionToCheck);
                   };
@@ -481,7 +481,7 @@ public class SelfFillModule extends Module {
                      }
 
                      float[] initialRotation = new float[2];
-                     LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+                     LocalPlayer yawPlayer = ClientAccess.mc().player;
                      initialRotation[0] = yawPlayer.getYRot();
                      initialRotation[1] = MathConstants.NINETY_DEGREES;
                      float[] rotation = initialRotation;
@@ -523,11 +523,11 @@ public class SelfFillModule extends Module {
    private void observePositionCorrection(
       PacketEvent.Receive event
    ) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return;
       }
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket packet) {
-         Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 playerPosition = ClientAccess.mc().player.position();
 
          PositionMoveRotation packetChange = packet.change();
          Vec3 packetPosition = packetChange.position();

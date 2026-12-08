@@ -12,10 +12,10 @@ public final class VehicleMoveEvent extends LocalPlayerMoveEvent {
    }
 
    public static boolean isLocalPlayerVehicle(Object candidate) {
-      return ClientAccess.cnclientMinecraft.player == null
+      return ClientAccess.mc().player == null
          ? false
          : candidate instanceof Entity
-            && ClientAccess.cnclientMinecraft.player.getVehicle()
+            && ClientAccess.mc().player.getVehicle()
                == candidate;
    }
 }

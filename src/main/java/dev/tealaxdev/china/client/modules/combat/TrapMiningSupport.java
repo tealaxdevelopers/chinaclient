@@ -29,17 +29,17 @@ public final class TrapMiningSupport {
    }
 
    private boolean hasEnemyBelowPosition(BlockPos blockPos) {
-      if (ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().level == null || ClientAccess.mc().player == null) {
          return false;
       }
 
       AABB expandedBounds = new AABB(blockPos).inflate(1.0D);
 
-      Iterator<AbstractClientPlayer> players = ClientAccess.cnclientMinecraft.level.players().iterator();
+      Iterator<AbstractClientPlayer> players = ClientAccess.mc().level.players().iterator();
 
       while (players.hasNext()) {
          AbstractClientPlayer player = players.next();
-         if (player != null && player != ClientAccess.cnclientMinecraft.player) {
+         if (player != null && player != ClientAccess.mc().player) {
             if (ClientContext.socialRegistry != null && !ClientContext.socialRegistry.isFriendPlayer(player)) {
                if (!player.isDeadOrDying() && player.isAlive()) {
                   AABB playerBounds = player.getBoundingBox();
@@ -79,11 +79,11 @@ public final class TrapMiningSupport {
          miningPos = speedMineSnapshot.getRebreakPos();
       }
 
-      if (miningPos == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (miningPos == null || ClientAccess.mc().player == null) {
          return Collections.emptyList();
       }
 
-      Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
       Vec3 blockCenter = miningPos.getCenter();
       double distance = eyeSnapshot.distanceTo(blockCenter);
 

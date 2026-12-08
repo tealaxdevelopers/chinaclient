@@ -22,7 +22,7 @@ public final class ChatInputOverlay implements ClientAccess {
    private final HUDModule hudModule;
 
    private static boolean isCommandInput() {
-      if (ClientAccess.cnclientMinecraft.screen instanceof ChatScreen chatScreen) {
+      if (ClientAccess.mc().screen instanceof ChatScreen chatScreen) {
          EditBox input = chatScreen.input;
          if (input == null) {
             return false;
@@ -70,7 +70,7 @@ public final class ChatInputOverlay implements ClientAccess {
       float highlightAlpha = animationValue * 1.5F;
       InterpolatedFloat heightAnimation = this.hudModule.chatInputHeight;
       float chatInputHeight = heightAnimation.getValue();
-      Minecraft widthMinecraft = ClientAccess.cnclientMinecraft;
+      Minecraft widthMinecraft = ClientAccess.mc();
       Window widthWindow = widthMinecraft.getWindow();
       if (widthWindow == null) {
          return;

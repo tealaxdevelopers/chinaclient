@@ -111,7 +111,7 @@ public class SpearAuraModule extends Module {
           bounds.minX, bounds.minY, bounds.minZ,
           bounds.maxX, bounds.minY + LOW_SLICE_HEIGHT, bounds.maxZ
        );
-       Vec3 eye = ClientAccess.cnclientMinecraft.player.getEyePosition();
+       Vec3 eye = ClientAccess.mc().player.getEyePosition();
        Vec3 clamped = BoundingBoxUtils.clampToBounds(eye, lowBox);
        return new Vec3(clamped.x, bounds.minY + LOW_SLICE_HEIGHT * 0.5D, clamped.z);
     }
@@ -127,7 +127,7 @@ public class SpearAuraModule extends Module {
           return;
        }
        if (!player.isUsingItem() && !this.spearCharging) {
-          ClientAccess.cnclientMinecraft.gameMode.useItem(player, InteractionHand.MAIN_HAND);
+          ClientAccess.mc().gameMode.useItem(player, InteractionHand.MAIN_HAND);
           this.spearCharging = true;
        }
     }

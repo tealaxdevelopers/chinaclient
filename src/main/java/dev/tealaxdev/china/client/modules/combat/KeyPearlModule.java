@@ -57,13 +57,13 @@ public class KeyPearlModule extends Module {
 
          if (elytrafly != null && elytrafly.isToggled()) {
             if (this.disableOnElytraSetting.getValue()) {
-               if (!ClientAccess.cnclientMinecraft.player.onGround()) {
-                  shouldDisable = PlayerStateUtils.isWearingElytra(ClientAccess.cnclientMinecraft.player);
+               if (!ClientAccess.mc().player.onGround()) {
+                  shouldDisable = PlayerStateUtils.isWearingElytra(ClientAccess.mc().player);
                }
             }
          }
 
-         if (ClientAccess.cnclientMinecraft.player.isPassenger()) {
+         if (ClientAccess.mc().player.isPassenger()) {
             if (this.disableOnRidingSetting.getValue()) {
                shouldDisable = true;
             }
@@ -84,7 +84,7 @@ public class KeyPearlModule extends Module {
    }
 
    private boolean isObstructingBlock(BlockPos position) {
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      BlockState state = ClientAccess.mc().level.getBlockState(position);
       if (!state.canBeReplaced()) {
          Block cobweb = Blocks.COBWEB;
 
@@ -106,7 +106,7 @@ public class KeyPearlModule extends Module {
 
    @EventHandler(priority = 100)
    private void onSendPosition(LocalPlayerSendPositionEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) {
          return;
       }
       if (event.getStage() == EventStage.Pre) {
@@ -116,21 +116,21 @@ public class KeyPearlModule extends Module {
             }
          }
 
-         HitResult hitResult = RaycastUtils.raycastWithEntityTrace(ClientAccess.cnclientMinecraft.player);
+         HitResult hitResult = RaycastUtils.raycastWithEntityTrace(ClientAccess.mc().player);
          Item pearlItemSnapshot = Items.ENDER_PEARL;
 
          int hotbarPearlSlot = InventoryUtils.findHotbarSlot(pearlItemSnapshot);
          Item inventoryPearlItem = Items.ENDER_PEARL;
          int inventoryPearlSlot = InventoryUtils.findMenuSlot(inventoryPearlItem);
 
-         int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+         int previousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
          boolean entityTraceBlocked = false;
 
          if (this.noEntityTraceSetting.getValue()) {
             if (hitResult instanceof EntityHitResult entityHit) {
                Entity hitEntity = entityHit.getEntity();
 
-               if (!hitEntity.getBoundingBox().contains(ClientAccess.cnclientMinecraft.player.getEyePosition())) {
+               if (!hitEntity.getBoundingBox().contains(ClientAccess.mc().player.getEyePosition())) {
                   entityTraceBlocked = true;
                }
             }
@@ -154,8 +154,8 @@ public class KeyPearlModule extends Module {
                boolean useInventorySwap = hotbarPearlSlot == -1;
                int selectedPearlSlot = useInventorySwap ? inventoryPearlSlot : hotbarPearlSlot;
                this.swapPearlSlot(selectedPearlSlot, useInventorySwap);
-               MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-               LocalPlayer usePlayer = ClientAccess.cnclientMinecraft.player;
+               MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+               LocalPlayer usePlayer = ClientAccess.mc().player;
                InteractionHand useHand = InteractionHand.MAIN_HAND;
 
                gameMode.useItem(usePlayer, useHand);

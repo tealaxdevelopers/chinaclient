@@ -224,7 +224,7 @@ public final class PacketSender implements ClientAccess {
       }
       player.connection.send(packet);
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (packet == null || player == null || player.connection == null) {
          return;
       }
@@ -252,7 +252,7 @@ public final class PacketSender implements ClientAccess {
                connection.channel.eventLoop().execute(() -> connection.channel.writeAndFlush(packet));
             }
 //#else
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null || player.connection == null) {
             return;
          }
@@ -304,7 +304,7 @@ public final class PacketSender implements ClientAccess {
    }
 
    private static LocalPlayer currentPlayer() {
-      return ClientAccess.cnclientMinecraft.player;
+      return ClientAccess.mc().player;
    }
 
 }

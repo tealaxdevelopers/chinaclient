@@ -202,7 +202,7 @@ public class WebhookNotifsModule extends Module {
 
    @EventHandler
    private void onClientUpdate(MinecraftTickEvent event) {
-      if (ClientAccess.cnclientMinecraft.level != null) this.lastServer = ClientContext.serverStateManager.getServerData();
+      if (ClientAccess.mc().level != null) this.lastServer = ClientContext.serverStateManager.getServerData();
       WebhookManager manager = ClientContext.webhookManager;
       if (!manager.isConfigured() || !this.notificationTimer.hasElapsed(this.timeoutSetting.getValue(), TimeUnit.SECONDS)
          || this.pendingMessages.isEmpty()) return;

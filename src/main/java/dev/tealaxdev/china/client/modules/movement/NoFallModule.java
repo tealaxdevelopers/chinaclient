@@ -94,13 +94,13 @@ public class NoFallModule extends Module {
    }
 
    private void updatePredictedTopFaceCollision() {
-      Vec3 currentPosition = ClientAccess.cnclientMinecraft.player.position();
-      double previousX = ClientAccess.cnclientMinecraft.player.xo;
-      double previousY = ClientAccess.cnclientMinecraft.player.yo;
-      double previousZ = ClientAccess.cnclientMinecraft.player.zo;
+      Vec3 currentPosition = ClientAccess.mc().player.position();
+      double previousX = ClientAccess.mc().player.xo;
+      double previousY = ClientAccess.mc().player.yo;
+      double previousZ = ClientAccess.mc().player.zo;
       Vec3 prediction = currentPosition.subtract(previousX, previousY, previousZ).scale(1.100000023841858D);
       BlockRaycastContext.Builder builder = new BlockRaycastContext.Builder(
-         ClientAccess.cnclientMinecraft.player.position(), ClientAccess.cnclientMinecraft.player.position().add(prediction)
+         ClientAccess.mc().player.position(), ClientAccess.mc().player.position().add(prediction)
       );
       BlockRaycastContext context = builder.build();
       BlockHitResult hit = RaycastUtils.raycast(context);
@@ -146,7 +146,7 @@ public class NoFallModule extends Module {
 
          @Override
          public void handleSendPosition(LocalPlayerSendPositionEvent event) {
-            if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+            if (ClientAccess.mc().player.isFallFlying()) {
                NoFallModule.ModeChoice.GRIM.handleSendPosition(event);
             }
          }
@@ -156,7 +156,7 @@ public class NoFallModule extends Module {
          public void handleOutgoingPacket(
             PacketEvent.Send event
          ) {
-            if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+            if (ClientAccess.mc().player == null || ClientAccess.mc().level == null) {
                return;
             }
             if (!(event.getPacket() instanceof ServerboundMovePlayerPacket)
@@ -164,17 +164,17 @@ public class NoFallModule extends Module {
                || !this.canApplyFallProtection()) {
                return;
             }
-            ClientLevel world = ClientAccess.cnclientMinecraft.level;
-            AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
-            double verticalExpansion = ClientAccess.cnclientMinecraft.player.getDeltaMovement().y * 1.1;
+            ClientLevel world = ClientAccess.mc().level;
+            AABB bounds = ClientAccess.mc().player.getBoundingBox();
+            double verticalExpansion = ClientAccess.mc().player.getDeltaMovement().y * 1.1;
             AABB expandedBounds = bounds.expandTowards(0.0, verticalExpansion, 0.0);
             if (world.noCollision(expandedBounds)) {
                return;
             }
-            LocalPlayer target = ClientAccess.cnclientMinecraft.player;
-            double x = ClientAccess.cnclientMinecraft.player.getX();
-            double y = ClientAccess.cnclientMinecraft.player.getY() + 2.0;
-            double z = ClientAccess.cnclientMinecraft.player.getZ();
+            LocalPlayer target = ClientAccess.mc().player;
+            double x = ClientAccess.mc().player.getX();
+            double y = ClientAccess.mc().player.getY() + 2.0;
+            double z = ClientAccess.mc().player.getZ();
             target.setPosRaw(x, y, z);
          }
       },
@@ -235,38 +235,38 @@ public class NoFallModule extends Module {
                return;
             }
             InventoryUtils.SwapSlot bucket = InventoryUtils.findSwapSlot(Items.WATER_BUCKET, true);
-            int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+            int selectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
             if (!bucket.isFound()) {
                return;
             }
-            if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+            if (ClientAccess.mc().player.isFallFlying()) {
                return;
             }
             NoFallModule owner = this.module;
-            AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+            AABB bounds = ClientAccess.mc().player.getBoundingBox();
             HashSet<BlockPos> positions = owner.collectBottomCorners(bounds);
-            Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 playerPosition = ClientAccess.mc().player.position();
             positions.add(BlockPos.containing(playerPosition));
             for (int depth = 0; (float)depth <= this.module.groundDistanceSetting.getValue(); depth++) {
                for (BlockPos position : positions) {
-                  ClientLevel blockWorld = ClientAccess.cnclientMinecraft.level;
+                  ClientLevel blockWorld = ClientAccess.mc().level;
                   BlockPos below = position.relative(Direction.DOWN, depth);
                   BlockState state = blockWorld.getBlockState(below);
                   if (!(state.getBlock() instanceof AirBlock)) {
-                     ClientLevel fluidWorld = ClientAccess.cnclientMinecraft.level;
+                     ClientLevel fluidWorld = ClientAccess.mc().level;
 
                      if (fluidWorld.getFluidState(below).is(FluidTags.WATER)) {
                         return;
                      }
-                     LocalPlayer pitchPlayer = ClientAccess.cnclientMinecraft.player;
+                     LocalPlayer pitchPlayer = ClientAccess.mc().player;
                      float pitch = MathConstants.NINETY_DEGREES;
                      pitchPlayer.setXRot(pitch);
                      InventoryUtils.swapTo(bucket);
-                     MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-                     LocalPlayer usePlayer = ClientAccess.cnclientMinecraft.player;
+                     MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+                     LocalPlayer usePlayer = ClientAccess.mc().player;
                      InteractionHand hand = bucket.hand();
                      gameMode.useItem(usePlayer, hand);
-                     LocalPlayer swingPlayer = ClientAccess.cnclientMinecraft.player;
+                     LocalPlayer swingPlayer = ClientAccess.mc().player;
                      InteractionHand swingHand = bucket.hand();
                      swingPlayer.swing(swingHand);
                      InventoryUtils.swapBack(selectedSlot, bucket);
@@ -283,15 +283,15 @@ public class NoFallModule extends Module {
             if (event.getStage() == EventStage.Post) {
                return;
             }
-            if (!ClientAccess.cnclientMinecraft.player.onGround() || this.module.previousFallDistance < 3.0) {
+            if (!ClientAccess.mc().player.onGround() || this.module.previousFallDistance < 3.0) {
                return;
             }
             Vec3 position = ClientContext.playerStateTracker.getPacketPosition();
             double x = position.x();
             double y = position.y() + 1.0E-9;
             double z = position.z();
-            float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
-            float pitch = ClientAccess.cnclientMinecraft.player.getXRot();
+            float yaw = ClientAccess.mc().player.getYRot();
+            float pitch = ClientAccess.mc().player.getXRot();
             PacketSender.sendPositionRotation(
                x, y, z, yaw, pitch, false
             );
@@ -311,7 +311,7 @@ public class NoFallModule extends Module {
          ) {
             if (event.getPacket() instanceof ServerboundMovePlayerPacketAccessor movementPacket
                && (PlayerStateUtils.getTrackedFallDistance() > 3.0F || this.jumpPending)) {
-               if (!ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+               if (!ClientAccess.mc().player.isFallFlying()) {
                   movementPacket.setOnGround(false);
                   this.jumpPending = true;
                }
@@ -323,7 +323,7 @@ public class NoFallModule extends Module {
             if (!this.jumpPending) {
                return;
             }
-            if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+            if (!ClientAccess.mc().player.onGround()) {
                return;
             }
             ClientContext.inputOverrides.requestJump(true);
@@ -361,7 +361,7 @@ public class NoFallModule extends Module {
       }
 
       protected boolean canApplyFallProtection() {
-         if (!ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+         if (!ClientAccess.mc().player.isFallFlying()) {
             return true;
          }
 

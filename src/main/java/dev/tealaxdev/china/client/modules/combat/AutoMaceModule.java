@@ -110,7 +110,7 @@ public final class AutoMaceModule extends Module {
       if (this.pendingChestSwapSlot == -1) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.containerMenu != player.inventoryMenu) {
          return;
       }
@@ -143,11 +143,11 @@ public final class AutoMaceModule extends Module {
          this.pendingChestSwapSlot = -1;
          return;
       }
-      ClientAccess.cnclientMinecraft.execute(this::retryChestSwapWhenPossible);
+      ClientAccess.mc().execute(this::retryChestSwapWhenPossible);
    }
 
    private boolean hasApproachPath(Entity candidate) {
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
 
       Vec3 targetPosition = candidate.position();
 
@@ -165,7 +165,7 @@ public final class AutoMaceModule extends Module {
          (ignoredEntity, position) -> {
             BlockPos statePosition = position;
 
-            BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(statePosition);
+            BlockState state = ClientAccess.mc().level.getBlockState(statePosition);
             BlockPos intersectionPosition = position;
 //#if MC_1_21_5
             if (targetBounds.intersects(new net.minecraft.world.phys.AABB(intersectionPosition))) {
@@ -175,7 +175,7 @@ public final class AutoMaceModule extends Module {
                return null;
             }
 
-            VoxelShape collisionShape = state.getCollisionShape(ClientAccess.cnclientMinecraft.level, position);
+            VoxelShape collisionShape = state.getCollisionShape(ClientAccess.mc().level, position);
             if (!collisionShape.isEmpty()) {
                if (++solidBlockCount[0] > 1) {
                   return true;
@@ -200,7 +200,7 @@ public final class AutoMaceModule extends Module {
          return true;
       }
 
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
       Vec3 targetPosition = candidate.position();
 
       Float rangeValue = this.rangeSetting.getValue();
@@ -208,7 +208,7 @@ public final class AutoMaceModule extends Module {
          return true;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       int entityId = candidate.getId();
 
       if (level.getEntity(entityId) == null) {
@@ -220,12 +220,12 @@ public final class AutoMaceModule extends Module {
 
    public float[] getFlightRotation() {
       if (this.target == null) {
-         var player = ClientAccess.cnclientMinecraft.player;
+         var player = ClientAccess.mc().player;
          return new float[]{player.getYRot(), player.getXRot()};
       }
 
       Vec3 targetPosition = this.target.position();
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
 
       Vec3 eyePosition = player.getEyePosition();
       float horizontalDistance = Vec3Utils.horizontalDistance(targetPosition, eyePosition);
@@ -268,7 +268,7 @@ public final class AutoMaceModule extends Module {
          this.strikePlanner.reset();
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       double heightAboveTarget = player.getY() - this.target.getBoundingBox().maxY;
       double horizontalDistance = Vec3Utils.horizontalDistance(player.position(), this.target.position());
       if (heightAboveTarget > this.heightSetting.getValue() || this.hasOverheadCollision()) {
@@ -317,13 +317,13 @@ public final class AutoMaceModule extends Module {
       if (this.target == null || !this.striking || !this.standaloneAttackTimer.hasElapsed(500L)) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.distanceTo(this.target) > 4.5F) {
+      if (ClientAccess.mc().player.distanceTo(this.target) > 4.5F) {
          return;
       }
-      ItemStack held = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+      ItemStack held = ClientAccess.mc().player.getMainHandItem();
       if (ItemUtils.isMace(held)) {
-         ClientAccess.cnclientMinecraft.gameMode.attack(ClientAccess.cnclientMinecraft.player, this.target);
-         ClientAccess.cnclientMinecraft.player.swing(InteractionHand.MAIN_HAND);
+         ClientAccess.mc().gameMode.attack(ClientAccess.mc().player, this.target);
+         ClientAccess.mc().player.swing(InteractionHand.MAIN_HAND);
          this.standaloneAttackTimer.reset();
          this.striking = false;
          this.strikeTimer.reset();
@@ -336,8 +336,8 @@ public final class AutoMaceModule extends Module {
       }
       int previous = InventoryUtils.getSelectedSlot();
       InventoryUtils.runWithSwap(previous, maceSlot, () -> {
-         ClientAccess.cnclientMinecraft.gameMode.attack(ClientAccess.cnclientMinecraft.player, this.target);
-         ClientAccess.cnclientMinecraft.player.swing(InteractionHand.MAIN_HAND);
+         ClientAccess.mc().gameMode.attack(ClientAccess.mc().player, this.target);
+         ClientAccess.mc().player.swing(InteractionHand.MAIN_HAND);
       });
       this.standaloneAttackTimer.reset();
       this.striking = false;
@@ -349,11 +349,11 @@ public final class AutoMaceModule extends Module {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player.onGround()) {
          return;
       }
 
-      if (EntityUtils.hasFirework(ClientAccess.cnclientMinecraft.player)) {
+      if (EntityUtils.hasFirework(ClientAccess.mc().player)) {
          return;
       }
 
@@ -369,8 +369,8 @@ public final class AutoMaceModule extends Module {
          return;
       }
       InventoryUtils.swapTo(rocketSlot);
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      LocalPlayer usePlayer = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      LocalPlayer usePlayer = ClientAccess.mc().player;
       InteractionHand useHand = rocketSlot.hand();
 
       gameMode.useItem(usePlayer, useHand);
@@ -425,7 +425,7 @@ public final class AutoMaceModule extends Module {
    private boolean hasOverheadCollision() {
       int solidBlocks = 0;
 
-      AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB bounds = ClientAccess.mc().player.getBoundingBox();
       bounds = bounds.setMinY(bounds.maxY);
       bounds = bounds.inflate(1.0D, 0.0, 1.0D);
       Iterator<BlockPos> positions = BlockPos.betweenClosed(bounds).iterator();
@@ -434,7 +434,7 @@ public final class AutoMaceModule extends Module {
          BlockPos position = positions.next();
          position = position.above();
 
-         VoxelShape collisionShape = ClientAccess.cnclientMinecraft.level.getBlockState(position).getCollisionShape(ClientAccess.cnclientMinecraft.level, position);
+         VoxelShape collisionShape = ClientAccess.mc().level.getBlockState(position).getCollisionShape(ClientAccess.mc().level, position);
          if (!collisionShape.isEmpty()) {
             solidBlocks++;
          }
@@ -474,7 +474,7 @@ public final class AutoMaceModule extends Module {
 
          this.strikeTimer.clear();
          this.savedChestplateSlot = -1;
-         if (ClientAccess.cnclientMinecraft.player.containerMenu == ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+         if (ClientAccess.mc().player.containerMenu == ClientAccess.mc().player.inventoryMenu) {
             this.pendingChestSwapSlot = -1;
          }
          this.striking = false;
@@ -492,7 +492,7 @@ public final class AutoMaceModule extends Module {
             int inventorySlot = this.savedChestplateSlot >= 36
                ? this.savedChestplateSlot - 36
                : this.savedChestplateSlot;
-            ItemStack savedStack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(inventorySlot);
+            ItemStack savedStack = ClientAccess.mc().player.getInventory().getItem(inventorySlot);
             savedSlotInvalid = !this.isChestArmor(savedStack);
          }
 
@@ -536,7 +536,7 @@ public final class AutoMaceModule extends Module {
          this.selectTarget();
       }
 
-      if (PlayerStateUtils.isInWater(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInWater(ClientAccess.mc().player)) {
          this.target = null;
          this.striking = false;
       }
@@ -548,7 +548,7 @@ public final class AutoMaceModule extends Module {
    }
 
    private void startGliding() {
-      ClientAccess.cnclientMinecraft.player.startFallFlying();
+      ClientAccess.mc().player.startFallFlying();
       PacketSender.sendStartFallFlying();
    }
 
@@ -586,8 +586,8 @@ public final class AutoMaceModule extends Module {
 
    @EventHandler
    public void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      double previousY = ClientAccess.cnclientMinecraft.player.yo;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      double previousY = ClientAccess.mc().player.yo;
+      LocalPlayer player = ClientAccess.mc().player;
 
       double verticalDelta = previousY - player.getY();
       this.verticalDisplacement = (float)Math.max(0.0, verticalDelta);
@@ -634,7 +634,7 @@ public final class AutoMaceModule extends Module {
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.onGround()) {
          this.striking = false;
          return;
@@ -666,7 +666,7 @@ public final class AutoMaceModule extends Module {
    }
 
    private void updateLaunchState() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.onGround()) {
          if (this.strikeTimer.hasElapsed(500L)) {
             ClientContext.inputOverrides.requestJump(true);
@@ -717,7 +717,7 @@ public final class AutoMaceModule extends Module {
       while (positions.hasNext()) {
          BlockPos neighbor = positions.next();
 
-         VoxelShape collisionShape = ClientAccess.cnclientMinecraft.level.getBlockState(neighbor).getCollisionShape(ClientAccess.cnclientMinecraft.level, neighbor);
+         VoxelShape collisionShape = ClientAccess.mc().level.getBlockState(neighbor).getCollisionShape(ClientAccess.mc().level, neighbor);
          if (collisionShape.isEmpty()) {
             airBlocks++;
          }
@@ -733,7 +733,7 @@ public final class AutoMaceModule extends Module {
 
    public boolean shouldSuppressGrimBoost() {
       if (!this.isToggled() || !this.maceAvailable || this.target == null
-         || !(this.target.distanceTo(ClientAccess.cnclientMinecraft.player) <= 10.0F)) {
+         || !(this.target.distanceTo(ClientAccess.mc().player) <= 10.0F)) {
          return false;
       }
       Entity movingTarget = this.target.isPassenger() ? this.target.getVehicle() : this.target;
@@ -762,7 +762,7 @@ public final class AutoMaceModule extends Module {
       if (elytraContainerSlot == -1) {
          return;
       }
-      Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+      Inventory inventory = ClientAccess.mc().player.getInventory();
       int chestInventorySlot = ArmorSlot.CHESTPLATE.getInventoryIndex();
       ItemStack previousChestStack = inventory.getItem(chestInventorySlot);
       this.elytraSwapPending = true;

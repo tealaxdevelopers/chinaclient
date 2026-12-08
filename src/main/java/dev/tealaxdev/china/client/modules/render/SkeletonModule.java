@@ -70,7 +70,7 @@ public class SkeletonModule extends Module {
 
    private Vec3 getCameraRelativePosition(Entity entity, float partialTick) {
       Vec3 entityPosition = entity.getPosition(partialTick);
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return entityPosition;
       }

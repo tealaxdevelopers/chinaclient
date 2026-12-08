@@ -161,7 +161,7 @@ public final class WorldStateManager implements ClientAccess {
 
    public int nextPredictionSequence() {
 //#if MC_1_21_11
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return 0;
       }
@@ -170,7 +170,7 @@ public final class WorldStateManager implements ClientAccess {
          return 0;
       }
 //#else
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return 0;
       }
@@ -206,14 +206,14 @@ public final class WorldStateManager implements ClientAccess {
 
    private void refreshHandSnapshots() {
 //#if MC_1_21_11
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
       this.mainHandSnapshot = player.getMainHandItem().copy();
       this.offHandSnapshot = player.getOffhandItem().copy();
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
@@ -254,7 +254,7 @@ public final class WorldStateManager implements ClientAccess {
       if (this.ghostBlocks.containsKey(key)) {
          return false;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level != null) {
          BlockState clientState = level.getBlockState(key);
          if (clientState.is(Blocks.BEDROCK)) {
@@ -300,7 +300,7 @@ public final class WorldStateManager implements ClientAccess {
       if (breakTime != Long.MIN_VALUE) {
          return false;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }
@@ -330,7 +330,7 @@ public final class WorldStateManager implements ClientAccess {
       if (breakTime != Long.MIN_VALUE) {
          return Blocks.AIR.defaultBlockState();
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       return level != null ? level.getBlockState(key) : Blocks.AIR.defaultBlockState();
    }
 
@@ -368,7 +368,7 @@ public final class WorldStateManager implements ClientAccess {
       if ((antiCheatModule.assumeBlockBreakingSetting.getValue()) && this.rollbackBlocks.containsKey(position)) {
          return false;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
 //#if MC_1_21_11
       if (level == null) {
          return false;
@@ -385,7 +385,7 @@ public final class WorldStateManager implements ClientAccess {
 
    public void destroyBlockPredicted(BlockPos position) {
       this.saveBlockForRollback(position);
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
       gameMode.destroyBlock(position);
    }
 
@@ -413,7 +413,7 @@ public final class WorldStateManager implements ClientAccess {
          this.extraBreak = null;
       }
       this.confirmedPlacements.removeIf(position -> {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
 //#if MC_1_21_11
          if (player == null) {
             return false;
@@ -471,7 +471,7 @@ public final class WorldStateManager implements ClientAccess {
       synchronized (this.rollbackBlocks) {
          this.rollbackBlocks.forEach((position, snapshot) -> {
             if (snapshot.hasExpired()) {
-               ClientLevel level = ClientAccess.cnclientMinecraft.level;
+               ClientLevel level = ClientAccess.mc().level;
                // The level can be gone while an extra tick is still draining
                // after a disconnect or dimension change; skip the restore then.
                if (level != null) {
@@ -548,7 +548,7 @@ public final class WorldStateManager implements ClientAccess {
          // as server-side air until the confirmation arrives.
          if (actionPacket.getAction() == Action.STOP_DESTROY_BLOCK) {
             BlockPos pos = actionPacket.getPos().immutable();
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            ClientLevel level = ClientAccess.mc().level;
             if (level != null) {
                BlockState state = level.getBlockState(pos);
                if (state.is(Blocks.OBSIDIAN) || state.is(Blocks.BEDROCK)) {
@@ -629,8 +629,8 @@ public final class WorldStateManager implements ClientAccess {
       if (autoCrystal == null || !autoCrystal.isToggled() || !autoCrystal.serverBlockPosSetting.getValue()) {
          return false;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      LocalPlayer player = ClientAccess.mc().player;
+      ClientLevel level = ClientAccess.mc().level;
       if (player == null || level == null) {
          return false;
       }
@@ -682,8 +682,8 @@ public final class WorldStateManager implements ClientAccess {
       if (hand == null || InteractPacketUtils.getAction(packet) == InteractPacketUtils.Action.ATTACK) {
          return false;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      LocalPlayer player = ClientAccess.mc().player;
+      ClientLevel level = ClientAccess.mc().level;
       if (player == null || level == null || !player.getItemInHand(hand).is(Items.END_CRYSTAL)) {
          return false;
       }
@@ -708,8 +708,8 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    private BlockPos findEntityCrystalBase(Player target) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      ClientLevel level = ClientAccess.mc().level;
+      LocalPlayer player = ClientAccess.mc().player;
       if (level == null || player == null) {
          return null;
       }
@@ -760,8 +760,8 @@ public final class WorldStateManager implements ClientAccess {
       if (!crystalActive && !ghostActive) {
          return false;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      LocalPlayer player = ClientAccess.mc().player;
+      ClientLevel level = ClientAccess.mc().level;
       if (player == null || level == null) {
          return false;
       }
@@ -813,7 +813,7 @@ public final class WorldStateManager implements ClientAccess {
 
    @EventHandler
    private void onCollisionShapeEvent(BlockCollisionShapeEvent event) {
-      if (event.getPos() == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (event.getPos() == null || ClientAccess.mc().player == null) {
          return;
       }
       Map<BlockPos, PendingPlacement> placements = this.pendingPlacements;
@@ -827,7 +827,7 @@ public final class WorldStateManager implements ClientAccess {
             return;
          }
          AABB blockBounds = new AABB(event.getPos());
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
 //#if MC_1_21_11
          if (player.getBoundingBox().intersects(blockBounds)) {
 //#else
@@ -839,7 +839,7 @@ public final class WorldStateManager implements ClientAccess {
             .isCollidable()) {
             return;
          }
-         ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel entityLevel = ClientAccess.mc().level;
 //#if MC_1_21_11
          if (entityLevel == null) {
             return;
@@ -861,7 +861,7 @@ public final class WorldStateManager implements ClientAccess {
          Block block = placement.block();
          BlockState defaultState = block.defaultBlockState();
 //#if MC_1_21_11
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
 //#else
 //#endif
          BlockPos shapePosition = event.getPos();
@@ -943,7 +943,7 @@ public final class WorldStateManager implements ClientAccess {
       if (this.ghostBlocks.isEmpty()) {
          return;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return;
       }

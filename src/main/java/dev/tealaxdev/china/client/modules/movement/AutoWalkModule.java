@@ -35,8 +35,8 @@ public class AutoWalkModule extends Module {
 
    private boolean isMining() {
       if (speedMineModule == null || !speedMineModule.isToggled()) {
-         return ClientAccess.cnclientMinecraft.gameMode != null
-            && ClientAccess.cnclientMinecraft.gameMode.isDestroying();
+         return ClientAccess.mc().gameMode != null
+            && ClientAccess.mc().gameMode.isDestroying();
       }
       BlockPos miningPosition = speedMineModule.getMiningPos();
       ExtraBreakTarget extraTarget = speedMineModule.getExtraBreakTarget();
@@ -55,7 +55,7 @@ public class AutoWalkModule extends Module {
    }
 
    private boolean shouldPauseForAction() {
-      return this.eatingSetting.getValue() && ClientAccess.cnclientMinecraft.player.isUsingItem()
+      return this.eatingSetting.getValue() && ClientAccess.mc().player.isUsingItem()
          || this.miningSetting.getValue() && this.isMining();
    }
 
@@ -64,7 +64,7 @@ public class AutoWalkModule extends Module {
       if (this.shouldPauseForAction()) {
          return;
       }
-      double verticalDistance = Math.abs(ClientAccess.cnclientMinecraft.player.getY() - ClientAccess.cnclientMinecraft.player.yo);
+      double verticalDistance = Math.abs(ClientAccess.mc().player.getY() - ClientAccess.mc().player.yo);
       if (ClientContext.movementSpeedTracker.getCurrentSpeed() != 0.0 || !(verticalDistance < 0.2D)) {
          this.stuckTicks = 0;
          return;

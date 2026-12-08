@@ -28,10 +28,10 @@ public class EnchantmentListComponent extends AbstractItemListComponent<Enchantm
    @Override
    public void update(double mouseX, double mouseY) {
       this.entries.clear();
-      if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc() == null || ClientAccess.mc().level == null) {
          return;
       }
-      Registry<Enchantment> registry = ClientAccess.cnclientMinecraft.level
+      Registry<Enchantment> registry = ClientAccess.mc().level
          .registryAccess()
          .lookupOrThrow(Registries.ENCHANTMENT);
 
@@ -68,7 +68,7 @@ public class EnchantmentListComponent extends AbstractItemListComponent<Enchantm
    public ItemStack getEntryIcon(EnchantmentListEntry unusedEntry) {
       if (enchantedBookIcon == null) {
          ItemStack stack = Items.ENCHANTED_BOOK.getDefaultInstance();
-         if (ClientAccess.cnclientMinecraft != null && ClientAccess.cnclientMinecraft.level != null) {
+         if (ClientAccess.mc() != null && ClientAccess.mc().level != null) {
             stack.enchant(EnchantmentUtils.getHolder(Enchantments.FORTUNE), 1337);
             enchantedBookIcon = stack;
          } else {

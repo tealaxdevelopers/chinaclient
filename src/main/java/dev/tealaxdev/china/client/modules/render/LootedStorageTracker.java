@@ -35,7 +35,7 @@ public class LootedStorageTracker implements ClientAccess {
     * reported as looted on the next server.
     */
    private void resetOnLevelChange() {
-      ClientLevel currentLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel currentLevel = ClientAccess.mc().level;
       if (currentLevel != this.trackedLevel) {
          this.trackedLevel = currentLevel;
          this.lootedPositions.clear();
@@ -101,17 +101,17 @@ public class LootedStorageTracker implements ClientAccess {
    void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
       if (!event.isCancelled()) {
          this.resetOnLevelChange();
-         LocalPlayer sneakCheckPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer sneakCheckPlayer = ClientAccess.mc().player;
          if (!sneakCheckPlayer.isShiftKeyDown()) {
             BlockHitResult hit = event.getHitResult();
             BlockPos position = hit.getBlockPos();
-            ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+            ClientLevel entityLevel = ClientAccess.mc().level;
             BlockEntity blockEntity = entityLevel.getBlockEntity(position);
             if (this.isTrackedStorage(blockEntity)) {
                if (this.lootedPositions.contains(position)) {
                   return;
                }
-               ClientLevel stateLevel = ClientAccess.cnclientMinecraft.level;
+               ClientLevel stateLevel = ClientAccess.mc().level;
                BlockState state = stateLevel.getBlockState(position);
                EnumProperty typeProperty = ChestBlock.TYPE;
                ChestType selectedChestType;

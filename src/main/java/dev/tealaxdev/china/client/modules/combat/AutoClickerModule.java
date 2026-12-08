@@ -73,7 +73,7 @@ public class AutoClickerModule extends Module {
 
    private void performClick() {
       if (multiTaskModule != null && multiTaskModule.isToggled()) {
-         if (ClientAccess.cnclientMinecraft.player.isUsingItem() || ClientAccess.cnclientMinecraft.screen != null) {
+         if (ClientAccess.mc().player.isUsingItem() || ClientAccess.mc().screen != null) {
             (this.modeSetting.getValue()).clickDirectly();
             return;
          }
@@ -134,15 +134,15 @@ public class AutoClickerModule extends Module {
 
       public KeyMapping getKeyMapping() {
          return this == LEFT
-            ? ClientAccess.cnclientMinecraft.options.keyAttack
-            : ClientAccess.cnclientMinecraft.options.keyUse;
+            ? ClientAccess.mc().options.keyAttack
+            : ClientAccess.mc().options.keyUse;
       }
 
       public void clickDirectly() {
          if (this == LEFT) {
-            ((MinecraftAccessor)ClientAccess.cnclientMinecraft).attack();
+            ((MinecraftAccessor)ClientAccess.mc()).attack();
          } else {
-            ((MinecraftAccessor)ClientAccess.cnclientMinecraft).interact();
+            ((MinecraftAccessor)ClientAccess.mc()).interact();
          }
       }
    }

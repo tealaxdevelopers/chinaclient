@@ -89,7 +89,7 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
     */
    @Override
    public boolean isElytraReady() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -196,14 +196,14 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
       } else if (goal instanceof GoalXZ horizontalGoal) {
 //#if MC_1_21_11
 //#else
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return null;
          }
 //#endif
          double x = horizontalGoal.getX();
 //#if MC_1_21_11
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return null;
          }
@@ -245,19 +245,19 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
       BaritoneAPI.getSettings().logger.value = message -> {
          // Baritone logs from its path-calculation worker as well as the game
          // thread; chat queue mutation must happen on the client thread.
-         if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.gui == null) {
+         if (ClientAccess.mc() == null || ClientAccess.mc().gui == null) {
             return;
          }
          MutableComponent copiedMessage = message.copy();
          List<Component> siblings = copiedMessage.getSiblings();
          siblings.addFirst(Component.literal(" "));
          siblings.addFirst(ChatUtils.createPrefix());
-         ChatComponent chat = ClientAccess.cnclientMinecraft.gui.getChat();
+         ChatComponent chat = ClientAccess.mc().gui.getChat();
          GuiMessageTag tag = ChatUtils.MESSAGE_TAG;
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.execute(() -> chat.addMessage(copiedMessage, null, tag));
+         ClientAccess.mc().execute(() -> chat.addMessage(copiedMessage, null, tag));
 //#else
-         ClientAccess.cnclientMinecraft.execute(() -> chat.addPlayerMessage(copiedMessage, null, tag));
+         ClientAccess.mc().execute(() -> chat.addPlayerMessage(copiedMessage, null, tag));
 //#endif
       };
    }
@@ -279,10 +279,10 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
    @Override
    public void pathForward() {
 //#if MC_1_21_11
-      Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
-      float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      Vec3 playerPosition = ClientAccess.mc().player.position();
+      float playerYaw = ClientAccess.mc().player.getYRot();
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }

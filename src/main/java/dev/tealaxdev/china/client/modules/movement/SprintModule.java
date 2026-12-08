@@ -107,7 +107,7 @@ public class SprintModule extends Module {
       if (PlayerStateUtils.isFallFlying()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.input.hasForwardImpulse()) {
+      if (ClientAccess.mc().player.input.hasForwardImpulse()) {
          return;
       }
       if (flightModule.isToggled()) {
@@ -121,7 +121,7 @@ public class SprintModule extends Module {
          RotationManager rotationManager = ClientContext.rotationManager;
          float[] rotations = new float[2];
          rotations[0] = MovementPhysics.getMovementYaw();
-         rotations[1] = ClientAccess.cnclientMinecraft.player.getXRot();
+         rotations[1] = ClientAccess.mc().player.getXRot();
          rotationManager.requestRotation(rotations, (byte)0, true);
 
          ClientContext.rotationManager.useRequestedYawForPriority((byte)0);
@@ -160,19 +160,19 @@ public class SprintModule extends Module {
       }
 
       RotationRequest request = ClientContext.rotationManager.getRequest();
-      boolean hasForwardMovement = ClientAccess.cnclientMinecraft.player.input.hasForwardImpulse() || hasLargeRotation;
+      boolean hasForwardMovement = ClientAccess.mc().player.input.hasForwardImpulse() || hasLargeRotation;
       boolean hasHigherPriority = request != null && request.priority() > 0;
       if (!this.directionSpoofSetting.getValue() || hasHigherPriority || !hasForwardMovement) {
          return;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockPos hitPosition = event.getHitResult().getBlockPos();
       if (level.getBlockEntity(hitPosition) == null) {
          InteractionHand hand = event.getHand();
          if (this.hasFoodComponentInHand(hand)) {
-            MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+            LocalPlayer player = ClientAccess.mc().player;
             InteractionHand useHand = event.getHand();
             gameMode.useItem(player, useHand);
             event.cancel();
@@ -180,16 +180,16 @@ public class SprintModule extends Module {
          }
       }
 
-      LocalPlayerTickAccess serverRotations = (LocalPlayerTickAccess)ClientAccess.cnclientMinecraft.player;
-      double x = ClientAccess.cnclientMinecraft.player.getX();
-      double y = ClientAccess.cnclientMinecraft.player.getY();
-      double z = ClientAccess.cnclientMinecraft.player.getZ();
-      float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
-      float pitch = ClientAccess.cnclientMinecraft.player.getXRot();
-      boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+      LocalPlayerTickAccess serverRotations = (LocalPlayerTickAccess)ClientAccess.mc().player;
+      double x = ClientAccess.mc().player.getX();
+      double y = ClientAccess.mc().player.getY();
+      double z = ClientAccess.mc().player.getZ();
+      float yaw = ClientAccess.mc().player.getYRot();
+      float pitch = ClientAccess.mc().player.getXRot();
+      boolean onGround = ClientAccess.mc().player.onGround();
       PacketSender.sendPositionRotation(x, y, z, yaw, pitch, onGround);
-      float serverYaw = ClientAccess.cnclientMinecraft.player.getYRot();
-      serverRotations.cnclient$updateServer(serverYaw, ClientAccess.cnclientMinecraft.player.getXRot());
+      float serverYaw = ClientAccess.mc().player.getYRot();
+      serverRotations.cnclient$updateServer(serverYaw, ClientAccess.mc().player.getXRot());
    }
 
    @EventHandler
@@ -207,7 +207,7 @@ public class SprintModule extends Module {
       if (!this.boostSetting.getValue()) {
          return;
       }
-      double squaredDistance = ClientAccess.cnclientMinecraft.player.distanceToSqr(explosionPosition);
+      double squaredDistance = ClientAccess.mc().player.distanceToSqr(explosionPosition);
       double distance = Math.sqrt(squaredDistance);
       if (distance > 6.0D) {
          return;
@@ -225,7 +225,7 @@ public class SprintModule extends Module {
       if (PlayerStateUtils.isFallFlying()) {
          this.fallFlyingSinceGround = true;
       } else {
-         if (ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (ClientAccess.mc().player.onGround()) {
             this.fallFlyingSinceGround = false;
          }
       }
@@ -244,19 +244,19 @@ public class SprintModule extends Module {
       if (PlayerStateUtils.isFallFlying()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.getAbilities().flying) {
+      if (ClientAccess.mc().player.getAbilities().flying) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isInWater()) {
+      if (ClientAccess.mc().player.isInWater()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isInLava()) {
+      if (ClientAccess.mc().player.isInLava()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+      if (ClientAccess.mc().player.isShiftKeyDown()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isVisuallySwimming() || fastFallModule.suppressSprint) {
+      if (ClientAccess.mc().player.isVisuallySwimming() || fastFallModule.suppressSprint) {
          return;
       }
       if (longJumpModule.isToggled()) {
@@ -265,7 +265,7 @@ public class SprintModule extends Module {
       if (speedModule.isToggled()) {
          return;
       }
-      if (!ClientAccess.cnclientMinecraft.player.onGround() && this.fallFlyingSinceGround) {
+      if (!ClientAccess.mc().player.onGround() && this.fallFlyingSinceGround) {
          return;
       }
 
@@ -283,8 +283,8 @@ public class SprintModule extends Module {
          movementSpeed = Math.max(movementSpeed, currentSpeed);
       }
       if (this.vanillaSlowdownSetting.getValue()) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
-         BlockPos velocityPosition = ((EntityAccessor)ClientAccess.cnclientMinecraft.player).cnclient$getVelocityAffectingPos();
+         ClientLevel level = ClientAccess.mc().level;
+         BlockPos velocityPosition = ((EntityAccessor)ClientAccess.mc().player).cnclient$getVelocityAffectingPos();
          Block velocityBlock = level.getBlockState(velocityPosition).getBlock();
          if (velocityBlock == Blocks.SLIME_BLOCK) {
             if (!noSlowModule.isSlimeSlowdownDisabled()) {
@@ -314,7 +314,7 @@ public class SprintModule extends Module {
       }
       if (RotationManager.isMovementSyncEnabled()) {
          if (this.directionSpoofSetting.getValue()) {
-            if (this.consumeMoveVectorChange() || ClientAccess.cnclientMinecraft.player.zza <= 0.0F) {
+            if (this.consumeMoveVectorChange() || ClientAccess.mc().player.zza <= 0.0F) {
                this.setPlayerSprinting(false);
                return;
             }
@@ -332,16 +332,16 @@ public class SprintModule extends Module {
                if (this.grimKeepSetting.getValue()) {
                   this.sendGrimCooldownReset();
                }
-               LocalPlayer sprintPlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer sprintPlayer = ClientAccess.mc().player;
                this.wasSprintingBeforeAttack = sprintPlayer.isSprinting();
                if (this.wasSprintingBeforeAttack) {
-                  LocalPlayer packetPlayer = ClientAccess.cnclientMinecraft.player;
+                  LocalPlayer packetPlayer = ClientAccess.mc().player;
                   PacketSender.sendPlayerCommand(packetPlayer, Action.STOP_SPRINTING);
                }
             } else if (this.wasSprintingBeforeAttack) {
-               LocalPlayer sprintPlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer sprintPlayer = ClientAccess.mc().player;
                sprintPlayer.setSprinting(true);
-               LocalPlayer packetPlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer packetPlayer = ClientAccess.mc().player;
                PacketSender.sendPlayerCommand(packetPlayer, Action.START_SPRINTING);
             }
          }
@@ -369,20 +369,20 @@ public class SprintModule extends Module {
    }
 
    private boolean hasWaterBelowWhileAirborne() {
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player.onGround()) {
          return false;
       }
 
-      ClientLevel eyeLevel = ClientAccess.cnclientMinecraft.level;
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      ClientLevel eyeLevel = ClientAccess.mc().level;
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
       BlockPos eyeBlockPosition = BlockPos.containing(eyePosition);
       if (eyeLevel.isWaterAt(eyeBlockPosition)) {
          return false;
       }
 
-      AABB expandedBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox().expandTowards(0.0, -0.1D, 0.0);
+      AABB expandedBounds = ClientAccess.mc().player.getBoundingBox().expandTowards(0.0, -0.1D, 0.0);
       Stream<BlockPos> positions = BlockPos.betweenClosedStream(expandedBounds);
-      Predicate<BlockPos> isWater = position -> ClientAccess.cnclientMinecraft.level.isWaterAt(position);
+      Predicate<BlockPos> isWater = position -> ClientAccess.mc().level.isWaterAt(position);
       return positions.anyMatch(isWater);
    }
 
@@ -393,14 +393,14 @@ public class SprintModule extends Module {
       if (noSlowModule.isUsingItemInConstantiamMode()) {
          return true;
       }
-      if (ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+      if (ClientAccess.mc().player.isShiftKeyDown()) {
          return true;
       }
       if (ClientContext.baritoneBridge.isAvailable()
          && ClientContext.baritoneBridge.isPathingOrCalculating()) {
          return true;
       }
-      if (PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
          if (this.stopInLiquidsSetting.getValue()) {
             return true;
          }
@@ -420,8 +420,8 @@ public class SprintModule extends Module {
          return false;
       }
       if (antiCheatModule.is2b2tEnabled()
-         && ClientAccess.cnclientMinecraft.player != null
-         && ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+         && ClientAccess.mc().player != null
+         && ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) {
          return true;
       }
       if (this.isSprintInBlocksRestricted()) {
@@ -451,13 +451,13 @@ public class SprintModule extends Module {
 
    public void setPlayerSprinting(boolean sprinting) {
       try {
-         ClientAccess.cnclientMinecraft.player.setSprinting(sprinting);
+         ClientAccess.mc().player.setSprinting(sprinting);
       } catch (Exception ignoredFailure) {
       }
    }
 
    private boolean consumeMoveVectorChange() {
-      Vec2 currentVector = ClientAccess.cnclientMinecraft.player.input.moveVector;
+      Vec2 currentVector = ClientAccess.mc().player.input.moveVector;
       boolean changed;
       if (this.previousMoveVector != null) {
          changed = !currentVector.equals(this.previousMoveVector);
@@ -471,16 +471,16 @@ public class SprintModule extends Module {
    private float getRotationDifference() {
       float[] rotations = ClientContext.playerStateTracker.getPacketRotations();
       float sourceYaw = rotations[0];
-      float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      float playerYaw = ClientAccess.mc().player.getYRot();
       float yawDifference = Mth.degreesDifferenceAbs(sourceYaw, playerYaw);
       float sourcePitch = rotations[1];
-      float pitchDifference = sourcePitch - ClientAccess.cnclientMinecraft.player.getXRot();
+      float pitchDifference = sourcePitch - ClientAccess.mc().player.getXRot();
       return yawDifference + Math.abs(pitchDifference);
    }
 
    private boolean hasMovementSpeedFactorChange() {
-      Vec2 inputVector = ClientAccess.cnclientMinecraft.player.input.moveVector;
-      Vec2 adjustedVector = ((LocalPlayerAccessor)ClientAccess.cnclientMinecraft.player)
+      Vec2 inputVector = ClientAccess.mc().player.input.moveVector;
+      Vec2 adjustedVector = ((LocalPlayerAccessor)ClientAccess.mc().player)
          .cnclient$applyMovementSpeedFactors(inputVector);
       float inputLength = inputVector.length();
       float lengthDifference = inputLength - adjustedVector.length();
@@ -513,24 +513,24 @@ public class SprintModule extends Module {
       if (this.shouldDeferToVanillaSprinting()) {
          return false;
       }
-      if (ClientAccess.cnclientMinecraft.player.horizontalCollision && !ClientAccess.cnclientMinecraft.player.minorHorizontalCollision) {
+      if (ClientAccess.mc().player.horizontalCollision && !ClientAccess.mc().player.minorHorizontalCollision) {
          return false;
       }
       if (this.hasMovementSpeedFactorChange()) {
          return true;
       }
       if (fastWebModule.isGrimEnabled()) {
-         if (PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
+         if (PlayerStateUtils.isInCobweb(ClientAccess.mc().player)) {
             int ticks = ClientContext.playerStateTracker.getGroundedTicks();
             if (ticks < 2) {
                return false;
             }
-            if (ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
+            if (ClientAccess.mc().player.input.keyPresses.jump()) {
                return false;
             }
          }
       }
-      return ClientAccess.cnclientMinecraft.player.input.getMoveVector().lengthSquared() > 0.0F;
+      return ClientAccess.mc().player.input.getMoveVector().lengthSquared() > 0.0F;
    }
 
    @EventHandler
@@ -550,7 +550,7 @@ public class SprintModule extends Module {
    }
 
    private boolean hasFoodComponentInHand(InteractionHand hand) {
-      return ClientAccess.cnclientMinecraft.player.getItemInHand(hand).has(DataComponents.FOOD);
+      return ClientAccess.mc().player.getItemInHand(hand).has(DataComponents.FOOD);
    }
    public static void bindReferencedModules(ModuleRegistry registry) {
       elytraFlyModule = (ElytraFlyModule)registry.getModule(ElytraFlyModule.class);

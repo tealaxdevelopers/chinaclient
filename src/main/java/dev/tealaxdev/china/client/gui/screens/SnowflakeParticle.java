@@ -41,10 +41,10 @@ public class SnowflakeParticle implements ClientAccess {
    }
 
    public void render(PoseStack poseStack) {
-      Font clientFont = ClientAccess.cnclientMinecraft.font;
+      Font clientFont = ClientAccess.mc().font;
       double relativeX = this.initialRelativeX + this.relativeY * this.horizontalDrift;
-      int screenWidth = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledWidth();
-      int screenHeight = (ClientAccess.cnclientMinecraft.getWindow()).getGuiScaledHeight();
+      int screenWidth = (ClientAccess.mc().getWindow()).getGuiScaledWidth();
+      int screenHeight = (ClientAccess.mc().getWindow()).getGuiScaledHeight();
       float screenX = (float)(relativeX * screenWidth);
       float renderValue = this.relativeY * screenHeight;
       renderValue *= 0.5F;

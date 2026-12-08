@@ -72,7 +72,7 @@ public final class PlayerStateTracker implements ClientAccess {
       if (this.tickDisplacement != null) {
          return this.tickDisplacement;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player != null ? player.getDeltaMovement() : Vec3.ZERO;
    }
 
@@ -109,7 +109,7 @@ public final class PlayerStateTracker implements ClientAccess {
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
 
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return;
       }
       if (PlayerStateUtils.isFallFlying()) {
@@ -117,20 +117,20 @@ public final class PlayerStateTracker implements ClientAccess {
       }
 
       this.previousTickY = this.currentTickY;
-      LocalPlayer heightPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer heightPlayer = ClientAccess.mc().player;
       this.currentTickY = heightPlayer.getY();
       this.tickDisplacement = MathUtils.getPositionDelta(heightPlayer);
-      LocalPlayer flightPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer flightPlayer = ClientAccess.mc().player;
 
       flightPlayer.isFallFlying();
-      LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer groundPlayer = ClientAccess.mc().player;
       if (!groundPlayer.onGround() && !this.packetOnGround) {
          this.groundedTicks = 0;
          this.airborneTicks++;
       } else {
          this.airborneTicks = 0;
          this.groundedTicks++;
-         LocalPlayer groundedHeightPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer groundedHeightPlayer = ClientAccess.mc().player;
          this.lastGroundedY = groundedHeightPlayer.getY();
       }
    }
@@ -212,15 +212,15 @@ public final class PlayerStateTracker implements ClientAccess {
 
    @EventHandler
    private void onAbstractClientPlayerTickEvent(AbstractClientPlayerTickEvent event) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return;
       }
-      double previousY = ClientAccess.cnclientMinecraft.player.yo;
-      LocalPlayer heightPlayer = ClientAccess.cnclientMinecraft.player;
+      double previousY = ClientAccess.mc().player.yo;
+      LocalPlayer heightPlayer = ClientAccess.mc().player;
       double downwardDistance = previousY - heightPlayer.getY();
-      LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer groundPlayer = ClientAccess.mc().player;
       if (!groundPlayer.onGround()) {
-         LocalPlayer liquidPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer liquidPlayer = ClientAccess.mc().player;
          if (!PlayerStateUtils.isInLiquid(liquidPlayer)) {
             if (downwardDistance > 0.0) {
                this.fallDistance += (float)downwardDistance;

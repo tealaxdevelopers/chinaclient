@@ -84,7 +84,7 @@ public final class SpeedMineRebreakTracker implements ClientAccess {
       if (event.getPacket() instanceof ClientboundBlockUpdatePacket blockUpdate) {
          if (blockUpdate.getBlockState().isAir()) {
             if (blockUpdate.getPos().equals(this.pos)) {
-               Minecraft minecraft = ClientAccess.cnclientMinecraft;
+               Minecraft minecraft = ClientAccess.mc();
                Runnable resetTask = this::reset;
                minecraft.executeIfPossible(resetTask);
             }
@@ -95,7 +95,7 @@ public final class SpeedMineRebreakTracker implements ClientAccess {
          BiConsumer<BlockPos, BlockState> resetOnAirUpdate = (updatedPos, updatedState) -> {
             if (updatedPos.equals(this.pos)) {
                if (updatedState.isAir()) {
-                  Minecraft minecraft = ClientAccess.cnclientMinecraft;
+                  Minecraft minecraft = ClientAccess.mc();
                   Runnable resetTask = this::reset;
                   minecraft.executeIfPossible(resetTask);
                }
@@ -116,7 +116,7 @@ public final class SpeedMineRebreakTracker implements ClientAccess {
             return;
          }
 
-         Minecraft minecraft = ClientAccess.cnclientMinecraft;
+         Minecraft minecraft = ClientAccess.mc();
          Runnable resetTask = this::reset;
          minecraft.execute(resetTask);
       }

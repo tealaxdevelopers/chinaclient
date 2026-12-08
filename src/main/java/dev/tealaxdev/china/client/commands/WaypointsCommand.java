@@ -109,7 +109,7 @@ public final class WaypointsCommand extends Command {
             DimensionType currentDimension = WorldUtils.getDimension();
             String dimensionDisplayName = currentDimension.getDisplayName();
             String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
-            LocalPlayer playerForPosition = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForPosition = ClientAccess.mc().player;
             Vec3 playerPosition = playerForPosition.position();
 
             Waypoint waypoint = new Waypoint(

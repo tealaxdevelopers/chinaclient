@@ -63,7 +63,7 @@ public class PenetrateModule extends PlacementModule {
    @Override
    public List<BlockPos> getPlacementPositions() {
       List<BlockPos> positions = new ArrayList<>();
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
 
       if (this.groundOnlySetting.getValue() && !localPlayer.onGround()) {
          return positions;
@@ -75,7 +75,7 @@ public class PenetrateModule extends PlacementModule {
          return positions;
       }
 
-      for (Player target : ClientAccess.cnclientMinecraft.level.players()) {
+      for (Player target : ClientAccess.mc().level.players()) {
          if (target == localPlayer
             || !target.isAlive()
             || ClientContext.socialRegistry.isFriendPlayer(target)
@@ -86,12 +86,12 @@ public class PenetrateModule extends PlacementModule {
          for (BlockPos occupied : PlayerStateUtils.getOccupiedBlockPositions(target)) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                BlockPos sidePosition = occupied.relative(direction);
-               BlockState sideState = ClientAccess.cnclientMinecraft.level.getBlockState(sidePosition);
+               BlockState sideState = ClientAccess.mc().level.getBlockState(sidePosition);
                if (!sideState.canBeReplaced()) {
                   continue;
                }
 
-               BlockState supportState = ClientAccess.cnclientMinecraft.level.getBlockState(sidePosition.below());
+               BlockState supportState = ClientAccess.mc().level.getBlockState(sidePosition.below());
                if (!supportState.is(Blocks.OBSIDIAN) && !supportState.is(Blocks.BEDROCK)) {
                   continue;
                }

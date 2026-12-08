@@ -16,15 +16,15 @@ import net.minecraft.world.phys.Vec3;
 final class SpeedMineRange {
    static boolean isInRange(BlockPos blockPos, float range) {
       if (!RotationManager.isMovementSyncEnabled()) {
-         Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
          Vec3 blockCenter = blockPos.getCenter();
          return eyePosition.distanceTo(blockCenter) <= range;
       }
 
-      LocalPlayer scalePlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer scalePlayer = ClientAccess.mc().player;
       Holder scaleAttribute = Attributes.SCALE;
       float playerScale = (float)scalePlayer.getAttributeValue(scaleAttribute);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
 
       Vec3 feetPosition = BoundingBoxUtils.getInterpolationBounds(player).getBottomCenter();
       AABB blockBounds = new AABB(blockPos);

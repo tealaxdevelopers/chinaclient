@@ -45,7 +45,7 @@ public final class GlowyShaderPipeline extends ShaderPipeline {
       @Override
       public void updateUniforms() {
          super.updateUniforms();
-         int width = (int)Math.ceil(MaskShaderRenderer.getBlurWidth() * ClientAccess.cnclientMinecraft.getWindow().getGuiScale() * 2.0F / 2.0F);
+         int width = (int)Math.ceil(MaskShaderRenderer.getBlurWidth() * ClientAccess.mc().getWindow().getGuiScale() * 2.0F / 2.0F);
          this.uniforms.set("u_Pass", this.pass);
          this.uniforms.set("u_Width", this.downsample ? 0 : width);
          this.uniforms.set("u_Sigma", width / 3.0F);

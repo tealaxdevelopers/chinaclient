@@ -41,10 +41,10 @@ public class CryptoModule extends HudWidgetModule {
    private String coinSlug;
 
    private void runOnClientThread(Runnable action) {
-      if (ClientAccess.cnclientMinecraft.isSameThread()) {
+      if (ClientAccess.mc().isSameThread()) {
          action.run();
       } else {
-         ClientAccess.cnclientMinecraft.execute(action);
+         ClientAccess.mc().execute(action);
       }
    }
 

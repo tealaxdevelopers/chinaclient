@@ -68,7 +68,7 @@ public class WaypointsModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.tickCount % 2 == 0) {
          return;
       }
@@ -87,7 +87,7 @@ public class WaypointsModule extends Module {
       }
 
       this.visibleWaypoints.clear();
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       String currentServer = minecraft.getCurrentServer() == null
          ? null
          : minecraft.getCurrentServer().ip;
@@ -155,7 +155,7 @@ public class WaypointsModule extends Module {
       if (this.beamSetting.getValue()) {
          AABB beamBounds = around(renderPosition, WAYPOINT_HALF_SIZE);
          double worldTop = WorldUtils.getTopY();
-         LevelReader world = ClientAccess.cnclientMinecraft.level;
+         LevelReader world = ClientAccess.mc().level;
          beamBounds = beamBounds.setMaxY(worldTop).setMinY(world.getMinY());
          Color beamColor = this.colorSetting.getValue();
          int beamAlpha = this.beamAlphaSetting.getValue();
@@ -216,12 +216,12 @@ public class WaypointsModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.options.hideGui) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().options.hideGui) {
          return;
       }
 
       PoseStack poseStack = event.getPoseStack();
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
       LineMeshRenderer.begin(event, this.lineWidthSetting.getValue());
       for (Waypoint waypoint : this.visibleWaypoints) {
          if (waypoint != null && waypoint.getDimension() != null
@@ -269,7 +269,7 @@ public class WaypointsModule extends Module {
       DISTANCE("Distance") {
          @Override
          public String formatInfo(Vec3 position) {
-            return String.format("%.1fm", position.distanceTo(ClientAccess.cnclientMinecraft.player.position()));
+            return String.format("%.1fm", position.distanceTo(ClientAccess.mc().player.position()));
          }
       };
 

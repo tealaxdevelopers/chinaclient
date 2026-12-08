@@ -150,7 +150,7 @@ public class IndicatorModule extends HudWidgetModule {
 
    @Override
    public float[] calculateDimensions() {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return new float[]{0.0F, 0.0F};
       }
       float width = 0.0F;
@@ -174,7 +174,7 @@ public class IndicatorModule extends HudWidgetModule {
 
    @Override
    public void renderContent(PoseStack poses) {
-      if (ClientAccess.cnclientMinecraft.player == null) return;
+      if (ClientAccess.mc().player == null) return;
       WarpModule w = getWarp();
       if (w != null) this.warpChargeAnimation.setTarget(w.getCharge(), 100L);
       poses.pushPose();
@@ -247,7 +247,7 @@ public class IndicatorModule extends HudWidgetModule {
    @EventHandler
    public void onLivingEntityAddEffectEvent(LivingEntityAddEffectEvent event) {
       MobEffectInstance incoming = event.getEffect();
-      if (ClientAccess.cnclientMinecraft.player == null) return;
+      if (ClientAccess.mc().player == null) return;
       this.resistance.update(incoming);
       this.strength.update(incoming);
    }
@@ -293,7 +293,7 @@ public class IndicatorModule extends HudWidgetModule {
 
       void update(MobEffectInstance incoming) {
          if (incoming.getEffect() != this.effect || incoming.getAmplifier() < this.minimumAmplifier) return;
-         MobEffectInstance current = ClientAccess.cnclientMinecraft.player.getEffect(this.effect);
+         MobEffectInstance current = ClientAccess.mc().player.getEffect(this.effect);
          if (current == null || current.getAmplifier() < this.minimumAmplifier
             || incoming.getAmplifier() > current.getAmplifier()
             || incoming.getAmplifier() == current.getAmplifier() && hasShorterDuration(current, incoming)) {
@@ -303,7 +303,7 @@ public class IndicatorModule extends HudWidgetModule {
       }
 
       DisplayData getData() {
-         MobEffectInstance current = ClientAccess.cnclientMinecraft.player.getEffect(this.effect);
+         MobEffectInstance current = ClientAccess.mc().player.getEffect(this.effect);
          if (current != null && current.getAmplifier() >= this.minimumAmplifier && current.isInfiniteDuration()) {
             this.animation.setValue(1.0F);
             return new DisplayData(this.name, "∞", 1.0F);

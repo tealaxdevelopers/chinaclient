@@ -40,7 +40,7 @@ public final class FontAtlas {
 
    public void release() {
       this.glyphs.clear();
-      ClientAccess.cnclientMinecraft.getTextureManager().release(ATLAS_TEXTURE);
+      ClientAccess.mc().getTextureManager().release(ATLAS_TEXTURE);
    }
 
    public void buildAtlas(Collection<Character> characters) {
@@ -172,7 +172,7 @@ public final class FontAtlas {
             previousLevel = this.createMipLevel(level, previousLevel);
             mipImages[level] = toNativeImage(previousLevel);
          }
-         ClientAccess.cnclientMinecraft.getTextureManager().register(ATLAS_TEXTURE, new MipmapFontTexture(() -> ATLAS_LABEL, mipImages));
+         ClientAccess.mc().getTextureManager().register(ATLAS_TEXTURE, new MipmapFontTexture(() -> ATLAS_LABEL, mipImages));
       } catch (Exception exception) {
          for (NativeImage image : mipImages) {
             if (image != null) {

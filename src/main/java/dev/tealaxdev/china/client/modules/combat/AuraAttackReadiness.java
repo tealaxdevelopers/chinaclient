@@ -50,13 +50,13 @@ public final class AuraAttackReadiness implements ClientAccess {
    }
 
    private boolean shouldWaitForCriticalMovement() {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return false;
       }
-      boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+      boolean onGround = ClientAccess.mc().player.onGround();
 
-      if (!PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
-         if (!ClientAccess.cnclientMinecraft.player.isPassenger()) {
+      if (!PlayerStateUtils.isInCobweb(ClientAccess.mc().player)) {
+         if (!ClientAccess.mc().player.isPassenger()) {
             AntiCheatModule ac = getAntiCheat();
             boolean motionSynchronized = false;
             if (ac != null) {
@@ -79,7 +79,7 @@ public final class AuraAttackReadiness implements ClientAccess {
    }
 
    private boolean shouldWaitForCritical(Entity target) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -126,7 +126,7 @@ public final class AuraAttackReadiness implements ClientAccess {
       PlayerStateTracker previousYSource = ClientContext.playerStateTracker;
       float verticalMovement = (float)(currentY - previousYSource.getPreviousTickY());
 
-      AABB collisionBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB collisionBounds = ClientAccess.mc().player.getBoundingBox();
       if (verticalMovement > 0.0F) {
          double top = collisionBounds.maxY;
          AABB upperSlice = collisionBounds.setMinY(top);
@@ -139,16 +139,16 @@ public final class AuraAttackReadiness implements ClientAccess {
          collisionBounds = lowerSlice.deflate(0.0, lowerY, 0.0);
       }
 
-      CollisionGetter descendingLevel = ClientAccess.cnclientMinecraft.level;
-      LocalPlayer descendingPlayer = ClientAccess.cnclientMinecraft.player;
+      CollisionGetter descendingLevel = ClientAccess.mc().level;
+      LocalPlayer descendingPlayer = ClientAccess.mc().player;
       AABB descendingBounds = collisionBounds;
       if (!descendingLevel.noBlockCollision(descendingPlayer, descendingBounds)
          && verticalMovement < 0.0F) {
          return true;
       }
 
-      CollisionGetter ascendingLevel = ClientAccess.cnclientMinecraft.level;
-      LocalPlayer ascendingPlayer = ClientAccess.cnclientMinecraft.player;
+      CollisionGetter ascendingLevel = ClientAccess.mc().level;
+      LocalPlayer ascendingPlayer = ClientAccess.mc().player;
       AABB ascendingBounds = collisionBounds;
       if (!ascendingLevel.noBlockCollision(ascendingPlayer, ascendingBounds)
          && verticalMovement > 0.0F) {

@@ -120,12 +120,12 @@ public class KillEffectsModule extends Module {
          }
 
          LightningBolt lightning = new LightningBolt(
-            EntityType.LIGHTNING_BOLT, ClientAccess.cnclientMinecraft.level
+            EntityType.LIGHTNING_BOLT, ClientAccess.mc().level
          );
          lightning.setPos(position);
          lightning.snapTo(position);
          ((ClientLightningState)lightning).cnclient$setClient(true);
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          level.addEntity(lightning);
       }
    }
@@ -141,7 +141,7 @@ public class KillEffectsModule extends Module {
       if (!(event.getTarget() instanceof Player player)) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player == player) {
+      if (ClientAccess.mc().player == player) {
          return;
       }
 
@@ -162,7 +162,7 @@ public class KillEffectsModule extends Module {
          try {
             ConcurrentHashMap<UUID, Integer> targetsSnapshot = this.trackedTargets;
             UUID uuidSnapshot = player.getUUID();
-            Integer trackedTick = (int)(ClientAccess.cnclientMinecraft.player.tickCount);
+            Integer trackedTick = (int)(ClientAccess.mc().player.tickCount);
             targetsSnapshot.put(uuidSnapshot, trackedTick);
          } catch (Exception trackingFailure) {
          }
@@ -197,11 +197,11 @@ public class KillEffectsModule extends Module {
             }
          }
 
-         LocalPlayer lightningLocalPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer lightningLocalPlayer = ClientAccess.mc().player;
          Vec3 selfPositionSnapshot = lightningLocalPlayer.position();
 
          this.spawnKillLightning(selfPositionSnapshot);
-         LocalPlayer particlesLocalPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer particlesLocalPlayer = ClientAccess.mc().player;
          selfPositionSnapshot = particlesLocalPlayer.position();
          this.spawnKillParticles(selfPositionSnapshot);
       }
@@ -215,13 +215,13 @@ public class KillEffectsModule extends Module {
             UUID uuid = targetIds.next();
 
             try {
-               ClientLevel targetLevel = ClientAccess.cnclientMinecraft.level;
+               ClientLevel targetLevel = ClientAccess.mc().level;
                Player player = targetLevel.getPlayerByUUID(uuid);
                if (player == null) {
                   this.expiredTargets.add(uuid);
                   continue;
                }
-               int trackedAtTick = ClientAccess.cnclientMinecraft.player.tickCount;
+               int trackedAtTick = ClientAccess.mc().player.tickCount;
                Integer trackedTick = this.trackedTargets.get(uuid);
                int ageTicks = trackedAtTick - trackedTick;
 
@@ -306,7 +306,7 @@ public class KillEffectsModule extends Module {
    }
 
    public void trackTarget(Player player) {
-      if (player == ClientAccess.cnclientMinecraft.player) {
+      if (player == ClientAccess.mc().player) {
          return;
       }
       SocialRegistry friendManagerSnapshot = ClientContext.socialRegistry;
@@ -318,7 +318,7 @@ public class KillEffectsModule extends Module {
       try {
          ConcurrentHashMap<UUID, Integer> targetsSnapshot = this.trackedTargets;
          UUID uuidSnapshot = player.getUUID();
-         Integer trackedTick = (int)(ClientAccess.cnclientMinecraft.player.tickCount);
+         Integer trackedTick = (int)(ClientAccess.mc().player.tickCount);
          targetsSnapshot.put(uuidSnapshot, trackedTick);
       } catch (Exception trackingFailure) {
       }

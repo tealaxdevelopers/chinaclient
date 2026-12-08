@@ -145,18 +145,18 @@ public class NoSlowModule extends Module {
    @EventHandler
    private void onItemSlowdown(ItemUseEvent.Slowdown event) {
       if (!this.itemsSetting.getValue()) return;
-      if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) return;
-      if (ClientAccess.cnclientMinecraft.player.isPassenger()) return;
+      if (!ClientAccess.mc().player.isUsingItem()) return;
+      if (ClientAccess.mc().player.isPassenger()) return;
 
       boolean cancelSlowdown = true;
       if (this.modeSetting.getValue() == NoSlowModeChoice.GRIMV3) {
-         int useTicks = ClientAccess.cnclientMinecraft.player.getTicksUsingItem();
+         int useTicks = ClientAccess.mc().player.getTicksUsingItem();
          cancelSlowdown = useTicks % 2 == 0 && useTicks > 1;
-         if (ClientAccess.cnclientMinecraft.player.isFallFlying()) cancelSlowdown = false;
+         if (ClientAccess.mc().player.isFallFlying()) cancelSlowdown = false;
       }
 
       if (this.modeSetting.getValue() == NoSlowModeChoice.GRIMOLD) {
-         LocalPlayer handPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer handPlayer = ClientAccess.mc().player;
          InteractionHand usedHand = handPlayer.getUsedItemHand();
          this.handleGrimItemUse(usedHand);
       }
@@ -172,16 +172,16 @@ public class NoSlowModule extends Module {
 
    @EventHandler
    private void onMultiPlayerGameModeUseItemOnEvent(MultiPlayerGameModeUseItemOnEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) return;
+      if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) return;
       if (this.modeSetting.getValue() != NoSlowModeChoice.CONSTANTIAM) return;
       if (!this.itemsSetting.getValue()) return;
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) return;
-      LocalPlayer handPlayer = ClientAccess.cnclientMinecraft.player;
+      if (ClientAccess.mc().player.isFallFlying()) return;
+      LocalPlayer handPlayer = ClientAccess.mc().player;
       InteractionHand usedHand = event.getHand();
       if (!handPlayer.getItemInHand(usedHand).has(DataComponents.FOOD)) return;
       BlockPos hitPos = event.getHitResult().getBlockPos();
       if (BlockInteractionUtils.requiresSneakForInteraction(hitPos)) return;
-      ClientAccess.cnclientMinecraft.gameMode.useItem(ClientAccess.cnclientMinecraft.player, usedHand);
+      ClientAccess.mc().gameMode.useItem(ClientAccess.mc().player, usedHand);
       event.cancel();
    }
 
@@ -191,16 +191,16 @@ public class NoSlowModule extends Module {
       strategy.onPacketSend(event);
       if (this.isWorldUnavailable()) return;
       if (!(event.getPacket() instanceof ServerboundMovePlayerPacket)) return;
-      InteractionHand usedHand = ClientAccess.cnclientMinecraft.player.getUsedItemHand();
-      ItemStack usedStack = ClientAccess.cnclientMinecraft.player.getItemInHand(usedHand);
-      if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) return;
+      InteractionHand usedHand = ClientAccess.mc().player.getUsedItemHand();
+      ItemStack usedStack = ClientAccess.mc().player.getItemInHand(usedHand);
+      if (!ClientAccess.mc().player.isUsingItem()) return;
       if (!this.itemsSetting.getValue()) return;
-      if (ClientAccess.cnclientMinecraft.player.isHandsBusy()) return;
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) return;
+      if (ClientAccess.mc().player.isHandsBusy()) return;
+      if (ClientAccess.mc().player.isFallFlying()) return;
       if (!usedStack.has(DataComponents.FOOD)) return;
       if (this.modeSetting.getValue() == NoSlowModeChoice.NCP) {
          ServerboundSetCarriedItemPacket heldSlotPacket = new ServerboundSetCarriedItemPacket(
-            ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot()
+            ClientAccess.mc().player.getInventory().getSelectedSlot()
          );
          PacketSender.send(heldSlotPacket);
       }
@@ -214,7 +214,7 @@ public class NoSlowModule extends Module {
    }
 
     public boolean isGuiMoveAllowed() {
-        if (ClientAccess.cnclientMinecraft.screen instanceof ClickGuiScreen) {
+        if (ClientAccess.mc().screen instanceof ClickGuiScreen) {
             Iterator<Panel> iterator = ClientContext.getClickGui().getPanels().iterator();
             while (iterator.hasNext()) {
                 Panel panel = iterator.next();
@@ -231,18 +231,18 @@ public class NoSlowModule extends Module {
                 return false;
             }
         }
-        if (ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen containerScreen) {
+        if (ClientAccess.mc().screen instanceof AbstractContainerScreen containerScreen) {
             if (!this.containersSetting.getValue()) {
                 return containerScreen.getMenu()
-                    == ClientAccess.cnclientMinecraft.player.inventoryMenu;
+                    == ClientAccess.mc().player.inventoryMenu;
             }
         }
-        if (ClientAccess.cnclientMinecraft.screen != null
-            && !(ClientAccess.cnclientMinecraft.screen instanceof ChatScreen)
-            && !(ClientAccess.cnclientMinecraft.screen instanceof SignEditScreen)
-            && !(ClientAccess.cnclientMinecraft.screen instanceof AnvilScreen)
-            && !(ClientAccess.cnclientMinecraft.screen instanceof AbstractCommandBlockEditScreen)
-            && !(ClientAccess.cnclientMinecraft.screen instanceof StructureBlockEditScreen)) {
+        if (ClientAccess.mc().screen != null
+            && !(ClientAccess.mc().screen instanceof ChatScreen)
+            && !(ClientAccess.mc().screen instanceof SignEditScreen)
+            && !(ClientAccess.mc().screen instanceof AnvilScreen)
+            && !(ClientAccess.mc().screen instanceof AbstractCommandBlockEditScreen)
+            && !(ClientAccess.mc().screen instanceof StructureBlockEditScreen)) {
             if (ChestSearchController.searchBox == null) {
                 return true;
             }
@@ -257,7 +257,7 @@ public class NoSlowModule extends Module {
       if (this.releasedUsingItemThisTick) return;
       if (!multiTask.isItemUseRestricted()) return;
       if (multiTask.isInventoryAllowed()) return;
-      ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(ClientAccess.cnclientMinecraft.player);
+      ClientAccess.mc().gameMode.releaseUsingItem(ClientAccess.mc().player);
       this.releasedUsingItemThisTick = true;
    }
 
@@ -267,7 +267,7 @@ public class NoSlowModule extends Module {
 
    public boolean isUsingItemInConstantiamMode() {
       if (!this.isToggled()) return false;
-      if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) return false;
+      if (!ClientAccess.mc().player.isUsingItem()) return false;
       return this.modeSetting.getValue() == NoSlowModeChoice.CONSTANTIAM;
    }
 
@@ -278,11 +278,11 @@ public class NoSlowModule extends Module {
 
    private boolean handle2b2tItemUse() {
       int swapSlot = this.find2b2tSwapSlot();
-      if (swapSlot == -1 || ClientAccess.cnclientMinecraft.isLocalServer()) return true;
+      if (swapSlot == -1 || ClientAccess.mc().isLocalServer()) return true;
 
       float latencyTicks = ClientContext.serverStateManager.getPeakLatencyMillis() / 50.0F;
       int tickThreshold = (int)(Math.ceil(latencyTicks / ClientContext.serverStateManager.getTickRateScale()) + 2.0D);
-      int useTicks = ClientAccess.cnclientMinecraft.player.getTicksUsingItem();
+      int useTicks = ClientAccess.mc().player.getTicksUsingItem();
       if (useTicks == tickThreshold) {
 //#if MC_1_21_11
          InventoryUtils.clickSlot(InventoryUtils.toMenuSlot(InventoryUtils.getSelectedSlot()), swapSlot, ClickType.SWAP);
@@ -300,9 +300,9 @@ public class NoSlowModule extends Module {
    }
 
    private int find2b2tSwapSlot() {
-      if (!ClientAccess.cnclientMinecraft.player.getOffhandItem().isEmpty()) return 40;
+      if (!ClientAccess.mc().player.getOffhandItem().isEmpty()) return 40;
       for (int slot = 0; slot < 9; slot++) {
-         if (slot != InventoryUtils.getSelectedSlot() && !ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot).isEmpty()) {
+         if (slot != InventoryUtils.getSelectedSlot() && !ClientAccess.mc().player.getInventory().getItem(slot).isEmpty()) {
             return slot;
          }
       }
@@ -316,10 +316,10 @@ public class NoSlowModule extends Module {
 
    private void handleGrimItemUse(InteractionHand usedHand) {
       InteractionHand otherHand = PlayerStateUtils.oppositeHand(usedHand);
-      ItemStack otherHandStack = ClientAccess.cnclientMinecraft.player.getItemInHand(otherHand);
+      ItemStack otherHandStack = ClientAccess.mc().player.getItemInHand(otherHand);
       if (this.isFoodBowShieldOrPearl(otherHandStack)) {
          if (otherHand == InteractionHand.MAIN_HAND) {
-            int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+            int selectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
             int nextSlot = selectedSlot + 1;
             nextSlot %= 9;
             InventoryUtils.selectHotbarSlot(nextSlot);
@@ -331,15 +331,15 @@ public class NoSlowModule extends Module {
          int inventorySlot = InventoryUtils.findInventorySlot(inventoryPredicate, true);
          int containerSlot = InventoryUtils.toMenuSlot(inventorySlot);
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.mc().gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.mc().player);
 //#else
-         ClientAccess.cnclientMinecraft.gameMode.handleContainerInput(0, containerSlot, 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.mc().gameMode.handleContainerInput(0, containerSlot, 40, ContainerInput.SWAP, ClientAccess.mc().player);
 //#endif
          PacketSender.sendUseItem(otherHand);
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.mc().gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.mc().player);
 //#else
-         ClientAccess.cnclientMinecraft.gameMode.handleContainerInput(0, containerSlot, 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.mc().gameMode.handleContainerInput(0, containerSlot, 40, ContainerInput.SWAP, ClientAccess.mc().player);
 //#endif
       } else {
          PacketSender.sendUseItem(otherHand);
@@ -347,7 +347,7 @@ public class NoSlowModule extends Module {
    }
 
    private boolean isKeyPressed(int key) {
-      long handleCapture = ClientAccess.cnclientMinecraft.getWindow().handle();
+      long handleCapture = ClientAccess.mc().getWindow().handle();
       return GLFW.glfwGetKey(handleCapture, key) == GLFW.GLFW_PRESS;
    }
 
@@ -361,10 +361,10 @@ public class NoSlowModule extends Module {
       if (!this.guiMoveSetting.getValue() || !this.rotateSetting.getValue()) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (this.isGuiMoveAllowed()
-         && !(ClientAccess.cnclientMinecraft.screen instanceof ClickGuiScreen)
-         && !(ClientAccess.cnclientMinecraft.screen instanceof HudEditorScreen)) {
+         && !(ClientAccess.mc().screen instanceof ClickGuiScreen)
+         && !(ClientAccess.mc().screen instanceof HudEditorScreen)) {
          if (this.isKeyPressed(GLFW.GLFW_KEY_DOWN)) {
             float pitch = Mth.lerp(event.getPartialTick(), player.xRotO, player.getXRot());
             this.pitchInterpolation.setTarget(Math.min(pitch + 8.0F, MathConstants.NINETY_DEGREES));

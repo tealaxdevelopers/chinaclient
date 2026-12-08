@@ -47,12 +47,12 @@ public class CrosshairModule extends Module {
    private void onRenderHud(HudRenderEvent.Unconditional event) {
       if (this.modeSetting.getValue() != CrosshairMode.CUSTOM) return;
       // Vanilla hides the crosshair in screens; the custom one should follow.
-      if (ClientAccess.cnclientMinecraft.screen != null) return;
+      if (ClientAccess.mc().screen != null) return;
       boolean debugCrosshairEnabled = false;
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.options.hideGui || debugCrosshairEnabled) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().options.hideGui || debugCrosshairEnabled) {
          return;
       }
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return;
       }
@@ -68,10 +68,10 @@ public class CrosshairModule extends Module {
       Setting<Float> amplitudeCheck = this.amplitudeSetting;
       if (!amplitudeCheck.isAtMinimum()) {
          ClampedInterpolatedFloat targetAnimation = this.movementAnimation;
-         Vec2 movement = ClientAccess.cnclientMinecraft.player.input.moveVector;
+         Vec2 movement = ClientAccess.mc().player.input.moveVector;
          boolean moving = movement.lengthSquared() > 0.0F;
          if (!moving) {
-            Input keys = ClientAccess.cnclientMinecraft.player.input.keyPresses;
+            Input keys = ClientAccess.mc().player.input.keyPresses;
             moving = keys.jump();
          }
          targetAnimation.setTarget(moving);
@@ -79,7 +79,7 @@ public class CrosshairModule extends Module {
          ClampedInterpolatedFloat currentAnimation = this.movementAnimation;
          gap += movementAmplitude * currentAnimation.updateAndGet();
       }
-      var window = ClientAccess.cnclientMinecraft.getWindow();
+      var window = ClientAccess.mc().getWindow();
       if (window == null) {
          return;
       }
@@ -128,7 +128,7 @@ public class CrosshairModule extends Module {
    }
 
    private void drawCrosshair(PoseStack pose, float length, float halfWidth, float gap, Color color) {
-      var window = ClientAccess.cnclientMinecraft.getWindow();
+      var window = ClientAccess.mc().getWindow();
       if (window == null) {
          return;
       }

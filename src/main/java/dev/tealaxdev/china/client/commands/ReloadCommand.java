@@ -89,7 +89,7 @@ public final class ReloadCommand extends Command {
    }
 
    private void reloadResources() {
-      ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+      ClientAccess.mc().execute((Runnable)() -> {
          ShaderRegistry queuedShaderRegistry = ClientContext.shaderRegistry;
          queuedShaderRegistry.reloadAll();
       });
@@ -98,7 +98,7 @@ public final class ReloadCommand extends Command {
       SoundManager soundManager = ClientContext.soundManager;
       soundManager.reload();
       HashSet mountedTextures = new HashSet();
-      Minecraft textureClient = ClientAccess.cnclientMinecraft;
+      Minecraft textureClient = ClientAccess.mc();
       // getAllTextures() is the client thread's live map: iterating it from this
       // worker races with texture registration. Snapshot the keys on the client
       // thread first, then validate files here.
@@ -136,11 +136,11 @@ public final class ReloadCommand extends Command {
             continue;
          }
 
-         ClientAccess.cnclientMinecraft.executeIfPossible((Runnable)() -> {
-            Minecraft releaseClient = ClientAccess.cnclientMinecraft;
+         ClientAccess.mc().executeIfPossible((Runnable)() -> {
+            Minecraft releaseClient = ClientAccess.mc();
             TextureManager textureManager = releaseClient.getTextureManager();
             textureManager.release((mountedTexture));
-            Minecraft registrationClient = ClientAccess.cnclientMinecraft;
+            Minecraft registrationClient = ClientAccess.mc();
             textureManager = registrationClient.getTextureManager();
             SimpleTexture replacementTexture = new SimpleTexture(mountedTexture);
             textureManager.registerAndLoad((mountedTexture), replacementTexture);

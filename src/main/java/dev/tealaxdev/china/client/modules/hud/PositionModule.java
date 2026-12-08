@@ -45,7 +45,7 @@ public class PositionModule extends HudWidgetModule {
    private IntPair fakeOffset;
 
    private boolean isRedactionGraceActive() {
-      int playerTicks = ClientAccess.cnclientMinecraft.player.tickCount;
+      int playerTicks = ClientAccess.mc().player.tickCount;
 
       if (playerTicks
          >= 200) {
@@ -79,7 +79,7 @@ public class PositionModule extends HudWidgetModule {
          if (event.getPacket() instanceof ClientboundPlayerPositionPacket packet) {
             PositionMoveRotation positionChange = packet.change();
             Vec3 packetPosition = positionChange.position();
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             Vec3 playerPosition = player.position();
             double distanceSquared = packetPosition.distanceToSqr(playerPosition);
 
@@ -115,7 +115,7 @@ public class PositionModule extends HudWidgetModule {
       Runnable fakeCallback = () -> {
          TaskScheduler scheduler = ClientContext.taskScheduler;
          Runnable offsetTask = () -> {
-            LocalPlayer playerForBaseX = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForBaseX = ClientAccess.mc().player;
             if (playerForBaseX == null) {
                return;
             }
@@ -125,16 +125,16 @@ public class PositionModule extends HudWidgetModule {
 
             double xBase = negatedPlayerX * 2.0D;
             double randomX = Math.random();
-            LocalPlayer playerForRandomX = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForRandomX = ClientAccess.mc().player;
             double scaledRandomX = randomX * playerForRandomX.getX();
 
             int fakeX = (int)(xBase + scaledRandomX * 4.0D);
-            LocalPlayer playerForBaseZ = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForBaseZ = ClientAccess.mc().player;
             double negatedPlayerZ = -playerForBaseZ.getZ();
 
             double zBase = negatedPlayerZ * 2.0D;
             double randomZ = Math.random();
-            LocalPlayer playerForRandomZ = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForRandomZ = ClientAccess.mc().player;
             double scaledRandomZ = randomZ * playerForRandomZ.getZ();
 
             int fakeZ = (int)(zBase + scaledRandomZ * 4.0D);
@@ -160,7 +160,7 @@ public class PositionModule extends HudWidgetModule {
                Setting<Float> safeRangeOptionForEnabled = this.safeRangeSetting;
                Float safeRangeEnabledValue = safeRangeOptionForEnabled.getValue();
                if (safeRangeEnabledValue > 0.0F) {
-                  Vec3 positionForSafeRange = ClientAccess.cnclientMinecraft.player.position();
+                  Vec3 positionForSafeRange = ClientAccess.mc().player.position();
                   Vec3 origin = Vec3.ZERO;
                   Setting<Float> safeRangeOptionForDistance = this.safeRangeSetting;
                   Float safeRangeValue = safeRangeOptionForDistance.getValue();
@@ -175,18 +175,18 @@ public class PositionModule extends HudWidgetModule {
                   }
                }
 
-               ClientLevel level = ClientAccess.cnclientMinecraft.level;
+               ClientLevel level = ClientAccess.mc().level;
                ResourceKey<?> dimension = level.dimension();
                Identifier dimensionIdentifier = dimension.identifier();
                String dimensionPath = dimensionIdentifier.getPath();
 
                boolean inNether = dimensionPath.contains("nether");
-               Vec3 displayPosition = ClientAccess.cnclientMinecraft.player.position();
+               Vec3 displayPosition = ClientAccess.mc().player.position();
                FreecamModule freecamForEnabledCheck = getFreecam();
                if (freecamForEnabledCheck != null && freecamForEnabledCheck.isToggled()) {
-                  Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+                  Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
                   Vec3 cameraPosition = camera.position();
-                  double playerHeight = ClientAccess.cnclientMinecraft.player.getBbHeight();
+                  double playerHeight = ClientAccess.mc().player.getBbHeight();
                   displayPosition = cameraPosition.subtract(0.0D, playerHeight, 0.0D);
                }
 

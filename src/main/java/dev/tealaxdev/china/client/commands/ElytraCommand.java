@@ -55,21 +55,21 @@ public class ElytraCommand extends Command {
          IElytraProcess elytraProcess = baritone.getElytraProcess();
          elytraProcess.pathTo(goal);
          ChatUtils.printChat(Component.literal("Flying to waypoint ").append(this.formatText((String)context.getArgument("name", String.class))), ChatUtils.DEFAULT_SIGNATURE);
-         LocalPlayer playerForFlyingCheck = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForFlyingCheck = ClientAccess.mc().player;
          if (playerForFlyingCheck.isFallFlying()) {
             return 1;
          }
 
-         LocalPlayer playerForGroundCheck = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForGroundCheck = ClientAccess.mc().player;
          if (playerForGroundCheck.onGround()) {
-            LocalPlayer playerBeforePush = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerBeforePush = ClientAccess.mc().player;
 
             playerBeforePush.push(0.0D, 0.42D, 0.0D);
          }
 
          Runnable fallFlyingTask = () -> {
             PacketSender.sendStartFallFlying();
-            LocalPlayer playerToStartFlying = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerToStartFlying = ClientAccess.mc().player;
             playerToStartFlying.startFallFlying();
          };
          scheduleRotationTask(fallFlyingTask);

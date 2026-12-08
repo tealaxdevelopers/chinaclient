@@ -28,7 +28,7 @@ public final class AuraAttackCooldown implements ClientAccess {
    }
 
    public float getAttackStrength(ItemStack stack) {
-      double elapsedTicks = ((PlayerState)ClientAccess.cnclientMinecraft.player).cnclient$getLastAttackedTicksServer()
+      double elapsedTicks = ((PlayerState)ClientAccess.mc().player).cnclient$getLastAttackedTicksServer()
          + MathConstants.ONE_HALF;
       if (this.aura.tPSSyncSetting.getValue()) {
          // attackStrengthTicker advances on server ticks; the client counter
@@ -42,7 +42,7 @@ public final class AuraAttackCooldown implements ClientAccess {
          elapsedTicks *= Mth.clamp(tickRate / 20.0F, 0.05F, 1.0F);
       }
 
-      LocalPlayer attackSpeedPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer attackSpeedPlayer = ClientAccess.mc().player;
       Holder attackSpeedAttribute = Attributes.ATTACK_SPEED;
       double attackSpeed = attackSpeedPlayer.getAttributeBaseValue(attackSpeedAttribute);
       double effectiveSpeed = attackSpeed;
@@ -65,7 +65,7 @@ public final class AuraAttackCooldown implements ClientAccess {
    public float getSlotAttackStrength(InventoryUtils.SwapSlot slot) {
       ItemStack stack;
       if (!slot.isFound()) {
-         stack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+         stack = ClientAccess.mc().player.getMainHandItem();
       } else {
          stack = slot.getStack();
       }

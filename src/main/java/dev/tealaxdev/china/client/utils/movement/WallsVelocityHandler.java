@@ -43,24 +43,24 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    private boolean groundCollisionPresent;
 
    private float getAbsolutePositionDeltaSum() {
-      double deltaSum = ClientAccess.cnclientMinecraft.player.getX() - ClientAccess.cnclientMinecraft.player.xo;
-      deltaSum = deltaSum + ClientAccess.cnclientMinecraft.player.getY() - ClientAccess.cnclientMinecraft.player.yo;
-      deltaSum = deltaSum + ClientAccess.cnclientMinecraft.player.getZ() - ClientAccess.cnclientMinecraft.player.zo;
+      double deltaSum = ClientAccess.mc().player.getX() - ClientAccess.mc().player.xo;
+      deltaSum = deltaSum + ClientAccess.mc().player.getY() - ClientAccess.mc().player.yo;
+      deltaSum = deltaSum + ClientAccess.mc().player.getZ() - ClientAccess.mc().player.zo;
       return (float)Math.abs(deltaSum);
    }
 
    public static boolean hasRaisedPlayerCollision() {
-      return hasPlayerCollisionAtHeight(ClientAccess.cnclientMinecraft.player.getY() + 0.1D);
+      return hasPlayerCollisionAtHeight(ClientAccess.mc().player.getY() + 0.1D);
    }
 
    private static boolean allOccupiedBlocksHaveCollision() {
-      Set<BlockPos> positions = PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player);
+      Set<BlockPos> positions = PlayerStateUtils.getSurroundPositions(ClientAccess.mc().player);
       if (positions.size() != 4) {
          return false;
       }
       for (BlockPos position : positions) {
-         if (ClientAccess.cnclientMinecraft.level.getBlockState(position)
-            .getCollisionShape(ClientAccess.cnclientMinecraft.level, position).isEmpty()) {
+         if (ClientAccess.mc().level.getBlockState(position)
+            .getCollisionShape(ClientAccess.mc().level, position).isEmpty()) {
             return false;
          }
       }
@@ -85,7 +85,7 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    }
 
    private void applyYawAndPitch(LocalPlayerSendPositionEvent event) {
-      LocalPlayerAccessor access = (LocalPlayerAccessor)ClientAccess.cnclientMinecraft.player;
+      LocalPlayerAccessor access = (LocalPlayerAccessor)ClientAccess.mc().player;
       float previousYaw = access.lastYaw();
       boolean moving = MovementPhysics.isLocalPlayerMoving();
       boolean yawWithinThreshold = Mth.degreesDifferenceAbs(event.getYaw(), previousYaw) <= 2.0F;
@@ -107,7 +107,7 @@ public class WallsVelocityHandler extends VelocityModeHandler {
       ClientPacketListenerHandleSetEntityMotionEvent event
    ) {
       int entityId = event.getEntityId();
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
@@ -136,17 +136,17 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    }
 
    private void applyRandomizedPitch(LocalPlayerSendPositionEvent event) {
-      LocalPlayerAccessor access = (LocalPlayerAccessor)ClientAccess.cnclientMinecraft.player;
+      LocalPlayerAccessor access = (LocalPlayerAccessor)ClientAccess.mc().player;
       access.cnclient$setTicksSinceLastPositionPacketSent(20);
-      LocalPlayerTickAccess tickAccess = (LocalPlayerTickAccess)ClientAccess.cnclientMinecraft.player;
+      LocalPlayerTickAccess tickAccess = (LocalPlayerTickAccess)ClientAccess.mc().player;
       tickAccess.cnclient$updateServer((float)Math.random(), (float)Math.random());
-      float jitter = AntiCheatModule.ROTATION_JITTER_STEP * (ClientAccess.cnclientMinecraft.player.tickCount % 6 - 3);
+      float jitter = AntiCheatModule.ROTATION_JITTER_STEP * (ClientAccess.mc().player.tickCount % 6 - 3);
       event.setPitch(Mth.clamp(event.getPitch() + jitter, -MathConstants.NINETY_DEGREES, MathConstants.NINETY_DEGREES));
    }
 
    public boolean shouldCancelVelocity() {
       if (fastWebModule != null && fastWebModule.isToggled() && fastWebModule.isGrimEnabled()
-         && PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
+         && PlayerStateUtils.isInCobweb(ClientAccess.mc().player)) {
          return true;
       }
       return this.correctionCooldown.hasElapsed(150L) && this.canApplyWallVelocity();
@@ -161,8 +161,8 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    }
 
    private static boolean intersectsCollision(AABB bounds, BlockPos position) {
-      BlockStateBase state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
-      VoxelShape shape = state.getCollisionShape(ClientAccess.cnclientMinecraft.level, position);
+      BlockStateBase state = ClientAccess.mc().level.getBlockState(position);
+      VoxelShape shape = state.getCollisionShape(ClientAccess.mc().level, position);
       return !shape.isEmpty() && bounds.intersects(shape.bounds().move(position));
    }
 
@@ -176,7 +176,7 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    @Override
    public void onSendPosition(LocalPlayerSendPositionEvent event) {
       if (EventStage.Post == event.getStage()
-         || ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
+         || ClientAccess.mc().screen instanceof AbstractContainerScreen
          || !this.canApplyWallVelocity()
          || !this.velocityModule.reduceSetting.getValue()) {
          return;
@@ -189,7 +189,7 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    }
 
    public static boolean hasPlayerCollisionAtHeight(double height) {
-      return hasCollisionAtHeight(ClientAccess.cnclientMinecraft.player, height);
+      return hasCollisionAtHeight(ClientAccess.mc().player, height);
    }
 
    @Override

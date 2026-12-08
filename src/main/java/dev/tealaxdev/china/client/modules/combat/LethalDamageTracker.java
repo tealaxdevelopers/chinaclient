@@ -31,14 +31,14 @@ public final class LethalDamageTracker implements ClientAccess {
    }
 
    public boolean isCrystalLethal(Vec3 crystalPosition) {
-      double squaredDistance = crystalPosition.distanceToSqr(ClientAccess.cnclientMinecraft.player.position());
+      double squaredDistance = crystalPosition.distanceToSqr(ClientAccess.mc().player.position());
       if (squaredDistance > 144.0D) {
          return false;
       }
 
       for (int predictionStep = 4; predictionStep >= 0; predictionStep--) {
-         AABB predictedPlayerBox = ClientContext.movementPredictionManager.getPredictedBoundingBox(ClientAccess.cnclientMinecraft.player, predictionStep);
-         LocalPlayer playerForDamageCheck = ClientAccess.cnclientMinecraft.player;
+         AABB predictedPlayerBox = ClientContext.movementPredictionManager.getPredictedBoundingBox(ClientAccess.mc().player, predictionStep);
+         LocalPlayer playerForDamageCheck = ClientAccess.mc().player;
 
          double predictedDamage = DamageUtils.getCrystalDamage(crystalPosition, playerForDamageCheck, predictedPlayerBox);
          if (predictedDamage >= EntityUtils.getPlayerHealthWithAbsorption()) {
@@ -51,7 +51,7 @@ public final class LethalDamageTracker implements ClientAccess {
 
    private boolean isNearbyCrystal(Entity entity) {
       if (entity instanceof EndCrystal) {
-         double squaredDistance = ClientAccess.cnclientMinecraft.player.distanceToSqr(entity);
+         double squaredDistance = ClientAccess.mc().player.distanceToSqr(entity);
          return squaredDistance <= 144.0D;
       }
 
@@ -63,8 +63,8 @@ public final class LethalDamageTracker implements ClientAccess {
    }
 
    public boolean hasLethalCrystal() {
-      synchronized (ClientAccess.cnclientMinecraft.level.entitiesForRendering()) {
-         Iterator<Entity> entityIterator = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      synchronized (ClientAccess.mc().level.entitiesForRendering()) {
+         Iterator<Entity> entityIterator = ClientAccess.mc().level.entitiesForRendering().iterator();
 
          while (entityIterator.hasNext()) {
             Entity entity = entityIterator.next();

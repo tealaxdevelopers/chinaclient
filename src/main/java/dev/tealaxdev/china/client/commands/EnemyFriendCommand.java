@@ -47,7 +47,7 @@ public final class EnemyFriendCommand extends Command {
    public void exec(LiteralArgumentBuilder root) {
       LiteralArgumentBuilder commandBuilder = (LiteralArgumentBuilder)Command.literal("add")
          .executes((com.mojang.brigadier.Command<Object>)context -> {
-            if (ClientAccess.cnclientMinecraft.hitResult instanceof EntityHitResult hit) {
+            if (ClientAccess.mc().hitResult instanceof EntityHitResult hit) {
                if (hit.getEntity() instanceof Player player) {
                   GameProfile profile = player.getGameProfile();
                   String name = profile.name();
@@ -153,7 +153,7 @@ public final class EnemyFriendCommand extends Command {
 
       aliases[(2)] = "del";
       RequiredArgumentBuilder removeBuilder = (RequiredArgumentBuilder)Command.aliasedLiteral(aliases).executes((com.mojang.brigadier.Command<Object>)context -> {
-            if (ClientAccess.cnclientMinecraft.hitResult instanceof EntityHitResult hit) {
+            if (ClientAccess.mc().hitResult instanceof EntityHitResult hit) {
                if (hit.getEntity() instanceof Player player) {
                   GameProfile profile = player.getGameProfile();
                   String name = profile.name();

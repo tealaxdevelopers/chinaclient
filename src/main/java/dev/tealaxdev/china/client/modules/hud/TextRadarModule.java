@@ -152,7 +152,7 @@ public class TextRadarModule extends HudWidgetModule {
       Setting<Boolean> distanceOption = this.distanceSetting;
       Boolean showDistance = distanceOption.getValue();
       if (showDistance) {
-         float distance = ClientAccess.cnclientMinecraft.player.distanceTo(player);
+         float distance = ClientAccess.mc().player.distanceTo(player);
          int distanceMeters = Math.round(distance);
          String distanceString = " " + distanceMeters + "m";
          MutableComponent distanceText = Component.literal(distanceString);
@@ -218,14 +218,14 @@ public class TextRadarModule extends HudWidgetModule {
       switch (sortMode.ordinal()) {
          case 0:
             ToDoubleFunction<Entity> distanceMetric = entity -> {
-               LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer localPlayer = ClientAccess.mc().player;
                return entity.distanceToSqr(localPlayer);
             };
             comparator = Comparator.comparingDouble(distanceMetric);
             break;
          case 1:
             ToDoubleFunction<Entity> angleMetric = entity -> {
-               GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+               GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
                Camera camera = gameRenderer.getMainCamera();
                float cameraYaw = camera.yRot();
 
@@ -290,7 +290,7 @@ public class TextRadarModule extends HudWidgetModule {
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
       synchronized (this.radarPlayers) {
          this.radarPlayers.clear();
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          List<AbstractClientPlayer> worldPlayers = level.players();
          Stream<AbstractClientPlayer> playerStream = worldPlayers.stream();
          Predicate<net.minecraft.client.player.AbstractClientPlayer> includedPlayer = this::shouldIncludePlayer;
@@ -457,7 +457,7 @@ public class TextRadarModule extends HudWidgetModule {
          .getHeight();
 
       float headSize = fontHeight + 0.5F;
-      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connection = ClientAccess.mc().player.connection;
       UUID playerId = player.getUUID();
       PlayerInfo playerInfo = connection.getPlayerInfo(playerId);
       if (playerInfo != null) {
@@ -527,7 +527,7 @@ public class TextRadarModule extends HudWidgetModule {
    }
 
    private boolean shouldIncludePlayer(Player player) {
-      if (ClientAccess.cnclientMinecraft.player == player) {
+      if (ClientAccess.mc().player == player) {
          return this.isInHudEditor();
       }
 
@@ -561,7 +561,7 @@ public class TextRadarModule extends HudWidgetModule {
    }
 
    private boolean isMissingFromPlayerList(Player player) {
-      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connection = ClientAccess.mc().player.connection;
       Collection<PlayerInfo> listedPlayers = connection.getListedOnlinePlayers();
       for (PlayerInfo playerInfo : listedPlayers) {
          GameProfile listedProfile = playerInfo.getProfile();

@@ -28,7 +28,7 @@ public final class AutoMineMiningTracker implements ClientAccess {
    public boolean hasMiningActivity() {
       BlockPos recent = this.getRecentPosition();
       if (recent != null
-         && !ClientAccess.cnclientMinecraft.level.isEmptyBlock(recent)) {
+         && !ClientAccess.mc().level.isEmptyBlock(recent)) {
          return true;
       }
 

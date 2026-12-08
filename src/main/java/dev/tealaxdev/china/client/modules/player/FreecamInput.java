@@ -21,15 +21,15 @@ public class FreecamInput extends ClientInput implements ClientAccess {
 
    @Override
    public void tick() {
-      KeyMapping forwardKey = ClientAccess.cnclientMinecraft.options.keyUp;
+      KeyMapping forwardKey = ClientAccess.mc().options.keyUp;
       boolean positiveDown = this.isMovementKeyDown(forwardKey);
-      KeyMapping backKey = ClientAccess.cnclientMinecraft.options.keyDown;
+      KeyMapping backKey = ClientAccess.mc().options.keyDown;
       boolean negativeDown = this.isMovementKeyDown(backKey);
 
       float forward = this.getAxisInput(positiveDown, negativeDown);
-      KeyMapping leftKey = ClientAccess.cnclientMinecraft.options.keyLeft;
+      KeyMapping leftKey = ClientAccess.mc().options.keyLeft;
       positiveDown = this.isMovementKeyDown(leftKey);
-      KeyMapping rightKey = ClientAccess.cnclientMinecraft.options.keyRight;
+      KeyMapping rightKey = ClientAccess.mc().options.keyRight;
       negativeDown = this.isMovementKeyDown(rightKey);
 
       float sideways = this.getAxisInput(positiveDown, negativeDown);

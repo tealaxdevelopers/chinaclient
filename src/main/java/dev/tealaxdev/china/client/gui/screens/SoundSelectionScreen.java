@@ -33,7 +33,7 @@ public class SoundSelectionScreen extends ClientScreen {
       if (this.parentScreen instanceof ClientScreen clientScreen) {
          clientScreen.open();
       } else {
-         ClientAccess.cnclientMinecraft.setScreen(
+         ClientAccess.mc().setScreen(
             this.parentScreen
          );
       }

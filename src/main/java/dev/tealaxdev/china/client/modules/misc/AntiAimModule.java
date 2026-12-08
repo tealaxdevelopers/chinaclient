@@ -56,8 +56,8 @@ public class AntiAimModule extends Module {
    private int pauseTicks;
 
    private EnderMan findVisibleEnderman() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      if (level == null || ClientAccess.cnclientMinecraft.player == null) {
+      ClientLevel level = ClientAccess.mc().level;
+      if (level == null || ClientAccess.mc().player == null) {
          return null;
       }
       Iterator<Entity> entities = level.entitiesForRendering().iterator();
@@ -77,7 +77,7 @@ public class AntiAimModule extends Module {
 
          if (this.endermanLookSetting.getValue() == AntiAimModule.LookChoice.STARE) {
             Vec3 endermanEyePosition = enderman.getEyePosition();
-            Vec3 playerEyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+            Vec3 playerEyePosition = ClientAccess.mc().player.getEyePosition();
             double distance = endermanEyePosition.distanceTo(playerEyePosition);
             if (Double.compare(distance, 48.0D) > 0) {
                continue;
@@ -99,7 +99,7 @@ public class AntiAimModule extends Module {
    @EventHandler(priority = -100)
    private void onRotationEvent(RotationRequestEvent event) {
       this.rotationApplied = false;
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return;
       }
       RotationManager rotationManagerSnapshot = ClientContext.rotationManager;
@@ -117,7 +117,7 @@ public class AntiAimModule extends Module {
       if (yawEnabled) {
          Setting<YawChoice> yawModeSnapshot = this.yawModeSetting;
          AntiAimModule.YawChoice yawMode = yawModeSnapshot.getValue();
-         LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer yawPlayer = ClientAccess.mc().player;
          float playerYaw = yawPlayer.getYRot();
          yaw = yawMode.getYaw(this, playerYaw);
 
@@ -129,7 +129,7 @@ public class AntiAimModule extends Module {
       if (pitchEnabled) {
          Setting<PitchChoice> pitchModeSnapshot = this.pitchModeSetting;
          AntiAimModule.PitchChoice pitchMode = pitchModeSnapshot.getValue();
-         LocalPlayer pitchPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer pitchPlayer = ClientAccess.mc().player;
          float playerPitch = pitchPlayer.getXRot();
          pitch = pitchMode.getPitch(this, playerPitch);
 
@@ -177,7 +177,7 @@ public class AntiAimModule extends Module {
    }
 
    private boolean isLookingAtEnderman(EnderMan enderman) {
-      LocalPlayer viewPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer viewPlayer = ClientAccess.mc().player;
       if (viewPlayer == null) {
          return false;
       }
@@ -185,9 +185,9 @@ public class AntiAimModule extends Module {
       Vec3 viewVector = viewPlayer.getViewVector(1.0F);
       Vec3 lookDirection = viewVector.normalize();
       Vec3 endermanDirection = new Vec3(
-         enderman.getX() - ClientAccess.cnclientMinecraft.player.getX(),
-         enderman.getEyeY() - ClientAccess.cnclientMinecraft.player.getEyeY(),
-         enderman.getZ() - ClientAccess.cnclientMinecraft.player.getZ()
+         enderman.getX() - ClientAccess.mc().player.getX(),
+         enderman.getEyeY() - ClientAccess.mc().player.getEyeY(),
+         enderman.getZ() - ClientAccess.mc().player.getZ()
       );
       double distance = endermanDirection.length();
       endermanDirection = endermanDirection.normalize();
@@ -198,7 +198,7 @@ public class AntiAimModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      LocalPlayer mainHandPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer mainHandPlayer = ClientAccess.mc().player;
       if (mainHandPlayer == null) {
          return;
       }
@@ -206,7 +206,7 @@ public class AntiAimModule extends Module {
       Item mainHandItem = mainHandStack.getItem();
       boolean projectileItem = mainHandItem instanceof ProjectileWeaponItem || mainHandItem instanceof TridentItem;
       if (projectileItem) {
-         LocalPlayer usingPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer usingPlayer = ClientAccess.mc().player;
          if (usingPlayer.isUsingItem()) {
 
             this.pauseTicks = 2;
@@ -230,10 +230,10 @@ public class AntiAimModule extends Module {
    }
 
    private void pauseForItemUse(InteractionHand hand) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       ItemStack stack = player.getItemInHand(hand);
       if (stack.isEmpty()) {
          return;
@@ -358,7 +358,7 @@ public class AntiAimModule extends Module {
          public float getYaw(AntiAimModule module, float playerYaw) {
             float baseYaw = module.baseSetting.getValue();
             float flipOffset;
-            if (ClientAccess.cnclientMinecraft.player.tickCount % 2
+            if (ClientAccess.mc().player.tickCount % 2
                == 0) {
                flipOffset = -module.flipSetting.getValue();
             } else {

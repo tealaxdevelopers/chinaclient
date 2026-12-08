@@ -65,7 +65,7 @@ public class AntiWeaknessModule extends Module {
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       ItemStack heldStack = player.getMainHandItem();
       if (this.isWeapon(heldStack)) {
          return;

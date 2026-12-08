@@ -210,17 +210,17 @@ public final class RotationManager implements ClientAccess {
    }
 
    private float calculateBodyYaw(float yaw, float previousBodyYaw) {
-      if (ClientAccess.cnclientMinecraft.player.isPassenger()) {
+      if (ClientAccess.mc().player.isPassenger()) {
          return yaw;
       }
 
       float bodyYaw = previousBodyYaw;
 
-      double deltaX = ClientAccess.cnclientMinecraft.player.getX()
-         - ClientAccess.cnclientMinecraft.player.xo;
+      double deltaX = ClientAccess.mc().player.getX()
+         - ClientAccess.mc().player.xo;
 
-      double deltaZ = ClientAccess.cnclientMinecraft.player.getZ()
-         - ClientAccess.cnclientMinecraft.player.zo;
+      double deltaZ = ClientAccess.mc().player.getZ()
+         - ClientAccess.mc().player.zo;
       double distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
       if (distanceSquared > 0.002500000176951289D) {
          float movementHeading = ((float)Mth.atan2(deltaZ, deltaX)) * 57.295776F
@@ -236,7 +236,7 @@ public final class RotationManager implements ClientAccess {
          }
       }
 
-      if (ClientAccess.cnclientMinecraft.player.attackAnim > 0.0F) {
+      if (ClientAccess.mc().player.attackAnim > 0.0F) {
          bodyYaw = yaw;
       }
 
@@ -338,7 +338,7 @@ public final class RotationManager implements ClientAccess {
    }
 
    public static float[] getRotationsToEntity(Entity entity) {
-      Vec3 targetPosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 targetPosition = ClientAccess.mc().player.getEyePosition();
       AABB bounds = entity.getBoundingBox();
       targetPosition = BoundingBoxUtils.clampToBounds(targetPosition, bounds);
 
@@ -396,14 +396,14 @@ public final class RotationManager implements ClientAccess {
       if (currentRequest != null) {
          fallbackYaw = currentRequest.angles()[0];
       } else {
-         fallbackYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+         fallbackYaw = ClientAccess.mc().player.getYRot();
       }
 
       float fallbackPitch;
       if (currentRequest != null) {
          fallbackPitch = currentRequest.angles()[1];
       } else {
-         fallbackPitch = ClientAccess.cnclientMinecraft.player.getXRot();
+         fallbackPitch = ClientAccess.mc().player.getXRot();
       }
       float yawValue = yaw != null ? yaw.floatValue() : fallbackYaw;
       float pitchValue = pitch != null ? pitch.floatValue() : fallbackPitch;
@@ -418,7 +418,7 @@ public final class RotationManager implements ClientAccess {
       AntiCheatModule module = getAntiCheat();
       if (module != null
          && module.is2b2tEnabled()
-         && ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen
+         && ClientAccess.mc().screen instanceof AbstractContainerScreen
          && !force) {
          return;
       }
@@ -433,11 +433,11 @@ public final class RotationManager implements ClientAccess {
       this.updateRenderRotations(angles);
       float[] packetAngles = unwrapYaw(angles);
 
-      double x = ClientAccess.cnclientMinecraft.player.getX();
+      double x = ClientAccess.mc().player.getX();
 
-      double y = ClientAccess.cnclientMinecraft.player.getY();
+      double y = ClientAccess.mc().player.getY();
 
-      double z = ClientAccess.cnclientMinecraft.player.getZ();
+      double z = ClientAccess.mc().player.getZ();
       float yaw = packetAngles[0];
       float pitch = packetAngles[1];
 
@@ -446,7 +446,7 @@ public final class RotationManager implements ClientAccess {
    }
 
    public static float[] getRotationsToFace(Vec3 position, Direction face) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       float partialTick = RenderUtils.getPartialTick();
 
       Vec3 eyePosition = player.getEyePosition(partialTick);
@@ -480,7 +480,7 @@ public final class RotationManager implements ClientAccess {
          correctedMovementYaw = angles[0];
       }
 
-      ClientInput input = ClientAccess.cnclientMinecraft.player.input;
+      ClientInput input = ClientAccess.mc().player.input;
       float rotationYaw = angles[0];
 
       MovementDirection direction = this.movementInput.getRelativeDirection(correctedMovementYaw, rotationYaw);
@@ -496,8 +496,8 @@ public final class RotationManager implements ClientAccess {
 
       this.movementInput.applyInputPreservingBobbing();
       input.moveVector = previousMoveVector;
-      if (ClientAccess.cnclientMinecraft.player.zza <= 0.0F) {
-         ClientAccess.cnclientMinecraft.player.setSprinting(false);
+      if (ClientAccess.mc().player.zza <= 0.0F) {
+         ClientAccess.mc().player.setSprinting(false);
       }
 
       return;
@@ -567,7 +567,7 @@ public final class RotationManager implements ClientAccess {
             float packetYaw = movementPacket.getYRot(0.0F);
             float packetPitch = movementPacket.getXRot(0.0F);
 
-            ((LocalPlayerTickAccess)ClientAccess.cnclientMinecraft.player).cnclient$updateServer(packetYaw, packetPitch);
+            ((LocalPlayerTickAccess)ClientAccess.mc().player).cnclient$updateServer(packetYaw, packetPitch);
          }
 
          this.runDeferredActions();
@@ -582,7 +582,7 @@ public final class RotationManager implements ClientAccess {
    }
 
    private static void replayInventoryClick(MultiPlayerGameModeHandleInventoryMouseClickEvent event) {
-      if (ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (ClientAccess.mc().gameMode == null) {
          return;
       }
       int containerId = event.getContainerId();
@@ -593,8 +593,8 @@ public final class RotationManager implements ClientAccess {
 //#else
       ContainerInput clickType = event.getContainerInput();
 //#endif
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      LocalPlayer player = ClientAccess.mc().player;
 
 //#if MC_1_21_11
       gameMode.handleInventoryMouseClick(containerId, slotId, mouseButton, clickType, player);
@@ -605,9 +605,9 @@ public final class RotationManager implements ClientAccess {
 
    public static float[] addYawJitter(float[] angles) {
 //#if MC_1_21_11
-      float offset = AntiCheatModule.ROTATION_JITTER_STEP * (ClientAccess.cnclientMinecraft.player.tickCount % 6);
+      float offset = AntiCheatModule.ROTATION_JITTER_STEP * (ClientAccess.mc().player.tickCount % 6);
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return angles;
       }
@@ -623,7 +623,7 @@ public final class RotationManager implements ClientAccess {
    }
 
    public static float[] getRotationsToPosition(Vec3 position) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
 //#if MC_1_21_11
 //#else
       if (player == null) {
@@ -644,10 +644,10 @@ public final class RotationManager implements ClientAccess {
 
    public void setRenderRotations(float[] angles, int holdTicks) {
 //#if MC_1_21_11
-      this.lastRotationTick = ClientAccess.cnclientMinecraft.player
+      this.lastRotationTick = ClientAccess.mc().player
          .tickCount;
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
@@ -669,7 +669,7 @@ public final class RotationManager implements ClientAccess {
    }
 
    public void updateRenderRotationsIfNeeded(float yaw, float pitch) {
-      if (ClientAccess.cnclientMinecraft.player.tickCount
+      if (ClientAccess.mc().player.tickCount
          != this.lastRotationTick) {
          float[] angles = new float[2];
          angles[0] = yaw;

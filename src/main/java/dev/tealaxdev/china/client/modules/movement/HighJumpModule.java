@@ -57,7 +57,7 @@ public class HighJumpModule extends Module {
       if (shulkerPos == null) {
          return;
       }
-      if (((ShulkerBoxBlockEntity)ClientAccess.cnclientMinecraft.level.getBlockEntity(shulkerPos)).getAnimationStatus() == AnimationStatus.CLOSED) {
+      if (((ShulkerBoxBlockEntity)ClientAccess.mc().level.getBlockEntity(shulkerPos)).getAnimationStatus() == AnimationStatus.CLOSED) {
          this.interactWithShulker(shulkerPos);
       } else {
          event.setJumpPower(1.0F);
@@ -69,7 +69,7 @@ public class HighJumpModule extends Module {
    }
 
    private boolean isShulkerInRange(BlockEntity blockEntity) {
-      Vec3 playerPositionSnapshot = ClientAccess.cnclientMinecraft.player.position();
+      Vec3 playerPositionSnapshot = ClientAccess.mc().player.position();
       Vec3 blockCenterSnapshot = blockEntity.getBlockPos().getCenter();
       float distance = Vec3Utils.horizontalDistance(playerPositionSnapshot, blockCenterSnapshot);
       return distance <= 1.0F;
@@ -108,13 +108,13 @@ public class HighJumpModule extends Module {
             upwardImpulse = 1.051F;
          }
          double upwardImpulseDouble = upwardImpulse;
-         ClientAccess.cnclientMinecraft.player.push(0.0, upwardImpulseDouble, 0.0);
-         double risingVelocityY = ClientAccess.cnclientMinecraft.player.getDeltaMovement().y;
+         ClientAccess.mc().player.push(0.0, upwardImpulseDouble, 0.0);
+         double risingVelocityY = ClientAccess.mc().player.getDeltaMovement().y;
          if (risingVelocityY >= 7.0D) {
             this.shulkerBoostPaused = true;
          }
       } else {
-         double fallingVelocityY = ClientAccess.cnclientMinecraft.player.getDeltaMovement().y;
+         double fallingVelocityY = ClientAccess.mc().player.getDeltaMovement().y;
          this.shulkerBoostPaused = fallingVelocityY > -0.2D;
       }
       this.shulkerJumpPending = false;
@@ -163,8 +163,8 @@ public class HighJumpModule extends Module {
    }
 
    private void applyFenceJump(LivingEntityJumpFromGroundEvent event) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      AABB fenceBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      ClientLevel level = ClientAccess.mc().level;
+      AABB fenceBounds = ClientAccess.mc().player.getBoundingBox();
       boolean intersectsFence = (((BlockGetter)level).getBlockStates(fenceBounds)).anyMatch(state -> state.getBlock() instanceof FenceBlock);
       if (intersectsFence) {
          event.setJumpPower(0.6F);

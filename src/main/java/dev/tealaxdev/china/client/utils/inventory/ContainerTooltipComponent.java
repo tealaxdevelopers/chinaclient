@@ -124,7 +124,7 @@ public record ContainerTooltipComponent(List<ItemStack> items)
       if (hoveredItem != null) {
          Item airItem = Items.AIR;
          if (!hoveredItem.is(airItem)) {
-            Font hoverFont = ClientAccess.cnclientMinecraft.font;
+            Font hoverFont = ClientAccess.mc().font;
             graphics.setTooltipForNextFrame(hoverFont, hoveredItem, mouseX, mouseY);
          }
       }
@@ -142,7 +142,7 @@ public record ContainerTooltipComponent(List<ItemStack> items)
       }
 
       Matrix3x2fStack poses = graphics.pose();
-      RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
+      RenderBuffers renderBuffers = ClientAccess.mc().renderBuffers();
       BufferSource buffers = renderBuffers.bufferSource();
       poses.pushMatrix();
       poses.translate(x, y);
@@ -150,7 +150,7 @@ public record ContainerTooltipComponent(List<ItemStack> items)
       float scaleY = 0.125F;
       poses.scale(scaleX, scaleY);
       poses.translate(0.0F, 0.0F);
-      MapRenderer mapRenderer = ClientAccess.cnclientMinecraft.getMapRenderer();
+      MapRenderer mapRenderer = ClientAccess.mc().getMapRenderer();
       MapId mapId = new MapId(id);
       MapRenderState extractState = sharedMapRenderState;
       mapRenderer.extractRenderState(mapId, data, extractState);

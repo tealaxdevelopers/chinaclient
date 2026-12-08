@@ -168,20 +168,20 @@ public abstract class PlacementModule extends Module {
       if (!this.placementAutoDisableSetting.getValue() || !this.placementHeightSetting.getValue()) {
          return false;
       }
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
 //#else
       if (!this.placementAutoDisableSetting.getValue() || !this.placementHeightSetting.getValue()) {
          return false;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
 //#endif
          return false;
       }
 
 //#if MC_1_21_11
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player.onGround()) {
 //#else
       if (player.onGround()) {
 //#endif
@@ -190,7 +190,7 @@ public abstract class PlacementModule extends Module {
 
       double trackedHeight = ClientContext.playerStateTracker.getLastGroundedY();
 //#if MC_1_21_11
-      LocalPlayer playerForHeight = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForHeight = ClientAccess.mc().player;
       double heightDifference = trackedHeight - playerForHeight.getY();
 //#else
       double heightDifference = trackedHeight - player.getY();
@@ -209,12 +209,12 @@ public abstract class PlacementModule extends Module {
 
    protected boolean disableForJumpOrSleep() {
 //#if MC_1_21_11
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return false;
       }
-      double heightSinceBaseline = ClientAccess.cnclientMinecraft.player.getY() - this.placementBaselineY;
+      double heightSinceBaseline = ClientAccess.mc().player.getY() - this.placementBaselineY;
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -223,8 +223,8 @@ public abstract class PlacementModule extends Module {
 //#endif
 
 //#if MC_1_21_11
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
-         LocalPlayer playerForBaseline = ClientAccess.cnclientMinecraft.player;
+      if (ClientAccess.mc().player.onGround()) {
+         LocalPlayer playerForBaseline = ClientAccess.mc().player;
          this.placementBaselineY = playerForBaseline.getY();
 //#else
       if (player.onGround()) {
@@ -233,7 +233,7 @@ public abstract class PlacementModule extends Module {
       }
 
 //#if MC_1_21_11
-      double currentY = ClientAccess.cnclientMinecraft.player.getY();
+      double currentY = ClientAccess.mc().player.getY();
 //#else
       double currentY = player.getY();
 //#endif
@@ -249,7 +249,7 @@ public abstract class PlacementModule extends Module {
 //#endif
       if (!jumpOrSleepingResult) {
 //#if MC_1_21_11
-         jumpOrSleepingResult = ClientAccess.cnclientMinecraft.player.isSleeping();
+         jumpOrSleepingResult = ClientAccess.mc().player.isSleeping();
 //#else
          jumpOrSleepingResult = player.isSleeping();
 //#endif
@@ -274,7 +274,7 @@ public abstract class PlacementModule extends Module {
       if (player == null) {
          return false;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }
@@ -295,7 +295,7 @@ public abstract class PlacementModule extends Module {
          return false;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -455,7 +455,7 @@ public abstract class PlacementModule extends Module {
    @Override
    public void onEnable() {
       if (!this.isWorldUnavailable()) {
-         LocalPlayer playerForHeight = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForHeight = ClientAccess.mc().player;
 
          this.placementBaselineY = playerForHeight.getY();
 //#if MC_1_21_11
@@ -527,19 +527,19 @@ public abstract class PlacementModule extends Module {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isSpectator()) {
+      if (ClientAccess.mc().player.isSpectator()) {
          return;
       }
 
-      if (!ClientAccess.cnclientMinecraft.player.isAlive()) {
+      if (!ClientAccess.mc().player.isAlive()) {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isHandsBusy()) {
+      if (ClientAccess.mc().player.isHandsBusy()) {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isSleeping()) {
+      if (ClientAccess.mc().player.isSleeping()) {
          return;
       }
 
@@ -566,7 +566,7 @@ public abstract class PlacementModule extends Module {
          return false;
       }
 
-      if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (!ClientAccess.mc().player.onGround()) {
          return false;
       }
 
@@ -583,7 +583,7 @@ public abstract class PlacementModule extends Module {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+      if (ClientAccess.mc().player.isShiftKeyDown()) {
          return;
       }
 
@@ -619,8 +619,8 @@ public abstract class PlacementModule extends Module {
             // (ConnectionMixin.channelRead0). Everything below reads chunks,
             // entities, inventory and render state, so it must run on the
             // client thread - same as the 26.1.2 handler further down.
-            if (!ClientAccess.cnclientMinecraft.isSameThread()) {
-               ClientAccess.cnclientMinecraft.execute(() -> this.onInboundPacket(event));
+            if (!ClientAccess.mc().isSameThread()) {
+               ClientAccess.mc().execute(() -> this.onInboundPacket(event));
                return;
             }
             if (OffhandModule.isRecentSwapWindowActive()) {
@@ -737,7 +737,7 @@ public abstract class PlacementModule extends Module {
             // Placement reads chunks, entities, inventory and render state, so
             // it has to run on the client thread or it can corrupt those
             // structures while the main thread is using them.
-            Minecraft minecraft = ClientAccess.cnclientMinecraft;
+            Minecraft minecraft = ClientAccess.mc();
             if (!minecraft.isSameThread()) {
                minecraft.execute(() -> this.handleCrystalSpawn(spawnPacket));
                return;
@@ -754,11 +754,11 @@ public abstract class PlacementModule extends Module {
 
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket correctionPacket) {
 //#if MC_1_21_11
-         if (ClientAccess.cnclientMinecraft.player == null) {
+         if (ClientAccess.mc().player == null) {
             return;
          }
 //#else
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return;
          }
@@ -768,7 +768,7 @@ public abstract class PlacementModule extends Module {
          this.placementBaselineY = serverPosition.y();
 
 //#if MC_1_21_11
-         Vec3 playerPositionSnapshot = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 playerPositionSnapshot = ClientAccess.mc().player.position();
 //#else
          Vec3 playerPositionSnapshot = player.position();
 //#endif
@@ -813,22 +813,22 @@ public abstract class PlacementModule extends Module {
 
       if (currentPos.equals(nextPos)) {
          PlacementModule.PlacementAngles playerAngles = new PlacementModule.PlacementAngles(
-            ClientAccess.cnclientMinecraft.player.getYRot(), ClientAccess.cnclientMinecraft.player.getXRot()
+            ClientAccess.mc().player.getYRot(), ClientAccess.mc().player.getXRot()
          );
          if (playerAngles.intersectsBlock(currentPos)) {
             return false;
          }
       }
 
-      double playerX = ClientAccess.cnclientMinecraft.player.getX();
+      double playerX = ClientAccess.mc().player.getX();
 
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      double playerY = ClientAccess.mc().player.getY();
 
-      double playerZ = ClientAccess.cnclientMinecraft.player.getZ();
+      double playerZ = ClientAccess.mc().player.getZ();
       float angleYaw = currentAngles.yaw();
       float anglePitch = currentAngles.pitch();
 
-      boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+      boolean onGround = ClientAccess.mc().player.onGround();
       PacketSender.sendPositionRotation(
          playerX, playerY, playerZ, angleYaw, anglePitch, onGround
       );
@@ -909,14 +909,14 @@ public abstract class PlacementModule extends Module {
       if (!this.placementAutoDisableSetting.getValue()
          || !this.placementJumpSetting.getValue()
          || event.isMouse()
-         || ClientAccess.cnclientMinecraft.screen != null) {
+         || ClientAccess.mc().screen != null) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || !player.onGround()) {
          return;
       }
-      var jumpKey = ((KeyMappingAccessor)ClientAccess.cnclientMinecraft.options.keyJump).getKey();
+      var jumpKey = ((KeyMappingAccessor)ClientAccess.mc().options.keyJump).getKey();
       if (jumpKey.getValue() != event.getCode()) {
          return;
       }
@@ -963,7 +963,7 @@ public abstract class PlacementModule extends Module {
       while (candidateIterator.hasNext()) {
          BlockPos candidatePos = (BlockPos)candidateIterator.next();
 
-         Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
 
          Vec3 blockCenter = candidatePos.getCenter();
          double squaredDistance = eyeSnapshot.distanceToSqr(blockCenter);
@@ -1003,7 +1003,7 @@ public abstract class PlacementModule extends Module {
       this.attackCrystalsAtPositions(positions);
 //#else
 //#endif
-      int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int previousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       InventoryUtils.SwapSlot blockSlot = this.findPlacementSwapSlot();
       PlacementModule.PlacementAngles previousAngles = null;
       boolean retryPlacement = true;
@@ -1193,7 +1193,7 @@ public abstract class PlacementModule extends Module {
                Math.round(samplePoint.x), Math.round(samplePoint.y), Math.round(samplePoint.z)
             ))
             .filter((Predicate<Vec3>)samplePoint -> {
-               Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+               Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
 
                BlockPos neighborForVisibility = blockPos.relative(this.placementDirection);
 
@@ -1201,7 +1201,7 @@ public abstract class PlacementModule extends Module {
                return WorldUtils.canSee(eyePosition, samplePoint, neighborForVisibility, oppositeForVisibility);
             });
          Comparator<Vec3> hitDistanceOrder = Comparator.comparing((Function<Vec3, Double>)samplePoint -> {
-            Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+            Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
             double squaredDistance = eyePosition.distanceToSqr(samplePoint);
             return squaredDistance;
          });
@@ -1275,12 +1275,12 @@ public abstract class PlacementModule extends Module {
    public abstract List getPlacementPositions();
 
    protected void breakInstantlyMineableBlock(BlockPos blockPos) {
-      BlockState blockState = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
+      BlockState blockState = ClientAccess.mc().level.getBlockState(blockPos);
       if (blockState.canBeReplaced()) {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.level.getBlockState(blockPos).getDestroySpeed(ClientAccess.cnclientMinecraft.level, blockPos)
+      if (ClientAccess.mc().level.getBlockState(blockPos).getDestroySpeed(ClientAccess.mc().level, blockPos)
          == 0.0F) {
          PacketSender.send(new ServerboundPlayerActionPacket(Action.START_DESTROY_BLOCK, blockPos, Direction.DOWN));
          PacketSender.send(new ServerboundPlayerActionPacket(Action.STOP_DESTROY_BLOCK, blockPos, Direction.DOWN));
@@ -1324,12 +1324,12 @@ public abstract class PlacementModule extends Module {
 //#endif
    protected void attackCrystalsAtPositions(List positions) {
 //#if MC_1_21_11
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return;
       }
       Iterator positionIterator = positions.iterator();
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
@@ -1441,7 +1441,7 @@ public abstract class PlacementModule extends Module {
 
 //#if MC_1_21_11
          if (this.shouldDiscardAttackedCrystal() && this.pendingAttackEntity != null && this.pendingAttackEntity.isAlive()) {
-            ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+            ClientAccess.mc().execute((Runnable)() -> {
                   Entity toDiscard = this.pendingAttackEntity;
                   if (toDiscard != null) {
                      toDiscard.discard();
@@ -1475,7 +1475,7 @@ public abstract class PlacementModule extends Module {
 //#else
       EndCrystal attackedCrystal = nearestCrystal;
       if (this.shouldDiscardAttackedCrystal() && attackedCrystal.isAlive()) {
-         ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+         ClientAccess.mc().execute((Runnable)() -> {
             if (attackedCrystal.isAlive()) {
                attackedCrystal.discard();
             }
@@ -1528,12 +1528,12 @@ public abstract class PlacementModule extends Module {
          float pitchSin = Mth.sin((double)pitchRadians);
          Vec3 lookDirection = new Vec3(yawSin * pitchCos, -pitchSin, yawCos * pitchCos);
 
-         Vec3 rayStart = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 rayStart = ClientAccess.mc().player.getEyePosition();
          double scaledX = lookDirection.x * 5.0D;
          double scaledY = lookDirection.y * 5.0D;
          double scaledZ = lookDirection.z * 5.0D;
          Vec3 rayEnd = rayStart.add(scaledX, scaledY, scaledZ);
-         BlockRaycastContext.Builder builder = new BlockRaycastContext.Builder(ClientAccess.cnclientMinecraft.player.getEyePosition(), rayEnd);
+         BlockRaycastContext.Builder builder = new BlockRaycastContext.Builder(ClientAccess.mc().player.getEyePosition(), rayEnd);
 
          return RaycastUtils.raycast(builder.withClassifier(BlockRaycastClassifier.solidPositions(ClientContext.worldStateManager.getPendingPlacements().keySet())).build());
       }

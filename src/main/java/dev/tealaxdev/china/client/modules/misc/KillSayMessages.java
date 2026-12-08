@@ -91,7 +91,7 @@ public final class KillSayMessages {
                // Deferred rotation tasks can outlive the server connection.
                // sendChatOrCommand() derefs player.connection without a null
                // check, so mirror AutoRespawn's guard here.
-               LocalPlayer activePlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer activePlayer = ClientAccess.mc().player;
                if (activePlayer == null || activePlayer.connection == null) {
                   return;
                }

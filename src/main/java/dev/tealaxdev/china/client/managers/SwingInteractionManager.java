@@ -100,7 +100,7 @@ public final class SwingInteractionManager implements ClientAccess {
          if (packetOnly) {
             PacketSender.sendSwing(hand);
          } else {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             if (player != null) {
                player.swing(hand);
             }
@@ -119,7 +119,7 @@ public final class SwingInteractionManager implements ClientAccess {
    }
 
    public void swingClientSide(InteractionHand hand) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
@@ -172,7 +172,7 @@ public final class SwingInteractionManager implements ClientAccess {
             AABB spawnBoundsSnapshot = spawnTypeSnapshot.getSpawnAABB(spawnXSnapshot, spawnYSnapshot, spawnZ);
             double inset = -BoundingBoxUtils.blockCornerInset;
             AABB crystalBounds = spawnBoundsSnapshot.inflate(inset);
-            BlockableEventLoop<?> executor = ClientAccess.cnclientMinecraft;
+            BlockableEventLoop<?> executor = ClientAccess.mc();
             Runnable removePlacement = () -> this.pendingCrystals.removeIf(pending -> {
                AABB placementBounds = new AABB(capturePlacementPosition(pending));
                return crystalBounds.intersects(placementBounds);

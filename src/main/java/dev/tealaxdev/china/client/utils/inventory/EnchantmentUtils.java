@@ -52,7 +52,7 @@ public final class EnchantmentUtils implements ClientAccess {
    }
 
    public static int getLevel(ResourceKey enchantment, EquipmentSlot slot) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return getLevel(enchantment, slot, player);
    }
 
@@ -101,7 +101,7 @@ public final class EnchantmentUtils implements ClientAccess {
    }
 
    public static Holder getHolder(ResourceKey enchantment) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null || enchantment == null) {
          return null;
       }

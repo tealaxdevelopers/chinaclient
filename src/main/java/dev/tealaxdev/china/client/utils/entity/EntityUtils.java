@@ -50,7 +50,7 @@ public final class EntityUtils implements ClientAccess {
 
    public static Set<BlockPos> getFireworkPositions() {
       HashSet<BlockPos> positions = new HashSet<>();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return positions;
       }
@@ -123,16 +123,16 @@ public final class EntityUtils implements ClientAccess {
       float pitch = livingEntity.getXRot();
       float headYaw = livingEntity.getYHeadRot();
       Vec3 viewDirection = livingEntity.calculateViewVector(pitch, headYaw);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player == null || ClientAccess.cnclientMinecraft.level == null) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || ClientAccess.mc().level == null) {
          return false;
       }
       double playerAlignment = getViewAlignment(eyePosition, viewDirection, player);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       AABB bounds = livingEntity.getBoundingBox();
       AABB searchBounds = bounds.inflate(16.0D);
       Predicate<Entity> otherLivingEntities = candidate -> candidate instanceof LivingEntity
-         && candidate != ClientAccess.cnclientMinecraft.player && candidate.isAlive();
+         && candidate != ClientAccess.mc().player && candidate.isAlive();
       for (Entity nearby : level.getEntities(livingEntity, searchBounds, otherLivingEntities)) {
          if (getViewAlignment(eyePosition, viewDirection, nearby) > playerAlignment) {
             return false;
@@ -152,7 +152,7 @@ public final class EntityUtils implements ClientAccess {
    }
 
    public static float getPlayerHealthWithAbsorption() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return getHealthWithAbsorption(player);
    }
 
@@ -177,7 +177,7 @@ public final class EntityUtils implements ClientAccess {
       if (entity == null) {
          return false;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }
@@ -195,20 +195,20 @@ public final class EntityUtils implements ClientAccess {
    }
 
    public static boolean isFirstPersonCameraEntity(Entity entity) {
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       if (options.getCameraType() != CameraType.FIRST_PERSON) {
          return false;
       }
 
-      if (entity == ClientAccess.cnclientMinecraft.player) {
+      if (entity == ClientAccess.mc().player) {
          return false;
       }
 
-      return ClientAccess.cnclientMinecraft.getCameraEntity() == entity;
+      return ClientAccess.mc().getCameraEntity() == entity;
    }
 
    public static boolean hasFirework(Entity shooter) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }

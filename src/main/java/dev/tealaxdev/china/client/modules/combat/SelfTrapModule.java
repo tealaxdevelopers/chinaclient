@@ -84,14 +84,14 @@ public class SelfTrapModule extends AutoTrapModule {
    }
 
    private Entity findNearestEnemy() {
-      Iterable<Entity> entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering();
+      Iterable<Entity> entities = ClientAccess.mc().level.entitiesForRendering();
       Spliterator<Entity> entitySpliterator = entities.spliterator();
       Stream<Entity> candidateStream = StreamSupport.stream(entitySpliterator, false).filter(candidate -> {
-         if (candidate == ClientAccess.cnclientMinecraft.player) {
+         if (candidate == ClientAccess.mc().player) {
             return false;
          }
 
-         float candidateDistance = ClientAccess.cnclientMinecraft.player.distanceTo(candidate);
+         float candidateDistance = ClientAccess.mc().player.distanceTo(candidate);
          if (!(candidateDistance <= this.enemyRangeSetting.getValue() && candidate instanceof Player)) {
             return false;
          }
@@ -101,7 +101,7 @@ public class SelfTrapModule extends AutoTrapModule {
 
          return !friends.isFriendName(name) && candidate.isAlive();
       });
-      LocalPlayer distancePlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer distancePlayer = ClientAccess.mc().player;
       Comparator<Entity> nearestFirst = Comparator.comparing(distancePlayer::distanceToSqr);
       Optional<Entity> enemy = candidateStream.min(nearestFirst);
       return enemy.orElse(null);
@@ -129,12 +129,12 @@ public class SelfTrapModule extends AutoTrapModule {
 
    @Override
    protected Player selectTarget() {
-      return ClientAccess.cnclientMinecraft.player;
+      return ClientAccess.mc().player;
    }
 
    private boolean isLocalPhased() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      LocalPlayer player = ClientAccess.mc().player;
+      ClientLevel level = ClientAccess.mc().level;
       if (player == null || level == null || player.isSpectator() || !player.isAlive() || player.isFallFlying()) {
          return false;
       }
@@ -188,7 +188,7 @@ public class SelfTrapModule extends AutoTrapModule {
 
    private List<BlockPos> collectPhasedTrapPositions() {
       ArrayList<BlockPos> positions = new ArrayList<>();
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return positions;
       }

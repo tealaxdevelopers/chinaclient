@@ -197,7 +197,7 @@ public class ChestStealerModule extends Module {
    }
 
    private boolean moveRekitStack(ItemStack stack, int sourceSlotIndex, int containerSlotCount) {
-      AbstractContainerMenu menu = ClientAccess.cnclientMinecraft.player.containerMenu;
+      AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
       InventoryStateManager inventoryCoordinator = ClientContext.inventoryStateManager;
 
       if (InventoryStateManager.wouldReachClickLimit(inventoryCoordinator, 3)) {
@@ -275,7 +275,7 @@ public class ChestStealerModule extends Module {
       if (availableCapacities.isEmpty()) {
          return;
       }
-      ItemStack stack = ClientAccess.cnclientMinecraft.player.containerMenu.getSlot(sourceSlotIndex).getItem();
+      ItemStack stack = ClientAccess.mc().player.containerMenu.getSlot(sourceSlotIndex).getItem();
       if (!stack.isStackable() || stack.isEmpty()) {
          return;
       }
@@ -353,7 +353,7 @@ public class ChestStealerModule extends Module {
 
    @EventHandler
    private void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
-      ClientLevel world = ClientAccess.cnclientMinecraft.level;
+      ClientLevel world = ClientAccess.mc().level;
       BlockPos blockState = event.getHitResult().getBlockPos();
       BlockState interactedState = world.getBlockState(blockState);
       Block fullOption = Blocks.ENDER_CHEST;
@@ -369,7 +369,7 @@ public class ChestStealerModule extends Module {
    public void recordTransferAnimation(
       Slot sourceSlot, Slot destinationSlot, ItemStack stack
    ) {
-      AbstractContainerScreenAccessor screenAccessor = (AbstractContainerScreenAccessor)ClientAccess.cnclientMinecraft.screen;
+      AbstractContainerScreenAccessor screenAccessor = (AbstractContainerScreenAccessor)ClientAccess.mc().screen;
       this.transferredThisTick = this.hasTransferred = true;
       if (this.animateSetting.getValue()) {
          this.transferAnimations.add(new InventoryTransferAnimation(
@@ -386,7 +386,7 @@ public class ChestStealerModule extends Module {
       ArrayList<SlotStack> stacks = new ArrayList<>();
 
       for (int slotIndex = startSlot; slotIndex < endSlot; slotIndex++) {
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.containerMenu.getSlot(slotIndex).getItem();
+         ItemStack stack = ClientAccess.mc().player.containerMenu.getSlot(slotIndex).getItem();
          if (!stack.isEmpty()) {
             ChestSearchBarModule searchBar = getChestSearchBar();
 
@@ -454,7 +454,7 @@ public class ChestStealerModule extends Module {
       InventoryUtils.clickSlot(sourceSlotIndex, pickupType, pickupContainerInput);
 //#endif
       for (SlotCapacity capacityEntry : capacities) {
-         AbstractContainerMenu menu = ClientAccess.cnclientMinecraft.player.containerMenu;
+         AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
 
          int destinationSlotIndex = capacityEntry.getSlotIndex();
          Slot destinationSlot = menu.getSlot(destinationSlotIndex);
@@ -478,7 +478,7 @@ public class ChestStealerModule extends Module {
 
          capacityEntry.setCount(updatedCount);
          remainingCount -= movedCount;
-         Slot sourceSlot = ClientAccess.cnclientMinecraft.player.containerMenu.getSlot(sourceSlotIndex);
+         Slot sourceSlot = ClientAccess.mc().player.containerMenu.getSlot(sourceSlotIndex);
          ItemStack animationStack = destinationSlot.getItem().copyWithCount(movedCount);
          this.recordTransferAnimation(sourceSlot, destinationSlot, animationStack);
 
@@ -536,10 +536,10 @@ public class ChestStealerModule extends Module {
          }
 
          int candidateSlotIndex = relativeSlotIndex + startSlot;
-         NonNullList slots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+         NonNullList slots = ClientAccess.mc().player.containerMenu.slots;
          if (candidateSlotIndex < slots.size()) {
             int menuSlotIndex = startSlot + relativeSlotIndex;
-            ItemStack stack = ClientAccess.cnclientMinecraft.player.containerMenu.getSlot(menuSlotIndex).getItem();
+            ItemStack stack = ClientAccess.mc().player.containerMenu.getSlot(menuSlotIndex).getItem();
             int stackCount = stack.getCount();
             if (stackCount < stack.getMaxStackSize()) {
                if (!stack.isEmpty()) {
@@ -566,10 +566,10 @@ public class ChestStealerModule extends Module {
          return;
       }
       this.transferredThisTick = false;
-      if (ClientAccess.cnclientMinecraft.player.containerMenu == ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+      if (ClientAccess.mc().player.containerMenu == ClientAccess.mc().player.inventoryMenu) {
          return;
       }
-      boolean shulkerScreen = ClientAccess.cnclientMinecraft.screen instanceof ShulkerBoxScreen;
+      boolean shulkerScreen = ClientAccess.mc().screen instanceof ShulkerBoxScreen;
       Boolean onlyButtonsEnabled = this.onlyButtonsSetting.getValue();
       ChestStealerModeChoice selectedModeValue;
       if (onlyButtonsEnabled) {
@@ -577,8 +577,8 @@ public class ChestStealerModule extends Module {
       } else {
          selectedModeValue = this.modeSetting.getValue();
       }
-      if (!(ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen)
-         && !(ClientAccess.cnclientMinecraft.screen instanceof ShulkerBoxScreen)) {
+      if (!(ClientAccess.mc().screen instanceof ContainerScreen)
+         && !(ClientAccess.mc().screen instanceof ShulkerBoxScreen)) {
          return;
       }
       ElapsedTimer delayTimer = this.transferDelayTimer;
@@ -593,10 +593,10 @@ public class ChestStealerModule extends Module {
       if (InventoryStateManager.isClickRateLimited(inventoryCoordinator)) {
          return;
       }
-      if (!this.hasScreenOpenTimedOut() || ClientAccess.cnclientMinecraft.screen instanceof ShulkerPreviewScreen) {
+      if (!this.hasScreenOpenTimedOut() || ClientAccess.mc().screen instanceof ShulkerPreviewScreen) {
          return;
       }
-      if (!(ClientAccess.cnclientMinecraft.screen instanceof ShulkerBoxScreen)
+      if (!(ClientAccess.mc().screen instanceof ShulkerBoxScreen)
          && selectedModeValue == ChestStealerModeChoice.REKIT) {
          Boolean requireButtons = this.onlyButtonsSetting.getValue();
          if (!requireButtons) {
@@ -604,12 +604,12 @@ public class ChestStealerModule extends Module {
          }
       }
 
-      AbstractContainerMenu menu = ClientAccess.cnclientMinecraft.player.containerMenu;
+      AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
       int startSlot = 0;
 
       int slotCount = 27;
       int containerId = menu.containerId;
-      if (ClientAccess.cnclientMinecraft.screen instanceof ContainerScreen chestScreen) {
+      if (ClientAccess.mc().screen instanceof ContainerScreen chestScreen) {
          ChestMenu chestMenu = (ChestMenu)chestScreen.getMenu();
          slotCount = (9) * chestMenu.getRowCount();
       }
@@ -643,14 +643,14 @@ public class ChestStealerModule extends Module {
                   continue;
                }
 
-               MultiPlayerGameMode throwGameMode = ClientAccess.cnclientMinecraft.gameMode;
+               MultiPlayerGameMode throwGameMode = ClientAccess.mc().gameMode;
                byte throwButton = 1;
 //#if MC_1_21_11
                ClickType throwType = ClickType.THROW;
 //#else
                ContainerInput throwType = ContainerInput.THROW;
 //#endif
-               LocalPlayer throwPlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer throwPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
                throwGameMode.handleInventoryMouseClick(containerId, slotIndex, throwButton, throwType, throwPlayer);
 //#else
@@ -679,14 +679,14 @@ public class ChestStealerModule extends Module {
 
                this.quickMoveDestination = null;
                this.trackingQuickMove = true;
-               MultiPlayerGameMode quickMoveGameMode = ClientAccess.cnclientMinecraft.gameMode;
+               MultiPlayerGameMode quickMoveGameMode = ClientAccess.mc().gameMode;
                byte quickMoveButton = 0;
 //#if MC_1_21_11
                ClickType quickMoveType = ClickType.QUICK_MOVE;
 //#else
                ContainerInput quickMoveType = ContainerInput.QUICK_MOVE;
 //#endif
-               LocalPlayer quickMovePlayer = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer quickMovePlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
                quickMoveGameMode.handleInventoryMouseClick(containerId, slotIndex, quickMoveButton, quickMoveType, quickMovePlayer);
 //#else
@@ -745,12 +745,12 @@ public class ChestStealerModule extends Module {
          && this.hasTransferred) {
          if (this.shouldCloseAutomatically()) {
             int closeDelay = (int)((ClientContext.serverStateManager.getLatencyMillis() / 5e+01F) + 1.0F);
-            ClientAccess.cnclientMinecraft.setScreen(null);
+            ClientAccess.mc().setScreen(null);
             TaskScheduler closeScheduler = ClientContext.taskScheduler;
             Runnable closeContainer = () -> {
-               if (ClientAccess.cnclientMinecraft.player != null
-                  && ClientAccess.cnclientMinecraft.player.containerMenu == menu) {
-                  ClientAccess.cnclientMinecraft.player.closeContainer();
+               if (ClientAccess.mc().player != null
+                  && ClientAccess.mc().player.containerMenu == menu) {
+                  ClientAccess.mc().player.closeContainer();
                }
             };
             closeScheduler.scheduleRotationTask(closeContainer, closeDelay);
@@ -776,7 +776,7 @@ public class ChestStealerModule extends Module {
    ) {
       if (event.getPacket() instanceof ClientboundContainerSetSlotPacket packet) {
          if (this.shouldReturnAutomatically()) {
-            Minecraft animationMinecraft = ClientAccess.cnclientMinecraft;
+            Minecraft animationMinecraft = ClientAccess.mc();
             Runnable recordAnimation = () -> {
                ShulkerReturnController returnHelper = this.returnController;
                int containerId = packet.getContainerId();
@@ -811,7 +811,7 @@ public class ChestStealerModule extends Module {
    }
 
    private boolean hasFreeRekitSlot(int startSlot, int slotCount) {
-      AbstractContainerMenu menu = ClientAccess.cnclientMinecraft.player.containerMenu;
+      AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
       KitRegistry kitRegistry = ClientContext.kitRegistry;
 
       Kit profile = KitRegistry.getCurrentKit(kitRegistry);

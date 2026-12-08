@@ -162,7 +162,7 @@ public final class GuiDeferredDraws {
          } else if (action instanceof TaskAction task) {
             task.task().run();
          } else if (action instanceof MaskAction mask) {
-   RenderTarget savedMain = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+   RenderTarget savedMain = ClientAccess.mc().getMainRenderTarget();
    int drawIndex = 0;
    boolean drawing = false;
    try {

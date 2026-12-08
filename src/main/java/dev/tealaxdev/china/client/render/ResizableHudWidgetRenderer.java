@@ -40,7 +40,7 @@ public class ResizableHudWidgetRenderer extends HudWidgetRenderer {
 
    private boolean isMouseButtonPressed(int button) {
       return GLFW.glfwGetMouseButton(
-            ClientAccess.cnclientMinecraft.getWindow().handle(), button
+            ClientAccess.mc().getWindow().handle(), button
          )
          == 1;
    }

@@ -196,7 +196,7 @@ public final class KitRegistry extends dev.tealaxdev.china.client.managers.Regis
    }
 
    public void captureInventory(String name) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }

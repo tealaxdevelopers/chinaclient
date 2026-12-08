@@ -121,7 +121,7 @@ public final class KeyUtils implements ClientAccess {
    }
 
    public static boolean isPhysicalMouseButtonDown(int button) {
-      Window window = ClientAccess.cnclientMinecraft.getWindow();
+      Window window = ClientAccess.mc().getWindow();
       long handle = window.handle();
       return GLFW.glfwGetMouseButton(handle, button) == 1;
    }
@@ -130,7 +130,7 @@ public final class KeyUtils implements ClientAccess {
         if (keyCode <= 7) {
             return false;
         }
-        Window window = ClientAccess.cnclientMinecraft.getWindow();
+        Window window = ClientAccess.mc().getWindow();
         long handle = window.handle();
         return GLFW.glfwGetKey(handle, keyCode) == 1;
     }

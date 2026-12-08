@@ -67,7 +67,7 @@ public class AmbienceModule extends Module {
    @Override
    public void onEnable() {
       instance = this;
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
 //#if MC_1_21_11
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
@@ -83,12 +83,12 @@ public class AmbienceModule extends Module {
          }
       }
 //#endif
-      if (ClientAccess.cnclientMinecraft.level != null) {
+      if (ClientAccess.mc().level != null) {
          this.serverTimeSnapshot = new ServerTimeSnapshot(
 //#if MC_1_21_11
-            ClientAccess.cnclientMinecraft.level.getGameTime(), ClientAccess.cnclientMinecraft.level.getDayTime()
+            ClientAccess.mc().level.getGameTime(), ClientAccess.mc().level.getDayTime()
 //#else
-            ClientAccess.cnclientMinecraft.level.getGameTime(), ClientAccess.cnclientMinecraft.level.getOverworldClockTime()
+            ClientAccess.mc().level.getGameTime(), ClientAccess.mc().level.getOverworldClockTime()
 //#endif
          );
       } else {
@@ -99,10 +99,10 @@ public class AmbienceModule extends Module {
    @Override
    public void onToggle() {
       this.refreshWeatherOpacity();
-      if (ClientAccess.cnclientMinecraft.levelRenderer != null) {
+      if (ClientAccess.mc().levelRenderer != null) {
          Setting<BrightnessChoice> brightnessOption = this.brightnessSetting;
          if (brightnessOption.getValue() == AmbienceModule.BrightnessChoice.SCREEN) {
-            LevelRenderer levelRenderer = ClientAccess.cnclientMinecraft.levelRenderer;
+            LevelRenderer levelRenderer = ClientAccess.mc().levelRenderer;
             levelRenderer.allChanged();
          }
       }
@@ -111,7 +111,7 @@ public class AmbienceModule extends Module {
    @Override
    public void onDisable() {
       if (!this.isWorldUnavailable()) {
-         LocalPlayer effectPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer effectPlayer = ClientAccess.mc().player;
          Holder nightVision = MobEffects.NIGHT_VISION;
          MobEffectInstance effect = effectPlayer.getEffect(nightVision);
          if (effect != null && effect.getAmplifier() == getNightVisionAmplifier()) {
@@ -119,17 +119,17 @@ public class AmbienceModule extends Module {
          }
       }
 
-      if (this.serverTimeSnapshot != null && ClientAccess.cnclientMinecraft.level != null) {
+      if (this.serverTimeSnapshot != null && ClientAccess.mc().level != null) {
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.level.setTimeFromServer(
+         ClientAccess.mc().level.setTimeFromServer(
             this.serverTimeSnapshot.gameTime(), this.serverTimeSnapshot.dayTime(), true
          );
 //#else
-         ClientAccess.cnclientMinecraft.level.setTimeFromServer(this.serverTimeSnapshot.dayTime());
+         ClientAccess.mc().level.setTimeFromServer(this.serverTimeSnapshot.dayTime());
 //#endif
       }
 
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
 //#if MC_1_21_11
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
@@ -178,7 +178,7 @@ public class AmbienceModule extends Module {
          || !this.usesGammaOverride()) {
          return;
       }
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       if (options == null) {
          return;
       }
@@ -254,17 +254,17 @@ public class AmbienceModule extends Module {
       }
       Setting<Boolean> worldTimeOption = this.worldTimeSetting;
 //#if MC_1_21_11
-      if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.cnclientMinecraft.level != null) {
+      if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.mc().level != null) {
 
 //#else
-      if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.cnclientMinecraft.level != null) {
+      if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.mc().level != null) {
 //#endif
          long worldTime = this.getWorldTime();
-         DimensionTypeAccessor dimensionType = (DimensionTypeAccessor)(Object)ClientAccess.cnclientMinecraft.level.dimensionType();
+         DimensionTypeAccessor dimensionType = (DimensionTypeAccessor)(Object)ClientAccess.mc().level.dimensionType();
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.level.setTimeFromServer(worldTime, worldTime, false);
+         ClientAccess.mc().level.setTimeFromServer(worldTime, worldTime, false);
 //#else
-         ClientAccess.cnclientMinecraft.level.setTimeFromServer(worldTime);
+         ClientAccess.mc().level.setTimeFromServer(worldTime);
 //#endif
          if (dimensionType != null) {
 //#if MC_1_21_8
@@ -281,14 +281,14 @@ public class AmbienceModule extends Module {
 //#else
       if (gammaBrightnessOption != null && gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.GAMMA) {
 //#endif
-         Options options = ClientAccess.cnclientMinecraft.options;
+         Options options = ClientAccess.mc().options;
 //#if MC_1_21_11
          OptionInstance<Double> gammaOption = options.gamma();
          GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
       } else {
          Setting<BrightnessChoice> potionBrightnessOption = this.brightnessSetting;
          if (potionBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.POTION) {
-            LocalPlayer playerToCheck = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerToCheck = ClientAccess.mc().player;
 //#else
          if (options != null) {
             OptionInstance<Double> gammaOption = options.gamma();
@@ -297,13 +297,13 @@ public class AmbienceModule extends Module {
             }
          }
       } else if (gammaBrightnessOption != null && gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.POTION) {
-         LocalPlayer playerToCheck = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerToCheck = ClientAccess.mc().player;
          if (playerToCheck != null) {
 //#endif
             Holder effectToCheck = MobEffects.NIGHT_VISION;
             if (!playerToCheck.hasEffect(effectToCheck)) {
 //#if MC_1_21_11
-               LocalPlayer effectPlayerCapture = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer effectPlayerCapture = ClientAccess.mc().player;
 //#else
 //#endif
                MobEffectInstance nightVisionEffect = new MobEffectInstance(
@@ -331,7 +331,7 @@ public class AmbienceModule extends Module {
 //#else
       if (depthOption != null && depthOption.getValue()) {
 //#endif
-         this.depthRenderTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+         this.depthRenderTarget = ClientAccess.mc().getMainRenderTarget();
 //#if MC_1_21_11
          if (event != null && event.getPoseStack() != null) {
             RenderUtils renderUtils = RenderUtils.INSTANCE;
@@ -431,22 +431,22 @@ public class AmbienceModule extends Module {
          Setting<BrightnessChoice> changedBrightnessOption = this.brightnessSetting;
 //#if MC_1_21_11
 //#else
-         Options options = ClientAccess.cnclientMinecraft.options;
+         Options options = ClientAccess.mc().options;
 //#endif
          if (previousBrightnessCapture != changedBrightnessOption.getValue()
             && (this.previousBrightness
                == AmbienceModule.BrightnessChoice.GAMMA
                || (this.previousBrightness == AmbienceModule.BrightnessChoice.SCREEN && RenderUtils.isVulkan()))) {
 //#if MC_1_21_11
-            if (ClientAccess.cnclientMinecraft.options != null) {
-               OptionInstance<Double> restoreGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
+            if (ClientAccess.mc().options != null) {
+               OptionInstance<Double> restoreGammaOption = ClientAccess.mc().options.gamma();
                if (restoreGammaOption != null) {
                   double gammaToRestore = this.savedGamma;
                   GameOptionsOverrides.forceSetOptionValue(restoreGammaOption, gammaToRestore);
                }
             }
-         } else if (ClientAccess.cnclientMinecraft.options != null) {
-            OptionInstance<Double> captureGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
+         } else if (ClientAccess.mc().options != null) {
+            OptionInstance<Double> captureGammaOption = ClientAccess.mc().options.gamma();
             if (captureGammaOption != null) {
                this.savedGamma = captureSafeGamma(captureGammaOption);
             }
@@ -468,17 +468,17 @@ public class AmbienceModule extends Module {
 
          this.previousBrightness = this.brightnessSetting.getValue();
          if (!this.isWorldUnavailable()) {
-            LocalPlayer playerToCheck = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerToCheck = ClientAccess.mc().player;
             Holder effectToCheck = MobEffects.NIGHT_VISION;
             if (playerToCheck.hasEffect(effectToCheck)) {
-               LocalPlayer playerForEffect = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer playerForEffect = ClientAccess.mc().player;
                Holder effectToGet = MobEffects.NIGHT_VISION;
                MobEffectInstance nightVisionEffect = playerForEffect.getEffect(effectToGet);
                int effectAmplifier = nightVisionEffect.getAmplifier();
 
                int expectedAmplifier = 68;
                if (effectAmplifier == expectedAmplifier) {
-                  LocalPlayer playerForRemoval = ClientAccess.cnclientMinecraft.player;
+                  LocalPlayer playerForRemoval = ClientAccess.mc().player;
                   Holder effectToRemove = MobEffects.NIGHT_VISION;
                   playerForRemoval.removeEffect(effectToRemove);
                }
@@ -492,13 +492,13 @@ public class AmbienceModule extends Module {
          if (worldTimeOption.getValue()) {
             return;
          }
-         if (this.serverTimeSnapshot != null && ClientAccess.cnclientMinecraft.level != null) {
+         if (this.serverTimeSnapshot != null && ClientAccess.mc().level != null) {
 //#if MC_1_21_11
-            ClientAccess.cnclientMinecraft.level.setTimeFromServer(
+            ClientAccess.mc().level.setTimeFromServer(
                this.serverTimeSnapshot.gameTime(), this.serverTimeSnapshot.dayTime(), false
             );
 //#else
-            ClientAccess.cnclientMinecraft.level.setTimeFromServer(this.serverTimeSnapshot.dayTime());
+            ClientAccess.mc().level.setTimeFromServer(this.serverTimeSnapshot.dayTime());
 //#endif
             this.serverTimeSnapshot = null;
          }

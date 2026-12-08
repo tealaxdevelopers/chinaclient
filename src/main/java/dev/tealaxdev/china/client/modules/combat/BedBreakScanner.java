@@ -25,7 +25,7 @@ public class BedBreakScanner implements ClientAccess {
    private float maximumSelfDamage;
 
    private void refreshSettings() {
-      LocalPlayer eyePlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer eyePlayer = ClientAccess.mc().player;
 
       this.eyePosition = eyePlayer.getEyePosition();
 
@@ -65,7 +65,7 @@ public class BedBreakScanner implements ClientAccess {
 
                   BlockPos selfPosition = candidate.getBlockPos();
                   Vec3 selfCenterSnapshot = selfPosition.getCenter();
-                  LocalPlayer selfPlayer = ClientAccess.cnclientMinecraft.player;
+                  LocalPlayer selfPlayer = ClientAccess.mc().player;
 
                   float selfDamage = DamageUtils.getBedDamage(selfCenterSnapshot, selfPlayer);
 

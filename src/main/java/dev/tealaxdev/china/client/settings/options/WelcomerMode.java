@@ -14,7 +14,7 @@ public enum WelcomerMode implements ClientAccess, NamedEntry {
 
       @Override
       public Component createText(WelcomerModule ignoredWelcomer) {
-         Minecraft minecraft = ClientAccess.cnclientMinecraft;
+         Minecraft minecraft = ClientAccess.mc();
          User user = minecraft.getUser();
          String username = user.getName();
 
@@ -31,7 +31,7 @@ public enum WelcomerMode implements ClientAccess, NamedEntry {
          Setting<String> textSetting = welcomer.textSetting;
          String text = textSetting.getValue();
 
-         Minecraft minecraft = ClientAccess.cnclientMinecraft;
+         Minecraft minecraft = ClientAccess.mc();
          User user = minecraft.getUser();
          text = text.replace("{name}", user.getName());
          return Component.literal(text);

@@ -75,7 +75,7 @@ public final class WorldUtils implements ClientAccess {
    public static final List TRIAL_CHAMBER_FLOOR_BLOCKS;
 
    public static float getTopY() {
-      ClientLevel heightLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel heightLevel = ClientAccess.mc().level;
       if (heightLevel == null) {
          return 320.0F;
       }
@@ -85,19 +85,19 @@ public final class WorldUtils implements ClientAccess {
 
    public static List<LevelChunk> getLoadedChunks() {
       List<LevelChunk> chunks = new ArrayList<>();
-      if (ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().level == null || ClientAccess.mc().player == null) {
          return chunks;
       }
-      int distance = ClientAccess.cnclientMinecraft.options.renderDistance().get();
+      int distance = ClientAccess.mc().options.renderDistance().get();
       // Integer division truncates toward zero, so (int)getX()/16 mapped block
       // coordinates -16..-1 onto chunk 0 instead of chunk -1. Every other chunk
       // lookup in this client uses x >> 4 (floor division). Use the player's
       // floored block position and the same shift so negative coordinates scan
       // the real surrounding chunks instead of a mirror image at the origin.
-      BlockPos playerBlockPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
+      BlockPos playerBlockPosition = ClientAccess.mc().player.blockPosition();
       for (int x = -distance; x <= distance; x++) {
          for (int z = -distance; z <= distance; z++) {
-            LevelChunk chunk = ClientAccess.cnclientMinecraft.level.getChunkSource().getChunkNow(
+            LevelChunk chunk = ClientAccess.mc().level.getChunkSource().getChunkNow(
                (playerBlockPosition.getX() >> 4) + x,
                (playerBlockPosition.getZ() >> 4) + z
             );
@@ -108,10 +108,10 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static DimensionType getDimension() {
-      if (ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().level == null) {
          return DimensionType.OVERWORLD;
       }
-      net.minecraft.resources.Identifier dimensionId = ClientAccess.cnclientMinecraft.level.dimension().identifier();
+      net.minecraft.resources.Identifier dimensionId = ClientAccess.mc().level.dimension().identifier();
       return switch (dimensionId.getPath()) {
          case "the_nether" -> DimensionType.THE_NETHER;
          case "the_end" -> DimensionType.THE_END;
@@ -140,7 +140,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static boolean hasFluid(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }
@@ -149,7 +149,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static boolean hasCollision(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }
@@ -160,7 +160,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static boolean isReplaceable(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }
@@ -183,7 +183,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static float getHardness(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return -1.0F;
       }
@@ -193,7 +193,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static boolean canSeeFromEyes(Vec3 target) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -202,8 +202,8 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static void reloadRenderer() {
-      if (ClientAccess.cnclientMinecraft.level != null) {
-         ClientAccess.cnclientMinecraft.levelRenderer.allChanged();
+      if (ClientAccess.mc().level != null) {
+         ClientAccess.mc().levelRenderer.allChanged();
       }
    }
 
@@ -212,7 +212,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static Block getBlock(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return Blocks.AIR;
       }
@@ -243,7 +243,7 @@ public final class WorldUtils implements ClientAccess {
       }
       if (hit instanceof BlockHitResult blockHit) {
          BlockPos position = blockHit.getBlockPos();
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          if (level == null) {
             return false;
          }
@@ -395,7 +395,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static boolean canSeeAny(Iterable points) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -429,7 +429,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static boolean isTargetable(Entity entity) {
-      if (entity == null || entity == ClientAccess.cnclientMinecraft.player) {
+      if (entity == null || entity == ClientAccess.mc().player) {
          return false;
       }
       if (entity instanceof Player player) {
@@ -451,20 +451,20 @@ public final class WorldUtils implements ClientAccess {
             speed += efficiency * efficiency + 1;
          }
       }
-      LocalPlayer hastePlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer hastePlayer = ClientAccess.mc().player;
       if (hastePlayer == null) {
          return speed;
       }
       if (MobEffectUtil.hasDigSpeed(hastePlayer)) {
          float hasteBase = 1.0F;
-         LocalPlayer hasteAmplifierPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer hasteAmplifierPlayer = ClientAccess.mc().player;
          float hasteAmplifier = MobEffectUtil.getDigSpeedAmplification(hasteAmplifierPlayer) + 1;
          speed *= hasteBase + hasteAmplifier * 0.2F;
       }
-      LocalPlayer fatiguePlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer fatiguePlayer = ClientAccess.mc().player;
       Holder miningFatigue = MobEffects.MINING_FATIGUE;
       if (fatiguePlayer.hasEffect(miningFatigue)) {
-         LocalPlayer fatigueInstancePlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer fatigueInstancePlayer = ClientAccess.mc().player;
          Holder fatigueEffect = MobEffects.MINING_FATIGUE;
          MobEffectInstance fatigue = fatigueInstancePlayer.getEffect(fatigueEffect);
          float selectedFatigueFactor;
@@ -483,7 +483,7 @@ public final class WorldUtils implements ClientAccess {
          }
          speed *= selectedFatigueFactor;
       }
-      LocalPlayer fluidPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer fluidPlayer = ClientAccess.mc().player;
       TagKey waterTag = FluidTags.WATER;
       if (fluidPlayer.isEyeInFluid(waterTag)) {
          ResourceKey aquaAffinity = Enchantments.AQUA_AFFINITY;
@@ -506,7 +506,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static boolean isBedrockOrObsidian(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return false;
       }
@@ -519,7 +519,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    public static boolean isAir(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return true;
       }
@@ -529,7 +529,7 @@ public final class WorldUtils implements ClientAccess {
    public static WorldUtils.EntityRange getEntityRange(
       Entity entity, boolean sampleBody
    ) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return new WorldUtils.EntityRange(Double.MAX_VALUE, entity.position());
       }
       float[] selectedHeights;
@@ -537,19 +537,19 @@ public final class WorldUtils implements ClientAccess {
          selectedHeights = PlayerStateUtils.getBodySampleHeights();
       } else {
          selectedHeights = new float[1];
-         LocalPlayer eyeHeightPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer eyeHeightPlayer = ClientAccess.mc().player;
          selectedHeights[0] = eyeHeightPlayer.getEyeHeight();
       }
       float[] sampleHeights = selectedHeights;
       float selectedScale;
       if (sampleBody) {
-         LocalPlayer scalePlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer scalePlayer = ClientAccess.mc().player;
          Holder scaleAttribute = Attributes.SCALE;
          selectedScale = (float)scalePlayer.getAttributeValue(scaleAttribute);
       } else {
          selectedScale = 1.0F;
       }
-      LocalPlayer capturedBoundsPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer capturedBoundsPlayer = ClientAccess.mc().player;
       Vec3 basePosition = BoundingBoxUtils.getInterpolationBounds(capturedBoundsPlayer).getBottomCenter();
       AABB entityBounds = entity.getBoundingBox();
       double minimumDistance = Double.MAX_VALUE;
@@ -587,8 +587,8 @@ public final class WorldUtils implements ClientAccess {
       if (position == null) {
          return false;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      ClientLevel level = ClientAccess.mc().level;
+      LocalPlayer player = ClientAccess.mc().player;
       if (level == null || player == null) {
          return false;
       }
@@ -606,7 +606,7 @@ public final class WorldUtils implements ClientAccess {
       if (!state.is(waterBlock)) {
          Block lavaBlock = Blocks.LAVA;
          if (!state.is(lavaBlock)) {
-            ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
+            ClientLevel shapeLevel = ClientAccess.mc().level;
             return state.getShape(shapeLevel, position) != Shapes.empty();
          }
       }

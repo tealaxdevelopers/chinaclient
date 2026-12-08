@@ -86,7 +86,7 @@ public final class HighlightCommand extends Command {
 
          double topY = WorldUtils.getTopY();
          columnBounds = columnBounds.setMaxY(topY);
-         LevelReader level = ClientAccess.cnclientMinecraft.level;
+         LevelReader level = ClientAccess.mc().level;
          double minY = level.getMinY();
          box = columnBounds.setMinY(minY);
          AABB columnBox = box;
@@ -102,7 +102,7 @@ public final class HighlightCommand extends Command {
    @EventHandler
    public void onWorldRender(WorldRenderEvent.Main event) {
       if (this.trackedPosition != null) {
-         GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+         GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
          Camera camera = gameRenderer.getMainCamera();
          Vec3 cameraPosition = camera.position();
          Vec3 targetPosition = this.trackedPosition;
@@ -153,7 +153,7 @@ public final class HighlightCommand extends Command {
 
             double topY = WorldUtils.getTopY();
             AABB topBoundedColumn = column.setMaxY(topY);
-            LevelReader level = ClientAccess.cnclientMinecraft.level;
+            LevelReader level = ClientAccess.mc().level;
             double minY = level.getMinY();
             column = topBoundedColumn.setMinY(minY);
             ColorSetting colorSetting = FILL_SETTING;

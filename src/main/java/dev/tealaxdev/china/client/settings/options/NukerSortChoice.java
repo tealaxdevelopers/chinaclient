@@ -10,13 +10,13 @@ import net.minecraft.world.phys.Vec3;
 
 public enum NukerSortChoice implements NamedEntry {
    CLOSEST("Closest", blockPos -> {
-      LocalPlayer playerForEye = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForEye = ClientAccess.mc().player;
       Vec3 eyeSnapshot = playerForEye.getEyePosition();
       Vec3 blockCenter = blockPos.getCenter();
       return eyeSnapshot.distanceToSqr(blockCenter);
    }),
    FURTHEST("Furthest", blockPos -> {
-      LocalPlayer playerForEye = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForEye = ClientAccess.mc().player;
       Vec3 eyeSnapshot = playerForEye.getEyePosition();
       Vec3 blockCenter = blockPos.getCenter();
       return -eyeSnapshot.distanceToSqr(blockCenter);

@@ -106,8 +106,8 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
          widget.setSelected(false);
          freeGroup.getWidgets()
             .remove(widget);
-         int screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
-         int screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
+         int screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth();
+         int screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight();
          widget.updateSnapping(
             screenWidth,
             screenHeight,
@@ -400,8 +400,8 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    }
 
    private void renderSnapGuide(PoseStack poseStack, double position, boolean vertical) {
-      int screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
-      int screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
+      int screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth();
+      int screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight();
       float coordinate = (float)position;
       if (vertical) {
          GuiDrawUtils.fillRect(
@@ -484,7 +484,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       MaskShaderRenderer.setParameters(
          hud.bloomRadiusSetting.getValue(), hud.bloomStrengthSetting.getValue(), 1.0F, 1.0F
       );
-      RenderTarget mainTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      RenderTarget mainTarget = ClientAccess.mc().getMainRenderTarget();
       try {
          MaskShaderRenderer.captureMask(() -> {
             this.renderWidgetContents(poseStack, mouseX, mouseY);
@@ -795,13 +795,13 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       int panelWidth = panel.getWidth();
       int panelHeight = panel.getHeight();
       int panelX = (int)(
-         ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+         ClientAccess.mc().getWindow().getGuiScaledWidth()
                / 2.0F
             - panelWidth
                * 1.5F
       );
       int panelY = (int)(
-         (ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight() - panelHeight)
+         (ClientAccess.mc().getWindow().getGuiScaledHeight() - panelHeight)
             / 2.0F
       );
       panel.setX(

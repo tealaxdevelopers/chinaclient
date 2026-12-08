@@ -92,7 +92,7 @@ public class BlurModule extends Module {
       }
 //#else
 //#endif
-      Screen currentScreen = ClientAccess.cnclientMinecraft.screen;
+      Screen currentScreen = ClientAccess.mc().screen;
       if (isBlurExcluded(currentScreen)) {
          return;
       }
@@ -102,7 +102,7 @@ public class BlurModule extends Module {
          RenderUtils renderer = RenderUtils.INSTANCE;
 //#else
 //#endif
-         var window = ClientAccess.cnclientMinecraft.getWindow();
+         var window = ClientAccess.mc().getWindow();
          if (window == null) {
             return;
          }

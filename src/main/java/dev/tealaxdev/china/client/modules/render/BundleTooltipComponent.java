@@ -107,7 +107,7 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
 
       this.renderWeightBar(graphics, x, y + (int)Math.ceil((double)this.entries.size() / columns) * CELL_SIZE);
       if (hoveredItem != null && !hoveredItem.isEmpty()) {
-         graphics.setTooltipForNextFrame(cnclientMinecraft.font, hoveredItem, mouseX, mouseY);
+         graphics.setTooltipForNextFrame(ClientAccess.mc().font, hoveredItem, mouseX, mouseY);
       }
    }
 

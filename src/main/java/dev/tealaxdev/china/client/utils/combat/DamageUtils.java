@@ -89,8 +89,8 @@ public final class DamageUtils implements ClientAccess {
       Vec3 explosionPosition, LivingEntity target, AABB bounds, double power, boolean ignoreLowResistance, Collection ignoredPositions, BlockPos solidPosition
    ) {
       if (explosionPosition == null || target == null || bounds == null) return 0.0F;
-      if (ClientAccess.cnclientMinecraft.player == target) {
-         if (ClientAccess.cnclientMinecraft.player.isCreative()) {
+      if (ClientAccess.mc().player == target) {
+         if (ClientAccess.mc().player.isCreative()) {
             return 0.0F;
          }
       }
@@ -189,7 +189,7 @@ public final class DamageUtils implements ClientAccess {
          assumeBestArmor = false;
       }
 
-      var level = ClientAccess.cnclientMinecraft.level;
+      var level = ClientAccess.mc().level;
       if (level == null) return damage;
       DamageSources damageSources = level.damageSources();
       DamageSource damageSource = damageSources.explosion((Explosion)null);
@@ -264,7 +264,7 @@ public final class DamageUtils implements ClientAccess {
          return damage;
       }
 
-      var level = ClientAccess.cnclientMinecraft.level;
+      var level = ClientAccess.mc().level;
       if (level == null) return damage;
       DamageSources damageSources = level.damageSources();
       DamageSource damageSource = damageSources.explosion((Explosion)null);
@@ -281,7 +281,7 @@ public final class DamageUtils implements ClientAccess {
    }
 
    public static float scaleForDifficulty(float damage) {
-      var level = ClientAccess.cnclientMinecraft.level;
+      var level = ClientAccess.mc().level;
       if (level == null) return damage;
       return switch (level.getDifficulty()) {
          case PEACEFUL -> 0.0F;

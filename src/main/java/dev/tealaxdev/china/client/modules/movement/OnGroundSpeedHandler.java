@@ -40,7 +40,7 @@ public final class OnGroundSpeedHandler extends SpeedModeHandler {
       if (this.movementStage == 4) {
          this.speedModule.reset();
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!player.onGround() && this.movementStage != 3) {
          return;
       }
@@ -57,7 +57,7 @@ public final class OnGroundSpeedHandler extends SpeedModeHandler {
       this.moveSpeed = Math.min(this.moveSpeed, this.speedModule.speedSetting.getValue());
       this.moveSpeed = Math.max(this.moveSpeed, MovementPhysics.getBaseMoveSpeed(true));
       double[] motion = MovementPhysics.getHorizontalMotion(player.getViewYRot(RenderUtils.getPartialTick()), player.input, this.moveSpeed);
-      if (!ClientAccess.cnclientMinecraft.level.noCollision(player.getBoundingBox().expandTowards(motion[0], 0.0, motion[1]))) {
+      if (!ClientAccess.mc().level.noCollision(player.getBoundingBox().expandTowards(motion[0], 0.0, motion[1]))) {
          this.speedModule.reset();
          this.moveSpeed = MovementPhysics.getBaseMoveSpeed(true);
       }
@@ -65,8 +65,8 @@ public final class OnGroundSpeedHandler extends SpeedModeHandler {
    }
 
    private boolean shouldResetGroundMovement() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      LocalPlayer player = ClientAccess.mc().player;
+      ClientLevel level = ClientAccess.mc().level;
       AABB bounds = player.getBoundingBox();
       double deltaX = player.getX() - player.xo;
       double deltaY = player.getY() - player.yo;

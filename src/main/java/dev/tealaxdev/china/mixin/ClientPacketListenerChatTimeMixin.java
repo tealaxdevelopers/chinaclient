@@ -153,14 +153,14 @@ public class ClientPacketListenerChatTimeMixin {
 //#else
       FastLatencyModule fastLatency = getFastLatency();
 //#endif
-      return ClientAccess.cnclientMinecraft.player == null
+      return ClientAccess.mc().player == null
 //#if MC_1_21_11
          || !fastLatencyModule.isToggled()
 //#else
          || fastLatency == null
          || !fastLatency.isToggled()
 //#endif
-         || !playerInfo.getProfile().id().equals(ClientAccess.cnclientMinecraft.player.getUUID());
+         || !playerInfo.getProfile().id().equals(ClientAccess.mc().player.getUUID());
    }
 }
 

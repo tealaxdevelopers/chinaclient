@@ -23,13 +23,13 @@ public record ScaffoldPlacementTarget(
    boolean airPlace
 ) {
    private static Vec3 findOrigin(ScaffoldModule module) {
-      AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
       Vec3 origin = BoundingBoxUtils.getBottomCenter(playerBounds);
       if (module.tellySetting.getValue()) {
          origin = origin.with(Axis.Y, module.tellyBaseY);
       }
-      if (ClientAccess.cnclientMinecraft.player.isPassenger()) {
-         AABB vehicleBounds = ClientAccess.cnclientMinecraft.player.getVehicle().getBoundingBox();
+      if (ClientAccess.mc().player.isPassenger()) {
+         AABB vehicleBounds = ClientAccess.mc().player.getVehicle().getBoundingBox();
          origin = BoundingBoxUtils.getBottomCenter(vehicleBounds);
       }
       return origin;
@@ -44,7 +44,7 @@ public record ScaffoldPlacementTarget(
          for (int z = -radius; z <= radius; z++) {
             BlockPos position = BlockPos.containing(origin.add(x, -origin.y() + supportY, z));
             if (module.isSelectedBlockNonCollidable()
-               && !ClientAccess.cnclientMinecraft.level.getBlockState(position).canBeReplaced()) {
+               && !ClientAccess.mc().level.getBlockState(position).canBeReplaced()) {
                position = position.above();
             }
             if (!module.canPlaceAt(position, module.blockSlot)) {
@@ -72,12 +72,12 @@ public record ScaffoldPlacementTarget(
       BlockPos position = null;
       Vec3 origin = findOrigin(module);
 
-      LocalPlayer vehicleCheckPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer vehicleCheckPlayer = ClientAccess.mc().player;
       boolean collidingBelow;
       if (vehicleCheckPlayer.isPassenger()) {
-         collidingBelow = ClientAccess.cnclientMinecraft.player.getVehicle().verticalCollisionBelow;
+         collidingBelow = ClientAccess.mc().player.getVehicle().verticalCollisionBelow;
       } else {
-         collidingBelow = ClientAccess.cnclientMinecraft.player.verticalCollisionBelow;
+         collidingBelow = ClientAccess.mc().player.verticalCollisionBelow;
       }
 
       float sampleY = (float)origin.y();
@@ -93,7 +93,7 @@ public record ScaffoldPlacementTarget(
 
          boolean canSearchForward = false;
          if (MovementPhysics.isLocalPlayerMoving()) {
-            canSearchForward = ClientAccess.cnclientMinecraft.player.onGround();
+            canSearchForward = ClientAccess.mc().player.onGround();
          }
          if (!canSearchForward && verticalOffset > 0) {
             break;
@@ -109,7 +109,7 @@ public record ScaffoldPlacementTarget(
             checkBlockedPosition = !tellyForwardEnabled;
          }
          if (checkBlockedPosition) {
-            BlockState currentBlockState = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+            BlockState currentBlockState = ClientAccess.mc().level.getBlockState(position);
             if (!currentBlockState.canBeReplaced()) {
                position = position.above();
             }

@@ -58,7 +58,7 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
             }
          }
 
-         BlockState stateSnapshot = ClientAccess.cnclientMinecraft.level.getBlockState(target.blockPosition());
+         BlockState stateSnapshot = ClientAccess.mc().level.getBlockState(target.blockPosition());
          Block portal = Blocks.NETHER_PORTAL;
          if (stateSnapshot.is(portal)) {
             return 0.6;
@@ -110,7 +110,7 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
       if (ac == null) return false;
       Item totem = Items.TOTEM_OF_UNDYING;
 
-      boolean holdingTotem = ClientAccess.cnclientMinecraft.player.isHolding(totem);
+      boolean holdingTotem = ClientAccess.mc().player.isHolding(totem);
 
       if (ac.isSelfInvulnerable()) {
          selfDamage = 0.0;

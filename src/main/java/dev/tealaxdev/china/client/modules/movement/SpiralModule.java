@@ -46,7 +46,7 @@ public class SpiralModule extends Module {
       this.waypointIndex = 0;
       this.waypointTicks = 0;
       this.waypoints.clear();
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player != null) {
          this.buildWaypoints(player.position());
       }
@@ -82,11 +82,11 @@ public class SpiralModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
-      if (this.waypoints.size() < 2 || ClientAccess.cnclientMinecraft.options.hideGui) {
+      if (this.waypoints.size() < 2 || ClientAccess.mc().options.hideGui) {
          return;
       }
 
-      Vec3 camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 camera = ClientAccess.mc().gameRenderer.getMainCamera().position();
       int color = this.colorSetting.getValue().getRGB();
       LineMeshRenderer.begin(event, this.lineWidthSetting.getValue());
 
@@ -108,7 +108,7 @@ public class SpiralModule extends Module {
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (this.waypoints.isEmpty()) {
          this.buildWaypoints(player.position());
          this.waypointIndex = 0;

@@ -216,7 +216,7 @@ public class ElytraTargetModule extends Module {
          this.resetFollow();
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.isSpectator()) {
          this.resetFollow();
          return;
@@ -333,7 +333,7 @@ public class ElytraTargetModule extends Module {
    private void renderTarget(PoseStack poses, float partialTick, Color color, float lineWidth) {
       Entity current = this.target;
       if (!this.targetBoxSetting.getValue() || current == null
-         || !current.isAlive() || current.level() != ClientAccess.cnclientMinecraft.level) {
+         || !current.isAlive() || current.level() != ClientAccess.mc().level) {
          return;
       }
       Vec3 interpolated = current.getPosition(partialTick);
@@ -349,7 +349,7 @@ public class ElytraTargetModule extends Module {
       if (point == null) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (this.aimLineSetting.getValue() && player != null) {
          Vec3 lineTarget = this.aimPoint != null ? this.aimPoint : point;
          LineMeshRenderer.begin(poses, lineWidth);
@@ -388,10 +388,10 @@ public class ElytraTargetModule extends Module {
     * reaches the landing spot instead of the thrower's current position.
     */
    private Vec3 pearlFollowPoint(Entity target) {
-      if (ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().level == null) {
          return null;
       }
-      List<ThrownEnderpearl> pearls = ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
+      List<ThrownEnderpearl> pearls = ClientAccess.mc().level.getEntitiesOfClass(
          ThrownEnderpearl.class,
          target.getBoundingBox().inflate(96.0D),
          pearl -> pearl.isAlive() && pearl.getOwner() == target
@@ -413,7 +413,7 @@ public class ElytraTargetModule extends Module {
       Vec3 velocity = pearl.getDeltaMovement();
       for (int tick = 0; tick < 200; tick++) {
          Vec3 next = position.add(velocity);
-         HitResult hit = ClientAccess.cnclientMinecraft.level.clip(
+         HitResult hit = ClientAccess.mc().level.clip(
             new ClipContext(position, next, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, pearl)
          );
          if (hit.getType() != HitResult.Type.MISS) {
@@ -421,7 +421,7 @@ public class ElytraTargetModule extends Module {
          }
          position = next;
          velocity = velocity.scale(0.99D).add(0.0D, -0.03D, 0.0D);
-         if (position.y < ClientAccess.cnclientMinecraft.level.getMinY() - 32) {
+         if (position.y < ClientAccess.mc().level.getMinY() - 32) {
             break;
          }
       }
@@ -625,7 +625,7 @@ public class ElytraTargetModule extends Module {
    }
 
    private HitResult clipPath(Vec3 from, Vec3 to, LocalPlayer player) {
-      return ClientAccess.cnclientMinecraft.level.clip(
+      return ClientAccess.mc().level.clip(
          new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player)
       );
    }
@@ -746,7 +746,7 @@ public class ElytraTargetModule extends Module {
          return true;
       }
       boolean reached = this.lastWalkGoal != null
-         && ClientAccess.cnclientMinecraft.player.blockPosition().distSqr(this.lastWalkGoal) <= 9.0D;
+         && ClientAccess.mc().player.blockPosition().distSqr(this.lastWalkGoal) <= 9.0D;
       this.walkPathStarted = false;
       this.lastWalkGoal = null;
       if (!reached) {
@@ -992,8 +992,8 @@ public class ElytraTargetModule extends Module {
    }
 
    private LivingEntity findTarget() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      List<LivingEntity> candidates = ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
+      LocalPlayer player = ClientAccess.mc().player;
+      List<LivingEntity> candidates = ClientAccess.mc().level.getEntitiesOfClass(
          LivingEntity.class,
          player.getBoundingBox().inflate(this.rangeSetting.getValue()),
          this::isValidTarget
@@ -1035,12 +1035,12 @@ public class ElytraTargetModule extends Module {
    }
 
    private boolean isValidTarget(LivingEntity entity) {
-      if (entity == ClientAccess.cnclientMinecraft.player
+      if (entity == ClientAccess.mc().player
          || !entity.isAlive()
          || entity.isSpectator()
          || this.isIgnoredTarget(entity)
          || !this.isAllowedTargetType(entity)
-         || ClientAccess.cnclientMinecraft.player.distanceTo(entity) > this.rangeSetting.getValue()) {
+         || ClientAccess.mc().player.distanceTo(entity) > this.rangeSetting.getValue()) {
          return false;
       }
       if (entity instanceof Player player) {
@@ -1079,7 +1079,7 @@ public class ElytraTargetModule extends Module {
    }
 
    private boolean elytraReady() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player != null && PlayerStateUtils.isLocalWearingElytra();
    }
 

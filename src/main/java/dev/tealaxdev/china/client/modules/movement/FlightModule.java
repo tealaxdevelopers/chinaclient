@@ -56,18 +56,18 @@ public class FlightModule extends Module {
    private void saveAbilities() {
 //#if MC_1_21_5
       this.savedAbilities = new CompoundTag();
-      ClientAccess.cnclientMinecraft.player.getAbilities().addSaveData(this.savedAbilities);
+      ClientAccess.mc().player.getAbilities().addSaveData(this.savedAbilities);
 //#else
-      this.savedAbilities = ClientAccess.cnclientMinecraft.player.getAbilities().pack();
+      this.savedAbilities = ClientAccess.mc().player.getAbilities().pack();
 //#endif
    }
 
    private void restoreAbilities() {
       if (this.savedAbilities != null) {
 //#if MC_1_21_5
-         ClientAccess.cnclientMinecraft.player.getAbilities().loadSaveData(this.savedAbilities);
+         ClientAccess.mc().player.getAbilities().loadSaveData(this.savedAbilities);
 //#else
-         ClientAccess.cnclientMinecraft.player.getAbilities().apply(this.savedAbilities);
+         ClientAccess.mc().player.getAbilities().apply(this.savedAbilities);
 //#endif
          this.savedAbilities = null;
       }
@@ -118,11 +118,11 @@ public class FlightModule extends Module {
       // AntiKick is only exposed for STATIC; a value left over from another
       // mode must not jitter VANILLA/SOURCE flight.
       if (mode == ModeChoice.STATIC && this.antiKickSetting.getValue()) {
-         if (ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (ClientAccess.mc().player.onGround()) {
             return;
          }
          double verticalOffset = 0.04D;
-         int playerTicks = ClientAccess.cnclientMinecraft.player.tickCount;
+         int playerTicks = ClientAccess.mc().player.tickCount;
 
          if (playerTicks % 2 == 0) {
             verticalOffset = -verticalOffset;
@@ -130,8 +130,8 @@ public class FlightModule extends Module {
 
          double eventY = event.getY() + verticalOffset;
          event.setY(eventY);
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-            ClientAccess.cnclientMinecraft.player.getDeltaMovement().add(0.0, verticalOffset, 0.0)
+         ClientAccess.mc().player.setDeltaMovement(
+            ClientAccess.mc().player.getDeltaMovement().add(0.0, verticalOffset, 0.0)
          );
       }
    }
@@ -183,8 +183,8 @@ public class FlightModule extends Module {
          public void handleMovement(
             FlightModule module, LocalPlayerMoveEvent event
          ) {
-            ClientAccess.cnclientMinecraft.player.getAbilities().flying = true;
-            Abilities abilities = ClientAccess.cnclientMinecraft.player.getAbilities();
+            ClientAccess.mc().player.getAbilities().flying = true;
+            Abilities abilities = ClientAccess.mc().player.getAbilities();
             float flyingSpeed = (float)(module.computeFlightSpeed() * 0.05F);
             abilities.setFlyingSpeed(flyingSpeed);
          }
@@ -200,7 +200,7 @@ public class FlightModule extends Module {
          @Override
          public void handleMovement(FlightModule module, LocalPlayerMoveEvent event) {
             double verticalSpeed = module.verticalSetting.getValue();
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             if (player.input.keyPresses.jump()) {
                this.jumpTicks++;
                if (module.antiKickSetting.getValue()) {
@@ -243,9 +243,9 @@ public class FlightModule extends Module {
                // SendPosition is posted twice per tick; the impulse must not double.
                return;
             }
-            Input jumpInput = ClientAccess.cnclientMinecraft.player.input.keyPresses;
+            Input jumpInput = ClientAccess.mc().player.input.keyPresses;
             if (jumpInput.jump()) {
-               ClientAccess.cnclientMinecraft.player.setDeltaMovement(ClientAccess.cnclientMinecraft.player.getDeltaMovement().add(0.0, module.computeFlightSpeed() * 0.1, 0.0));
+               ClientAccess.mc().player.setDeltaMovement(ClientAccess.mc().player.getDeltaMovement().add(0.0, module.computeFlightSpeed() * 0.1, 0.0));
             }
          }
       },
@@ -258,9 +258,9 @@ public class FlightModule extends Module {
             MovementPhysics.applyHorizontalMotion(event, speed);
 
             if (MovementPhysics.isLocalPlayerMoving()) {
-               float forwardAmount = ClientAccess.cnclientMinecraft.player.input.moveVector.y;
+               float forwardAmount = ClientAccess.mc().player.input.moveVector.y;
                double forwardDirection = -Math.signum(forwardAmount);
-               double pitchDegrees = ClientAccess.cnclientMinecraft.player.getXRot();
+               double pitchDegrees = ClientAccess.mc().player.getXRot();
                double pitchRadians = Math.toRadians(pitchDegrees);
                double verticalVelocity = forwardDirection * Math.sin(pitchRadians) * speed;
                event.setY(verticalVelocity);

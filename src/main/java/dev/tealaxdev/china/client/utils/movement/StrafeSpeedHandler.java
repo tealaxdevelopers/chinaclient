@@ -24,7 +24,7 @@ public class StrafeSpeedHandler extends SpeedModeHandler {
 
    @Override
    public void onMove(LocalPlayerMoveEvent event) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || this.speedModule.shouldPauseInBlocks() || this.speedModule.shouldPauseInLiquid()
          || PlayerStateUtils.isHungerLimited() || player.isFallFlying() || player.isSpectator()
          || (longJumpModule != null && longJumpModule.isToggled())) {

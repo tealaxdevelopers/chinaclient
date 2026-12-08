@@ -60,7 +60,7 @@ public final class PresetScreen extends ClientScreen {
    ) {
       this.fileDropHintAnimation
          .setTarget(
-            !ClientAccess.cnclientMinecraft.isWindowActive(), 250L
+            !ClientAccess.mc().isWindowActive(), 250L
          );
       float hintOpacity = this.fileDropHintAnimation
          .getValue();
@@ -76,9 +76,9 @@ public final class PresetScreen extends ClientScreen {
             .drawWithShadow(
                poseStack,
                hintText,
-               (ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth() - hintWidth)
+               (ClientAccess.mc().getWindow().getGuiScaledWidth() - hintWidth)
                   / 2.0F,
-               ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+               ClientAccess.mc().getWindow().getGuiScaledHeight()
                   / 2.0F,
                Color.white
             );

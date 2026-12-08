@@ -46,7 +46,7 @@ public class ShulkerOpenController extends ChestStealerController {
          return false;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Direction openDirection = supportDirection.getOpposite();
       BlockPos openPosition = position.relative(openDirection);
       return level.getBlockState(openPosition).isAir();
@@ -66,11 +66,11 @@ public class ShulkerOpenController extends ChestStealerController {
       if (!this.pendingOpen) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
-      Screen screen = ClientAccess.cnclientMinecraft.screen;
+      Screen screen = ClientAccess.mc().screen;
       if (!InventoryUtils.isEnderChestScreen(screen)) {
          ItemStack heldStack = player.getMainHandItem();
          TagKey shulkerTag = ItemTags.SHULKER_BOXES;
@@ -91,8 +91,8 @@ public class ShulkerOpenController extends ChestStealerController {
 
                double hitOffset = 0.5D;
                Vec3 hitPosition = supportCenter.relative(hitDirection, hitOffset);
-               MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-               LocalPlayer interactionPlayer = ClientAccess.cnclientMinecraft.player;
+               MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+               LocalPlayer interactionPlayer = ClientAccess.mc().player;
                InteractionHand interactionHand = InteractionHand.MAIN_HAND;
                BlockHitResult hitResult = new BlockHitResult(hitPosition, hitDirection, supportPosition, false);
                gameMode.useItemOn(interactionPlayer, interactionHand, hitResult);
@@ -116,12 +116,12 @@ public class ShulkerOpenController extends ChestStealerController {
       BlockPos center = ChestStealerModule.getLastInteractedBlock(stealerModule);
       Vec3 searchOrigin;
       if (center == null) {
-         searchOrigin = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         searchOrigin = ClientAccess.mc().player.getEyePosition();
       } else {
          searchOrigin = center.getBottomCenter();
       }
 
-      Vec3 searchCenter = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 searchCenter = ClientAccess.mc().player.getEyePosition();
 
       float searchRadius = 4.0F;
       Stream<BlockPos> usableCandidates = WorldUtils.streamSphereBlocks(searchCenter, searchRadius).filter(this::isUsableShulker);

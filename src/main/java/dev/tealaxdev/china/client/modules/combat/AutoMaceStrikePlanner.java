@@ -93,7 +93,7 @@ final class AutoMaceStrikePlanner {
    }
 
    private void update(Entity target, double range) {
-      var player = ClientAccess.cnclientMinecraft.player;
+      var player = ClientAccess.mc().player;
       active = true;
       collisionCache.clear();
       collisionContext = CollisionContext.of(player);
@@ -201,8 +201,8 @@ final class AutoMaceStrikePlanner {
       List<AABB> cached = collisionCache.get(key);
       if (cached != null) return cached;
       BlockPos position = new BlockPos(x, y, z);
-      var shape = ClientAccess.cnclientMinecraft.level.getBlockState(position)
-         .getCollisionShape(ClientAccess.cnclientMinecraft.level, position, collisionContext);
+      var shape = ClientAccess.mc().level.getBlockState(position)
+         .getCollisionShape(ClientAccess.mc().level, position, collisionContext);
       List<AABB> boxes = new ArrayList<>();
       for (AABB box : shape.toAabbs()) boxes.add(box.move(x, y, z));
       collisionCache.put(key, boxes);

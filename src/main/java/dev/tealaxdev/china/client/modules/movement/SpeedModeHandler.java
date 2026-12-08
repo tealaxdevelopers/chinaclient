@@ -20,9 +20,9 @@ public abstract class SpeedModeHandler implements ClientAccess {
    }
 
    public boolean hasVerticalMotionCollision() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
-      double verticalMotion = ClientAccess.cnclientMinecraft.player.getDeltaMovement().y;
+      ClientLevel level = ClientAccess.mc().level;
+      AABB bounds = ClientAccess.mc().player.getBoundingBox();
+      double verticalMotion = ClientAccess.mc().player.getDeltaMovement().y;
       return !level.noCollision(bounds.move(0.0, verticalMotion, 0.0));
    }
 
@@ -41,7 +41,7 @@ public abstract class SpeedModeHandler implements ClientAccess {
          this.movementStage = 4;
          this.moveSpeed = 0.0;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       double deltaX = player.getX() - player.xo;
       double deltaZ = player.getZ() - player.zo;
       this.lastHorizontalDistance = Math.sqrt(deltaX * deltaX + deltaZ * deltaZ);

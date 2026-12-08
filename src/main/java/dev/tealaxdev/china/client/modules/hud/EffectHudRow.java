@@ -19,7 +19,7 @@ public class EffectHudRow extends HudTextRow implements ClientAccess {
    public EffectHudRow(Holder<MobEffect> holder, Supplier<?> visibilitySupplier) {
       super(
          () -> {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             if (player == null) {
                return Component.empty();
             }
@@ -28,7 +28,7 @@ public class EffectHudRow extends HudTextRow implements ClientAccess {
                return Component.empty();
             }
             float durationScale = 1.0F;
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            ClientLevel level = ClientAccess.mc().level;
             if (level == null) {
                return Component.empty();
             }

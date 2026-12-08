@@ -36,10 +36,10 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void onEnable() {
-      if (ClientAccess.cnclientMinecraft.player != null && ClientAccess.cnclientMinecraft.player.isFallFlying()) {
-         if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player != null && ClientAccess.mc().player.isFallFlying()) {
+         if (!ClientAccess.mc().player.onGround()) {
             this.takeoffPending = true;
-            ClientAccess.cnclientMinecraft.player.stopFallFlying();
+            ClientAccess.mc().player.stopFallFlying();
          }
       }
 
@@ -50,13 +50,13 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handleOutgoingPacket(PacketEvent.Send event) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return;
       }
       if (event.getPacket() instanceof ServerboundMovePlayerPacket packet) {
-         if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
-            if (!ClientAccess.cnclientMinecraft.player.onGround()) {
-               Vec3 velocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
+         if (ClientAccess.mc().player.isFallFlying()) {
+            if (!ClientAccess.mc().player.onGround()) {
+               Vec3 velocity = ClientAccess.mc().player.getDeltaMovement();
                double verticalMotion = velocity.y();
 
                if (verticalMotion < 0.1D && MovementPhysics.isLocalPlayerMoving()) {
@@ -70,22 +70,22 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handlePlayerTick(LocalPlayerTickEvent event) {
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player.onGround()) {
          this.takeoffPending = false;
       } else {
-         if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+         if (ClientAccess.mc().player.isFallFlying()) {
             this.takeoffPending = true;
          }
       }
 
-      Input input = ClientAccess.cnclientMinecraft.player.input.keyPresses;
+      Input input = ClientAccess.mc().player.input.keyPresses;
       boolean requestTakeoff = input.jump();
       Setting<TakeoffChoice> takeoffSetting = this.module.takeoffSetting;
       if (takeoffSetting.getValue() == ElytraFlyModule.TakeoffChoice.STRICT) {
-         LocalPlayer strictGroundPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer strictGroundPlayer = ClientAccess.mc().player;
          requestTakeoff = false;
          if (!strictGroundPlayer.onGround()) {
-            Vec3 velocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
+            Vec3 velocity = ClientAccess.mc().player.getDeltaMovement();
             double verticalMotion = velocity.y();
             requestTakeoff = verticalMotion < 0.1D;
          }
@@ -97,23 +97,23 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
 
       if (requestTakeoff || this.awaitingFlight) {
          this.module.updateTakeoff();
-         LocalPlayer playerAfterTakeoff = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerAfterTakeoff = ClientAccess.mc().player;
          this.awaitingFlight = !playerAfterTakeoff.isFallFlying();
       }
    }
 
    @Override
    public void handleMovement(LocalPlayerMoveEvent event) {
-      if (!ClientAccess.cnclientMinecraft.player.isFallFlying()
+      if (!ClientAccess.mc().player.isFallFlying()
          && this.takeoffPending
-         && !ClientAccess.cnclientMinecraft.player.horizontalCollision) {
-         Vec3 fallingVelocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
+         && !ClientAccess.mc().player.horizontalCollision) {
+         Vec3 fallingVelocity = ClientAccess.mc().player.getDeltaMovement();
          if (fallingVelocity.y() < 0.0) {
             this.awaitingFlight = true;
          }
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.mc().player.isFallFlying()) {
          if (!MovementPhysics.isLocalPlayerMoving()) {
             this.accelerationStartTimeMillis = System.currentTimeMillis();
          }
@@ -125,10 +125,10 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
          float progress = Mth.clamp(elapsedMillis / 500.0F, 0.0F, 1.0F);
          float speed = Mth.lerp(progress, startSpeed, maximumSpeed);
          double[] horizontalMotion = MovementPhysics.applyHorizontalMotion(event, speed);
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(horizontalMotion[0], 0.0D, horizontalMotion[1]);
+         ClientAccess.mc().player.setDeltaMovement(horizontalMotion[0], 0.0D, horizontalMotion[1]);
          event.setY(0.0D);
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-            ClientAccess.cnclientMinecraft.player.getDeltaMovement().with(Axis.Y, 0.0D)
+         ClientAccess.mc().player.setDeltaMovement(
+            ClientAccess.mc().player.getDeltaMovement().with(Axis.Y, 0.0D)
          );
       }
    }
@@ -136,10 +136,10 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
    @Override
    public void handleIncomingPacket(PacketEvent.Receive event) {
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
-         if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
-            if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (ClientAccess.mc().player.isFallFlying()) {
+            if (!ClientAccess.mc().player.onGround()) {
                this.accelerationStartTimeMillis = System.currentTimeMillis();
-               ClientAccess.cnclientMinecraft.player.stopFallFlying();
+               ClientAccess.mc().player.stopFallFlying();
             }
          }
       }
@@ -151,7 +151,7 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
          boolean adjustRotation = false;
          if (this.module.isElytraEquipped()) {
             if (!event.isOnGround()) {
-               LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer player = ClientAccess.mc().player;
                if (!player.isFallFlying()) {
                   adjustRotation = true;
                   this.fireworkLaunchPending = false;
@@ -167,13 +167,13 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
 
          if (adjustRotation) {
             float originalYaw = event.getYaw();
-            int yawTick = ClientAccess.cnclientMinecraft.player.tickCount;
+            int yawTick = ClientAccess.mc().player.tickCount;
 
             int yawOffset = yawTick % 2 == 0 ? -2 : 2;
             float yaw = originalYaw + yawOffset;
             event.setYaw(yaw);
             float originalPitch = event.getPitch();
-            int pitchTick = ClientAccess.cnclientMinecraft.player.tickCount;
+            int pitchTick = ClientAccess.mc().player.tickCount;
             int pitchOffset = pitchTick % 2 == 0 ? -2 : 2;
             float pitch = originalPitch + pitchOffset;
             event.setPitch(pitch);

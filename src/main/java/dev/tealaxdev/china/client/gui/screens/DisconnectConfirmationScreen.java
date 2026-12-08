@@ -20,7 +20,7 @@ public class DisconnectConfirmationScreen extends ConfirmScreen {
       ClientAccess {
       @Override
       public void accept(boolean confirmed) {
-         ClientAccess.cnclientMinecraft.setScreen(null);
+         ClientAccess.mc().setScreen(null);
          if (confirmed) {
             this.confirmationAction.run();
          }

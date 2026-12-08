@@ -112,7 +112,7 @@ public class EntityControlModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Entity vehicle = player.getVehicle();
       if (this.gravityOverriddenBoat != null && vehicle != this.gravityOverriddenBoat) {
          // Dismounted or switched vehicles: the old boat must get its gravity back.
@@ -164,14 +164,14 @@ public class EntityControlModule extends Module {
             }
             boat.setNoGravity(true);
          }
-         boolean descend = KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keySprint);
-         if (ClientAccess.cnclientMinecraft.screen instanceof ChatScreen || ClientAccess.cnclientMinecraft.screen instanceof ClientScreen) {
+         boolean descend = KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keySprint);
+         if (ClientAccess.mc().screen instanceof ChatScreen || ClientAccess.mc().screen instanceof ClientScreen) {
             descend = false;
          }
          if (pathMotion != null) {
             velocityY = Math.abs(pathMotion.y) > (double)0.04125F
                ? pathMotion.y : this.useNegativeFlightJitter ? (double)-0.04125F : (double)0.04125F;
-         } else if (ClientAccess.cnclientMinecraft.options.keyJump.isDown()) {
+         } else if (ClientAccess.mc().options.keyJump.isDown()) {
             velocityY = verticalSpeed;
          } else if (this.glideSetting.getValue() || descend) {
             velocityY = -verticalSpeed;
@@ -200,13 +200,13 @@ public class EntityControlModule extends Module {
    }
 
    private boolean shouldPauseVehicleSpeed() {
-      Entity vehicle = ClientAccess.cnclientMinecraft.player.getVehicle();
+      Entity vehicle = ClientAccess.mc().player.getVehicle();
       return vehicle != null && vehicle.horizontalCollision && this.noCollisionSetting.getValue();
    }
 
    @EventHandler
    private void updateGrimOverflow(LocalPlayerPreTickEvent event) {
-      Entity vehicle = ClientAccess.cnclientMinecraft.player.getVehicle();
+      Entity vehicle = ClientAccess.mc().player.getVehicle();
       this.grimOverflowActive = this.grimOverflowSetting.getValue()
          && vehicle instanceof AbstractHorse && this.isControlledByLocalPlayer(vehicle);
    }
@@ -215,7 +215,7 @@ public class EntityControlModule extends Module {
       if (entity == null) {
          return false;
       }
-      return entity.getControllingPassenger() == ClientAccess.cnclientMinecraft.player;
+      return entity.getControllingPassenger() == ClientAccess.mc().player;
    }
 
    @EventHandler
@@ -256,7 +256,7 @@ public class EntityControlModule extends Module {
          // pig") being the controlling passenger, so Grim's boat checks follow it
          // instead of us while we push the vehicle.
          case GRIM_BOAT -> vehicle instanceof Boat
-            && vehicle.getControllingPassenger() != ClientAccess.cnclientMinecraft.player;
+            && vehicle.getControllingPassenger() != ClientAccess.mc().player;
          case GRIM_CAMEL -> vehicle instanceof Camel
             && this.isProtocolAtLeast1_21_5()
             && !this.is2b2tServer();

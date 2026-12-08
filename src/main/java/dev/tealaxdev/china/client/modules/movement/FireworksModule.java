@@ -114,7 +114,7 @@ public final class FireworksModule extends Module {
    }
 
    public boolean canFastLaunch(boolean requireAirborne) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return !PlayerStateUtils.isWearingElytra(player) && (!requireAirborne || !player.onGround())
          && this.isToggled() && this.fastLaunchSetting.getValue()
          && InventoryUtils.findMenuSlot(Items.ELYTRA) != -1;
@@ -131,7 +131,7 @@ public final class FireworksModule extends Module {
    }
 
    public boolean isFastLaunchActive() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.onGround()) {
          return false;
       }
@@ -171,14 +171,14 @@ public final class FireworksModule extends Module {
             }
             this.swapBackPending = false;
          }
-         if (!PlayerStateUtils.isWearingElytra(ClientAccess.cnclientMinecraft.player)
+         if (!PlayerStateUtils.isWearingElytra(ClientAccess.mc().player)
             && (this.swapSetting.getValue()).isSilent()) {
-            ClientAccess.cnclientMinecraft.player.stopFallFlying();
+            ClientAccess.mc().player.stopFallFlying();
             this.swapBackPending = false;
          }
       }
       if (this.fastLaunchSetting.getValue() && this.modeSetting.getValue() == ModeChoice.TOGGLE
-         && ClientAccess.cnclientMinecraft.player.onGround() && this.fastLaunchWasActive) {
+         && ClientAccess.mc().player.onGround() && this.fastLaunchWasActive) {
          ClientContext.inputOverrides.requestJump(true);
       }
       if (this.isFastLaunchActive() && this.fastLaunchSetting.getValue()) {
@@ -195,24 +195,24 @@ public final class FireworksModule extends Module {
          }
          this.fastLaunchWasActive = false;
          if (this.modeSetting.getValue() == ModeChoice.TOGGLE && this.fastLaunchSetting.getValue()
-            && ClientAccess.cnclientMinecraft.player.onGround()) {
+            && ClientAccess.mc().player.onGround()) {
             autoArmorModule.skipNextArmorUpdate();
             this.swapBackPending = false;
          }
       }
       if (this.fastLaunchSetting.getValue() && this.autoPhaseSetting.getValue()) {
-         double top = ClientAccess.cnclientMinecraft.player.getBoundingBox().maxY;
-         if (Math.floor(top) == Math.floor(top + 0.01D) && !ClientAccess.cnclientMinecraft.player.onGround()) {
+         double top = ClientAccess.mc().player.getBoundingBox().maxY;
+         if (Math.floor(top) == Math.floor(top + 0.01D) && !ClientAccess.mc().player.onGround()) {
             this.ceilingFlightTicks++;
          } else {
             this.ceilingFlightTicks = 0;
          }
          this.tryAutoPhase();
-         if (!ClientAccess.cnclientMinecraft.player.isFallFlying() && EntityUtils.hasFirework(ClientAccess.cnclientMinecraft.player)
-            && ClientAccess.cnclientMinecraft.player.getXRot() < 0.0F
-            && KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyJump)) {
+         if (!ClientAccess.mc().player.isFallFlying() && EntityUtils.hasFirework(ClientAccess.mc().player)
+            && ClientAccess.mc().player.getXRot() < 0.0F
+            && KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyJump)) {
             PacketSender.sendStartFallFlying();
-            ClientAccess.cnclientMinecraft.player.startFallFlying();
+            ClientAccess.mc().player.startFallFlying();
          }
       }
       boolean toggleLaunchActive = this.modeSetting.getValue() == ModeChoice.TOGGLE && this.isFastLaunchActive();
@@ -221,7 +221,7 @@ public final class FireworksModule extends Module {
          && elytraFlyModule.modeSetting.getValue() == ElytraFlyModule.ModeChoice.NEWGRIM) {
          fallFlyingForLaunch = true;
       }
-      if (!fallFlyingForLaunch || ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (!fallFlyingForLaunch || ClientAccess.mc().player.onGround()) {
          this.rocketUseTimer.clear();
       }
       if (!this.autoLaunchSetting.getValue()) {
@@ -248,7 +248,7 @@ public final class FireworksModule extends Module {
       if (this.rocketLaunchedDuringFlight && this.onlyFirstSetting.getValue()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player.onGround()) {
          return;
       }
       if (elytraFlyModule.isToggled() && elytraFlyModule.modeSetting.getValue() == ElytraFlyModule.ModeChoice.NEWGRIM
@@ -321,8 +321,8 @@ public final class FireworksModule extends Module {
 
    @EventHandler(priority = -100)
    private void onLocalPlayerMoveEvent(LocalPlayerMoveEvent event) {
-      float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
-      float pitch = ClientAccess.cnclientMinecraft.player.getXRot();
+      float yaw = ClientAccess.mc().player.getYRot();
+      float pitch = ClientAccess.mc().player.getXRot();
       RotationManager rotationManager = ClientContext.rotationManager;
 
       if (rotationManager.getRequest() != null) {
@@ -332,7 +332,7 @@ public final class FireworksModule extends Module {
 
       if (!autoMaceModule.shouldSuppressGrimBoost() && PlayerStateUtils.isFallFlying() && this.boostSetting.getValue()
          && this.grimSetting.getValue()) {
-         if (EntityUtils.hasFirework(ClientAccess.cnclientMinecraft.player)) {
+         if (EntityUtils.hasFirework(ClientAccess.mc().player)) {
             float[] packetRotations = ClientContext.playerStateTracker.getPacketRotations();
             float previousYaw = packetRotations[0];
             float previousPitch = packetRotations[1];
@@ -360,7 +360,7 @@ public final class FireworksModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (!ClientAccess.cnclientMinecraft.player.isHolding(Items.FIREWORK_ROCKET)) {
+      if (!ClientAccess.mc().player.isHolding(Items.FIREWORK_ROCKET)) {
          return;
       }
       Boolean fakeRocketEnabled = this.fakeRocketSetting.getValue();
@@ -369,13 +369,13 @@ public final class FireworksModule extends Module {
          this.removeFakeRocket();
 
          this.fakeRocketEntityId = -84751;
-         LocalPlayer playerForRocketStack = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForRocketStack = ClientAccess.mc().player;
          InteractionHand hand = event.getHand();
          ItemStack rocketStack = playerForRocketStack.getItemInHand(hand);
          FireworkRocketEntity fakeRocket = new FireworkRocketEntity(
-            ClientAccess.cnclientMinecraft.level,
+            ClientAccess.mc().level,
             rocketStack,
-            ClientAccess.cnclientMinecraft.player
+            ClientAccess.mc().player
          );
          int entityId = this.fakeRocketEntityId;
          fakeRocket.setId(entityId);
@@ -389,7 +389,7 @@ public final class FireworksModule extends Module {
          int lifetimeTicks = 10 * flightDuration;
          lifetimeTicks += ThreadLocalRandom.current().nextInt(6);
          this.fakeRocketLifetimeTicks = lifetimeTicks + ThreadLocalRandom.current().nextInt(7);
-         ClientAccess.cnclientMinecraft.level.addEntity(fakeRocket);
+         ClientAccess.mc().level.addEntity(fakeRocket);
          this.fakeRocketTimer.reset();
          event.cancel();
       }
@@ -397,10 +397,10 @@ public final class FireworksModule extends Module {
       Boolean fastLaunchEnabled = this.fastLaunchSetting.getValue();
       if (fastLaunchEnabled && PlayerStateUtils.isLocalWearingElytra()
          && !PlayerStateUtils.isFallFlying()) {
-         if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (!ClientAccess.mc().player.onGround()) {
 
             PacketSender.sendStartFallFlying();
-            ClientAccess.cnclientMinecraft.player.startFallFlying();
+            ClientAccess.mc().player.startFallFlying();
          }
       }
 
@@ -418,20 +418,20 @@ public final class FireworksModule extends Module {
 
    @EventHandler
    private void onMultiPlayerGameModeUseItemOnEvent(MultiPlayerGameModeUseItemOnEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) {
          return;
       }
       if (this.antiWasteSetting.getValue()
-         && ClientAccess.cnclientMinecraft.player.getItemInHand(event.getHand()).is(Items.FIREWORK_ROCKET)) {
-         ClientAccess.cnclientMinecraft.gameMode.useItem(ClientAccess.cnclientMinecraft.player, event.getHand());
-         ClientAccess.cnclientMinecraft.player.swing(event.getHand());
+         && ClientAccess.mc().player.getItemInHand(event.getHand()).is(Items.FIREWORK_ROCKET)) {
+         ClientAccess.mc().gameMode.useItem(ClientAccess.mc().player, event.getHand());
+         ClientAccess.mc().player.swing(event.getHand());
          event.cancel();
       }
    }
 
    private void removeFakeRocket() {
       if (this.fakeRocketEntityId != -1) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          if (level != null) {
             level.removeEntity(this.fakeRocketEntityId, RemovalReason.KILLED);
          }
@@ -440,7 +440,7 @@ public final class FireworksModule extends Module {
    }
 
    private void equipElytraAndStartFlight() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.onGround()) {
          return;
       }
@@ -507,7 +507,7 @@ public final class FireworksModule extends Module {
    }
 
    private void tryAutoPhase() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!PlayerStateUtils.isFallFlying() || !EntityUtils.hasFirework(player)) {
          return;
       }
@@ -519,15 +519,15 @@ public final class FireworksModule extends Module {
       InventoryUtils.SwapSlot pearlSlot = InventoryUtils.findSwapSlot(Items.ENDER_PEARL, true);
       Vec3 lookDirection = Vec3.directionFromRotation(player.getXRot(), player.getYRot());
       AABB projectedBounds = player.getBoundingBox().move(lookDirection.scale(0.1D));
-      boolean blockedAhead = !ClientAccess.cnclientMinecraft.level.noBlockCollision(player, projectedBounds)
+      boolean blockedAhead = !ClientAccess.mc().level.noBlockCollision(player, projectedBounds)
          && this.ceilingFlightTicks >= 2;
       boolean pearlTarget = !player.getCooldowns().isOnCooldown(Items.ENDER_PEARL.getDefaultInstance())
-         && ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult hit
+         && ClientAccess.mc().hitResult instanceof BlockHitResult hit
          && WorldUtils.hasCollision(hit.getBlockPos());
       if (this.autoPhaseSetting.getValue() && pearlSlot.isFound() && blockedAhead && pearlTarget) {
          InventoryUtils.swapTo(pearlSlot);
          try {
-            ClientAccess.cnclientMinecraft.gameMode.useItem(player, pearlSlot.hand());
+            ClientAccess.mc().gameMode.useItem(player, pearlSlot.hand());
             PacketSender.sendSwing(pearlSlot.hand());
          } finally {
             InventoryUtils.swapBack(selectedSlot, pearlSlot);
@@ -538,28 +538,28 @@ public final class FireworksModule extends Module {
    public void tryUseRocket() {
       if (!this.autoLaunchSetting.getValue()
          || !PlayerStateUtils.isFallFlying() && !temporaryElytraSwapActive.get()
-         || ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+         || ClientAccess.mc().player.isUsingItem()) {
          return;
       }
-      int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int selectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       InventoryUtils.SwapSlot rocketSlot = InventoryUtils.findSwapSlot(Items.FIREWORK_ROCKET, true);
       if (!rocketSlot.isFound()) {
          return;
       }
       InventoryUtils.swapTo(rocketSlot);
       try {
-         ClientAccess.cnclientMinecraft.gameMode.useItem(ClientAccess.cnclientMinecraft.player, rocketSlot.hand());
+         ClientAccess.mc().gameMode.useItem(ClientAccess.mc().player, rocketSlot.hand());
          ClientContext.swingManager.swingPacket(InteractionHand.MAIN_HAND, SwingAction.INTERACT);
       } finally {
          InventoryUtils.swapBack(selectedSlot, rocketSlot);
       }
-      rocketExtenderModule.launchPosition = ClientAccess.cnclientMinecraft.player.position();
+      rocketExtenderModule.launchPosition = ClientAccess.mc().player.position();
       this.rocketUseTimer.reset();
       this.rocketLaunchedDuringFlight = true;
    }
 
    public boolean isRocketBoostActive() {
-      return !this.rocketUseTimer.hasElapsed(500L) || EntityUtils.hasFirework(ClientAccess.cnclientMinecraft.player);
+      return !this.rocketUseTimer.hasElapsed(500L) || EntityUtils.hasFirework(ClientAccess.mc().player);
    }
 
    private void temporarilyEquipElytra() {
@@ -573,7 +573,7 @@ public final class FireworksModule extends Module {
       InventoryUtils.clickSlot(6, elytraSlot, ContainerInput.SWAP);
 //#endif
       PacketSender.sendStartFallFlying();
-      ClientAccess.cnclientMinecraft.player.startFallFlying();
+      ClientAccess.mc().player.startFallFlying();
       ClientContext.taskScheduler.scheduleRotationTask(() -> {
          try {
 //#if MC_1_21_11

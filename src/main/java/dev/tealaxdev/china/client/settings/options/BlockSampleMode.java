@@ -67,7 +67,7 @@ public enum BlockSampleMode implements ClientAccess, NamedEntry {
             Vec3 blockOrigin = Vec3.atLowerCornerOf(position);
             point = point.add(blockOrigin);
             if (this == X4) {
-               LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer player = ClientAccess.mc().player;
                double eyeY = player.getEyeY();
                if (eyeY > position.getY() + 1) {
                   return point.add(0.0, 0.9, 0.0);

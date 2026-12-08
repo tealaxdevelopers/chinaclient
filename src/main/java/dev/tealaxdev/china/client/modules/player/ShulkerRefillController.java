@@ -76,7 +76,7 @@ public class ShulkerRefillController extends ChestStealerController {
       while (profileEntries.hasNext()) {
          Entry profileEntry = (Entry)profileEntries.next();
          Kit.ItemDescriptor desiredStack = (Kit.ItemDescriptor)profileEntry.getValue();
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          Inventory inventory = player.getInventory();
          int inventorySlot = (Integer)profileEntry.getKey();
          ItemStack inventoryStack = inventory.getItem(inventorySlot);
@@ -127,16 +127,16 @@ public class ShulkerRefillController extends ChestStealerController {
 
    public void tick() {
       if (this.pendingClose) {
-         ClientAccess.cnclientMinecraft.player.closeContainer();
+         ClientAccess.mc().player.closeContainer();
          this.pendingClose = false;
          return;
       }
-      if (!InventoryUtils.isEnderChestScreen(ClientAccess.cnclientMinecraft.screen)) {
+      if (!InventoryUtils.isEnderChestScreen(ClientAccess.mc().screen)) {
          this.restoreSelectedSlot();
          return;
       }
       if (!this.module.hasScreenOpenTimedOut()
-            || !(ClientAccess.cnclientMinecraft.player.containerMenu instanceof ChestMenu menu) || menu.getRowCount() != 3) return;
+            || !(ClientAccess.mc().player.containerMenu instanceof ChestMenu menu) || menu.getRowCount() != 3) return;
       if (InventoryStateManager.wouldReachClickLimit(ClientContext.inventoryStateManager, 1)) return;
       Kit profile = KitRegistry.getCurrentKit(ClientContext.kitRegistry);
       if (profile == null) return;

@@ -42,7 +42,7 @@ public class AutoShieldModule extends Module {
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!this.hasShield(player)) {
          this.releaseShield();
          return;
@@ -55,7 +55,7 @@ public class AutoShieldModule extends Module {
       }
 
       this.heldShield = true;
-      ClientAccess.cnclientMinecraft.options.keyUse.setDown(true);
+      ClientAccess.mc().options.keyUse.setDown(true);
    }
 
    private boolean hasShield(LocalPlayer player) {
@@ -75,7 +75,7 @@ public class AutoShieldModule extends Module {
       Player closest = null;
       double closestDistance = this.rangeSetting.getValue();
       boolean requireFov = this.onlyWhenLookingSetting.getValue();
-      for (Player candidate : ClientAccess.cnclientMinecraft.level.players()) {
+      for (Player candidate : ClientAccess.mc().level.players()) {
          if (candidate == player
             || !candidate.isAlive()
             || ClientContext.socialRegistry.isFriendPlayer(candidate)) {
@@ -98,6 +98,6 @@ public class AutoShieldModule extends Module {
          return;
       }
       this.heldShield = false;
-      ClientAccess.cnclientMinecraft.options.keyUse.setDown(KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse));
+      ClientAccess.mc().options.keyUse.setDown(KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyUse));
    }
 }

@@ -22,7 +22,7 @@ public class NoHitDelayModule extends Module {
 
    @EventHandler
    private void onClientTick(MinecraftRunTickEvent event) {
-      KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
+      KeyMapping useKey = ClientAccess.mc().options.keyUse;
       boolean useKeyDown = useKey.isDown();
       if (useKeyDown && !this.wasUseKeyDown) {
          this.useKeyTimer.reset();
@@ -32,8 +32,8 @@ public class NoHitDelayModule extends Module {
    }
 
    public boolean hasUseKeyDelayElapsed() {
-      ItemStack offhandStack = ClientAccess.cnclientMinecraft.player.getOffhandItem();
-      KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
+      ItemStack offhandStack = ClientAccess.mc().player.getOffhandItem();
+      KeyMapping useKey = ClientAccess.mc().options.keyUse;
       if (!useKey.isDown()) {
          return false;
       }

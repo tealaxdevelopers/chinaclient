@@ -60,13 +60,13 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    private float computeFlightPitch() {
-      float pitch = ClientAccess.cnclientMinecraft.player.getXRot();
+      float pitch = ClientAccess.mc().player.getXRot();
       if (this.isVerticalInputRequested()) {
          pitch = NINETY_DEGREES;
          if (MovementPhysics.isLocalPlayerMoving()) {
             pitch = FORTY_FIVE_DEGREES;
          }
-         if (ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
+         if (ClientAccess.mc().player.input.keyPresses.jump()) {
             pitch = -pitch;
          }
       }
@@ -113,7 +113,7 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
       }
       if (fireworksModule != null) this.flightSpeed += fireworksModule.getAdditionalBoost(false);
       if (this.verticalInputTicks == 0) {
-         if (ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
+         if (ClientAccess.mc().player.input.keyPresses.jump()) {
             if (this.module.verticalSetting.getValue() == ElytraFlyModule.VerticalChoice.STRICT) {
                double speedBeforeLimit = this.flightSpeed;
                if (speedBeforeLimit >= 2.0D) {
@@ -147,22 +147,22 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
                event.setHorizontalVelocity(maceMotionX, maceMotionZ);
             }
          }
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-            horizontalMotion[0], ClientAccess.cnclientMinecraft.player.getDeltaMovement().y, horizontalMotion[1]
+         ClientAccess.mc().player.setDeltaMovement(
+            horizontalMotion[0], ClientAccess.mc().player.getDeltaMovement().y, horizontalMotion[1]
          );
-         this.savedVelocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
-         int playerTickCount = ClientAccess.cnclientMinecraft.player.tickCount;
+         this.savedVelocity = ClientAccess.mc().player.getDeltaMovement();
+         int playerTickCount = ClientAccess.mc().player.tickCount;
          if (playerTickCount % 4 == 0) {
             double motionBeforeDescent = event.getY();
             double descendingMotionY = motionBeforeDescent - 0.0001D;
             event.setY(descendingMotionY);
-            ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-               ClientAccess.cnclientMinecraft.player.getDeltaMovement().add(0.0, -0.0001D, 0.0)
+            ClientAccess.mc().player.setDeltaMovement(
+               ClientAccess.mc().player.getDeltaMovement().add(0.0, -0.0001D, 0.0)
             );
          }
       }
-      boolean jumping = ClientAccess.cnclientMinecraft.player.input.keyPresses.jump();
-      boolean sneaking = ClientAccess.cnclientMinecraft.player.input.keyPresses.shift();
+      boolean jumping = ClientAccess.mc().player.input.keyPresses.jump();
+      boolean sneaking = ClientAccess.mc().player.input.keyPresses.shift();
       if (this.verticalInputOverride) {
          jumping = this.verticalInputDirection > 0;
          sneaking = this.verticalInputDirection < 0;
@@ -176,8 +176,8 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
             if (this.module.verticalSetting.getValue() == ElytraFlyModule.VerticalChoice.PLAIN) {
                double ascendingMotionY = verticalSpeed;
                event.setY(ascendingMotionY);
-               ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-                  ClientAccess.cnclientMinecraft.player.getDeltaMovement().with(Axis.Y, verticalSpeed)
+               ClientAccess.mc().player.setDeltaMovement(
+                  ClientAccess.mc().player.getDeltaMovement().with(Axis.Y, verticalSpeed)
                );
             } else {
                if (this.module.verticalSetting.getValue() == ElytraFlyModule.VerticalChoice.STRICT) {
@@ -194,23 +194,23 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
          this.verticalInputTicks = 0;
          double descendingMotionY = -verticalSpeed;
          event.setY(descendingMotionY);
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-            ClientAccess.cnclientMinecraft.player.getDeltaMovement().with(Axis.Y, -verticalSpeed)
+         ClientAccess.mc().player.setDeltaMovement(
+            ClientAccess.mc().player.getDeltaMovement().with(Axis.Y, -verticalSpeed)
          );
       } else {
          this.verticalInputTicks = 0;
          double zeroMotionY = 0.0;
          event.setY(zeroMotionY);
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-            ClientAccess.cnclientMinecraft.player.getDeltaMovement().with(Axis.Y, 0.0)
+         ClientAccess.mc().player.setDeltaMovement(
+            ClientAccess.mc().player.getDeltaMovement().with(Axis.Y, 0.0)
          );
-         if (!ClientAccess.cnclientMinecraft.player.verticalCollision) {
+         if (!ClientAccess.mc().player.verticalCollision) {
             Float configuredGlide = this.module.glideSetting.getValue();
             if (configuredGlide != 0.0F) {
-               ClientAccess.cnclientMinecraft.player.setDeltaMovement(
-                  ClientAccess.cnclientMinecraft.player.getDeltaMovement().add(0.0, -this.module.glideSetting.getValue(), 0.0)
+               ClientAccess.mc().player.setDeltaMovement(
+                  ClientAccess.mc().player.getDeltaMovement().add(0.0, -this.module.glideSetting.getValue(), 0.0)
                );
-               double glidingMotionY = ClientAccess.cnclientMinecraft.player.getDeltaMovement().y;
+               double glidingMotionY = ClientAccess.mc().player.getDeltaMovement().y;
                event.setY(glidingMotionY);
             }
          }
@@ -271,22 +271,22 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
       if (!this.module.isFallFlyingWithoutOverride()) {
          this.verticalAccelerationStartTimeMillis = System.currentTimeMillis();
       }
-      if (!ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
-         if (!ClientAccess.cnclientMinecraft.player.input.keyPresses.shift()) {
+      if (!ClientAccess.mc().player.input.keyPresses.jump()) {
+         if (!ClientAccess.mc().player.input.keyPresses.shift()) {
             this.verticalAccelerationStartTimeMillis = System.currentTimeMillis();
          }
       }
-      if (ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
+      if (ClientAccess.mc().player.input.keyPresses.jump()) {
             if (this.module.isFallFlyingWithoutOverride()) {
             if (!this.verticalVelocityApplied) {
                if (this.module.verticalSetting.getValue() == ElytraFlyModule.VerticalChoice.MANUAL) {
-                  float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
+                  float yaw = ClientAccess.mc().player.getYRot();
                   ClientInput forwardInput = InputUtils.createInput();
                   double horizontalSpeed = this.flightSpeed;
                   double[] motion = MovementPhysics.getHorizontalMotion(
                      yaw, forwardInput, horizontalSpeed
                   );
-                  ClientAccess.cnclientMinecraft.player.push(motion[0], 0.0, motion[1]);
+                  ClientAccess.mc().player.push(motion[0], 0.0, motion[1]);
                }
             }
             this.verticalVelocityApplied = true;
@@ -311,7 +311,7 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
                if (!MovementPhysics.isLocalPlayerMoving()) {
                   return;
                }
-               float yaw = MovementPhysics.getMovementYaw(ClientAccess.cnclientMinecraft.player.getYRot());
+               float yaw = MovementPhysics.getMovementYaw(ClientAccess.mc().player.getYRot());
                event.setYaw(yaw);
                return;
             }
@@ -336,7 +336,7 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
                   if (!MovementPhysics.isLocalPlayerMoving()) {
                      return;
                   }
-                  float yaw = MovementPhysics.getMovementYaw(ClientAccess.cnclientMinecraft.player.getYRot());
+                  float yaw = MovementPhysics.getMovementYaw(ClientAccess.mc().player.getYRot());
                   event.setYaw(yaw);
                   if (this.module.spoofPitchSetting.getValue()) {
                      float spoofedPitch = this.module.spoofedPitchSetting.getValue();
@@ -387,10 +387,10 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    private boolean isVerticalInputRequested() {
-      if (ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
+      if (ClientAccess.mc().player.input.keyPresses.jump()) {
          return true;
       }
-      return ClientAccess.cnclientMinecraft.player.input.keyPresses.shift()
+      return ClientAccess.mc().player.input.keyPresses.shift()
          && this.module.verticalSetting.getValue() == ElytraFlyModule.VerticalChoice.PLAIN
          && RotationManager.isMovementSyncEnabled();
    }
@@ -402,7 +402,7 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
       Vec3 velocity = this.savedVelocity;
       Float directionPitch = this.module.vPitchSetting.getValue();
       float negativeDirectionPitch = -directionPitch;
-      float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      float yaw = ClientAccess.mc().player.getYRot();
       Vec3 lookDirection = MathUtils.directionFromPitchYaw(negativeDirectionPitch, yaw);
       double horizontalSpeed = velocity.horizontalDistance();
       double horizontalLookLength = lookDirection.horizontalDistance();
@@ -421,13 +421,13 @@ public class ControlElytraFlyHandler extends ElytraFlyModeHandler {
          double accelerationZ = -lookDirection.z * climbAcceleration / horizontalLookLength;
          velocity = velocity.add(accelerationX, accelerationY, accelerationZ);
       }
-      LocalPlayer playerForVelocity = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForVelocity = ClientAccess.mc().player;
       double horizontalDrag = 0.99D;
       double verticalDrag = 0.98D;
       double depthDrag = 0.99D;
       Vec3 slowedVelocity = velocity.multiply(horizontalDrag, verticalDrag, depthDrag);
       playerForVelocity.setDeltaMovement(slowedVelocity);
-      this.savedVelocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
+      this.savedVelocity = ClientAccess.mc().player.getDeltaMovement();
    }
 
    public static void bindModuleReferences(ModuleRegistry registry) {

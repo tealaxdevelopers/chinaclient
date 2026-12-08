@@ -22,7 +22,7 @@ public final class LineTracerRenderer extends TracerRenderer {
    @Override
    public void render(PoseStack poseStack, float unusedTickDelta) {
       LineMeshRenderer.begin(poseStack, this.module.lineWidthSetting.getValue());
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Iterator players = level.players().iterator();
 
       while (players.hasNext()) {

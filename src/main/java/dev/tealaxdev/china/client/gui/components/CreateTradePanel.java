@@ -42,7 +42,7 @@ public class CreateTradePanel extends Panel implements ClientAccess {
          editorScreen.setParentScreen(
             this.managerScreen
          );
-         ClientAccess.cnclientMinecraft.setScreen(editorScreen);
+         ClientAccess.mc().setScreen(editorScreen);
       }
    }
 

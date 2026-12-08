@@ -51,9 +51,9 @@ public class HudAnchorGroup implements ClientAccess, GuiElement {
       return switch (verticalAlignment) {
          case TOP -> hud.getSafeY()
             + (horizontalAlignment == HudHorizontalAlignment.RIGHT ? hud.getEffectIconOffset() : 0.0F);
-         case BOTTOM -> ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+         case BOTTOM -> ClientAccess.mc().getWindow().getGuiScaledHeight()
             - height - this.getBottomMargin(horizontalAlignment == HudHorizontalAlignment.RIGHT);
-         case CENTER -> (ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight() - height) / 2.0F;
+         case CENTER -> (ClientAccess.mc().getWindow().getGuiScaledHeight() - height) / 2.0F;
          default -> throw new IllegalStateException("Unexpected value: " + verticalAlignment);
       };
    }
@@ -179,8 +179,8 @@ public class HudAnchorGroup implements ClientAccess, GuiElement {
    private float calculateX(float width, HudHorizontalAlignment horizontalAlignment) {
       return switch (horizontalAlignment) {
          case LEFT -> hud.getSafeX();
-         case RIGHT -> ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth() - width - hud.getSafeX();
-         case CENTER -> ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth() / 2.0F - width / 2.0F;
+         case RIGHT -> ClientAccess.mc().getWindow().getGuiScaledWidth() - width - hud.getSafeX();
+         case CENTER -> ClientAccess.mc().getWindow().getGuiScaledWidth() / 2.0F - width / 2.0F;
          default -> throw new IllegalStateException("Unexpected value: " + horizontalAlignment);
       };
    }

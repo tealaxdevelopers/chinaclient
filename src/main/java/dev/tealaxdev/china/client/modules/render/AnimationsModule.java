@@ -73,14 +73,14 @@ public class AnimationsModule extends Module {
    }
 
    public void resetCrystalModelVisibility() {
-      if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.level == null
-         || ClientAccess.cnclientMinecraft.getEntityRenderDispatcher() == null) {
+      if (ClientAccess.mc() == null || ClientAccess.mc().level == null
+         || ClientAccess.mc().getEntityRenderDispatcher() == null) {
          return; // config load runs before the client has a level/render dispatcher
       }
       EndCrystal crystal = new EndCrystal(
-         EntityType.END_CRYSTAL, ClientAccess.cnclientMinecraft.level
+         EntityType.END_CRYSTAL, ClientAccess.mc().level
       );
-      EntityRenderDispatcher dispatcherSnapshot = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
+      EntityRenderDispatcher dispatcherSnapshot = ClientAccess.mc().getEntityRenderDispatcher();
       EndCrystalRenderer renderer = (EndCrystalRenderer)dispatcherSnapshot.<EndCrystal>getRenderer(crystal);
       //#if MC_1_21_8
       try {
@@ -146,7 +146,7 @@ public class AnimationsModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 playerPosition = player.position();
       Boolean smoothCameraEnabled = this.smoothCameraSetting.getValue();
       // While riding, the camera follows the mount; smoothing towards the
@@ -192,19 +192,19 @@ public class AnimationsModule extends Module {
       if (!this.smoothCameraSetting.getValue()) {
          return;
       }
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       CameraType cameraType = options.getCameraType();
       if (!cameraType.isFirstPerson() || this.cameraPosition == null || this.previousCameraPosition == null) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.getAbilities().flying || player.isPassenger()) {
          return;
       }
       float partialTick = event.getPartialTick();
       Vec3 currentPosition = this.cameraPosition;
       Vec3 interpolatedPosition = this.previousCameraPosition.lerp(currentPosition, partialTick);
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       Camera camera = gameRenderer.getMainCamera();
       float currentEyeHeight = camera.eyeHeight;
       float previousEyeHeight = camera.eyeHeightOld;

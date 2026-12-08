@@ -131,7 +131,7 @@ public class LogoutSpotsModule extends Module {
    }
 
    private static boolean isNameListed(String playerName) {
-      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connection = ClientAccess.mc().player.connection;
       return connection.getOnlinePlayers().stream().noneMatch((Predicate<PlayerInfo>)playerInfo -> {
          PlayerInfo profileInfo = playerInfo;
          GameProfile profile = profileInfo.getProfile();
@@ -200,7 +200,7 @@ public class LogoutSpotsModule extends Module {
 
       Setting<PositionChoice> distancePositionOption = this.positionSetting;
       if (distancePositionOption.getValue() == LogoutSpotsModule.PositionChoice.DISTANCE) {
-         Vec3 capturedPlayerPosition = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 capturedPlayerPosition = ClientAccess.mc().player.position();
          Vec3 spotPosition = spot.position();
          double distance = capturedPlayerPosition.distanceTo(spotPosition);
          String distanceSeparator = " ";
@@ -250,7 +250,7 @@ public class LogoutSpotsModule extends Module {
 
    @EventHandler
    private void onClientLevelRemoveEntityEvent(ClientLevelRemoveEntityEvent event) {
-      ClientLevel capturedLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel capturedLevel = ClientAccess.mc().level;
       if (capturedLevel == null) {
          // Entity removal also fires while the level is being torn down.
          return;
@@ -359,7 +359,7 @@ public class LogoutSpotsModule extends Module {
                if (dimension == WorldUtils.getDimension()) {
                   AABB distanceBox = entry.getValue().boundingBox;
                   Vec3 capturedBoxCenter = distanceBox.getCenter();
-                  Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+                  Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
                   double distance = capturedBoxCenter.distanceTo(cameraPosition);
                   Float maximumDistance = this.distanceSetting.getValue();
                   if (distance > maximumDistance.floatValue()) {
@@ -404,7 +404,7 @@ public class LogoutSpotsModule extends Module {
                            );
                            RenderUtils modelRenderer = RenderUtils.INSTANCE;
 
-                           RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
+                           RenderBuffers renderBuffers = ClientAccess.mc().renderBuffers();
                            modelRenderer.renderEntity(
                               playerModel, 1.0F, poses, renderBuffers.bufferSource()
                            );
@@ -475,7 +475,7 @@ public class LogoutSpotsModule extends Module {
                            .replaceFirst("\u0001", Matcher.quoteReplacement(detailsText));
                      }
 
-                     GameRenderer tagGameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+                     GameRenderer tagGameRenderer = ClientAccess.mc().gameRenderer;
                      Camera tagCamera = tagGameRenderer.getMainCamera();
                      Vec3 capturedTagCameraPosition = tagCamera.position();
                      Setting<Float> textScaleOption = this.textScaleSetting;
@@ -565,10 +565,10 @@ public class LogoutSpotsModule extends Module {
          return null;
       }
 
-      LocalPlayer capturedPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer capturedPlayer = ClientAccess.mc().player;
 
       Vec3 eyePosition = capturedPlayer.getEyePosition(1.0F);
-      capturedPlayer = ClientAccess.cnclientMinecraft.player;
+      capturedPlayer = ClientAccess.mc().player;
       Vec3 rayOffset = (capturedPlayer.getViewVector(1.0F)).scale(100.0D);
       Vec3 rayEnd = eyePosition.add(rayOffset);
       synchronized (this.spotsByName) {
@@ -629,7 +629,7 @@ public class LogoutSpotsModule extends Module {
 
          while (entries.hasNext()) {
             net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Entry entry = (net.minecraft.network.protocol.game.ClientboundPlayerInfoUpdatePacket.Entry)entries.next();
-            ClientAccess.cnclientMinecraft.executeIfPossible((Runnable)() -> {
+            ClientAccess.mc().executeIfPossible((Runnable)() -> {
                GameProfile profile = entry.profile();
                String profileName;
                if (profile == null) {
@@ -671,7 +671,7 @@ public class LogoutSpotsModule extends Module {
    }
 
    public void executeWithSpotLock(Runnable action) {
-      ClientAccess.cnclientMinecraft.executeIfPossible((Runnable)() -> {
+      ClientAccess.mc().executeIfPossible((Runnable)() -> {
          synchronized (this.spotsByName) {
             action.run();
          }
@@ -798,7 +798,7 @@ public class LogoutSpotsModule extends Module {
             int totemPops = input.readInt();
             Vec3 position = new Vec3(input.readDouble(), input.readDouble(), input.readDouble());
             SidePlayer playerModel = new SidePlayer(
-               ClientAccess.cnclientMinecraft.level
+               ClientAccess.mc().level
             );
             playerModel.readSnapshot(input);
             playerModel.hurtTime = playerModel.deathTime = 0;

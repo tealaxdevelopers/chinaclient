@@ -99,7 +99,7 @@ public class LagOMeterModule extends HudWidgetModule {
       long clampedAgeMillis = Math.max(elapsedMillis, 0L);
       boolean remoteServerUnresponsive = false;
       if (clampedAgeMillis > 1000L) {
-         Minecraft client = ClientAccess.cnclientMinecraft;
+         Minecraft client = ClientAccess.mc();
          remoteServerUnresponsive = !client.isLocalServer();
       }
       if (!remoteServerUnresponsive && !this.isInHudEditor()) {

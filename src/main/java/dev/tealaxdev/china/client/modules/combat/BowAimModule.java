@@ -57,12 +57,12 @@ public class BowAimModule extends Module {
       int slot = 0;
 
       while (true) {
-         Inventory sizeInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+         Inventory sizeInventory = ClientAccess.mc().player.getInventory();
          if (slot >= sizeInventory.getContainerSize()) {
             return PotionUtils.MISSING_POTION;
          }
 
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot);
+         ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
          if (stack.getItem() instanceof ArrowItem) {
             return PotionUtils.getPotion(stack);
          }
@@ -72,7 +72,7 @@ public class BowAimModule extends Module {
    }
 
    private static float[] calculateBallisticRotations(Entity target, boolean predictMotion, float predictionTicks) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 targetPosition = target.position().add(0.0D, target.getBbHeight() / 2.0F + 0.1F, 0.0D);
       Vec3 eyePosition = player.getEyePosition();
       if (predictMotion) {
@@ -98,7 +98,7 @@ public class BowAimModule extends Module {
    @EventHandler
    private void onUseItemPacket(GameModeUseItemPacketEvent event) {
       ServerboundUseItemPacket packet = event.getPacket();
-      LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerSnapshot = ClientAccess.mc().player;
       InteractionHand packetHand = packet.getHand();
 
       ItemStack heldStack = playerSnapshot.getItemInHand(packetHand);
@@ -116,12 +116,12 @@ public class BowAimModule extends Module {
          return;
       }
 
-      Item mainHandItem = ClientAccess.cnclientMinecraft.player.getMainHandItem().getItem();
+      Item mainHandItem = ClientAccess.mc().player.getMainHandItem().getItem();
       boolean projectileWeapon = mainHandItem instanceof ProjectileWeaponItem;
 
-      boolean activeUse = ClientAccess.cnclientMinecraft.player.isUsingItem();
+      boolean activeUse = ClientAccess.mc().player.isUsingItem();
 
-      if (CrossbowItem.isCharged(ClientAccess.cnclientMinecraft.player.getMainHandItem())) {
+      if (CrossbowItem.isCharged(ClientAccess.mc().player.getMainHandItem())) {
          activeUse = true;
       }
 
@@ -131,10 +131,10 @@ public class BowAimModule extends Module {
 
       if (this.onlyChargedSetting.getValue()) {
          if (mainHandItem instanceof CrossbowItem) {
-            if (!CrossbowItem.isCharged(ClientAccess.cnclientMinecraft.player.getMainHandItem())) {
+            if (!CrossbowItem.isCharged(ClientAccess.mc().player.getMainHandItem())) {
                return;
             }
-         } else if (ClientAccess.cnclientMinecraft.player.getTicksUsingItem() < 20) {
+         } else if (ClientAccess.mc().player.getTicksUsingItem() < 20) {
             return;
          }
       }
@@ -183,7 +183,7 @@ public class BowAimModule extends Module {
          return;
       }
 
-      double targetDistance = target.position().distanceTo(ClientAccess.cnclientMinecraft.player.getEyePosition());
+      double targetDistance = target.position().distanceTo(ClientAccess.mc().player.getEyePosition());
 
       float distanceLeadTicks = (float)(targetDistance / 8.0D);
 
@@ -210,7 +210,7 @@ public class BowAimModule extends Module {
    }
 
    private static float getAngularDistance(Entity target) {
-      Vec3 pointSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 pointSnapshot = ClientAccess.mc().player.getEyePosition();
 
       AABB targetBounds = target.getBoundingBox();
 

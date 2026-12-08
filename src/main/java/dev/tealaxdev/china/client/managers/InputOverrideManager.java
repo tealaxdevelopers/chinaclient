@@ -70,10 +70,10 @@ public final class InputOverrideManager {
     }
 
     public Input getInput() {
-        if (ClientAccess.cnclientMinecraft.player == null) {
+        if (ClientAccess.mc().player == null) {
             throw new IllegalStateException("Player is null");
         }
-        return ClientAccess.cnclientMinecraft.player.input.keyPresses;
+        return ClientAccess.mc().player.input.keyPresses;
     }
 
     public void requestMovement(float forward, float sideways) {

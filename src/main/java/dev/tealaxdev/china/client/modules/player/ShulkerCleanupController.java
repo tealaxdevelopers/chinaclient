@@ -29,7 +29,7 @@ public class ShulkerCleanupController extends ChestStealerController {
          BlockEntity blockEntity = (BlockEntity)loadedEntity;
          if (blockEntity instanceof ShulkerBoxBlockEntity shulker) {
             if (shulker.getAnimationStatus() != AnimationStatus.CLOSED) {
-               Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+               Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
                Vec3 shulkerCenter = blockEntity.getBlockPos().getCenter();
                double distance = eyePosition.distanceTo(shulkerCenter);
                if (distance < nearestDistance) {
@@ -46,13 +46,13 @@ public class ShulkerCleanupController extends ChestStealerController {
    }
 
    public void tick() {
-      boolean shulkerScreenOpen = ClientAccess.cnclientMinecraft.screen instanceof ShulkerBoxScreen;
+      boolean shulkerScreenOpen = ClientAccess.mc().screen instanceof ShulkerBoxScreen;
       if (this.wasShulkerScreenOpen && !shulkerScreenOpen) {
          BlockPos position = this.findOpenShulkerToBreak();
          if (position != null) {
             Direction fallbackDirection = Direction.UP;
             Direction direction = (Direction)BlockInteractionUtils.getStrictDirectionsOrFallback(position, fallbackDirection).getFirst();
-            MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+            MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
             gameMode.startDestroyBlock(position, direction);
          }
       }

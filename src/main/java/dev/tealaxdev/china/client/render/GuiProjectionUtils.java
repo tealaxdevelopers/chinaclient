@@ -116,7 +116,7 @@ public final class GuiProjectionUtils implements ClientAccess {
 //#endif
          return;
       }
-      Window window = cnclientMinecraft.getWindow();
+      Window window = ClientAccess.mc().getWindow();
       float guiWidth = (float)window.getWidth() / (float)window.getGuiScale();
       float guiHeight = (float)window.getHeight() / (float)window.getGuiScale();
 //#if MC_1_21_11

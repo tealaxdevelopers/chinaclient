@@ -60,7 +60,7 @@ public class CrystalInteractionManager implements ClientAccess {
    }
 
    private boolean selectWeaknessWeapon() {
-      ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+      ItemStack heldStack = ClientAccess.mc().player.getMainHandItem();
       DataComponentType<?> toolComponent = DataComponents.TOOL;
 
       boolean holdingTool = heldStack.has(toolComponent);
@@ -68,7 +68,7 @@ public class CrystalInteractionManager implements ClientAccess {
       if (autoCrystal.weaknessSetting.getValue() == AutoCrystalWeaknessChoice.NONE) {
          return false;
       }
-      LocalPlayer weaknessPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer weaknessPlayer = ClientAccess.mc().player;
       Holder<MobEffect> weaknessEffect = MobEffects.WEAKNESS;
       if (!weaknessPlayer.hasEffect(weaknessEffect) || holdingTool) {
          return false;
@@ -105,16 +105,16 @@ public class CrystalInteractionManager implements ClientAccess {
       if (RotationManager.is2b2tMode()) {
          return;
       }
-      var eventLoop = ClientAccess.cnclientMinecraft;
+      var eventLoop = ClientAccess.mc();
       Runnable attackTask = () -> {
-         if (ClientAccess.cnclientMinecraft == null
-            || ClientAccess.cnclientMinecraft.level == null
-            || ClientAccess.cnclientMinecraft.player == null) {
+         if (ClientAccess.mc() == null
+            || ClientAccess.mc().level == null
+            || ClientAccess.mc().player == null) {
             return;
          }
-         Entity targetEntity = ClientAccess.cnclientMinecraft.level.getEntity(entityId);
+         Entity targetEntity = ClientAccess.mc().level.getEntity(entityId);
          if (targetEntity != null) {
-            ClientAccess.cnclientMinecraft.player.attack(targetEntity);
+            ClientAccess.mc().player.attack(targetEntity);
          }
       };
 
@@ -138,7 +138,7 @@ public class CrystalInteractionManager implements ClientAccess {
    }
 
    private void resetAttackCooldown(InteractionHand hand) {
-      ((PlayerState)ClientAccess.cnclientMinecraft.player).cnclient$resetLastAttackedServer();
+      ((PlayerState)ClientAccess.mc().player).cnclient$resetLastAttackedServer();
       if (hand != InteractionHand.MAIN_HAND) {
          return;
       }
@@ -156,7 +156,7 @@ public class CrystalInteractionManager implements ClientAccess {
          return;
       }
 
-      ClientAccess.cnclientMinecraft.player.resetOnlyAttackStrengthTicker();
+      ClientAccess.mc().player.resetOnlyAttackStrengthTicker();
       double randomFraction = Math.random();
 
       this.additionalCooldownMillis = (long)(
@@ -166,9 +166,9 @@ public class CrystalInteractionManager implements ClientAccess {
 
    public boolean attackEntity(int entityId, boolean instantAttack) {
       if (autoCrystal == null || swing == null
-         || ClientAccess.cnclientMinecraft == null
-         || ClientAccess.cnclientMinecraft.player == null
-         || ClientAccess.cnclientMinecraft.level == null) {
+         || ClientAccess.mc() == null
+         || ClientAccess.mc().player == null
+         || ClientAccess.mc().level == null) {
          return false;
       }
       if (!this.isInstantAttackEnabled() && instantAttack) {
@@ -181,7 +181,7 @@ public class CrystalInteractionManager implements ClientAccess {
 
       int previousSlot = InventoryUtils.getSelectedSlot();
 
-      Entity targetEntity = ClientAccess.cnclientMinecraft.level.getEntity(entityId);
+      Entity targetEntity = ClientAccess.mc().level.getEntity(entityId);
       boolean switchedForWeakness = false;
       if (targetEntity instanceof EndCrystal) {
          switchedForWeakness = this.selectWeaknessWeapon();
@@ -218,7 +218,7 @@ public class CrystalInteractionManager implements ClientAccess {
       Entity entity, boolean instantAttack
    ) {
       if (entity instanceof EndCrystal && !instantAttack) {
-         return ClientAccess.cnclientMinecraft.player.getOffhandItem().getItem() == Items.END_CRYSTAL ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+         return ClientAccess.mc().player.getOffhandItem().getItem() == Items.END_CRYSTAL ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
       } else {
          return InteractionHand.MAIN_HAND;
       }

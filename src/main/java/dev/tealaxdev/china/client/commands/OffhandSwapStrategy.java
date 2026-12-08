@@ -21,23 +21,23 @@ public class OffhandSwapStrategy implements ActionSwapStrategy {
 
    @Override
    public void apply(SwapSlots slots) {
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      int containerId = ClientAccess.mc().player.containerMenu.containerId;
 //#if MC_1_21_11
-      gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.cnclientMinecraft.player);
+      gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.mc().player);
 //#else
-      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
+      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.mc().player);
 //#endif
    }
 
    @Override
    public void undo(SwapSlots slots) {
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      int containerId = ClientAccess.mc().player.containerMenu.containerId;
 //#if MC_1_21_11
-      gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.cnclientMinecraft.player);
+      gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.mc().player);
 //#else
-      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.cnclientMinecraft.player);
+      gameMode.handleContainerInput(containerId, slots.sourceSlot(), 40, ContainerInput.SWAP, ClientAccess.mc().player);
 //#endif
    }
 

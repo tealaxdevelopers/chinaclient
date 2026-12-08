@@ -87,7 +87,7 @@ public class FastFallModule extends Module {
    }
 
    private boolean isUnsupportedAtEdge() {
-      AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB bounds = ClientAccess.mc().player.getBoundingBox();
       Vec3 center = bounds.getCenter();
       double minX = bounds.minX;
       double minZ = bounds.minZ;
@@ -102,12 +102,12 @@ public class FastFallModule extends Module {
       Iterator<Vec3> rayStarts = rayEnds.keySet().iterator();
       while (rayStarts.hasNext()) {
          Vec3 rayStart = rayStarts.next();
-         BlockHitResult hit = ClientAccess.cnclientMinecraft.level.clip(new ClipContext(
+         BlockHitResult hit = ClientAccess.mc().level.clip(new ClipContext(
                rayStart,
                rayEnds.get(rayStart),
                Block.COLLIDER,
                Fluid.NONE,
-               ClientAccess.cnclientMinecraft.player
+               ClientAccess.mc().player
             ));
          if (hit != null) {
             if (hit.getType() == Type.BLOCK) {
@@ -118,11 +118,11 @@ public class FastFallModule extends Module {
       if (!this.hasCollidableBlockAhead()) {
          return false;
       }
-      ClientLevel belowLevelSnapshot = ClientAccess.cnclientMinecraft.level;
-      double playerX = ClientAccess.cnclientMinecraft.player.getX();
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      ClientLevel belowLevelSnapshot = ClientAccess.mc().level;
+      double playerX = ClientAccess.mc().player.getX();
+      double playerY = ClientAccess.mc().player.getY();
       double belowPlayerY = playerY - 1.0D;
-      double belowZ = ClientAccess.cnclientMinecraft.player.getZ();
+      double belowZ = ClientAccess.mc().player.getZ();
       BlockPos belowPos = BlockPos.containing(playerX, belowPlayerY, belowZ);
       BlockState stateAtFeet = belowLevelSnapshot.getBlockState(belowPos);
       if (stateAtFeet != null) {
@@ -134,7 +134,7 @@ public class FastFallModule extends Module {
    }
 
    private boolean hasCollidableBlockAhead() {
-      Vec3 velocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
+      Vec3 velocity = ClientAccess.mc().player.getDeltaMovement();
       double xDirection = velocity.x;
       double zDirection = velocity.z;
       double absoluteZ = Math.abs(zDirection);
@@ -143,13 +143,13 @@ public class FastFallModule extends Module {
       double projectedAbsoluteX = Math.abs(xDirection);
       double originalAbsoluteZ = Math.abs(zDirection);
       zDirection = projectedAbsoluteX > originalAbsoluteZ ? 0.0 : Math.signum(zDirection);
-      double truncatedY = (int)ClientAccess.cnclientMinecraft.player.getY();
-      double fractionY = ClientAccess.cnclientMinecraft.player.getY() - truncatedY;
+      double truncatedY = (int)ClientAccess.mc().player.getY();
+      double fractionY = ClientAccess.mc().player.getY() - truncatedY;
       double scanY = truncatedY + Math.signum(fractionY);
-      ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
-      double aheadXSnapshot = ClientAccess.cnclientMinecraft.player.getX() + xDirection;
+      ClientLevel levelSnapshot = ClientAccess.mc().level;
+      double aheadXSnapshot = ClientAccess.mc().player.getX() + xDirection;
       double aheadYSnapshot = scanY - 1.0D;
-      double aheadZ = ClientAccess.cnclientMinecraft.player.getZ() + zDirection;
+      double aheadZ = ClientAccess.mc().player.getZ() + zDirection;
       BlockPos aheadPos = BlockPos.containing(aheadXSnapshot, aheadYSnapshot, aheadZ);
       BlockState aheadState = levelSnapshot.getBlockState(aheadPos);
       if (aheadState != null) {
@@ -167,16 +167,16 @@ public class FastFallModule extends Module {
             }
          }
       }
-      if (ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+      if (ClientAccess.mc().player.isShiftKeyDown()) {
          return false;
       }
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.mc().player.isFallFlying()) {
          return false;
       }
-      if (ClientAccess.cnclientMinecraft.player.isInWall()) {
+      if (ClientAccess.mc().player.isInWall()) {
          return false;
       }
-      if (PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
          if (this.stopInLiquidsSetting.getValue()) {
             return false;
          }
@@ -184,8 +184,8 @@ public class FastFallModule extends Module {
       if (!ClientContext.serverStateManager.getSetbackTimer().hasElapsed(500L)) {
          return false;
       }
-      ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
-      BlockPos feetPos = BlockPos.containing(ClientAccess.cnclientMinecraft.player.position());
+      ClientLevel levelSnapshot = ClientAccess.mc().level;
+      BlockPos feetPos = BlockPos.containing(ClientAccess.mc().player.position());
       BlockState feetState = levelSnapshot.getBlockState(feetPos);
       return !(feetState.getBlock() instanceof BedBlock);
    }
@@ -211,7 +211,7 @@ public class FastFallModule extends Module {
       this.collisionBlockYOffset = RaycastUtils.getCollisionBlockYOffset();
       this.groundDistance = RaycastUtils.getGroundDistance();
       HoleManager holeManagerSnapshot = ClientContext.holeManager;
-      BlockPos position = ClientAccess.cnclientMinecraft.player.blockPosition();
+      BlockPos position = ClientAccess.mc().player.blockPosition();
       int blocksBelow = (int)this.groundDistance;
       BlockPos targetPos = position.below(blocksBelow);
       this.holeBelow = holeManagerSnapshot.intersectsHole(
@@ -231,7 +231,7 @@ public class FastFallModule extends Module {
       }
       boolean strictGroundedFall = false;
       if (this.isStrictMode() && this.canFastFall() && this.isUnsupportedAtEdge()) {
-         strictGroundedFall = ClientAccess.cnclientMinecraft.player.onGround();
+         strictGroundedFall = ClientAccess.mc().player.onGround();
       }
       if (!strictGroundedFall) {
          if (!this.acceleratingFall || hasHoleSnapTarget) {
@@ -251,7 +251,7 @@ public class FastFallModule extends Module {
    @EventHandler
    private void onStepHeight(StepHeightEvent event) {
       if (event.getStage() == EventStage.Post) {
-         if (ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (ClientAccess.mc().player.onGround()) {
             double height = event.getHeight();
             if (height > 0.6D) {
                this.steppedThisTick = true;
@@ -281,10 +281,10 @@ public class FastFallModule extends Module {
          return;
       }
       this.acceleratingFall = false;
-      if (!((LocalPlayerAccessor)ClientAccess.cnclientMinecraft.player).lastOnGround()) {
+      if (!((LocalPlayerAccessor)ClientAccess.mc().player).lastOnGround()) {
          return;
       }
-      Vec3 currentVelocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
+      Vec3 currentVelocity = ClientAccess.mc().player.getDeltaMovement();
       if (!(currentVelocity.y() <= 0.0)) {
          return;
       }
@@ -294,18 +294,18 @@ public class FastFallModule extends Module {
       if (this.isStrictMode()) {
          return;
       }
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
-      AABB boundsSnapshot = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      double playerY = ClientAccess.mc().player.getY();
+      AABB boundsSnapshot = ClientAccess.mc().player.getBoundingBox();
       Float maximumHeight = this.heightSetting.getValue();
       double negativeHeight = -maximumHeight;
       AABB scanBounds = boundsSnapshot.expandTowards(0.0, negativeHeight, 0.0).setMaxY(playerY);
-      if (ClientAccess.cnclientMinecraft.level.noCollision(ClientAccess.cnclientMinecraft.player, scanBounds)
-         && !ClientAccess.cnclientMinecraft.level.containsAnyLiquid(scanBounds)) {
+      if (ClientAccess.mc().level.noCollision(ClientAccess.mc().player, scanBounds)
+         && !ClientAccess.mc().level.containsAnyLiquid(scanBounds)) {
          return;
       }
-      Iterable<VoxelShape> collisions = ClientAccess.cnclientMinecraft.level.getBlockCollisions(ClientAccess.cnclientMinecraft.player, scanBounds);
+      Iterable<VoxelShape> collisions = ClientAccess.mc().level.getBlockCollisions(ClientAccess.mc().player, scanBounds);
       AtomicReference<Double> highestCollisionY = new AtomicReference<>(
-         (double)ClientAccess.cnclientMinecraft.level.getMinY()
+         (double)ClientAccess.mc().level.getMinY()
       );
       collisions.forEach(shape -> {
          double previousHighestSnapshot = highestCollisionY.get();
@@ -315,25 +315,25 @@ public class FastFallModule extends Module {
          highestCollisionY.set(newHighestY);
       });
       double highestY = highestCollisionY.get();
-      if (!(highestY < ClientAccess.cnclientMinecraft.player.getY())) {
+      if (!(highestY < ClientAccess.mc().player.getY())) {
          return;
       }
       boolean limitDescent = true;
       double destinationY = highestCollisionY.get();
-      Vec3 velocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
-      double destinationXSnapshot = ClientAccess.cnclientMinecraft.player.getX();
-      double destinationZ = ClientAccess.cnclientMinecraft.player.getZ();
+      Vec3 velocity = ClientAccess.mc().player.getDeltaMovement();
+      double destinationXSnapshot = ClientAccess.mc().player.getX();
+      double destinationZ = ClientAccess.mc().player.getZ();
       BlockPos destinationPos = BlockPos.containing(destinationXSnapshot, destinationY, destinationZ);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Vec3i velocityOffset = new Vec3i((int)velocity.x, -1, (int)velocity.z);
       if (!level.isEmptyBlock(destinationPos.offset(velocityOffset))) {
          if (ClientContext.serverStateManager.getTeleportAckTimer().hasElapsed(25L)) {
             limitDescent = this.modeSetting.getValue() == FastFallModule.ModeChoice.PLAIN;
          }
       }
-      double dropDistance = ClientAccess.cnclientMinecraft.player.getY() - destinationY;
+      double dropDistance = ClientAccess.mc().player.getY() - destinationY;
       if (dropDistance > 2.0D || limitDescent) {
-         double limitY = ClientAccess.cnclientMinecraft.player.getY();
+         double limitY = ClientAccess.mc().player.getY();
          destinationY = limitY - 2.0D;
          this.acceleratingFall = true;
          Setting<ModeChoice> speedMode = this.modeSetting;
@@ -345,7 +345,7 @@ public class FastFallModule extends Module {
             selectedSpeed = 1.0F;
          }
          if (selectedSpeed != 0.0F) {
-            LocalPlayer velocityReceiver = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer velocityReceiver = ClientAccess.mc().player;
             double downwardSpeed = -selectedSpeed;
             Axis verticalAxis = Axis.Y;
             Vec3 acceleratedVelocity = velocity.with(verticalAxis, downwardSpeed);
@@ -353,9 +353,9 @@ public class FastFallModule extends Module {
          }
       }
       if (!limitDescent) {
-         LocalPlayer positionTarget = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer positionTarget = ClientAccess.mc().player;
          double positionXSnapshot = positionTarget.getX();
-         double positionZ = ClientAccess.cnclientMinecraft.player.getZ();
+         double positionZ = ClientAccess.mc().player.getZ();
          positionTarget.setPos(positionXSnapshot, destinationY, positionZ);
       }
       phaseModule.resetGroundedTicks();
@@ -376,14 +376,14 @@ public class FastFallModule extends Module {
          this.releaseStrictTimer();
          return;
       }
-      if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (!ClientAccess.mc().player.onGround()) {
          ElapsedTimer pulseTimerSnapshot = this.strictPulseTimer;
          if (pulseTimerSnapshot.hasElapsed(500L)) {
             this.strictTimerPulse = !this.strictTimerPulse;
             pulseTimerSnapshot = this.strictPulseTimer;
             pulseTimerSnapshot.reset();
          }
-         if (ClientAccess.cnclientMinecraft.player.getDeltaMovement().y < 0.0
+         if (ClientAccess.mc().player.getDeltaMovement().y < 0.0
             && this.strictTimerArmed
             && this.strictTimerPulse) {
             ClientContext.playerTickController.requestMultiplier(this, 2.0F);

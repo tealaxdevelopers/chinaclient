@@ -88,14 +88,14 @@ public class CoordLoggerModule extends Module {
    }
 
    private void saveCoordinates(String reason) {
-      if (!ClientAccess.cnclientMinecraft.isSameThread()) {
+      if (!ClientAccess.mc().isSameThread()) {
          String deferredReason = reason;
-         ClientAccess.cnclientMinecraft.execute(() -> this.saveCoordinates(deferredReason));
+         ClientAccess.mc().execute(() -> this.saveCoordinates(deferredReason));
          return;
       }
       if (this.coordinateText != null) {
          StringBuilder entry = new StringBuilder().append(this.coordinateText).append(" | ").append(reason);
-         KeyboardHandler keyboard = ClientAccess.cnclientMinecraft.keyboardHandler;
+         KeyboardHandler keyboard = ClientAccess.mc().keyboardHandler;
          String clipboardText = entry.toString();
          keyboard.setClipboard(clipboardText);
          Boolean writeFile = this.fileSetting.getValue();
@@ -116,7 +116,7 @@ public class CoordLoggerModule extends Module {
 
    @EventHandler
    private void onDisconnect(MinecraftDisconnectEvent event) {
-      if (ClientAccess.cnclientMinecraft.player != null) {
+      if (ClientAccess.mc().player != null) {
          Setting<Boolean> disconnectSettingSnapshot = this.disconnectSetting;
          Boolean saveOnDisconnect = disconnectSettingSnapshot.getValue();
          if (saveOnDisconnect) {
@@ -131,14 +131,14 @@ public class CoordLoggerModule extends Module {
    private void onPlayerTick(LocalPlayerTickEvent event) {
 
       Object[] formatArguments = new Object[4];
-      LocalPlayer xPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer xPlayer = ClientAccess.mc().player;
       int blockX = xPlayer.getBlockX();
       formatArguments[0] = blockX;
-      LocalPlayer yPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer yPlayer = ClientAccess.mc().player;
       int blockY = yPlayer.getBlockY();
       formatArguments[1] = blockY;
 
-      LocalPlayer zPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer zPlayer = ClientAccess.mc().player;
       int blockZ = zPlayer.getBlockZ();
       formatArguments[(2)] = blockZ;
 

@@ -111,7 +111,7 @@ public class SearchModule extends Module {
    private int maximumBuildHeight;
 
    private boolean shouldSearchEntity(Entity entity) {
-      if (entity == ClientAccess.cnclientMinecraft.player) {
+      if (entity == ClientAccess.mc().player) {
          return false;
       }
 
@@ -164,7 +164,7 @@ public class SearchModule extends Module {
          return new Color(64, 32, 96);
       }
 
-      ClientLevel colorLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel colorLevel = ClientAccess.mc().level;
       BlockPos colorPosition = BlockPos.ZERO;
       MapColor mapColor = state.getMapColor(colorLevel, colorPosition);
       Brightness brightness = Brightness.HIGH;
@@ -235,7 +235,7 @@ public class SearchModule extends Module {
    }
 
    private void detectExistingEntities() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (this.shouldSearchEntity(entity)) {
             this.alertPending = true;
@@ -248,7 +248,7 @@ public class SearchModule extends Module {
    public void onEnable() {
       this.alertPending = false;
       if (!this.isWorldUnavailable()) {
-         this.minimumBuildHeight = ClientAccess.cnclientMinecraft.level.getMinY();
+         this.minimumBuildHeight = ClientAccess.mc().level.getMinY();
          this.maximumBuildHeight = getMaximumBuildHeight();
       }
       this.chunkScanner.start();
@@ -306,7 +306,7 @@ public class SearchModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      this.minimumBuildHeight = ClientAccess.cnclientMinecraft.level.getMinY();
+      this.minimumBuildHeight = ClientAccess.mc().level.getMinY();
 
       this.maximumBuildHeight = getMaximumBuildHeight();
       Boolean soundEnabled = this.soundSetting.getValue();
@@ -336,7 +336,7 @@ public class SearchModule extends Module {
    }
 
    private void renderEntities(WorldRenderEvent event) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (!this.shouldSearchEntity(entity)) {
             continue;
@@ -419,7 +419,7 @@ public class SearchModule extends Module {
    }
 
    private boolean isOutsideRange(BlockPos position, float squaredRange) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 eyePosition = player.getEyePosition();
       double x = position.getX();
       double y = position.getY();
@@ -439,9 +439,9 @@ public class SearchModule extends Module {
          this.resetChunkScanner();
          // The packet handler is not guaranteed to run on the client thread,
          // so touch the level and the scanner from the main thread.
-         ClientAccess.cnclientMinecraft.execute(() -> {
+         ClientAccess.mc().execute(() -> {
             if (!this.isWorldUnavailable()) {
-               this.minimumBuildHeight = ClientAccess.cnclientMinecraft.level.getMinY();
+               this.minimumBuildHeight = ClientAccess.mc().level.getMinY();
                this.maximumBuildHeight = getMaximumBuildHeight();
             }
             this.scanBlocksIfWorldAvailable();
@@ -642,7 +642,7 @@ public class SearchModule extends Module {
          if (state.is(shulkerTag)) {
             selectedShape = Shapes.block();
          } else {
-            ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
+            ClientLevel shapeLevel = ClientAccess.mc().level;
             selectedShape = state.getShape(shapeLevel, position);
          }
 

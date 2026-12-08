@@ -67,7 +67,7 @@ public class InventoryModule extends HudWidgetModule {
 
    private Collection getSlotStacks() {
       ArrayList stacks = new ArrayList();
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return stacks;
       }
@@ -90,7 +90,7 @@ public class InventoryModule extends HudWidgetModule {
 
    private Collection getSelectedItemTotals() {
       HashMap itemStacks = new HashMap();
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return new ArrayList<>();
       }

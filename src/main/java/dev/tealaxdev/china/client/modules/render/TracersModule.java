@@ -63,13 +63,13 @@ public class TracersModule extends Module {
    private final MarkerTracerRenderer markerRenderer;
 
    public boolean shouldSkip(Player player) {
-      if (player == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (player == null || ClientAccess.mc().player == null) {
          return true;
       }
-      if (player == ClientAccess.cnclientMinecraft.player) {
+      if (player == ClientAccess.mc().player) {
          return true;
       }
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return true;
       }
@@ -117,7 +117,7 @@ public class TracersModule extends Module {
 
    @EventHandler
    private void onRenderMarkers(HudRenderEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return;
       }
       Setting<TracersModeChoice> mode = this.modeSetting;
@@ -131,7 +131,7 @@ public class TracersModule extends Module {
 
    @EventHandler(priority = -9999)
    private void onRenderLines(WorldRenderEvent.Main event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return;
       }
       Setting<TracersModeChoice> mode = this.modeSetting;
@@ -146,8 +146,8 @@ public class TracersModule extends Module {
    public Color getColor(Player player, Vec3 position) {
       Color color = this.colorSetting.getValue();
       boolean distanceColor = (this.distanceColorSetting.getValue());
-      if (distanceColor && ClientAccess.cnclientMinecraft.player != null) {
-         double distance = (ClientAccess.cnclientMinecraft.player.getEyePosition()).distanceTo(position);
+      if (distanceColor && ClientAccess.mc().player != null) {
+         double distance = (ClientAccess.mc().player.getEyePosition()).distanceTo(position);
 
          double distanceOffset = 8.0D;
 

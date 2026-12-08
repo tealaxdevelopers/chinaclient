@@ -58,16 +58,16 @@ public class PhaseESPModule extends Module {
       }
 
       AABB blockBounds = new AABB(position);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState shapeState = level.getBlockState(position);
-      ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel shapeLevel = ClientAccess.mc().level;
       VoxelShape collisionShape = shapeState.getCollisionShape(shapeLevel, position);
       if (!collisionShape.isEmpty()) {
          AABB localBounds = collisionShape.bounds();
          blockBounds = localBounds.move(position);
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       AABB playerBounds = player.getBoundingBox();
 
       AABB insetBounds = blockBounds.inflate(-0.05D);
@@ -75,7 +75,7 @@ public class PhaseESPModule extends Module {
    }
 
    private boolean isPhaseCandidate(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState state = level.getBlockState(position);
       Block block = state.getBlock();
       float explosionResistance = block.getExplosionResistance();
@@ -137,9 +137,9 @@ public class PhaseESPModule extends Module {
    }
 
    private AABB getBlockBounds(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState shapeState = level.getBlockState(position);
-      ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel shapeLevel = ClientAccess.mc().level;
       VoxelShape shape = shapeState.getShape(shapeLevel, position);
       if (shape.isEmpty()) {
          shape = Shapes.box(0.0D, 0.0D, 0.0D, 1.0D, 1.0D, 1.0D);
@@ -166,14 +166,14 @@ public class PhaseESPModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return;
       }
 
       this.removeExpiredPositions();
-      double playerMinY = ClientAccess.cnclientMinecraft.player.getBoundingBox().minY;
+      double playerMinY = ClientAccess.mc().player.getBoundingBox().minY;
       float roundedPlayerY = (float)Math.round(playerMinY);
-      AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
       AABB minimumYBounds = playerBounds.setMinY(roundedPlayerY);
       AABB flatBounds = minimumYBounds.setMaxY(roundedPlayerY);
       AABB searchBounds = flatBounds.inflate(0.01D, 0.0D, 0.01D);

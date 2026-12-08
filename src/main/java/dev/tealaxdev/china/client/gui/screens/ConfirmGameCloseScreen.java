@@ -20,16 +20,16 @@ public class ConfirmGameCloseScreen extends ConfirmScreen {
    private static final class CloseConfirmationHandler implements BooleanConsumer, ClientAccess {
       @Override
       public void accept(boolean confirmed) {
-         if (!((MinecraftAccessor)ClientAccess.cnclientMinecraft).cnclient$isDisconnecting()) {
-            Minecraft client = ClientAccess.cnclientMinecraft;
+         if (!((MinecraftAccessor)ClientAccess.mc()).cnclient$isDisconnecting()) {
+            Minecraft client = ClientAccess.mc();
             client.setScreen(null);
          }
 
          if (confirmed) {
-            Minecraft client = ClientAccess.cnclientMinecraft;
+            Minecraft client = ClientAccess.mc();
             client.destroy();
          } else {
-            Minecraft client = ClientAccess.cnclientMinecraft;
+            Minecraft client = ClientAccess.mc();
             long windowHandle = (client.getWindow()).handle();
             GLFW.glfwSetWindowShouldClose(windowHandle, false);
          }

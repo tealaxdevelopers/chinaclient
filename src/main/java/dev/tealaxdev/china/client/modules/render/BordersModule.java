@@ -32,7 +32,7 @@ public class BordersModule extends Module {
 
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return;
       }
 
@@ -71,14 +71,14 @@ public class BordersModule extends Module {
    }
 
    private Region createChunkRegion() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       ChunkPos chunk = player.chunkPosition();
       return new BordersModule.Region(chunk.getMiddleBlockX(), chunk.getMiddleBlockZ(), getChunkRegionSize());
    }
 
    private Region createMapRegion() {
       int mapSize = 128 * (1 << this.mapSizeSetting.getValue());
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       int mapColumn = Mth.floor((player.getBlockX() + 64.0D) / mapSize);
       int mapRow = Mth.floor((player.getBlockZ() + 64.0D) / mapSize);
       int centerX = mapColumn * mapSize + mapSize / 2 - 64;
@@ -97,7 +97,7 @@ public class BordersModule extends Module {
       ) {
          double renderY = level;
          if (level == -1) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             float partialTick = RenderUtils.getPartialTick();
             renderY = player.getPosition(partialTick).y;
          }

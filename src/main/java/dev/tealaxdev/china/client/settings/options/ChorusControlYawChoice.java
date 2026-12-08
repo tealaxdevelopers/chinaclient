@@ -25,7 +25,7 @@ public enum ChorusControlYawChoice implements ClientAccess, NamedEntry {
 
    public float resolveYaw(Vec3 destination, Vec3 eyePosition) {
       if (this == KEEP) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          return player.getYRot();
       }
 

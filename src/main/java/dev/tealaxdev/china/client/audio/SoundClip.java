@@ -22,7 +22,7 @@ public class SoundClip implements ClientAccess {
 
    public void playAt(Vec3 position, float volume) {
       if (this.soundBytes == null) return;
-      var minecraft = ClientAccess.cnclientMinecraft;
+      var minecraft = ClientAccess.mc();
       minecraft.execute(() -> {
          if (minecraft.getSoundManager() == null || position != null && minecraft.level == null) return;
          try {

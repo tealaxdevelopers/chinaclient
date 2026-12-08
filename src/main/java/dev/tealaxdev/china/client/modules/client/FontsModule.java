@@ -170,7 +170,7 @@ public class FontsModule extends Module {
          module.validateFont(true);
       }
 
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       Window window = minecraft.getWindow();
       if (window == null) {
          return;
@@ -297,7 +297,7 @@ public class FontsModule extends Module {
 
       @Override
       public void render(PoseStack poseStack) {
-         float chatScale = ((Double)ClientAccess.cnclientMinecraft.options.chatScale().get()).floatValue();
+         float chatScale = ((Double)ClientAccess.mc().options.chatScale().get()).floatValue();
          if (chatScale <= 0.0F) {
             chatScale = 0.01F;
          }

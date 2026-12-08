@@ -57,7 +57,7 @@ public record CrystalTargetDamage(
             continue;
          }
 
-         if (ClientContext.socialRegistry.isFriendEntity(candidate) && candidate != ClientAccess.cnclientMinecraft.player) {
+         if (ClientContext.socialRegistry.isFriendEntity(candidate) && candidate != ClientAccess.mc().player) {
             if (module.antiFriendKillSetting.getValue() && damage > EntityUtils.getHealthWithAbsorption(candidate)) {
                return null;
             }

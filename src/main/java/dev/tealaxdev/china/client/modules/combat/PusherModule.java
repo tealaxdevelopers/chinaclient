@@ -96,7 +96,7 @@ public class PusherModule extends Module {
          useTorch = true;
       }
 
-      int originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int originalSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       if (powerSlot.isFound()) {
          PusherModule.PowerPlacement placement = null;
          Plane horizontalPlane = Plane.HORIZONTAL;
@@ -130,7 +130,7 @@ public class PusherModule extends Module {
             }
 
             if (!powerSlot.hotbar() && powerSlot.hand() == InteractionHand.MAIN_HAND
-               && ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+               && ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) {
                return;
             }
             InventoryUtils.swapTo(powerSlot);
@@ -168,7 +168,7 @@ public class PusherModule extends Module {
             stack -> stack.is(Items.PISTON) || stack.is(Items.STICKY_PISTON), this.isAlternativeAllowed()
          );
 
-         int originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+         int originalSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
          if (pistonSlot.isFound()) {
             PusherModule.PistonPlacement placement = null;
             Plane horizontalPlane = Plane.HORIZONTAL;
@@ -203,7 +203,7 @@ public class PusherModule extends Module {
                rotationSnapshot.requestRotation(RotationManager.getRotationsToPosition(hitPointSnapshot), 500);
 
                if (!pistonSlot.hotbar() && pistonSlot.hand() == InteractionHand.MAIN_HAND
-                  && ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+                  && ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) {
                   return;
                }
                InventoryUtils.swapTo(pistonSlot);
@@ -271,7 +271,7 @@ public class PusherModule extends Module {
    private boolean isInvalidPistonPosition(
       LivingEntity target, BlockPos position, Direction direction
    ) {
-      Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
 
       Vec3 center = position.getCenter();
       double distance = eyeSnapshot.distanceTo(center);
@@ -291,7 +291,7 @@ public class PusherModule extends Module {
          }
       }
 
-      ClientLevel belowLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+      ClientLevel belowLevelSnapshot = ClientAccess.mc().level;
       BlockPos belowPosition = destination.below();
 
       BlockState belowState = belowLevelSnapshot.getBlockState(belowPosition);
@@ -301,7 +301,7 @@ public class PusherModule extends Module {
          return true;
       }
 
-      BlockState destinationState = ClientAccess.cnclientMinecraft.level.getBlockState(destination);
+      BlockState destinationState = ClientAccess.mc().level.getBlockState(destination);
       return !destinationState.canBeReplaced();
    }
 
@@ -327,7 +327,7 @@ public class PusherModule extends Module {
             }
 
             if (!this.rotateSetting.getValue()) {
-               Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+               Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
                Direction fallbackDirectionSnapshot = facing.getOpposite();
 
                Vec3 fallbackPoint = eyeSnapshot.relative(fallbackDirectionSnapshot, 1.0D);
@@ -347,7 +347,7 @@ public class PusherModule extends Module {
       if (this.airPlaceSetting.getValue()) {
          // No support face to click: place the piston in the air and aim so the
          // piston's facing ends up pushing the target.
-         Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
          Vec3 aimPoint = eyeSnapshot.relative(facing.getOpposite(), 1.0D);
          return new PusherModule.PistonPlacement(null, position, aimPoint);
       }
@@ -362,7 +362,7 @@ public class PusherModule extends Module {
       for (Direction direction : Direction.values()) {
          BlockPos position = pistonPosition.relative(direction);
 
-         BlockState stateSnapshot = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+         BlockState stateSnapshot = ClientAccess.mc().level.getBlockState(position);
          Block redstoneBlock = Blocks.REDSTONE_BLOCK;
 
          if (stateSnapshot.is(redstoneBlock)) {
@@ -386,7 +386,7 @@ public class PusherModule extends Module {
    }
 
    private Direction getPistonFacing(BlockPos position) {
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      BlockState state = ClientAccess.mc().level.getBlockState(position);
 
       if (state.getBlock() instanceof PistonBaseBlock) {
          EnumProperty facingProperty = DirectionalBlock.FACING;
@@ -398,7 +398,7 @@ public class PusherModule extends Module {
 
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return;
       }
       MultiTaskModule mt = getMultiTask();
@@ -409,11 +409,11 @@ public class PusherModule extends Module {
          if (this.target != null) {
             if (this.autoDisableSetting.getValue()) {
                boolean pistonOverlap = BlockPos.betweenClosedStream(this.target.getBoundingBox()).anyMatch(position -> {
-                  BlockState stateSnapshot = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+                  BlockState stateSnapshot = ClientAccess.mc().level.getBlockState(position);
                   Block pistonHead = Blocks.PISTON_HEAD;
 
                   if (!stateSnapshot.is(pistonHead)) {
-                     stateSnapshot = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+                     stateSnapshot = ClientAccess.mc().level.getBlockState(position);
                      Block pistonBlock = Blocks.PISTON;
                      if (!stateSnapshot.is(pistonBlock)) {
                         return false;

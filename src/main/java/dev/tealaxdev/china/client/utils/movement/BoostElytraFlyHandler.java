@@ -40,12 +40,12 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
    private float computeMovementYaw() {
       if (MovementPhysics.isLocalPlayerMoving()) {
          if (this.module.responsiveSetting.getValue()) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             float yaw = player.getYRot();
             return MovementPhysics.getMovementYaw(yaw);
          }
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player.getYRot();
    }
 
@@ -83,26 +83,26 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
    @Override
    public void handlePrePlayerTick(LocalPlayerPreTickEvent event) {
       if (this.module.autoJumpSetting.getValue()) {
-         if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+         if (ClientAccess.mc().player.isFallFlying()) {
             ClientContext.inputOverrides.requestJump(true);
          }
       }
       this.movementYaw = this.computeMovementYaw();
       this.boostPitchInitialized = false;
-      LocalPlayer motionPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer motionPlayer = ClientAccess.mc().player;
       if (!PlayerStateUtils.isInWater(motionPlayer)) {
          if (antiCheatModule != null && antiCheatModule.is2b2tEnabled()) {
-            if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+            if (ClientAccess.mc().player.isUsingItem()) {
                return;
             }
          }
-         Input input = ClientAccess.cnclientMinecraft.player.input.keyPresses;
+         Input input = ClientAccess.mc().player.input.keyPresses;
          boolean takeoffRequested = input.jump()
             && this.module.takeoffSetting.getValue() != ElytraFlyModule.TakeoffChoice.NONE;
          if (this.module.takeoffSetting.getValue() == ElytraFlyModule.TakeoffChoice.STRICT) {
             boolean strictTakeoffRequested;
-            if (!ClientAccess.cnclientMinecraft.player.onGround()) {
-               Vec3 velocity = ClientAccess.cnclientMinecraft.player.getDeltaMovement();
+            if (!ClientAccess.mc().player.onGround()) {
+               Vec3 velocity = ClientAccess.mc().player.getDeltaMovement();
                double verticalSpeed = velocity.y();
                strictTakeoffRequested = verticalSpeed < 0.1D;
             } else {
@@ -114,7 +114,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
             TickRateController tickRateController = ClientContext.tickRateController;
             tickRateController.releaseMultiplier(moduleForTickRate);
          }
-         if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+         if (ClientAccess.mc().player.isFallFlying()) {
             this.takeoffGraceTimer.reset();
          }
          takeoffWindow: {
@@ -123,11 +123,11 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
                   break takeoffWindow;
                }
             }
-            if (!ClientAccess.cnclientMinecraft.player.isFallFlying()) {
-               if (!EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)) {
+            if (!ClientAccess.mc().player.isFallFlying()) {
+               if (!EntityUtils.hasCollisionBelow(ClientAccess.mc().player)) {
                   if (this.module.isElytraEquipped()) {
                      PacketSender.sendStartFallFlying();
-                     ClientAccess.cnclientMinecraft.player.startFallFlying();
+                     ClientAccess.mc().player.startFallFlying();
                   }
                }
             }
@@ -157,7 +157,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
             }
             if (!this.boostPitchInitialized) {
                if (this.module.inLavaSetting.getValue()) {
-                  if (ClientAccess.cnclientMinecraft.player.isInLava()) {
+                  if (ClientAccess.mc().player.isInLava()) {
                      float lavaBoostScale = 0.2F;
                      Float configuredSpeed = this.module.speedSetting.getValue();
                      boostMagnitude = lavaBoostScale * configuredSpeed;
@@ -169,15 +169,15 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
                         break forwardBoost;
                      }
                   } else {
-                     if (ClientAccess.cnclientMinecraft.options.keyUp.isDown()) {
+                     if (ClientAccess.mc().options.keyUp.isDown()) {
                         break forwardBoost;
                      }
                      if (this.module.alwaysSetting.getValue()) {
                         break forwardBoost;
                      }
                   }
-                  if (ClientAccess.cnclientMinecraft.options.keyDown.isDown()) {
-                     motionPlayer = ClientAccess.cnclientMinecraft.player;
+                  if (ClientAccess.mc().options.keyDown.isDown()) {
+                     motionPlayer = ClientAccess.mc().player;
                      double backwardYawForSine = movementYawRadians;
                      double backwardX = Mth.sin(backwardYawForSine) * boostMagnitude;
                      double backwardYawForCosine = movementYawRadians;
@@ -187,7 +187,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
                   }
                   return;
                }
-               motionPlayer = ClientAccess.cnclientMinecraft.player;
+               motionPlayer = ClientAccess.mc().player;
                double forwardYawForSine = movementYawRadians;
                double forwardX = Mth.sin(forwardYawForSine) * -boostMagnitude;
                double forwardYawForCosine = movementYawRadians;
@@ -215,7 +215,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
 
    private boolean isEarlyNcpBoost() {
       if (this.module.nCPBoostSetting.getValue()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return false;
          }
@@ -241,23 +241,23 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
          RotationManager rotationForMovement = ClientContext.rotationManager;
          float[] movementRotation = new float[2];
          movementRotation[0] = this.movementYaw;
-         LocalPlayer playerForMovementPitch = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForMovementPitch = ClientAccess.mc().player;
          movementRotation[1] = playerForMovementPitch.getXRot();
          rotationForMovement.requestRotation(movementRotation, 10000, true);
          ClientContext.rotationManager.forceRotationOverride();
       }
       if (!RotationManager.isMovementSyncEnabled()) {
-         this.targetPitch = ClientAccess.cnclientMinecraft.player.getXRot();
+         this.targetPitch = ClientAccess.mc().player.getXRot();
       } else {
          float previousTargetPitch = this.targetPitch;
-         LocalPlayer playerForPitchDifference = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForPitchDifference = ClientAccess.mc().player;
          float pitchDifference = previousTargetPitch - playerForPitchDifference.getXRot();
          float absolutePitchDifference = Math.abs(pitchDifference);
          if (absolutePitchDifference < 15.0F) {
-            this.targetPitch = ClientAccess.cnclientMinecraft.player.getXRot();
+            this.targetPitch = ClientAccess.mc().player.getXRot();
          } else {
             float targetPitchForDirection = this.targetPitch;
-            LocalPlayer playerForPitchDirection = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForPitchDirection = ClientAccess.mc().player;
             if (targetPitchForDirection > playerForPitchDirection.getXRot()) {
                float targetBeforeDecrease = this.targetPitch;
                this.targetPitch = targetBeforeDecrease - 10.0F;
@@ -269,7 +269,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
       }
       if (this.module.responsiveSetting.getValue()) {
          float desiredPitch = this.targetPitch + pitchJitter;
-         if (ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
+         if (ClientAccess.mc().player.input.keyPresses.jump()) {
             float jumpPitch;
             if (RotationManager.isMovementSyncEnabled()) {
                jumpPitch = -45.0F;
@@ -278,7 +278,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
             }
             desiredPitch = jumpPitch + pitchJitter;
          } else {
-            if (ClientAccess.cnclientMinecraft.player.input.keyPresses.shift()) {
+            if (ClientAccess.mc().player.input.keyPresses.shift()) {
                desiredPitch = 60.0F + pitchJitter;
             }
          }
@@ -287,7 +287,7 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
             (float)(-NINETY_DEGREES),
             (float)NINETY_DEGREES
          );
-         if (ClientAccess.cnclientMinecraft.player.getXRot() != desiredPitch) {
+         if (ClientAccess.mc().player.getXRot() != desiredPitch) {
             RotationManager rotationForPitch = ClientContext.rotationManager;
             float[] pitchRotation = new float[2];
             pitchRotation[0] = this.movementYaw;
@@ -300,9 +300,9 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
       boostWindow: {
          if (this.targetPitch < 0.0F) {
             if (this.module.nCPBoostSetting.getValue()) {
-               int flightTicks = ClientAccess.cnclientMinecraft.player.getFallFlyingTicks();
+               int flightTicks = ClientAccess.mc().player.getFallFlyingTicks();
                if (this.module.isDurabilityBypassActive()) {
-                  flightTicks = ClientAccess.cnclientMinecraft.player.tickCount;
+                  flightTicks = ClientAccess.mc().player.tickCount;
                }
                int boostPhase = flightTicks % 6;
                if (boostPhase > 2) {

@@ -60,7 +60,7 @@ public class InventoryTransferAnimation implements ClientAccess {
       graphics.item(renderedStack, drawX, drawY);
 //#endif
       ItemStack decoratedStack = this.stack;
-      Font font = ClientAccess.cnclientMinecraft.font;
+      Font font = ClientAccess.mc().font;
 //#if MC_1_21_11
       graphics.renderItemDecorations(font, decoratedStack, drawX, drawY);
 //#else

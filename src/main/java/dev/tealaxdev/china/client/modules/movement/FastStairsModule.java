@@ -44,13 +44,13 @@ public class FastStairsModule extends Module {
    @EventHandler
    public void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
       this.capturedSpeed = (float)ClientContext.movementSpeedTracker.getCurrentSpeed();
-      double previousY = ClientAccess.cnclientMinecraft.player.yo;
-      this.roseSincePreviousTick = previousY < ClientAccess.cnclientMinecraft.player.getY();
+      double previousY = ClientAccess.mc().player.yo;
+      this.roseSincePreviousTick = previousY < ClientAccess.mc().player.getY();
    }
 
    @EventHandler
    public void onLocalPlayerPreTickEvent(LocalPlayerPreTickEvent event) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       AABB feetBounds = player.getBoundingBox().move(0.0, -0.1D, 0.0);
       if (BlockPos.betweenClosedStream(feetBounds).noneMatch(pos -> WorldUtils.getBlock(pos) instanceof StairBlock)) {
          return;

@@ -25,7 +25,7 @@ public final class PitchCommand extends Command {
       RelativeFloatArgument argumentType = RelativeFloatArgument.relativeFloatArg();
       RequiredArgumentBuilder argumentBuilder = Command.argument(rotationArgumentName, argumentType);
       com.mojang.brigadier.Command<Object> rotationAction = commandContext -> {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             return 0;
          }

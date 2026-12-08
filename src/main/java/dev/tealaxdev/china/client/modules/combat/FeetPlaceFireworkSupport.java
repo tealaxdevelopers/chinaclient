@@ -86,10 +86,10 @@ public final class FeetPlaceFireworkSupport implements ClientAccess {
    }
 
    void processFireworks(boolean airPlace, boolean raytrace) {
-      if (!ClientAccess.cnclientMinecraft.player.isSpectator()) {
-         if (ClientAccess.cnclientMinecraft.player.isAlive()) {
-            if (!ClientAccess.cnclientMinecraft.player.isHandsBusy()) {
-               if (!ClientAccess.cnclientMinecraft.player.isSleeping()) {
+      if (!ClientAccess.mc().player.isSpectator()) {
+         if (ClientAccess.mc().player.isAlive()) {
+            if (!ClientAccess.mc().player.isHandsBusy()) {
+               if (!ClientAccess.mc().player.isSleeping()) {
                   long now = System.currentTimeMillis();
 
                   long historyPruneTime = now;
@@ -149,11 +149,11 @@ public final class FeetPlaceFireworkSupport implements ClientAccess {
    }
 
    private BlockPos selectFireworkPosition() {
-      Stream openPositionStream = PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.cnclientMinecraft.player)
+      Stream openPositionStream = PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.mc().player)
          .stream().filter((Predicate<BlockPos>)WorldUtils::isAir);
       Set openPositions = (Set)openPositionStream.collect(Collectors.toSet());
 
-      Set occupiedPositions = PlayerStateUtils.getSurroundPositions((net.minecraft.world.entity.LivingEntity)(ClientAccess.cnclientMinecraft.player));
+      Set occupiedPositions = PlayerStateUtils.getSurroundPositions((net.minecraft.world.entity.LivingEntity)(ClientAccess.mc().player));
 
       Set fireworkPositions = EntityUtils.getFireworkPositions();
       long now = System.currentTimeMillis();
@@ -240,7 +240,7 @@ public final class FeetPlaceFireworkSupport implements ClientAccess {
             double capturedItemY = itemY;
 
             BlockPos position = BlockPos.containing(itemX, capturedItemY, itemZ);
-            ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+            ClientAccess.mc().execute((Runnable)() -> {
                Deque spawnTimes = (Deque)this.itemSpawnTimes.computeIfAbsent(
                   position, (Function<BlockPos, Deque>) unused -> new ArrayDeque()
                );
@@ -260,9 +260,9 @@ public final class FeetPlaceFireworkSupport implements ClientAccess {
    }
 
    private boolean hasCoveredAirBlock(BlockPos position) {
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      BlockState state = ClientAccess.mc().level.getBlockState(position);
       if (state.canBeReplaced()) {
-         ClientLevel aboveLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel aboveLevel = ClientAccess.mc().level;
          BlockPos abovePosition = position.above();
          BlockState aboveState = aboveLevel.getBlockState(abovePosition);
          if (!aboveState.canBeReplaced()) {

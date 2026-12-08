@@ -21,10 +21,10 @@ public final class StrictStrafeSpeedHandler extends SpeedModeHandler {
    @Override
    public void onRotationUpdate() {
       if (this.shouldPauseStrictStrafe() || !MovementPhysics.isLocalPlayerMoving()
-         || !ClientAccess.cnclientMinecraft.player.verticalCollisionBelow) {
+         || !ClientAccess.mc().player.verticalCollisionBelow) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       double[] motion = MovementPhysics.getHorizontalMotion(player.getYRot(), player.input, 1.0D);
       float movementYaw = (float)(Math.toDegrees(Math.atan2(motion[1], motion[0])) - MathConstants.NINETY_DEGREES);
       float radians = (float)Math.toRadians((double)movementYaw);
@@ -64,7 +64,7 @@ public final class StrictStrafeSpeedHandler extends SpeedModeHandler {
    }
 
    private boolean shouldPauseStrictStrafe() {
-      var player = ClientAccess.cnclientMinecraft.player;
+      var player = ClientAccess.mc().player;
       if (player == null) return true;
       return this.speedModule.shouldPauseInBlocks() || this.speedModule.shouldPauseInLiquid()
          || PlayerStateUtils.isHungerLimited() || player.isFallFlying()

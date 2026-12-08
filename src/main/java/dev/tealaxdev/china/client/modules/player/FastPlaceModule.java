@@ -74,8 +74,8 @@ public class FastPlaceModule extends Module {
 
    @EventHandler
    private void onAutoPlaceTick(LocalPlayerPreTickEvent event) {
-      MinecraftAccessor accessor = (MinecraftAccessor)ClientAccess.cnclientMinecraft;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      MinecraftAccessor accessor = (MinecraftAccessor)ClientAccess.mc();
+      LocalPlayer player = ClientAccess.mc().player;
       ItemStack foodStack = player.getMainHandItem();
       DataComponentType<?> foodComponent = DataComponents.FOOD;
       if (!foodStack.has(foodComponent)) {
@@ -88,12 +88,12 @@ public class FastPlaceModule extends Module {
    @EventHandler
    private void onDelayTick(LocalPlayerTickEvent event) {
       if (!this.isWorldUnavailable()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          ItemStack stack = player.getMainHandItem();
          Item item = stack.getItem();
          if (this.shouldUseFastDelay(stack, item)) {
-            MinecraftAccessor accessor = (MinecraftAccessor)ClientAccess.cnclientMinecraft;
-            int cooldown = ((MinecraftAccessor)ClientAccess.cnclientMinecraft)
+            MinecraftAccessor accessor = (MinecraftAccessor)ClientAccess.mc();
+            int cooldown = ((MinecraftAccessor)ClientAccess.mc())
                .getItemUseCooldown();
             int delayTicks = this.delaySetting.getValue();
             int currentCooldown = cooldown;
@@ -107,10 +107,10 @@ public class FastPlaceModule extends Module {
       PacketEvent.Send event
    ) {
       if (event.getPacket() instanceof ServerboundUseItemOnPacket useItemPacket) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          InteractionHand hand = useItemPacket.getHand();
          if (player.getItemInHand(hand).getItem() instanceof BlockItem) {
-            var eventLoop = ClientAccess.cnclientMinecraft;
+            var eventLoop = ClientAccess.mc();
             Runnable task = this::selectRandomBlock;
             eventLoop.execute(task);
          }
@@ -144,7 +144,7 @@ public class FastPlaceModule extends Module {
    @EventHandler
    private void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
       if (!this.redirectingEnderChestUse) {
-         LocalPlayer playerForSneaking = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForSneaking = ClientAccess.mc().player;
          if (!playerForSneaking.isShiftKeyDown()) {
             BlockHitResult hit = event.getHitResult();
             Boolean enderChestsEnabled = this.enderChestsSetting.getValue();
@@ -155,13 +155,13 @@ public class FastPlaceModule extends Module {
                }
             }
 
-            LocalPlayer playerForHeldItem = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForHeldItem = ClientAccess.mc().player;
             Item enderChestItem = Items.ENDER_CHEST;
             if (!playerForHeldItem.isHolding(enderChestItem)) {
                return;
             }
 
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            ClientLevel level = ClientAccess.mc().level;
             BlockPos statePosition = hit.getBlockPos();
             BlockState blockState = level.getBlockState(statePosition);
             Block enderChestBlock = Blocks.ENDER_CHEST;
@@ -190,7 +190,7 @@ public class FastPlaceModule extends Module {
             Vec3 hitPosition = center.relative(oppositeDirection, halfBlock);
             Direction directionForRedirectedHit = supportDirection;
             BlockHitResult redirectedHit = new BlockHitResult(hitPosition, directionForRedirectedHit.getOpposite(), supportPosition, false);
-            ItemStack offhand = ClientAccess.cnclientMinecraft.player.getOffhandItem();
+            ItemStack offhand = ClientAccess.mc().player.getOffhandItem();
             Item offhandEnderChest = Items.ENDER_CHEST;
             InteractionHand hand = offhand.is(offhandEnderChest) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
 
@@ -199,15 +199,15 @@ public class FastPlaceModule extends Module {
                   Vec3 rotationTarget = hitPosition;
                   float[] rotations = RotationManager.getRotationsToPosition(
                      rotationTarget);
-                  int tickCount = ClientAccess.cnclientMinecraft.player.tickCount;
+                  int tickCount = ClientAccess.mc().player.tickCount;
 
                   float yawOffset = (
                         (tickCount % (6)) - (3)
                      )
                      * AntiCheatModule.ROTATION_JITTER_STEP;
-                  double playerX = ClientAccess.cnclientMinecraft.player.getX();
-                  double playerY = ClientAccess.cnclientMinecraft.player.getY();
-                  double playerZ = ClientAccess.cnclientMinecraft.player.getZ();
+                  double playerX = ClientAccess.mc().player.getX();
+                  double playerY = ClientAccess.mc().player.getY();
+                  double playerZ = ClientAccess.mc().player.getZ();
                   float yaw = rotations[0] + yawOffset;
                   float pitch = rotations[1];
                   boolean packetOnGround = ClientContext.playerStateTracker.isPacketOnGround();
@@ -216,8 +216,8 @@ public class FastPlaceModule extends Module {
             }
 
             this.redirectingEnderChestUse = true;
-            MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-            LocalPlayer playerForUse = ClientAccess.cnclientMinecraft.player;
+            MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+            LocalPlayer playerForUse = ClientAccess.mc().player;
             gameMode.useItemOn(playerForUse, hand, redirectedHit);
             event.cancel();
             this.redirectingEnderChestUse = false;
@@ -377,7 +377,7 @@ public class FastPlaceModule extends Module {
                return;
             }
 
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             Inventory inventory = player.getInventory();
             int slotForItem = slot;
             ItemStack stack = inventory.getItem(slotForItem);

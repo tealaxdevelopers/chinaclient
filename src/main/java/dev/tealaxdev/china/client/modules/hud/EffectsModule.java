@@ -34,7 +34,7 @@ public class EffectsModule extends HudWidgetModule {
       BuiltInRegistries.MOB_EFFECT.listElements().forEach(
          effectReference -> this.effectRows.add(
             new EffectHudRow(effectReference, () -> {
-               LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer player = ClientAccess.mc().player;
                if (player == null || !player.getActiveEffectsMap().containsKey(effectReference)) {
                   return false;
                }

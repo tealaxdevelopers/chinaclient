@@ -88,7 +88,7 @@ public final class FakeplayerCommand extends Command {
          ChatUtils.printChat(Component.literal("Herobrine logout spot has been removed."), -1);
       } else {
          SimulatedPlayer player = this.fakePlayer != null ? this.fakePlayer : new SimulatedPlayer(
-            ClientAccess.cnclientMinecraft.player, ClientAccess.cnclientMinecraft.level, new GameProfile(UUID.randomUUID(), this.name));
+            ClientAccess.mc().player, ClientAccess.mc().level, new GameProfile(UUID.randomUUID(), this.name));
          String address = ServerAddressUtils.getCurrentServerAddress();
          this.logoutSpotActive = true;
          logoutSpots.putSpot("Herobrine", LogoutSpotsModule.LogoutSpot.capturePlayer(player, address));
@@ -96,7 +96,7 @@ public final class FakeplayerCommand extends Command {
          ChatUtils.printChat(Component.literal("Herobrine logout spot has been added. It will automatically disappear in 5 minutes."), -1);
       }
       if (this.fakePlayer != null) {
-         ClientAccess.cnclientMinecraft.level.removeEntity(this.fakePlayer.getId(), RemovalReason.DISCARDED);
+         ClientAccess.mc().level.removeEntity(this.fakePlayer.getId(), RemovalReason.DISCARDED);
          this.fakePlayer = null;
       }
    }
@@ -230,7 +230,7 @@ public final class FakeplayerCommand extends Command {
                FakeplayerCommand.SimulatedPlayer targetPlayer = this.fakePlayer;
                if (targetPlayer != null && attackedEntityId == targetPlayer.getId()) {
                   if (targetPlayer.hurtTime == 0) {
-                     ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+                     ClientAccess.mc().execute((Runnable)() -> {
                            FakeplayerCommand.SimulatedPlayer hurtPlayer;
                            FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = targetPlayer;
                            float hurtYaw = hurtPlayer.getYRot();
@@ -281,12 +281,12 @@ public final class FakeplayerCommand extends Command {
          List framesToRecord = this.recordedFrames;
          framesToRecord.add(new FakeplayerCommand.Frame(
             recordingPosition(),
-            ClientAccess.cnclientMinecraft.player.getYRot(),
-            ClientAccess.cnclientMinecraft.player.getXRot(),
-            ClientAccess.cnclientMinecraft.player.getYHeadRot(),
-            ClientAccess.cnclientMinecraft.player.getDeltaMovement(),
-            ClientAccess.cnclientMinecraft.player.isShiftKeyDown(),
-            ClientAccess.cnclientMinecraft.player.onGround()
+            ClientAccess.mc().player.getYRot(),
+            ClientAccess.mc().player.getXRot(),
+            ClientAccess.mc().player.getYHeadRot(),
+            ClientAccess.mc().player.getDeltaMovement(),
+            ClientAccess.mc().player.isShiftKeyDown(),
+            ClientAccess.mc().player.onGround()
          ));
       } else {
          if (event.getStage() == EventStage.Pre
@@ -327,7 +327,7 @@ public final class FakeplayerCommand extends Command {
    }
 
    private static Vec3 recordingPosition() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player.position();
    }
 
@@ -409,8 +409,8 @@ public final class FakeplayerCommand extends Command {
          }
 
          this.fakePlayer = new FakeplayerCommand.SimulatedPlayer(
-            ClientAccess.cnclientMinecraft.player,
-            ClientAccess.cnclientMinecraft.level,
+            ClientAccess.mc().player,
+            ClientAccess.mc().level,
             new GameProfile(UUID.randomUUID(), requestedName)
          );
          if (freecam.isToggled()) {
@@ -418,9 +418,9 @@ public final class FakeplayerCommand extends Command {
             double cameraX = freecam.cameraPosition.x;
             double cameraY = freecam.cameraPosition.y;
             double cameraZ = freecam.cameraPosition.z;
-            LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer yawPlayer = ClientAccess.mc().player;
             float playerYaw = yawPlayer.getYRot();
-            LocalPlayer pitchPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer pitchPlayer = ClientAccess.mc().player;
             float spawnPitch = pitchPlayer.getXRot();
             capturedPositionTarget.snapTo((cameraX), (cameraY), (cameraZ), (playerYaw), spawnPitch);
          }
@@ -429,10 +429,10 @@ public final class FakeplayerCommand extends Command {
 
          capturedPlayer.setId(-9344);
          FakeplayerCommand.SimulatedPlayer playerToAdd = this.fakePlayer;
-         ClientLevel levelToAdd = ClientAccess.cnclientMinecraft.level;
+         ClientLevel levelToAdd = ClientAccess.mc().level;
          levelToAdd.addEntity(playerToAdd);
          capturedPlayer = this.fakePlayer;
-         LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer groundPlayer = ClientAccess.mc().player;
          boolean onGround = groundPlayer.onGround();
          capturedPlayer.setOnGround(onGround);
          this.name = requestedName;
@@ -443,7 +443,7 @@ public final class FakeplayerCommand extends Command {
             spawnComponent, ChatUtils.createSignature(-1)
          );
       } else {
-         ClientLevel capturedRemoveLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel capturedRemoveLevel = ClientAccess.mc().level;
 
          RemovalReason removalReason = RemovalReason.DISCARDED;
          capturedRemoveLevel.removeEntity(-9344, removalReason);
@@ -579,11 +579,11 @@ public final class FakeplayerCommand extends Command {
             Holder resistance = MobEffects.RESISTANCE;
             MobEffectInstance resistanceEffect = new MobEffectInstance(resistance, 900, 1);
             this.addEffect(resistanceEffect);
-            ParticleEngine particles = ClientAccess.cnclientMinecraft.particleEngine;
+            ParticleEngine particles = ClientAccess.mc().particleEngine;
             SimpleParticleType totemParticles = ParticleTypes.TOTEM_OF_UNDYING;
             particles.createTrackingEmitter(this, totemParticles, 30);
-            ClientLevel capturedSoundLevel = ClientAccess.cnclientMinecraft.level;
-            LocalPlayer capturedSoundPlayer = ClientAccess.cnclientMinecraft.player;
+            ClientLevel capturedSoundLevel = ClientAccess.mc().level;
+            LocalPlayer capturedSoundPlayer = ClientAccess.mc().player;
             BlockPos capturedSoundPosition = this.blockPosition();
             SoundEvent totemSound = SoundEvents.TOTEM_USE;
             SoundSource playerSoundCategory = SoundSource.PLAYERS;
@@ -711,7 +711,7 @@ public final class FakeplayerCommand extends Command {
          ChatUtils.printChat(Component.literal("Herobrine logout spot has been removed."), -1);
       } else {
          SimulatedPlayer player = this.fakePlayer != null ? this.fakePlayer : new SimulatedPlayer(
-            ClientAccess.cnclientMinecraft.player, ClientAccess.cnclientMinecraft.level, new GameProfile(UUID.randomUUID(), this.name));
+            ClientAccess.mc().player, ClientAccess.mc().level, new GameProfile(UUID.randomUUID(), this.name));
          String address = ServerAddressUtils.getCurrentServerAddress();
          this.logoutSpotActive = true;
          logoutSpots.putSpot("Herobrine", LogoutSpotsModule.LogoutSpot.capturePlayer(player, address));
@@ -719,7 +719,7 @@ public final class FakeplayerCommand extends Command {
          ChatUtils.printChat(Component.literal("Herobrine logout spot has been added. It will automatically disappear in 5 minutes."), -1);
       }
       if (this.fakePlayer != null) {
-         ClientAccess.cnclientMinecraft.level.removeEntity(this.fakePlayer.getId(), RemovalReason.DISCARDED);
+         ClientAccess.mc().level.removeEntity(this.fakePlayer.getId(), RemovalReason.DISCARDED);
          this.fakePlayer = null;
       }
    }
@@ -869,7 +869,7 @@ public final class FakeplayerCommand extends Command {
                      // disconnect/kill has cleared this.fakePlayer.
                      FakeplayerCommand.SimulatedPlayer attackedPlayer = targetPlayer;
 //#endif
-                     ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+                     ClientAccess.mc().execute((Runnable)() -> {
                            FakeplayerCommand.SimulatedPlayer hurtPlayer;
 //#if MC_1_21_11
                            FakeplayerCommand.SimulatedPlayer capturedPlayer = hurtPlayer = targetPlayer;
@@ -928,12 +928,12 @@ public final class FakeplayerCommand extends Command {
          List framesToRecord = this.recordedFrames;
          framesToRecord.add(new FakeplayerCommand.Frame(
             recordingPosition(),
-            ClientAccess.cnclientMinecraft.player.getYRot(),
-            ClientAccess.cnclientMinecraft.player.getXRot(),
-            ClientAccess.cnclientMinecraft.player.getYHeadRot(),
-            ClientAccess.cnclientMinecraft.player.getDeltaMovement(),
-            ClientAccess.cnclientMinecraft.player.isShiftKeyDown(),
-            ClientAccess.cnclientMinecraft.player.onGround()
+            ClientAccess.mc().player.getYRot(),
+            ClientAccess.mc().player.getXRot(),
+            ClientAccess.mc().player.getYHeadRot(),
+            ClientAccess.mc().player.getDeltaMovement(),
+            ClientAccess.mc().player.isShiftKeyDown(),
+            ClientAccess.mc().player.onGround()
          ));
       } else {
          if (event.getStage() == EventStage.Pre
@@ -974,7 +974,7 @@ public final class FakeplayerCommand extends Command {
    }
 
    private static Vec3 recordingPosition() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player.position();
    }
 
@@ -997,8 +997,8 @@ public final class FakeplayerCommand extends Command {
       // PacketEvent.Receive is dispatched from the Netty channel thread. This
       // handler reads and mutates the simulated player entity (attributes,
       // health, hurt animation), which is only safe on the client thread.
-      if (!ClientAccess.cnclientMinecraft.isSameThread()) {
-         ClientAccess.cnclientMinecraft.execute((Runnable)() -> this.simulateExplosionDamage(event));
+      if (!ClientAccess.mc().isSameThread()) {
+         ClientAccess.mc().execute((Runnable)() -> this.simulateExplosionDamage(event));
          return;
       }
       if (event.getPacket() instanceof ClientboundLoginPacket) {
@@ -1075,8 +1075,8 @@ public final class FakeplayerCommand extends Command {
          }
 
          this.fakePlayer = new FakeplayerCommand.SimulatedPlayer(
-            ClientAccess.cnclientMinecraft.player,
-            ClientAccess.cnclientMinecraft.level,
+            ClientAccess.mc().player,
+            ClientAccess.mc().level,
             new GameProfile(UUID.randomUUID(), requestedName)
          );
          if (freecam.isToggled()) {
@@ -1084,9 +1084,9 @@ public final class FakeplayerCommand extends Command {
             double cameraX = freecam.cameraPosition.x;
             double cameraY = freecam.cameraPosition.y;
             double cameraZ = freecam.cameraPosition.z;
-            LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer yawPlayer = ClientAccess.mc().player;
             float playerYaw = yawPlayer.getYRot();
-            LocalPlayer pitchPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer pitchPlayer = ClientAccess.mc().player;
             float spawnPitch = pitchPlayer.getXRot();
             capturedPositionTarget.snapTo((cameraX), (cameraY), (cameraZ), (playerYaw), spawnPitch);
          }
@@ -1095,10 +1095,10 @@ public final class FakeplayerCommand extends Command {
 
          capturedPlayer.setId(-9344);
          FakeplayerCommand.SimulatedPlayer playerToAdd = this.fakePlayer;
-         ClientLevel levelToAdd = ClientAccess.cnclientMinecraft.level;
+         ClientLevel levelToAdd = ClientAccess.mc().level;
          levelToAdd.addEntity(playerToAdd);
          capturedPlayer = this.fakePlayer;
-         LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer groundPlayer = ClientAccess.mc().player;
          boolean onGround = groundPlayer.onGround();
          capturedPlayer.setOnGround(onGround);
          this.name = requestedName;
@@ -1109,7 +1109,7 @@ public final class FakeplayerCommand extends Command {
             spawnComponent, ChatUtils.createSignature(-1)
          );
       } else {
-         ClientLevel capturedRemoveLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel capturedRemoveLevel = ClientAccess.mc().level;
 
          RemovalReason removalReason = RemovalReason.DISCARDED;
          capturedRemoveLevel.removeEntity(-9344, removalReason);
@@ -1245,11 +1245,11 @@ public final class FakeplayerCommand extends Command {
             Holder resistance = MobEffects.RESISTANCE;
             MobEffectInstance resistanceEffect = new MobEffectInstance(resistance, 900, 1);
             this.addEffect(resistanceEffect);
-            ParticleEngine particles = ClientAccess.cnclientMinecraft.particleEngine;
+            ParticleEngine particles = ClientAccess.mc().particleEngine;
             SimpleParticleType totemParticles = ParticleTypes.TOTEM_OF_UNDYING;
             particles.createTrackingEmitter(this, totemParticles, 30);
-            ClientLevel capturedSoundLevel = ClientAccess.cnclientMinecraft.level;
-            LocalPlayer capturedSoundPlayer = ClientAccess.cnclientMinecraft.player;
+            ClientLevel capturedSoundLevel = ClientAccess.mc().level;
+            LocalPlayer capturedSoundPlayer = ClientAccess.mc().player;
             BlockPos capturedSoundPosition = this.blockPosition();
             SoundEvent totemSound = SoundEvents.TOTEM_USE;
             SoundSource playerSoundCategory = SoundSource.PLAYERS;

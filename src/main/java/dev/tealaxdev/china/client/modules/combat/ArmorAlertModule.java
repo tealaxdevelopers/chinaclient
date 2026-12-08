@@ -46,7 +46,7 @@ public class ArmorAlertModule extends Module {
       }
       this.lowestPercent = 100;
       for (int index = 0; index < ARMOR_SLOTS.length; index++) {
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.getItemBySlot(ARMOR_SLOTS[index]);
+         ItemStack stack = ClientAccess.mc().player.getItemBySlot(ARMOR_SLOTS[index]);
          if (stack.isEmpty() || !stack.isDamageableItem()) {
             this.alerted[index] = false;
             continue;
@@ -77,15 +77,15 @@ public class ArmorAlertModule extends Module {
 
    @EventHandler
    private void onHudRender(HudRenderEvent.Unconditional event) {
-      if (ClientAccess.cnclientMinecraft.screen != null) {
+      if (ClientAccess.mc().screen != null) {
          return;
       }
       if (!this.hudSetting.getValue() || this.lowestPercent >= this.percentSetting.getValue()) {
          return;
       }
       String text = "Low durability (" + this.lowestPercent + "%)";
-      float x = (ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth() - FontRenderer.INSTANCE.getWidth(text)) / 2.0F;
-      float y = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight() / 2.0F + this.offsetSetting.getValue();
+      float x = (ClientAccess.mc().getWindow().getGuiScaledWidth() - FontRenderer.INSTANCE.getWidth(text)) / 2.0F;
+      float y = ClientAccess.mc().getWindow().getGuiScaledHeight() / 2.0F + this.offsetSetting.getValue();
       FontRenderer.INSTANCE.drawWithShadow(event.getPoseStack(), Component.literal(text), x, y, this.colorSetting.getValue().getRGB());
    }
 }

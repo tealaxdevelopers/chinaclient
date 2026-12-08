@@ -107,7 +107,7 @@ public class ChunkScanner implements ClientAccess {
       PacketEvent.Receive event
    ) {
       net.minecraft.world.level.ChunkPos extractedChunkPosition;
-      if (ClientAccess.cnclientMinecraft.level != null) {
+      if (ClientAccess.mc().level != null) {
          if (this.blockUpdateCallback != null) {
             if (event.getPacket() instanceof ClientboundBlockUpdatePacket blockPacket) {
                this.dispatch(() -> {
@@ -147,7 +147,7 @@ public class ChunkScanner implements ClientAccess {
                int chunkZ = copiedChunkPosition.z();
                int chunkX = copiedChunkPosition.x();
 //#endif
-               ClientLevel level = ClientAccess.cnclientMinecraft.level;
+               ClientLevel level = ClientAccess.mc().level;
 //#if MC_1_21_11
                if (level == null) {
                   return;

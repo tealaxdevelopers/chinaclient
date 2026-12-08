@@ -106,7 +106,7 @@ public class AntiPhaseModule extends Module {
    }
 
    protected boolean isValidTarget(Player target) {
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
       if (target.isAlive()) {
          // Self off: never work on our own player. Self on makes the local
          // player an explicit target, so the identity guard is conditional.
@@ -151,7 +151,7 @@ public class AntiPhaseModule extends Module {
 
                AABB expandedBounds = target.getBoundingBox().inflate(0.08D, 0.0, 0.08D);
 
-               if (ClientAccess.cnclientMinecraft.level.noBlockCollision(target, expandedBounds)) {
+               if (ClientAccess.mc().level.noBlockCollision(target, expandedBounds)) {
                   return false;
                }
 
@@ -160,7 +160,7 @@ public class AntiPhaseModule extends Module {
                }
             }
 
-            float distance = target.distanceTo(ClientAccess.cnclientMinecraft.player);
+            float distance = target.distanceTo(ClientAccess.mc().player);
             Float range = this.rangeSetting.getValue();
             return distance <= range;
          }
@@ -190,7 +190,7 @@ public class AntiPhaseModule extends Module {
          inventorySlot = InventoryUtils.findInventorySlot(inventoryBannerPredicate, true);
       }
 
-      int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int previousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       if (hotbarSlot == -1 && inventorySlot == -1) {
          return false;
       }
@@ -232,7 +232,7 @@ public class AntiPhaseModule extends Module {
    private void breakEnemyAntiPhaseBlocks(Player target) {
       // Enemy-only by design. With Self enabled the local player is also a
       // valid placement target; never tear down our own protective blocks.
-      if (target == ClientAccess.cnclientMinecraft.player) {
+      if (target == ClientAccess.mc().player) {
          return;
       }
 
@@ -282,7 +282,7 @@ public class AntiPhaseModule extends Module {
 
       AABB checkedBounds = boundsSnapshot.expandTowards(0.0, 0.1D, 0.0);
 
-      Iterable<Entity> renderedEntities = ClientAccess.cnclientMinecraft.level.entitiesForRendering();
+      Iterable<Entity> renderedEntities = ClientAccess.mc().level.entitiesForRendering();
       for (Entity entity : renderedEntities) {
          if (entity instanceof ItemFrame) {
             boundsSnapshot = entity.getBoundingBox();
@@ -306,7 +306,7 @@ public class AntiPhaseModule extends Module {
          if (!multiTask.shouldPauseModule(this)) {
             int placedCount = 0;
 
-            List<AbstractClientPlayer> levelPlayers = ClientAccess.cnclientMinecraft.level.players();
+            List<AbstractClientPlayer> levelPlayers = ClientAccess.mc().level.players();
             for (AbstractClientPlayer target : levelPlayers) {
                this.useBanner = this.shouldUseBanner(
                   target

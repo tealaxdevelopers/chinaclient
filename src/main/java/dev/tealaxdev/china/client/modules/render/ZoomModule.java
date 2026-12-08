@@ -54,7 +54,7 @@ public class ZoomModule extends Module {
    public void onEnable() {
       // Capture before the world guard: a title-screen toggle calls disable()
       // and onDisable would otherwise restore the field default into the option.
-      this.savedSmoothCamera = ClientAccess.cnclientMinecraft.options.smoothCamera;
+      this.savedSmoothCamera = ClientAccess.mc().options.smoothCamera;
       if (this.isWorldUnavailable()) {
          this.disable();
          return;
@@ -63,7 +63,7 @@ public class ZoomModule extends Module {
       ZoomOptionsUpdater updater = this.optionsUpdater;
       bus.subscribe(updater);
       if (!this.fovUpdateActive) {
-         Options options = ClientAccess.cnclientMinecraft.options;
+         Options options = ClientAccess.mc().options;
          OptionInstance fov = options.fov();
          this.baselineFov = ((Integer)fov.get());
       }
@@ -80,7 +80,7 @@ public class ZoomModule extends Module {
       FloatAnimation scroll = this.scrollAnimation;
       long scrollDuration = this.getSmoothingDuration(100);
       scroll.setTarget(0.0F, scrollDuration);
-      ClientAccess.cnclientMinecraft.options.smoothCamera = this.savedSmoothCamera;
+      ClientAccess.mc().options.smoothCamera = this.savedSmoothCamera;
    }
 
    private int getSmoothingDuration(int duration) {

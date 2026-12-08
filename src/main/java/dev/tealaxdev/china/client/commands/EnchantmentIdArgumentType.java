@@ -33,7 +33,7 @@ public class EnchantmentIdArgumentType implements ArgumentType, ClientAccess {
    public String parse(StringReader reader) throws CommandSyntaxException {
 
          String enchantmentId = reader.readString();
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          RegistryAccess registryAccess = level.registryAccess();
          ResourceKey enchantmentKey = Registries.ENCHANTMENT;
          Registry enchantments = registryAccess.lookupOrThrow(enchantmentKey);
@@ -69,7 +69,7 @@ public class EnchantmentIdArgumentType implements ArgumentType, ClientAccess {
 
    @Override
    public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       RegistryAccess registryAccess = level.registryAccess();
       ResourceKey enchantmentKey = Registries.ENCHANTMENT;
       Registry enchantments = registryAccess.lookupOrThrow(enchantmentKey);

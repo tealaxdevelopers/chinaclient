@@ -29,7 +29,7 @@ public class AntiBotModule extends Module {
       }
       List<Player> bots = new ArrayList<>();
 
-      Iterator<?> players = ClientAccess.cnclientMinecraft.level.players().iterator();
+      Iterator<?> players = ClientAccess.mc().level.players().iterator();
 
       while (players.hasNext()) {
          Player candidate = (Player)players.next();
@@ -46,7 +46,7 @@ public class AntiBotModule extends Module {
    }
 
    private boolean isBot(Player candidate) {
-      if (ClientAccess.cnclientMinecraft.player == candidate
+      if (ClientAccess.mc().player == candidate
          || candidate instanceof FakeplayerCommand.SimulatedPlayer) {
          return false;
       }
@@ -90,7 +90,7 @@ public class AntiBotModule extends Module {
          }
       }
 
-      ClientPacketListener connectionSnapshot = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connectionSnapshot = ClientAccess.mc().player.connection;
 
       UUID profileId = candidate.getGameProfile().id();
 

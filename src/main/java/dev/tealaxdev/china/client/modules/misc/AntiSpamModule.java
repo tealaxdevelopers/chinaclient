@@ -90,7 +90,7 @@ public class AntiSpamModule extends Module {
             }
             if (indicatorSetting.getValue()) {
                 messageStacks.computeIfPresent(pendingMessage, (message, stack) -> {
-                    ((VisibleChatLinesAccess) ClientAccess.cnclientMinecraft.gui.getChat()).getVisible().remove(stack.line());
+                    ((VisibleChatLinesAccess) ClientAccess.mc().gui.getChat()).getVisible().remove(stack.line());
                     return stack;
                 });
                 messageStacks.putIfAbsent(pendingMessage, new MessageStack(1L, event.getLine()));

@@ -69,7 +69,7 @@ public class ModuleImportConfirmationScreen extends ClientScreen {
       if (this.returnScreen instanceof ClientScreen clientScreen) {
          clientScreen.open();
       } else {
-         ClientAccess.cnclientMinecraft.setScreen(
+         ClientAccess.mc().setScreen(
             this.returnScreen
          );
       }

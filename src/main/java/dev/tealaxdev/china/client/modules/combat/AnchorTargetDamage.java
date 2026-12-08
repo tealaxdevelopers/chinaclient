@@ -33,7 +33,7 @@ public record AnchorTargetDamage(
 
    static List<PlayerSample> snapshotPlayers(AnchorAuraModule module) {
       List<PlayerSample> samples = new ArrayList<>();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return samples;
       }
@@ -89,7 +89,7 @@ public record AnchorTargetDamage(
    }
 
    public static boolean isInvalidTarget(Player target, double range) {
-      if (target == null || target == ClientAccess.cnclientMinecraft.player || !target.isAlive()) {
+      if (target == null || target == ClientAccess.mc().player || !target.isAlive()) {
          return true;
       }
 
@@ -100,6 +100,6 @@ public record AnchorTargetDamage(
          return true;
       }
 
-      return ClientAccess.cnclientMinecraft.player.distanceTo(target) > range;
+      return ClientAccess.mc().player.distanceTo(target) > range;
    }
 }

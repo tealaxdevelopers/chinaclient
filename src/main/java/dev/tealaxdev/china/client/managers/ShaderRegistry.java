@@ -47,7 +47,7 @@ public final class ShaderRegistry implements ClientAccess {
    }
 
    public ShaderRegistry() {
-      if ((RenderUtils.isVulkan() && !VulkanShaderProgram.supported()) || ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
+      if ((RenderUtils.isVulkan() && !VulkanShaderProgram.supported()) || ClientAccess.mc() == null || ClientAccess.mc().getWindow() == null) {
          return;
       }
 
@@ -178,10 +178,10 @@ public final class ShaderRegistry implements ClientAccess {
             NoOpOutlineBufferSource.INSTANCE,
             DiscardingBufferSource.INSTANCE,
 //#if MC_1_21_11
-            ClientAccess.cnclientMinecraft.font
+            ClientAccess.mc().font
 //#else
-            ClientAccess.cnclientMinecraft.font,
-            ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState()
+            ClientAccess.mc().font,
+            ClientAccess.mc().gameRenderer.getGameRenderState()
 //#endif
          );
       }
@@ -191,15 +191,15 @@ public final class ShaderRegistry implements ClientAccess {
 
 //#if MC_1_21_11
    private static BlockRenderDispatcher readBlockRenderer() {
-      return ClientAccess.cnclientMinecraft.getBlockRenderer();
+      return ClientAccess.mc().getBlockRenderer();
 //#else
    private static ModelManager readModelManager() {
-      return ClientAccess.cnclientMinecraft.getModelManager();
+      return ClientAccess.mc().getModelManager();
 //#endif
    }
 
    private static AtlasManager readAtlasManager() {
-      return ClientAccess.cnclientMinecraft.getAtlasManager();
+      return ClientAccess.mc().getAtlasManager();
    }
 
    public static ColorSubmitNodeStorage getSubmitNodes() {
@@ -215,7 +215,7 @@ public final class ShaderRegistry implements ClientAccess {
    }
 
    public ShaderRegistry() {
-      if ((RenderUtils.isVulkan() && !VulkanShaderProgram.supported()) || ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
+      if ((RenderUtils.isVulkan() && !VulkanShaderProgram.supported()) || ClientAccess.mc() == null || ClientAccess.mc().getWindow() == null) {
          return;
       }
 

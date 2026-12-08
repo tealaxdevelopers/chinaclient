@@ -51,17 +51,17 @@ public class AutoFishModule extends Module {
    }
 
    private void useRod(InteractionHand hand) {
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      LocalPlayer player = ClientAccess.mc().player;
       gameMode.useItem(player, hand);
-      ClientAccess.cnclientMinecraft.player.swing(hand);
+      ClientAccess.mc().player.swing(hand);
       this.castTimer.reset();
    }
 
    @EventHandler
    private void updateFishing(LocalPlayerPreTickEvent event) {
-      LocalPlayer holdingPlayer = ClientAccess.cnclientMinecraft.player;
-      if (holdingPlayer == null || ClientAccess.cnclientMinecraft.screen != null) {
+      LocalPlayer holdingPlayer = ClientAccess.mc().player;
+      if (holdingPlayer == null || ClientAccess.mc().screen != null) {
          return;
       }
       ItemStack capturedOffhand = holdingPlayer.getOffhandItem();
@@ -115,7 +115,7 @@ public class AutoFishModule extends Module {
          || soundPacket.getSound().value() != SoundEvents.FISHING_BOBBER_SPLASH) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.fishing == null) {
          return;
       }
@@ -133,8 +133,8 @@ public class AutoFishModule extends Module {
    }
 
    private boolean isWaterTargetMissing() {
-      Vec3 lookDirection = ClientAccess.cnclientMinecraft.player.getLookAngle();
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 lookDirection = ClientAccess.mc().player.getLookAngle();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
 
       BlockRaycastContext.Builder builder = new BlockRaycastContext.Builder(
          eyePosition, eyePosition.add(lookDirection.scale(8.0D))
@@ -150,7 +150,7 @@ public class AutoFishModule extends Module {
          return true;
       }
 
-      ClientLevel capturedLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel capturedLevel = ClientAccess.mc().level;
       BlockPos hitPosition = hit.getBlockPos();
 
       BlockState state = capturedLevel.getBlockState(hitPosition);

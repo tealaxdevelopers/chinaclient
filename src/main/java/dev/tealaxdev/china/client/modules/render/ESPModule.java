@@ -170,7 +170,7 @@ public class ESPModule extends Module {
    private Block currentlyRenderingBlock;
 
    private void refreshBlockEntityCache() {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
       this.visibleBlockEntities.clear();
       Iterator<BlockEntity> blockEntities = ClientContext.worldStateManager.getBlockEntities().iterator();
       while (blockEntities.hasNext()) {
@@ -240,7 +240,7 @@ public class ESPModule extends Module {
          AABB groupBounds = group.getRenderBounds();
          Vec3 positionSnapshot = groupBounds.getCenter();
          Vec3 labelPosition = positionSnapshot.add(0.0, 0.5D, 0.0);
-         GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+         GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
          positionSnapshot = (gameRenderer.getMainCamera()).position();
          double scaleAsDouble = (this.scaleSetting.getValue()).floatValue();
          Vec3 cameraForScale = positionSnapshot;
@@ -293,7 +293,7 @@ public class ESPModule extends Module {
 
    @EventHandler
    private void onLightRender(WorldRenderEvent.BeforeBufferSource event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().level == null || ClientAccess.mc().player == null) {
          return;
       }
       if (this.lightSetting.getValue()) {
@@ -307,31 +307,31 @@ public class ESPModule extends Module {
       if (spawnPolicy != null && spawnPolicy.isNether()) {
          maximumSpawnLight = 11;
       }
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.position();
+      Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher().camera.position();
       PoseStack poses = event.getPoseStack();
       Tesselator tesselator = Tesselator.getInstance();
       VertexFormat lineFormat = DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH;
       Mode lineMode = Mode.LINES;
       BufferBuilder lineBuffer = tesselator.begin(lineMode, lineFormat);
-      LevelLightEngine levelLightEngine = ClientAccess.cnclientMinecraft.level.getLightEngine();
+      LevelLightEngine levelLightEngine = ClientAccess.mc().level.getLightEngine();
       LightLayer blockLightLayer = LightLayer.BLOCK;
       LayerLightEventListener blockLight = levelLightEngine.getLayerListener(blockLightLayer);
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
       Iterator positions = WorldUtils.collectSphereBlocks(eyePosition, 12.0F, true).iterator();
       while (positions.hasNext()) {
          BlockPos position = (BlockPos)positions.next();
-         BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+         BlockState state = ClientAccess.mc().level.getBlockState(position);
          BlockPos aboveBlock = position.above();
          if (WorldUtils.isAir(aboveBlock)) {
             if (blockLight.getLightValue(position.above()) <= maximumSpawnLight) {
-               Holder<Biome> biome = ClientAccess.cnclientMinecraft.level.getBiome(position);
+               Holder<Biome> biome = ClientAccess.mc().level.getBiome(position);
                ResourceKey<Biome> mushroomFields = Biomes.MUSHROOM_FIELDS;
                boolean mushroomBiome = biome.is(mushroomFields);
-               ClientLevel spawnLevel = ClientAccess.cnclientMinecraft.level;
+               ClientLevel spawnLevel = ClientAccess.mc().level;
                EntityType<?> spawnType = EntityType.ZOMBIE;
                if (state.isValidSpawn(spawnLevel, position, spawnType)
                   && !mushroomBiome) {
-                  Vec3 distanceCameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+                  Vec3 distanceCameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
                   Vec3 blockCenter = position.getCenter();
                   double cameraDistance = distanceCameraPosition.distanceTo(blockCenter);
                   double distancePastFadeStart = cameraDistance - 8.0D;
@@ -394,7 +394,7 @@ public class ESPModule extends Module {
       if (!ListFilterMode.matches(itemSelection, selectedItem, itemListOption.getValue())) {
          return;
       }
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       double itemDistance = (itemEntity.position()).distanceTo(cameraPosition);
       Integer configuredRange = this.rangeSetting.getValue();
       if (itemDistance > configuredRange.intValue()) {
@@ -422,7 +422,7 @@ public class ESPModule extends Module {
       if (!this.isWorldUnavailable()) {
          List<Entity> entities = this.renderEntities;
          entities.clear();
-         ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel entityLevel = ClientAccess.mc().level;
          for (Entity collectedEntity : entityLevel.entitiesForRendering()) {
             entities.add(collectedEntity);
          }
@@ -517,7 +517,7 @@ public class ESPModule extends Module {
       if (event.getPacket() instanceof ClientboundBlockUpdatePacket blockPacket) {
          Boolean configuredLooted = this.lootedSetting.getValue();
          if (configuredLooted) {
-            Minecraft blockUpdateTaskClient = ClientAccess.cnclientMinecraft;
+            Minecraft blockUpdateTaskClient = ClientAccess.mc();
             Runnable blockUpdateTask = () -> {
                LootedStorageTracker blockTrackerSnapshot = this.lootedStorage;
                BlockPos deferredPosition = blockPacket.getPos();
@@ -530,7 +530,7 @@ public class ESPModule extends Module {
       if (event.getPacket() instanceof ClientboundSectionBlocksUpdatePacket sectionPacket) {
          Boolean configuredLooted2 = this.lootedSetting.getValue();
          if (configuredLooted2) {
-            Minecraft sectionUpdateTaskClient = ClientAccess.cnclientMinecraft;
+            Minecraft sectionUpdateTaskClient = ClientAccess.mc();
             Runnable sectionUpdateTask = () -> {
                LootedStorageTracker sectionTrackerForCallback = this.lootedStorage;
                sectionPacket.runUpdates(sectionTrackerForCallback::onBlockUpdate);
@@ -919,7 +919,7 @@ public class ESPModule extends Module {
 //#else
 //#endif
    private void refreshBlockEntityCache() {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
       this.visibleBlockEntities.clear();
       Iterator<BlockEntity> blockEntities = ClientContext.worldStateManager.getBlockEntities().iterator();
       while (blockEntities.hasNext()) {
@@ -1002,7 +1002,7 @@ public class ESPModule extends Module {
          AABB groupBounds = group.getRenderBounds();
          Vec3 positionSnapshot = groupBounds.getCenter();
          Vec3 labelPosition = positionSnapshot.add(0.0, 0.5D, 0.0);
-         GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+         GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
          positionSnapshot = (gameRenderer.getMainCamera()).position();
          double scaleAsDouble = (this.scaleSetting.getValue()).floatValue();
          Vec3 cameraForScale = positionSnapshot;
@@ -1055,7 +1055,7 @@ public class ESPModule extends Module {
 
    @EventHandler
    private void onLightRender(WorldRenderEvent.BeforeBufferSource event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().level == null || ClientAccess.mc().player == null) {
          return;
       }
       if (this.lightSetting.getValue()) {
@@ -1069,31 +1069,31 @@ public class ESPModule extends Module {
       if (spawnPolicy != null && spawnPolicy.isNether()) {
          maximumSpawnLight = 11;
       }
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.position();
+      Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher().camera.position();
       PoseStack poses = event.getPoseStack();
       Tesselator tesselator = Tesselator.getInstance();
       VertexFormat lineFormat = DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH;
       Mode lineMode = Mode.LINES;
       BufferBuilder lineBuffer = tesselator.begin(lineMode, lineFormat);
-      LevelLightEngine levelLightEngine = ClientAccess.cnclientMinecraft.level.getLightEngine();
+      LevelLightEngine levelLightEngine = ClientAccess.mc().level.getLightEngine();
       LightLayer blockLightLayer = LightLayer.BLOCK;
       LayerLightEventListener blockLight = levelLightEngine.getLayerListener(blockLightLayer);
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
       Iterator positions = WorldUtils.collectSphereBlocks(eyePosition, 12.0F, true).iterator();
       while (positions.hasNext()) {
          BlockPos position = (BlockPos)positions.next();
-         BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+         BlockState state = ClientAccess.mc().level.getBlockState(position);
          BlockPos aboveBlock = position.above();
          if (WorldUtils.isAir(aboveBlock)) {
             if (blockLight.getLightValue(position.above()) <= maximumSpawnLight) {
-               Holder<Biome> biome = ClientAccess.cnclientMinecraft.level.getBiome(position);
+               Holder<Biome> biome = ClientAccess.mc().level.getBiome(position);
                ResourceKey<Biome> mushroomFields = Biomes.MUSHROOM_FIELDS;
                boolean mushroomBiome = biome.is(mushroomFields);
-               ClientLevel spawnLevel = ClientAccess.cnclientMinecraft.level;
+               ClientLevel spawnLevel = ClientAccess.mc().level;
                EntityType<?> spawnType = EntityType.ZOMBIE;
                if (state.isValidSpawn(spawnLevel, position, spawnType)
                   && !mushroomBiome) {
-                  Vec3 distanceCameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+                  Vec3 distanceCameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
                   Vec3 blockCenter = position.getCenter();
                   double cameraDistance = distanceCameraPosition.distanceTo(blockCenter);
                   double distancePastFadeStart = cameraDistance - 8.0D;
@@ -1171,7 +1171,7 @@ public class ESPModule extends Module {
       if (!ListFilterMode.matches(itemSelection, selectedItem, itemListOption.getValue())) {
          return;
       }
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       double itemDistance = (itemEntity.position()).distanceTo(cameraPosition);
       Integer configuredRange = this.rangeSetting.getValue();
       if (itemDistance > configuredRange.intValue()) {
@@ -1199,7 +1199,7 @@ public class ESPModule extends Module {
       if (!this.isWorldUnavailable()) {
          List<Entity> entities = this.renderEntities;
          entities.clear();
-         ClientLevel entityLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel entityLevel = ClientAccess.mc().level;
          for (Entity collectedEntity : entityLevel.entitiesForRendering()) {
             entities.add(collectedEntity);
          }
@@ -1303,7 +1303,7 @@ public class ESPModule extends Module {
       if (event.getPacket() instanceof ClientboundBlockUpdatePacket blockPacket) {
          Boolean configuredLooted = this.lootedSetting.getValue();
          if (configuredLooted) {
-            Minecraft blockUpdateTaskClient = ClientAccess.cnclientMinecraft;
+            Minecraft blockUpdateTaskClient = ClientAccess.mc();
             Runnable blockUpdateTask = () -> {
                LootedStorageTracker blockTrackerSnapshot = this.lootedStorage;
                BlockPos deferredPosition = blockPacket.getPos();
@@ -1316,7 +1316,7 @@ public class ESPModule extends Module {
       if (event.getPacket() instanceof ClientboundSectionBlocksUpdatePacket sectionPacket) {
          Boolean configuredLooted2 = this.lootedSetting.getValue();
          if (configuredLooted2) {
-            Minecraft sectionUpdateTaskClient = ClientAccess.cnclientMinecraft;
+            Minecraft sectionUpdateTaskClient = ClientAccess.mc();
             Runnable sectionUpdateTask = () -> {
                LootedStorageTracker sectionTrackerForCallback = this.lootedStorage;
                sectionPacket.runUpdates(sectionTrackerForCallback::onBlockUpdate);
@@ -1331,8 +1331,8 @@ public class ESPModule extends Module {
 //#if MC_1_21_11
       try {
          this.renderingBlockEntities = true;
-      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+      CameraRenderState cameraRenderState = ClientAccess.mc().gameRenderer.getLevelRenderState().cameraRenderState;
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
       ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
       EntityCullingOverrides.disableCulling();
       if (this.blockRefreshTimer.hasElapsedAndReset(10L)) {
@@ -1349,8 +1349,8 @@ public class ESPModule extends Module {
 //#else
       try {
          this.renderingBlockEntities = true;
-         CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
-         Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+         CameraRenderState cameraRenderState = ClientAccess.mc().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+         Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
          ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
          EntityCullingOverrides.disableCulling();
          if (this.blockRefreshTimer.hasElapsedAndReset(10L)) {
@@ -1390,13 +1390,13 @@ public class ESPModule extends Module {
             ColorSubmitNodeStorage colorBuffer = ShaderRegistry.getSubmitNodes();
             colorBuffer.setColorArgb(opaqueColor.hashCode());
             renderTarget.setColorArgb(opaqueColor.hashCode());
-            BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+            BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.mc().getBlockEntityRenderDispatcher();
             float partialTick = event.getPartialTick();
             BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null);
             if (blockRenderState != null) {
-               BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+               BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.mc().getBlockEntityRenderDispatcher();
                if (rendererLookupDispatcherSnapshot.getRenderer(blockRenderState) != null) {
-                  BlockEntityRenderDispatcher submitDispatcher = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+                  BlockEntityRenderDispatcher submitDispatcher = ClientAccess.mc().getBlockEntityRenderDispatcher();
                   PoseStack submitPoses = event.getPoseStack();
                   ColorSubmitNodeStorage submitNodes = ShaderRegistry.getSubmitNodes();
                   submitDispatcher.submit(blockRenderState, submitPoses, submitNodes, cameraRenderState);
@@ -1418,13 +1418,13 @@ public class ESPModule extends Module {
                   ColorSubmitNodeStorage colorBuffer = ShaderRegistry.getSubmitNodes();
                   colorBuffer.setColorArgb(opaqueColor.hashCode());
                   renderTarget.setColorArgb(opaqueColor.hashCode());
-                  BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+                  BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.mc().getBlockEntityRenderDispatcher();
                   float partialTick = event.getPartialTick();
                   BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null);
                   if (blockRenderState != null) {
-                     BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+                     BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.mc().getBlockEntityRenderDispatcher();
                      if (rendererLookupDispatcherSnapshot.getRenderer(blockRenderState) != null) {
-                        BlockEntityRenderDispatcher submitDispatcher = ClientAccess.cnclientMinecraft.getBlockEntityRenderDispatcher();
+                        BlockEntityRenderDispatcher submitDispatcher = ClientAccess.mc().getBlockEntityRenderDispatcher();
                         PoseStack submitPoses = event.getPoseStack();
                         ColorSubmitNodeStorage submitNodes = ShaderRegistry.getSubmitNodes();
                         submitDispatcher.submit(blockRenderState, submitPoses, submitNodes, cameraRenderState);
@@ -1440,7 +1440,7 @@ public class ESPModule extends Module {
 //#if MC_1_21_11
             BlockState fallbackState = blockEntity.getBlockState();
             this.currentlyRenderingBlock = fallbackState.getBlock();
-            BlockRenderDispatcher fallbackRenderer = ClientAccess.cnclientMinecraft.getBlockRenderer();
+            BlockRenderDispatcher fallbackRenderer = ClientAccess.mc().getBlockRenderer();
             BlockState fallbackDrawState = blockEntity.getBlockState();
             PoseStack fallbackPoses = event.getPoseStack();
             fallbackRenderer.renderSingleBlock(fallbackDrawState, fallbackPoses, renderTarget, 16711935, 0);

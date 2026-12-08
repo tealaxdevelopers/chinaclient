@@ -194,7 +194,7 @@ public class SpeedMineModule extends Module {
 
    public int getMiningToolSlot() {
       if (this.bestToolSlot < 0) {
-         return ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+         return ClientAccess.mc().player.getInventory().getSelectedSlot();
       } else {
          return this.bestToolSlot;
       }
@@ -217,7 +217,7 @@ public class SpeedMineModule extends Module {
       }
 
       AABB miningBounds = new AABB(this.getMiningPos());
-      Iterator entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator entities = ClientAccess.mc().level.entitiesForRendering().iterator();
 
       while (entities.hasNext()) {
          Entity entity = (Entity)entities.next();
@@ -250,7 +250,7 @@ public class SpeedMineModule extends Module {
    public boolean isBlockAllowed(BlockPos blockPos) {
       if (WorldUtils.canMineBlock(blockPos)) {
          ListFilterMode filterMode = this.modeSetting.getValue();
-         Block block = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos).getBlock();
+         Block block = ClientAccess.mc().level.getBlockState(blockPos).getBlock();
          Setting<Set<Block>> selectedBlocks = this.blocksSetting;
          if (ListFilterMode.matches(filterMode, block, selectedBlocks)) {
             return true;
@@ -270,7 +270,7 @@ public class SpeedMineModule extends Module {
       }
 
       AABB blockBounds = new AABB(blockPos);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       ArrayList players = new ArrayList<>(level.players());
       if (logoutSpotsModule.isToggled()) {
          Collection logoutPlayers = logoutSpotsModule.getSpotPlayers();
@@ -281,7 +281,7 @@ public class SpeedMineModule extends Module {
 
       while (playerIterator.hasNext()) {
          LivingEntity player = (LivingEntity)playerIterator.next();
-         if (player != ClientAccess.cnclientMinecraft.player) {
+         if (player != ClientAccess.mc().player) {
             AABB playerBounds = player.getBoundingBox();
 
             playerBounds = playerBounds.expandTowards(0.0, 1.0D, 0.0);
@@ -306,9 +306,9 @@ public class SpeedMineModule extends Module {
          return this.miningPos;
       }
 
-      if (ClientAccess.cnclientMinecraft.gameMode.isDestroying()) {
-         if ((((BlockBreakingState)ClientAccess.cnclientMinecraft.gameMode).getBreakingProgress()) >= 0.9D) {
-            return ((BlockBreakingState)ClientAccess.cnclientMinecraft.gameMode).getCurrentBreakingBlock();
+      if (ClientAccess.mc().gameMode.isDestroying()) {
+         if ((((BlockBreakingState)ClientAccess.mc().gameMode).getBreakingProgress()) >= 0.9D) {
+            return ((BlockBreakingState)ClientAccess.mc().gameMode).getCurrentBreakingBlock();
          }
       }
 
@@ -324,8 +324,8 @@ public class SpeedMineModule extends Module {
    }
 
    private void playBreakEffects(BlockPos blockPos) {
-      if (ClientAccess.cnclientMinecraft.level.getFluidState(blockPos).isEmpty()) {
-         BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
+      if (ClientAccess.mc().level.getFluidState(blockPos).isEmpty()) {
+         BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
          if (!state.isAir()) {
             SoundType soundType = state.getSoundType();
             SoundEvent sound = soundType.getBreakSound();
@@ -337,11 +337,11 @@ public class SpeedMineModule extends Module {
             soundValue = soundType.getPitch();
             float pitch = soundValue * 0.8F;
             SoundSource soundSource = SoundSource.BLOCKS;
-            ClientAccess.cnclientMinecraft.level.playLocalSound(blockPos, sound, soundSource, volume, pitch, false);
+            ClientAccess.mc().level.playLocalSound(blockPos, sound, soundSource, volume, pitch, false);
          }
 
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
-         BlockState destroyedState = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
+         ClientLevel level = ClientAccess.mc().level;
+         BlockState destroyedState = ClientAccess.mc().level.getBlockState(blockPos);
          level.addDestroyBlockEffect(blockPos, destroyedState);
       }
    }
@@ -369,12 +369,12 @@ public class SpeedMineModule extends Module {
    }
 
    private boolean isMainHandMultitask() {
-      InteractionHand hand = ClientAccess.cnclientMinecraft.player.getUsedItemHand();
+      InteractionHand hand = ClientAccess.mc().player.getUsedItemHand();
       return multiTaskModule.shouldPauseModule(this) && hand == InteractionHand.MAIN_HAND;
    }
 
    private boolean isMainHandConsuming() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || !player.isUsingItem() || player.getUsedItemHand() != InteractionHand.MAIN_HAND) {
          return false;
       }
@@ -391,14 +391,14 @@ public class SpeedMineModule extends Module {
       }
 
       BlockPos miningPosition = this.miningPos;
-      BlockState miningBlockState = ClientAccess.cnclientMinecraft.level.getBlockState(miningPosition);
+      BlockState miningBlockState = ClientAccess.mc().level.getBlockState(miningPosition);
 
       float tickRateScale = ClientContext.serverStateManager.getTickRateScale();
-      Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+      Inventory inventory = ClientAccess.mc().player.getInventory();
 
       int toolSlot = this.getMiningToolSlot();
       ItemStack tool = inventory.getItem(toolSlot);
-      boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+      boolean onGround = ClientAccess.mc().player.onGround();
       return WorldUtils.getBreakProgress(tool, miningBlockState, onGround) * tickRateScale;
    }
 
@@ -428,7 +428,7 @@ public class SpeedMineModule extends Module {
          Runnable scheduleRebreakRotationTask = () -> {
                restartPending.set(false);
                Direction direction = Direction.UP;
-               ClientAccess.cnclientMinecraft.gameMode.startDestroyBlock(targetPosition, direction);
+               ClientAccess.mc().gameMode.startDestroyBlock(targetPosition, direction);
             };
          scheduleRebreakRotationReceiver.scheduleRotationTask(scheduleRebreakRotationTask, 1);
       }
@@ -493,8 +493,8 @@ public class SpeedMineModule extends Module {
             SwingAction swingAction = SwingAction.MINING;
             InteractionHand hand = InteractionHand.MAIN_HAND;
             ClientContext.swingManager.swingPacket(hand, swingAction);
-            ((BlockBreakingState)ClientAccess.cnclientMinecraft.gameMode).setBreakingBlock(false);
-            ((BlockBreakingState)ClientAccess.cnclientMinecraft.gameMode).setBreakingProgress(0.0F);
+            ((BlockBreakingState)ClientAccess.mc().gameMode).setBreakingBlock(false);
+            ((BlockBreakingState)ClientAccess.mc().gameMode).setBreakingProgress(0.0F);
          }
 
       }
@@ -583,14 +583,14 @@ public class SpeedMineModule extends Module {
    private void updateExtraBreakProgress(float progressScale) {
       if (this.extraBreakTarget != null) {
          BlockPos extraPosition = this.extraBreakTarget.getPosition();
-         BlockState extraState = ClientAccess.cnclientMinecraft.level.getBlockState(extraPosition);
+         BlockState extraState = ClientAccess.mc().level.getBlockState(extraPosition);
          int extraToolSlot = InventoryUtils.findBestToolSlot(
             extraPosition, this.alternativeSetting.getValue() && !RotationManager.is2b2tMode());
          if (extraToolSlot < 0) {
             return;
          }
-         ItemStack extraTool = ClientAccess.cnclientMinecraft.player.getInventory().getItem(extraToolSlot);
-         boolean extraOnGround = ClientAccess.cnclientMinecraft.player.onGround();
+         ItemStack extraTool = ClientAccess.mc().player.getInventory().getItem(extraToolSlot);
+         boolean extraOnGround = ClientAccess.mc().player.onGround();
          double extraProgress = WorldUtils.getBreakProgress(
                extraTool, extraState, extraOnGround
             )
@@ -606,7 +606,7 @@ public class SpeedMineModule extends Module {
             extraRenderQueue.setProgress(extraPosition, extraRenderProgress);
          }
 
-         if (ClientAccess.cnclientMinecraft.level.isEmptyBlock(extraPosition)) {
+         if (ClientAccess.mc().level.isEmptyBlock(extraPosition)) {
             this.extraBreakTarget = null;
 
             this.extraBreakTimer.reset();
@@ -617,7 +617,7 @@ public class SpeedMineModule extends Module {
    private void updateMiningProgress(float progressScale) {
       if (this.lastMiningPos != null) {
          BlockPos lastPosition = this.lastMiningPos;
-         if ((ClientAccess.cnclientMinecraft.level.getBlockState(lastPosition).getBlock() instanceof ShulkerBoxBlock)) {
+         if ((ClientAccess.mc().level.getBlockState(lastPosition).getBlock() instanceof ShulkerBoxBlock)) {
             WorldStateManager worldState = ClientContext.worldStateManager;
             BlockPos placedPosition = this.lastMiningPos;
 
@@ -631,7 +631,7 @@ public class SpeedMineModule extends Module {
       if (!(pendingRestart.get())) {
          if (this.miningPos == null) {
             if (this.lastMiningPos != null) {
-               LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer player = ClientAccess.mc().player;
                if (!(player.isCreative())) {
                   BlockPos rebreakPosition = this.lastMiningPos;
 
@@ -662,7 +662,7 @@ public class SpeedMineModule extends Module {
 
                if ((this.rebreakSetting.getValue()).isFast()) {
                   ArrayDeque<Boolean> pendingPositions = this.pendingBreakPositions;
-                  boolean queuedOnGround = ClientAccess.cnclientMinecraft.player.onGround();
+                  boolean queuedOnGround = ClientAccess.mc().player.onGround();
                   Boolean queuedGroundState = queuedOnGround;
                   pendingPositions.add(queuedGroundState);
 
@@ -672,15 +672,15 @@ public class SpeedMineModule extends Module {
                }
             } else {
                BlockPos miningPosition = this.miningPos;
-               BlockState miningState = ClientAccess.cnclientMinecraft.level.getBlockState(miningPosition);
-               Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+               BlockState miningState = ClientAccess.mc().level.getBlockState(miningPosition);
+               Inventory inventory = ClientAccess.mc().player.getInventory();
 
                int toolSlot = this.getMiningToolSlot();
                ItemStack toolStack = inventory.getItem(toolSlot);
                ItemStack unenchantedStack = new ItemStack(toolStack.getItem());
 
                int selectedToolSlot = this.getMiningToolSlot();
-               Inventory selectionInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+               Inventory selectionInventory = ClientAccess.mc().player.getInventory();
                if (selectedToolSlot != selectionInventory.getSelectedSlot()) {
                   if (this.value121Setting.getValue() == SpeedMineValue121Choice.SLOW) {
                      toolStack = unenchantedStack;
@@ -734,7 +734,7 @@ public class SpeedMineModule extends Module {
 
                // Track the unenchanted tool separately for the delayed silent-swap decision.
                float previousSilentProgress = this.silentSwapProgress;
-               boolean silentOnGround = ClientAccess.cnclientMinecraft.player.onGround();
+               boolean silentOnGround = ClientAccess.mc().player.onGround();
                this.silentSwapProgress = previousSilentProgress
                   + (float)(
                      WorldUtils.getBreakProgress(
@@ -743,7 +743,7 @@ public class SpeedMineModule extends Module {
                         * progressScale
                   );
                float previousMiningProgress = this.miningProgress;
-               boolean miningOnGround = ClientAccess.cnclientMinecraft.player.onGround();
+               boolean miningOnGround = ClientAccess.mc().player.onGround();
                this.miningProgress = previousMiningProgress
                   + (float)(
                      WorldUtils.getBreakProgress(
@@ -907,7 +907,7 @@ public class SpeedMineModule extends Module {
          return;
       }
       if (this.renderSetting.getValue()) {
-         if (ClientAccess.cnclientMinecraft.player.gameMode() == GameType.SURVIVAL) {
+         if (ClientAccess.mc().player.gameMode() == GameType.SURVIVAL) {
             this.renderQueue.render(event);
          }
       }
@@ -930,9 +930,9 @@ public class SpeedMineModule extends Module {
             event.cancel();
          }
       } else {
-         LocalPlayer spectatorCheckPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer spectatorCheckPlayer = ClientAccess.mc().player;
          if (!spectatorCheckPlayer.isSpectator()) {
-            LocalPlayer creativeCheckPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer creativeCheckPlayer = ClientAccess.mc().player;
             if (!creativeCheckPlayer.isCreative()) {
                event.cancel();
                ElapsedTimer timer = this.startDestroyRetryTimer;
@@ -950,7 +950,7 @@ public class SpeedMineModule extends Module {
 
                if (this.extraBreakSetting.getValue()) {
                   if (this.sneakExtendSetting.getValue()) {
-                     KeyMapping sneakKey = ClientAccess.cnclientMinecraft.options.keyShift;
+                     KeyMapping sneakKey = ClientAccess.mc().options.keyShift;
                      if (KeyUtils.isPhysicallyDown(sneakKey)) {
                         ExtraBreakTarget currentExtraTarget = this.extraBreakTarget;
                         if (!this.canReplaceExtraBreakTarget(currentExtraTarget, requestedPosition)) {
@@ -1070,7 +1070,7 @@ public class SpeedMineModule extends Module {
 
                SpeedMineModule.InstantBreakResult instantBreak = this.evaluateInstantBreak(instantBreakPosition);
                int toolSlot = instantBreak.toolSlot();
-               int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+               int selectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
                BlockPos hardnessPosition = this.miningPos;
 
                float hardness = WorldUtils.getHardness(hardnessPosition);
@@ -1201,7 +1201,7 @@ public class SpeedMineModule extends Module {
          return;
       }
       if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.NONE) {
-         ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+         ItemStack heldStack = ClientAccess.mc().player.getMainHandItem();
 
          if (!(ItemSaverModule.isSafeToUse(heldStack))) {
             if ((itemSaverModule.isToggled())) {
@@ -1213,7 +1213,7 @@ public class SpeedMineModule extends Module {
       float health = EntityUtils.getPlayerHealthWithAbsorption();
       canSwapTools = true;
       if (!(health > 4.0F)) {
-         ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+         ItemStack heldStack = ClientAccess.mc().player.getMainHandItem();
          Item totem = Items.TOTEM_OF_UNDYING;
          if (heldStack.is(totem)) {
             canSwapTools = false;
@@ -1237,7 +1237,7 @@ public class SpeedMineModule extends Module {
                   }
 
                   boolean useExtraInventorySwap = extraInventorySwap;
-                  int extraPreviousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+                  int extraPreviousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
 
                   currentMiningPosition = this.extraBreakTarget.getPosition();
                   // Inventory slots are only usable through the swap path; the
@@ -1289,7 +1289,7 @@ public class SpeedMineModule extends Module {
                         InventoryUtils.swapIntoSelectedSlot(extraToolSlot);
                      } else {
                         PacketSender.sendSelectedSlot(extraPreviousSlot);
-                        LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+                        LocalPlayer player = ClientAccess.mc().player;
                         if (player != null) {
                            Inventory inventory = player.getInventory();
                            inventory.setSelectedSlot(extraPreviousSlot);
@@ -1308,7 +1308,7 @@ public class SpeedMineModule extends Module {
       boolean lastBreakWasShulker = this.extraBreakTracker.getLastBlock() instanceof ShulkerBoxBlock;
 
       boolean blockedByContainer = RotationManager.is2b2tMode()
-         && ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen;
+         && ClientAccess.mc().screen instanceof AbstractContainerScreen;
       currentMiningPosition = this.miningPos;
 
       boolean canContinueMining = WorldUtils.canMineBlock(currentMiningPosition);
@@ -1353,9 +1353,9 @@ public class SpeedMineModule extends Module {
             }
          }
 
-         LocalPlayer spectatorCheckPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer spectatorCheckPlayer = ClientAccess.mc().player;
          if (!(spectatorCheckPlayer.isSpectator())) {
-            LocalPlayer creativeCheckPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer creativeCheckPlayer = ClientAccess.mc().player;
             if (!(creativeCheckPlayer.isCreative()) && canContinueMining) {
                boolean rotate = true;
                if ((this.limitSetting.getValue()) != 1.0F) {
@@ -1367,7 +1367,7 @@ public class SpeedMineModule extends Module {
                      rotate = false;
                   } else if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.NONE) {
                      if (this.holdingBestSetting.getValue()) {
-                        Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+                        Inventory inventory = ClientAccess.mc().player.getInventory();
                         if (toolSlot != inventory.getSelectedSlot()) {
                            rotate = false;
                         }
@@ -1426,9 +1426,9 @@ public class SpeedMineModule extends Module {
                   Direction destroyFace;
                   boolean swappedTool = false;
                   {
-                     selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+                     selectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
                      BlockPos statePosition = this.miningPos;
-                     miningState = ClientAccess.cnclientMinecraft.level.getBlockState(statePosition);
+                     miningState = ClientAccess.mc().level.getBlockState(statePosition);
                      BlockPos facePosition = this.miningPos;
 
                      destroyFace = selectDestroyFace(facePosition);
@@ -1441,12 +1441,12 @@ public class SpeedMineModule extends Module {
                         return;
                      }
                      if (this.autoSwapModeSetting.getValue() != SpeedMineAutoSwapChoice.NONE && toolSlot != -1) {
-                        if (ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot() != toolSlot) {
+                        if (ClientAccess.mc().player.getInventory().getSelectedSlot() != toolSlot) {
                            if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT && alternativeAllowed) {
                               InventoryUtils.swapIntoSelectedSlot(
                                  toolSlot);
                            } else {
-                              this.previousSelectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+                              this.previousSelectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
 
                               InventoryUtils.selectHotbarSlotForPlacement(
                                  toolSlot);
@@ -1489,7 +1489,7 @@ public class SpeedMineModule extends Module {
 
                   if ((WorldUtils.canMineBlock(currentMiningPosition))) {
                      if (this.sneakExtendSetting.getValue()) {
-                        if ((ClientAccess.cnclientMinecraft.player.isShiftKeyDown())) {
+                        if ((ClientAccess.mc().player.isShiftKeyDown())) {
                            WorldStateManager predictedWorldState = ClientContext.worldStateManager;
                            BlockPos predictedPosition = this.miningPos;
 
@@ -1501,10 +1501,10 @@ public class SpeedMineModule extends Module {
                   if (!(RotationManager.isMovementSyncEnabled())) {
                      SpeedMineRebreakChoice rebreakMode = this.rebreakSetting.getValue();
                      if (!(rebreakMode.isInstant())) {
-                        double playerX = ClientAccess.cnclientMinecraft.player.getX();
-                        double playerY = ClientAccess.cnclientMinecraft.player.getY();
-                        double playerZ = ClientAccess.cnclientMinecraft.player.getZ();
-                        boolean packetOnGround = ClientAccess.cnclientMinecraft.player.onGround();
+                        double playerX = ClientAccess.mc().player.getX();
+                        double playerY = ClientAccess.mc().player.getY();
+                        double playerZ = ClientAccess.mc().player.getZ();
+                        boolean packetOnGround = ClientAccess.mc().player.onGround();
                         PacketSender.sendPosition(
                            playerX, playerY, playerZ, packetOnGround
                         );
@@ -1703,10 +1703,10 @@ public class SpeedMineModule extends Module {
       if (bestToolSlot < 0) {
          return new SpeedMineModule.InstantBreakResult(false, -1, false);
       }
-      int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
-      ItemStack tool = ClientAccess.cnclientMinecraft.player.getInventory().getItem(bestToolSlot);
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
-      boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+      int selectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
+      ItemStack tool = ClientAccess.mc().player.getInventory().getItem(bestToolSlot);
+      BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
+      boolean onGround = ClientAccess.mc().player.onGround();
       double breakProgress = WorldUtils.getBreakProgress(tool, state, onGround);
       boolean holdingBestTool = bestToolSlot == selectedSlot;
       if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.NONE && !holdingBestTool) {

@@ -15,10 +15,10 @@ public class ClientLevelClientLevelDataMixin {
 
    @Inject(method = "getHorizonHeight", at = @At("HEAD"), cancellable = true)
    private void overrideHorizonHeightForSkybox(CallbackInfoReturnable<Double> callback) {
-      if (ClientAccess.cnclientMinecraft.level != null) {
+      if (ClientAccess.mc().level != null) {
          if (cnclient$ClientLevelClientLevelDataMixin$getSkyboxModule().isToggled()
             && cnclient$ClientLevelClientLevelDataMixin$getSkyboxModule().isCurrentDimensionEnabled()
-            && !ClientAccess.cnclientMinecraft
+            && !ClientAccess.mc()
                .level
                .dimension()
                .identifier()

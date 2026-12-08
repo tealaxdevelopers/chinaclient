@@ -223,7 +223,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          }
 
          if (this.parentScreen != null) {
-            ClientAccess.cnclientMinecraft.setScreen(
+            ClientAccess.mc().setScreen(
                this.parentScreen
             );
          } else {
@@ -448,13 +448,13 @@ public class ClientScreen extends Screen implements ClientAccess {
 
    @Override
    protected void init() {
-      int screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
-      int screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
+      int screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth();
+      int screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight();
       if (this.getParentScreen()
          != null) {
          //#if MC_1_21_8
          ((dev.tealaxdev.china.mixin.ScreenAccessor)this.getParentScreen())
-            .cnclient$init(ClientAccess.cnclientMinecraft, screenWidth, screenHeight);
+            .cnclient$init(ClientAccess.mc(), screenWidth, screenHeight);
          //#else
          this.getParentScreen()
             .init(screenWidth, screenHeight);
@@ -786,7 +786,7 @@ public class ClientScreen extends Screen implements ClientAccess {
    }
 
    public void open() {
-      if (ClientAccess.cnclientMinecraft.screen instanceof ClientScreen previousScreen) {
+      if (ClientAccess.mc().screen instanceof ClientScreen previousScreen) {
          this.setParentScreen(
             previousScreen.parentScreen
          );
@@ -794,11 +794,11 @@ public class ClientScreen extends Screen implements ClientAccess {
          this.skipOpeningTransition = true;
       } else {
          this.setParentScreen(
-            ClientAccess.cnclientMinecraft.screen
+            ClientAccess.mc().screen
          );
       }
 
-      ClientAccess.cnclientMinecraft.setScreen(this);
+      ClientAccess.mc().setScreen(this);
    }
 
    public void closeWithTransition() {

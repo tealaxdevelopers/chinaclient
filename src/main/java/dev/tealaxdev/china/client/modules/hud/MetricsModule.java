@@ -63,7 +63,7 @@ public class MetricsModule extends HudWidgetModule {
    }
 
    private Component getHeldItemDurability() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return Component.empty();
       }
@@ -129,7 +129,7 @@ public class MetricsModule extends HudWidgetModule {
 
          Object[] formatArguments = new Object[2];
          formatArguments[0] = ChatFormatting.WHITE;
-         LocalPlayer playerForBrand = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForBrand = ClientAccess.mc().player;
          if (playerForBrand == null || playerForBrand.connection == null) {
             return Component.literal("ServerBrand ");
          }
@@ -147,7 +147,7 @@ public class MetricsModule extends HudWidgetModule {
             if (!showDurability) {
                return false;
             }
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             if (player == null) {
                return false;
             }

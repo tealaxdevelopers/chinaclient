@@ -54,20 +54,20 @@ public class FreeLookModule extends Module {
 
       this.cameraDistance = 1e+02F;
       this.cameraDistanceAnimation.setValue(0.0F);
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       CameraType selectedCameraType;
       if (options.getCameraType() == CameraType.FIRST_PERSON) {
          selectedCameraType = CameraType.THIRD_PERSON_BACK;
       } else {
-         selectedCameraType = ClientAccess.cnclientMinecraft.options.getCameraType();
+         selectedCameraType = ClientAccess.mc().options.getCameraType();
       }
       this.cameraType = selectedCameraType;
       GameOptionsOverrides.registerCameraOverride(this);
       Vector2f rotation = this.cameraRotation;
-      float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
-      float pitch = ClientAccess.cnclientMinecraft.player.getXRot();
+      float yaw = ClientAccess.mc().player.getYRot();
+      float pitch = ClientAccess.mc().player.getXRot();
       rotation.set(yaw, pitch);
-      if (ClientAccess.cnclientMinecraft.player instanceof EntityMotionAccess cameraPlayer) {
+      if (ClientAccess.mc().player instanceof EntityMotionAccess cameraPlayer) {
          float cameraYaw = this.cameraRotation.x;
          cameraPlayer.setCameraYaw(cameraYaw);
          float cameraPitch = this.cameraRotation.y;
@@ -82,9 +82,9 @@ public class FreeLookModule extends Module {
 //#else
       // Do not restore a stale third-person type: it leaves the local body
       // visible right after FreeLook is disabled.
-      ClientAccess.cnclientMinecraft.options.setCameraType(CameraType.FIRST_PERSON);
+      ClientAccess.mc().options.setCameraType(CameraType.FIRST_PERSON);
 //#endif
-      LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer yawPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
       if (yawPlayer == null) {
          return;
@@ -97,23 +97,23 @@ public class FreeLookModule extends Module {
       Vector2f yawRotation = this.cameraRotation;
       float yaw = yawRotation.x();
       yawPlayer.setYRot(yaw);
-      LocalPlayer previousYawBobPlayer = ClientAccess.cnclientMinecraft.player;
-      LocalPlayer yawBobPlayer = ClientAccess.cnclientMinecraft.player;
-      LocalPlayer previousYawPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer previousYawBobPlayer = ClientAccess.mc().player;
+      LocalPlayer yawBobPlayer = ClientAccess.mc().player;
+      LocalPlayer previousYawPlayer = ClientAccess.mc().player;
       Vector2f previousYawRotation = this.cameraRotation;
       previousYawBobPlayer.yBobO = yawBobPlayer.yBob = previousYawPlayer.yRotO = previousYawRotation.x();
-      LocalPlayer pitchPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer pitchPlayer = ClientAccess.mc().player;
       Vector2f pitchRotation = this.cameraRotation;
       float pitch = pitchRotation.y();
       pitchPlayer.setXRot(pitch);
-      LocalPlayer previousPitchBobPlayer = ClientAccess.cnclientMinecraft.player;
-      LocalPlayer pitchBobPlayer = ClientAccess.cnclientMinecraft.player;
-      LocalPlayer previousPitchPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer previousPitchBobPlayer = ClientAccess.mc().player;
+      LocalPlayer pitchBobPlayer = ClientAccess.mc().player;
+      LocalPlayer previousPitchPlayer = ClientAccess.mc().player;
       Vector2f previousPitchRotation = this.cameraRotation;
       previousPitchBobPlayer.xBobO = pitchBobPlayer.xBob = previousPitchPlayer.xRotO = previousPitchRotation.y();
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      LocalPlayer cameraPlayer = ClientAccess.cnclientMinecraft.player;
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
+      ClientLevel level = ClientAccess.mc().level;
+      LocalPlayer cameraPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
       camera.setup(level, cameraPlayer, false, false, 1.0F);
 //#else
@@ -121,7 +121,7 @@ public class FreeLookModule extends Module {
       // The player rotation/bob fields were just overwritten above, so the update pass
       // picks them up exactly like the old setup(..., 1.0F) did.
       camera.setEntity(cameraPlayer);
-      camera.update(ClientAccess.cnclientMinecraft.getDeltaTracker());
+      camera.update(ClientAccess.mc().getDeltaTracker());
 //#endif
    }
 
@@ -140,12 +140,12 @@ public class FreeLookModule extends Module {
       if (freecam != null && freecam.isToggled()) {
          return;
       }
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       CameraType selectedCameraType = this.cameraType;
       options.setCameraType(selectedCameraType);
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
-      LocalPlayer pickPlayer = ClientAccess.cnclientMinecraft.player;
-      double range = ClientAccess.cnclientMinecraft.player.blockInteractionRange();
+      Minecraft minecraft = ClientAccess.mc();
+      LocalPlayer pickPlayer = ClientAccess.mc().player;
+      double range = ClientAccess.mc().player.blockInteractionRange();
       float partialTick = RenderUtils.getPartialTick();
       minecraft.hitResult = pickPlayer.pick(range, partialTick, false);
    }

@@ -40,12 +40,12 @@ public final class FireworksCommand extends Command {
          int inventoryRocketSlot = InventoryUtils.findMenuSlot(inventoryRocketItem);
          useInventorySwap = false;
          if (rocketSlot != -1) {
-            LocalPlayer usingItemPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer usingItemPlayer = ClientAccess.mc().player;
             if (!usingItemPlayer.isUsingItem()) {
                break rocketSlotSelection;
             }
 
-            LocalPlayer usedHandPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer usedHandPlayer = ClientAccess.mc().player;
             if (usedHandPlayer.getUsedItemHand() != InteractionHand.MAIN_HAND) {
                break rocketSlotSelection;
             }
@@ -58,8 +58,8 @@ public final class FireworksCommand extends Command {
       this.withTemporaryRocketSlot(selectedSlot, rocketSlot, useInventorySwap, () -> {
          ElapsedTimer rocketUseTimer = fireworksModule.rocketUseTimer;
          rocketUseTimer.reset();
-         MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+         LocalPlayer player = ClientAccess.mc().player;
          InteractionHand useHand = InteractionHand.MAIN_HAND;
          gameMode.useItem(player, useHand);
          SwingInteractionManager swingManager = ClientContext.swingManager;
@@ -102,7 +102,7 @@ public final class FireworksCommand extends Command {
    @EventHandler
    private void onLocalPlayerTick(LocalPlayerPreTickEvent event) {
       if (this.launchTicksRemaining > 0) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null) {
             this.launchTicksRemaining = 0;
             return;

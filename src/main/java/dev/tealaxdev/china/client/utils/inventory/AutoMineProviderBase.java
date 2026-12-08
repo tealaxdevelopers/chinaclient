@@ -23,7 +23,7 @@ public abstract class AutoMineProviderBase implements ClientAccess, AutoMineProv
    protected final AutoMineModule autoMine;
 
    protected boolean hasNoCollisionBelow(Entity entity) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       AABB collisionBounds = entity.getBoundingBox().expandTowards(0.0, -0.1D, 0.0);
       return level.noBlockCollision(entity, collisionBounds);
    }

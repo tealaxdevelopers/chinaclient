@@ -86,7 +86,7 @@ public class ArmorSwapAction implements ClientAccess {
    }
 
    private boolean returnCarriedStack(ItemStack carriedStack) {
-      Collection<Slot> slots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+      Collection<Slot> slots = ClientAccess.mc().player.containerMenu.slots;
       Stream<Slot> candidates = slots.stream()
          .filter(slot -> {
             int slotIndex = slot.index;

@@ -50,7 +50,7 @@ public final class SessionCommand extends Command {
          ChatUtils.printChat(Component.literal("Session names must contain 1 to 16 characters."), -1);
          return;
       }
-      Minecraft client = ClientAccess.cnclientMinecraft;
+      Minecraft client = ClientAccess.mc();
       ClientPacketListener listener = client.getConnection();
       ServerData server = listener == null ? null : listener.getServerData();
       UserAccessor user = (UserAccessor)client.getUser();

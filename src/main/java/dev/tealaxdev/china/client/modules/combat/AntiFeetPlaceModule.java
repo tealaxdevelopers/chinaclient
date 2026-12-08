@@ -182,14 +182,14 @@ public class AntiFeetPlaceModule extends Module {
    }
 
    private boolean hasNoEligibleEnemy(BlockPos position) {
-      if (ClientAccess.cnclientMinecraft.level == null || ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().level == null || ClientAccess.mc().player == null) {
          return true;
       }
-      Iterator players = ClientAccess.cnclientMinecraft.level.players().iterator();
+      Iterator players = ClientAccess.mc().level.players().iterator();
 
       while (players.hasNext()) {
          AbstractClientPlayer target = (AbstractClientPlayer)players.next();
-         if (target != ClientAccess.cnclientMinecraft.player) {
+         if (target != ClientAccess.mc().player) {
             if (!ClientContext.socialRegistry.isFriendPlayer(target)) {
                if (!target.isDeadOrDying()) {
                   if (target.isAlive()) {
@@ -209,7 +209,7 @@ public class AntiFeetPlaceModule extends Module {
                               while (feetPositions.hasNext()) {
                                  BlockPos feetPosition = (BlockPos)feetPositions.next();
 
-                                 BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(feetPosition);
+                                 BlockState state = ClientAccess.mc().level.getBlockState(feetPosition);
                                  if (state.isAir()) {
                                     if (feetPosition.distManhattan(position) == 1) {
                                        hasNoAdjacentAir = false;
@@ -260,7 +260,7 @@ public class AntiFeetPlaceModule extends Module {
    }
 
    private boolean isHoldingPlacementItemOffhand() {
-      return (this.modeSetting.getValue()).itemPredicate.test(ClientAccess.cnclientMinecraft.player.getOffhandItem());
+      return (this.modeSetting.getValue()).itemPredicate.test(ClientAccess.mc().player.getOffhandItem());
    }
 
    @EventHandler(priority = -100)

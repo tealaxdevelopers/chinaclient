@@ -37,7 +37,7 @@ public class WarpRechargeController implements ClientAccess {
       }
       this.releasing = true;
       try {
-         ClientAccess.cnclientMinecraft.player.connection.send(pong);
+         ClientAccess.mc().player.connection.send(pong);
       } finally {
          this.releasing = false;
       }

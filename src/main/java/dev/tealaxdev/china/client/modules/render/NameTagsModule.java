@@ -187,7 +187,7 @@ public class NameTagsModule extends Module {
       }
       Setting<Boolean> selfOption = this.selfSetting;
       if (selfOption.getValue()) {
-         Options options = ClientAccess.cnclientMinecraft.options;
+         Options options = ClientAccess.mc().options;
          if (options.getCameraType() != CameraType.FIRST_PERSON) {
             return true;
          }
@@ -233,7 +233,7 @@ public class NameTagsModule extends Module {
          Setting<Boolean> gamemodeOption = this.gamemodeSetting;
          if (gamemodeOption.getValue()) {
             label.append(" [");
-            ClientPacketListener gameModeConnectionSnapshot = ClientAccess.cnclientMinecraft.player.connection;
+            ClientPacketListener gameModeConnectionSnapshot = ClientAccess.mc().player.connection;
             GameProfile gameModeProfile = infoPlayer.getGameProfile();
             UUID gameModeUuid = gameModeProfile.id();
             PlayerInfo gameModePlayerInfo = gameModeConnectionSnapshot.getPlayerInfo(gameModeUuid);
@@ -357,8 +357,8 @@ public class NameTagsModule extends Module {
             poses.translate(itemPoseX, itemPoseY, 0.0F);
             poses.scale(itemPoseScaleX, -scale, itemPoseScaleZ);
             ItemStackRenderState itemRenderState = new ItemStackRenderState();
-            ClientAccess.cnclientMinecraft.getItemModelResolver().updateForTopItem(
-               itemRenderState, stack, itemDisplayContext, ClientAccess.cnclientMinecraft.level, null, 0
+            ClientAccess.mc().getItemModelResolver().updateForTopItem(
+               itemRenderState, stack, itemDisplayContext, ClientAccess.mc().level, null, 0
             );
             itemRenderState.render(
                poses, NameTagItemRenderer.getBuffers(), 15728880, OverlayTexture.NO_OVERLAY
@@ -597,7 +597,7 @@ public class NameTagsModule extends Module {
    private void onWorldRender(WorldRenderEvent.Overlay event) {
       RenderTarget renderTarget = (RenderTarget)NAME_TAG_RENDER_TARGET.get();
       (RenderUtils.getEntityBuffers()).endBatch();
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       for (Entity entity : this.visibleEntities) {
          float partialTick = RenderUtils.getPartialTick();
          double interpolationPartialTick = partialTick;
@@ -612,7 +612,7 @@ public class NameTagsModule extends Module {
          double previousZSnapshot = entity.zo;
          double currentZ = entity.getZ();
          double relativeZ = Mth.lerp(interpolationPartialTick, previousZSnapshot, currentZ) - cameraPosition.z;
-         EntityRenderDispatcher entityDispatcherSnapshot = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
+         EntityRenderDispatcher entityDispatcherSnapshot = ClientAccess.mc().getEntityRenderDispatcher();
          EntityRenderer entityRenderer = entityDispatcherSnapshot.getRenderer(entity);
          EntityRenderState renderState = entityRenderer.createRenderState(entity, partialTick);
          Vec3 renderOffset = entityRenderer.getRenderOffset(renderState);
@@ -630,7 +630,7 @@ public class NameTagsModule extends Module {
             (event.getPoseStack()).popPose();
          }
       }
-      OptionInstance glintOptionSnapshot = ClientAccess.cnclientMinecraft.options.glintStrength();
+      OptionInstance glintOptionSnapshot = ClientAccess.mc().options.glintStrength();
       double originalGlint = (Double)glintOptionSnapshot.get();
       glintOptionSnapshot.set(originalGlint * 0.5D);
       try {
@@ -646,7 +646,7 @@ public class NameTagsModule extends Module {
 //#if MC_1_21_5
       Lighting.setupForFlatItems();
 //#else
-      Lighting lightingSnapshot = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
+      Lighting lightingSnapshot = ClientAccess.mc().gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry flatLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT;
       lightingSnapshot.setupFor(flatLightingEntry);
 //#endif
@@ -668,7 +668,7 @@ public class NameTagsModule extends Module {
 //#if MC_1_21_5
       Lighting.setupLevel();
 //#else
-      lightingSnapshot = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
+      lightingSnapshot = ClientAccess.mc().gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry levelLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.LEVEL;
       lightingSnapshot.setupFor(levelLightingEntry);
 //#endif
@@ -690,12 +690,12 @@ public class NameTagsModule extends Module {
          return;
       }
       this.visibleEntities.clear();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (!this.shouldRenderEntity(entity)) {
             continue;
          }
-         GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+         GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
          Vec3 cameraPositionSnapshot = (gameRenderer.getMainCamera()).position();
          Vec3 entityPositionSnapshot = entity.position();
          float distance = Vec3Utils.horizontalDistance(cameraPositionSnapshot, entityPositionSnapshot);
@@ -709,7 +709,7 @@ public class NameTagsModule extends Module {
          }
       }
       // Resolve the camera once; the comparator runs O(n log n) times.
-      Vec3 sortCameraPositionSnapshot = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 sortCameraPositionSnapshot = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       this.visibleEntities.sort(Comparator.comparingDouble(sortedEntity ->
          -sortCameraPositionSnapshot.distanceToSqr(sortedEntity.position())));
    }
@@ -753,7 +753,7 @@ public class NameTagsModule extends Module {
       this.hasDurabilityText = this.hasEquipmentItem = false;
       AnimationsModule animationsSnapshot = animationsModule;
       boolean animated = animationsSnapshot.isPlayerScalingEnabled()
-         && entity != ClientAccess.cnclientMinecraft.player;
+         && entity != ClientAccess.mc().player;
       float entityHeight = entity.getBbHeight();
       float modelHeightScale;
       if (animated) {
@@ -765,7 +765,7 @@ public class NameTagsModule extends Module {
       float scaledEntityHeight = entityHeight * modelHeightScale;
       float anchorHeight = scaledEntityHeight + 0.5F;
       float configuredTagScale = this.scaleSetting.getValue();
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       float renderPartialTick = RenderUtils.getPartialTick();
       Vec3 interpolatedPosition = entity.getPosition(renderPartialTick);
       double scaleAsDouble = configuredTagScale;
@@ -793,7 +793,7 @@ public class NameTagsModule extends Module {
          float scaleHeightOffset = scaleAboveOrigin * 0.25F;
          float tagAnchorY = anchorHeight + scaleHeightOffset;
          poses.translate(0.0F, tagAnchorY, 0.0F);
-      Camera dispatcherCamera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+      Camera dispatcherCamera = ClientAccess.mc().getEntityRenderDispatcher().camera;
       poses.mulPose(dispatcherCamera.rotation());
       float poseScaleX = tagScale * 0.025F;
       float negativeScaleY = -tagScale;
@@ -871,11 +871,11 @@ public class NameTagsModule extends Module {
       if (player instanceof FakeplayerCommand.SimulatedPlayer) {
          return false;
       }
-      ClientPacketListener connectionSnapshot = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connectionSnapshot = ClientAccess.mc().player.connection;
       GameProfile profile = player.getGameProfile();
       UUID uuid = profile.id();
       PlayerInfo playerInfo = connectionSnapshot.getPlayerInfo(uuid);
-      ClientPacketListener onlineConnection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener onlineConnection = ClientAccess.mc().player.connection;
       if (playerInfo == null || !onlineConnection.getOnlinePlayers().contains(playerInfo)) {
          return true;
       }
@@ -886,7 +886,7 @@ public class NameTagsModule extends Module {
          return false;
       }
       if (entity instanceof Player player) {
-         if (player == ClientAccess.cnclientMinecraft.player) {
+         if (player == ClientAccess.mc().player) {
             if (!this.shouldRenderSelf()) {
                return false;
             }
@@ -1058,7 +1058,7 @@ public class NameTagsModule extends Module {
       public float getOffset(String text, boolean vanillaFont) {
          float width;
          if (vanillaFont) {
-            Font font = ClientAccess.cnclientMinecraft.font;
+            Font font = ClientAccess.mc().font;
             width = font.width(text);
          } else {
             width = FontRenderer.INSTANCE.getWidth(text);
@@ -1286,7 +1286,7 @@ public class NameTagsModule extends Module {
       }
       Setting<Boolean> selfOption = this.selfSetting;
       if (selfOption.getValue()) {
-         Options options = ClientAccess.cnclientMinecraft.options;
+         Options options = ClientAccess.mc().options;
          if (options.getCameraType() != CameraType.FIRST_PERSON) {
             return true;
          }
@@ -1344,7 +1344,7 @@ public class NameTagsModule extends Module {
          Setting<Boolean> gamemodeOption = this.gamemodeSetting;
          if (gamemodeOption.getValue()) {
             label.append(" [");
-            ClientPacketListener gameModeConnectionSnapshot = ClientAccess.cnclientMinecraft.player.connection;
+            ClientPacketListener gameModeConnectionSnapshot = ClientAccess.mc().player.connection;
             GameProfile gameModeProfile = infoPlayer.getGameProfile();
             UUID gameModeUuid = gameModeProfile.id();
             PlayerInfo gameModePlayerInfo = gameModeConnectionSnapshot.getPlayerInfo(gameModeUuid);
@@ -1471,7 +1471,7 @@ public class NameTagsModule extends Module {
             poses.scale(itemPoseScaleX, itemPoseScaleY, itemPoseScaleZ);
             ItemStackRenderState itemRenderState = new ItemStackRenderState();
             SubmitNodeStorage itemBuffers = NameTagItemRenderer.getSubmitNodes();
-            ClientAccess.cnclientMinecraft.getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.cnclientMinecraft.level, null, 0);
+            ClientAccess.mc().getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.mc().level, null, 0);
             itemRenderState.submit(poses, itemBuffers, 15728880, OverlayTexture.NO_OVERLAY, 0);
          } finally {
             poses.popPose();
@@ -1485,7 +1485,7 @@ public class NameTagsModule extends Module {
             poses.scale(itemPoseScaleX, itemPoseScaleY, itemPoseScaleZ);
             ItemStackRenderState itemRenderState = new ItemStackRenderState();
             SubmitNodeStorage itemBuffers = NameTagItemRenderer.getSubmitNodes();
-            ClientAccess.cnclientMinecraft.getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.cnclientMinecraft.level, null, 0);
+            ClientAccess.mc().getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.mc().level, null, 0);
             itemRenderState.submit(poses, itemBuffers, 15728880, OverlayTexture.NO_OVERLAY, 0);
          } finally {
             poses.popPose();
@@ -1763,7 +1763,7 @@ public class NameTagsModule extends Module {
    private void onWorldRender(WorldRenderEvent.Overlay event) {
       RenderTarget renderTarget = (RenderTarget)NAME_TAG_RENDER_TARGET.get();
       (RenderUtils.getEntityBuffers()).endBatch();
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       for (Entity entity : this.visibleEntities) {
          float partialTick = RenderUtils.getPartialTick();
          double interpolationPartialTick = partialTick;
@@ -1778,7 +1778,7 @@ public class NameTagsModule extends Module {
          double previousZSnapshot = entity.zo;
          double currentZ = entity.getZ();
          double relativeZ = Mth.lerp(interpolationPartialTick, previousZSnapshot, currentZ) - cameraPosition.z;
-         EntityRenderDispatcher entityDispatcherSnapshot = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
+         EntityRenderDispatcher entityDispatcherSnapshot = ClientAccess.mc().getEntityRenderDispatcher();
          EntityRenderer entityRenderer = entityDispatcherSnapshot.getRenderer(entity);
          EntityRenderState renderState = entityRenderer.createRenderState(entity, partialTick);
 //#if MC_1_21_11
@@ -1815,7 +1815,7 @@ public class NameTagsModule extends Module {
          }
 //#endif
       }
-      OptionInstance glintOptionSnapshot = ClientAccess.cnclientMinecraft.options.glintStrength();
+      OptionInstance glintOptionSnapshot = ClientAccess.mc().options.glintStrength();
       double originalGlint = (Double)glintOptionSnapshot.get();
       glintOptionSnapshot.set(originalGlint * 0.5D);
       try {
@@ -1828,7 +1828,7 @@ public class NameTagsModule extends Module {
             .build();
          overlayRenderTypeSnapshot.draw(overlayMeshData);
       }
-      Lighting lightingSnapshot = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
+      Lighting lightingSnapshot = ClientAccess.mc().gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry flatLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT;
       lightingSnapshot.setupFor(flatLightingEntry);
       ShaderModule shaderSnapshot = shader;
@@ -1836,7 +1836,7 @@ public class NameTagsModule extends Module {
 //#else
       GpuBufferSlice fogSliceSnapshot = RenderSystem.getShaderFog();
       RenderSystem.setShaderFog(
-         ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
+         ((GameRendererAccessor)ClientAccess.mc().gameRenderer)
             .getFogRenderer()
             .getBuffer(FogRenderer.FogMode.NONE)
       );
@@ -1859,7 +1859,7 @@ public class NameTagsModule extends Module {
 //#else
       RenderSystem.setShaderFog(fogSliceSnapshot);
 //#endif
-      lightingSnapshot = ClientAccess.cnclientMinecraft.gameRenderer.getLighting();
+      lightingSnapshot = ClientAccess.mc().gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry levelLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.LEVEL;
       lightingSnapshot.setupFor(levelLightingEntry);
       GuiDrawUtils.flush(ClientRenderTypes.worldTagQuads(), true);
@@ -1880,12 +1880,12 @@ public class NameTagsModule extends Module {
          return;
       }
       this.visibleEntities.clear();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (!this.shouldRenderEntity(entity)) {
             continue;
          }
-         GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+         GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
          Vec3 cameraPositionSnapshot = (gameRenderer.getMainCamera()).position();
          Vec3 entityPositionSnapshot = entity.position();
          float distance = Vec3Utils.horizontalDistance(cameraPositionSnapshot, entityPositionSnapshot);
@@ -1906,7 +1906,7 @@ public class NameTagsModule extends Module {
          }
       }
       // Resolve the camera once; the comparator runs O(n log n) times.
-      Vec3 sortCameraPositionSnapshot = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 sortCameraPositionSnapshot = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       this.visibleEntities.sort(Comparator.comparingDouble(sortedEntity ->
          -sortCameraPositionSnapshot.distanceToSqr(sortedEntity.position())));
    }
@@ -1979,7 +1979,7 @@ public class NameTagsModule extends Module {
       this.hasDurabilityText = this.hasEquipmentItem = false;
       AnimationsModule animationsSnapshot = animationsModule;
       boolean animated = animationsSnapshot.isPlayerScalingEnabled()
-         && entity != ClientAccess.cnclientMinecraft.player;
+         && entity != ClientAccess.mc().player;
       float entityHeight = entity.getBbHeight();
       float modelHeightScale;
       if (animated) {
@@ -1991,7 +1991,7 @@ public class NameTagsModule extends Module {
       float scaledEntityHeight = entityHeight * modelHeightScale;
       float anchorHeight = scaledEntityHeight + 0.5F;
       float configuredTagScale = this.scaleSetting.getValue();
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
       float renderPartialTick = RenderUtils.getPartialTick();
       Vec3 interpolatedPosition = entity.getPosition(renderPartialTick);
       double scaleAsDouble = configuredTagScale;
@@ -2020,7 +2020,7 @@ public class NameTagsModule extends Module {
          float scaleHeightOffset = scaleAboveOrigin * 0.25F;
          float tagAnchorY = anchorHeight + scaleHeightOffset;
          poses.translate(0.0F, tagAnchorY, 0.0F);
-      Camera dispatcherCamera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+      Camera dispatcherCamera = ClientAccess.mc().getEntityRenderDispatcher().camera;
       poses.mulPose(dispatcherCamera.rotation());
       float poseScaleX = tagScale * 0.025F;
       float negativeScaleY = -tagScale;
@@ -2038,7 +2038,7 @@ public class NameTagsModule extends Module {
          float scaleHeightOffset = scaleAboveOrigin * 0.25F;
          float tagAnchorY = anchorHeight + scaleHeightOffset;
          poses.translate(0.0F, tagAnchorY, 0.0F);
-         Camera dispatcherCamera = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera;
+         Camera dispatcherCamera = ClientAccess.mc().getEntityRenderDispatcher().camera;
          poses.mulPose(dispatcherCamera.rotation());
          float poseScaleX = tagScale * 0.025F;
          float negativeScaleY = -tagScale;
@@ -2185,11 +2185,11 @@ public class NameTagsModule extends Module {
       if (player instanceof FakeplayerCommand.SimulatedPlayer) {
          return false;
       }
-      ClientPacketListener connectionSnapshot = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connectionSnapshot = ClientAccess.mc().player.connection;
       GameProfile profile = player.getGameProfile();
       UUID uuid = profile.id();
       PlayerInfo playerInfo = connectionSnapshot.getPlayerInfo(uuid);
-      ClientPacketListener onlineConnection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener onlineConnection = ClientAccess.mc().player.connection;
       if (playerInfo == null || !onlineConnection.getOnlinePlayers().contains(playerInfo)) {
          return true;
       }
@@ -2200,7 +2200,7 @@ public class NameTagsModule extends Module {
          return false;
       }
       if (entity instanceof Player player) {
-         if (player == ClientAccess.cnclientMinecraft.player) {
+         if (player == ClientAccess.mc().player) {
             if (!this.shouldRenderSelf()) {
                return false;
             }
@@ -2381,7 +2381,7 @@ public class NameTagsModule extends Module {
       public float getOffset(String text, boolean vanillaFont) {
          float width;
          if (vanillaFont) {
-            Font font = ClientAccess.cnclientMinecraft.font;
+            Font font = ClientAccess.mc().font;
             width = font.width(text);
          } else {
             width = FontRenderer.INSTANCE.getWidth(text);

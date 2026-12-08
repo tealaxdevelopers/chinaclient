@@ -21,7 +21,7 @@ public class ItemSaverModule extends Module {
 
    @EventHandler
    private void onMultiPlayerGameModeStartDestroyBlockEvent(MultiPlayerGameModeStartDestroyBlockEvent event) {
-      Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+      Inventory inventory = ClientAccess.mc().player.getInventory();
       int selectedSlot = inventory.getSelectedSlot();
       if (!isSafeToUse(inventory.getItem(selectedSlot))) {
          InventoryUtils.selectHotbarSlotForPlacement(selectedSlot == 8 ? selectedSlot - 1 : selectedSlot + 1);

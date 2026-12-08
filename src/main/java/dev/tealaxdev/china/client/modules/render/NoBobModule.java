@@ -24,7 +24,7 @@ public class NoBobModule extends Module {
 
         Float multiplier = multiplierSetting.getValue();
         if (multiplier <= 0.0F) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             player.avatarState().walkDist = 0.0F;
         }
     }

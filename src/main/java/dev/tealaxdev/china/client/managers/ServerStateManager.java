@@ -94,16 +94,16 @@ public final class ServerStateManager implements ClientAccess {
 
    public int getPlayerLatencyMillis(Player player) {
 //#if MC_1_21_11
-      if (player == null || ClientAccess.cnclientMinecraft.player == null
-         || ClientAccess.cnclientMinecraft.player.connection == null) {
+      if (player == null || ClientAccess.mc().player == null
+         || ClientAccess.mc().player.connection == null) {
          return 0;
       }
 //#else
-      if (player == null || ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
+      if (player == null || ClientAccess.mc().player == null || ClientAccess.mc().player.connection == null) {
          return 0;
       }
 //#endif
-      ClientPacketListener capturedConnection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener capturedConnection = ClientAccess.mc().player.connection;
       GameProfile profile = player.getGameProfile();
       UUID profileId = profile.id();
       PlayerInfo playerInfo = capturedConnection.getPlayerInfo(profileId);
@@ -126,7 +126,7 @@ public final class ServerStateManager implements ClientAccess {
    }
 
    public int getLatencyMillis() {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return 0;
       }
       FastLatencyModule fastLatencyModule = getFastLatency();
@@ -136,7 +136,7 @@ public final class ServerStateManager implements ClientAccess {
       if (fastLatencyModule != null && fastLatencyModule.isToggled()) {
          return fastLatencyModule.getLatencyMillis();
       }
-      LocalPlayer latencyPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer latencyPlayer = ClientAccess.mc().player;
       int playerLatency = this.getPlayerLatencyMillis(latencyPlayer);
       return playerLatency == 0 ? this.footerLatencyMillis : playerLatency;
    }
@@ -302,7 +302,7 @@ public final class ServerStateManager implements ClientAccess {
             this.setbackTimer.reset();
          }
 
-         LocalPlayer sprintPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer sprintPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
          if (sprintPlayer == null) {
             return;
@@ -382,17 +382,17 @@ public final class ServerStateManager implements ClientAccess {
 
       if (event.getPacket() instanceof ClientboundTabListPacket tabListPacket) {
 //#if MC_1_21_11
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null || player.connection == null) {
 //#else
-         if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
+         if (ClientAccess.mc().player == null || ClientAccess.mc().player.connection == null) {
 //#endif
             return;
          }
 //#if MC_1_21_11
          ClientPacketListener serverConnection = player.connection;
 //#else
-         ClientPacketListener serverConnection = ClientAccess.cnclientMinecraft.player.connection;
+         ClientPacketListener serverConnection = ClientAccess.mc().player.connection;
 //#endif
          ServerData connectedServer = serverConnection.getServerData();
          if (connectedServer == null) {

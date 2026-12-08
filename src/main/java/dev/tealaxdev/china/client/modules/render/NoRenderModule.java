@@ -240,7 +240,7 @@ public class NoRenderModule extends Module {
 
       IntArrayList excessIds = new IntArrayList(50);
       int itemCount = 0;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (entity instanceof ItemEntity) {
             int previousCount = itemCount++;
@@ -252,7 +252,7 @@ public class NoRenderModule extends Module {
          }
       }
       IntConsumer removeItem = id -> {
-         ClientLevel removalLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel removalLevel = ClientAccess.mc().level;
          int entityId = id;
          RemovalReason reason = RemovalReason.KILLED;
          removalLevel.removeEntity(entityId, reason);
@@ -277,7 +277,7 @@ public class NoRenderModule extends Module {
    private void onEntityRenderCheck(EntityRenderEvent.Pre event) {
       Entity entity = event.getEntity();
       if (!this.shouldHideEntity(entity)) return;
-      if (event.getEntity() == ClientAccess.cnclientMinecraft.player) return;
+      if (event.getEntity() == ClientAccess.mc().player) return;
       Setting<RemovalChoice> removal = this.removalSetting;
       if (removal.getValue() == NoRenderModule.RemovalChoice.FULL) {
          event.cancel();
@@ -333,13 +333,13 @@ public class NoRenderModule extends Module {
    private void updateEntityAlpha(LivingEntityModelSubmitEvent event) {
       Setting<Boolean> noCluster = this.noClusterSetting;
       if (noCluster.getValue()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          Vec3 playerPosition = player.position();
          Vec3 entityPosition = (event.getEntity()).position();
          double distance = playerPosition.distanceTo(entityPosition);
          float width = (event.getEntity()).getBbWidth();
          if (distance <= width) {
-            if (event.getEntity() != ClientAccess.cnclientMinecraft.player) {
+            if (event.getEntity() != ClientAccess.mc().player) {
                float distanceRatio = (float)(distance / width);
                float alphaValue = (this.clusterAlphaSetting.getValue()).intValue();
                float minimumAlpha = alphaValue / 255.0F;
@@ -361,7 +361,7 @@ public class NoRenderModule extends Module {
       if (this.isWorldUnavailable()) return;
       if (!(this.itemsSetting.getValue())) return;
       int itemCount = 0;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (entity instanceof ItemEntity) {
             int previousCount = itemCount++;

@@ -217,9 +217,9 @@ public abstract class GameRendererMixin {
    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;render(Lnet/minecraft/client/gui/GuiGraphics;Lnet/minecraft/client/DeltaTracker;)V", shift = Shift.BEFORE), require = 0)
    private void beforeVanillaHud(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback, @Local GuiGraphics graphics) {
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
-      if (ClientAccess.cnclientMinecraft.level != null
-         && !ClientAccess.cnclientMinecraft.options.hideGui
-         && !ClientAccess.cnclientMinecraft.getDebugOverlay().showDebugScreen()) {
+      if (ClientAccess.mc().level != null
+         && !ClientAccess.mc().options.hideGui
+         && !ClientAccess.mc().getDebugOverlay().showDebugScreen()) {
          HudRenderEvent.Before event = HudRenderEvent.Before.create(poses, graphics, RenderUtils.getPartialTick());
          ClientAccess.eventBus.post(event);
          GuiDrawUtils.flush();
@@ -260,7 +260,7 @@ public abstract class GameRendererMixin {
    @Inject(method = "render", at = @At("HEAD"))
    private void updateFrameTimingAndChatHeight(DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback) {
       AmbienceModule.applyGammaOverrideFromRender();
-      hud.updateChatInputHeight(ClientAccess.cnclientMinecraft.screen instanceof ChatScreen ? 12.0F : 0.0F);
+      hud.updateChatInputHeight(ClientAccess.mc().screen instanceof ChatScreen ? 12.0F : 0.0F);
       if (ClientContext.frameTiming != null) {
          ClientContext.frameTiming.recordFrame();
       }
@@ -268,7 +268,7 @@ public abstract class GameRendererMixin {
 
    @Unique
    public void renderClientHud(GuiGraphics graphics) {
-      if (ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().level == null) {
          return;
       }
       boolean nameReplacementWasBypassed = NameProtectModule.replacementBypassed;
@@ -276,8 +276,8 @@ public abstract class GameRendererMixin {
          NameProtectModule.replacementBypassed = false;
       }
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
-      if (!ClientAccess.cnclientMinecraft.options.hideGui
-         && !ClientAccess.cnclientMinecraft.getDebugOverlay().showDebugScreen()) {
+      if (!ClientAccess.mc().options.hideGui
+         && !ClientAccess.mc().getDebugOverlay().showDebugScreen()) {
          ClientAccess.eventBus.post(HudRenderEvent.create(poses, graphics, RenderUtils.getPartialTick()));
       }
       ClientAccess.eventBus.post(HudRenderEvent.Unconditional.create(poses, graphics, RenderUtils.getPartialTick()));
@@ -642,9 +642,9 @@ public abstract class GameRendererMixin {
    ) {
       this.hudGraphics = graphics;
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
-      if (ClientAccess.cnclientMinecraft.level != null
-         && !ClientAccess.cnclientMinecraft.options.hideGui
-         && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()) {
+      if (ClientAccess.mc().level != null
+         && !ClientAccess.mc().options.hideGui
+         && !ClientAccess.mc().debugEntries.isOverlayVisible()) {
          GuiProjectionUtils.beginGuiProjection();
          HudRenderEvent.Before event = HudRenderEvent.Before.create(
             poses, graphics, RenderUtils.getPartialTick()
@@ -684,7 +684,7 @@ public abstract class GameRendererMixin {
       // override here, once per rendered frame; it is an idempotent field write.
       AmbienceModule.applyGammaOverrideFromRender();
       hud.updateChatInputHeight(
-         ClientAccess.cnclientMinecraft.screen instanceof ChatScreen
+         ClientAccess.mc().screen instanceof ChatScreen
             ? 12.0F
             : 0.0F
       );
@@ -695,7 +695,7 @@ public abstract class GameRendererMixin {
 
    @Unique
    public void renderClientHud(GuiGraphics graphics, boolean manageProjection) {
-      if (ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().level == null) {
          return;
       }
       boolean nameReplacementWasBypassed = NameProtectModule.replacementBypassed;
@@ -708,8 +708,8 @@ public abstract class GameRendererMixin {
       }
 
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
-      if (!ClientAccess.cnclientMinecraft.options.hideGui
-         && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()) {
+      if (!ClientAccess.mc().options.hideGui
+         && !ClientAccess.mc().debugEntries.isOverlayVisible()) {
          HudRenderEvent hudEvent = HudRenderEvent.create(
             poses, graphics, RenderUtils.getPartialTick()
          );
@@ -1343,12 +1343,12 @@ public abstract class GameRendererMixin {
    ) {
       this.hudGraphics = graphics;
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
-      if (ClientAccess.cnclientMinecraft.level != null
-         && !ClientAccess.cnclientMinecraft.options.hideGui
+      if (ClientAccess.mc().level != null
+         && !ClientAccess.mc().options.hideGui
 //#if MC_1_21_11
-         && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()) {
+         && !ClientAccess.mc().debugEntries.isOverlayVisible()) {
 //#else
-         && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()
+         && !ClientAccess.mc().debugEntries.isOverlayVisible()
          && !(this.minecraft.screen != null
             && !(this.minecraft.screen instanceof ClientScreen))) {
 //#endif
@@ -1477,7 +1477,7 @@ public abstract class GameRendererMixin {
 //#else
       cnclient$GameRendererMixin$getHud().updateChatInputHeight(
 //#endif
-         ClientAccess.cnclientMinecraft.screen instanceof ChatScreen
+         ClientAccess.mc().screen instanceof ChatScreen
             ? 12.0F
             : 0.0F
       );
@@ -1492,7 +1492,7 @@ public abstract class GameRendererMixin {
 //#else
    public void renderClientHud(GuiGraphicsExtractor graphics, boolean manageProjection) {
 //#endif
-      if (ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().level == null) {
          return;
       }
       boolean nameReplacementWasBypassed = NameProtectModule.replacementBypassed;
@@ -1516,14 +1516,14 @@ public abstract class GameRendererMixin {
 //#endif
       PoseStack poses = GuiProjectionUtils.toPoseStack(graphics);
 //#if MC_1_21_11
-      if (!ClientAccess.cnclientMinecraft.options.hideGui
+      if (!ClientAccess.mc().options.hideGui
 //#else
-      boolean hudHiddenByScreen = ClientAccess.cnclientMinecraft.screen != null
-         && !(ClientAccess.cnclientMinecraft.screen instanceof ClientScreen);
+      boolean hudHiddenByScreen = ClientAccess.mc().screen != null
+         && !(ClientAccess.mc().screen instanceof ClientScreen);
       if (!hudHiddenByScreen
-         && !ClientAccess.cnclientMinecraft.options.hideGui
+         && !ClientAccess.mc().options.hideGui
 //#endif
-         && !ClientAccess.cnclientMinecraft.debugEntries.isOverlayVisible()) {
+         && !ClientAccess.mc().debugEntries.isOverlayVisible()) {
          HudRenderEvent hudEvent = HudRenderEvent.create(
             poses, graphics, RenderUtils.getPartialTick()
          );

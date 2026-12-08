@@ -107,7 +107,7 @@ public final class PistonCrystalModule extends Module {
 
    @EventHandler
    private void onRotationRequest(RotationRequestEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) {
          return;
       }
       this.stageTracker.update();
@@ -159,12 +159,12 @@ public final class PistonCrystalModule extends Module {
    private Player selectTarget() {
       Player selected = null;
       double distance = this.targetRangeSetting.getValue();
-      for (Player candidate : ClientAccess.cnclientMinecraft.level.players()) {
-         if (candidate == ClientAccess.cnclientMinecraft.player || candidate.isSpectator() || candidate.getHealth() <= 0.0F
+      for (Player candidate : ClientAccess.mc().level.players()) {
+         if (candidate == ClientAccess.mc().player || candidate.isSpectator() || candidate.getHealth() <= 0.0F
             || ClientContext.socialRegistry.isFriendPlayer(candidate) || !PlayerStateUtils.hasArmor(candidate)) {
             continue;
          }
-         double candidateDistance = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(candidate.position());
+         double candidateDistance = ClientAccess.mc().player.getEyePosition().distanceTo(candidate.position());
          if (candidateDistance <= distance) {
             selected = candidate;
             distance = candidateDistance;
@@ -184,7 +184,7 @@ public final class PistonCrystalModule extends Module {
          return;
       }
       net.minecraft.world.level.block.state.BlockState existingPiston =
-         ClientAccess.cnclientMinecraft.level.getBlockState(this.plan.pistonPosition());
+         ClientAccess.mc().level.getBlockState(this.plan.pistonPosition());
       if (existingPiston.is(Blocks.PISTON)
          && existingPiston.getValue(DirectionalBlock.FACING) == this.plan.pistonFacing()) {
          this.pistonPlaced = true;
@@ -246,7 +246,7 @@ public final class PistonCrystalModule extends Module {
       }
       EndCrystal selected = null;
       double distance = this.attackRangeSetting.getValue();
-      for (Entity entity : ClientAccess.cnclientMinecraft.level.entitiesForRendering()) {
+      for (Entity entity : ClientAccess.mc().level.entitiesForRendering()) {
          if (!(entity instanceof EndCrystal crystal)) {
             continue;
          }
@@ -258,7 +258,7 @@ public final class PistonCrystalModule extends Module {
             && (!force || !crystal.getBoundingBox().intersects(new AABB(this.plan.pistonPosition())))) {
             continue;
          }
-         double candidateDistance = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(crystal.position());
+         double candidateDistance = ClientAccess.mc().player.getEyePosition().distanceTo(crystal.position());
          if (candidateDistance <= distance) {
             selected = crystal;
             distance = candidateDistance;
@@ -283,7 +283,7 @@ public final class PistonCrystalModule extends Module {
       int previousSlot = InventoryUtils.getSelectedSlot();
       InventoryUtils.SwapSlot slot = InventoryUtils.findSwapSlot(item, alternative);
       if (!slot.isFound() || !slot.hotbar() && slot.hand() == InteractionHand.MAIN_HAND
-         && ClientAccess.cnclientMinecraft.player.containerMenu != ClientAccess.cnclientMinecraft.player.inventoryMenu) {
+         && ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) {
          return false;
       }
       if (forcedRotations != null) {
@@ -306,7 +306,7 @@ public final class PistonCrystalModule extends Module {
    }
 
    private boolean isBlocked() {
-      var piston = ClientAccess.cnclientMinecraft.level.getBlockState(this.plan.pistonPosition());
+      var piston = ClientAccess.mc().level.getBlockState(this.plan.pistonPosition());
       boolean blocked = false;
       this.forceCrystal = false;
       if (!(piston.getBlock() instanceof PistonBaseBlock)) {
@@ -337,7 +337,7 @@ public final class PistonCrystalModule extends Module {
    }
 
    boolean hasBlockingEntities(AABB bounds, Predicate<Entity> predicate) {
-      for (Entity entity : ClientAccess.cnclientMinecraft.level.entitiesForRendering()) {
+      for (Entity entity : ClientAccess.mc().level.entitiesForRendering()) {
          if (predicate.test(entity) && entity.getBoundingBox().intersects(bounds)) {
             return true;
          }

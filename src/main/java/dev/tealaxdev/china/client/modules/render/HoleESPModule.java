@@ -59,11 +59,11 @@ public class HoleESPModule extends Module {
          return;
       }
       double renderPartialTick = event.getPartialTick();
-      double previousPlayerY = ClientAccess.cnclientMinecraft.player.yo;
-      double currentPlayerY = ClientAccess.cnclientMinecraft.player.getY();
+      double previousPlayerY = ClientAccess.mc().player.yo;
+      double currentPlayerY = ClientAccess.mc().player.getY();
 
       double interpolatedPlayerY = Mth.lerp(renderPartialTick, previousPlayerY, currentPlayerY);
-      Vec3 cameraPosition = (ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera()).position();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
 
       AABB ownBlockBounds = new AABB(ownBlockPosition());
       HoleManager holeManagerSnapshot = ClientContext.holeManager;
@@ -77,7 +77,7 @@ public class HoleESPModule extends Module {
          BlockPos rangePosition = hole.pos();
          double rangeRadius = (this.radiusSetting.getValue()).intValue();
          if (rangePosition.closerToCenterThan(cameraPosition, rangeRadius)) {
-            AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+            AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
             AABB ownIntersectionBounds = hole.bounds();
             if (playerBounds.intersects(ownIntersectionBounds)) {
                Boolean configuredHideOwn = this.hideOwnSetting.getValue();

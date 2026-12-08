@@ -132,8 +132,8 @@ public class NukerModule extends Module {
    }
 
    private boolean isZeroHardnessBlock(BlockPos blockPos) {
-      BlockState blockState = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
-      ClientLevel blockLevel = ClientAccess.cnclientMinecraft.level;
+      BlockState blockState = ClientAccess.mc().level.getBlockState(blockPos);
+      ClientLevel blockLevel = ClientAccess.mc().level;
       return blockState.getDestroySpeed(blockLevel, blockPos) == 0.0F;
    }
 
@@ -149,7 +149,7 @@ public class NukerModule extends Module {
 
    @Override
    public void onDisable() {
-      ClientAccess.cnclientMinecraft.options.keyAttack.setDown(false);
+      ClientAccess.mc().options.keyAttack.setDown(false);
       this.clickedBlock = null;
    }
 
@@ -188,7 +188,7 @@ public class NukerModule extends Module {
       for (BlockPos candidatePos : candidates) {
          if (this.flattenSetting.getValue()) {
             double candidateY = candidatePos.getY();
-            LocalPlayer playerForHeight = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForHeight = ClientAccess.mc().player;
             if (candidateY < playerForHeight.getY()) {
                continue;
             }
@@ -326,24 +326,24 @@ public class NukerModule extends Module {
       this.blocksMinedThisTick++;
       if (speedMineModule.isToggled()) {
          SpeedMineModule.automatedMiningStart = true;
-         ClientAccess.cnclientMinecraft.gameMode.startDestroyBlock(blockPos, miningDirection);
+         ClientAccess.mc().gameMode.startDestroyBlock(blockPos, miningDirection);
          SpeedMineModule.automatedMiningStart = false;
          this.lastMinedPos = blockPos;
 
          return;
       }
-      int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int selectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       int bestSlot = -1;
 
       double bestBreakProgress = -1.0D;
-      BlockState blockState = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
+      BlockState blockState = ClientAccess.mc().level.getBlockState(blockPos);
       for (int hotbarSlot = 0; ; hotbarSlot++) {
          if (hotbarSlot >= (9)) {
             break;
          }
 
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(hotbarSlot);
-         boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+         ItemStack stack = ClientAccess.mc().player.getInventory().getItem(hotbarSlot);
+         boolean onGround = ClientAccess.mc().player.onGround();
          double breakProgress = WorldUtils.getBreakProgress(
             stack, blockState, onGround
          );
@@ -367,7 +367,7 @@ public class NukerModule extends Module {
 
       this.lastMinedPos = blockPos;
 
-      LocalPlayer playerForCreative = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForCreative = ClientAccess.mc().player;
       boolean survivalPlayer = !playerForCreative.isCreative();
       if (this.creativeSetting.getValue()) {
          if (antiCheatModule.is2b2tEnabled() && survivalPlayer) {
@@ -395,9 +395,9 @@ public class NukerModule extends Module {
             InventoryUtils.selectHotbarSlotForPlacement(bestSlot);
          }
 
-         ItemStack selectedTool = ClientAccess.cnclientMinecraft.player.getInventory().getItem(bestSlot);
-         BlockState selectedState = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
-         boolean selectedOnGround = ClientAccess.cnclientMinecraft.player.onGround();
+         ItemStack selectedTool = ClientAccess.mc().player.getInventory().getItem(bestSlot);
+         BlockState selectedState = ClientAccess.mc().level.getBlockState(blockPos);
+         boolean selectedOnGround = ClientAccess.mc().player.onGround();
          this.instantBreak = WorldUtils.getBreakProgress(selectedTool, selectedState, selectedOnGround) >= 1.0D;
          if (this.instantBreak && RotationManager.isMovementSyncEnabled() && RotationManager.is2b2tMode()) {
             Action startAction = Action.START_DESTROY_BLOCK;
@@ -405,9 +405,9 @@ public class NukerModule extends Module {
             List<RecentBreak> recentBreaksSnapshot = this.recentBreaks;
             recentBreaksSnapshot.add(new RecentBreak(this.lastMinedPos, System.currentTimeMillis() + 300L));
          } else {
-            ClientAccess.cnclientMinecraft.gameMode.continueDestroyBlock(blockPos, miningDirection);
+            ClientAccess.mc().gameMode.continueDestroyBlock(blockPos, miningDirection);
          }
-         LocalPlayer playerForSwing = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForSwing = ClientAccess.mc().player;
          InteractionHand mainHand = InteractionHand.MAIN_HAND;
          playerForSwing.swing(mainHand);
       }
@@ -428,7 +428,7 @@ public class NukerModule extends Module {
          return false;
       }
 
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
       double squaredDistance = blockPos.distToCenterSqr(eyePosition);
       double distanceToEye = Math.sqrt(squaredDistance);
       Float selectedRangeValue;

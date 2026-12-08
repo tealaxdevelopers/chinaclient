@@ -92,8 +92,8 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void onDisable() {
-      ClientAccess.cnclientMinecraft.options.keyJump.setDown(false);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      ClientAccess.mc().options.keyJump.setDown(false);
+      LocalPlayer player = ClientAccess.mc().player;
       if (player != null) {
          player.setSprinting(false);
       }
@@ -117,26 +117,26 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
          ClientContext.inputOverrides.requestForward(true);
          ClientContext.inputOverrides.requestSprint(true);
          ClientContext.inputOverrides.requestForwardMovement(1.0F);
-         ClientAccess.cnclientMinecraft.player.setSprinting(true);
+         ClientAccess.mc().player.setSprinting(true);
          this.bounceInputTicks++;
       } else {
          this.bounceInputTicks = 0;
       }
 
       this.durabilityBypassAtTickStart = this.module.isDurabilityBypassActive();
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.mc().player.isFallFlying()) {
          int groundedTicks = ClientContext.playerStateTracker.getGroundedTicks();
          if (groundedTicks > 5) {
-            ClientAccess.cnclientMinecraft.player.stopFallFlying();
+            ClientAccess.mc().player.stopFallFlying();
             return;
          }
       }
 
       boolean bounceAllowed = this.canApplyBounce();
-      if (PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
          return;
       }
-      if (PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player) || this.module.isItemUseSlowingFlight()) {
+      if (PlayerStateUtils.isInCobweb(ClientAccess.mc().player) || this.module.isItemUseSlowingFlight()) {
          return;
       }
       if (this.isObstaclePasserActive() || !bounceAllowed) {
@@ -145,21 +145,21 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
       if (!PlayerStateUtils.isFallFlying()) {
          int takeoffGroundedTicks = ClientContext.playerStateTracker.getGroundedTicks();
          if (takeoffGroundedTicks < 3 && !this.durabilityBypassAtTickStart) {
-            ClientAccess.cnclientMinecraft.player.stopFallFlying();
+            ClientAccess.mc().player.stopFallFlying();
             PacketSender.sendStartFallFlying();
          }
       }
-      if (!ClientAccess.cnclientMinecraft.player.horizontalCollision && MovementPhysics.isLocalPlayerMoving()) {
-         ClientAccess.cnclientMinecraft.player.setSprinting(true);
-         if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
-            ClientAccess.cnclientMinecraft.player.setShiftKeyDown(false);
+      if (!ClientAccess.mc().player.horizontalCollision && MovementPhysics.isLocalPlayerMoving()) {
+         ClientAccess.mc().player.setSprinting(true);
+         if (ClientAccess.mc().player.isFallFlying()) {
+            ClientAccess.mc().player.setShiftKeyDown(false);
          }
       }
       Boolean pitchLocked = this.module.pitchLockSetting.getValue();
       if (pitchLocked) {
          Boolean silent = this.module.silentSetting.getValue();
          if (!silent) {
-            LocalPlayer pitchPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer pitchPlayer = ClientAccess.mc().player;
             Float pitchValue = this.getPitch();
             float configuredPitch = pitchValue;
             pitchPlayer.setXRot(configuredPitch);
@@ -199,7 +199,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
    public void handleMovement(LocalPlayerMoveEvent event) {
       if (this.diagonalPacketPending) {
          Vec3 bounceTarget = this.getBounceTarget();
-         Vec3 currentPosition = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 currentPosition = ClientAccess.mc().player.position();
 
          float targetDistance = Vec3Utils.horizontalDistance(bounceTarget, currentPosition);
 
@@ -209,13 +209,13 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
          if (distanceAsDouble < 0.1D) {
             this.diagonalPacketPending = false;
             event.setHorizontalVelocity(0.0D, 0.0D);
-            LocalPlayer playerToPosition = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerToPosition = ClientAccess.mc().player;
             double targetX = bounceTarget.x;
-            double currentHeight = ClientAccess.cnclientMinecraft.player.getY();
+            double currentHeight = ClientAccess.mc().player.getY();
             double targetZ = bounceTarget.z;
             playerToPosition.setPos(targetX, currentHeight, targetZ);
          } else {
-            Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 playerPosition = ClientAccess.mc().player.position();
             Vec3 targetDelta = bounceTarget.subtract(playerPosition);
             Vec3 targetDirection = targetDelta.normalize();
             Vec3 step = targetDirection.scale(0.11D);
@@ -229,7 +229,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
             if (!PlayerStateUtils.isHungerLimited()) {
                if (PlayerStateUtils.isFallFlying()) {
                   double displaySpeed = ClientContext.movementSpeedTracker.getDisplaySpeed();
-                  if (ClientAccess.cnclientMinecraft.player.onGround()) {
+                  if (ClientAccess.mc().player.onGround()) {
                      Integer maximumBoost = this.module.maxBoostSetting.getValue();
                      if (displaySpeed < maximumBoost.intValue()) {
                         if (displaySpeed >= 97.0D) {
@@ -251,7 +251,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
          if (!this.module.isItemUseSlowingFlight()) {
             Boolean diagonal = this.module.diagonalSetting.getValue();
             if (diagonal) {
-               float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+               float playerYaw = ClientAccess.mc().player.getYRot();
 
                float yawSteps = (playerYaw + 1.0F) / FORTY_FIVE_DEGREES;
 
@@ -261,15 +261,15 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
                   diagonalYaw += FORTY_FIVE_DEGREES;
                }
 
-               ClientAccess.cnclientMinecraft.player.setYRot(diagonalYaw);
+               ClientAccess.mc().player.setYRot(diagonalYaw);
             }
 
-            if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
-               ClientAccess.cnclientMinecraft.player.avatarState().walkDist = 0.0F;
+            if (ClientAccess.mc().player.isFallFlying()) {
+               ClientAccess.mc().player.avatarState().walkDist = 0.0F;
             }
 
-            if (!PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
-               if (!PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
+            if (!PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
+               if (!PlayerStateUtils.isInCobweb(ClientAccess.mc().player)) {
                   Boolean compensate = this.module.compensateSetting.getValue();
                   if (compensate) {
                      // The cooldown only decreases while airborne and collision-free, so it
@@ -277,7 +277,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
                      // until the next flight or module disable (replaying stale positions).
                      // Grounded with no fall-flying at tick start means bouncing stopped.
                      boolean bounceStopped = !this.fallFlyingAtTickStart
-                        && ClientAccess.cnclientMinecraft.player.onGround();
+                        && ClientAccess.mc().player.onGround();
                      if (this.bounceCooldownTicks == 0 || bounceStopped) {
                         this.flushQueuedPackets();
                      }
@@ -314,7 +314,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
          || this.isObstaclePasserActive() || this.module.isItemUseSlowingFlight()) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || !PlayerStateUtils.isFallFlying()) {
          return;
       }
@@ -360,7 +360,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
    @Override
    public void handleClientTick(MinecraftRunTickEvent event) {
       if (!this.isWorldUnavailable()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (!player.isFallFlying()) {
             if (this.normalFlightRetryTimer.hasElapsedAndReset(10L) && this.bounceInputTicks >= 4) {
                this.module.tryStartNormalFlight();
@@ -379,7 +379,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
 
                if (!this.module.isItemUseSlowingFlight()) {
                   if (this.module.autoPitchSetting.getValue() && !event.isJump()) {
-                     this.automaticPitch = ClientAccess.cnclientMinecraft.player.getDeltaMovement().y > -0.2D ? 90.0F : 2.0F;
+                     this.automaticPitch = ClientAccess.mc().player.getDeltaMovement().y > -0.2D ? 90.0F : 2.0F;
                   }
                   Float pitchValue = this.getPitch();
                   float configuredPitch = pitchValue;
@@ -404,21 +404,21 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
       } else {
          cooldownUpdate:
          if (event.getStage() == EventStage.Pre) {
-            double deltaX = ClientAccess.cnclientMinecraft.player.getX() - ClientAccess.cnclientMinecraft.player.xo;
+            double deltaX = ClientAccess.mc().player.getX() - ClientAccess.mc().player.xo;
 
-            double deltaY = ClientAccess.cnclientMinecraft.player.getY() - ClientAccess.cnclientMinecraft.player.yo;
+            double deltaY = ClientAccess.mc().player.getY() - ClientAccess.mc().player.yo;
 
-            double deltaZ = ClientAccess.cnclientMinecraft.player.getZ() - ClientAccess.cnclientMinecraft.player.zo;
+            double deltaZ = ClientAccess.mc().player.getZ() - ClientAccess.mc().player.zo;
 
-            Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 playerPosition = ClientAccess.mc().player.position();
             Vec3 projectedPosition = playerPosition.add(deltaX, deltaY, deltaZ);
-            ClientLevel collisionLevel = ClientAccess.cnclientMinecraft.level;
-            LocalPlayer collisionPlayer = ClientAccess.cnclientMinecraft.player;
+            ClientLevel collisionLevel = ClientAccess.mc().level;
+            LocalPlayer collisionPlayer = ClientAccess.mc().player;
 
             AABB collisionBox = AABB.ofSize(projectedPosition, 0.2D, 0.2D, 0.2D);
             boolean collisionFree = collisionLevel.noBlockCollision(collisionPlayer, collisionBox);
             if (collisionFree) {
-               if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+               if (!ClientAccess.mc().player.onGround()) {
                   if (this.bounceCooldownTicks > 0) {
                      this.bounceCooldownTicks--;
                   }
@@ -459,7 +459,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
          }
       }
 
-      var minecraft = ClientAccess.cnclientMinecraft;
+      var minecraft = ClientAccess.mc();
       Runnable flushTask = this::flushQueuedPackets;
       minecraft.execute(flushTask);
    }
@@ -482,11 +482,11 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    public Direction getOpenHorizontalSide() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return null;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return null;
       }

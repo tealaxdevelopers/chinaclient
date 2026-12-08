@@ -82,17 +82,17 @@ public class FreecamModule extends Module {
 
       GameOptionsOverrides.registerCameraOverride(this);
       KeyboardInputTickEvent resetInputEvent = new KeyboardInputTickEvent(
-         ClientAccess.cnclientMinecraft.player.input
+         ClientAccess.mc().player.input
       );
       resetInputEvent.reset();
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       Camera camera = gameRenderer.getMainCamera();
       this.previousCameraPosition = this.cameraPosition = camera.position();
 
       float[] savedRotation = new float[2];
-      LocalPlayer playerForYaw = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForYaw = ClientAccess.mc().player;
       savedRotation[0] = playerForYaw.getYRot();
-      LocalPlayer playerForPitch = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerForPitch = ClientAccess.mc().player;
       savedRotation[1] = playerForPitch.getXRot();
       this.savedPlayerRotation = savedRotation;
       this.previousCameraYaw = this.cameraYaw = this.savedPlayerRotation[0];
@@ -130,8 +130,8 @@ public class FreecamModule extends Module {
       GameOptionsOverrides.unregisterCameraOverride(this);
       // Freecam always returns to the eye camera. Restoring a previously saved
       // third-person type left the local body visible right after disabling.
-      ClientAccess.cnclientMinecraft.options.setCameraType(CameraType.FIRST_PERSON);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      ClientAccess.mc().options.setCameraType(CameraType.FIRST_PERSON);
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || this.savedPlayerRotation == null) {
          return;
       }
@@ -175,7 +175,7 @@ public class FreecamModule extends Module {
 
    @EventHandler
    private void onMultiPlayerGameModeUseItemOnEvent(MultiPlayerGameModeUseItemOnEvent event) {
-      LocalPlayer capturedPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer capturedPlayer = ClientAccess.mc().player;
       InteractionHand hand = event.getHand();
       boolean holdingBucket = capturedPlayer.getItemInHand(hand).getItem() instanceof BucketItem;
       if (!holdingBucket) {
@@ -193,9 +193,9 @@ public class FreecamModule extends Module {
       float[] angles = RotationManager.getRotationsToPosition(capturedHitPosition);
 
       if (RotationManager.isSilentRotationMode()) {
-         double capturedX = ClientAccess.cnclientMinecraft.player.getX();
-         double capturedY = ClientAccess.cnclientMinecraft.player.getY();
-         double capturedZ = ClientAccess.cnclientMinecraft.player.getZ();
+         double capturedX = ClientAccess.mc().player.getX();
+         double capturedY = ClientAccess.mc().player.getY();
+         double capturedZ = ClientAccess.mc().player.getZ();
          float capturedYaw = angles[0];
          float capturedPitch = angles[1];
          boolean rotationFlag = ClientContext.playerStateTracker.isPacketOnGround();
@@ -210,14 +210,14 @@ public class FreecamModule extends Module {
    @EventHandler
    private void onUseItemPacket(GameModeUseItemPacketEvent event) {
       Boolean rotateEnabled = this.rotatePlayerSetting.getValue();
-      if (!rotateEnabled || ClientAccess.cnclientMinecraft.hitResult == null) {
+      if (!rotateEnabled || ClientAccess.mc().hitResult == null) {
          return;
       }
       if (this.alwaysRotateSetting.getValue()) {
          return;
       }
 
-      HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
+      HitResult hitResult = ClientAccess.mc().hitResult;
       Vec3 capturedHitPosition = hitResult.getLocation();
 
       float[] angles = RotationManager.getRotationsToPosition(capturedHitPosition);
@@ -231,7 +231,7 @@ public class FreecamModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       CameraType cameraType = CameraType.FIRST_PERSON;
       options.setCameraType(cameraType);
       this.previousCameraPosition = this.cameraPosition;
@@ -243,13 +243,13 @@ public class FreecamModule extends Module {
       double capturedDeltaX = movement[0];
       double deltaZ = movement[1];
       this.cameraPosition = position.add(capturedDeltaX, 0.0, deltaZ);
-      if (ClientAccess.cnclientMinecraft.options.keyJump.isDown()) {
+      if (ClientAccess.mc().options.keyJump.isDown()) {
          Vec3 positionBeforeJump = this.cameraPosition;
          double capturedUpSpeed = this.verticalSpeedAnimation.getValue();
          this.cameraPosition = positionBeforeJump.add(0.0, capturedUpSpeed, 0.0);
       }
 
-      if (ClientAccess.cnclientMinecraft.options.keyShift.isDown()) {
+      if (ClientAccess.mc().options.keyShift.isDown()) {
          Vec3 positionBeforeSneak = this.cameraPosition;
          double capturedDownSpeed = this.verticalSpeedAnimation.getValue();
          this.cameraPosition = positionBeforeSneak.subtract(0.0, capturedDownSpeed, 0.0);
@@ -298,7 +298,7 @@ public class FreecamModule extends Module {
 
    @EventHandler
    private void onCameraSetupEvent(CameraSetupEvent event) {
-      float partialTick = ClientAccess.cnclientMinecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+      float partialTick = ClientAccess.mc().getDeltaTracker().getGameTimeDeltaPartialTick(true);
 
       Vec3 position = new Vec3(
          this.getInterpolatedX(partialTick),
@@ -337,7 +337,7 @@ public class FreecamModule extends Module {
    }
 
    public double getInterpolatedYaw(float partialTick) {
-      if (ClientAccess.cnclientMinecraft.screen != null) {
+      if (ClientAccess.mc().screen != null) {
          return this.cameraYaw;
       }
 
@@ -348,7 +348,7 @@ public class FreecamModule extends Module {
    }
 
    public double getInterpolatedPitch(float partialTick) {
-      if (ClientAccess.cnclientMinecraft.screen != null) {
+      if (ClientAccess.mc().screen != null) {
          return this.cameraPitch;
       }
 
@@ -375,13 +375,13 @@ public class FreecamModule extends Module {
 
    @EventHandler(priority = 1000)
    private void onLocalPlayerSendPositionEvent(LocalPlayerSendPositionEvent event) {
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
       boolean destroyingBlock = gameMode.isDestroying();
       if (event.getStage() == EventStage.Post) {
          return;
       }
       Boolean rotateEnabled = this.rotatePlayerSetting.getValue();
-      if (!rotateEnabled || ClientAccess.cnclientMinecraft.hitResult == null) {
+      if (!rotateEnabled || ClientAccess.mc().hitResult == null) {
          return;
       }
       if (RotationManager.isMovementSyncEnabled() && !destroyingBlock) {
@@ -391,7 +391,7 @@ public class FreecamModule extends Module {
          }
       }
 
-      HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
+      HitResult hitResult = ClientAccess.mc().hitResult;
       Vec3 capturedHitPosition = hitResult.getLocation();
 
       float[] angles = RotationManager.getRotationsToPosition(capturedHitPosition);

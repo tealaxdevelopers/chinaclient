@@ -24,7 +24,7 @@ public final class NbtCommand extends Command {
    @Override
    public void exec(LiteralArgumentBuilder builder) {
       com.mojang.brigadier.Command<Object> action = context -> {
-         DataAccessor accessor = new EntityDataAccessor(ClientAccess.cnclientMinecraft.player);
+         DataAccessor accessor = new EntityDataAccessor(ClientAccess.mc().player);
          NbtPath path = NbtPath.of("SelectedItem");
          MutableComponent message = Component.empty();
          message = message.append("Nbt: ");

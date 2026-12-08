@@ -123,12 +123,12 @@ public class ScaffoldModule extends Module {
    @Override
    public void onEnable() {
       if (!this.isWorldUnavailable()) {
-         this.tellyBaseY = ClientAccess.cnclientMinecraft.player.getY();
+         this.tellyBaseY = ClientAccess.mc().player.getY();
       }
    }
 
    private void resetTellyBase() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player != null) {
          this.tellyBaseY = player.getY();
       }
@@ -152,7 +152,7 @@ public class ScaffoldModule extends Module {
    }
 
    private float getJumpStrength() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Holder jumpAttribute = Attributes.JUMP_STRENGTH;
       return (float)player.getAttribute(jumpAttribute).getBaseValue();
    }
@@ -167,7 +167,7 @@ public class ScaffoldModule extends Module {
          this.savedJumpStrength = -1.0F;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isHandsBusy()) {
+      if (ClientAccess.mc().player.isHandsBusy()) {
          return;
       }
       MultiTaskModule multiTask = getMultiTaskModule();
@@ -176,7 +176,7 @@ public class ScaffoldModule extends Module {
       }
       ElapsedTimer timer = this.inventoryClickTimer;
       if (!timer.hasElapsed(50L)) {
-         if (ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (ClientAccess.mc().player.onGround()) {
             AntiCheatModule ac = getAntiCheatModule();
             if (ac != null && ac.movementSyncSetting.getValue()) {
                return;
@@ -188,8 +188,8 @@ public class ScaffoldModule extends Module {
       // the base while standing on ground (or against a wall). Re-anchoring
       // whenever the player is not moving used to drag the base up with a
       // mid-air stop and break the bridge.
-      if (ClientAccess.cnclientMinecraft.player.onGround() || ClientAccess.cnclientMinecraft.player.horizontalCollision) {
-         this.tellyBaseY = ClientAccess.cnclientMinecraft.player.getY();
+      if (ClientAccess.mc().player.onGround() || ClientAccess.mc().player.horizontalCollision) {
+         this.tellyBaseY = ClientAccess.mc().player.getY();
       }
 
       this.selectBlockSlot();
@@ -205,13 +205,13 @@ public class ScaffoldModule extends Module {
       this.placementTargets.addAll(targets);
       boolean missingUsableBlock = true;
       if (this.blockSlot != -1) {
-         Inventory blockInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+         Inventory blockInventory = ClientAccess.mc().player.getInventory();
          int currentBlockSlot = this.blockSlot;
          missingUsableBlock = blockInventory.getItem(currentBlockSlot).isEmpty();
       }
 
       if (this.swapSetting.getValue() == ScaffoldSwapChoice.NONE) {
-         ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+         ItemStack heldStack = ClientAccess.mc().player.getMainHandItem();
 
          if (this.scoreBlockStack(heldStack) == 0) {
             missingUsableBlock = true;
@@ -273,8 +273,8 @@ public class ScaffoldModule extends Module {
       );
 
       Vec3 aimPosition = geometry.aimPosition();
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
-      double fractionPlayerY = ClientAccess.cnclientMinecraft.player.getY();
+      double playerY = ClientAccess.mc().player.getY();
+      double fractionPlayerY = ClientAccess.mc().player.getY();
       float supportHeight = (float)(playerY - Math.floor(fractionPlayerY));
 
       if (geometry.supportDirection()
@@ -369,27 +369,27 @@ public class ScaffoldModule extends Module {
    private static void applySafeWalk(LocalPlayerMoveEvent event) {
       if (!RotationManager.isMovementSyncEnabled()) return;
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!player.onGround()) return;
 
-      if (ClientAccess.cnclientMinecraft.player.isHandsBusy()) return;
+      if (ClientAccess.mc().player.isHandsBusy()) return;
 
-      AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
       double eventMovementX = event.getX();
       double movementZ = event.getZ();
       AABB movedBounds = playerBounds.move(eventMovementX, 0.0, movementZ);
-      boolean wasSneaking = ClientAccess.cnclientMinecraft.player.isShiftKeyDown();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      boolean wasSneaking = ClientAccess.mc().player.isShiftKeyDown();
+      ClientLevel level = ClientAccess.mc().level;
 
       AABB expandedBounds = movedBounds.expandTowards(0.0, -1.0D, 0.0);
       if (level.noCollision(expandedBounds)) {
          if (!wasSneaking) {
-            ClientAccess.cnclientMinecraft.player.setShiftKeyDown(true);
+            ClientAccess.mc().player.setShiftKeyDown(true);
          }
 
          event.setHorizontalVelocity(0.0, 0.0);
       } else if (!wasSneaking) {
-         ClientAccess.cnclientMinecraft.player.setShiftKeyDown(false);
+         ClientAccess.mc().player.setShiftKeyDown(false);
       }
    }
 
@@ -411,7 +411,7 @@ public class ScaffoldModule extends Module {
       }
       ScaffoldPlacementTarget target = this.placementTargets.getFirst();
       ScaffoldPlacementGeometry geometry = ScaffoldPlacementGeometry.fromTarget(target, true);
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
 
       if (RotationManager.isMovementSyncEnabled()) {
          eyePosition = ClientContext.movementPredictionManager.getPredictedEyePosition();
@@ -433,8 +433,8 @@ public class ScaffoldModule extends Module {
 
       if (MovementPhysics.isLocalPlayerMoving()) {
          if (!RotationManager.isMovementSyncEnabled()) {
-            float playerYawSnapshot = ClientAccess.cnclientMinecraft.player.getYRot();
-            ClientInput movementInput = ClientAccess.cnclientMinecraft.player.input;
+            float playerYawSnapshot = ClientAccess.mc().player.getYRot();
+            ClientInput movementInput = ClientAccess.mc().player.input;
 
             double[] movementDirection = MovementPhysics.getHorizontalMotion(
                playerYawSnapshot, movementInput, 1.0D
@@ -481,16 +481,16 @@ public class ScaffoldModule extends Module {
    }
 
    double findSupportHeight(float sampleY) {
-      LocalPlayer boundsPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer boundsPlayer = ClientAccess.mc().player;
       AABB bounds = boundsPlayer.getBoundingBox();
-      LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer groundPlayer = ClientAccess.mc().player;
       boolean onGround = groundPlayer.onGround();
-      LocalPlayer passengerCheckPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer passengerCheckPlayer = ClientAccess.mc().player;
       if (passengerCheckPlayer.isPassenger()) {
-         LocalPlayer boundsVehiclePlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer boundsVehiclePlayer = ClientAccess.mc().player;
          Entity boundsVehicle = boundsVehiclePlayer.getVehicle();
          bounds = boundsVehicle.getBoundingBox();
-         LocalPlayer groundVehiclePlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer groundVehiclePlayer = ClientAccess.mc().player;
          Entity groundVehicle = groundVehiclePlayer.getVehicle();
          onGround = groundVehicle.onGround();
       }
@@ -515,13 +515,13 @@ public class ScaffoldModule extends Module {
       double supportHeight = -999.0D;
       for (Vec3 sample : samplePoints) {
          BlockRaycastContext.Builder builder = new BlockRaycastContext.Builder(sample, sample.add(0.0, -1.0D, 0.0));
-         LocalPlayer raycastPassengerPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer raycastPassengerPlayer = ClientAccess.mc().player;
          Entity raycastEntity;
          if (raycastPassengerPlayer.isPassenger()) {
-            LocalPlayer raycastVehiclePlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer raycastVehiclePlayer = ClientAccess.mc().player;
             raycastEntity = raycastVehiclePlayer.getVehicle();
          } else {
-            raycastEntity = ClientAccess.cnclientMinecraft.player;
+            raycastEntity = ClientAccess.mc().player;
          }
 
          BlockRaycastContext context = builder.withEntity(raycastEntity).build();
@@ -546,7 +546,7 @@ public class ScaffoldModule extends Module {
    }
 
    private void setJumpStrength(float strength) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Holder jumpAttribute = Attributes.JUMP_STRENGTH;
       AttributeInstance attribute = player.getAttribute(jumpAttribute);
       double baseValue = strength;
@@ -556,7 +556,7 @@ public class ScaffoldModule extends Module {
    @EventHandler
    private void onPlayerIsStayingOnGroundSurfaceEvent(PlayerIsStayingOnGroundSurfaceEvent event) {
       if (this.safeWalkSetting.getValue()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (!player.isHandsBusy()) {
             event.cancel();
          }
@@ -581,7 +581,7 @@ public class ScaffoldModule extends Module {
          return 0;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!player.isShiftKeyDown() && block == Blocks.POWDER_SNOW) {
          return 0;
       }
@@ -595,7 +595,7 @@ public class ScaffoldModule extends Module {
       if (!ListFilterMode.matches(filterMode, block, selectedBlocks)) return 0;
 
       BlockState blockState = block.defaultBlockState();
-      ClientLevel blockLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel blockLevel = ClientAccess.mc().level;
       BlockPos shapePosition = BlockPos.ZERO;
       VoxelShape collisionShape = blockState.getCollisionShape(blockLevel, shapePosition);
       int score;
@@ -610,15 +610,15 @@ public class ScaffoldModule extends Module {
    }
 
    private void selectBlockSlot() {
-      ItemStack stack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+      ItemStack stack = ClientAccess.mc().player.getMainHandItem();
 
       if (this.scoreBlockStack(stack) > 0) {
-         this.blockSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+         this.blockSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
          return;
       }
 
-      int bestSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
-      stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(bestSlot);
+      int bestSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
+      stack = ClientAccess.mc().player.getInventory().getItem(bestSlot);
 
       int bestScore = this.scoreBlockStack(stack);
       for (int hotbarIndex = 0;; hotbarIndex++) {
@@ -632,7 +632,7 @@ public class ScaffoldModule extends Module {
             return;
          }
 
-         stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(hotbarIndex);
+         stack = ClientAccess.mc().player.getInventory().getItem(hotbarIndex);
 
          int candidateScore = this.scoreBlockStack(stack);
          if (candidateScore > bestScore) {
@@ -645,7 +645,7 @@ public class ScaffoldModule extends Module {
 
    private void updateTower() {
       boolean fastTower = this.towerSetting.getValue() == ScaffoldModule.TowerChoice.FAST;
-      double playerY = ClientAccess.cnclientMinecraft.player.getY();
+      double playerY = ClientAccess.mc().player.getY();
       int blockY = (int)Math.floor(playerY);
       if (this.lastTowerBlockY == blockY && !RotationManager.isMovementSyncEnabled()) {
          return;
@@ -658,13 +658,13 @@ public class ScaffoldModule extends Module {
       this.lastTowerBlockY = blockY;
       if (this.towerSetting.getValue() == ScaffoldModule.TowerChoice.NONE) return;
 
-      Input input = ClientAccess.cnclientMinecraft.player.input.keyPresses;
+      Input input = ClientAccess.mc().player.input.keyPresses;
       if (!input.jump()
-         || ClientAccess.cnclientMinecraft.player.zza != 0.0F
-         || ClientAccess.cnclientMinecraft.player.xxa != 0.0F) return;
+         || ClientAccess.mc().player.zza != 0.0F
+         || ClientAccess.mc().player.xxa != 0.0F) return;
 
       if (this.towerSetting.getValue() == ScaffoldModule.TowerChoice.GRIM) {
-         if (ClientAccess.cnclientMinecraft.player.onGround()) {
+         if (ClientAccess.mc().player.onGround()) {
             this.savedJumpStrength = this.getJumpStrength();
 
             float grimJumpStrength = 0.36813F;
@@ -679,7 +679,7 @@ public class ScaffoldModule extends Module {
             playerTicks.requestMultiplier(this, towerMultiplier);
          }
 
-         ClientAccess.cnclientMinecraft.player.setDeltaMovement(0.0, 0.41999998688698D, 0.0);
+         ClientAccess.mc().player.setDeltaMovement(0.0, 0.41999998688698D, 0.0);
       }
    }
 
@@ -722,11 +722,11 @@ public class ScaffoldModule extends Module {
    }
 
    boolean canPlaceAt(BlockPos position, int slot) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Inventory inventory = player.getInventory();
       int placementSlot;
       if (slot == -1) {
-         LocalPlayer selectionPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer selectionPlayer = ClientAccess.mc().player;
          Inventory selectedInventory = selectionPlayer.getInventory();
          placementSlot = selectedInventory.getSelectedSlot();
       } else {
@@ -739,7 +739,7 @@ public class ScaffoldModule extends Module {
          if (!((BlockBehaviourAccessor)collisionBlock).isCollidable()) {
             Block survivalBlock = blockItem.getBlock();
             BlockState placementState = survivalBlock.defaultBlockState();
-            ClientLevel placementLevel = ClientAccess.cnclientMinecraft.level;
+            ClientLevel placementLevel = ClientAccess.mc().level;
             if (!placementState.canSurvive(placementLevel, position)) {
                return false;
             }
@@ -759,7 +759,7 @@ public class ScaffoldModule extends Module {
          return false;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Inventory inventory = player.getInventory();
       int slot = this.blockSlot;
       ItemStack stack = inventory.getItem(slot);

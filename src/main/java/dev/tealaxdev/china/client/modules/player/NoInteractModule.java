@@ -31,8 +31,8 @@ public class NoInteractModule extends Module {
    public boolean shouldStopSneaking;
 
    public static InteractionHand selectUsableHand() {
-      ItemStack mainHandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
-      ItemStack offhandStack = ClientAccess.cnclientMinecraft.player.getOffhandItem();
+      ItemStack mainHandStack = ClientAccess.mc().player.getMainHandItem();
+      ItemStack offhandStack = ClientAccess.mc().player.getOffhandItem();
 
       if (!isFoodOrProjectile(mainHandStack) && isFoodOrProjectile(offhandStack)) {
          return InteractionHand.OFF_HAND;
@@ -61,7 +61,7 @@ public class NoInteractModule extends Module {
             return false;
          }
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState state = level.getBlockState(position);
       if (this.targetsSetting.getValue() == NoInteractModule.TargetsChoice.SPAWN_POINT) {
          return this.isSpawnPointTarget(state);

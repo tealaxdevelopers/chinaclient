@@ -28,15 +28,15 @@ public class InventoryCommand extends Command {
    private int openInventory(CommandContext context) {
 //#if MC_1_21_11
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return 0;
       }
 //#endif
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
 //#if MC_1_21_11
       if (gameMode.isServerControlledInventory()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
 //#else
       if (gameMode != null && gameMode.isServerControlledInventory()) {
 //#endif
@@ -44,7 +44,7 @@ public class InventoryCommand extends Command {
          return 1;
       } else {
 //#if MC_1_21_11
-         InventoryScreen inventoryScreen = new InventoryScreen(ClientAccess.cnclientMinecraft.player);
+         InventoryScreen inventoryScreen = new InventoryScreen(ClientAccess.mc().player);
 //#else
          InventoryScreen inventoryScreen = new InventoryScreen(player);
 //#endif
@@ -131,7 +131,7 @@ public class InventoryCommand extends Command {
    }
 
    private int closeInventory(CommandContext context) {
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       minecraft.setScreen(null);
       return 1;
    }

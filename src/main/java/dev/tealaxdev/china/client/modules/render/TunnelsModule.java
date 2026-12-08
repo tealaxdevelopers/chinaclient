@@ -58,7 +58,7 @@ public class TunnelsModule extends Module {
    private final ChunkScanner chunkScanner;
 
    private boolean isNonSolid(BlockPos position) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState state = level.getBlockState(position);
       return !state.isSolid();
    }
@@ -121,7 +121,7 @@ public class TunnelsModule extends Module {
       while (directions.hasNext()) {
          Direction horizontalDirection = directions.next();
          BlockPos sidePosition = position.relative(horizontalDirection);
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          BlockState sideState = level.getBlockState(sidePosition);
          if (!sideState.isSolid()) {
             return false;
@@ -194,7 +194,7 @@ public class TunnelsModule extends Module {
                for (Tunnel tunnel : this.tunnels) {
                   snapshot.add(tunnel.copy());
                }
-               Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+               Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
                ClientAccess.executorService.submit(
                   (Runnable)() -> this.mergePendingTunnels(snapshot, eyePosition)
                );
@@ -241,7 +241,7 @@ public class TunnelsModule extends Module {
    }
 
    private void scanChunk(ChunkPos chunkPosition, LevelChunk unusedChunk) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       // Local to this scan: ChunkScanner.restartExecutor() can leave the
       // previous worker running, so a shared position would be raced.
       MutableBlockPos scanPosition = new MutableBlockPos();
@@ -398,7 +398,7 @@ public class TunnelsModule extends Module {
          1,
          (java.util.function.BiConsumer<net.minecraft.world.level.ChunkPos, net.minecraft.world.level.chunk.LevelChunk>)this::scanChunk,
          (java.util.function.BiConsumer<net.minecraft.world.level.ChunkPos, net.minecraft.world.level.chunk.LevelChunk>)((unloadedChunkPosition, unusedChunk) -> {
-            BlockableEventLoop<?> client = ClientAccess.cnclientMinecraft;
+            BlockableEventLoop<?> client = ClientAccess.mc();
             Runnable removeUnloadedTunnels = () -> this.tunnels.removeIf(
                (Predicate<TunnelsModule.Tunnel>)tunnel -> {
                   return this.isTunnelCenterInChunk(tunnel, unloadedChunkPosition);

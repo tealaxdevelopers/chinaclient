@@ -64,7 +64,7 @@ public final class GuiDrawUtils implements ClientAccess {
    ) {
       RenderType renderType = ClientRenderTypes.image(texture, false);
       Matrix4f matrix = poseStack.last().pose();
-      VertexConsumer vertices = ClientAccess.cnclientMinecraft.renderBuffers()
+      VertexConsumer vertices = ClientAccess.mc().renderBuffers()
          .bufferSource()
          .getBuffer(renderType);
       vertices.addVertex(matrix, left, top, 0.0F).setUv(minU, minV).setColor(color);
@@ -100,8 +100,8 @@ public final class GuiDrawUtils implements ClientAccess {
    ) {
       if (!stack.isEmpty()) {
          ItemStackRenderState renderState = new ItemStackRenderState();
-         ClientAccess.cnclientMinecraft.getItemModelResolver().updateForTopItem(
-            renderState, stack, ItemDisplayContext.GUI, ClientAccess.cnclientMinecraft.level, null, 0
+         ClientAccess.mc().getItemModelResolver().updateForTopItem(
+            renderState, stack, ItemDisplayContext.GUI, ClientAccess.mc().level, null, 0
          );
          int depthScale = renderState.usesBlockLight() ? 16 : 1;
 //#if MC_1_21_5
@@ -111,7 +111,7 @@ public final class GuiDrawUtils implements ClientAccess {
             com.mojang.blaze3d.platform.Lighting.setupForFlatItems();
          }
 //#else
-         ClientAccess.cnclientMinecraft.gameRenderer.getLighting().setupFor(
+         ClientAccess.mc().gameRenderer.getLighting().setupFor(
             renderState.usesBlockLight() ? Entry.ITEMS_3D : Entry.ITEMS_FLAT
          );
 //#endif
@@ -120,7 +120,7 @@ public final class GuiDrawUtils implements ClientAccess {
          try {
             poseStack.scale(16.0F, -16.0F, depthScale);
             renderState.render(
-               poseStack, ClientAccess.cnclientMinecraft.renderBuffers().bufferSource(),
+               poseStack, ClientAccess.mc().renderBuffers().bufferSource(),
                15728880, OverlayTexture.NO_OVERLAY
             );
             if (flushItemBuffers) {
@@ -195,10 +195,10 @@ public final class GuiDrawUtils implements ClientAccess {
    public static void drawText(
       PoseStack poseStack, String text, int x, int y, int color, boolean shadow
    ) {
-      if (ClientAccess.cnclientMinecraft.font == null) {
+      if (ClientAccess.mc().font == null) {
          return;
       }
-      ClientAccess.cnclientMinecraft.font
+      ClientAccess.mc().font
          .drawInBatch(
             text,
             x,
@@ -239,8 +239,8 @@ public final class GuiDrawUtils implements ClientAccess {
    public static void drawItemCooldown(
       PoseStack poseStack, ItemStack stack, float x, float y
    ) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      float partialTick = ClientAccess.cnclientMinecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+      LocalPlayer player = ClientAccess.mc().player;
+      float partialTick = ClientAccess.mc().getDeltaTracker().getGameTimeDeltaPartialTick(true);
       float cooldown = player == null ? 0.0F : player.getCooldowns().getCooldownPercent(stack, partialTick);
       if (cooldown > 0.0F) {
          float top = y + Mth.floor(16.0F * (1.0F - cooldown));
@@ -453,7 +453,7 @@ public final class GuiDrawUtils implements ClientAccess {
    ) {
       RenderType renderType = ClientRenderTypes.image(texture, false);
       Matrix4f matrix = poseStack.last().pose();
-      VertexConsumer vertices = ClientAccess.cnclientMinecraft.renderBuffers()
+      VertexConsumer vertices = ClientAccess.mc().renderBuffers()
          .bufferSource()
          .getBuffer(renderType);
       vertices.addVertex(matrix, left, top, 0.0F).setUv(minU, minV).setColor(color);
@@ -506,14 +506,14 @@ public final class GuiDrawUtils implements ClientAccess {
       Matrix4f matrix = poseStack.last().pose();
       float originX = matrix.m00() * x + matrix.m10() * y + matrix.m30();
       float originY = matrix.m01() * x + matrix.m11() * y + matrix.m31();
-      GuiRenderState guiState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().guiRenderState;
+      GuiRenderState guiState = ClientAccess.mc().gameRenderer.getGameRenderState().guiRenderState;
       TrackingItemStackRenderState itemState = new TrackingItemStackRenderState();
-      ClientAccess.cnclientMinecraft.getItemModelResolver()
+      ClientAccess.mc().getItemModelResolver()
          .updateForTopItem(
             itemState,
             stack,
             ItemDisplayContext.GUI,
-            ClientAccess.cnclientMinecraft.level,
+            ClientAccess.mc().level,
             null,
             0
          );
@@ -535,7 +535,7 @@ public final class GuiDrawUtils implements ClientAccess {
          scissorY = scissor.y();
          scissorWidth = scissor.width();
          scissorHeight = scissor.height();
-         guiRenderer = ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
+         guiRenderer = ((GameRendererAccessor)ClientAccess.mc().gameRenderer)
             .getGuiRenderer();
          atlas = guiRenderer == null ? null : ((GuiRendererAccessor)(Object)guiRenderer).getItemAtlas();
          if (atlas != null) {
@@ -612,7 +612,7 @@ public final class GuiDrawUtils implements ClientAccess {
       float u1 = view.u1();
       float v1 = view.v1();
       GuiItemAtlasTexture.INSTANCE.updateFrom(view.textureView());
-      ClientAccess.cnclientMinecraft.getTextureManager()
+      ClientAccess.mc().getTextureManager()
          .register(GuiItemAtlasTexture.IDENTIFIER, GuiItemAtlasTexture.INSTANCE);
       itemBlitBuffer.addVertex(pose, x, y + 16.0F, 0.0F).setUv(u0, v1).setColor(-1);
       itemBlitBuffer.addVertex(pose, x + 16.0F, y + 16.0F, 0.0F).setUv(u1, v1).setColor(-1);
@@ -649,24 +649,24 @@ public final class GuiDrawUtils implements ClientAccess {
 //#endif
       if (!stack.isEmpty()) {
          ItemStackRenderState renderState = new ItemStackRenderState();
-         SubmitNodeStorage submitNodes = ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage();
-         ClientAccess.cnclientMinecraft.getItemModelResolver()
+         SubmitNodeStorage submitNodes = ClientAccess.mc().gameRenderer.getSubmitNodeStorage();
+         ClientAccess.mc().getItemModelResolver()
             .updateForTopItem(
                renderState,
                stack,
                ItemDisplayContext.GUI,
-               ClientAccess.cnclientMinecraft.level,
+               ClientAccess.mc().level,
                null,
                0
             );
          int depthScale = 1;
          if (renderState.usesBlockLight()) {
-            ClientAccess.cnclientMinecraft.gameRenderer
+            ClientAccess.mc().gameRenderer
                .getLighting()
                .setupFor(Entry.ITEMS_3D);
             depthScale = 16;
          } else {
-            ClientAccess.cnclientMinecraft.gameRenderer
+            ClientAccess.mc().gameRenderer
                .getLighting()
                .setupFor(Entry.ITEMS_FLAT);
          }
@@ -714,12 +714,12 @@ public final class GuiDrawUtils implements ClientAccess {
 //#else
 
       ItemStackRenderState renderState = new ItemStackRenderState();
-      ClientAccess.cnclientMinecraft.getItemModelResolver()
+      ClientAccess.mc().getItemModelResolver()
          .updateForTopItem(
             renderState,
             stack,
             ItemDisplayContext.GUI,
-            ClientAccess.cnclientMinecraft.level,
+            ClientAccess.mc().level,
             null,
             0
          );
@@ -737,14 +737,14 @@ public final class GuiDrawUtils implements ClientAccess {
       Matrix3f finalNormal = new Matrix3f(poseStack.last().normal());
       poseStack.popPose();
       GuiDeferredDraws.submitTask(() -> {
-         ClientAccess.cnclientMinecraft.gameRenderer.getLighting().setupFor(entry);
+         ClientAccess.mc().gameRenderer.getLighting().setupFor(entry);
          PoseStack drawPose = new PoseStack();
          drawPose.last().pose().set(finalPose);
          drawPose.last().normal().set(finalNormal);
          try {
             renderState.submit(
                drawPose,
-               ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage(),
+               ClientAccess.mc().gameRenderer.getSubmitNodeStorage(),
                15728880,
                OverlayTexture.NO_OVERLAY,
                0
@@ -788,7 +788,7 @@ public final class GuiDrawUtils implements ClientAccess {
 //#if MC_1_21_11
 //#else
 
-      GuiRenderState guiState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().guiRenderState;
+      GuiRenderState guiState = ClientAccess.mc().gameRenderer.getGameRenderState().guiRenderState;
       // The HUD widgets scale/translate their PoseStack (ResizableHudWidgetRenderer).
       // The item blit is transformed by that pose, so the bar has to use the same
       // transform instead of raw local coordinates; otherwise an inventory slot bar
@@ -880,10 +880,10 @@ public final class GuiDrawUtils implements ClientAccess {
       PoseStack poseStack, String text, int x, int y, int color, boolean shadow
    ) {
 //#if MC_1_21_11
-      if (ClientAccess.cnclientMinecraft.font == null) {
+      if (ClientAccess.mc().font == null) {
          return;
       }
-      ClientAccess.cnclientMinecraft.font
+      ClientAccess.mc().font
          .drawInBatch(
             text,
             x,
@@ -929,8 +929,8 @@ public final class GuiDrawUtils implements ClientAccess {
    public static void drawItemCooldown(
       PoseStack poseStack, ItemStack stack, float x, float y
    ) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      float partialTick = ClientAccess.cnclientMinecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+      LocalPlayer player = ClientAccess.mc().player;
+      float partialTick = ClientAccess.mc().getDeltaTracker().getGameTimeDeltaPartialTick(true);
       float cooldown = player == null ? 0.0F : player.getCooldowns().getCooldownPercent(stack, partialTick);
       if (cooldown > 0.0F) {
          float top = y + Mth.floor(16.0F * (1.0F - cooldown));

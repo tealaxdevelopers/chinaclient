@@ -66,11 +66,11 @@ public class AutoPotModule extends Module {
    private final ElapsedTimer throwTimer;
 
    private float[] calculateThrowRotations() {
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
 
-      BlockPos playerBlockPosition = BlockPos.containing(ClientAccess.cnclientMinecraft.player.position());
+      BlockPos playerBlockPosition = BlockPos.containing(ClientAccess.mc().player.position());
 
-      AABB throwBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(ClientAccess.cnclientMinecraft.player, 4);
+      AABB throwBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(ClientAccess.mc().player, 4);
 
       float[] rotations = RotationManager.getRotationsToPosition(BoundingBoxUtils.getBottomCenter(throwBounds));
 
@@ -85,7 +85,7 @@ public class AutoPotModule extends Module {
          Vec3 scaledDirectionSnapshot = directionSnapshot.scale(4.0D);
          rayEndSnapshot = scaledDirectionSnapshot.add(eyePosition);
       } else {
-         rayEndSnapshot = ClientAccess.cnclientMinecraft.player.position().add(0.0, -0.009999999776482582D, 0.0);
+         rayEndSnapshot = ClientAccess.mc().player.position().add(0.0, -0.009999999776482582D, 0.0);
       }
 
       BlockRaycastContext.Builder raycastBuilder = new BlockRaycastContext.Builder(eyePosition, rayEndSnapshot);
@@ -96,7 +96,7 @@ public class AutoPotModule extends Module {
          resultRotations[1] = rotations[1];
          return resultRotations;
       } else {
-         AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+         AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
          double minimumY = playerBounds.minY;
          AABB bottomFaceSnapshot = playerBounds.setMaxY(minimumY);
 
@@ -106,7 +106,7 @@ public class AutoPotModule extends Module {
 
          AABB aboveBounds = topFaceSnapshot.expandTowards(0.0, 1.0D, 0.0);
 
-         Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 playerPosition = ClientAccess.mc().player.position();
          Stream<BlockPos> belowStream = BlockPos.betweenClosedStream(belowBounds);
          Stream<BlockPos> aboveStream = BlockPos.betweenClosedStream(aboveBounds);
          Optional<BlockPos> nearestBlockOptional = Stream.concat(belowStream, aboveStream)
@@ -132,7 +132,7 @@ public class AutoPotModule extends Module {
 
       int healingStacks = 0;
       for (int slot = 0; slot < 9; slot++) {
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(slot);
+         ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
 
          Potion potion = getSplashPotion(stack);
          if (potion != null && this.isHealingPotion(potion)) {
@@ -144,9 +144,9 @@ public class AutoPotModule extends Module {
    }
 
    public boolean hasNearbySplashPotion() {
-      AABB searchBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox().inflate(3.0D);
+      AABB searchBounds = ClientAccess.mc().player.getBoundingBox().inflate(3.0D);
 
-      Iterator<Entity> entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator<Entity> entities = ClientAccess.mc().level.entitiesForRendering().iterator();
 
       while (entities.hasNext()) {
          Entity entity = entities.next();
@@ -161,18 +161,18 @@ public class AutoPotModule extends Module {
    }
 
    private void applyLocalItemUse(ItemStack stack, InteractionHand hand) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      LocalPlayer usePlayer = ClientAccess.cnclientMinecraft.player;
+      ClientLevel level = ClientAccess.mc().level;
+      LocalPlayer usePlayer = ClientAccess.mc().player;
 
       ItemStack resultStack;
       if (stack.use(level, usePlayer, hand) instanceof Success success) {
          resultStack = success.heldItemTransformedTo();
       } else {
-         resultStack = ClientAccess.cnclientMinecraft.player.getItemInHand(hand);
+         resultStack = ClientAccess.mc().player.getItemInHand(hand);
       }
 
       if (resultStack != stack) {
-         ClientAccess.cnclientMinecraft.player.setItemInHand(hand, resultStack);
+         ClientAccess.mc().player.setItemInHand(hand, resultStack);
       }
    }
 
@@ -191,7 +191,7 @@ public class AutoPotModule extends Module {
 
       while (effects.hasNext()) {
          MobEffectInstance effect = effects.next();
-         LocalPlayer effectPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer effectPlayer = ClientAccess.mc().player;
 
          Holder effectType = effect.getEffect();
          if (effectPlayer.hasEffect(effectType)) {
@@ -245,13 +245,13 @@ public class AutoPotModule extends Module {
          return;
       }
 
-      AABB supportBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox().expandTowards(0.0, -2.0D, 0.0);
+      AABB supportBounds = ClientAccess.mc().player.getBoundingBox().expandTowards(0.0, -2.0D, 0.0);
 
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.mc().player.isFallFlying()) {
          return;
       }
 
-      if (ClientAccess.cnclientMinecraft.level.noBlockCollision(ClientAccess.cnclientMinecraft.player, supportBounds)) {
+      if (ClientAccess.mc().level.noBlockCollision(ClientAccess.mc().player, supportBounds)) {
          return;
       }
 
@@ -291,7 +291,7 @@ public class AutoPotModule extends Module {
    }
 
    public boolean throwPotion(Collection<Potion> allowedPotions) {
-      int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int previousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       Predicate<ItemStack> eligiblePotion = candidateStack -> this.isEligiblePotion(candidateStack, allowedPotions);
       InventoryUtils.SwapSlot selectedItem = InventoryUtils.findSwapSlot(eligiblePotion, true);
       if (!selectedItem.isFound()) {

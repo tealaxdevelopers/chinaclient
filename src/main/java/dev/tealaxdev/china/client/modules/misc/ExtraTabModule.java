@@ -79,9 +79,9 @@ public class ExtraTabModule extends Module {
       Boolean smoothEnabled = smoothSnapshot.getValue();
       boolean openTarget = false;
       if (smoothEnabled) {
-         KeyMapping tabKey = ClientAccess.cnclientMinecraft.options.keyPlayerList;
+         KeyMapping tabKey = ClientAccess.mc().options.keyPlayerList;
          if (tabKey.isDown()) {
-            Minecraft minecraft = ClientAccess.cnclientMinecraft;
+            Minecraft minecraft = ClientAccess.mc();
             openTarget = !minecraft.isLocalServer();
          }
       }
@@ -101,7 +101,7 @@ public class ExtraTabModule extends Module {
             yield role == SocialRole.FRIEND ? -1 : role == SocialRole.ENEMY ? -2 : 0;
          }
          case LATENCY -> -playerInfo.getLatency();
-         case LENGTH -> -ClientAccess.cnclientMinecraft.font.width(playerInfo.getProfile().name());
+         case LENGTH -> -ClientAccess.mc().font.width(playerInfo.getProfile().name());
       };
    }
 

@@ -102,7 +102,7 @@ public class TrajectoriesModule extends Module {
    }
 
    private boolean shouldTraceEntity(Entity entity) {
-      Player localPlayer = ClientAccess.cnclientMinecraft.player;
+      Player localPlayer = ClientAccess.mc().player;
       if (entity instanceof Player) {
          return this.predictSetting.getValue()
             && (entity == localPlayer || !this.onlyOwnSetting.getValue());
@@ -128,7 +128,7 @@ public class TrajectoriesModule extends Module {
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
       if (this.isWorldUnavailable()) return;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       this.refreshTrailLevel(level);
       boolean sampleTrail = this.trailSampleTimer.hasElapsedAndReset(25L);
       List<TrajectoryPath> paths = new ArrayList<>();
@@ -205,11 +205,11 @@ public class TrajectoriesModule extends Module {
    @EventHandler
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
       if (this.isWorldUnavailable()) return;
-      Player player = ClientAccess.cnclientMinecraft.player;
+      Player player = ClientAccess.mc().player;
       this.previousPlayerVelocity = player.getDeltaMovement();
       this.previousBowPower = player.isUsingItem() && player.getUseItem().getItem() instanceof BowItem
          ? BowItem.getPowerForTime(player.getTicksUsingItem()) : 0.0F;
-      this.refreshTrailLevel(ClientAccess.cnclientMinecraft.level);
+      this.refreshTrailLevel(ClientAccess.mc().level);
    }
 
    public Vec3 getPreviousPlayerVelocity() {
@@ -261,8 +261,8 @@ public class TrajectoriesModule extends Module {
 
       private void render(WorldRenderEvent.Main event, BufferBuilder buffer, Color color, float lineWidth) {
          PoseStack poses = event.getPoseStack();
-         if (this.predicted && this.source == ClientAccess.cnclientMinecraft.player
-            && ClientAccess.cnclientMinecraft.options.getCameraType() == CameraType.FIRST_PERSON) {
+         if (this.predicted && this.source == ClientAccess.mc().player
+            && ClientAccess.mc().options.getCameraType() == CameraType.FIRST_PERSON) {
             poses = new PoseStack();
             RenderUtils.applyInverseViewBobbing(poses, event.getPartialTick());
             RenderUtils.applyCameraRotation(poses);
@@ -274,7 +274,7 @@ public class TrajectoriesModule extends Module {
             WorldBoxRenderer.fillBox(poses, this.blockHitBounds, ColorUtils.withAlpha(color, 60));
             WorldBoxRenderer.outlineBox(poses, this.blockHitBounds, color, lineWidth);
          }
-         if (this.hitEntity != null && this.source == ClientAccess.cnclientMinecraft.player) {
+         if (this.hitEntity != null && this.source == ClientAccess.mc().player) {
             AABB bounds = BoundingBoxUtils.getRenderBounds(this.hitEntity, event.getPartialTick());
             WorldBoxRenderer.fillBox(poses, bounds, ColorUtils.withAlpha(color, 60));
          }

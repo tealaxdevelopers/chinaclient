@@ -50,11 +50,11 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
    }
 //#if MC_1_21_5
    public static final SharedSuggestionProvider suggestionSource = new ClientSuggestionProvider(
-      null, ClientAccess.cnclientMinecraft
+      null, ClientAccess.mc()
    );
 //#else
    public static final SharedSuggestionProvider suggestionSource = new ClientSuggestionProvider(
-      null, ClientAccess.cnclientMinecraft,
+      null, ClientAccess.mc(),
        true
    );
 //#endif
@@ -197,7 +197,7 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
       if (prefixCharacter != inputEvent.getCharacter()) {
          return;
       }
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       ChatScreen chatScreen = new ChatScreen("");
       minecraft.setScreen(chatScreen);
    }
@@ -325,7 +325,7 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
       }
    }
    public static final SharedSuggestionProvider suggestionSource = new ClientSuggestionProvider(
-      null, ClientAccess.cnclientMinecraft, ignored -> true
+      null, ClientAccess.mc(), ignored -> true
    );
    public static final CommandDispatcher commandDispatcher = new CommandDispatcher();
    private static String commandPrefix = ";";
@@ -474,7 +474,7 @@ this.registerCommand(new dev.tealaxdev.china.client.commands.IgnoresCommand());
       if (prefixCharacter != inputEvent.getCharacter()) {
          return;
       }
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       ChatScreen chatScreen = new ChatScreen("", false);
       minecraft.setScreen(chatScreen);
    }

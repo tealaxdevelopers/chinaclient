@@ -62,7 +62,7 @@ public class WarpModule extends Module {
       } else if (this.plainCharge > 0) {
          if (this.fakeLagSetting.getValue()) {
             boolean wasFakeLagEnabled = fakeLag.isToggled();
-            LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer groundPlayer = ClientAccess.mc().player;
             boolean enableFakeLag = true;
             if (!groundPlayer.onGround()) {
                Boolean requireGround = this.disableGroundSetting.getValue();
@@ -85,16 +85,16 @@ public class WarpModule extends Module {
    }
 
    protected boolean hasMovementInputOrDisplacement() {
-      if (ClientAccess.cnclientMinecraft.player.input.getMoveVector().length() > 0.0F) {
+      if (ClientAccess.mc().player.input.getMoveVector().length() > 0.0F) {
          return true;
       }
-      if (ClientAccess.cnclientMinecraft.player.getX() - ClientAccess.cnclientMinecraft.player.xo != 0.0) {
+      if (ClientAccess.mc().player.getX() - ClientAccess.mc().player.xo != 0.0) {
          return true;
       }
-      if (ClientAccess.cnclientMinecraft.player.getY() - ClientAccess.cnclientMinecraft.player.yo != 0.0) {
+      if (ClientAccess.mc().player.getY() - ClientAccess.mc().player.yo != 0.0) {
          return true;
       }
-      return ClientAccess.cnclientMinecraft.player.getZ() - ClientAccess.cnclientMinecraft.player.zo != 0.0;
+      return ClientAccess.mc().player.getZ() - ClientAccess.mc().player.zo != 0.0;
    }
 
    private void updateAlternativeWarp() {
@@ -154,7 +154,7 @@ public class WarpModule extends Module {
 
    private void setFakeLagEnabled(boolean enabled) {
       if (enabled) {
-         if (this.fakeLagSetting.getValue() && ClientAccess.cnclientMinecraft.player != null) {
+         if (this.fakeLagSetting.getValue() && ClientAccess.mc().player != null) {
             boolean alreadyEnabled = fakeLag.isToggled();
             fakeLag.setToggled(true);
             if (!alreadyEnabled) {
@@ -168,10 +168,10 @@ public class WarpModule extends Module {
    }
 
    boolean hasDisplacement() {
-      Vec3 positionSnapshot = ClientAccess.cnclientMinecraft.player.position();
-      double previousX = ClientAccess.cnclientMinecraft.player.xo;
-      double previousY = ClientAccess.cnclientMinecraft.player.yo;
-      double previousZ = ClientAccess.cnclientMinecraft.player.zo;
+      Vec3 positionSnapshot = ClientAccess.mc().player.position();
+      double previousX = ClientAccess.mc().player.xo;
+      double previousY = ClientAccess.mc().player.yo;
+      double previousZ = ClientAccess.mc().player.zo;
       return positionSnapshot.distanceToSqr(previousX, previousY, previousZ) > 0.0;
    }
 

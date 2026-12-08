@@ -366,7 +366,7 @@ public class AutoCrystalModule extends Module {
          return;
       }
       WorldStateManager worldState = ClientContext.worldStateManager;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (BlockPos position : this.ghostBases) {
          BlockPos key = position.immutable();
          worldState.cancelGhostPlacement(key);
@@ -586,8 +586,8 @@ public class AutoCrystalModule extends Module {
                MutableBlockPos wallRangePosition = scanPosition;
 //#endif
                Vec3 explosionPosition = Vec3.upFromBottomCenterOf(wallRangePosition, 1.0D);
-               LocalPlayer selfDamagePlayer = ClientAccess.cnclientMinecraft.player;
-               LocalPlayer selfBoundsPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer selfDamagePlayer = ClientAccess.mc().player;
+               LocalPlayer selfBoundsPlayerSnapshot = ClientAccess.mc().player;
                AABB selfBounds = this.getTargetBounds(
                   selfBoundsPlayerSnapshot
                );
@@ -758,10 +758,10 @@ public class AutoCrystalModule extends Module {
          return;
       }
 
-      boolean crystalInOffhand = ClientAccess.cnclientMinecraft.player.getOffhandItem().getItem() == Items.END_CRYSTAL;
+      boolean crystalInOffhand = ClientAccess.mc().player.getOffhandItem().getItem() == Items.END_CRYSTAL;
       Item crystalItem = Items.END_CRYSTAL;
 
-      boolean holdingCrystal = ClientAccess.cnclientMinecraft.player.isHolding(crystalItem);
+      boolean holdingCrystal = ClientAccess.mc().player.isHolding(crystalItem);
 
       boolean missingTarget = this.target == null;
       if (this.damageSyncSetting.getValue()
@@ -844,8 +844,8 @@ public class AutoCrystalModule extends Module {
          Item slotSearchItemSnapshot = Items.END_CRYSTAL;
          int crystalSlot = InventoryUtils.findHotbarSlot(slotSearchItemSnapshot);
 
-         if (ClientAccess.cnclientMinecraft.isSameThread()) {
-            ClientLevel fireLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+         if (ClientAccess.mc().isSameThread()) {
+            ClientLevel fireLevelSnapshot = ClientAccess.mc().level;
             BlockPos firePosition = base.above();
 //#if MC_1_21_11
             BlockState fireState = fireLevelSnapshot.getBlockState(firePosition);
@@ -885,7 +885,7 @@ public class AutoCrystalModule extends Module {
          }
 
          // Alternative inventory swaps wait for the next cycle and an empty cursor.
-         if (alternativeSwap && (!this.skip || !ClientAccess.cnclientMinecraft.player.containerMenu.getCarried().isEmpty())) {
+         if (alternativeSwap && (!this.skip || !ClientAccess.mc().player.containerMenu.getCarried().isEmpty())) {
             this.skip = true;
             return;
          }
@@ -897,7 +897,7 @@ public class AutoCrystalModule extends Module {
 
          if (this.autoSwapSetting.getValue() != ItemSwapMode.NONE && !holdingCrystal) {
             if (!this.isSwapDelayActive() && crystalSlot != -1) {
-               originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+               originalSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
                if (alternativeSwap) {
                   InventoryUtils.swapIntoSelectedSlot(
                      crystalSlot
@@ -960,7 +960,7 @@ public class AutoCrystalModule extends Module {
       }
 
       Integer factor = this.attackFactorSetting.getValue();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return;
       }
@@ -992,7 +992,7 @@ public class AutoCrystalModule extends Module {
          return false;
       }
 
-      float scaledPlayerAge = ClientAccess.cnclientMinecraft.player.tickCount;
+      float scaledPlayerAge = ClientAccess.mc().player.tickCount;
       scaledPlayerAge /= 20.0F;
       return scaledPlayerAge < this.getInvulnerabilityTimeout();
    }
@@ -1013,7 +1013,7 @@ public class AutoCrystalModule extends Module {
          return false;
       }
 
-      ClientPacketListener connectionSnapshot = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connectionSnapshot = ClientAccess.mc().player.connection;
 
       UUID playerId = player.getGameProfile().id();
       PlayerInfo playerInfo = connectionSnapshot.getPlayerInfo(playerId);
@@ -1046,11 +1046,11 @@ public class AutoCrystalModule extends Module {
          return true;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isSleeping()) {
+      if (ClientAccess.mc().player.isSleeping()) {
          return true;
       }
 
-      if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+      if (ClientAccess.mc().player.isUsingItem()) {
          if (this.pauseEatingSetting.getValue()) {
             return true;
          }
@@ -1067,7 +1067,7 @@ public class AutoCrystalModule extends Module {
          }
       }
 
-      boolean miningFlag = ClientAccess.cnclientMinecraft.gameMode.isDestroying();
+      boolean miningFlag = ClientAccess.mc().gameMode.isDestroying();
       if (!miningFlag) {
 //#if MC_1_21_11
          BlockPos miningPositionSnapshot = speedMine.getMiningPos();
@@ -1122,13 +1122,13 @@ public class AutoCrystalModule extends Module {
 
       if (RotationManager.isMovementSyncEnabled()) {
          if (!RotationManager.isSilentRotationMode()) {
-            if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+            if (ClientAccess.mc().player.isFallFlying()) {
                return true;
             }
          }
       }
 
-      return ClientAccess.cnclientMinecraft.player.isDeadOrDying();
+      return ClientAccess.mc().player.isDeadOrDying();
    }
 
    public boolean shouldIgnoreMiningBlock() {
@@ -1235,7 +1235,7 @@ public class AutoCrystalModule extends Module {
          miningBlock = null;
       }
 
-      Iterator entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+      Iterator entities = ClientAccess.mc().level.entitiesForRendering().iterator();
       while (entities.hasNext()) {
          Entity entity = (Entity)entities.next();
          if (!(entity instanceof EndCrystal crystal) || !this.canAttackCrystal(crystal)) {
@@ -1283,9 +1283,9 @@ public class AutoCrystalModule extends Module {
          }
 
          Vec3 selfPositionSnapshot = entity.position();
-         LocalPlayer selfPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer selfPlayerSnapshot = ClientAccess.mc().player;
 
-         AABB selfBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+         AABB selfBounds = ClientAccess.mc().player.getBoundingBox();
          double selfDamage = DamageUtils.getCrystalDamage(
             selfPositionSnapshot, selfPlayerSnapshot, selfBounds
          );
@@ -1334,7 +1334,7 @@ public class AutoCrystalModule extends Module {
    }
    private void updateEyePosition() {
       if (!this.isWorldUnavailable()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          this.eyePosition = player.getEyePosition();
       }
    }
@@ -1395,7 +1395,7 @@ public class AutoCrystalModule extends Module {
             visible = WorldUtils.canSeeAny(placementEye, samplePoints);
          }
 
-         Vec3 eyePositionSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 eyePositionSnapshot = ClientAccess.mc().player.getEyePosition();
 
          Vec3 center = this.lastForcedBase.getCenter();
          double distance = eyePositionSnapshot.distanceTo(center);
@@ -1461,7 +1461,7 @@ public class AutoCrystalModule extends Module {
    }
 
    private void runForcedPlacement(BlockPos base) {
-      if (!ClientAccess.cnclientMinecraft.isSameThread()) {
+      if (!ClientAccess.mc().isSameThread()) {
          return;
       }
       if (!this.canRetryBasePlacement()) {
@@ -1477,7 +1477,7 @@ public class AutoCrystalModule extends Module {
          }
       }
 
-      ItemStack offhandSnapshot = ClientAccess.cnclientMinecraft.player.getOffhandItem();
+      ItemStack offhandSnapshot = ClientAccess.mc().player.getOffhandItem();
       Item crystalItem = Items.END_CRYSTAL;
       if (!(offhandSnapshot.is(crystalItem)) && crystalSlot == -1) {
          return;
@@ -1495,7 +1495,7 @@ public class AutoCrystalModule extends Module {
          Stream<Vec3> sampleResultCandidates = samplingMode.sampleFace(base, direction).stream().filter((Predicate<Vec3>)candidatePoint ->
             this.isPlacementHitVisible(candidatePoint, base, direction));
          Comparator<Vec3> sampleResultOrder = Comparator.comparing((Function<Vec3, Double>)candidatePoint -> {
-            Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+            Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
             Vec3 point = candidatePoint;
             double distance = eyeSnapshot.distanceTo(point);
             return distance;
@@ -1513,7 +1513,7 @@ public class AutoCrystalModule extends Module {
       int baseSlot;
       boolean alternativeSwap = false;
 
-      originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      originalSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       itemSnapshot = Items.OBSIDIAN;
       baseSlot = InventoryUtils.findHotbarSlot(itemSnapshot);
       if (this.isSilentSwap()) {
@@ -1561,7 +1561,7 @@ public class AutoCrystalModule extends Module {
 //#if MC_1_21_11
 //#else
             if (ghostBase) {
-               BlockState placedState = ClientAccess.cnclientMinecraft.level.getBlockState(base);
+               BlockState placedState = ClientAccess.mc().level.getBlockState(base);
                if (!placedState.isAir() && placedState.getBlock() == Blocks.OBSIDIAN) {
                   this.ghostBases.add(base.immutable());
                } else {
@@ -1611,7 +1611,7 @@ public class AutoCrystalModule extends Module {
     */
    private boolean hasCrystalForSuicide() {
       Item crystalItem = Items.END_CRYSTAL;
-      if (ClientAccess.cnclientMinecraft.player.getOffhandItem().is(crystalItem)) {
+      if (ClientAccess.mc().player.getOffhandItem().is(crystalItem)) {
          return true;
       }
       return InventoryUtils.countItems(stack -> stack.is(crystalItem)) > 0;
@@ -1620,13 +1620,13 @@ public class AutoCrystalModule extends Module {
    private void throwUnboundArmor() {
 //#if MC_1_21_11
 //#else
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.containerMenu != player.inventoryMenu) {
          return;
       }
 //#endif
       for (ArmorSlot armorSlot : ArmorSlot.values()) {
-         Inventory inventorySnapshot = ClientAccess.cnclientMinecraft.player.getInventory();
+         Inventory inventorySnapshot = ClientAccess.mc().player.getInventory();
 
          int inventoryIndex = armorSlot.getInventoryIndex();
          ItemStack armorStack = inventorySnapshot.getItem(inventoryIndex);
@@ -1667,7 +1667,7 @@ public class AutoCrystalModule extends Module {
             return false;
          }
 
-         Iterator entities = ClientAccess.cnclientMinecraft.level.entitiesForRendering().iterator();
+         Iterator entities = ClientAccess.mc().level.entitiesForRendering().iterator();
          while (entities.hasNext()) {
             Entity entity = (Entity)entities.next();
             if (entity instanceof Arrow) {
@@ -1743,7 +1743,7 @@ public class AutoCrystalModule extends Module {
                   if (!(breakProgress < 0.8D)) {
                      BlockPos positionSnapshot = trackedBreak.getPosition();
 
-                     double distanceSquared = positionSnapshot.distSqr(ClientAccess.cnclientMinecraft.player.blockPosition());
+                     double distanceSquared = positionSnapshot.distSqr(ClientAccess.mc().player.blockPosition());
                      if (!(distanceSquared > 144.0D)) {
                         this.ignoredBlocks.add(trackedBreak.getPosition());
                      }
@@ -1764,7 +1764,7 @@ public class AutoCrystalModule extends Module {
       }
    }
    private boolean prepareCalculation() {
-      var heldItemPlayer = ClientAccess.cnclientMinecraft.player;
+      var heldItemPlayer = ClientAccess.mc().player;
       Predicate<ItemStack> shulkerPredicate = (Predicate<ItemStack>)stack -> {
             ItemStack heldStack = stack;
             Item heldItemSnapshot = heldStack.getItem();
@@ -1820,7 +1820,7 @@ public class AutoCrystalModule extends Module {
          double placementDistanceSquared = spawnPosition.distanceToSqr(placedCenter);
          if (placementDistanceSquared <= 9.0D) {
             long spawnTime = System.currentTimeMillis();
-            var placementClient = ClientAccess.cnclientMinecraft;
+            var placementClient = ClientAccess.mc();
             Runnable recordPlacement = (Runnable)() -> {
                LinkedList<Long> placementTimesSnapshot = this.placementTimes;
                Long boxedSpawnTime = spawnTime;
@@ -1857,7 +1857,7 @@ public class AutoCrystalModule extends Module {
          visible = WorldUtils.canSee(this.eyePosition, spawnPosition);
       }
 
-      double distance = ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(spawnPosition);
+      double distance = ClientAccess.mc().player.getEyePosition().distanceTo(spawnPosition);
       Float selectedRange;
       if (visible) {
          selectedRange = this.breakRangeSetting.getValue();
@@ -1873,7 +1873,7 @@ public class AutoCrystalModule extends Module {
       double targetDamage = DamageUtils.getCrystalDamage(
          spawnPosition, damageTarget
       );
-      LocalPlayer selfPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer selfPlayer = ClientAccess.mc().player;
       double selfDamage = DamageUtils.getCrystalDamage(
          spawnPosition, selfPlayer
       );
@@ -1929,7 +1929,7 @@ public class AutoCrystalModule extends Module {
 
       Item crystalItem = Items.END_CRYSTAL;
 
-      boolean followupAllowed = ClientAccess.cnclientMinecraft.player.isHolding(crystalItem);
+      boolean followupAllowed = ClientAccess.mc().player.isHolding(crystalItem);
       if (!followupAllowed) {
          float health = EntityUtils.getPlayerHealthWithAbsorption();
          followupAllowed = health >= 8.0F;
@@ -1953,10 +1953,10 @@ public class AutoCrystalModule extends Module {
          // PacketEvent.Receive runs on the Netty thread; the placement cycle
          // reads the player/inventory and switches container slots, so it has
          // to run on the client thread.
-         if (ClientAccess.cnclientMinecraft.isSameThread()) {
+         if (ClientAccess.mc().isSameThread()) {
             placementCallback.run();
          } else {
-            ClientAccess.cnclientMinecraft.execute((Runnable)() -> {
+            ClientAccess.mc().execute((Runnable)() -> {
                if (!this.isWorldUnavailable()) {
                   placementCallback.run();
                }
@@ -2167,7 +2167,7 @@ public class AutoCrystalModule extends Module {
       }
 
       if (this.forceSuicideSetting.getValue()) {
-         LocalPlayer self = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer self = ClientAccess.mc().player;
          return candidate != self || self.isDeadOrDying() || self.isSpectator();
       }
 
@@ -2191,12 +2191,12 @@ public class AutoCrystalModule extends Module {
          return true;
       }
 
-      float distance = candidate.distanceTo(ClientAccess.cnclientMinecraft.player);
+      float distance = candidate.distanceTo(ClientAccess.mc().player);
 
       Float targetRange = this.targetRangeSetting.getValue();
       if (!(distance <= targetRange)
          || ((ServerSideDeathState)candidate).isServerSideDead()
-         || ClientAccess.cnclientMinecraft.player == candidate) {
+         || ClientAccess.mc().player == candidate) {
          return true;
       }
       return candidate.isSpectator();
@@ -2213,9 +2213,9 @@ public class AutoCrystalModule extends Module {
       }
 
       if (!crystal.isRemoved() && this.target != null) {
-         boolean visible = ClientAccess.cnclientMinecraft.player.hasLineOfSight(crystal);
+         boolean visible = ClientAccess.mc().player.hasLineOfSight(crystal);
 
-         Vec3 capturedEye = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 capturedEye = ClientAccess.mc().player.getEyePosition();
          Vec3 position = crystal.position();
          double distance = capturedEye.distanceTo(position);
          Float selectedRange;
@@ -2321,13 +2321,13 @@ public class AutoCrystalModule extends Module {
                   int predictedEntityId = predictedId;
                   int entityId = predictedEntityId;
 
-                  if (ClientAccess.cnclientMinecraft.level.getEntity(entityId) instanceof EndCrystal crystal) {
+                  if (ClientAccess.mc().level.getEntity(entityId) instanceof EndCrystal crystal) {
                      ((EndCrystalState)crystal).setClientAttacked(true);
                   }
                }
 
                this.predictedAttackIds.removeIf((Predicate<Integer>)predictedId -> {
-                     ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
+                     ClientLevel levelSnapshot = ClientAccess.mc().level;
                      int entityId = predictedId;
                      return levelSnapshot.getEntity(entityId) != null;
                   });
@@ -2380,7 +2380,7 @@ public class AutoCrystalModule extends Module {
 
 //#if MC_1_21_11
       if (event.getPacket() instanceof ClientboundPlayerCombatKillPacket killPacket) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null || killPacket.playerId() != player.getId()) {
             return;
          }
@@ -2389,7 +2389,7 @@ public class AutoCrystalModule extends Module {
          // The kill packet is broadcast for every player death. ForceSuicide is
          // auto-disabled only after our own death; reacting to any player's death
          // silently turns the setting off the first time someone else dies.
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player == null || killPacket.playerId() != player.getId()) {
             return;
          }
@@ -2408,12 +2408,12 @@ public class AutoCrystalModule extends Module {
       this.lastAttackedBase = null;
       int lastAttackedId = this.lastAttackedCrystalId;
 
-      Entity lastAttackedEntity = ClientAccess.cnclientMinecraft.level.getEntity(lastAttackedId);
+      Entity lastAttackedEntity = ClientAccess.mc().level.getEntity(lastAttackedId);
       if (lastAttackedEntity == null || !lastAttackedEntity.isAlive()) {
          this.attackRetries = 0;
       }
 
-      int playerTicks = ClientAccess.cnclientMinecraft.player.tickCount;
+      int playerTicks = ClientAccess.mc().player.tickCount;
       if (playerTicks % 4 == 0) {
          long now = System.currentTimeMillis();
          while (true) {
@@ -2468,7 +2468,7 @@ public class AutoCrystalModule extends Module {
          if ((this.rotateSetting.getValue()) && rotationPoint != null) {
             Vec2 movementInput = new Vec2(
                readForwardMovementInput(),
-               compareMovementKeys(ClientAccess.cnclientMinecraft.options.keyLeft.isDown(), ClientAccess.cnclientMinecraft.options.keyRight.isDown())
+               compareMovementKeys(ClientAccess.mc().options.keyLeft.isDown(), ClientAccess.mc().options.keyRight.isDown())
             );
             boolean retryWindowActive = this.isAttackRetryWindowActive(500L);
             boolean rotationFollowup = !(RotationManager.isSilentRotationMode()
@@ -2702,9 +2702,9 @@ public class AutoCrystalModule extends Module {
    }
 
    private static float readForwardMovementInput() {
-      KeyMapping forwardKey = ClientAccess.cnclientMinecraft.options.keyUp;
+      KeyMapping forwardKey = ClientAccess.mc().options.keyUp;
       boolean forward = forwardKey.isDown();
-      KeyMapping backKey = ClientAccess.cnclientMinecraft.options.keyDown;
+      KeyMapping backKey = ClientAccess.mc().options.keyDown;
       return compareMovementKeys(forward, backKey.isDown());
    }
 }

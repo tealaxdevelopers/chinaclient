@@ -17,7 +17,7 @@ public final class RenderTargetUtils implements ClientAccess {
    private static final Deque<TargetState> savedTargets = new ArrayDeque<>();
 
    public static void popFramebuffer() {
-      ((LevelRendererFramebufferAccess)ClientAccess.cnclientMinecraft.levelRenderer).cnclient$popFramebuffer();
+      ((LevelRendererFramebufferAccess)ClientAccess.mc().levelRenderer).cnclient$popFramebuffer();
    }
 
    public static void restoreRenderTargets() {
@@ -43,16 +43,16 @@ public final class RenderTargetUtils implements ClientAccess {
    }
 
    public static void pushFramebuffer(RenderTarget target) {
-      ((LevelRendererFramebufferAccess)ClientAccess.cnclientMinecraft.levelRenderer)
+      ((LevelRendererFramebufferAccess)ClientAccess.mc().levelRenderer)
          .cnclient$pushFramebuffer(target);
    }
 
    public static void overrideRenderTargets(RenderTarget target) {
       TargetState previous = new TargetState(
 //#if MC_1_21_5
-         ClientAccess.cnclientMinecraft.getMainRenderTarget(), null, null
+         ClientAccess.mc().getMainRenderTarget(), null, null
 //#else
-         ClientAccess.cnclientMinecraft.getMainRenderTarget(),
+         ClientAccess.mc().getMainRenderTarget(),
          RenderSystem.outputColorTextureOverride,
          RenderSystem.outputDepthTextureOverride
 //#endif
@@ -71,7 +71,7 @@ public final class RenderTargetUtils implements ClientAccess {
    private record TargetState(RenderTarget mainTarget, GpuTextureView colorOverride, GpuTextureView depthOverride) {}
 
    public static void setMainRenderTarget(RenderTarget target) {
-      ((MinecraftAccessor)ClientAccess.cnclientMinecraft).cnclient$setFramebuffer(target);
+      ((MinecraftAccessor)ClientAccess.mc()).cnclient$setFramebuffer(target);
    }
 
    /**
@@ -80,19 +80,19 @@ public final class RenderTargetUtils implements ClientAccess {
     * resolution independently of the window.
     */
    public static int getRenderWidth() {
-      RenderTarget target = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      RenderTarget target = ClientAccess.mc().getMainRenderTarget();
       if (target != null && target.width > 0) {
          return target.width;
       }
-      return ClientAccess.cnclientMinecraft.getWindow().getScreenWidth();
+      return ClientAccess.mc().getWindow().getScreenWidth();
    }
 
    public static int getRenderHeight() {
-      RenderTarget target = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      RenderTarget target = ClientAccess.mc().getMainRenderTarget();
       if (target != null && target.height > 0) {
          return target.height;
       }
-      return ClientAccess.cnclientMinecraft.getWindow().getScreenHeight();
+      return ClientAccess.mc().getWindow().getScreenHeight();
    }
 
    public static String readShaderSource(String resourcePath) {

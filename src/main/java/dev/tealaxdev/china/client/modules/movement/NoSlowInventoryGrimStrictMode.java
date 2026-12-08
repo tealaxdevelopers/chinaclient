@@ -96,9 +96,9 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
 //#endif
       this.queueOrRunAction(() -> {
 //#if MC_1_21_11
-         ClientAccess.cnclientMinecraft.gameMode.handleInventoryMouseClick(containerId, slotId, button, clickType, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.mc().gameMode.handleInventoryMouseClick(containerId, slotId, button, clickType, ClientAccess.mc().player);
 //#else
-         ClientAccess.cnclientMinecraft.gameMode.handleContainerInput(containerId, slotId, button, clickType, ClientAccess.cnclientMinecraft.player);
+         ClientAccess.mc().gameMode.handleContainerInput(containerId, slotId, button, clickType, ClientAccess.mc().player);
 //#endif
       });
       event.cancel();
@@ -120,14 +120,14 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
       }
       this.inputActive = this.hasPlayerInput();
       boolean keepPendingFlush = false;
-      if (this.inputActive && ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen) {
+      if (this.inputActive && ClientAccess.mc().screen instanceof AbstractContainerScreen) {
          ItemStack cursorStack = InventoryUtils.getCarriedStack();
          keepPendingFlush = !cursorStack.isEmpty();
       }
       if (!keepPendingFlush) this.flushPending = !this.pendingActions.isEmpty();
       if (this.flushPending) {
          ClientContext.inputOverrides.requestReset();
-         ClientAccess.cnclientMinecraft.player.setSprinting(false);
+         ClientAccess.mc().player.setSprinting(false);
       }
    }
 
@@ -137,24 +137,24 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
          Input emptyInput = new Input(false, false, false, false, false, false, false);
          PacketSender.send(new ServerboundPlayerInputPacket(emptyInput));
          PacketSender.sendPlayerCommand(Action.STOP_SPRINTING);
-         ((LocalPlayerAccessor)ClientAccess.cnclientMinecraft.player).cnclient$setLastPlayerInput(emptyInput);
-         ((LocalPlayerAccessor)ClientAccess.cnclientMinecraft.player).cnclient$setLastSprinting(false);
+         ((LocalPlayerAccessor)ClientAccess.mc().player).cnclient$setLastPlayerInput(emptyInput);
+         ((LocalPlayerAccessor)ClientAccess.mc().player).cnclient$setLastSprinting(false);
          ClientContext.inputOverrides.blockSprint();
          this.inventoryInputSuppressed = true;
       }
    }
 
    private boolean canQueueInCurrentScreen() {
-      if (ClientAccess.cnclientMinecraft.screen instanceof AbstractContainerScreen screen) {
+      if (ClientAccess.mc().screen instanceof AbstractContainerScreen screen) {
          if (!this.noSlow.containersSetting.getValue()) {
-            return screen.getMenu() == ClientAccess.cnclientMinecraft.player.inventoryMenu;
+            return screen.getMenu() == ClientAccess.mc().player.inventoryMenu;
          }
       }
       return true;
    }
 
    private boolean hasPlayerInput() {
-      Input input = ClientAccess.cnclientMinecraft.player.input.keyPresses;
+      Input input = ClientAccess.mc().player.input.keyPresses;
       if (input.forward()) return true;
       if (input.backward()) return true;
       if (input.left()) return true;
@@ -177,7 +177,7 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
    @Override
    public void onPlayerAiStep() {
       if (this.flushPending || this.inventoryInputSuppressed) {
-         ClientAccess.cnclientMinecraft.player.setSprinting(false);
+         ClientAccess.mc().player.setSprinting(false);
       }
    }
 

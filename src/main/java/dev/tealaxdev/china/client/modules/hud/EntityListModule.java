@@ -75,7 +75,7 @@ public class EntityListModule extends HudWidgetModule {
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent ignoredEvent) {
       this.countsByName.clear();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          Setting<ListFilterMode> selectionOption = this.selectionSetting;
          ListFilterMode selection = selectionOption.getValue();

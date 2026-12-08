@@ -20,7 +20,7 @@ public final class RenderTargetRegistry implements ClientAccess {
    }
 
    public static RenderTarget createRenderTarget(String name, int scale) {
-      if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
+      if (ClientAccess.mc() == null || ClientAccess.mc().getWindow() == null) {
          throw new IllegalStateException("Cannot create RenderTarget '" + name + "' before Minecraft window is initialized.");
       }
       // Prefer the active render target: with render-resolution mods the

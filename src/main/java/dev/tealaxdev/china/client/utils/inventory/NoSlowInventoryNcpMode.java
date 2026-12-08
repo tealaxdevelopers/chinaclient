@@ -46,37 +46,37 @@ public class NoSlowInventoryNcpMode extends NoSlowInventoryMode {
             releaseItem = this.noSlow.modeSetting.getValue() == NoSlowModeChoice.CONSTANTIAM;
          }
          if (releaseItem && !this.noSlow.releasedUsingItemThisTick) {
-            MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-            LocalPlayer releasePlayer = ClientAccess.cnclientMinecraft.player;
+            MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+            LocalPlayer releasePlayer = ClientAccess.mc().player;
             gameMode.releaseUsingItem(releasePlayer);
             this.noSlow.releasedUsingItemThisTick = true;
          }
          if (!MovementPhysics.isLocalPlayerMoving()) return;
          if (ClientContext.playerStateTracker.getGroundedTicks() > 1 && !this.positionOffsetSent) {
-            double x = ClientAccess.cnclientMinecraft.player.getX();
-            double offsetY = ClientAccess.cnclientMinecraft.player.getY() + 0.0626D;
-            double z = ClientAccess.cnclientMinecraft.player.getZ();
+            double x = ClientAccess.mc().player.getX();
+            double offsetY = ClientAccess.mc().player.getY() + 0.0626D;
+            double z = ClientAccess.mc().player.getZ();
             PacketSender.sendPosition(x, offsetY, z, false);
             this.positionOffsetSent = true;
             this.groundSpoofPending = true;
          }
-         LocalPlayer sprintPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer sprintPlayer = ClientAccess.mc().player;
          if (sprintPlayer.isSprinting()) {
-            ServerboundPlayerCommandPacket stopSprinting = new ServerboundPlayerCommandPacket(ClientAccess.cnclientMinecraft.player, Action.STOP_SPRINTING);
+            ServerboundPlayerCommandPacket stopSprinting = new ServerboundPlayerCommandPacket(ClientAccess.mc().player, Action.STOP_SPRINTING);
             PacketSender.send(stopSprinting);
          }
-         LocalPlayer shiftPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer shiftPlayer = ClientAccess.mc().player;
          if (shiftPlayer.isShiftKeyDown()) {
             PlayerStateTracker shiftState = ClientContext.playerStateTracker;
             shiftState.setSneaking(false);
          }
       } else if (event.getStage() == EventStage.Post && MovementPhysics.isLocalPlayerMoving()) {
-         LocalPlayer sprintPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer sprintPlayer = ClientAccess.mc().player;
          if (sprintPlayer.isSprinting()) {
-            ServerboundPlayerCommandPacket startSprinting = new ServerboundPlayerCommandPacket(ClientAccess.cnclientMinecraft.player, Action.START_SPRINTING);
+            ServerboundPlayerCommandPacket startSprinting = new ServerboundPlayerCommandPacket(ClientAccess.mc().player, Action.START_SPRINTING);
             PacketSender.send(startSprinting);
          }
-         LocalPlayer shiftPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer shiftPlayer = ClientAccess.mc().player;
          if (shiftPlayer.isShiftKeyDown()) {
             PlayerStateTracker shiftState = ClientContext.playerStateTracker;
             shiftState.setSneaking(true);
@@ -86,7 +86,7 @@ public class NoSlowInventoryNcpMode extends NoSlowInventoryMode {
 
    @Override
    public void onTickStart(LocalPlayerPreTickEvent event) {
-      LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer groundPlayer = ClientAccess.mc().player;
       if (!groundPlayer.onGround()) {
          this.airborneTimer.reset();
       }
@@ -99,12 +99,12 @@ public class NoSlowInventoryNcpMode extends NoSlowInventoryMode {
       ServerboundMovePlayerPacketAccessor accessor = (ServerboundMovePlayerPacketAccessor)packet;
       Boolean guiMoveEnabled = this.noSlow.guiMoveSetting.getValue();
       if (!guiMoveEnabled || !this.groundSpoofPending) return;
-      if (ClientAccess.cnclientMinecraft.player.isHandsBusy()) return;
-      LocalPlayer groundPlayer = ClientAccess.cnclientMinecraft.player;
+      if (ClientAccess.mc().player.isHandsBusy()) return;
+      LocalPlayer groundPlayer = ClientAccess.mc().player;
       if (!groundPlayer.onGround()) return;
       ElapsedTimer timer = this.airborneTimer;
       if (!timer.hasElapsed(200L)) return;
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) return;
+      if (ClientAccess.mc().player.isFallFlying()) return;
       accessor.setOnGround(false);
       this.groundSpoofPending = false;
    }

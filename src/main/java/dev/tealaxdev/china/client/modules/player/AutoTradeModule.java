@@ -77,17 +77,17 @@ public class AutoTradeModule extends Module {
    private int villagerId;
 
    private Entity findVillagerToOpen() {
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
       Entity selectedVillager = null;
 
       float smallestYawDifference = 3.6e+02F;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (!(entity instanceof Villager)) {
             continue;
          }
          Vec3 villagerPosition = entity.position();
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          Vec3 eyePosition = player.getEyePosition();
          double openRange = (this.rangeSetting.getValue()).floatValue();
          if (!villagerPosition.closerThan(eyePosition, openRange)) {
@@ -98,7 +98,7 @@ public class AutoTradeModule extends Module {
             continue;
          }
          if (this.onSightSetting.getValue()) {
-            if (ClientAccess.cnclientMinecraft.hitResult instanceof EntityHitResult hitResult
+            if (ClientAccess.mc().hitResult instanceof EntityHitResult hitResult
                && hitResult.getEntity() == entity) {
                return entity;
             }
@@ -117,7 +117,7 @@ public class AutoTradeModule extends Module {
    }
 
    private AbstractVillager getCurrentVillager() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       int currentVillagerId = this.villagerId;
       return level.getEntity(currentVillagerId) instanceof AbstractVillager villager ? villager : null;
    }
@@ -128,7 +128,7 @@ public class AutoTradeModule extends Module {
          AbstractVillager villager = this.getCurrentVillager();
          Vec3 anchor = villager != null
             ? villager.position()
-            : ClientAccess.cnclientMinecraft.player.position();
+            : ClientAccess.mc().player.position();
          return entity.position().distanceToSqr(anchor) <= 64.0D;
       } else {
          return false;
@@ -222,7 +222,7 @@ public class AutoTradeModule extends Module {
    @EventHandler
    private void onPlayerTick(LocalPlayerPreTickEvent event) {
       if (!(
-         ClientAccess.cnclientMinecraft.player.containerMenu instanceof MerchantMenu menu
+         ClientAccess.mc().player.containerMenu instanceof MerchantMenu menu
       )) {
          this.tradedInMenu = false;
          return;
@@ -230,9 +230,9 @@ public class AutoTradeModule extends Module {
       ElapsedTimer timer = this.cacheRefreshTimer;
 
       if (timer.hasElapsedAndReset(500L)
-         && ClientAccess.cnclientMinecraft.player.containerMenu instanceof MerchantMenu refreshMenu
+         && ClientAccess.mc().player.containerMenu instanceof MerchantMenu refreshMenu
          && this.villagerId != -1) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          int currentVillagerId = this.villagerId;
          if (level.getEntity(currentVillagerId) instanceof AbstractVillager villager) {
             VillagerOfferCache cache = this.offerCache;
@@ -266,7 +266,7 @@ public class AutoTradeModule extends Module {
       long closeDelayMillis = closeDelay;
       if (this.closeQuietTimer.hasElapsed(closeDelayMillis)) {
          if (this.closeSetting.getValue()) {
-            Screen screen = ClientAccess.cnclientMinecraft.screen;
+            Screen screen = ClientAccess.mc().screen;
 //#if MC_1_21_11
             if (screen != null) {
                screen.onClose();
@@ -316,9 +316,9 @@ public class AutoTradeModule extends Module {
 
    private void collectTradeResult(int containerId) {
       if (this.dropSetting.getValue()) {
-         MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
+         MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
 
-         LocalPlayer dropPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer dropPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
          ClickType dropClick = ClickType.THROW;
 //#else
@@ -332,9 +332,9 @@ public class AutoTradeModule extends Module {
          gameMode.handleContainerInput(containerId, 2, dropButton, dropClick, dropPlayer);
 //#endif
       } else {
-         MultiPlayerGameMode quickMoveGameMode = ClientAccess.cnclientMinecraft.gameMode;
+         MultiPlayerGameMode quickMoveGameMode = ClientAccess.mc().gameMode;
 
-         LocalPlayer movePlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer movePlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
          ClickType moveClick = ClickType.QUICK_MOVE;
 //#else
@@ -351,7 +351,7 @@ public class AutoTradeModule extends Module {
    }
 
    private void selectTrade(int offerIndex) {
-      if (ClientAccess.cnclientMinecraft.screen instanceof MerchantScreen screen) {
+      if (ClientAccess.mc().screen instanceof MerchantScreen screen) {
          ((MerchantScreenAccessor)screen).cnclient$setSelected(offerIndex);
          ((MerchantScreenAccessor)screen).cnclient$syncRecipe();
       } else {
@@ -366,7 +366,7 @@ public class AutoTradeModule extends Module {
       if (!autoOpen) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.screen != null) {
+      if (ClientAccess.mc().screen != null) {
          return;
       }
       if (this.resetOpenTimer) {
@@ -399,7 +399,7 @@ public class AutoTradeModule extends Module {
    private boolean canAffordOffer(TradeOfferSnapshot offer) {
       int firstCostCount = 0;
       int secondCostCount = 0;
-      NonNullList<Slot> slots = ClientAccess.cnclientMinecraft.player.containerMenu.slots;
+      NonNullList<Slot> slots = ClientAccess.mc().player.containerMenu.slots;
       for (Slot slot : slots) {
          ItemStack stack = slot.getItem();
 

@@ -34,10 +34,10 @@ public record ScaffoldPlacementGeometry(
          aimPositionResult = target.position().relative(supportDirection).getCenter();
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockPos supportBlockPosition = target.position().relative(supportDirection);
       var supportState = level.getBlockState(supportBlockPosition);
-      ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel shapeLevel = ClientAccess.mc().level;
       VoxelShape supportShape = supportState.getCollisionShape(shapeLevel, supportBlockPosition);
       return new ScaffoldPlacementGeometry(supportDirection, aimPositionResult, supportShape);
    }
@@ -47,14 +47,14 @@ public record ScaffoldPlacementGeometry(
    }
 
    private static double closestX(BlockPos position) {
-      double playerX = ClientAccess.cnclientMinecraft.player.getX();
+      double playerX = ClientAccess.mc().player.getX();
       double minimumX = position.getX();
       double maximumX = position.getX() + 1;
       return Mth.clamp(playerX, minimumX, maximumX);
    }
 
    private static double closestZ(BlockPos position) {
-      double playerZ = ClientAccess.cnclientMinecraft.player.getZ();
+      double playerZ = ClientAccess.mc().player.getZ();
       double minimumZ = position.getZ();
       double maximumZ = position.getZ() + 1;
       return Mth.clamp(playerZ, minimumZ, maximumZ);

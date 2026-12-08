@@ -56,7 +56,7 @@ public final class WorldBoxRenderer implements ClientAccess {
       PoseStack poses, AABB bounds, Color color
    ) {
       if (color.getAlpha() != 0) {
-         Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher()
+         Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher()
             .camera
             .position();
          float minX = (float)(bounds.minX - cameraPosition.x());
@@ -174,7 +174,7 @@ public final class WorldBoxRenderer implements ClientAccess {
       PoseStack poses, AABB bounds, int color, float lineWidth
    ) {
       if (!(lineWidth <= 0.0F) && ARGB.alpha(color) > 0) {
-         Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.position();
+         Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher().camera.position();
          float minX = (float)(bounds.minX - cameraPosition.x());
          float minY = (float)(bounds.minY - cameraPosition.y());
          float minZ = (float)(bounds.minZ - cameraPosition.z());

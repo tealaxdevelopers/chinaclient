@@ -19,7 +19,7 @@ public class VertexGeometry implements ClientAccess {
       VertexConsumer vertices, Matrix4f poseMatrix, AABB bounds, int color
    ) {
       if (ARGB.alpha(color) != 0) {
-         Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher()
+         Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher()
             .camera
             .position();
          float minX = (float)(bounds.minX - cameraPosition.x());
@@ -58,7 +58,7 @@ public class VertexGeometry implements ClientAccess {
    public static void appendBoxOutline(
       VertexConsumer vertices, Pose pose, AABB bounds, float width, int color
    ) {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.position();
+      Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher().camera.position();
       float minX = (float)(bounds.minX - cameraPosition.x());
       float minY = (float)(bounds.minY - cameraPosition.y());
       float minZ = (float)(bounds.minZ - cameraPosition.z());

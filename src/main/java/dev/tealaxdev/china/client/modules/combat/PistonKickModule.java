@@ -52,9 +52,9 @@ public class PistonKickModule extends PlacementModule {
    @Override
    public List<BlockPos> getPlacementPositions() {
       List<BlockPos> positions = new ArrayList<>();
-      LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
 
-      for (Player target : ClientAccess.cnclientMinecraft.level.players()) {
+      for (Player target : ClientAccess.mc().level.players()) {
          if (target == localPlayer
             || !target.isAlive()
             || ClientContext.socialRegistry.isFriendPlayer(target)
@@ -71,19 +71,19 @@ public class PistonKickModule extends PlacementModule {
          for (BlockPos occupied : PlayerStateUtils.getOccupiedBlockPositions(target)) {
             for (Direction direction : Direction.Plane.HORIZONTAL) {
                BlockPos sidePosition = occupied.relative(direction);
-               if (!ClientAccess.cnclientMinecraft.level.getBlockState(sidePosition).canBeReplaced()) {
+               if (!ClientAccess.mc().level.getBlockState(sidePosition).canBeReplaced()) {
                   continue;
                }
 
                BlockPos supportPosition = sidePosition.below();
-               if (!ClientAccess.cnclientMinecraft.level.getBlockState(supportPosition).is(Blocks.OBSIDIAN)
-                  && !ClientAccess.cnclientMinecraft.level.getBlockState(supportPosition).is(Blocks.BEDROCK)) {
+               if (!ClientAccess.mc().level.getBlockState(supportPosition).is(Blocks.OBSIDIAN)
+                  && !ClientAccess.mc().level.getBlockState(supportPosition).is(Blocks.BEDROCK)) {
                   continue;
                }
 
                positions.add(sidePosition);
                if (!target.isShiftKeyDown()
-                  && ClientAccess.cnclientMinecraft.level.getBlockState(sidePosition.above()).canBeReplaced()) {
+                  && ClientAccess.mc().level.getBlockState(sidePosition.above()).canBeReplaced()) {
                   positions.add(sidePosition.above());
                }
             }
@@ -98,7 +98,7 @@ public class PistonKickModule extends PlacementModule {
       if (placementFailed) {
          return;
       }
-      if (!ClientAccess.cnclientMinecraft.level.getBlockState(blockPos).is(Blocks.PISTON)) {
+      if (!ClientAccess.mc().level.getBlockState(blockPos).is(Blocks.PISTON)) {
          return;
       }
       this.powerPiston(blockPos);
@@ -111,7 +111,7 @@ public class PistonKickModule extends PlacementModule {
       }
 
       List<BlockPos> powerPositions = new ArrayList<>();
-      BlockState pistonState = ClientAccess.cnclientMinecraft.level.getBlockState(pistonPosition);
+      BlockState pistonState = ClientAccess.mc().level.getBlockState(pistonPosition);
       if (pistonState.is(Blocks.PISTON)) {
          Direction facing = pistonState.getValue(DirectionalBlock.FACING);
          powerPositions.add(pistonPosition.relative(facing.getOpposite()));
@@ -126,12 +126,12 @@ public class PistonKickModule extends PlacementModule {
          }
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       int previousSlot = player.getInventory().getSelectedSlot();
       InventoryUtils.swapTo(redstoneSlot);
       try {
          for (BlockPos supportPosition : powerPositions) {
-            if (!ClientAccess.cnclientMinecraft.level.getBlockState(supportPosition).canBeReplaced()) {
+            if (!ClientAccess.mc().level.getBlockState(supportPosition).canBeReplaced()) {
                continue;
             }
 

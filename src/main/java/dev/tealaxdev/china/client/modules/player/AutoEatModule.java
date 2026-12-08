@@ -106,7 +106,7 @@ public class AutoEatModule extends Module {
          && this.previousSelectedSlot != -1) {
          InventoryUtils.selectHotbarSlotForPlacement(this.previousSelectedSlot);
       }
-      if (this.swappedContainerSlot != -1 && ClientAccess.cnclientMinecraft.screen == null) {
+      if (this.swappedContainerSlot != -1 && ClientAccess.mc().screen == null) {
          this.swapWithSelectedHotbarSlot(this.swappedContainerSlot);
       }
    }
@@ -114,7 +114,7 @@ public class AutoEatModule extends Module {
    @Override
    public void onDisable() {
       this.releaseOffhandFood();
-      ClientAccess.cnclientMinecraft.options.keyUse.setDown(KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse));
+      ClientAccess.mc().options.keyUse.setDown(KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyUse));
       ClientContext.baritoneBridge.releasePause(this);
    }
 
@@ -122,24 +122,24 @@ public class AutoEatModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.isUsingItem()
          && player.getUsedItemHand() == InteractionHand.OFF_HAND
          && player.getUseItem().has(DataComponents.FOOD)) {
-         ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(player);
+         ClientAccess.mc().gameMode.releaseUsingItem(player);
       }
    }
 
    private void swapWithSelectedHotbarSlot(int containerSlot) {
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
-      int selectedHotbarSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      int containerId = ClientAccess.mc().player.containerMenu.containerId;
+      int selectedHotbarSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
 //#if MC_1_21_11
       ClickType clickType = ClickType.SWAP;
 //#else
       ContainerInput clickType = ContainerInput.SWAP;
 //#endif
-      LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer clickPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
       gameMode.handleInventoryMouseClick(containerId, containerSlot, selectedHotbarSlot, clickType, clickPlayer);
 //#else
@@ -148,9 +148,9 @@ public class AutoEatModule extends Module {
    }
 
    private void swapContainerSlotWithHotbar(int containerSlot, int hotbarSlot) {
-      MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-      int containerId = ClientAccess.cnclientMinecraft.player.containerMenu.containerId;
-      LocalPlayer clickPlayer = ClientAccess.cnclientMinecraft.player;
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      int containerId = ClientAccess.mc().player.containerMenu.containerId;
+      LocalPlayer clickPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11
       gameMode.handleInventoryMouseClick(containerId, containerSlot, hotbarSlot, ClickType.SWAP, clickPlayer);
 //#else
@@ -160,14 +160,14 @@ public class AutoEatModule extends Module {
    @EventHandler
    private void onLocalPlayerPreTickGapOverride(LocalPlayerPreTickEvent event) {
       if (this.isWorldUnavailable() || !this.gapOverrideSetting.getValue()
-         || ClientAccess.cnclientMinecraft.screen != null) {
+         || ClientAccess.mc().screen != null) {
          return;
       }
       if (!this.updateGapOverrideState()) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player == null || ClientAccess.cnclientMinecraft.gameMode == null) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || ClientAccess.mc().gameMode == null) {
          return;
       }
       if (player.isUsingItem()) {
@@ -177,7 +177,7 @@ public class AutoEatModule extends Module {
          return;
       }
       if (this.canGapOverrideEat(player.getOffhandItem())) {
-         ClientAccess.cnclientMinecraft.gameMode.useItem(player, InteractionHand.OFF_HAND);
+         ClientAccess.mc().gameMode.useItem(player, InteractionHand.OFF_HAND);
          this.eating = true;
       }
 //#endif
@@ -193,7 +193,7 @@ public class AutoEatModule extends Module {
          return;
       }
       if (this.continueUntilFull) {
-         FoodData foodData = ClientAccess.cnclientMinecraft.player.getFoodData();
+         FoodData foodData = ClientAccess.mc().player.getFoodData();
          if (!foodData.needsFood()) {
             this.continueUntilFull = false;
          }
@@ -201,14 +201,14 @@ public class AutoEatModule extends Module {
 
       boolean gapOverrideActive = this.updateGapOverrideState();
       ClientContext.baritoneBridge.releasePause(this);
-      if (ClientAccess.cnclientMinecraft.screen != null) {
+      if (ClientAccess.mc().screen != null) {
          return;
       }
-      if (this.handleOminous(ClientAccess.cnclientMinecraft.player)) {
+      if (this.handleOminous(ClientAccess.mc().player)) {
          return;
       }
-      boolean usingChorus = ClientAccess.cnclientMinecraft.player.isUsingItem()
-         && ClientAccess.cnclientMinecraft.player.getUseItem().is(Items.CHORUS_FRUIT);
+      boolean usingChorus = ClientAccess.mc().player.isUsingItem()
+         && ClientAccess.mc().player.getUseItem().is(Items.CHORUS_FRUIT);
       if (this.wasUsingChorus && !usingChorus) {
          this.escapeTimer.reset();
       }
@@ -219,10 +219,10 @@ public class AutoEatModule extends Module {
 //#else
       if (!initialAutoSwapEnabled && this.eating && !this.gapOverrideEating) {
 //#endif
-         LocalPlayer heldPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer heldPlayer = ClientAccess.mc().player;
          if (!this.canEat(heldPlayer.getMainHandItem()) && !this.canEat(heldPlayer.getOffhandItem())) {
-            MultiPlayerGameMode invalidStackGameMode = ClientAccess.cnclientMinecraft.gameMode;
-            LocalPlayer invalidStackPlayer = ClientAccess.cnclientMinecraft.player;
+            MultiPlayerGameMode invalidStackGameMode = ClientAccess.mc().gameMode;
+            LocalPlayer invalidStackPlayer = ClientAccess.mc().player;
             invalidStackGameMode.releaseUsingItem(invalidStackPlayer);
             this.setEating(false);
             return;
@@ -231,10 +231,10 @@ public class AutoEatModule extends Module {
 
       if (this.shouldStopEating()) {
          if (!this.shouldEscape()) {
-            boolean useTicksAtThreshold = ClientAccess.cnclientMinecraft.player.getTicksUsingItem() >= (2);
+            boolean useTicksAtThreshold = ClientAccess.mc().player.getTicksUsingItem() >= (2);
             if (this.eating && !useTicksAtThreshold) {
-               MultiPlayerGameMode stopUseGameMode = ClientAccess.cnclientMinecraft.gameMode;
-               LocalPlayer stopUsePlayer = ClientAccess.cnclientMinecraft.player;
+               MultiPlayerGameMode stopUseGameMode = ClientAccess.mc().gameMode;
+               LocalPlayer stopUsePlayer = ClientAccess.mc().player;
                stopUseGameMode.releaseUsingItem(stopUsePlayer);
                this.setEating(false);
                if (this.autoSwapSetting.getValue()) {
@@ -268,14 +268,14 @@ public class AutoEatModule extends Module {
          escapeFoodSelection: {
             foodSlot = this.findFoodSlot();
             if (foodSlot != -1) {
-               ItemStack candidateStack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(foodSlot);
+               ItemStack candidateStack = ClientAccess.mc().player.getInventory().getItem(foodSlot);
                Item chorusFruitToCompare = Items.CHORUS_FRUIT;
                if (candidateStack.is(chorusFruitToCompare)) {
                   break escapeFoodSelection;
                }
             }
 
-            if (this.shouldEscape() && !ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+            if (this.shouldEscape() && !ClientAccess.mc().player.isUsingItem()) {
                Item chorusFruitToFind = Items.CHORUS_FRUIT;
                int chorusContainerSlot = InventoryUtils.findMenuSlot(chorusFruitToFind);
                if (chorusContainerSlot != -1) {
@@ -290,27 +290,27 @@ public class AutoEatModule extends Module {
 
       boolean useOffHand = foodSlot == (40);
       if ((this.autoSwapSetting.getValue()) && !useOffHand && foodSlot != -1) {
-         if (ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot() != foodSlot) {
-            this.previousSelectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+         if (ClientAccess.mc().player.getInventory().getSelectedSlot() != foodSlot) {
+            this.previousSelectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
             InventoryUtils.selectHotbarSlotForPlacement(foodSlot);
          }
       }
 
-      ItemStack mainHandStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
-      LocalPlayer useStatePlayer = ClientAccess.cnclientMinecraft.player;
+      ItemStack mainHandStack = ClientAccess.mc().player.getMainHandItem();
+      LocalPlayer useStatePlayer = ClientAccess.mc().player;
       boolean hasUseTarget = gapOverrideActive
          ? useOffHand
          : useOffHand || this.canEat(mainHandStack);
       if (!useStatePlayer.isUsingItem() && hasUseTarget) {
-         MultiPlayerGameMode useItemGameMode = ClientAccess.cnclientMinecraft.gameMode;
-         LocalPlayer useItemPlayer = ClientAccess.cnclientMinecraft.player;
+         MultiPlayerGameMode useItemGameMode = ClientAccess.mc().gameMode;
+         LocalPlayer useItemPlayer = ClientAccess.mc().player;
          InteractionHand useHand = useOffHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
          useItemGameMode.useItem(useItemPlayer, useHand);
          this.setEating(true);
       }
 
       if (this.pauseBaritoneSetting.getValue()) {
-         if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+         if (ClientAccess.mc().player.isUsingItem()) {
             ClientContext.baritoneBridge.requestPause(this);
          }
       }
@@ -362,7 +362,7 @@ public class AutoEatModule extends Module {
          InventoryUtils.selectHotbarSlotForPlacement(bottleSlot);
       }
       InteractionHand hand = useOffHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-      ClientAccess.cnclientMinecraft.gameMode.useItem(player, hand);
+      ClientAccess.mc().gameMode.useItem(player, hand);
       this.ominousTimer.reset();
       this.ominousDrinking = true;
       this.eating = true;
@@ -405,14 +405,14 @@ public class AutoEatModule extends Module {
    private boolean updateGapOverrideState() {
       if (!this.gapOverrideSetting.getValue()
          || this.isWorldUnavailable()
-         || ClientAccess.cnclientMinecraft.screen != null) {
+         || ClientAccess.mc().screen != null) {
          if (this.gapOverrideEating) {
             this.finishGapOverride();
          }
          return false;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
 //#if MC_1_21_11
 //#else
       if (player == null) {
@@ -445,7 +445,7 @@ public class AutoEatModule extends Module {
       }
 
 //#endif
-      boolean useDown = KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse);
+      boolean useDown = KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyUse);
 //#if MC_1_21_11
       if (!useDown) {
 //#else
@@ -476,7 +476,7 @@ public class AutoEatModule extends Module {
    }
 
    private int findGapOverrideFoodSlot() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.isUsingItem()) {
          return player.getUsedItemHand() == InteractionHand.OFF_HAND
 //#if MC_1_21_11
@@ -514,7 +514,7 @@ public class AutoEatModule extends Module {
          return;
       }
       if (requestedEating && this.isUntilFullEnabled()) {
-         if (ClientAccess.cnclientMinecraft.player.getFoodData().needsFood()) {
+         if (ClientAccess.mc().player.getFoodData().needsFood()) {
             this.continueUntilFull = true;
          }
       }
@@ -526,7 +526,7 @@ public class AutoEatModule extends Module {
       int bestSlot = -1;
       boolean escape = this.shouldEscape();
       boolean chorusSelected = false;
-      Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
+      Inventory inventory = ClientAccess.mc().player.getInventory();
 
       for (int slot = 0; slot < 9; slot++) {
          ItemStack stack = inventory.getItem(slot);
@@ -597,7 +597,7 @@ public class AutoEatModule extends Module {
       if (bestSlot < 9 || bestSlot == 40) {
          return bestSlot;
       }
-      if (ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+      if (ClientAccess.mc().player.isUsingItem()) {
          return -1;
       }
       int targetHotbarSlot = -1;
@@ -620,7 +620,7 @@ public class AutoEatModule extends Module {
          return false;
       }
       if (!foodProperties.canAlwaysEat()) {
-         if (ClientAccess.cnclientMinecraft.player.getFoodData().getFoodLevel() >= (20)) {
+         if (ClientAccess.mc().player.getFoodData().getFoodLevel() >= (20)) {
             return false;
          }
       }
@@ -655,15 +655,15 @@ public class AutoEatModule extends Module {
       if (healthThreshold <= 0 || EntityUtils.getPlayerHealthWithAbsorption() > healthThreshold) {
          return false;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Player candidatePlayer : level.players()) {
-         LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer localPlayer = ClientAccess.mc().player;
          float distanceToLocalPlayer = candidatePlayer.distanceTo(localPlayer);
          float escapeRadius = 12.0F;
          if (distanceToLocalPlayer <= escapeRadius) {
             SocialRegistry playerExclusionFilter = ClientContext.socialRegistry;
             if (!playerExclusionFilter.isFriendPlayer(candidatePlayer)
-               && candidatePlayer != ClientAccess.cnclientMinecraft.player) {
+               && candidatePlayer != ClientAccess.mc().player) {
                return true;
             }
          }
@@ -680,10 +680,10 @@ public class AutoEatModule extends Module {
 //#if MC_1_21_11
          return false;
 //#else
-         if (KeyUtils.isPhysicallyDown(ClientAccess.cnclientMinecraft.options.keyUse)) {
+         if (KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyUse)) {
             return false;
          }
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player != null) {
             if ((this.hungerSetting.getValue()) != -1) {
                int foodLevel = player.getFoodData().getFoodLevel();
@@ -705,7 +705,7 @@ public class AutoEatModule extends Module {
          return false;
       }
       if ((this.hungerSetting.getValue()) != -1) {
-         int foodLevel = ClientAccess.cnclientMinecraft.player.getFoodData().getFoodLevel();
+         int foodLevel = ClientAccess.mc().player.getFoodData().getFoodLevel();
          Integer hungerThreshold = this.hungerSetting.getValue();
          if (foodLevel <= hungerThreshold) {
             return false;

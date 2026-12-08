@@ -66,7 +66,7 @@ public class SkinFlickerModule extends Module {
 
       for (PlayerModelPart part : PlayerModelPart.values()) {
          Map<PlayerModelPart, Boolean> savedPartsSnapshot = this.savedModelParts;
-         Options options = ClientAccess.cnclientMinecraft.options;
+         Options options = ClientAccess.mc().options;
          boolean enabled = options.isModelPartEnabled(part);
          savedPartsSnapshot.put(part, enabled);
       }
@@ -75,7 +75,7 @@ public class SkinFlickerModule extends Module {
    @Override
    public void onDisable() {
       Map<PlayerModelPart, Boolean> savedPartsSnapshot = this.savedModelParts;
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       savedPartsSnapshot.forEach(options::setModelPart);
       // setModelPart only mutates local Options. broadcastOptions rebuilds
       // ClientInformation and sends it to the server, exactly as onPlayerTick
@@ -130,7 +130,7 @@ public class SkinFlickerModule extends Module {
          }
 
          if (this.optionsDirty) {
-            Options options = ClientAccess.cnclientMinecraft.options;
+            Options options = ClientAccess.mc().options;
             options.broadcastOptions();
             this.optionsDirty = false;
          }
@@ -143,8 +143,8 @@ public class SkinFlickerModule extends Module {
 
    private void togglePart(PlayerModelPart part) {
       this.optionsDirty = true;
-      Options writeOptionsSnapshot = ClientAccess.cnclientMinecraft.options;
-      Options readOptions = ClientAccess.cnclientMinecraft.options;
+      Options writeOptionsSnapshot = ClientAccess.mc().options;
+      Options readOptions = ClientAccess.mc().options;
       boolean enabled = !readOptions.isModelPartEnabled(part);
       writeOptionsSnapshot.setModelPart(part, enabled);
    }

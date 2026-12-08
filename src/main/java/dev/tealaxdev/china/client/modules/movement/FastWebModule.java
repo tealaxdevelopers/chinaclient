@@ -88,11 +88,11 @@ public class FastWebModule extends Module {
       if (!this.isGrimEnabled()) {
          return;
       }
-      if (!ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
+      if (!ClientAccess.mc().player.input.keyPresses.jump()) {
          return;
       }
-      if (PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
-         ClientAccess.cnclientMinecraft.player.setSprinting(false);
+      if (PlayerStateUtils.isInCobweb(ClientAccess.mc().player)) {
+         ClientAccess.mc().player.setSprinting(false);
       }
    }
 
@@ -102,7 +102,7 @@ public class FastWebModule extends Module {
          this.reset();
          return;
       }
-      if (!PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
+      if (!PlayerStateUtils.isInCobweb(ClientAccess.mc().player)) {
          this.reset();
          return;
       }
@@ -114,12 +114,12 @@ public class FastWebModule extends Module {
       if (this.verticalSetting.getValue()) {
          horizontalMultiplier = this.applyVerticalDescent(event, horizontalMultiplier);
          if (this.upwardsSetting.getValue()) {
-            Input jumpKeys = ClientAccess.cnclientMinecraft.player
+            Input jumpKeys = ClientAccess.mc().player
                .input
                .keyPresses;
             if (jumpKeys.jump()) {
                if (!this.isStrictMode()) {
-                  LocalPlayer ascentPlayer = ClientAccess.cnclientMinecraft.player;
+                  LocalPlayer ascentPlayer = ClientAccess.mc().player;
                   Vec3 ascentVelocity = ascentPlayer.getDeltaMovement();
                   Axis ascentAxis = Axis.Y;
                   double upwardVelocity = this.vSpeedSetting.getValue();
@@ -147,9 +147,9 @@ public class FastWebModule extends Module {
             double[] horizontalMotion = MovementPhysics.applyHorizontalMotion(
                horizontalEvent, horizontalSpeed
             );
-            LocalPlayer horizontalReceiverSnapshot = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer horizontalReceiverSnapshot = ClientAccess.mc().player;
             double horizontalXSnapshot = horizontalMotion[0];
-            LocalPlayer yVelocityPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer yVelocityPlayer = ClientAccess.mc().player;
             double horizontalZ = horizontalMotion[1];
             double preservedY = yVelocityPlayer.getDeltaMovement().y;
             horizontalReceiverSnapshot.setDeltaMovement(horizontalXSnapshot, preservedY, horizontalZ);
@@ -158,7 +158,7 @@ public class FastWebModule extends Module {
    }
 
    private float applyVerticalDescent(LocalPlayerMoveEvent event, float horizontalMultiplier) {
-      if (!ClientAccess.cnclientMinecraft.player.input.keyPresses.shift() || ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (!ClientAccess.mc().player.input.keyPresses.shift() || ClientAccess.mc().player.onGround()) {
          this.reset();
          return horizontalMultiplier;
       }
@@ -168,7 +168,7 @@ public class FastWebModule extends Module {
          return horizontalMultiplier;
       }
       this.reset();
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       player.setDeltaMovement(player.getDeltaMovement().with(Axis.Y, -this.vSpeedSetting.getValue()));
       event.setY(-this.vSpeedSetting.getValue());
       return Math.min(horizontalMultiplier, 1.2F);
@@ -179,15 +179,15 @@ public class FastWebModule extends Module {
       if (EventStage.Pre == event.getStage()) {
          Vec3 displacement = new Vec3(
             currentXDisplacement(),
-            ClientAccess.cnclientMinecraft.player.getY() - ClientAccess.cnclientMinecraft.player.yo,
-            ClientAccess.cnclientMinecraft.player.getZ() - ClientAccess.cnclientMinecraft.player.zo
+            ClientAccess.mc().player.getY() - ClientAccess.mc().player.yo,
+            ClientAccess.mc().player.getZ() - ClientAccess.mc().player.zo
          );
          if (this.isGrimEnabled()) {
             if (displacement.lengthSqr() > 0.0) {
-               AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+               AABB bounds = ClientAccess.mc().player.getBoundingBox();
                BlockPos.betweenClosedStream(bounds)
                   .map(BlockPos::immutable)
-                  .filter(webPos -> ClientAccess.cnclientMinecraft.level.getBlockState(webPos).is(Blocks.COBWEB))
+                  .filter(webPos -> ClientAccess.mc().level.getBlockState(webPos).is(Blocks.COBWEB))
                   .forEach(webPos -> {
                      if (antiCheatModule == null || !antiCheatModule.is2b2tEnabled()) {
                         PacketSender.sendPlayerAction(Action.ABORT_DESTROY_BLOCK, webPos, Direction.UP);
@@ -197,10 +197,10 @@ public class FastWebModule extends Module {
             }
          }
          if (this.modeSetting.getValue() == FastWebModule.ModeChoice.GRIM) {
-            if (ClientAccess.cnclientMinecraft.player.input.keyPresses.shift()) {
-               if (!ClientAccess.cnclientMinecraft.player.onGround()) {
-                  if (PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
-                     double playerY = ClientAccess.cnclientMinecraft.player.getY();
+            if (ClientAccess.mc().player.input.keyPresses.shift()) {
+               if (!ClientAccess.mc().player.onGround()) {
+                  if (PlayerStateUtils.isInCobweb(ClientAccess.mc().player)) {
+                     double playerY = ClientAccess.mc().player.getY();
                      double randomizedY = playerY + Math.random();
                      double spoofedY = randomizedY + 1.0D;
                      event.setY(spoofedY);
@@ -211,7 +211,7 @@ public class FastWebModule extends Module {
       }
    }
    private static double currentXDisplacement() {
-      return ClientAccess.cnclientMinecraft.player.getX() - ClientAccess.cnclientMinecraft.player.xo;
+      return ClientAccess.mc().player.getX() - ClientAccess.mc().player.xo;
    }
 
    public static void bindModules(ModuleRegistry registry) {

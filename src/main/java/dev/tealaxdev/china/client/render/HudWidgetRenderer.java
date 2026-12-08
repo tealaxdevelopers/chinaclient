@@ -66,8 +66,8 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
    public float getY() {
       return Math.min(
          this.relativeY
-            * ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight(),
-         ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+            * ClientAccess.mc().getWindow().getGuiScaledHeight(),
+         ClientAccess.mc().getWindow().getGuiScaledHeight()
             - this.getDimensions()[1]
       );
    }
@@ -79,8 +79,8 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
    public float getX() {
       return Math.min(
          this.relativeX
-            * ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth(),
-         ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+            * ClientAccess.mc().getWindow().getGuiScaledWidth(),
+         ClientAccess.mc().getWindow().getGuiScaledWidth()
             - this.getDimensions()[0]
       );
    }
@@ -273,7 +273,7 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
    public void setX(float x, boolean screenCoordinates) {
       if (screenCoordinates) {
          this.relativeX = x
-            / ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
+            / ClientAccess.mc().getWindow().getGuiScaledWidth();
       } else {
          this.relativeX = Mth.clamp(
             x,
@@ -314,7 +314,7 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
    public void setY(float y, boolean screenCoordinates) {
       if (screenCoordinates) {
          this.relativeY = y
-            / ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
+            / ClientAccess.mc().getWindow().getGuiScaledHeight();
       } else {
          this.relativeY = Mth.clamp(
             y,
@@ -374,14 +374,14 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
       this.horizontalDirection = this.getX()
                + this.dimensions[0]
                   / 2.0F
-            > ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+            > ClientAccess.mc().getWindow().getGuiScaledWidth()
                / 2.0F
          ? -1
          : 1;
       this.verticalDirection = this.getY()
                + this.dimensions[1]
                   / 2.0F
-            > ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+            > ClientAccess.mc().getWindow().getGuiScaledHeight()
                / 2.0F
          ? -1
          : 1;

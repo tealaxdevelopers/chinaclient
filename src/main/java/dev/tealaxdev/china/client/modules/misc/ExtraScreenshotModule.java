@@ -129,8 +129,8 @@ public class ExtraScreenshotModule extends Module {
          if (!"https".equalsIgnoreCase(uri.getScheme()) && !"http".equalsIgnoreCase(uri.getScheme())) {
             throw new IOException("Invalid image link");
          }
-         ClientAccess.cnclientMinecraft.execute(() -> {
-            ClientAccess.cnclientMinecraft.keyboardHandler.setClipboard(link);
+         ClientAccess.mc().execute(() -> {
+            ClientAccess.mc().keyboardHandler.setClipboard(link);
             var notification = Component.literal("Copied screenshot link.").withStyle(style -> style.withClickEvent(new OpenUrl(uri)));
             ChatUtils.printChat(notification, -43296436);
          });

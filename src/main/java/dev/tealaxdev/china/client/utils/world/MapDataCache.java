@@ -114,7 +114,7 @@ public final class MapDataCache implements ClientAccess {
    }
 
    public MapItemSavedData getMapData(ItemStack stack, MapId mapId) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       MapItemSavedData worldData = level == null ? null : MapItem.getSavedData(mapId, level);
       if (mapId.id() != -1 && worldData != null) {
          return worldData;
@@ -168,7 +168,7 @@ public final class MapDataCache implements ClientAccess {
          String name = stack.getHoverName().getString();
          MapId mapId = (MapId)stack.getOrDefault(DataComponents.MAP_ID, MISSING_MAP_ID);
          this.mapDataByName.compute(name, (ignoredName, previousData) -> {
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            ClientLevel level = ClientAccess.mc().level;
             return level == null ? previousData : MapItem.getSavedData(mapId, level);
          });
       }
@@ -179,7 +179,7 @@ public final class MapDataCache implements ClientAccess {
       if (event.getPacket() instanceof ClientboundMapItemDataPacket) {
          TaskScheduler scheduler = ClientContext.taskScheduler;
          Runnable updateMaps = () -> {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             if (player == null) {
                return;
             }

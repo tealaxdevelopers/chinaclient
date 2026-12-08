@@ -89,7 +89,7 @@ public class MapModule extends HudWidgetModule {
 
       double radius = radiusOperand / 16.0D;
       int chunkRadius = (int)Math.ceil(radius);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -313,7 +313,7 @@ public class MapModule extends HudWidgetModule {
    private void renderChunk(
       PoseStack poses, ChunkPos chunk, Color color
    ) {
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       Camera camera = gameRenderer.getMainCamera();
       Vec3 cameraPosition = camera.position();
       double cameraCoordinate = cameraPosition.x;
@@ -442,7 +442,7 @@ public class MapModule extends HudWidgetModule {
 
 //#if MC_1_21_11
             float rotationOffset = 45.0F;
-            GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+            GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
             Camera camera = gameRenderer.getMainCamera();
             float rotationDegrees = rotationOffset + camera.yRot();
             Quaternionf arrowRotation = rotationAxis.rotationDegrees(rotationDegrees);
@@ -450,7 +450,7 @@ public class MapModule extends HudWidgetModule {
             int[] renderStateValues = RenderUtils.getRenderColor();
 //#else
                float rotationOffset = 45.0F;
-               GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+               GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
                Camera camera = gameRenderer.getMainCamera();
                float rotationDegrees = rotationOffset + camera.yRot();
                Quaternionf arrowRotation = rotationAxis.rotationDegrees(rotationDegrees);
@@ -488,7 +488,7 @@ public class MapModule extends HudWidgetModule {
                256,
                pointerArgb
             );
-            RenderBuffers renderBuffers = ClientAccess.cnclientMinecraft.renderBuffers();
+            RenderBuffers renderBuffers = ClientAccess.mc().renderBuffers();
             BufferSource bufferSource = renderBuffers.bufferSource();
             bufferSource.endBatch();
 //#else

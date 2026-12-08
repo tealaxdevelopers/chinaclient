@@ -105,7 +105,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    private static boolean isControlDown() {
-      long window = ClientAccess.cnclientMinecraft.getWindow().handle();
+      long window = ClientAccess.mc().getWindow().handle();
       return GLFW.glfwGetKey(window, GLFW.GLFW_KEY_LEFT_CONTROL) == GLFW.GLFW_PRESS
          || GLFW.glfwGetKey(window, GLFW.GLFW_KEY_RIGHT_CONTROL) == GLFW.GLFW_PRESS;
    }
@@ -240,7 +240,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
 
          try {
             ModulePresetCodec.DecodedPreset decodedPreset = presetCodec.decode(
-               ClientAccess.cnclientMinecraft.keyboardHandler.getClipboard()
+               ClientAccess.mc().keyboardHandler.getClipboard()
             );
             ModuleImportConfirmationScreen presetScreen = new ModuleImportConfirmationScreen(
                ClientContext.getClickGui(),
@@ -409,8 +409,8 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          poseStack,
          0.0F,
          0.0F,
-         ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth(),
-         ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight(),
+         ClientAccess.mc().getWindow().getGuiScaledWidth(),
+         ClientAccess.mc().getWindow().getGuiScaledHeight(),
          dimmerColor
       );
    }
@@ -423,7 +423,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       this.clearWidgets();
       this.searchCompletion = "";
       this.searchBox = new EditBox(
-         ClientAccess.cnclientMinecraft.font,
+         ClientAccess.mc().font,
          7,
          -100,
          100,

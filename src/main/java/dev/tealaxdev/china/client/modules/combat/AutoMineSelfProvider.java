@@ -31,7 +31,7 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
    private boolean isClosedUpperTrapdoor(BlockPos position) {
       BlockPos testedPosition = position;
 
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(testedPosition);
+      BlockState state = ClientAccess.mc().level.getBlockState(testedPosition);
 
       if (!(state.getBlock() instanceof TrapDoorBlock)) {
          return false;
@@ -64,9 +64,9 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
          return null;
       }
 
-      BlockPos eyePosition = BlockPos.containing((Position)ClientAccess.cnclientMinecraft.player.getEyePosition());
+      BlockPos eyePosition = BlockPos.containing((Position)ClientAccess.mc().player.getEyePosition());
 
-      BlockState eyeState = ClientAccess.cnclientMinecraft.level.getBlockState(eyePosition);
+      BlockState eyeState = ClientAccess.mc().level.getBlockState(eyePosition);
 
       if (!eyeState.isAir()) {
          Block eyeBlock = eyeState.getBlock();
@@ -74,9 +74,9 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
 
          if (!(resistance < 600.0F)) {
             if (this.canMinePosition(eyePosition)) {
-               BlockPos feetPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
+               BlockPos feetPosition = ClientAccess.mc().player.blockPosition();
 
-               BlockState feetState = ClientAccess.cnclientMinecraft.level.getBlockState(feetPosition);
+               BlockState feetState = ClientAccess.mc().level.getBlockState(feetPosition);
                if (!feetState.isAir()) {
                   if (!this.canMinePosition(feetPosition)) {
                      return null;
@@ -97,10 +97,10 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
       AutoMineTargetSelector targetSelector = this.autoMine.targetSelector;
 
       if (targetSelector.selectTarget() != null || facePosition != null) {
-         if (!ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+         if (!ClientAccess.mc().player.isFallFlying()) {
             this.offerRecentCandidate(candidates);
 
-            AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+            AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
             Setting<Boolean> onlyCrawlSetting = this.autoMine.onlyCrawlSetting;
 
             if (onlyCrawlSetting.getValue()) {
@@ -125,7 +125,7 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
                if (!PlayerStateUtils.isLocalLowProfile() && candidatePosition != null) {
                   long candidateY = candidatePosition.getY();
 
-                  double playerY = ClientAccess.cnclientMinecraft.player.getY();
+                  double playerY = ClientAccess.mc().player.getY();
                   if (candidateY == Math.round(playerY)) {
                      priority = 1000;
                   }
@@ -154,7 +154,7 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
    private boolean hasGroundedResistantSupport(BlockPos supportPosition) {
       BlockPos testedPosition = supportPosition;
 
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(testedPosition);
+      BlockState state = ClientAccess.mc().level.getBlockState(testedPosition);
 
       Block block = state.getBlock();
       float resistance = block.getExplosionResistance();
@@ -163,7 +163,7 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
          return false;
       }
 
-      return ClientAccess.cnclientMinecraft.player.onGround();
+      return ClientAccess.mc().player.onGround();
    }
 
    private void offerRecentCandidate(AutoMineCandidates candidates) {
@@ -260,7 +260,7 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
    }
 
    private BlockPos getOverheadPosition(AABB playerBounds) {
-      Vec3 positionSnapshot = ClientAccess.cnclientMinecraft.player.position();
+      Vec3 positionSnapshot = ClientAccess.mc().player.position();
 
       double heightOffset = playerBounds.getYsize()
          - BoundingBoxUtils.blockCornerInset;
@@ -284,7 +284,7 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
          return true;
       }
 
-      ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
+      ClientLevel levelSnapshot = ClientAccess.mc().level;
 
       BlockPos positionSnapshot = PlayerStateUtils.getLocalRoundedBlockPosition();
       BlockPos basePosition = positionSnapshot;
@@ -295,7 +295,7 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
          return false;
       }
 
-      Iterator<BlockPos> occupiedIterator = PlayerStateUtils.getSurroundPositions(ClientAccess.cnclientMinecraft.player).iterator();
+      Iterator<BlockPos> occupiedIterator = PlayerStateUtils.getSurroundPositions(ClientAccess.mc().player).iterator();
 
       do {
          if (!occupiedIterator.hasNext()) {
@@ -303,7 +303,7 @@ public final class AutoMineSelfProvider extends AutoMineProviderBase {
          }
 
          BlockPos occupiedPosition = occupiedIterator.next();
-         levelSnapshot = ClientAccess.cnclientMinecraft.level;
+         levelSnapshot = ClientAccess.mc().level;
 
          BlockPos belowPosition = occupiedPosition.below();
 

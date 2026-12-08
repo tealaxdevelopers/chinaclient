@@ -43,7 +43,7 @@ public final class ChatUtils implements ClientAccess {
    public static final List<Pattern> OUTGOING_WHISPER_PATTERNS;
 
    public static boolean isIncomingWhisper(String message) {
-      String username = ClientAccess.cnclientMinecraft.getUser().getName().toLowerCase(Locale.ROOT);
+      String username = ClientAccess.mc().getUser().getName().toLowerCase(Locale.ROOT);
       if (message.toLowerCase(Locale.ROOT).startsWith(username)) return false;
       if (message.contains(" шепчет: ") || message.contains(" шепчет тебе: ")) return true;
       for (Pattern pattern : INCOMING_WHISPER_PATTERNS) {
@@ -110,11 +110,11 @@ public final class ChatUtils implements ClientAccess {
    public static void sendChatOrCommand(String message) {
       // Callers include worker threads (Notifications totem messages); chat signing and
       // the last-seen-message tracker are main-thread state, so hop over first.
-      if (!ClientAccess.cnclientMinecraft.isSameThread()) {
-         ClientAccess.cnclientMinecraft.execute(() -> sendChatOrCommand(message));
+      if (!ClientAccess.mc().isSameThread()) {
+         ClientAccess.mc().execute(() -> sendChatOrCommand(message));
          return;
       }
-      var player = ClientAccess.cnclientMinecraft.player;
+      var player = ClientAccess.mc().player;
       if (player == null) return;
       ClientPacketListener connection = player.connection;
       if (connection == null || message == null) return;
@@ -123,7 +123,7 @@ public final class ChatUtils implements ClientAccess {
    }
 
    public static boolean isOutgoingWhisper(String message) {
-      String username = ClientAccess.cnclientMinecraft.getUser().getName().toLowerCase(Locale.ROOT);
+      String username = ClientAccess.mc().getUser().getName().toLowerCase(Locale.ROOT);
       boolean startsWithUsername = message.toLowerCase(Locale.ROOT).startsWith(username);
       for (Pattern pattern : OUTGOING_WHISPER_PATTERNS) {
          if ((pattern != ARROW_WHISPER_PATTERN || startsWithUsername) && pattern.matcher(message).find()) return true;
@@ -157,12 +157,12 @@ public final class ChatUtils implements ClientAccess {
    }
 
    public static void printChat(Component message, MessageSignature signature) {
-      ClientAccess.cnclientMinecraft.execute(() -> {
+      ClientAccess.mc().execute(() -> {
          try {
 //#if MC_1_21_11
-            ClientAccess.cnclientMinecraft.gui.getChat().addMessage(
+            ClientAccess.mc().gui.getChat().addMessage(
 //#else
-            ClientAccess.cnclientMinecraft.gui.getChat().addPlayerMessage(
+            ClientAccess.mc().gui.getChat().addPlayerMessage(
 //#endif
                Component.empty().append(createPrefix()).append(" ").append(message), signature, MESSAGE_TAG);
          } catch (RuntimeException failure) {

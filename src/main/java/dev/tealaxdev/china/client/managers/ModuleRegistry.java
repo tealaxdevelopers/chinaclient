@@ -472,7 +472,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
          if (keybind.mode() == Keybind.Mode.TOGGLE) {
             continue;
          }
-         if (ClientAccess.cnclientMinecraft.screen != null && !module.isToggled()) {
+         if (ClientAccess.mc().screen != null && !module.isToggled()) {
             // While a screen is open a hold binding may only be released,
             // never activated: otherwise opening a GUI would turn a
             // HOLD_REVERSE module on (it rests in the toggled state).

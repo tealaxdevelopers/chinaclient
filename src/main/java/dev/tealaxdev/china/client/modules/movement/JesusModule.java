@@ -43,10 +43,10 @@ public class JesusModule extends Module {
    }
 
    private boolean isStableAboveWater() {
-      if (Math.abs(ClientAccess.cnclientMinecraft.player.yo - ClientAccess.cnclientMinecraft.player.getY()) > 0.01D) {
+      if (Math.abs(ClientAccess.mc().player.yo - ClientAccess.mc().player.getY()) > 0.01D) {
          return false;
       }
-      for (BlockPos position : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.cnclientMinecraft.player)) {
+      for (BlockPos position : PlayerStateUtils.getOccupiedBlockPositions(ClientAccess.mc().player)) {
          if (WorldUtils.getBlock(position.below()) != Blocks.WATER) {
             return false;
          }
@@ -55,21 +55,21 @@ public class JesusModule extends Module {
    }
 
    public boolean canWalkOnWater() {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player.input == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player.input == null) {
          return false;
       }
-      if (ClientAccess.cnclientMinecraft.player.isPassenger()) {
+      if (ClientAccess.mc().player.isPassenger()) {
          return false;
       }
-      return !ClientAccess.cnclientMinecraft.player.input.keyPresses.shift();
+      return !ClientAccess.mc().player.input.keyPresses.shift();
    }
 
    @EventHandler
    private void onPlayerTick(LocalPlayerTickEvent event) {
-      if (!this.canWalkOnWater() || !ClientAccess.cnclientMinecraft.player.isInWater()) {
+      if (!this.canWalkOnWater() || !ClientAccess.mc().player.isInWater()) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       double upwardImpulse = this.modeSetting.getValue() == ModeChoice.DOLPHIN
          ? 0.0399D : 0.08D * this.ascendingSetting.getValue();
       player.push(0.0, upwardImpulse, 0.0);
@@ -97,7 +97,7 @@ public class JesusModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isInWater()) {
+      if (ClientAccess.mc().player.isInWater()) {
          return;
       }
       if (this.modeSetting.getValue() != JesusModule.ModeChoice.SOLID || !this.canWalkOnWater()) {
@@ -105,7 +105,7 @@ public class JesusModule extends Module {
       }
       float blockYAsFloat = event.getPos().getY();
       double liquidSurfaceY = blockYAsFloat + 0.2F;
-      if (liquidSurfaceY > ClientAccess.cnclientMinecraft.player.getY()) {
+      if (liquidSurfaceY > ClientAccess.mc().player.getY()) {
          return;
       }
       if (event.getState().is(Blocks.WATER)) {

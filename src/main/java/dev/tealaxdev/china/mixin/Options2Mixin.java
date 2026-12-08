@@ -5,16 +5,18 @@ import dev.tealaxdev.china.client.modules.render.AmbienceModule;
 import dev.tealaxdev.china.client.ClientContext;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
-//#if MC_1_21_11
-//#else
 import org.spongepowered.asm.mixin.Unique;
-//#endif
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(targets = "net/minecraft/client/Options$2")
 public class Options2Mixin {
 //#if MC_1_21_11
-   private static final AmbienceModule ambienceModule = ClientContext.getModule(AmbienceModule.class);
+   // Options$2 loads while Options is read during the Minecraft constructor, so
+   // the module may not exist yet; resolve it lazily instead of caching null.
+   @Unique
+   private static AmbienceModule getAmbience() {
+      return ClientContext.getModule(AmbienceModule.class);
+   }
 //#else
    @Unique
    private static AmbienceModule getAmbience() {
@@ -39,15 +41,11 @@ public class Options2Mixin {
    private static boolean shouldLogOptionParseError(
       Logger logger, String message, Object[] arguments
    ) {
-//#if MC_1_21_11
-      return ambienceModule.brightnessSetting.getValue()
-//#else
       AmbienceModule ambience = getAmbience();
       if (ambience == null || ambience.brightnessSetting == null) {
          return true;
       }
       return ambience.brightnessSetting.getValue()
-//#endif
          != AmbienceModule.BrightnessChoice.GAMMA;
    }
 }

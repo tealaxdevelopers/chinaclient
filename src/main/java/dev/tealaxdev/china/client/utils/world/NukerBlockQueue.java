@@ -49,8 +49,8 @@ public final class NukerBlockQueue implements ClientAccess {
          return true;
       }
 
-      if (ClientAccess.cnclientMinecraft.player == null) return false;
-      Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      if (ClientAccess.mc().player == null) return false;
+      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
       AABB blockBounds = new AABB(blockPos);
       Vec3 closestPoint = BoundingBoxUtils.clampToBounds(eyePosition, blockBounds);
       double distance = eyePosition.distanceTo(closestPoint);

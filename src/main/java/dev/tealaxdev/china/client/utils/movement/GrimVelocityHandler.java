@@ -28,7 +28,7 @@ public class GrimVelocityHandler extends VelocityModeHandler {
 
    private float getPlayerIntersectionSize(BlockPos blockPos) {
       AABB blockBounds = new AABB(blockPos);
-      return (float)ClientAccess.cnclientMinecraft.player.getBoundingBox().intersect(blockBounds).getSize();
+      return (float)ClientAccess.mc().player.getBoundingBox().intersect(blockBounds).getSize();
    }
 
    public GrimVelocityHandler(VelocityModule velocityModule) {
@@ -50,7 +50,7 @@ public class GrimVelocityHandler extends VelocityModeHandler {
       if (target == null || (!this.compensationPending && this.velocityModule.reduceSetting.getValue())) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
@@ -60,7 +60,7 @@ public class GrimVelocityHandler extends VelocityModeHandler {
    }
 
    private BlockPos findCompensationBlock() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return null;
       }
@@ -72,7 +72,7 @@ public class GrimVelocityHandler extends VelocityModeHandler {
    }
 
    private boolean shouldLeaveMotionUnchanged() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return true;
       }
@@ -85,7 +85,7 @@ public class GrimVelocityHandler extends VelocityModeHandler {
    public void onEntityMotion(
       ClientPacketListenerHandleSetEntityMotionEvent event
    ) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
@@ -99,7 +99,7 @@ public class GrimVelocityHandler extends VelocityModeHandler {
 
    @Override
    public void onFishingPull(FishingHookPullEntityEvent event) {
-      if (this.velocityModule.fishingBobberSetting.getValue() && event.getEntity() == ClientAccess.cnclientMinecraft.player) {
+      if (this.velocityModule.fishingBobberSetting.getValue() && event.getEntity() == ClientAccess.mc().player) {
          this.compensationPending = true;
       }
    }
@@ -130,10 +130,10 @@ public class GrimVelocityHandler extends VelocityModeHandler {
 
    @Override
    public void onTick() {
-      AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB bounds = ClientAccess.mc().player.getBoundingBox();
       this.intersectsNonEmptyBlock = BlockPos.betweenClosedStream(bounds)
-         .anyMatch(position -> !ClientAccess.cnclientMinecraft.level.isEmptyBlock(position));
-      if (ClientAccess.cnclientMinecraft.player.tickCount > 20 && !this.shouldLeaveMotionUnchanged()) {
+         .anyMatch(position -> !ClientAccess.mc().level.isEmptyBlock(position));
+      if (ClientAccess.mc().player.tickCount > 20 && !this.shouldLeaveMotionUnchanged()) {
          this.sendBlockCompensation();
       }
    }

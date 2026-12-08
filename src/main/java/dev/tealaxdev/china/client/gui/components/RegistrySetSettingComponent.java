@@ -90,7 +90,7 @@ public class RegistrySetSettingComponent<E> extends SettingComponent<java.util.S
          super.mouseClicked(mouseX, mouseY, button);
          if (this.isMouseOver(mouseX, mouseY) && (button == 0 || button == 1)) {
             new RegistrySetScreen<>(
-                  ClientAccess.cnclientMinecraft.screen,
+                  ClientAccess.mc().screen,
                   this.registrySetting
                )
                .open();

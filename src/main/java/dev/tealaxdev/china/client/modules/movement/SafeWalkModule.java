@@ -43,8 +43,8 @@ public class SafeWalkModule extends Module {
         if (!sneakSetting.getValue()) return;
 
 
-        BlockPos below = BlockPos.containing(ClientAccess.cnclientMinecraft.player.position().add(0.0, -0.1F, 0.0));
-        BlockState block = ClientAccess.cnclientMinecraft.level.getBlockState(below);
+        BlockPos below = BlockPos.containing(ClientAccess.mc().player.position().add(0.0, -0.1F, 0.0));
+        BlockState block = ClientAccess.mc().level.getBlockState(below);
         if (shouldSneakAtEdge(block, below)) {
             edgeDelayTimer.reset();
             ClientContext.inputOverrides.requestSneak(true);
@@ -55,21 +55,21 @@ public class SafeWalkModule extends Module {
 
     @EventHandler
     private void onGroundSurfaceQuery(PlayerIsStayingOnGroundSurfaceEvent event) {
-        if (!ClientAccess.cnclientMinecraft.player.isSwimming()
-                && !ClientAccess.cnclientMinecraft.player.isInLava()
-                && !ClientAccess.cnclientMinecraft.player.isInWater()
+        if (!ClientAccess.mc().player.isSwimming()
+                && !ClientAccess.mc().player.isInLava()
+                && !ClientAccess.mc().player.isInWater()
                 && !sneakSetting.getValue()) event.cancel();
     }
 
     private boolean shouldSneakAtEdge(BlockState block, BlockPos below) {
-        return EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)
-                && !ClientAccess.cnclientMinecraft.player.isInWater()
-                && !ClientAccess.cnclientMinecraft.player.isInLava()
+        return EntityUtils.hasCollisionBelow(ClientAccess.mc().player)
+                && !ClientAccess.mc().player.isInWater()
+                && !ClientAccess.mc().player.isInLava()
                 && isUnsupportedBlock(block, below);
     }
 
     private boolean isUnsupportedBlock(BlockState block, BlockPos below) {
 
-        return block.is(Blocks.AIR) || block.getCollisionShape(ClientAccess.cnclientMinecraft.level, below).isEmpty();
+        return block.is(Blocks.AIR) || block.getCollisionShape(ClientAccess.mc().level, below).isEmpty();
     }
 }

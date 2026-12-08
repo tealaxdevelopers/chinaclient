@@ -72,8 +72,8 @@ public class StepModule extends Module {
          timer.releaseMultiplier(this);
          return;
       }
-      if (!ClientAccess.cnclientMinecraft.player.onGround() || PlayerStateUtils.getTrackedFallDistance() > 0.0F
-         || !ClientAccess.cnclientMinecraft.player.verticalCollision) {
+      if (!ClientAccess.mc().player.onGround() || PlayerStateUtils.getTrackedFallDistance() > 0.0F
+         || !ClientAccess.mc().player.verticalCollision) {
          TickRateController timer = ClientContext.tickRateController;
          timer.releaseMultiplier(this);
          return;
@@ -105,7 +105,7 @@ public class StepModule extends Module {
 
       ArrayList<Double> offsets = new ArrayList<>();
       if (this.useTimerSetting.getValue()) {
-         if (!PlayerStateUtils.isInCobweb(ClientAccess.cnclientMinecraft.player)) {
+         if (!PlayerStateUtils.isInCobweb(ClientAccess.mc().player)) {
             TickRateController timer = ClientContext.tickRateController;
             float requestedSpeed = this.timerSpeedSetting.getValue();
             timer.requestMultiplier(this, requestedSpeed);
@@ -127,11 +127,11 @@ public class StepModule extends Module {
          return;
       }
       for (Double offset : offsets) {
-         double x = ClientAccess.cnclientMinecraft.player.getX();
-         double baseY = ClientAccess.cnclientMinecraft.player.getY();
+         double x = ClientAccess.mc().player.getX();
+         double baseY = ClientAccess.mc().player.getY();
          double y = baseY + offset;
-         double z = ClientAccess.cnclientMinecraft.player.getZ();
-         boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+         double z = ClientAccess.mc().player.getZ();
+         boolean onGround = ClientAccess.mc().player.onGround();
          PacketSender.sendPosition(x, y, z, onGround);
       }
    }

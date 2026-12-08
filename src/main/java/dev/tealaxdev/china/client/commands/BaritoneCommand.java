@@ -102,7 +102,7 @@ public final class BaritoneCommand extends Command {
             chatEventBus.onSendChatMessage(chatEvent);
             return 1;
          } else {
-            if (ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult blockHit) {
+            if (ClientAccess.mc().hitResult instanceof BlockHitResult blockHit) {
                if (blockHit.getType() != Type.MISS) {
                   BlockPos target = blockHit.getBlockPos();
 
@@ -121,7 +121,7 @@ public final class BaritoneCommand extends Command {
             }
 
             BaritoneBridge pathingController = ClientContext.baritoneBridge;
-            GameRenderer renderer = ClientAccess.cnclientMinecraft.gameRenderer;
+            GameRenderer renderer = ClientAccess.mc().gameRenderer;
             Camera camera = renderer.getMainCamera();
             BlockPos cameraPosition = camera.blockPosition();
             pathingController.pathTo(cameraPosition);

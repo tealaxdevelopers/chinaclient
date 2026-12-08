@@ -71,15 +71,15 @@ public class AutoNameTagModule extends Module {
       Predicate<ItemStack> nameTagPredicate = this::isNamedNameTag;
 
       int nameTagSlot = InventoryUtils.findHotbarSlot(nameTagPredicate);
-      int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int previousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       int taggedCount = 0;
       if (this.swapSetting.getValue() != ItemSwapMode.NONE) {
          InventoryUtils.selectHotbarSlotForPlacement(nameTagSlot);
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
-         ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+         ItemStack heldStack = ClientAccess.mc().player.getMainHandItem();
          if (!this.isNamedNameTag(heldStack)) {
             break;
          }
@@ -93,7 +93,7 @@ public class AutoNameTagModule extends Module {
             || entity instanceof Player) {
             continue;
          }
-         String heldNameText = ClientAccess.cnclientMinecraft.player.getMainHandItem().getHoverName().getString();
+         String heldNameText = ClientAccess.mc().player.getMainHandItem().getHoverName().getString();
 
          String selectedEntityText;
          if (entity.hasCustomName()) {
@@ -105,7 +105,7 @@ public class AutoNameTagModule extends Module {
          if (heldNameText.equalsIgnoreCase(selectedEntityText)) {
             continue;
          }
-         Vec3 playerEyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 playerEyePosition = ClientAccess.mc().player.getEyePosition();
 
          Vec3 entityPosition = entity.position();
 

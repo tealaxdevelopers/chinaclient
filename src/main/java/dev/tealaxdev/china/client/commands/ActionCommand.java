@@ -102,9 +102,9 @@ public class ActionCommand extends Command {
                return 1;
             }
 
-            Runnable attackAction = () -> ((MinecraftAccessor)ClientAccess.cnclientMinecraft)
+            Runnable attackAction = () -> ((MinecraftAccessor)ClientAccess.mc())
                .attack();
-            if (ClientAccess.cnclientMinecraft.screen instanceof ChatScreen) {
+            if (ClientAccess.mc().screen instanceof ChatScreen) {
                this.scheduleRotationTask(attackAction);
             } else {
                attackAction.run();
@@ -121,9 +121,9 @@ public class ActionCommand extends Command {
                return 1;
             }
 
-            Runnable interactAction = () -> ((MinecraftAccessor)ClientAccess.cnclientMinecraft)
+            Runnable interactAction = () -> ((MinecraftAccessor)ClientAccess.mc())
                .interact();
-            if (ClientAccess.cnclientMinecraft.screen instanceof ChatScreen) {
+            if (ClientAccess.mc().screen instanceof ChatScreen) {
                this.scheduleRotationTask(interactAction);
             } else {
                interactAction.run();
@@ -146,11 +146,11 @@ public class ActionCommand extends Command {
          if (!this.actionBlocked) {
 
             if (PlayerStateUtils.isLocalWearingElytra()) {
-               LocalPlayer playerForGroundCheck = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer playerForGroundCheck = ClientAccess.mc().player;
                if (!playerForGroundCheck.onGround()) {
 
                   PacketSender.sendStartFallFlying();
-                  LocalPlayer playerForTakeoff = ClientAccess.cnclientMinecraft.player;
+                  LocalPlayer playerForTakeoff = ClientAccess.mc().player;
                   playerForTakeoff.startFallFlying();
                }
             }
@@ -179,7 +179,7 @@ public class ActionCommand extends Command {
       var equippableType = DataComponents.EQUIPPABLE;
       Equippable equippable = stackForComponent.get(equippableType);
       if (equippable != null) {
-         LocalPlayer playerForType = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForType = ClientAccess.mc().player;
          EntityType playerType = playerForType.getType();
 //#if MC_1_21_11
          if (equippable.canBeEquippedBy(playerType)) {

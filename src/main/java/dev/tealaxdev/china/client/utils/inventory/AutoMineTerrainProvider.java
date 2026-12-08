@@ -35,7 +35,7 @@ public final class AutoMineTerrainProvider extends AutoMineProviderBase {
       }
 
       AABB columnBounds = new AABB(position).expandTowards(0.0, 1.0D, 0.0);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Iterator<Entity> entities = level.entitiesForRendering().iterator();
       while (entities.hasNext()) {
          Entity entity = entities.next();
@@ -92,7 +92,7 @@ public final class AutoMineTerrainProvider extends AutoMineProviderBase {
       }
 
       BlockPos targetPosition = BlockPos.containing(target.position());
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Block baseBlock = level.getBlockState(targetPosition).getBlock();
       boolean resistantBase = baseBlock.getExplosionResistance() >= 6e+02F && baseBlock != Blocks.AIR;
       boolean occupiedPolicy = PlayerStateUtils.getSurroundPositions(target).stream()

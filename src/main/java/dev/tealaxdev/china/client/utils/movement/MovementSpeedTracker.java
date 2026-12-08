@@ -31,7 +31,7 @@ public class MovementSpeedTracker implements ClientAccess {
    }
 
    public double calculateCurrentSpeed() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Entity entity = player.isPassenger() ? player.getVehicle() : player;
       return Math.hypot(entity.getX() - entity.xo, entity.getZ() - entity.zo) * 20.0D * 3.6D;
    }
@@ -58,7 +58,7 @@ public class MovementSpeedTracker implements ClientAccess {
          return;
       }
       this.currentSpeed = this.calculateCurrentSpeed();
-      if (this.currentSpeed > 0.0 || ClientAccess.cnclientMinecraft.player.tickCount % 4 == 0) {
+      if (this.currentSpeed > 0.0 || ClientAccess.mc().player.tickCount % 4 == 0) {
          this.speedSamples.add(this.currentSpeed * ClientContext.tickRateController.getMultiplier());
       } else {
          this.speedSamples.pollFirst();

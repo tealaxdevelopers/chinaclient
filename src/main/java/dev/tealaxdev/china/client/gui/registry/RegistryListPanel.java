@@ -11,7 +11,7 @@ class RegistryListPanel extends Panel {
 
    @Override
    protected int getHeightLimit() {
-      return ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight() / 2 + 10;
+      return ClientAccess.mc().getWindow().getGuiScaledHeight() / 2 + 10;
    }
 
 }

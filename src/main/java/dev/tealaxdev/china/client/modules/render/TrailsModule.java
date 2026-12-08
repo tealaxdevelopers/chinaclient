@@ -72,7 +72,7 @@ public class TrailsModule extends Module {
    @EventHandler(priority = -100)
    private void onBeforeBufferSource(WorldRenderEvent.BeforeBufferSource event) {
       if (!this.isWorldUnavailable()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player.isDeadOrDying()) {
             this.trailsByEntityId.clear();
          } else {
@@ -87,7 +87,7 @@ public class TrailsModule extends Module {
             }
 
             this.sampleTimer.reset();
-            int playerTick = ClientAccess.cnclientMinecraft.player.tickCount;
+            int playerTick = ClientAccess.mc().player.tickCount;
 
             if (playerTick % 4 == 0) {
                boolean fadeEnabled = this.fadeSetting.getValue();
@@ -105,7 +105,7 @@ public class TrailsModule extends Module {
                }
             }
 
-            ClientLevel level = ClientAccess.cnclientMinecraft.level;
+            ClientLevel level = ClientAccess.mc().level;
             if (this.trailLevel != level) {
                this.trailsByEntityId.clear();
                this.trailLevel = level;
@@ -206,7 +206,7 @@ public class TrailsModule extends Module {
       if (!this.isWorldUnavailable()) {
          Boolean renderEnabled = this.renderSetting.getValue();
          if (renderEnabled) {
-            RenderTarget mainTarget = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+            RenderTarget mainTarget = ClientAccess.mc().getMainRenderTarget();
             RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
             if (mainTarget == null || maskTarget == null) {
                return;
@@ -258,7 +258,7 @@ public class TrailsModule extends Module {
    }
 
    private boolean shouldTrackEntity(Entity entity) {
-      if (entity == ClientAccess.cnclientMinecraft.player) {
+      if (entity == ClientAccess.mc().player) {
          Boolean includeSelf = this.selfSetting.getValue();
          if (includeSelf) {
             return true;
@@ -267,7 +267,7 @@ public class TrailsModule extends Module {
 
       if (entity instanceof Player) {
          Boolean includePlayers = this.playersSetting.getValue();
-         if (includePlayers && entity != ClientAccess.cnclientMinecraft.player) {
+         if (includePlayers && entity != ClientAccess.mc().player) {
             return true;
          }
       }

@@ -39,7 +39,7 @@ public final class AutoMountModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isPassenger()) {
+      if (ClientAccess.mc().player.isPassenger()) {
          return;
       }
       ElapsedTimer timerSnapshot = this.mountTimer;
@@ -53,13 +53,13 @@ public final class AutoMountModule extends Module {
       if (!timerSnapshot.hasElapsed(minimumElapsedDelay, delayUnit)) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isShiftKeyDown()) {
+      if (ClientAccess.mc().player.isShiftKeyDown()) {
          return;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
-         double distance = ClientAccess.cnclientMinecraft.player.distanceTo(entity);
+         double distance = ClientAccess.mc().player.distanceTo(entity);
          Double range = this.rangeSetting.getValue();
          if (distance > range) {
             continue;
@@ -114,17 +114,17 @@ public final class AutoMountModule extends Module {
       if (!delayOption.isAtMinimum()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.getVehicle() == null) {
+      if (ClientAccess.mc().player == null || ClientAccess.mc().player.getVehicle() == null) {
          return;
       }
       int packetVehicleId = passengersPacket.getVehicle();
-      Entity vehicle = ClientAccess.cnclientMinecraft.player.getVehicle();
+      Entity vehicle = ClientAccess.mc().player.getVehicle();
       if (packetVehicleId != vehicle.getId()) {
          return;
       }
 
       for (int passengerId : passengersPacket.getPassengers()) {
-         LocalPlayer passengerPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer passengerPlayer = ClientAccess.mc().player;
          if (passengerId == passengerPlayer.getId()) {
             return;
          }

@@ -371,7 +371,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
       PasteControl(int yOffset, ColorSettingComponent editor) {
          super(yOffset, editor, "Paste", () -> {
             try {
-               Color pasted = ColorUtils.parseHexColor(ClientAccess.cnclientMinecraft.keyboardHandler.getClipboard().trim());
+               Color pasted = ColorUtils.parseHexColor(ClientAccess.mc().keyboardHandler.getClipboard().trim());
                editor.updateHsbFromColor(pasted);
                editor.setting.setValue(pasted);
                editor.pasteTimer.reset();
@@ -409,7 +409,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
    private static class CopyControl extends ColorActionButton {
       CopyControl(int yOffset, ColorSettingComponent editor) {
          super(yOffset, editor, "Copy", () -> {
-            ClientAccess.cnclientMinecraft.keyboardHandler.setClipboard(ColorUtils.toHex(editor.getSelectedColor(), true));
+            ClientAccess.mc().keyboardHandler.setClipboard(ColorUtils.toHex(editor.getSelectedColor(), true));
             editor.copyTimer.reset();
          });
       }

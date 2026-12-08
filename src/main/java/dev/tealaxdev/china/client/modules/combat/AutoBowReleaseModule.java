@@ -44,7 +44,7 @@ public class AutoBowReleaseModule extends Module {
          return;
       }
       if (!this.hasArrowAccess()
-         || ClientAccess.cnclientMinecraft.screen != null) {
+         || ClientAccess.mc().screen != null) {
          return;
       }
 
@@ -56,8 +56,8 @@ public class AutoBowReleaseModule extends Module {
    }
 
    private void releaseBowIfReady() {
-      if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) {
-         KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
+      if (!ClientAccess.mc().player.isUsingItem()) {
+         KeyMapping useKey = ClientAccess.mc().options.keyUse;
          if (!useKey.isDown()) {
             this.releasedDuringUse = false;
          }
@@ -71,10 +71,10 @@ public class AutoBowReleaseModule extends Module {
          return;
       }
 
-      ClientAccess.cnclientMinecraft.gameMode.releaseUsingItem(ClientAccess.cnclientMinecraft.player);
-      KeyMapping useKey = ClientAccess.cnclientMinecraft.options.keyUse;
+      ClientAccess.mc().gameMode.releaseUsingItem(ClientAccess.mc().player);
+      KeyMapping useKey = ClientAccess.mc().options.keyUse;
       if (useKey.isDown()) {
-         InteractionHand usedHand = ClientAccess.cnclientMinecraft.player.getUsedItemHand();
+         InteractionHand usedHand = ClientAccess.mc().player.getUsedItemHand();
          PacketSender.sendUseItem(usedHand);
          InteractionHand swingHand = InteractionHand.MAIN_HAND;
          PacketSender.sendSwing(swingHand);
@@ -84,7 +84,7 @@ public class AutoBowReleaseModule extends Module {
 
    private boolean fireFirstChargedCrossbow() {
       for (InteractionHand hand : InteractionHand.values()) {
-         ItemStack stack = ClientAccess.cnclientMinecraft.player.getItemInHand(hand);
+         ItemStack stack = ClientAccess.mc().player.getItemInHand(hand);
          Item crossbowItem = Items.CROSSBOW;
 
          if (stack.is(crossbowItem) && CrossbowItem.isCharged(stack)) {
@@ -99,7 +99,7 @@ public class AutoBowReleaseModule extends Module {
    }
 
    private boolean hasArrowAccess() {
-      if (ClientAccess.cnclientMinecraft.player.isCreative()) {
+      if (ClientAccess.mc().player.isCreative()) {
          return true;
       }
 
@@ -113,16 +113,16 @@ public class AutoBowReleaseModule extends Module {
    private boolean isBowReadyToRelease() {
       int releaseTicks = this.getReleaseTicks();
 
-      if (!ClientAccess.cnclientMinecraft.player.isUsingItem()) {
+      if (!ClientAccess.mc().player.isUsingItem()) {
          return false;
       }
 
-      int useTicks = ClientAccess.cnclientMinecraft.player.getTicksUsingItem();
+      int useTicks = ClientAccess.mc().player.getTicksUsingItem();
       if (useTicks < releaseTicks) {
          return false;
       }
 
-      ItemStack useStack = ClientAccess.cnclientMinecraft.player.getUseItem();
+      ItemStack useStack = ClientAccess.mc().player.getUseItem();
       Item bowItem = Items.BOW;
 
       return useStack.is(bowItem);

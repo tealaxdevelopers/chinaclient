@@ -35,11 +35,11 @@ public class ShieldBreakerModule extends Module {
 
    @EventHandler
    private void onTick(MinecraftTickEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) {
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player.getAttackStrengthScale(0.5F) < 1.0F) {
          return;
       }
@@ -66,7 +66,7 @@ public class ShieldBreakerModule extends Module {
 
       int previousSlot = player.getInventory().getSelectedSlot();
       InventoryUtils.swapTo(axeSlot);
-      ClientAccess.cnclientMinecraft.gameMode.attack(player, target);
+      ClientAccess.mc().gameMode.attack(player, target);
       player.swing(InteractionHand.MAIN_HAND);
       InventoryUtils.swapBack(previousSlot, axeSlot);
       this.attackTimer.reset();
@@ -75,7 +75,7 @@ public class ShieldBreakerModule extends Module {
    private Player findTarget(LocalPlayer player) {
       Player closest = null;
       double closestDistance = this.rangeSetting.getValue();
-      for (Player candidate : ClientAccess.cnclientMinecraft.level.players()) {
+      for (Player candidate : ClientAccess.mc().level.players()) {
          if (candidate == player
             || !candidate.isAlive()
             || ClientContext.socialRegistry.isFriendPlayer(candidate)) {

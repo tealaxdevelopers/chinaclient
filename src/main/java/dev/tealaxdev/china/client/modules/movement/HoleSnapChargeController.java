@@ -35,7 +35,7 @@ public final class HoleSnapChargeController implements ClientAccess {
 
    public void requestShift() {
       if (this.chargeTicks <= 0 || !this.isPlayerMoving()
-         || !ClientAccess.cnclientMinecraft.player.onGround()
+         || !ClientAccess.mc().player.onGround()
          || ClientContext.playerStateTracker.getGroundedTicks() <= 1) {
          return;
       }
@@ -44,7 +44,7 @@ public final class HoleSnapChargeController implements ClientAccess {
    }
 
    private boolean isPlayerMoving() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player.position().distanceToSqr(player.xo, player.yo, player.zo) > 0.0;
    }
 }

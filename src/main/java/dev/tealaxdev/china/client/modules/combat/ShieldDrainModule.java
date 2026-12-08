@@ -40,7 +40,7 @@ public class ShieldDrainModule extends Module {
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (this.modeSetting.getValue() == ModeChoice.VANILLA && player.getAttackStrengthScale(0.5F) < 1.0F) {
          return;
       }
@@ -69,7 +69,7 @@ public class ShieldDrainModule extends Module {
    private Player findTarget(LocalPlayer player) {
       Player closest = null;
       double closestDistance = this.rangeSetting.getValue();
-      for (Player candidate : ClientAccess.cnclientMinecraft.level.players()) {
+      for (Player candidate : ClientAccess.mc().level.players()) {
          if (candidate == player
             || !candidate.isAlive()
             || ClientContext.socialRegistry.isFriendPlayer(candidate)) {

@@ -47,10 +47,10 @@ public class VoidESPModule extends Module {
    private volatile boolean resetPending;
 
    private boolean shouldRemoveVoidBlock(BlockPos position) {
-      if (ClientAccess.cnclientMinecraft.gameRenderer == null || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+      if (ClientAccess.mc().gameRenderer == null || ClientAccess.mc().gameRenderer.getMainCamera() == null) {
          return true;
       }
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       Vec3 cameraPosition = gameRenderer.getMainCamera().position();
       Integer radiusValue = this.radiusSetting.getValue();
       if (!position.closerToCenterThan(cameraPosition, radiusValue.intValue())) {
@@ -61,10 +61,10 @@ public class VoidESPModule extends Module {
    }
 
    private boolean isVoidBlock(BlockPos position) {
-      if (ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().level == null) {
          return false;
       }
-      return position.getY() == ClientAccess.cnclientMinecraft.level.getMinY() && !isBedrock(position);
+      return position.getY() == ClientAccess.mc().level.getMinY() && !isBedrock(position);
    }
 
    private static boolean isBedrock(BlockPos position) {
@@ -77,7 +77,7 @@ public class VoidESPModule extends Module {
          return columnHeight;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return columnHeight;
       }
@@ -116,7 +116,7 @@ public class VoidESPModule extends Module {
       }
 
       this.voidBlocks.removeIf(this::shouldRemoveVoidBlock);
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return;
       }
@@ -132,7 +132,7 @@ public class VoidESPModule extends Module {
          return;
       }
 
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
          return;
       }

@@ -188,7 +188,7 @@ public class ElytraFlyModule extends Module {
          return;
       }
       PacketSender.sendStartFallFlying();
-      ClientAccess.cnclientMinecraft.player.startFallFlying();
+      ClientAccess.mc().player.startFallFlying();
    }
 
    private boolean isBounceMode() {
@@ -204,8 +204,8 @@ public class ElytraFlyModule extends Module {
       if (!this.canStartFlightFromJump()) {
          return false;
       }
-      ClientAccess.cnclientMinecraft.execute(() -> {
-         ClientAccess.cnclientMinecraft.player.startFallFlying();
+      ClientAccess.mc().execute(() -> {
+         ClientAccess.mc().player.startFallFlying();
          PacketSender.sendStartFallFlying();
       });
       return true;
@@ -222,7 +222,7 @@ public class ElytraFlyModule extends Module {
          ClientContext.tickRateController.releaseMultiplier(this);
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (ClientContext.baritoneBridge.isPathingOrCalculating() || !this.isElytraEquipped()
          || player.isFallFlying() || EntityUtils.hasCollisionBelow(player)
          || this.takeoffSetting.getValue() == TakeoffChoice.NONE && !this.takeoffRequested) {
@@ -262,7 +262,7 @@ public class ElytraFlyModule extends Module {
    }
 
    public boolean isElytraEquipped() {
-      return PlayerStateUtils.isWearingElytra(ClientAccess.cnclientMinecraft.player);
+      return PlayerStateUtils.isWearingElytra(ClientAccess.mc().player);
    }
 
    private void updateDurabilitySwap() {
@@ -288,7 +288,7 @@ public class ElytraFlyModule extends Module {
          return;
       }
       if (this.isElytraEquipped()) {
-         ClientAccess.cnclientMinecraft.player.startFallFlying();
+         ClientAccess.mc().player.startFallFlying();
          PacketSender.sendStartFallFlying();
          return;
       }
@@ -318,7 +318,7 @@ public class ElytraFlyModule extends Module {
                if (middleClickModule.isToggled()) {
                   middleClickModule.launchFirework();
                } else {
-                  ((MinecraftAccessor)ClientAccess.cnclientMinecraft).interact();
+                  ((MinecraftAccessor)ClientAccess.mc()).interact();
                }
             } finally {
                this.replayingFireworkUse = false;
@@ -346,26 +346,26 @@ public class ElytraFlyModule extends Module {
       boolean previousHook = hook;
       hook = true;
       try {
-         return ClientAccess.cnclientMinecraft.player.isFallFlying();
+         return ClientAccess.mc().player.isFallFlying();
       } finally {
          hook = previousHook;
       }
    }
 
    private boolean isInClimbableBlock() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return !player.isSpectator() && player.getInBlockState().is(BlockTags.CLIMBABLE);
    }
 
    public boolean isManualVerticalControlActive() {
       return !this.isWorldUnavailable() && (this.jumpPressed || this.sneakPressed)
          && this.verticalSetting.getValue() == VerticalChoice.MANUAL
-         && ClientAccess.cnclientMinecraft.player.isFallFlying() && this.isElytraEquipped();
+         && ClientAccess.mc().player.isFallFlying() && this.isElytraEquipped();
    }
 
    public boolean isItemUseSlowingFlight() {
       if (antiCheatModule.is2b2tEnabled()) return false;
-      LocalPlayer itemPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer itemPlayer = ClientAccess.mc().player;
       if (!itemPlayer.isUsingItem()) return false;
       if (!noSlowModule.isToggled() || !noSlowModule.itemsSetting.getValue()) return true;
       // NoSlow's "Slow" (GRIMV3) mode deliberately keeps item slowdown while
@@ -379,7 +379,7 @@ public class ElytraFlyModule extends Module {
          || obstaclePasserModule != null && obstaclePasserModule.isPassingObstacles()) {
          return false;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return !player.getAbilities().flying && !player.isPassenger() && !this.isInClimbableBlock()
          && this.isElytraEquipped() && !player.isInWater() && !player.hasEffect(MobEffects.LEVITATION)
          && player.input.keyPresses.jump();
@@ -409,7 +409,7 @@ public class ElytraFlyModule extends Module {
    @EventHandler
    private void onLocalPlayerAiStepEvent(LocalPlayerAiStepEvent event) {
       if (this.isFallFlyingWithoutOverride() && this.modeSetting.getValue() == ModeChoice.BOUNCE) {
-         ClientAccess.cnclientMinecraft.player.setSprinting(true);
+         ClientAccess.mc().player.setSprinting(true);
       }
    }
 
@@ -439,10 +439,10 @@ public class ElytraFlyModule extends Module {
             if (this.modeSetting.getValue() == ModeChoice.BOUNCE && this.pitchLockSetting.getValue()
                && this.pitchSetting.isAtMaximum()) {
                int airborneTicks = ClientContext.playerStateTracker.getAirborneTicks();
-               yield ClientAccess.cnclientMinecraft.player.onGround() || airborneTicks == 0
+               yield ClientAccess.mc().player.onGround() || airborneTicks == 0
                   || airborneTicks == 1 || airborneTicks == 6;
             }
-            int tick = ClientAccess.cnclientMinecraft.player.tickCount;
+            int tick = ClientAccess.mc().player.tickCount;
             yield tick % 2 != 0 && tick % 20 != 1;
          }
       };
@@ -473,10 +473,10 @@ public class ElytraFlyModule extends Module {
    }
 
    public boolean isPacketFlightActive() {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player.input == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player.input == null) {
          return false;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return !(this.packetVerticalSetting.getValue() && player.input.keyPresses.jump())
          && this.isToggled() && !player.onGround() && this.modeSetting.getValue() == ModeChoice.PACKET
          && this.isElytraEquipped();
@@ -487,7 +487,7 @@ public class ElytraFlyModule extends Module {
          return false;
       }
       ModeChoice mode = this.modeSetting.getValue();
-      if (EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)
+      if (EntityUtils.hasCollisionBelow(ClientAccess.mc().player)
          && (mode == ModeChoice.NEWGRIM || mode == ModeChoice.CONTROL)) {
          return false;
       }
@@ -557,7 +557,7 @@ public class ElytraFlyModule extends Module {
       if (!this.isDurabilityBypassActive() || this.replayingFireworkUse) {
          return;
       }
-      ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getItemInHand(event.getHand());
+      ItemStack heldStack = ClientAccess.mc().player.getItemInHand(event.getHand());
       if (heldStack.is(Items.FIREWORK_ROCKET) && !PlayerStateUtils.isLocalWearingElytra()) {
          this.fireworkUsePending = true;
          event.cancel();
@@ -573,9 +573,9 @@ public class ElytraFlyModule extends Module {
    private void onIncomingPacket(PacketEvent.Receive event) {
       if (event.getPacket() instanceof ClientboundAddEntityPacket packet
          && packet.getType() == EntityType.FIREWORK_ROCKET
-         && ClientAccess.cnclientMinecraft.player != null) {
+         && ClientAccess.mc().player != null) {
          Vec3 rocketPosition = new Vec3(packet.getX(), packet.getY(), packet.getZ());
-         if (rocketPosition.distanceToSqr(ClientAccess.cnclientMinecraft.player.position()) <= 36.0D) {
+         if (rocketPosition.distanceToSqr(ClientAccess.mc().player.position()) <= 36.0D) {
             this.durabilitySwapTimer.reset();
          }
       }

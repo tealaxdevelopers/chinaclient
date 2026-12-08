@@ -49,7 +49,7 @@ public class AutoLoginModule extends Module {
       if (password == null || password.isEmpty()) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.connection == null) {
          return;
       }

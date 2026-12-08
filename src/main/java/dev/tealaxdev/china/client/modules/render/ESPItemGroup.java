@@ -15,7 +15,7 @@ public class ESPItemGroup implements ClientAccess {
    private AABB renderBounds;
    private float maximumTextWidth;
    public ESPItemGroup(ItemEntity itemEntity) {
-      float partialTick = ClientAccess.cnclientMinecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+      float partialTick = ClientAccess.mc().getDeltaTracker().getGameTimeDeltaPartialTick(true);
       this.groupingBounds = AABB.ofSize(itemEntity.getPosition(partialTick), 5.0D, 5.0D, 5.0D);
       this.renderBounds = BoundingBoxUtils.getRenderBounds(itemEntity, partialTick);
       this.tryAddItem(itemEntity);
@@ -33,7 +33,7 @@ public class ESPItemGroup implements ClientAccess {
       if (!this.groupingBounds.intersects(itemEntity.getBoundingBox())) {
          return false;
       }
-      float partialTick = ClientAccess.cnclientMinecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+      float partialTick = ClientAccess.mc().getDeltaTracker().getGameTimeDeltaPartialTick(true);
       String itemName = itemEntity.getName().getString();
       this.itemCounts.merge(itemName, itemEntity.getItem().getCount(), Integer::sum);
       float formattedTextWidth = FontRenderer.INSTANCE.getWidth(formatItemCount(itemName, this.itemCounts.get(itemName)));

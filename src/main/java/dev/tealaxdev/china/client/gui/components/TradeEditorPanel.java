@@ -75,7 +75,7 @@ public class TradeEditorPanel extends Panel implements ClientAccess {
          );
       this.setX(
          (
-               ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+               ClientAccess.mc().getWindow().getGuiScaledWidth()
                   - this.getWidth()
             )
             / (2)
@@ -116,7 +116,7 @@ public class TradeEditorPanel extends Panel implements ClientAccess {
          );
       ClientContext.tradeRegistry
          .registerTrade(trade);
-      ((ClientScreen)ClientAccess.cnclientMinecraft.screen)
+      ((ClientScreen)ClientAccess.mc().screen)
          .closeWithTransition();
    }
 

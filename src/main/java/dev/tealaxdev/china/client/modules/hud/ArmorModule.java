@@ -90,16 +90,16 @@ public class ArmorModule extends HudWidgetModule {
       int bottomOffset;
       offsetSelection: {
          airBarCheck: {
-            LocalPlayer playerForSubmersion = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForSubmersion = ClientAccess.mc().player;
             if (!playerForSubmersion.isUnderWater()) {
-               int currentAir = ClientAccess.cnclientMinecraft.player.getAirSupply();
-               LocalPlayer playerForMaximumAir = ClientAccess.cnclientMinecraft.player;
+               int currentAir = ClientAccess.mc().player.getAirSupply();
+               LocalPlayer playerForMaximumAir = ClientAccess.mc().player;
                if (currentAir == playerForMaximumAir.getMaxAirSupply()) {
                   break airBarCheck;
                }
             }
 
-            LocalPlayer playerForUnderwaterCreative = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForUnderwaterCreative = ClientAccess.mc().player;
             if (!playerForUnderwaterCreative.isCreative()) {
 
 //#if MC_1_21_11
@@ -111,9 +111,9 @@ public class ArmorModule extends HudWidgetModule {
             }
          }
 
-         LocalPlayer playerForPassenger = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForPassenger = ClientAccess.mc().player;
          if (playerForPassenger.isPassenger()) {
-            LocalPlayer playerForVehicle = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForVehicle = ClientAccess.mc().player;
             if (playerForVehicle.getVehicle() instanceof LivingEntity mount) {
                double mountOffsetBase = MathConstants.FORTY_FIVE_DEGREES;
                float adjustedMaximumHealth = mount.getMaxHealth();
@@ -132,7 +132,7 @@ public class ArmorModule extends HudWidgetModule {
             }
          }
 
-         LocalPlayer playerForCreativeOffset = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForCreativeOffset = ClientAccess.mc().player;
          int creativeOffset;
          if (playerForCreativeOffset.isCreative()) {
 
@@ -161,7 +161,7 @@ public class ArmorModule extends HudWidgetModule {
 
    @EventHandler(priority = 1)
    private void onHudRender(HudRenderEvent event) {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          java.util.Arrays.fill(this.durabilityInitialized, false);
          return;
       }
@@ -200,7 +200,7 @@ public class ArmorModule extends HudWidgetModule {
            RenderTargetUtils.overrideRenderTargets(
             PostProcessShaderPass.POST_TARGET
          );
-         LocalPlayer playerForArmor = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForArmor = ClientAccess.mc().player;
          List<ItemStack> armorStacks = EquipmentUtils.getArmorStacks(playerForArmor);
 
          for (int armorIndex = 3; armorIndex >= 0; armorIndex--) {

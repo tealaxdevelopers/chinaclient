@@ -75,10 +75,10 @@ public class AutoToolModule extends Module {
       this.onLocalPlayerPreTickEvent(null);
       BlockPos blockPos = event.getPos();
       Direction direction = event.getDirection();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState blockState = level.getBlockState(blockPos);
-      ItemStack heldItem = ClientAccess.cnclientMinecraft.player.getMainHandItem();
-      boolean onGround = ClientAccess.cnclientMinecraft.player.onGround();
+      ItemStack heldItem = ClientAccess.mc().player.getMainHandItem();
+      boolean onGround = ClientAccess.mc().player.onGround();
       double blockDamage = WorldUtils.getBreakProgress(heldItem, blockState, onGround);
       Setting<Float> blockDamageSetting = this.blockDamageSetting;
       Float threshold = blockDamageSetting.getValue();
@@ -108,15 +108,15 @@ public class AutoToolModule extends Module {
 
    @EventHandler
    private void onLocalPlayerPreTickEvent(LocalPlayerPreTickEvent tickEvent) {
-      BlockPos breakingPos = ((BlockBreakingState)ClientAccess.cnclientMinecraft.gameMode).getCurrentBreakingBlock();
+      BlockPos breakingPos = ((BlockBreakingState)ClientAccess.mc().gameMode).getCurrentBreakingBlock();
       if (tickEvent == null) {
-         HitResult hitResult = ClientAccess.cnclientMinecraft.hitResult;
+         HitResult hitResult = ClientAccess.mc().hitResult;
          if (hitResult instanceof BlockHitResult blockHit) {
             breakingPos = blockHit.getBlockPos();
          }
       }
 
-      if (breakingPos != null && ClientAccess.cnclientMinecraft.options.keyAttack.isDown()) {
+      if (breakingPos != null && ClientAccess.mc().options.keyAttack.isDown()) {
          this.swapBackPending = true;
          Boolean inventorySearch = this.inventorySetting.getValue();
          boolean hotbarOnly = !inventorySearch;
@@ -150,11 +150,11 @@ public class AutoToolModule extends Module {
             return;
          }
 
-         Inventory restoreInventory = ClientAccess.cnclientMinecraft.player.getInventory();
+         Inventory restoreInventory = ClientAccess.mc().player.getInventory();
          int restoreSlot = this.swapBackSlot;
          restoreInventory.setSelectedSlot(restoreSlot);
       } else if (!this.inventorySwapActive) {
-         this.swapBackSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+         this.swapBackSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       }
    }
 

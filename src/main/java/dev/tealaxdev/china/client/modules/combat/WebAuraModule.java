@@ -120,14 +120,14 @@ public class WebAuraModule extends PlacementModule {
 //#endif
       AABB placementBounds = new AABB(position);
       if (!this.selfSetting.getValue()) {
-         return !ClientAccess.cnclientMinecraft.player.getBoundingBox().intersects(placementBounds);
+         return !ClientAccess.mc().player.getBoundingBox().intersects(placementBounds);
       }
 
       if (!this.selfSafetySetting.getValue()) {
          return true;
       }
 
-      AABB boundsSnapshot = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB boundsSnapshot = ClientAccess.mc().player.getBoundingBox();
       boolean intersectsSelf = boundsSnapshot.intersects(placementBounds);
 
       if (this.extrapolationSetting.getValue()) {
@@ -135,7 +135,7 @@ public class WebAuraModule extends PlacementModule {
 
          for (int remainingTicks = ticks; remainingTicks >= 0; remainingTicks--) {
             MovementPredictionManager extrapolatorSnapshot = ClientContext.movementPredictionManager;
-            LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerSnapshot = ClientAccess.mc().player;
             boundsSnapshot = extrapolatorSnapshot.getPredictedBoundingBox(playerSnapshot, remainingTicks);
             if (boundsSnapshot.intersects(placementBounds)) {
                intersectsSelf = true;
@@ -161,7 +161,7 @@ public class WebAuraModule extends PlacementModule {
 
 
    protected Player findNearestTarget() {
-      Optional<AbstractClientPlayer> selectedSnapshot = ClientAccess.cnclientMinecraft.level.players().stream().filter(
+      Optional<AbstractClientPlayer> selectedSnapshot = ClientAccess.mc().level.players().stream().filter(
             (Predicate<AbstractClientPlayer>)candidate -> {
                if (this.ignoreHoleSetting.getValue()) {
                   HoleManager holeTrackerSnapshot = ClientContext.holeManager;
@@ -179,13 +179,13 @@ public class WebAuraModule extends PlacementModule {
                      return false;
                   }
                }
-               if (candidate == ClientAccess.cnclientMinecraft.player) {
+               if (candidate == ClientAccess.mc().player) {
                   return false;
                }
 
                String candidateName = candidate.getName().getString();
 
-               GameProfile profile = ClientAccess.cnclientMinecraft.player.getGameProfile();
+               GameProfile profile = ClientAccess.mc().player.getGameProfile();
                if (Objects.equals(candidateName, profile.name())) {
                   return false;
                }
@@ -209,14 +209,14 @@ public class WebAuraModule extends PlacementModule {
                   }
                }
 
-               double distance = this.getTargetPoint(candidate).distanceTo(ClientAccess.cnclientMinecraft.player.getEyePosition());
+               double distance = this.getTargetPoint(candidate).distanceTo(ClientAccess.mc().player.getEyePosition());
 
                Float range = this.rangeSetting.getValue();
                return distance <= range.floatValue();
             }
       ).min(
          Comparator.comparing((Function<AbstractClientPlayer, Double>)candidate -> {
-            LocalPlayer distancePlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer distancePlayer = ClientAccess.mc().player;
 
             double squaredDistance = candidate.distanceToSqr(distancePlayer);
             return squaredDistance;
@@ -232,11 +232,11 @@ public class WebAuraModule extends PlacementModule {
 //#endif
    public List getPlacementPositions() {
 //#if MC_1_21_11
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return Collections.emptyList();
       }
 //#else
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return Collections.emptyList();
       }
 //#endif
@@ -308,7 +308,7 @@ public class WebAuraModule extends PlacementModule {
 
             positions.removeIf((Predicate<BlockPos>)candidatePosition -> {
                if (!WorldUtils.isPlacementOccupied(candidatePosition)) {
-                  FluidState fluid = ClientAccess.cnclientMinecraft.level.getFluidState(candidatePosition);
+                  FluidState fluid = ClientAccess.mc().level.getFluidState(candidatePosition);
                   if (fluid.isEmpty()) {
                      if (this.isSafeForSelf(candidatePosition)) {
                         return false;
@@ -320,7 +320,7 @@ public class WebAuraModule extends PlacementModule {
             });
 //#if MC_1_21_11
 //#else
-            Vec3 eyePosition = ClientAccess.cnclientMinecraft.player.getEyePosition();
+            Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
             positions.removeIf((Predicate<BlockPos>)candidatePosition ->
                !WorldUtils.canSee(eyePosition, candidatePosition.getCenter())
             );

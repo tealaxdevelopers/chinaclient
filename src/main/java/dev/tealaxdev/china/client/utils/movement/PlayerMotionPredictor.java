@@ -168,16 +168,16 @@ public final class PlayerMotionPredictor implements ClientAccess {
    }
 
    private boolean hasBlockCollision(Player player, AABB bounds) {
-      return ClientAccess.cnclientMinecraft.level.getBlockCollisions(player, bounds).iterator().hasNext();
+      return ClientAccess.mc().level.getBlockCollisions(player, bounds).iterator().hasNext();
    }
 
    private AABB moveWithCollisions(
       AABB bounds, double x, double y, double z
    ) {
       ArrayList<VoxelShape> collisions = new ArrayList<>(
-         ClientAccess.cnclientMinecraft.level.getEntityCollisions(this.player, bounds.expandTowards(x, y, z))
+         ClientAccess.mc().level.getEntityCollisions(this.player, bounds.expandTowards(x, y, z))
       );
-      collisions.addAll(Entity.collectColliders(this.player, ClientAccess.cnclientMinecraft.level, collisions, bounds.expandTowards(x, y, z)));
+      collisions.addAll(Entity.collectColliders(this.player, ClientAccess.mc().level, collisions, bounds.expandTowards(x, y, z)));
       return resolveMovement(bounds, collisions, x, y, z);
    }
 

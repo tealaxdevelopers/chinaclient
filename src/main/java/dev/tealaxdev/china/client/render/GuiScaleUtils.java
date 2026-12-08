@@ -11,23 +11,23 @@ public final class GuiScaleUtils implements ClientAccess {
    private static double scaleMultiplier = 1.0D;
 
    public static int getBaseScaledHeight() {
-      Window window = cnclientMinecraft.getWindow();
+      Window window = ClientAccess.mc().getWindow();
       return ADVANCED_UI_SCALE_LOADED ? window.getGuiScaledHeight() : (int)Math.ceil(window.getHeight() / (double)calculateGuiScale());
    }
 
    public static int getScaledHeight() {
-      return (int)(cnclientMinecraft.getWindow().getGuiScaledHeight() / scaleMultiplier + 1.0D);
+      return (int)(ClientAccess.mc().getWindow().getGuiScaledHeight() / scaleMultiplier + 1.0D);
    }
 
    public static int getScaledWidth() {
-      return (int)(cnclientMinecraft.getWindow().getGuiScaledWidth() / scaleMultiplier + 1.0D);
+      return (int)(ClientAccess.mc().getWindow().getGuiScaledWidth() / scaleMultiplier + 1.0D);
    }
 
    public static void restoreGuiScale() {
       if (previousGuiScale < 0.0D) {
          return;
       }
-      cnclientMinecraft.getWindow().setGuiScale((int)previousGuiScale);
+      ClientAccess.mc().getWindow().setGuiScale((int)previousGuiScale);
       previousGuiScale = -1.0D;
       scaleMultiplier = 1.0D;
    }
@@ -45,7 +45,7 @@ public final class GuiScaleUtils implements ClientAccess {
    }
 
    public static int calculateGuiScale() {
-      Minecraft minecraft = cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       return minecraft.getWindow().calculateScale(2, minecraft.isEnforceUnicode());
    }
 
@@ -53,7 +53,7 @@ public final class GuiScaleUtils implements ClientAccess {
       if (ADVANCED_UI_SCALE_LOADED) {
          return;
       }
-      Window window = cnclientMinecraft.getWindow();
+      Window window = ClientAccess.mc().getWindow();
       if (previousGuiScale < 0.0D) {
          previousGuiScale = window.getGuiScale();
       }
@@ -62,7 +62,7 @@ public final class GuiScaleUtils implements ClientAccess {
    }
 
    public static double calculateScaleMultiplier(float scale) {
-      return ADVANCED_UI_SCALE_LOADED ? 1.0D : (double)calculateGuiScale() / cnclientMinecraft.getWindow().getGuiScale() * scale;
+      return ADVANCED_UI_SCALE_LOADED ? 1.0D : (double)calculateGuiScale() / ClientAccess.mc().getWindow().getGuiScale() * scale;
    }
 
    private GuiScaleUtils() {

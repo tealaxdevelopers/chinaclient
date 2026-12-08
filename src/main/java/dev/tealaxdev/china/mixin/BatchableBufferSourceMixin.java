@@ -23,18 +23,18 @@ import org.spongepowered.asm.mixin.Shadow;
 public class BatchableBufferSourceMixin implements BufferSourceCleanup {
    // ImmediatelyFast renamed these fields (dynamicBuffers/activeRenderTypes -> pendingBuffers/activeLayers).
    // aliases keep older IF builds working without a second mixin.
-   @Shadow(remap = false, aliases = {"dynamicBuffers"})
+   @Shadow(remap = false, aliases = {"pendingBuffers"})
    @Final
-   private Map pendingBuffers;
-   @Shadow(remap = false, aliases = {"activeRenderTypes"})
+   private Map dynamicBuffers;
+   @Shadow(remap = false, aliases = {"activeLayers"})
    @Final
-   private Set activeLayers;
+   private Set activeRenderTypes;
 
    @Override
    public void cnclient$cleanAll() {
-      for (Object activeRenderType : this.activeLayers) {
+      for (Object activeRenderType : this.activeRenderTypes) {
          RenderType renderType = (RenderType)activeRenderType;
-         ReferenceSet builders = (ReferenceSet)this.pendingBuffers.remove(renderType);
+         ReferenceSet builders = (ReferenceSet)this.dynamicBuffers.remove(renderType);
          if (builders != null) {
             for (Object activeBuilder : builders) {
                BufferBuilder builder = (BufferBuilder)activeBuilder;

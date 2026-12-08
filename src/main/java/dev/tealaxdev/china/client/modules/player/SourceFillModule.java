@@ -86,7 +86,7 @@ public final class SourceFillModule extends Module {
          return true;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 eyePosition = player.getEyePosition();
       Vec3 blockCenter = position.getCenter();
       double distance = eyePosition.distanceTo(blockCenter);
@@ -95,11 +95,11 @@ public final class SourceFillModule extends Module {
    }
 
    private List<BlockPos> collectTargetPositions() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Vec3 eyePosition = player.getEyePosition();
       float radius = this.rangeSetting.getValue();
       return WorldUtils.streamSphereBlocks(eyePosition, radius).filter(
-         fluidPosition -> ClientAccess.cnclientMinecraft.level.isFluidAtPosition(
+         fluidPosition -> ClientAccess.mc().level.isFluidAtPosition(
             fluidPosition,
             this::isSelectedFluid
          )
@@ -184,7 +184,7 @@ public final class SourceFillModule extends Module {
       if (!timer.hasElapsed(delayMillis)) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       int previousSlot = player.getInventory().getSelectedSlot();
       Predicate<ItemStack> placementPredicate = this::isSelectedBlockStack;
       InventoryUtils.SwapSlot placementSlot = InventoryUtils.findSwapSlot(placementPredicate, false);

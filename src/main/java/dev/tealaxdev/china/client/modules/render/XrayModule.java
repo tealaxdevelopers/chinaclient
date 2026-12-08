@@ -35,7 +35,7 @@ public class XrayModule extends Module {
 
    @Override
    public void onEnable() {
-      OptionInstance<Double> previousGammaOption = ClientAccess.cnclientMinecraft.options.gamma();
+      OptionInstance<Double> previousGammaOption = ClientAccess.mc().options.gamma();
       // Another module (e.g. Ambience fullbright) may already have forced the
       // gamma far outside the vanilla slider range. Restoring that value on
       // disable would leave fullbright stuck on, so only accept a real user
@@ -43,7 +43,7 @@ public class XrayModule extends Module {
       // AmbienceModule.captureSafeGamma.
       double capturedGamma = previousGammaOption.get();
       this.previousGamma = capturedGamma >= 0.0D && capturedGamma <= 1.0D ? capturedGamma : 0.5D;
-      OptionInstance<Double> gammaOption = ClientAccess.cnclientMinecraft.options.gamma();
+      OptionInstance<Double> gammaOption = ClientAccess.mc().options.gamma();
       GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
    }
 
@@ -54,7 +54,7 @@ public class XrayModule extends Module {
 
    @Override
    public void onDisable() {
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       OptionInstance<Double> gammaOption = options.gamma();
       double savedGamma = this.previousGamma;
       GameOptionsOverrides.forceSetOptionValue(gammaOption, savedGamma);
@@ -125,7 +125,7 @@ public class XrayModule extends Module {
    private boolean hasNonOccludingNeighbor(BlockPos position) {
 
       for (Direction direction : Direction.values()) {
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          BlockPos neighborPosition = position.relative(direction);
          BlockState neighborState = level.getBlockState(neighborPosition);
          if (!neighborState.canOcclude()) {

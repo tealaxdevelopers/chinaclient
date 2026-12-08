@@ -46,11 +46,11 @@ public final class PlayerStateUtils implements ClientAccess {
    private static final ItemStack ENDER_PEARL_STACK;
 
    public static Direction getMovementDirection() {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return Direction.NORTH;
       }
-      ClientInput inputSnapshot = ClientAccess.cnclientMinecraft.player.input;
-      float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      ClientInput inputSnapshot = ClientAccess.mc().player.input;
+      float yaw = ClientAccess.mc().player.getYRot();
 
       double[] motion = MovementPhysics.getHorizontalMotion(yaw, inputSnapshot, 1.0D);
       double motionZ = motion[1];
@@ -62,17 +62,17 @@ public final class PlayerStateUtils implements ClientAccess {
    }
 
    public static Vec3 getMovementVector() {
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return Vec3.ZERO;
       }
-      ClientInput inputSnapshot = ClientAccess.cnclientMinecraft.player.input;
-      float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      ClientInput inputSnapshot = ClientAccess.mc().player.input;
+      float yaw = ClientAccess.mc().player.getYRot();
       double[] motion = MovementPhysics.getHorizontalMotion(yaw, inputSnapshot, 1.0D);
       return new Vec3(motion[0], 0.0D, motion[1]);
    }
 
    public static boolean isLocalHeightBelowOne() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return false;
       }
@@ -87,15 +87,15 @@ public final class PlayerStateUtils implements ClientAccess {
    }
 
    public static boolean isHungerLimited() {
-      LocalPlayer creativePlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer creativePlayer = ClientAccess.mc().player;
       if (creativePlayer == null || creativePlayer.isCreative()) {
          return false;
       }
-      LocalPlayer spectatorPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer spectatorPlayer = ClientAccess.mc().player;
       if (spectatorPlayer.isSpectator()) {
          return false;
       }
-      FoodData foodData = ClientAccess.cnclientMinecraft.player.getFoodData();
+      FoodData foodData = ClientAccess.mc().player.getFoodData();
       int foodLevel = foodData.getFoodLevel();
 
       return foodLevel <= 6;
@@ -103,15 +103,15 @@ public final class PlayerStateUtils implements ClientAccess {
 
    public static Stream<Vec3> streamBodySamplePositions() {
       Builder<Vec3> positions = Stream.builder();
-      if (ClientAccess.cnclientMinecraft.player == null) {
+      if (ClientAccess.mc().player == null) {
          return positions.build();
       }
 
       for (float height : BODY_SAMPLE_HEIGHTS) {
-         LocalPlayer scalePlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer scalePlayer = ClientAccess.mc().player;
          Holder<Attribute> scaleAttribute = Attributes.SCALE;
          double scale = scalePlayer.getAttributeValue(scaleAttribute);
-         Vec3 positionSnapshot = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 positionSnapshot = ClientAccess.mc().player.position();
          double scaledHeight = height * scale;
          positions.add(positionSnapshot.add(0.0, scaledHeight, 0.0));
       }
@@ -120,7 +120,7 @@ public final class PlayerStateUtils implements ClientAccess {
    }
 
    public static BlockPos getLocalRoundedBlockPosition() {
-      LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerSnapshot = ClientAccess.mc().player;
       if (playerSnapshot == null) {
          return BlockPos.ZERO;
       }
@@ -184,7 +184,7 @@ public final class PlayerStateUtils implements ClientAccess {
    }
 
    public static boolean isInCobweb(Player player) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null || player == null) {
          return false;
       }
@@ -196,7 +196,7 @@ public final class PlayerStateUtils implements ClientAccess {
    }
 
    public static boolean isLocalWearingElytra() {
-      LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer playerSnapshot = ClientAccess.mc().player;
       return playerSnapshot != null && isWearingElytra(playerSnapshot);
    }
 
@@ -206,7 +206,7 @@ public final class PlayerStateUtils implements ClientAccess {
          ElytraFlyModule.hook = true;
       }
       try {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          return player != null && player.isFallFlying();
       } finally {
          // Restore the global hook even if the entity call throws.
@@ -217,13 +217,13 @@ public final class PlayerStateUtils implements ClientAccess {
    }
 
    public static boolean isLocalLowProfile() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       return player != null && isLowProfile(player);
    }
 
    public static boolean isEnderPearlOnCooldown() {
       ServerStateManager counterSnapshot = ClientContext.serverStateManager;
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (counterSnapshot == null || player == null) {
          return false;
       }

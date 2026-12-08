@@ -11,7 +11,7 @@ public class HotbarSwapStrategy implements ActionSwapStrategy {
    public SwapSlots findSlots(Item[] items) {
       int sourceSlot = InventoryUtils.findHotbarSlot(items);
 
-      return new SwapSlots(sourceSlot, ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot());
+      return new SwapSlots(sourceSlot, ClientAccess.mc().player.getInventory().getSelectedSlot());
    }
 
    @Override

@@ -83,12 +83,12 @@ public class TriggerModule extends Module {
          return;
       }
 
-      if (this.cancelInScreensSetting.getValue() && ClientAccess.cnclientMinecraft.screen != null) {
+      if (this.cancelInScreensSetting.getValue() && ClientAccess.mc().screen != null) {
          return;
       }
 
-      if (!(ClientAccess.cnclientMinecraft.player.getMainHandItem().getItem() instanceof AxeItem)) {
-         ItemStack componentStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+      if (!(ClientAccess.mc().player.getMainHandItem().getItem() instanceof AxeItem)) {
+         ItemStack componentStack = ClientAccess.mc().player.getMainHandItem();
          DataComponentType<?> weaponComponent = DataComponents.WEAPON;
 
          if (!componentStack.has(weaponComponent)) {
@@ -98,11 +98,11 @@ public class TriggerModule extends Module {
          }
       }
 
-      if (!(ClientAccess.cnclientMinecraft.hitResult instanceof EntityHitResult)) {
+      if (!(ClientAccess.mc().hitResult instanceof EntityHitResult)) {
          return;
       }
 
-      Entity target = ((EntityHitResult)ClientAccess.cnclientMinecraft.hitResult).getEntity();
+      Entity target = ((EntityHitResult)ClientAccess.mc().hitResult).getEntity();
       boolean eligiblePlayer = false;
       if (target instanceof Player) {
          SocialRegistry socialRegistry = ClientContext.socialRegistry;
@@ -148,7 +148,7 @@ public class TriggerModule extends Module {
          }
       }
 
-      float attackStrength = ClientAccess.cnclientMinecraft.player.getAttackStrengthScale(0.5F);
+      float attackStrength = ClientAccess.mc().player.getAttackStrengthScale(0.5F);
       if (!(attackStrength >= 1.0F)) {
          return;
       }
@@ -162,7 +162,7 @@ public class TriggerModule extends Module {
          return;
       }
 
-      float targetDistance = ClientAccess.cnclientMinecraft.player.distanceTo(target);
+      float targetDistance = ClientAccess.mc().player.distanceTo(target);
 
       Float rangeValue = this.rangeSetting.getValue();
       if (targetDistance <= rangeValue) {
@@ -176,14 +176,14 @@ public class TriggerModule extends Module {
 
    private void attackOrMiss(boolean miss) {
       if (miss) {
-         LocalPlayer swingPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer swingPlayer = ClientAccess.mc().player;
          InteractionHand hand = InteractionHand.MAIN_HAND;
 
          swingPlayer.swing(hand);
 
-         ClientAccess.cnclientMinecraft.player.resetOnlyAttackStrengthTicker();
+         ClientAccess.mc().player.resetOnlyAttackStrengthTicker();
       } else {
-         ((MinecraftAccessor)ClientAccess.cnclientMinecraft).attack();
+         ((MinecraftAccessor)ClientAccess.mc()).attack();
       }
    }
 }

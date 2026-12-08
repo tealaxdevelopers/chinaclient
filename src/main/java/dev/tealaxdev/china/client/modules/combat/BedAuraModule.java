@@ -83,7 +83,7 @@ public final class BedAuraModule extends Module {
 
       int refillSlot = this.slotSetting.getValue() - 1;
 
-      ItemStack currentStack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(refillSlot);
+      ItemStack currentStack = ClientAccess.mc().player.getInventory().getItem(refillSlot);
 
       if (!(currentStack.getItem() instanceof BedItem)) {
          Predicate<ItemStack> bedPredicate = candidateStack -> {
@@ -106,12 +106,12 @@ public final class BedAuraModule extends Module {
       BlockHitResult hit = new BlockHitResult(position.getCenter(), direction, position, false);
       PlayerStateTracker interactionScheduler = ClientContext.playerStateTracker;
       Runnable interactionCallback = () -> {
-         MultiPlayerGameMode gameMode = ClientAccess.cnclientMinecraft.gameMode;
-         LocalPlayer interactionPlayer = ClientAccess.cnclientMinecraft.player;
+         MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+         LocalPlayer interactionPlayer = ClientAccess.mc().player;
          InteractionHand interactionHand = InteractionHand.MAIN_HAND;
 
          gameMode.useItemOn(interactionPlayer, interactionHand, hit);
-         LocalPlayer swingPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer swingPlayer = ClientAccess.mc().player;
          InteractionHand swingHand = InteractionHand.MAIN_HAND;
          swingPlayer.swing(swingHand);
       };
@@ -124,7 +124,7 @@ public final class BedAuraModule extends Module {
          Direction adjacentDirection = directions.next();
          BlockPos adjacentPosition = position.relative(adjacentDirection);
 
-         BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(adjacentPosition);
+         BlockState state = ClientAccess.mc().level.getBlockState(adjacentPosition);
 
          if (state.getBlock() instanceof BedBlock) {
             ClientContext.worldStateManager.destroyBlockPredicted(adjacentPosition);
@@ -166,7 +166,7 @@ public final class BedAuraModule extends Module {
 
       int bedSlot = InventoryUtils.findHotbarSlot(bedPredicate);
 
-      int originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int originalSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       if (bedSlot != -1) {
          InventoryUtils.selectHotbarSlot(bedSlot);
          this.placeBed(placement);
@@ -176,7 +176,7 @@ public final class BedAuraModule extends Module {
    }
 
    protected boolean isBedPart(BlockPos position, BedPart part) {
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
+      BlockState state = ClientAccess.mc().level.getBlockState(position);
 
       if (state.getBlock() instanceof BedBlock) {
          EnumProperty partProperty = BedBlock.PART;
@@ -192,19 +192,19 @@ public final class BedAuraModule extends Module {
       Player closestTarget = null;
       float closestDistance = 99999.0F;
 
-      Iterator<? extends Player> players = ClientAccess.cnclientMinecraft.level.players().iterator();
+      Iterator<? extends Player> players = ClientAccess.mc().level.players().iterator();
 
       while (players.hasNext()) {
          Player candidate = players.next();
-         if (candidate != ClientAccess.cnclientMinecraft.player) {
+         if (candidate != ClientAccess.mc().player) {
             if (!ClientContext.socialRegistry.isFriendPlayer(candidate)) {
                double distanceLimit = closestDistance;
-               Vec3 comparisonEyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+               Vec3 comparisonEyeSnapshot = ClientAccess.mc().player.getEyePosition();
                Vec3 comparisonPosition = candidate.position();
                if (distanceLimit > comparisonEyeSnapshot.distanceTo(comparisonPosition)) {
                   closestTarget = candidate;
 
-                  closestDistance = (float)ClientAccess.cnclientMinecraft.player.getEyePosition().distanceTo(candidate.position());
+                  closestDistance = (float)ClientAccess.mc().player.getEyePosition().distanceTo(candidate.position());
                }
             }
          }
@@ -312,7 +312,7 @@ public final class BedAuraModule extends Module {
             };
 
             placementScheduler.runSneaking(placementCallback);
-            LocalPlayer swingPlayer = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer swingPlayer = ClientAccess.mc().player;
             InteractionHand swingHand = InteractionHand.MAIN_HAND;
 
             swingPlayer.swing(swingHand);
@@ -344,7 +344,7 @@ public final class BedAuraModule extends Module {
                      );
                      InteractionHand instantInteractionHand = InteractionHand.MAIN_HAND;
                      PacketSender.sendUseItemOn(instantInteractionHand, instantHit);
-                     LocalPlayer instantSwingPlayer = ClientAccess.cnclientMinecraft.player;
+                     LocalPlayer instantSwingPlayer = ClientAccess.mc().player;
                      InteractionHand instantSwingHand = InteractionHand.MAIN_HAND;
 
                      instantSwingPlayer.swing(instantSwingHand);

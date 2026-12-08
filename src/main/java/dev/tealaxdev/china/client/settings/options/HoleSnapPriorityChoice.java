@@ -18,12 +18,12 @@ public enum HoleSnapPriorityChoice implements ClientAccess, NamedEntry {
    DISTANCE("Distance", Comparator.comparing((HoleInfo hole) -> {
       BlockPos block = hole.pos();
       Vec3 center = block.getCenter();
-      LocalPlayer capturedPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer capturedPlayer = ClientAccess.mc().player;
       Vec3 playerPosition = capturedPlayer.position();
       return Vec3Utils.horizontalDistance(center, playerPosition);
    })),
    CROSSHAIR("Crosshair", Comparator.comparing((HoleInfo hole) -> {
-      GameRenderer gameRenderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       Camera camera = gameRenderer.getMainCamera();
       float cameraYaw = camera.yaw();
 

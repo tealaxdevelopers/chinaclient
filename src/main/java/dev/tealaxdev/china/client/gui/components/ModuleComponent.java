@@ -141,7 +141,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          ModulePresetCodec codec = ClientContext.configurationManager
             .getModulePresetCodec();
          String encodedModule = codec.encode(this.module);
-         ClientAccess.cnclientMinecraft.keyboardHandler.setClipboard(encodedModule);
+         ClientAccess.mc().keyboardHandler.setClipboard(encodedModule);
       }
    }
 

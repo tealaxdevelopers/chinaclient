@@ -15,7 +15,7 @@ public enum ObstacleAlignmentDirection implements ClientAccess {
    XN_ZN;
 
    public BlockPos positionAtOffset(Integer offset) {
-      BlockPos origin = ClientAccess.cnclientMinecraft.player.blockPosition();
+      BlockPos origin = ClientAccess.mc().player.blockPosition();
       int distance = offset == null ? 0 : offset;
       return switch (this) {
          case XP -> origin.offset(distance, 0, 0);

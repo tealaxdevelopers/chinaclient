@@ -43,7 +43,7 @@ public enum MovementDirection {
    }
 
    private boolean isSprintInput() {
-      return ClientAccess.cnclientMinecraft.player.isSprinting() && this.forwardInput > 0.0F;
+      return ClientAccess.mc().player.isSprinting() && this.forwardInput > 0.0F;
    }
 
 }

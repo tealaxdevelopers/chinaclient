@@ -129,7 +129,7 @@ public class AntiCheatModule extends PermanentModule {
       if (!this.movementSyncSetting.getValue() || this.is2b2tEnabled()) {
          return false;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
 //#if MC_1_21_11
       if (player == null) {
          return false;
@@ -150,7 +150,7 @@ public class AntiCheatModule extends PermanentModule {
          if (this.is2b2tEnabled()) {
             Setting<AntiCheatMiningChoice> miningMode = this.miningModeSetting;
             if (miningMode.getValue() == AntiCheatMiningChoice.GRIM_STRICT) {
-               if (!this.miningStartedWithoutGrimStrict || ClientAccess.cnclientMinecraft.isLocalServer()) {
+               if (!this.miningStartedWithoutGrimStrict || ClientAccess.mc().isLocalServer()) {
                   return;
                }
 
@@ -167,7 +167,7 @@ public class AntiCheatModule extends PermanentModule {
    private void warnSilentRotationsCompatibility() {
       if (this.rotationsSetting.getValue() != AntiCheatRotationsChoice.SILENT
          || !this.movementSyncSetting.getValue()
-         || ClientAccess.cnclientMinecraft.isLocalServer()) {
+         || ClientAccess.mc().isLocalServer()) {
          return;
       }
       if (ProtocolCompatibility.getTargetVersion().olderEq_1_20_6() || this.silentRotationWarningShown) {

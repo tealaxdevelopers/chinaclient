@@ -30,7 +30,7 @@ public final class HudMarginController implements ClientAccess {
             < safeX
                + 1
          || mouseX
-            > ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+            > ClientAccess.mc().getWindow().getGuiScaledWidth()
                - safeX
                - 1;
    }
@@ -38,8 +38,8 @@ public final class HudMarginController implements ClientAccess {
    public void render(
       PoseStack poseStack, int mouseX, int mouseY
    ) {
-      int screenWidth = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth();
-      int screenHeight = ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight();
+      int screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth();
+      int screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight();
       boolean showHorizontalMargin = this.isOverHorizontalMargin(mouseX)
          || this.draggingHorizontalMargin;
       boolean showVerticalMargin = this.isOverVerticalMargin(mouseY)
@@ -137,10 +137,10 @@ public final class HudMarginController implements ClientAccess {
          }
 
          this.draggingFromRight = mouseX
-            > ClientAccess.cnclientMinecraft.getWindow().getGuiScaledWidth()
+            > ClientAccess.mc().getWindow().getGuiScaledWidth()
                / 2.0F;
          this.draggingFromBottom = mouseY
-            > ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+            > ClientAccess.mc().getWindow().getGuiScaledHeight()
                / 2.0F;
       }
    }
@@ -159,7 +159,7 @@ public final class HudMarginController implements ClientAccess {
             < safeY
                + 1
          || mouseY
-            > ClientAccess.cnclientMinecraft.getWindow().getGuiScaledHeight()
+            > ClientAccess.mc().getWindow().getGuiScaledHeight()
                - safeY
                - 1;
    }

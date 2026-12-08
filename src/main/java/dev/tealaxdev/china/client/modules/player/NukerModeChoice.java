@@ -45,7 +45,7 @@ enum NukerModeChoice implements NamedEntry {
          }
 
          if (nukerModule.playerProximitySetting.getValue()) {
-            Iterator<AbstractClientPlayer> players = ClientAccess.cnclientMinecraft.level.players().iterator();
+            Iterator<AbstractClientPlayer> players = ClientAccess.mc().level.players().iterator();
 
             while (players.hasNext()) {
                AbstractClientPlayer player = players.next();
@@ -73,7 +73,7 @@ enum NukerModeChoice implements NamedEntry {
          BlockPos blockPos, Block block, NukerModule nukerModule
       ) {
          if (block instanceof BedBlock) {
-            BlockState stateSnapshot = ClientAccess.cnclientMinecraft.level.getBlockState(blockPos);
+            BlockState stateSnapshot = ClientAccess.mc().level.getBlockState(blockPos);
             EnumProperty partProperty = BedBlock.PART;
             if (stateSnapshot.getValue(partProperty) == BedPart.HEAD) {
                return true;

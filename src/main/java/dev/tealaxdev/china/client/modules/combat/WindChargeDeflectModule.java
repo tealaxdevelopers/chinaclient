@@ -33,14 +33,14 @@ public class WindChargeDeflectModule extends Module {
 
    @EventHandler
    private void onTick(MinecraftTickEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) {
          return;
       }
       if (!this.attackTimer.hasElapsed(this.delaySetting.getValue().longValue())) {
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (this.onlyAfterPearlSetting.getValue() && !this.hasNearbyPearl(player)) {
          return;
       }
@@ -53,14 +53,14 @@ public class WindChargeDeflectModule extends Module {
       float[] rotations = RotationManager.getRotationsToEntity(charge);
       ClientContext.rotationManager.requestRotation(rotations, 60);
 
-      ClientAccess.cnclientMinecraft.gameMode.attack(player, charge);
+      ClientAccess.mc().gameMode.attack(player, charge);
       this.attackTimer.reset();
    }
 
    private Entity findWindCharge(LocalPlayer player) {
       WindCharge closest = null;
       double closestDistance = this.rangeSetting.getValue() * this.rangeSetting.getValue();
-      for (WindCharge charge : ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
+      for (WindCharge charge : ClientAccess.mc().level.getEntitiesOfClass(
          WindCharge.class, player.getBoundingBox().inflate(this.rangeSetting.getValue())
       )) {
          if (!charge.isAlive() || charge.getOwner() == player) {
@@ -76,7 +76,7 @@ public class WindChargeDeflectModule extends Module {
    }
 
    private boolean hasNearbyPearl(LocalPlayer player) {
-      for (ThrownEnderpearl pearl : ClientAccess.cnclientMinecraft.level.getEntitiesOfClass(
+      for (ThrownEnderpearl pearl : ClientAccess.mc().level.getEntitiesOfClass(
          ThrownEnderpearl.class, player.getBoundingBox().inflate(32.0D)
       )) {
          if (pearl.isAlive() && pearl.getOwner() != player) {

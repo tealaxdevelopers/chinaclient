@@ -68,7 +68,7 @@ public class LegitCrystalModule extends Module {
          });
       }
 
-      if (ClientAccess.cnclientMinecraft.hitResult instanceof EntityHitResult entityHit) {
+      if (ClientAccess.mc().hitResult instanceof EntityHitResult entityHit) {
          Entity entity = entityHit.getEntity();
          long delay = this.attackDelayMillis;
 
@@ -78,7 +78,7 @@ public class LegitCrystalModule extends Module {
                placedByUs = this.placementTimes.containsKey(entity.blockPosition().below());
             }
             if (placedByUs) {
-               ((MinecraftAccessor)ClientAccess.cnclientMinecraft).attack();
+               ((MinecraftAccessor)ClientAccess.mc()).attack();
                double randomDelay = Math.random();
 
                Integer maximumDelay = this.delaySetting.getValue();
@@ -93,7 +93,7 @@ public class LegitCrystalModule extends Module {
 
    @EventHandler
    private void onUseItemOn(MultiPlayerGameModeUseItemOnEvent event) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockHitResult hit = event.getHitResult();
 
       BlockPos hitPosition = hit.getBlockPos();
@@ -105,7 +105,7 @@ public class LegitCrystalModule extends Module {
          BlockPos placementPosition = placementHit.getBlockPos();
          boolean canPlaceCrystal = BlockInteractionUtils.canPlaceCrystal(placementPosition, false, false, true, false, false, false);
 
-         ItemStack mainHand = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+         ItemStack mainHand = ClientAccess.mc().player.getMainHandItem();
          DataComponentType<?> weaponComponent = DataComponents.WEAPON;
 
          if (mainHand.has(weaponComponent)) {
@@ -114,7 +114,7 @@ public class LegitCrystalModule extends Module {
             int slot = InventoryUtils.findHotbarSlot(item);
             InventoryUtils.selectHotbarSlotForPlacement(slot);
          } else {
-            ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getMainHandItem();
+            ItemStack heldStack = ClientAccess.mc().player.getMainHandItem();
             Item obsidian = Items.OBSIDIAN;
 
             if (heldStack.is(obsidian) && canPlaceCrystal) {
@@ -134,7 +134,7 @@ public class LegitCrystalModule extends Module {
          return;
       }
       if (event.getPacket() instanceof ServerboundUseItemOnPacket useItem) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
 
          InteractionHand hand = useItem.getHand();
 

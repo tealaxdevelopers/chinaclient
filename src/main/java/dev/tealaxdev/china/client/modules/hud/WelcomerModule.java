@@ -47,11 +47,11 @@ public class WelcomerModule extends HudWidgetModule {
       if (this.serverWelcomeShown || timer.hasElapsed(50L)) {
          return false;
       }
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       if (minecraft.isLocalServer()) {
          return false;
       }
-      ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener connection = ClientAccess.mc().player.connection;
       ServerData server = connection.getServerData();
       if (server == null) {
          return false;
@@ -100,9 +100,9 @@ public class WelcomerModule extends HudWidgetModule {
          && !this.connectionScreenPending) {
 
          if (idleMillis > 1000L) {
-            Minecraft minecraft = ClientAccess.cnclientMinecraft;
+            Minecraft minecraft = ClientAccess.mc();
             if (!minecraft.isLocalServer()) {
-               int playerTicks = ClientAccess.cnclientMinecraft.player.tickCount;
+               int playerTicks = ClientAccess.mc().player.tickCount;
 
                if (playerTicks >= 40) {
                   ElapsedTimer timer = this.connectionScreenTimer;

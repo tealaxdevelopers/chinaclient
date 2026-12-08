@@ -218,19 +218,19 @@ public final class EntityChamsRenderer implements ClientAccess {
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
       submitNodes,
 //#if MC_1_21_11
-      ClientAccess.cnclientMinecraft.getBlockRenderer(),
+      ClientAccess.mc().getBlockRenderer(),
 //#else
-      ClientAccess.cnclientMinecraft.getModelManager(),
+      ClientAccess.mc().getModelManager(),
 //#endif
       ChamsBufferSource.INSTANCE,
-      ClientAccess.cnclientMinecraft.getAtlasManager(),
+      ClientAccess.mc().getAtlasManager(),
       NoOpOutlineBufferSource.INSTANCE,
       DiscardingBufferSource.INSTANCE,
 //#if MC_1_21_11
-      ClientAccess.cnclientMinecraft.font
+      ClientAccess.mc().font
 //#else
-      ClientAccess.cnclientMinecraft.font,
-      ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState()
+      ClientAccess.mc().font,
+      ClientAccess.mc().gameRenderer.getGameRenderState()
 //#endif
    );
    static Color fillColor;
@@ -315,11 +315,11 @@ public final class EntityChamsRenderer implements ClientAccess {
    public static void renderEntity(PoseStack poses, Entity entity) {
       renderingEntity = true;
 //#if MC_1_21_11
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraState = ClientAccess.mc().gameRenderer.getLevelRenderState().cameraRenderState;
 //#else
-      CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+      CameraRenderState cameraState = ClientAccess.mc().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
 //#endif
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer
          .getMainCamera()
          .position();
       float partialTick = RenderUtils.getPartialTick();
@@ -330,7 +330,7 @@ public final class EntityChamsRenderer implements ClientAccess {
       double x = Mth.lerp(partialTick, entity.xOld, entity.getX()) - cameraPosition.x;
       double y = Mth.lerp(partialTick, entity.yOld, entity.getY()) - cameraPosition.y;
       double z = Mth.lerp(partialTick, entity.zOld, entity.getZ()) - cameraPosition.z;
-      EntityRenderer renderer = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().getRenderer(entity);
+      EntityRenderer renderer = ClientAccess.mc().getEntityRenderDispatcher().getRenderer(entity);
       EntityRenderState renderState = renderer.createRenderState(entity, partialTick);
 //#if MC_1_21_11
 //#else

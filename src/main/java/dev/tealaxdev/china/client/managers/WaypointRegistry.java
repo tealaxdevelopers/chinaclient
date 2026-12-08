@@ -39,11 +39,11 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
    }
 
    public List<Waypoint> getVisible() {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.player.connection == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().player.connection == null) {
          return Collections.emptyList();
       }
 
-      ClientPacketListener serverCheckConnection = ClientAccess.cnclientMinecraft.player.connection;
+      ClientPacketListener serverCheckConnection = ClientAccess.mc().player.connection;
       String serverAddress;
       if (serverCheckConnection.getServerData() == null) {
          serverAddress = "singleplayer";
@@ -63,7 +63,7 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
             return false;
          })
          .sorted(Comparator.comparing((Waypoint waypoint) -> {
-            LocalPlayer playerSnapshot = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerSnapshot = ClientAccess.mc().player;
             double waypointX = waypoint.getX();
             double waypointY = waypoint.getY();
             double waypointZ = waypoint.getZ();

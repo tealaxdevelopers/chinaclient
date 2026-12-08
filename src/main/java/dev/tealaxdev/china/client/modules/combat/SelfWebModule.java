@@ -44,12 +44,12 @@ public class SelfWebModule extends Module {
    protected final Setting<Boolean> aggressiveSetting;
 
    private Entity findNearestEnemy(Setting<Float> rangeSetting) {
-      Stream<Entity> enemyStream = StreamSupport.stream(ClientAccess.cnclientMinecraft.level.entitiesForRendering().spliterator(), false).filter(candidate -> {
-         if (candidate == ClientAccess.cnclientMinecraft.player) {
+      Stream<Entity> enemyStream = StreamSupport.stream(ClientAccess.mc().level.entitiesForRendering().spliterator(), false).filter(candidate -> {
+         if (candidate == ClientAccess.mc().player) {
             return false;
          }
 
-         float distanceToEnemy = ClientAccess.cnclientMinecraft.player.distanceTo(candidate);
+         float distanceToEnemy = ClientAccess.mc().player.distanceTo(candidate);
          Float enemyRange = rangeSetting.getValue();
          if (!(distanceToEnemy <= enemyRange)) {
             return false;
@@ -62,7 +62,7 @@ public class SelfWebModule extends Module {
 
          return !friendManagerSnapshot.isFriendName(candidateName) && candidate.isAlive();
       });
-      LocalPlayer comparatorPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer comparatorPlayerSnapshot = ClientAccess.mc().player;
       Optional<Entity> nearestEnemySnapshot = enemyStream.min(Comparator.comparingDouble((ToDoubleFunction<Entity>)comparatorPlayerSnapshot::distanceToSqr));
       return nearestEnemySnapshot.orElse(null);
    }
@@ -84,17 +84,17 @@ public class SelfWebModule extends Module {
    private boolean meetsHeightPolicy(Entity candidate) {
       if (this.aggressiveSetting.getValue()) {
          double inclusiveCandidateY = candidate.getY();
-         LocalPlayer inclusivePlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer inclusivePlayer = ClientAccess.mc().player;
          return inclusiveCandidateY >= inclusivePlayer.getY();
       } else {
          double strictCandidateY = candidate.getY();
-         LocalPlayer strictPlayer = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer strictPlayer = ClientAccess.mc().player;
          return strictCandidateY > strictPlayer.getY();
       }
    }
 
    private void placeWeb(RotationRequestEvent event) {
-      if (ClientAccess.cnclientMinecraft.player.isPassenger()) {
+      if (ClientAccess.mc().player.isPassenger()) {
          return;
       }
 
@@ -104,9 +104,9 @@ public class SelfWebModule extends Module {
          }
       }
 
-      BlockPos feetPosition = BlockPos.containing(ClientAccess.cnclientMinecraft.player.position());
+      BlockPos feetPosition = BlockPos.containing(ClientAccess.mc().player.position());
 
-      BlockState feetState = ClientAccess.cnclientMinecraft.level.getBlockState(feetPosition);
+      BlockState feetState = ClientAccess.mc().level.getBlockState(feetPosition);
       if (!feetState.canBeReplaced()) {
          return;
       }
@@ -114,14 +114,14 @@ public class SelfWebModule extends Module {
          return;
       }
 
-      if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (!ClientAccess.mc().player.onGround()) {
          return;
       }
       Item webItemSnapshot = Items.COBWEB;
 
       int webSlot = InventoryUtils.findHotbarSlot(webItemSnapshot);
 
-      int previousSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
+      int previousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       if (webSlot == -1) {
          String moduleName = this.getName();
          MutableComponent messageBaseSnapshot = Component.literal(moduleName);
@@ -144,8 +144,8 @@ public class SelfWebModule extends Module {
 
       InventoryUtils.selectHotbarSlotForPlacement(webSlot);
 
-      AABB previousBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
-      LocalPlayer clearBoundsPlayerSnapshot = ClientAccess.cnclientMinecraft.player;
+      AABB previousBounds = ClientAccess.mc().player.getBoundingBox();
+      LocalPlayer clearBoundsPlayerSnapshot = ClientAccess.mc().player;
       AABB emptyBounds = new AABB(0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
       clearBoundsPlayerSnapshot.setBoundingBox(emptyBounds);
       try {
@@ -157,7 +157,7 @@ public class SelfWebModule extends Module {
       );
       } finally {
          AABB restoredBounds = previousBounds;
-         ClientAccess.cnclientMinecraft.player.setBoundingBox(restoredBounds);
+         ClientAccess.mc().player.setBoundingBox(restoredBounds);
       }
 
       InventoryUtils.selectHotbarSlotForPlacement(previousSlot);

@@ -76,7 +76,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handleMovement(LocalPlayerMoveEvent event) {
-      if (EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)) {
+      if (EntityUtils.hasCollisionBelow(ClientAccess.mc().player)) {
          this.movementStarted = false;
       }
 
@@ -108,7 +108,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    private void handleGrimJump() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.isSpectator() || player.isPassenger() || !player.isAlive()) {
          return;
       }
@@ -177,13 +177,13 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handleRotationManagerEvent(RotationRequestEvent event) {
-      if (!EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player)) {
+      if (!EntityUtils.hasCollisionBelow(ClientAccess.mc().player)) {
 //#if MC_1_21_11
 //#else
          if (this.module.jumpSetting.getValue() && PlayerStateUtils.isFallFlying()) {
             // The original ElytraJump module keeps the visual/packet pitch at 0
             // while the vertical motion boost does the climbing.
-            float yaw = ClientAccess.cnclientMinecraft.player.getYRot();
+            float yaw = ClientAccess.mc().player.getYRot();
             this.serverYaw = yaw;
             this.serverPitch = 0.0F;
             ClientContext.rotationManager.requestRotation(new float[]{yaw, 0.0F}, 999999, true);
@@ -200,15 +200,15 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
             ElytraFlyModule.InfDurabilityChoice durabilityChoice = this.module.infDurabilitySetting.getValue();
             if (durabilityChoice.isDisabled()) {
                if (!PlayerStateUtils.isFallFlying()) {
-                  ClientAccess.cnclientMinecraft.player.startFallFlying();
+                  ClientAccess.mc().player.startFallFlying();
 
                   PacketSender.sendStartFallFlying();
                }
             }
          }
          if (this.hasDurabilityFlightCondition()) {
-            float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
-            ClientInput movementInput = ClientAccess.cnclientMinecraft.player.input;
+            float playerYaw = ClientAccess.mc().player.getYRot();
+            ClientInput movementInput = ClientAccess.mc().player.input;
             double[] horizontalMotion = MovementPhysics.getHorizontalMotion(
                playerYaw, movementInput, 1.0D
             );
@@ -226,7 +226,7 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
             this.negativeYawJitter = !this.negativeYawJitter;
 
             float pitch = -1.0F;
-            if (ClientAccess.cnclientMinecraft.player.input.keyPresses.jump()) {
+            if (ClientAccess.mc().player.input.keyPresses.jump()) {
                pitch = MovementPhysics.isLocalPlayerMoving()
                   ? -FORTY_FIVE_DEGREES
                   : -NINETY_DEGREES;
@@ -237,12 +237,12 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
                }
             }
 
-            if (ClientAccess.cnclientMinecraft.player.input.keyPresses.shift()) {
+            if (ClientAccess.mc().player.input.keyPresses.shift()) {
                Boolean responsiveDescend = this.module.responsiveDescendSetting.getValue();
                if (responsiveDescend) {
                   float responsiveDescendPitch;
                   if (MovementPhysics.isLocalPlayerMoving()) {
-                     responsiveDescendPitch = ClientAccess.cnclientMinecraft.player.getXRot();
+                     responsiveDescendPitch = ClientAccess.mc().player.getXRot();
                   } else {
                      responsiveDescendPitch = NINETY_DEGREES;
                   }
@@ -280,17 +280,17 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
    }
 
    private boolean isIdleAirborne() {
-      Input movementInput = ClientAccess.cnclientMinecraft.player.input.keyPresses;
+      Input movementInput = ClientAccess.mc().player.input.keyPresses;
       boolean inputRequested = MovementPhysics.isLocalPlayerMoving()
          || movementInput.jump() || movementInput.shift() || this.isMovementKeyDown();
-      return !EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player) && !inputRequested;
+      return !EntityUtils.hasCollisionBelow(ClientAccess.mc().player) && !inputRequested;
    }
 
    public boolean shouldFallWithChestplate() {
       if (!this.module.isToggled() || !this.movementStarted) {
          return false;
       }
-      if (!ClientAccess.cnclientMinecraft.player.input.keyPresses.shift()) {
+      if (!ClientAccess.mc().player.input.keyPresses.shift()) {
          return false;
       }
       Boolean fallChestplateEnabled = this.module.fallChestplateSetting.getValue();
@@ -298,11 +298,11 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
          return false;
       }
       float nearestPlayerDistance = 999.0F;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       Iterator<AbstractClientPlayer> players = level.players().iterator();
       while (players.hasNext()) {
          AbstractClientPlayer otherPlayer = players.next();
-         if (otherPlayer == ClientAccess.cnclientMinecraft.player) {
+         if (otherPlayer == ClientAccess.mc().player) {
             continue;
          }
          SocialRegistry socialRegistry = ClientContext.socialRegistry;
@@ -310,19 +310,19 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
             continue;
          }
          double otherPlayerY = otherPlayer.getY();
-         LocalPlayer playerForHeightCheck = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForHeightCheck = ClientAccess.mc().player;
          if (otherPlayerY > playerForHeightCheck.getY()) {
             continue;
          }
          otherPlayerY = otherPlayer.getY();
-         LocalPlayer playerForHeightDifference = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForHeightDifference = ClientAccess.mc().player;
          double heightDifference = otherPlayerY - playerForHeightDifference.getY();
          double verticalDistance = Math.abs(heightDifference);
          if (verticalDistance > 15.0D) {
             continue;
          }
          Vec3 otherPosition = otherPlayer.position();
-         Vec3 localPosition = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 localPosition = ClientAccess.mc().player.position();
          float horizontalDistance = Vec3Utils.horizontalDistance(otherPosition, localPosition);
          nearestPlayerDistance = Math.min(nearestPlayerDistance, horizontalDistance);
       }
@@ -335,17 +335,17 @@ public class NewGrimElytraFlyHandler extends ElytraFlyModeHandler {
       if (durabilityChoice.isDisabled()) {
          return PlayerStateUtils.isFallFlying();
       } else {
-         return !EntityUtils.hasCollisionBelow(ClientAccess.cnclientMinecraft.player);
+         return !EntityUtils.hasCollisionBelow(ClientAccess.mc().player);
       }
    }
 
    private boolean isMovementKeyDown() {
-      KeyMapping forwardKey = ClientAccess.cnclientMinecraft.options.keyUp;
-      KeyMapping backwardKey = ClientAccess.cnclientMinecraft.options.keyDown;
-      KeyMapping rightKey = ClientAccess.cnclientMinecraft.options.keyRight;
-      KeyMapping leftKey = ClientAccess.cnclientMinecraft.options.keyLeft;
-      KeyMapping sneakKey = ClientAccess.cnclientMinecraft.options.keyShift;
-      KeyMapping jumpKey = ClientAccess.cnclientMinecraft.options.keyJump;
+      KeyMapping forwardKey = ClientAccess.mc().options.keyUp;
+      KeyMapping backwardKey = ClientAccess.mc().options.keyDown;
+      KeyMapping rightKey = ClientAccess.mc().options.keyRight;
+      KeyMapping leftKey = ClientAccess.mc().options.keyLeft;
+      KeyMapping sneakKey = ClientAccess.mc().options.keyShift;
+      KeyMapping jumpKey = ClientAccess.mc().options.keyJump;
       return forwardKey.isDown() || backwardKey.isDown() || rightKey.isDown()
          || leftKey.isDown() || sneakKey.isDown() || jumpKey.isDown();
    }

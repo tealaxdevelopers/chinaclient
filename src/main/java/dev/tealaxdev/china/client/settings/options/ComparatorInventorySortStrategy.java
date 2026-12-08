@@ -57,9 +57,9 @@ public final class ComparatorInventorySortStrategy implements InventorySortStrat
       List<CreativeModeTab> tabs = CreativeModeTabs.allTabs();
       CreativeModeTab firstTab = tabs.getFirst();
       if (!firstTab.hasAnyItems()) {
-         ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+         ClientPacketListener connection = ClientAccess.mc().player.connection;
          FeatureFlagSet enabledFeatures = connection.enabledFeatures();
-         ClientLevel level = ClientAccess.cnclientMinecraft.level;
+         ClientLevel level = ClientAccess.mc().level;
          Provider registries = level.registryAccess();
          CreativeModeTabs.tryRebuildTabContents(enabledFeatures, true, registries);
       }

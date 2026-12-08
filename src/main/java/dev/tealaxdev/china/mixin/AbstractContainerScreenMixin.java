@@ -76,7 +76,7 @@ public class AbstractContainerScreenMixin {
          && cnclient$chestSearchBar.isToggled()
          && ChestSearchController.searchBox != null
          && ChestSearchController.searchBox.isFocused()
-          && ClientAccess.cnclientMinecraft.options.keyInventory.matches(keyCode, scanCode)) {
+          && ClientAccess.mc().options.keyInventory.matches(keyCode, scanCode)) {
          callback.setReturnValue(true);
       }
    }
@@ -366,7 +366,7 @@ public class AbstractContainerScreenMixin {
 //#endif
          && ChestSearchController.searchBox != null
          && ChestSearchController.searchBox.isFocused()
-         && ClientAccess.cnclientMinecraft.options.keyInventory.matches(keyEvent)) {
+         && ClientAccess.mc().options.keyInventory.matches(keyEvent)) {
          callback.setReturnValue(true);
       }
    }

@@ -233,7 +233,7 @@ public final class MacroCommand extends Command {
       Charset utf8 = StandardCharsets.UTF_8;
       byte[] jsonBytes = json.getBytes(utf8);
       String encodedConfig = base64Encoder.encodeToString(jsonBytes);
-      KeyboardHandler keyboard = ClientAccess.cnclientMinecraft.keyboardHandler;
+      KeyboardHandler keyboard = ClientAccess.mc().keyboardHandler;
       keyboard.setClipboard(encodedConfig);
 
       MutableComponent message = Component.literal("Successfully copied ");
@@ -603,7 +603,7 @@ public final class MacroCommand extends Command {
    }
 
    private int importMacro(CommandContext context) {
-      KeyboardHandler keyboard = ClientAccess.cnclientMinecraft.keyboardHandler;
+      KeyboardHandler keyboard = ClientAccess.mc().keyboardHandler;
       String clipboard = keyboard.getClipboard();
 
       try {

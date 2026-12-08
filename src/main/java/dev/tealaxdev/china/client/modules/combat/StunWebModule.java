@@ -43,7 +43,7 @@ public class StunWebModule extends Module {
          return;
       }
 
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       Player target = this.findTarget(player);
       if (target == null) {
          return;
@@ -55,7 +55,7 @@ public class StunWebModule extends Module {
       }
 
       BlockPos webPosition = target.blockPosition();
-      if (!ClientAccess.cnclientMinecraft.level.getBlockState(webPosition).canBeReplaced()) {
+      if (!ClientAccess.mc().level.getBlockState(webPosition).canBeReplaced()) {
          return;
       }
 
@@ -89,7 +89,7 @@ public class StunWebModule extends Module {
    private Player findTarget(LocalPlayer player) {
       Player closest = null;
       double closestDistance = this.rangeSetting.getValue();
-      for (Player candidate : ClientAccess.cnclientMinecraft.level.players()) {
+      for (Player candidate : ClientAccess.mc().level.players()) {
          if (candidate == player
             || !candidate.isAlive()
             || ClientContext.socialRegistry.isFriendPlayer(candidate)) {

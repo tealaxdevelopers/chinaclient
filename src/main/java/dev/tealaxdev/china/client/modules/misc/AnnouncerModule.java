@@ -185,7 +185,7 @@ public class AnnouncerModule extends Module {
    }
 
    private void scheduleAnnouncement(String message, MessageSignature signature) {
-      ClientAccess.cnclientMinecraft.executeIfPossible(() -> {
+      ClientAccess.mc().executeIfPossible(() -> {
          Setting<Boolean> clientSideSettingSnapshot = this.clientSideSetting;
          Boolean clientSideValue = clientSideSettingSnapshot.getValue();
          if (clientSideValue) {
@@ -199,8 +199,8 @@ public class AnnouncerModule extends Module {
                return style.withColor(colorValue);
             }), signature);
          } else {
-            if (ClientAccess.cnclientMinecraft.player != null && ClientAccess.cnclientMinecraft.player.connection != null) {
-               ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+            if (ClientAccess.mc().player != null && ClientAccess.mc().player.connection != null) {
+               ClientPacketListener connection = ClientAccess.mc().player.connection;
                connection.sendChat(message);
             }
          }
@@ -333,7 +333,7 @@ public class AnnouncerModule extends Module {
    private void announcePlayerListChanges(
       PacketEvent.Receive event
    ) {
-      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.player.connection == null) {
+      if (ClientAccess.mc().player == null || ClientAccess.mc().player.connection == null) {
          return;
       }
       Setting<Boolean> joinsSettingSnapshot = this.joinsSetting;
@@ -352,7 +352,7 @@ public class AnnouncerModule extends Module {
                   if (entry.listed()) {
                      GameProfile joiningProfile = entry.profile();
                      String joiningName = joiningProfile.name();
-                     LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
+                     LocalPlayer localPlayer = ClientAccess.mc().player;
                      if (!joiningName.equals(localPlayer.getName().getString())) {
                         SocialRegistry joinRelationships = ClientContext.socialRegistry;
 
@@ -405,7 +405,7 @@ public class AnnouncerModule extends Module {
 
                while (departingIds.hasNext()) {
                   UUID departingId = departingIds.next();
-                  ClientPacketListener connection = ClientAccess.cnclientMinecraft.player.connection;
+                  ClientPacketListener connection = ClientAccess.mc().player.connection;
                   Iterator<PlayerInfo> onlinePlayers = connection.getListedOnlinePlayers().iterator();
 
                   while (onlinePlayers.hasNext()) {

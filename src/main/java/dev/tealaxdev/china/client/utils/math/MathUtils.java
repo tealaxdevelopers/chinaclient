@@ -37,7 +37,7 @@ public final class MathUtils implements ClientAccess {
    }
 
    public static float cameraRotationDifference(Vec3 targetPosition) {
-      GameRenderer renderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer renderer = ClientAccess.mc().gameRenderer;
 
       Camera camera = renderer.getMainCamera();
       float[] targetRotations = RotationManager.getRotationsToPosition(targetPosition);
@@ -109,7 +109,7 @@ public final class MathUtils implements ClientAccess {
       Vec3 origin, Vec3 targetPosition, double scale
    ) {
       double distance = origin.distanceTo(targetPosition);
-      Options clientOptions = ClientAccess.cnclientMinecraft.options;
+      Options clientOptions = ClientAccess.mc().options;
 
       OptionInstance fovOption = clientOptions.fov();
 
@@ -154,7 +154,7 @@ public final class MathUtils implements ClientAccess {
    }
 
    public static double getDistanceScale(Vec3 targetPosition, double scale) {
-      GameRenderer renderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer renderer = ClientAccess.mc().gameRenderer;
 
       Camera camera = renderer.getMainCamera();
       Vec3 cameraPosition = camera.position();
@@ -188,7 +188,7 @@ public final class MathUtils implements ClientAccess {
    }
 
    public static double distanceToCamera(Vec3 targetPosition) {
-      GameRenderer renderer = ClientAccess.cnclientMinecraft.gameRenderer;
+      GameRenderer renderer = ClientAccess.mc().gameRenderer;
 
       Camera camera = renderer.getMainCamera();
       Vec3 cameraPosition = camera.position();
@@ -239,7 +239,7 @@ public final class MathUtils implements ClientAccess {
    public static float yawDifferenceToPlayer(Player targetPlayer) {
       float[] targetRotations = RotationManager.getRotationsToPosition(targetPlayer.position());
 
-      float localYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      float localYaw = ClientAccess.mc().player.getYRot();
       float targetYaw = targetRotations[0];
       return Mth.degreesDifferenceAbs(localYaw, targetYaw);
    }

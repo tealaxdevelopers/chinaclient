@@ -23,7 +23,7 @@ public enum NukerShapeChoice implements NamedEntry {
    SPHERE("Sphere") {
       @Override
       public List collectPositions(NukerModule nukerModule) {
-         LocalPlayer playerForPosition = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer playerForPosition = ClientAccess.mc().player;
          Vec3 positionSnapshot = playerForPosition.position();
          Setting<Float> rangeSettingRef = nukerModule.rangeSetting;
          Float configuredRange = rangeSettingRef.getValue();
@@ -38,7 +38,7 @@ public enum NukerShapeChoice implements NamedEntry {
          Setting<Integer> heightSettingRef = nukerModule.heightSetting;
          double height;
          if (heightSettingRef.isAtMinimum()) {
-            LocalPlayer playerForHeight = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer playerForHeight = ClientAccess.mc().player;
             double playerHeight = playerForHeight.getBbHeight();
             height = Math.ceil(playerHeight);
          } else {
@@ -58,10 +58,10 @@ public enum NukerShapeChoice implements NamedEntry {
             }
 
             for (int heightOffset = 0; heightOffset < height; heightOffset++) {
-               LocalPlayer playerForPosition = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer playerForPosition = ClientAccess.mc().player;
                BlockPos position = playerForPosition.blockPosition();
                position = position.above(heightOffset);
-               LocalPlayer playerForDirection = ClientAccess.cnclientMinecraft.player;
+               LocalPlayer playerForDirection = ClientAccess.mc().player;
                Direction directionSnapshot = playerForDirection.getDirection();
                position = position.relative(directionSnapshot, distance);
                positions.add(position);
@@ -88,7 +88,7 @@ public enum NukerShapeChoice implements NamedEntry {
    CROSSHAIR("Crosshair") {
       @Override
       public List collectPositions(NukerModule nukerModule) {
-         if (ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult hitResult) {
+         if (ClientAccess.mc().hitResult instanceof BlockHitResult hitResult) {
             return new ArrayList<>(Collections.singletonList(hitResult.getBlockPos()));
          } else {
             return Collections.emptyList();

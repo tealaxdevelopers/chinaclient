@@ -29,7 +29,7 @@ public final class MovementPredictionManager implements ClientAccess {
       if (this.previousPlayerPosition == null) {
          return Vec3.ZERO;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return Vec3.ZERO;
       }
@@ -41,7 +41,7 @@ public final class MovementPredictionManager implements ClientAccess {
    }
 
    public Vec3 getPredictedEyePosition() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return Vec3.ZERO;
       }
@@ -54,7 +54,7 @@ public final class MovementPredictionManager implements ClientAccess {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
@@ -67,7 +67,7 @@ public final class MovementPredictionManager implements ClientAccess {
          return;
       }
 
-      for (AbstractClientPlayer player : ClientAccess.cnclientMinecraft.level.players()) {
+      for (AbstractClientPlayer player : ClientAccess.mc().level.players()) {
          this.playerPredictions.computeIfAbsent(player.getId(), ignored -> new PlayerMotionPredictor(player))
             .updatePredictions();
       }

@@ -91,7 +91,7 @@ public class HoleFillModule extends PlacementModule {
 
    @Override
    protected void runPlacementCycle() {
-      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().player == null || ClientAccess.mc().level == null) {
          return;
       }
 
@@ -114,7 +114,7 @@ public class HoleFillModule extends PlacementModule {
    @Override
    public List<BlockPos> getPlacementPositions() {
       ArrayList<BlockPos> positions = new ArrayList<>();
-      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().player == null || ClientAccess.mc().level == null) {
          this.candidateCount = 0;
          return positions;
       }
@@ -162,7 +162,7 @@ public class HoleFillModule extends PlacementModule {
                boolean useAbovePosition = true;
 
                for (Direction direction : Direction.Plane.HORIZONTAL) {
-                  ClientLevel sideLevelSnapshot = ClientAccess.cnclientMinecraft.level;
+                  ClientLevel sideLevelSnapshot = ClientAccess.mc().level;
                   BlockPos sidePos = aboveHole.relative(direction);
                   BlockState sideState = sideLevelSnapshot.getBlockState(sidePos);
 
@@ -186,8 +186,8 @@ public class HoleFillModule extends PlacementModule {
       }
 
       this.candidateCount = positions.size();
-      if (ClientAccess.cnclientMinecraft.player != null) {
-         Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+      if (ClientAccess.mc().player != null) {
+         Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
          positions.sort(Comparator.comparingDouble(sortPos -> eyeSnapshot.distanceTo(sortPos.getCenter())));
       }
       return positions;

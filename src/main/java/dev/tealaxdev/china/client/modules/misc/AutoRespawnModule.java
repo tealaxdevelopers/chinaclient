@@ -28,10 +28,10 @@ public class AutoRespawnModule extends Module {
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
       this.sendPendingMessage();
-      if (ClientAccess.cnclientMinecraft.screen instanceof DeathScreen) {
+      if (ClientAccess.mc().screen instanceof DeathScreen) {
          ElapsedTimer timer = this.respawnTimer;
          if (timer.hasElapsed(100L)) {
-            LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+            LocalPlayer player = ClientAccess.mc().player;
             if (player != null) {
                player.respawn();
                this.respawnTimer.reset();
@@ -44,7 +44,7 @@ public class AutoRespawnModule extends Module {
       if (!this.sayPending) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.connection == null) {
          return;
       }

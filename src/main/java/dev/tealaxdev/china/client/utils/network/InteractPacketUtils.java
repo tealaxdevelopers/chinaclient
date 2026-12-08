@@ -22,13 +22,13 @@ public final class InteractPacketUtils implements ClientAccess {
          buffer.release();
       }
 //#else
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       return level.getEntity(packet.entityId());
 //#endif
    }
 
    public static Entity getEntity(int entityId) {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       return level.getEntity(entityId);
    }
 

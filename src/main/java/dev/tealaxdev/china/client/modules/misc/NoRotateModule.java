@@ -37,45 +37,45 @@ public class NoRotateModule extends Module {
 
    private boolean isInsideBlockingShape() {
       // Packet send events can still arrive while the client has no world.
-      if (ClientAccess.cnclientMinecraft.player == null || ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc().player == null || ClientAccess.mc().level == null) {
          return false;
       }
-      LocalPlayer ladderPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer ladderPlayer = ClientAccess.mc().player;
       if (ladderPlayer.isSuppressingSlidingDownLadder()) {
          return false;
       }
-      LocalPlayer cobwebPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer cobwebPlayer = ClientAccess.mc().player;
       if (PlayerStateUtils.isInCobweb(cobwebPlayer)) {
          return false;
       }
 
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
-      LocalPlayer blockPlayer = ClientAccess.cnclientMinecraft.player;
+      ClientLevel level = ClientAccess.mc().level;
+      LocalPlayer blockPlayer = ClientAccess.mc().player;
       BlockPos blockPosition = blockPlayer.blockPosition();
       BlockState blockState = level.getBlockState(blockPosition);
       if (blockState.getBlock() instanceof FallingBlock) {
          return false;
       }
 
-      ClientLevel collisionLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel collisionLevel = ClientAccess.mc().level;
       BlockPos collisionPosition = BlockPos.ZERO;
       VoxelShape collisionShape = blockState.getCollisionShape(collisionLevel, collisionPosition);
       if (collisionShape.isEmpty()) {
          return false;
       }
-      LocalPlayer heightPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer heightPlayer = ClientAccess.mc().player;
       double playerY = heightPlayer.getY();
-      LocalPlayer floorPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer floorPlayer = ClientAccess.mc().player;
       double floorY = floorPlayer.getY();
       double heightWithinBlock = playerY - Math.floor(floorY);
       if (heightWithinBlock >= collisionShape.bounds().maxY) {
          return false;
       }
       AABB localShapeBounds = collisionShape.bounds();
-      LocalPlayer positionPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer positionPlayer = ClientAccess.mc().player;
       BlockPos shapePosition = positionPlayer.blockPosition();
       AABB worldShapeBounds = localShapeBounds.move(shapePosition);
-      LocalPlayer boundsPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer boundsPlayer = ClientAccess.mc().player;
       AABB playerBounds = boundsPlayer.getBoundingBox();
       AABB inflatedPlayerBounds = playerBounds.inflate(-0.05D);
       return worldShapeBounds.intersects(inflatedPlayerBounds);
@@ -120,24 +120,24 @@ public class NoRotateModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      int playerTicks = ClientAccess.cnclientMinecraft.player.tickCount;
+      int playerTicks = ClientAccess.mc().player.tickCount;
 
       if (playerTicks <= (20)) {
          return;
       }
-      Minecraft minecraft = ClientAccess.cnclientMinecraft;
+      Minecraft minecraft = ClientAccess.mc();
       if (minecraft.isLocalServer()) {
          return;
       }
 
-      LocalPlayer positionPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer positionPlayer = ClientAccess.mc().player;
       PositionMoveRotation playerPosition = PositionMoveRotation.of(positionPlayer);
       PositionMoveRotation serverChange = positionPacket.change();
       Set<Relative> relativeFlags = positionPacket.relatives();
       PositionMoveRotation absolutePosition = PositionMoveRotation.calculateAbsolute(playerPosition, serverChange, relativeFlags);
-      LocalPlayer yawPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer yawPlayer = ClientAccess.mc().player;
       float preservedYaw = yawPlayer.getYRot();
-      LocalPlayer pitchPlayer = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer pitchPlayer = ClientAccess.mc().player;
       float preservedPitch = pitchPlayer.getXRot();
       if (positionPacket.relatives().contains(Relative.Y_ROT)) {
          preservedYaw = 0.0F;

@@ -63,7 +63,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    }
 
    Vec3 getMotion() {
-      return cnclientMinecraft.player != null && cnclientMinecraft.player.tickCount == this.motionTick ? this.motion : null;
+      return ClientAccess.mc().player != null && ClientAccess.mc().player.tickCount == this.motionTick ? this.motion : null;
    }
 
    @Override
@@ -152,7 +152,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
             BlockPos.containing(destination.add(bounds.getCenter())));
       }
       this.motion = this.calculateMotion(vehicle, position, bounds, next);
-      this.motionTick = cnclientMinecraft.player.tickCount;
+      this.motionTick = ClientAccess.mc().player.tickCount;
       return new PathingCommand(activeGoal, PathingCommandType.SET_GOAL_AND_PAUSE);
    }
 
@@ -182,7 +182,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
 
    @Override
    public void onChunkEvent(ChunkEvent event) {
-      if (this.context != null && this.context.level == cnclientMinecraft.level && event.isPostPopulate()) {
+      if (this.context != null && this.context.level == ClientAccess.mc().level && event.isPostPopulate()) {
          this.context.loadChunk(event.getX(), event.getZ());
          this.blocksChanged = true;
       }
@@ -190,7 +190,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
 
    @Override
    public void onBlockChange(BlockChangeEvent event) {
-      if (this.context != null && this.context.level == cnclientMinecraft.level) {
+      if (this.context != null && this.context.level == ClientAccess.mc().level) {
          this.context.onBlockChange(event);
          this.blocksChanged = true;
       }
@@ -214,7 +214,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    private PathingCommand finish() {
       this.reset();
       this.motion = Vec3.ZERO;
-      this.motionTick = cnclientMinecraft.player.tickCount;
+      this.motionTick = ClientAccess.mc().player.tickCount;
       this.baritone.getCustomGoalProcess().onLostControl();
       return new PathingCommand(this.goal, PathingCommandType.SET_GOAL_AND_PAUSE);
    }
@@ -252,14 +252,14 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    }
 
    private EntityControlPathContext getContext(Entity vehicle) {
-      int height = isBelowNetherRoof(vehicle) ? 128 : Math.min(cnclientMinecraft.level.getHeight(), 128);
-      if (this.context != null && (this.context.level != cnclientMinecraft.level || this.context.height != height)) {
+      int height = isBelowNetherRoof(vehicle) ? 128 : Math.min(ClientAccess.mc().level.getHeight(), 128);
+      if (this.context != null && (this.context.level != ClientAccess.mc().level || this.context.height != height)) {
          this.context.close();
          this.context = null;
          this.calculation = null;
       }
       if (this.context == null) {
-         EntityControlPathContext created = new EntityControlPathContext(cnclientMinecraft.level, height);
+         EntityControlPathContext created = new EntityControlPathContext(ClientAccess.mc().level, height);
          if (!created.isValid()) {
             created.close();
             return null;
@@ -278,7 +278,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
       this.stuckTicks = 0;
       if (this.repeatedRepaths >= 2) {
          BlockPos obstruction = firstBlock(bounds, position, position.add(this.motionToTarget(position, next)),
-            block -> !cnclientMinecraft.level.getBlockState(block).getCollisionShape(cnclientMinecraft.level, block).isEmpty());
+            block -> !ClientAccess.mc().level.getBlockState(block).getCollisionShape(ClientAccess.mc().level, block).isEmpty());
          if (obstruction != null) {
             pathContext.markBlocked(obstruction, 1);
          }
@@ -286,7 +286,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    }
 
    private boolean routeChanged(AABB bounds) {
-      if (!this.blocksChanged || cnclientMinecraft.player.tickCount % 5 != 0) {
+      if (!this.blocksChanged || ClientAccess.mc().player.tickCount % 5 != 0) {
          return false;
       }
       this.blocksChanged = false;
@@ -296,7 +296,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
             break;
          }
          BlockPos obstruction = firstBlock(contracted, this.route.get(index), this.route.get(index + 1),
-            block -> !cnclientMinecraft.level.getBlockState(block).isAir());
+            block -> !ClientAccess.mc().level.getBlockState(block).isAir());
          if (obstruction != null && this.blockedPositions.add(obstruction)) {
             return true;
          }
@@ -346,7 +346,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    }
 
    private Vec3 calculateMotion(Entity vehicle, Vec3 position, AABB bounds, Vec3 next) {
-      if (!cnclientMinecraft.level.noBlockCollision(vehicle, bounds.move(position))) {
+      if (!ClientAccess.mc().level.noBlockCollision(vehicle, bounds.move(position))) {
          return escapeMotion(vehicle, position, bounds);
       }
       boolean escapeHazard = vehicle.isInLava() || isHazard(bounds.move(position));
@@ -372,7 +372,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
          for (Direction direction : Direction.values()) {
             Vec3 motion = direction.getUnitVec3().scale(distance);
             AABB moved = bounds.move(position.add(motion));
-            if (cnclientMinecraft.level.noBlockCollision(vehicle, moved) && !isHazard(moved)) {
+            if (ClientAccess.mc().level.noBlockCollision(vehicle, moved) && !isHazard(moved)) {
                return motion;
             }
          }
@@ -412,7 +412,7 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
       int steps = Math.max(1, Mth.ceil(from.distanceTo(to) / 0.25D));
       for (int step = 0; step <= steps; step++) {
          AABB moved = bounds.move(from.lerp(to, (double)step / steps));
-         if (!cnclientMinecraft.level.noBlockCollision(vehicle, moved) || avoidHazards && isHazard(moved)) {
+         if (!ClientAccess.mc().level.noBlockCollision(vehicle, moved) || avoidHazards && isHazard(moved)) {
             return moved;
          }
       }
@@ -489,19 +489,19 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    }
 
    private static boolean isLoaded(Vec3 position) {
-      return cnclientMinecraft.level.getChunkSource().hasChunk(Mth.floor(position.x) >> 4, Mth.floor(position.z) >> 4);
+      return ClientAccess.mc().level.getChunkSource().hasChunk(Mth.floor(position.x) >> 4, Mth.floor(position.z) >> 4);
    }
 
    private static boolean isHazard(AABB bounds) {
-      return cnclientMinecraft.level.getBlockStates(bounds).anyMatch(EntityControlPathContext::isHazard);
+      return ClientAccess.mc().level.getBlockStates(bounds).anyMatch(EntityControlPathContext::isHazard);
    }
 
    private static boolean isBelowNetherRoof(Entity vehicle) {
-      return cnclientMinecraft.level.dimension() == Level.NETHER && vehicle.getY() < 128.0D;
+      return ClientAccess.mc().level.dimension() == Level.NETHER && vehicle.getY() < 128.0D;
    }
 
    private static AABB relativeBounds(Entity vehicle) {
-      return vehicle.getBoundingBox().minmax(cnclientMinecraft.player.getBoundingBox()).move(vehicle.position().reverse());
+      return vehicle.getBoundingBox().minmax(ClientAccess.mc().player.getBoundingBox()).move(vehicle.position().reverse());
    }
 
    private static boolean isAtGoal(Goal goal, Entity vehicle, Vec3 position, Vec3 destination) {
@@ -521,8 +521,8 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
       if (goal instanceof GoalXZ horizontal) {
          int x = horizontal.getX();
          int z = horizontal.getZ();
-         boolean surface = !cnclientMinecraft.level.dimensionType().hasCeiling() && cnclientMinecraft.level.getChunkSource().hasChunk(x >> 4, z >> 4);
-         return new Vec3(x + 0.5D, surface ? cnclientMinecraft.level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : position.y, z + 0.5D);
+         boolean surface = !ClientAccess.mc().level.dimensionType().hasCeiling() && ClientAccess.mc().level.getChunkSource().hasChunk(x >> 4, z >> 4);
+         return new Vec3(x + 0.5D, surface ? ClientAccess.mc().level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) : position.y, z + 0.5D);
       }
       if (goal instanceof GoalYLevel vertical) {
          return new Vec3(position.x, vertical.level, position.z);
@@ -546,10 +546,10 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
    }
 
    private Entity getVehicle() {
-      if (cnclientMinecraft.player == null || cnclientMinecraft.level == null || !this.module.isEntityPathfindingEnabled()) {
+      if (ClientAccess.mc().player == null || ClientAccess.mc().level == null || !this.module.isEntityPathfindingEnabled()) {
          return null;
       }
-      Entity vehicle = cnclientMinecraft.player.getVehicle();
-      return vehicle != null && vehicle.getControllingPassenger() == cnclientMinecraft.player ? vehicle : null;
+      Entity vehicle = ClientAccess.mc().player.getVehicle();
+      return vehicle != null && vehicle.getControllingPassenger() == ClientAccess.mc().player ? vehicle : null;
    }
 }

@@ -95,14 +95,14 @@ public class LongJumpModule extends Module {
       if (!weapon.isFound()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player.onGround()) {
          this.handleSpearLanding();
          return;
       }
       if (!this.jumpRequested) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.mc().player.isFallFlying()) {
          return;
       }
 
@@ -114,11 +114,11 @@ public class LongJumpModule extends Module {
       if (usesBeforeLunge >= useLimit) {
          return;
       }
-      if (PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
          return;
       }
 
-      float attackStrength = ClientAccess.cnclientMinecraft.player.getAttackStrengthScale(1.0F);
+      float attackStrength = ClientAccess.mc().player.getAttackStrengthScale(1.0F);
 
       if (attackStrength < 1.0F) {
          return;
@@ -154,10 +154,10 @@ public class LongJumpModule extends Module {
                this.movementStage = 4;
             }
 
-            double deltaX = ClientAccess.cnclientMinecraft.player.getX()
-               - ClientAccess.cnclientMinecraft.player.xo;
-            double deltaZ = ClientAccess.cnclientMinecraft.player.getZ()
-               - ClientAccess.cnclientMinecraft.player.zo;
+            double deltaX = ClientAccess.mc().player.getX()
+               - ClientAccess.mc().player.xo;
+            double deltaZ = ClientAccess.mc().player.getZ()
+               - ClientAccess.mc().player.zo;
             double distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
             this.previousHorizontalDistance = Math.sqrt(distanceSquared);
          }
@@ -167,8 +167,8 @@ public class LongJumpModule extends Module {
    @EventHandler
    private void applyPlainMovement(LocalPlayerMoveEvent event) {
       if (this.modeSetting.getValue() != ModeChoice.PLAIN || this.collidesWithSuffocatingColumn()
-         || this.isLiquidBlocked() || ClientAccess.cnclientMinecraft.player.isFallFlying()
-         || ClientAccess.cnclientMinecraft.player.isSpectator()) {
+         || this.isLiquidBlocked() || ClientAccess.mc().player.isFallFlying()
+         || ClientAccess.mc().player.isSpectator()) {
          // The timer is requested below only in this handler; when the mode or
          // the movement state changes, no later branch releases it.
          ClientContext.tickRateController.releaseMultiplier(this);
@@ -197,9 +197,9 @@ public class LongJumpModule extends Module {
             - 0.6600000262260437D * (this.previousHorizontalDistance - MovementPhysics.applySpeedEffects(true, baseSpeed));
          this.alternateBoost = !this.alternateBoost;
       } else {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player.verticalCollision
-            || !ClientAccess.cnclientMinecraft.level.noCollision(player.getBoundingBox().move(0.0, player.getDeltaMovement().y, 0.0))) {
+            || !ClientAccess.mc().level.noCollision(player.getBoundingBox().move(0.0, player.getDeltaMovement().y, 0.0))) {
             if (this.movementStage > 0) {
                this.movementStage = MovementPhysics.isLocalPlayerMoving() ? 1 : 0;
             }
@@ -210,7 +210,7 @@ public class LongJumpModule extends Module {
       double motionX = 0.0;
       double motionZ = 0.0;
       if (MovementPhysics.isLocalPlayerMoving()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          float yaw = player.getViewYRot(RenderUtils.getPartialTick());
          double[] horizontal = MovementPhysics.getHorizontalMotion(yaw, player.input, this.moveSpeed);
          motionX = horizontal[0];
@@ -223,24 +223,24 @@ public class LongJumpModule extends Module {
    }
 
    public boolean collidesWithSuffocatingColumn() {
-      AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
       AABB columnBox = new AABB(
-         ClientAccess.cnclientMinecraft.player.blockPosition().getX(),
+         ClientAccess.mc().player.blockPosition().getX(),
          playerBounds.minY,
-         ClientAccess.cnclientMinecraft.player.blockPosition().getZ(),
-         ClientAccess.cnclientMinecraft.player.blockPosition().getX() + 1.0D,
+         ClientAccess.mc().player.blockPosition().getZ(),
+         ClientAccess.mc().player.blockPosition().getX() + 1.0D,
          playerBounds.maxY,
-         ClientAccess.cnclientMinecraft.player.blockPosition().getZ() + 1.0D
+         ClientAccess.mc().player.blockPosition().getZ() + 1.0D
       );
 
       double inset = 1e-07D;
       AABB collisionBox = columnBox.deflate(inset);
-      return ClientAccess.cnclientMinecraft.level.collidesWithSuffocatingBlock(ClientAccess.cnclientMinecraft.player, collisionBox);
+      return ClientAccess.mc().level.collidesWithSuffocatingBlock(ClientAccess.mc().player, collisionBox);
    }
 
 
    public boolean isLiquidBlocked() {
-      if (PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
          if (!this.inLiquidSetting.getValue()) {
             return true;
          }
@@ -397,14 +397,14 @@ public class LongJumpModule extends Module {
       if (!weapon.isFound()) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (ClientAccess.mc().player.onGround()) {
          this.handleSpearLanding();
          return;
       }
       if (!this.jumpRequested) {
          return;
       }
-      if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+      if (ClientAccess.mc().player.isFallFlying()) {
          return;
       }
 
@@ -416,11 +416,11 @@ public class LongJumpModule extends Module {
       if (usesBeforeLunge >= useLimit) {
          return;
       }
-      if (PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
          return;
       }
 
-      float attackStrength = ClientAccess.cnclientMinecraft.player.getAttackStrengthScale(1.0F);
+      float attackStrength = ClientAccess.mc().player.getAttackStrengthScale(1.0F);
 
       if (attackStrength < 1.0F) {
          return;
@@ -451,9 +451,9 @@ public class LongJumpModule extends Module {
          InventoryUtils.swapTo(weapon);
       }
 
-      ClientAccess.cnclientMinecraft.gameMode.piercingAttack(piercingWeapon);
-      ClientAccess.cnclientMinecraft.player.swing(InteractionHand.MAIN_HAND);
-      ClientAccess.cnclientMinecraft.player.resetOnlyAttackStrengthTicker();
+      ClientAccess.mc().gameMode.piercingAttack(piercingWeapon);
+      ClientAccess.mc().player.swing(InteractionHand.MAIN_HAND);
+      ClientAccess.mc().player.resetOnlyAttackStrengthTicker();
       if (weapon.hand() == InteractionHand.OFF_HAND) {
          int convertedRestoreSlot = InventoryUtils.toMenuSlot(selectedSlot);
 
@@ -482,10 +482,10 @@ public class LongJumpModule extends Module {
                this.movementStage = 4;
             }
 
-            double deltaX = ClientAccess.cnclientMinecraft.player.getX()
-               - ClientAccess.cnclientMinecraft.player.xo;
-            double deltaZ = ClientAccess.cnclientMinecraft.player.getZ()
-               - ClientAccess.cnclientMinecraft.player.zo;
+            double deltaX = ClientAccess.mc().player.getX()
+               - ClientAccess.mc().player.xo;
+            double deltaZ = ClientAccess.mc().player.getZ()
+               - ClientAccess.mc().player.zo;
             double distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
             this.previousHorizontalDistance = Math.sqrt(distanceSquared);
          }
@@ -495,8 +495,8 @@ public class LongJumpModule extends Module {
    @EventHandler
    private void applyPlainMovement(LocalPlayerMoveEvent event) {
       if (this.modeSetting.getValue() != ModeChoice.PLAIN || this.collidesWithSuffocatingColumn()
-         || this.isLiquidBlocked() || ClientAccess.cnclientMinecraft.player.isFallFlying()
-         || ClientAccess.cnclientMinecraft.player.isSpectator()) {
+         || this.isLiquidBlocked() || ClientAccess.mc().player.isFallFlying()
+         || ClientAccess.mc().player.isSpectator()) {
          // The timer is requested below only in this handler; when the mode or
          // the movement state changes, no later branch releases it.
          ClientContext.tickRateController.releaseMultiplier(this);
@@ -525,9 +525,9 @@ public class LongJumpModule extends Module {
             - 0.6600000262260437D * (this.previousHorizontalDistance - MovementPhysics.applySpeedEffects(true, baseSpeed));
          this.alternateBoost = !this.alternateBoost;
       } else {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          if (player.verticalCollision
-            || !ClientAccess.cnclientMinecraft.level.noCollision(player.getBoundingBox().move(0.0, player.getDeltaMovement().y, 0.0))) {
+            || !ClientAccess.mc().level.noCollision(player.getBoundingBox().move(0.0, player.getDeltaMovement().y, 0.0))) {
             if (this.movementStage > 0) {
                this.movementStage = MovementPhysics.isLocalPlayerMoving() ? 1 : 0;
             }
@@ -538,7 +538,7 @@ public class LongJumpModule extends Module {
       double motionX = 0.0;
       double motionZ = 0.0;
       if (MovementPhysics.isLocalPlayerMoving()) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         LocalPlayer player = ClientAccess.mc().player;
          float yaw = player.getViewYRot(RenderUtils.getPartialTick());
          double[] horizontal = MovementPhysics.getHorizontalMotion(yaw, player.input, this.moveSpeed);
          motionX = horizontal[0];
@@ -551,24 +551,24 @@ public class LongJumpModule extends Module {
    }
 
    public boolean collidesWithSuffocatingColumn() {
-      AABB playerBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
       AABB columnBox = new AABB(
-         ClientAccess.cnclientMinecraft.player.blockPosition().getX(),
+         ClientAccess.mc().player.blockPosition().getX(),
          playerBounds.minY,
-         ClientAccess.cnclientMinecraft.player.blockPosition().getZ(),
-         ClientAccess.cnclientMinecraft.player.blockPosition().getX() + 1.0D,
+         ClientAccess.mc().player.blockPosition().getZ(),
+         ClientAccess.mc().player.blockPosition().getX() + 1.0D,
          playerBounds.maxY,
-         ClientAccess.cnclientMinecraft.player.blockPosition().getZ() + 1.0D
+         ClientAccess.mc().player.blockPosition().getZ() + 1.0D
       );
 
       double inset = 1e-07D;
       AABB collisionBox = columnBox.deflate(inset);
-      return ClientAccess.cnclientMinecraft.level.collidesWithSuffocatingBlock(ClientAccess.cnclientMinecraft.player, collisionBox);
+      return ClientAccess.mc().level.collidesWithSuffocatingBlock(ClientAccess.mc().player, collisionBox);
    }
 
 
    public boolean isLiquidBlocked() {
-      if (PlayerStateUtils.isInLiquid(ClientAccess.cnclientMinecraft.player)) {
+      if (PlayerStateUtils.isInLiquid(ClientAccess.mc().player)) {
          if (!this.inLiquidSetting.getValue()) {
             return true;
          }

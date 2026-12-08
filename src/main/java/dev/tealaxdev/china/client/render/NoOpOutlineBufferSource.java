@@ -21,7 +21,7 @@ public class NoOpOutlineBufferSource extends OutlineBufferSource {
 
    private NoOpOutlineBufferSource() {
       //#if MC_1_21_8
-      super(ClientAccess.cnclientMinecraft.renderBuffers().bufferSource());
+      super(ClientAccess.mc().renderBuffers().bufferSource());
       //#endif
    }
 

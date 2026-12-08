@@ -77,7 +77,7 @@ public class AntiPhaseLadderPlanner implements ClientAccess, AntiPhasePlacementP
       if (!targetBoundsSnapshot.intersects(worldBounds)) {
          BlockPos statePosition = supportPosition;
 
-         BlockState supportState = ClientAccess.cnclientMinecraft.level.getBlockState(statePosition);
+         BlockState supportState = ClientAccess.mc().level.getBlockState(statePosition);
          if (!supportState.canBeReplaced()) {
             return false;
          }

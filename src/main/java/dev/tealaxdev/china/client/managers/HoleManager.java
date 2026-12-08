@@ -56,7 +56,7 @@ public final class HoleManager implements ClientAccess {
       // First read after an idle spell: scan right away (client thread only) so the
       // caller does not see an empty list until the next periodic pass.
       HoleScanTask task = this.scanTask;
-      if (wasIdle && task != null && ClientAccess.cnclientMinecraft != null && ClientAccess.cnclientMinecraft.isSameThread()) {
+      if (wasIdle && task != null && ClientAccess.mc() != null && ClientAccess.mc().isSameThread()) {
          task.scanNow();
       }
    }
@@ -130,7 +130,7 @@ public final class HoleManager implements ClientAccess {
 
    static HoleInfo classifyHole(
       BlockPos position, Direction fromDirection) {
-      if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.level == null) {
+      if (ClientAccess.mc() == null || ClientAccess.mc().level == null) {
          return null;
       }
       BlockPos origin = position.immutable();
@@ -140,7 +140,7 @@ public final class HoleManager implements ClientAccess {
       }
       Direction down = Direction.DOWN;
       classificationCursor.set(origin.relative(down));
-      BlockState floorState = ClientAccess.cnclientMinecraft.level.getBlockState(classificationCursor);
+      BlockState floorState = ClientAccess.mc().level.getBlockState(classificationCursor);
       if (!BlockStateUtils.isBlocking(floorState)) {
          return null;
       }
@@ -167,7 +167,7 @@ public final class HoleManager implements ClientAccess {
             continue;
          }
          classificationCursor.set(origin.relative(direction));
-         BlockState sideState = ClientAccess.cnclientMinecraft.level.getBlockState(classificationCursor);
+         BlockState sideState = ClientAccess.mc().level.getBlockState(classificationCursor);
          if (!BlockStateUtils.isBlocking(classificationCursor)) {
             if (doubleDirection != null || fromDirection != null) {
                return null;

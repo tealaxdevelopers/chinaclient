@@ -93,9 +93,9 @@ public final class ScissorStack implements ClientAccess {
       public static ScissorStack.ScissorRegion create(
          int x, int y, int width, int height
       ) {
-         double framebufferScale = ClientAccess.cnclientMinecraft.getWindow().getGuiScale() * GuiScaleUtils.getScaleMultiplier();
+         double framebufferScale = ClientAccess.mc().getWindow().getGuiScale() * GuiScaleUtils.getScaleMultiplier();
          float guiHeight = (float)(
-            ClientAccess.cnclientMinecraft.getWindow().getHeight()
+            ClientAccess.mc().getWindow().getHeight()
                / framebufferScale
          );
          framebufferBoundsScratch.set(x, guiHeight - y - height, width, height)

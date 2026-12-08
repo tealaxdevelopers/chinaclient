@@ -52,7 +52,7 @@ public class HUDModule extends Module {
       return noRenderModule;
    }
    private final Predicate hudEditorVisible = ignored -> {
-      if (ClientAccess.cnclientMinecraft.screen instanceof ClientScreen screen) {
+      if (ClientAccess.mc().screen instanceof ClientScreen screen) {
 
          return screen.getParentScreen() == null;
       } else {
@@ -132,8 +132,8 @@ public class HUDModule extends Module {
       int effectRows = 0;
       Setting<EffectIconMode> iconModeSetting = this.iconsSetting;
       if (iconModeSetting.getValue() == HUDModule.EffectIconMode.MOVE
-         && !(ClientAccess.cnclientMinecraft.screen instanceof InventoryScreen)) {
-         LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+         && !(ClientAccess.mc().screen instanceof InventoryScreen)) {
+         LocalPlayer player = ClientAccess.mc().player;
          if (player != null) {
             Collection activeEffects = player.getActiveEffects();
             Iterator effects = activeEffects.iterator();
@@ -163,8 +163,8 @@ public class HUDModule extends Module {
          }
       }
 
-      if (ClientAccess.cnclientMinecraft.screen != null) {
-         Screen screen = ClientAccess.cnclientMinecraft.screen;
+      if (ClientAccess.mc().screen != null) {
+         Screen screen = ClientAccess.mc().screen;
          if (screen.showsActiveEffects()) {
             effectRows = 0;
          }
@@ -177,7 +177,7 @@ public class HUDModule extends Module {
       searchHeightBase -= hud.getSafeY();
 
       int searchHeight = searchHeightBase + (2);
-      if (ClientAccess.cnclientMinecraft.screen instanceof ClickGuiScreen clickGui) {
+      if (ClientAccess.mc().screen instanceof ClickGuiScreen clickGui) {
 
             EditBox searchBox = clickGui.getSearchBox();
             moveForSearch = !searchBox.isFocused();
@@ -194,7 +194,7 @@ public class HUDModule extends Module {
       this.effectIconOffset.updateAndGet();
       HudWidgetRenderer.renderingHud = true;
       try {
-         if (!(ClientAccess.cnclientMinecraft.screen instanceof HudEditorScreen)) {
+         if (!(ClientAccess.mc().screen instanceof HudEditorScreen)) {
             HudEditorScreen editor = ClientContext.getHudEditor();
             editor.renderWidgets(event.getPoseStack(), -999.0D, -999.0D);
             GuiDrawUtils.flush();
@@ -217,9 +217,9 @@ public class HUDModule extends Module {
    }
 
    public Vec3 getParallaxOffset() {
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       if (!this.parallaxSetting.getValue() || player == null || player.isSpectator()) return Vec3.ZERO;
-      float partialTick = ClientAccess.cnclientMinecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+      float partialTick = ClientAccess.mc().getDeltaTracker().getGameTimeDeltaPartialTick(false);
       float pitchBob = Mth.lerp(partialTick, player.xBobO, player.xBob);
       float yawBob = Mth.lerp(partialTick, player.yBobO, player.yBob);
       return new Vec3(-(player.getViewYRot(partialTick) - yawBob) * 0.1F,
@@ -385,7 +385,7 @@ public class HUDModule extends Module {
          if (!editorCallbackEnabled) {
             this.hudEditorSetting.setValue(true);
             if (!this.isWorldUnavailable()) {
-               Minecraft editorCallbackCapturedMinecraft = ClientAccess.cnclientMinecraft;
+               Minecraft editorCallbackCapturedMinecraft = ClientAccess.mc();
 
                HudEditorScreen editor = ClientContext.getHudEditor();
                editorCallbackCapturedMinecraft.setScreen(editor);

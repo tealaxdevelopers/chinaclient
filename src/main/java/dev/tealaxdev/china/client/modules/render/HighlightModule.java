@@ -85,7 +85,7 @@ public class HighlightModule extends Module {
       }
 
       if (!this.isAirPlaceHighlight()) {
-         if (ClientAccess.cnclientMinecraft.hitResult instanceof BlockHitResult crosshairHit) {
+         if (ClientAccess.mc().hitResult instanceof BlockHitResult crosshairHit) {
             if (crosshairHit.getType() != Type.MISS) {
                return crosshairHit;
             }
@@ -110,11 +110,11 @@ public class HighlightModule extends Module {
       if (!airPlaceEnabled) {
          return false;
       }
-      Item heldItem = (ClientAccess.cnclientMinecraft.player.getMainHandItem()).getItem();
+      Item heldItem = (ClientAccess.mc().player.getMainHandItem()).getItem();
       if (this.isAirPlaceBlockItem(heldItem)) {
          return true;
       }
-      heldItem = (ClientAccess.cnclientMinecraft.player.getOffhandItem()).getItem();
+      heldItem = (ClientAccess.mc().player.getOffhandItem()).getItem();
       return this.isAirPlaceBlockItem(heldItem);
    }
 
@@ -165,7 +165,7 @@ public class HighlightModule extends Module {
          return;
       }
       BlockPos blockPos = hitResult.getBlockPos();
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockState blockState = level.getBlockState(blockPos);
 
       if (!this.isAirPlaceHighlight()) {
@@ -174,7 +174,7 @@ public class HighlightModule extends Module {
          }
       }
 
-      ClientLevel shapeLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel shapeLevel = ClientAccess.mc().level;
       VoxelShape shape = blockState.getShape(shapeLevel, blockPos);
       if (shape.isEmpty()) {
 
@@ -265,7 +265,7 @@ public class HighlightModule extends Module {
 
                inflation = -0.0003F;
             } else {
-               ClientLevel emptyBlockLevel = ClientAccess.cnclientMinecraft.level;
+               ClientLevel emptyBlockLevel = ClientAccess.mc().level;
                if (emptyBlockLevel.isEmptyBlock(blockPos)) {
 
                   inflation = -0.005F;
@@ -284,7 +284,7 @@ public class HighlightModule extends Module {
             // pass. Their geometry sits inside the block, so a depth-writing
             // fill would make them fail the depth test and disappear. Keep
             // only the outline for those blocks.
-            ClientLevel blockEntityLevel = ClientAccess.cnclientMinecraft.level;
+            ClientLevel blockEntityLevel = ClientAccess.mc().level;
             if (blockEntityLevel.getBlockEntity(blockPos) == null) {
                VertexGeometry.appendFilledBox(
                   fillBuffer, poseMatrix, expandedBox, fillColor.hashCode()

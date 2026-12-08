@@ -49,7 +49,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static BufferSource getEntityBuffers() {
-      return ClientAccess.cnclientMinecraft.renderBuffers().bufferSource();
+      return ClientAccess.mc().renderBuffers().bufferSource();
    }
 
    private static Boolean vulkanActive = null;
@@ -107,12 +107,12 @@ public final class RenderUtils implements ClientAccess {
       // Other render modules guard this explicitly before touching the
       // submit-node storage; world-available checks alone do not cover a
       // gameRenderer that is being torn down during a reload/logout frame.
-      if (ClientAccess.cnclientMinecraft.gameRenderer == null
-         || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+      if (ClientAccess.mc().gameRenderer == null
+         || ClientAccess.mc().gameRenderer.getMainCamera() == null) {
          return;
       }
-      EntityRenderDispatcher dispatcher = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer
+      EntityRenderDispatcher dispatcher = ClientAccess.mc().getEntityRenderDispatcher();
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer
          .getMainCamera()
          .position();
       double entityX = Mth.lerp(partialTick, entity.xOld, entity.getX());
@@ -154,7 +154,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void translateToCamera(PoseStack poses, Vec3 position) {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer
          .getMainCamera()
          .position();
       double relativeX = position.x - cameraPosition.x;
@@ -200,8 +200,8 @@ public final class RenderUtils implements ClientAccess {
 
    public static void applyInverseViewBobbing(PoseStack poses, float partialTick) {
       inverseViewBobbing = true;
-      if (ClientAccess.cnclientMinecraft.options.bobView().get()) {
-         ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
+      if (ClientAccess.mc().options.bobView().get()) {
+         ((GameRendererAccessor)ClientAccess.mc().gameRenderer)
             .cnclient$bobView(poses, partialTick);
       }
 
@@ -219,7 +219,7 @@ public final class RenderUtils implements ClientAccess {
          }
          return;
       }
-      GpuTextureView outputTexture = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTextureView();
+      GpuTextureView outputTexture = ClientAccess.mc().getMainRenderTarget().getColorTextureView();
 
 //#if MC_1_21_5
       if (pipeline == null) {
@@ -249,7 +249,7 @@ public final class RenderUtils implements ClientAccess {
       poses.pushPose();
       translateToCamera(poses, position);
       poses.mulPose(
-         ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.rotation()
+         ClientAccess.mc().getEntityRenderDispatcher().camera.rotation()
       );
       poses.scale(0.025F * (float)scale, -0.025F * (float)scale, 1.0F);
       int halfWidth = (int)(width / 2.0F);
@@ -267,7 +267,7 @@ public final class RenderUtils implements ClientAccess {
       poses.pushPose();
       translateToCamera(poses, position);
       poses.mulPose(
-         ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.rotation()
+         ClientAccess.mc().getEntityRenderDispatcher().camera.rotation()
       );
       poses.translate(offsetX, offsetY, 0.0F);
       poses.scale(0.025F * (float)scale, -0.025F * (float)scale, (float)(0.025F * scale));
@@ -313,7 +313,7 @@ public final class RenderUtils implements ClientAccess {
       poses.pushPose();
       translateToCamera(poses, position);
       poses.mulPose(
-         ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.rotation()
+         ClientAccess.mc().getEntityRenderDispatcher().camera.rotation()
       );
       poses.translate(offsetX, offsetY, 0.0F);
       poses.scale(0.025F * (float)scale, -0.025F * (float)scale, (float)(0.025F * scale));
@@ -350,7 +350,7 @@ public final class RenderUtils implements ClientAccess {
    public void addWorldLine(
       PoseStack poses, BufferBuilder vertices, Vec3 from, Vec3 to, float width, int startColor, int endColor
    ) {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher()
+      Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher()
          .camera
          .position();
       float fromX = (float)(from.x() - cameraPosition.x());
@@ -396,7 +396,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public void flushEntities() {
-      ClientAccess.cnclientMinecraft.renderBuffers().bufferSource().endBatch();
+      ClientAccess.mc().renderBuffers().bufferSource().endBatch();
    }
 
    public static int[] getRenderColor() {
@@ -413,13 +413,13 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void applyCameraRotation(PoseStack poses) {
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
       poses.mulPose(Axis.XP.rotationDegrees(camera.xRot()));
       poses.mulPose(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
    }
 
    public static void applyCameraRotation(Matrix4f matrix) {
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
       matrix.rotate(Axis.XP.rotationDegrees(camera.xRot()));
       matrix.rotate(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
    }
@@ -510,7 +510,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static BufferSource getEntityBuffers() {
-      return ClientAccess.cnclientMinecraft.renderBuffers().bufferSource();
+      return ClientAccess.mc().renderBuffers().bufferSource();
    }
 
 //#if MC_1_21_11
@@ -590,12 +590,12 @@ public final class RenderUtils implements ClientAccess {
       // Other render modules guard this explicitly before touching the
       // submit-node storage; world-available checks alone do not cover a
       // gameRenderer that is being torn down during a reload/logout frame.
-      if (ClientAccess.cnclientMinecraft.gameRenderer == null
-         || ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera() == null) {
+      if (ClientAccess.mc().gameRenderer == null
+         || ClientAccess.mc().gameRenderer.getMainCamera() == null) {
          return;
       }
-      EntityRenderDispatcher dispatcher = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher();
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer
+      EntityRenderDispatcher dispatcher = ClientAccess.mc().getEntityRenderDispatcher();
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer
          .getMainCamera()
          .position();
       double entityX = Mth.lerp(partialTick, entity.xOld, entity.getX());
@@ -603,9 +603,9 @@ public final class RenderUtils implements ClientAccess {
       double entityZ = Mth.lerp(partialTick, entity.zOld, entity.getZ());
       EntityRenderState renderState = dispatcher.extractEntity(entity, partialTick);
 //#if MC_1_21_11
-      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getLevelRenderState().cameraRenderState;
+      CameraRenderState cameraRenderState = ClientAccess.mc().gameRenderer.getLevelRenderState().cameraRenderState;
 //#else
-      CameraRenderState cameraRenderState = ClientAccess.cnclientMinecraft.gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
+      CameraRenderState cameraRenderState = ClientAccess.mc().gameRenderer.getGameRenderState().levelRenderState.cameraRenderState;
 //#endif
       dispatcher.submit(
          renderState,
@@ -614,7 +614,7 @@ public final class RenderUtils implements ClientAccess {
          entityY - cameraPosition.y,
          entityZ - cameraPosition.z,
          poses,
-         ClientAccess.cnclientMinecraft.gameRenderer.getSubmitNodeStorage()
+         ClientAccess.mc().gameRenderer.getSubmitNodeStorage()
       );
    }
 
@@ -642,7 +642,7 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void translateToCamera(PoseStack poses, Vec3 position) {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer
          .getMainCamera()
          .position();
       double relativeX = position.x - cameraPosition.x;
@@ -688,16 +688,16 @@ public final class RenderUtils implements ClientAccess {
 
    public static void applyInverseViewBobbing(PoseStack poses, float partialTick) {
       inverseViewBobbing = true;
-      if (ClientAccess.cnclientMinecraft.options.bobView().get()) {
+      if (ClientAccess.mc().options.bobView().get()) {
 //#if MC_1_21_11
 //#else
          // MC 26.1.2: bobView consume CameraRenderState (interpolacion y
          // walk distance viven en el estado extraido); el partialTick del
          // argumento persiste por paridad de API pero ya no se reubica.
-         CameraRenderState cameraState = ClientAccess.cnclientMinecraft.gameRenderer
+         CameraRenderState cameraState = ClientAccess.mc().gameRenderer
             .getGameRenderState().levelRenderState.cameraRenderState;
 //#endif
-         ((GameRendererAccessor)ClientAccess.cnclientMinecraft.gameRenderer)
+         ((GameRendererAccessor)ClientAccess.mc().gameRenderer)
 //#if MC_1_21_11
             .cnclient$bobView(poses, partialTick);
 //#else
@@ -719,7 +719,7 @@ public final class RenderUtils implements ClientAccess {
          }
          return;
       }
-      GpuTextureView outputTexture = ClientAccess.cnclientMinecraft.getMainRenderTarget().getColorTextureView();
+      GpuTextureView outputTexture = ClientAccess.mc().getMainRenderTarget().getColorTextureView();
 
       try (RenderPass renderPass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "Blit render target", outputTexture, OptionalInt.empty())) {
          renderPass.setPipeline(pipeline);
@@ -741,7 +741,7 @@ public final class RenderUtils implements ClientAccess {
       poses.pushPose();
       translateToCamera(poses, position);
       poses.mulPose(
-         ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.rotation()
+         ClientAccess.mc().getEntityRenderDispatcher().camera.rotation()
       );
       poses.scale(0.025F * (float)scale, -0.025F * (float)scale, 1.0F);
       int halfWidth = (int)(width / 2.0F);
@@ -759,7 +759,7 @@ public final class RenderUtils implements ClientAccess {
       poses.pushPose();
       translateToCamera(poses, position);
       poses.mulPose(
-         ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.rotation()
+         ClientAccess.mc().getEntityRenderDispatcher().camera.rotation()
       );
       poses.translate(offsetX, offsetY, 0.0F);
       poses.scale(0.025F * (float)scale, -0.025F * (float)scale, (float)(0.025F * scale));
@@ -805,7 +805,7 @@ public final class RenderUtils implements ClientAccess {
       poses.pushPose();
       translateToCamera(poses, position);
       poses.mulPose(
-         ClientAccess.cnclientMinecraft.getEntityRenderDispatcher().camera.rotation()
+         ClientAccess.mc().getEntityRenderDispatcher().camera.rotation()
       );
       poses.translate(offsetX, offsetY, 0.0F);
       poses.scale(0.025F * (float)scale, -0.025F * (float)scale, (float)(0.025F * scale));
@@ -842,7 +842,7 @@ public final class RenderUtils implements ClientAccess {
    public void addWorldLine(
       PoseStack poses, BufferBuilder vertices, Vec3 from, Vec3 to, float width, int startColor, int endColor
    ) {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.getEntityRenderDispatcher()
+      Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher()
          .camera
          .position();
       float fromX = (float)(from.x() - cameraPosition.x());
@@ -904,8 +904,8 @@ public final class RenderUtils implements ClientAccess {
 
    private void doFlushEntities() {
 //#endif
-      ClientAccess.cnclientMinecraft.gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
-      ClientAccess.cnclientMinecraft.renderBuffers().bufferSource().endBatch();
+      ClientAccess.mc().gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+      ClientAccess.mc().renderBuffers().bufferSource().endBatch();
    }
 
    public static int[] getRenderColor() {
@@ -922,13 +922,13 @@ public final class RenderUtils implements ClientAccess {
    }
 
    public static void applyCameraRotation(PoseStack poses) {
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
       poses.mulPose(Axis.XP.rotationDegrees(camera.xRot()));
       poses.mulPose(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
    }
 
    public static void applyCameraRotation(Matrix4f matrix) {
-      Camera camera = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera();
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
       matrix.rotate(Axis.XP.rotationDegrees(camera.xRot()));
       matrix.rotate(Axis.YP.rotationDegrees(camera.yRot() + 180.0F));
    }

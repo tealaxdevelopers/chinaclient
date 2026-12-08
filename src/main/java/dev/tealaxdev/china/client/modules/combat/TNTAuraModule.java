@@ -94,11 +94,11 @@ public class TNTAuraModule extends Module {
 
    @EventHandler
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
-      if (this.isWorldUnavailable() || ClientAccess.cnclientMinecraft.gameMode == null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) {
          return;
       }
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player == null || !player.isAlive() || player.isSpectator() || ClientAccess.cnclientMinecraft.screen != null) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || !player.isAlive() || player.isSpectator() || ClientAccess.mc().screen != null) {
          return;
       }
 
@@ -272,7 +272,7 @@ public class TNTAuraModule extends Module {
       }
 
       List<BlockPos> candidates = this.ringPositions(feet);
-      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      LocalPlayer player = ClientAccess.mc().player;
       // Farthest slot first: the near-side obsidian then shields us from the blast.
       candidates.sort(Comparator.comparingDouble(
          (BlockPos candidate) -> -player.getEyePosition().distanceToSqr(Vec3.atCenterOf(candidate))
@@ -324,7 +324,7 @@ public class TNTAuraModule extends Module {
 
    private boolean canPlaceTnt(BlockPos position) {
       return this.inRange(position)
-         && ClientAccess.cnclientMinecraft.level.isLoaded(position)
+         && ClientAccess.mc().level.isLoaded(position)
          && WorldUtils.isReplaceable(position)
          && !WorldUtils.isPlacementOccupied(position)
          && BlockInteractionUtils.canPlaceBlock(position, Blocks.TNT, false);
@@ -377,7 +377,7 @@ public class TNTAuraModule extends Module {
       if (!this.inRange(position) || !WorldUtils.isReplaceable(position)) {
          return false;
       }
-      ItemStack heldStack = ClientAccess.cnclientMinecraft.player.getItemInHand(hand);
+      ItemStack heldStack = ClientAccess.mc().player.getItemInHand(hand);
       if (!(heldStack.getItem() instanceof BlockItem blockItem) || blockItem.getBlock() != expectedBlock) {
          return false;
       }
@@ -400,7 +400,7 @@ public class TNTAuraModule extends Module {
          );
       }
       boolean placed = BlockInteractionUtils.placeBlock(position, null, support, false, hand);
-      return placed && ClientAccess.cnclientMinecraft.level.getBlockState(position).is(expectedBlock);
+      return placed && ClientAccess.mc().level.getBlockState(position).is(expectedBlock);
    }
 
    private boolean igniteTnt() {
@@ -425,14 +425,14 @@ public class TNTAuraModule extends Module {
          BlockHitResult hit = new BlockHitResult(
             Vec3.atCenterOf(this.tntPosition).add(0.0, -0.5, 0.0), Direction.DOWN, this.tntPosition, false
          );
-         InteractionResult result = ClientAccess.cnclientMinecraft.gameMode.useItemOn(
-            ClientAccess.cnclientMinecraft.player, igniter.hand(), hit
+         InteractionResult result = ClientAccess.mc().gameMode.useItemOn(
+            ClientAccess.mc().player, igniter.hand(), hit
          );
          if (result == null || !result.consumesAction()) {
             return false;
          }
          if (result instanceof InteractionResult.Success success && success.swingSource() == SwingSource.CLIENT) {
-            ClientAccess.cnclientMinecraft.player.swing(igniter.hand());
+            ClientAccess.mc().player.swing(igniter.hand());
          }
          return true;
       } finally {
@@ -485,12 +485,12 @@ public class TNTAuraModule extends Module {
    }
 
    private boolean inRange(BlockPos position) {
-      return ClientAccess.cnclientMinecraft.player.getEyePosition().distanceToSqr(Vec3.atCenterOf(position))
+      return ClientAccess.mc().player.getEyePosition().distanceToSqr(Vec3.atCenterOf(position))
          <= this.rangeSetting.getValue() * this.rangeSetting.getValue();
    }
 
    private boolean isTntAt(BlockPos position) {
-      return position != null && ClientAccess.cnclientMinecraft.level.getBlockState(position).is(Blocks.TNT);
+      return position != null && ClientAccess.mc().level.getBlockState(position).is(Blocks.TNT);
    }
 
    private Entity findTarget() {
@@ -505,9 +505,9 @@ public class TNTAuraModule extends Module {
 
    private boolean isValidTarget(Entity entity) {
       return entity.isAlive()
-         && entity != ClientAccess.cnclientMinecraft.player
+         && entity != ClientAccess.mc().player
          && !entity.isSpectator()
-         && ClientAccess.cnclientMinecraft.player.distanceTo(entity) <= this.rangeSetting.getValue() + 2.0F
+         && ClientAccess.mc().player.distanceTo(entity) <= this.rangeSetting.getValue() + 2.0F
          && (ClientContext.socialRegistry == null || !ClientContext.socialRegistry.isFriendEntity(entity));
    }
 

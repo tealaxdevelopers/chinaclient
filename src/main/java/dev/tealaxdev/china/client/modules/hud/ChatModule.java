@@ -16,7 +16,7 @@ public class ChatModule extends HudWidgetModule {
          return 0.0F;
       }
 
-      Window window = ClientAccess.cnclientMinecraft.getWindow();
+      Window window = ClientAccess.mc().getWindow();
       if (window == null) {
          return 0.0F;
       }
@@ -28,7 +28,7 @@ public class ChatModule extends HudWidgetModule {
    }
 
    private float getChatScale() {
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       OptionInstance chatScale = options.chatScale();
       Double scale = (Double)chatScale.get();
       float value = scale.floatValue();
@@ -53,7 +53,7 @@ public class ChatModule extends HudWidgetModule {
    @Override
    public float[] calculateDimensions() {
       float[] dimensions = new float[2];
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       OptionInstance chatWidth = options.chatWidth();
       Double widthOption = (Double)chatWidth.get();
       float sizeValue = widthOption.floatValue();
@@ -67,7 +67,7 @@ public class ChatModule extends HudWidgetModule {
    }
 
    private float getUnfocusedChatHeight() {
-      Options options = ClientAccess.cnclientMinecraft.options;
+      Options options = ClientAccess.mc().options;
       OptionInstance unfocusedHeight = options.chatHeightUnfocused();
       Double heightOption = (Double)unfocusedHeight.get();
       double roundedHeight = heightOption.floatValue();

@@ -5,10 +5,10 @@ import dev.tealaxdev.china.client.ClientAccess;
 public final class RotationRequestEvent extends CancellableEvent implements ClientAccess {
 
    public float getPlayerPitch() {
-      return ClientAccess.cnclientMinecraft.player.getXRot();
+      return ClientAccess.mc().player.getXRot();
    }
 
    public float getPlayerYaw() {
-      return ClientAccess.cnclientMinecraft.player.getYRot();
+      return ClientAccess.mc().player.getYRot();
    }
 }

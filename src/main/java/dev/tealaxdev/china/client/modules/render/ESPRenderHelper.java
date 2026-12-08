@@ -86,7 +86,7 @@ public class ESPRenderHelper implements ClientAccess {
          }
       }
       if (ownerUuid != null) {
-         ClientLevel ownerLevel = ClientAccess.cnclientMinecraft.level;
+         ClientLevel ownerLevel = ClientAccess.mc().level;
          Player ownerPlayer = ownerLevel != null ? ownerLevel.getPlayerByUUID(ownerUuid) : null;
          if (ownerPlayer != null) {
             String ownerName = ownerPlayer.getGameProfile().name();
@@ -111,7 +111,7 @@ public class ESPRenderHelper implements ClientAccess {
    protected void drawLabel(
       WorldRenderEvent event, String text, Vec3 position, float scale, Color textColor, Color backgroundColor
    ) {
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
       double distanceScale = MathUtils.getDistanceScale(cameraPosition, position, scale);
       if (backgroundColor != null) {
          RenderUtils.INSTANCE.drawWorldRect(
@@ -204,7 +204,7 @@ public class ESPRenderHelper implements ClientAccess {
       if (!RotationManager.isVisible(entity.getBoundingBox().inflate(0.1))) {
          return false;
       }
-      Vec3 cameraPosition = ClientAccess.cnclientMinecraft.gameRenderer.getMainCamera().position();
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
       if (entity instanceof ItemEntity) {
          double itemDistance = entity.position().distanceTo(cameraPosition);
          Integer configuredRange = this.module.rangeSetting.getValue();
@@ -213,7 +213,7 @@ public class ESPRenderHelper implements ClientAccess {
          }
       }
       if (entity instanceof Player && this.module.playersSetting.getValue()
-         && entity != ClientAccess.cnclientMinecraft.player) {
+         && entity != ClientAccess.mc().player) {
          return true;
       }
       if (entity instanceof ItemEntity && this.module.itemDrawSetting.getValue()
@@ -234,7 +234,7 @@ public class ESPRenderHelper implements ClientAccess {
    }
 
    protected Color getBlockEntityColor(BlockEntity blockEntity) {
-      ClientLevel levelSnapshot = ClientAccess.cnclientMinecraft.level;
+      ClientLevel levelSnapshot = ClientAccess.mc().level;
       BlockPos blockPosition = blockEntity.getBlockPos();
       BlockState blockState = levelSnapshot.getBlockState(blockPosition);
       BlockColorRegistry blockColorManager = ClientContext.blockColorRegistry;
@@ -242,7 +242,7 @@ public class ESPRenderHelper implements ClientAccess {
       if (customBlockColor != null) {
          return customBlockColor;
       }
-      ClientLevel mapLevel = ClientAccess.cnclientMinecraft.level;
+      ClientLevel mapLevel = ClientAccess.mc().level;
       BlockPos mapPosition = blockEntity.getBlockPos();
       MapColor stateMapColor = blockState.getMapColor(mapLevel, mapPosition);
       int mapArgb = stateMapColor.calculateARGBColor(Brightness.HIGH);

@@ -159,7 +159,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
                InventoryUtils.swapSlotsWithPickup(
                   slotId,
                   8
-                     - ClientAccess.cnclientMinecraft.player
+                     - ClientAccess.mc().player
                         .getEquipmentSlotForItem(clickedSlot.getItem())
                         .getIndex()
                );
@@ -183,7 +183,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
                   < 4;
                craftingSlotIndex++
             ) {
-               ItemStack craftingStack = ClientAccess.cnclientMinecraft.player
+               ItemStack craftingStack = ClientAccess.mc().player
                   .inventoryMenu
                   .getCraftSlots()
                   .getItems()
@@ -194,14 +194,14 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
                      slotId,
                      0,
                      ClickType.PICKUP,
-                     ClientAccess.cnclientMinecraft.player
+                     ClientAccess.mc().player
                   );
                   this.handleInventoryMouseClick(
                      containerId,
                      craftingSlotIndex + 1,
                      0,
                      ClickType.PICKUP,
-                     ClientAccess.cnclientMinecraft.player
+                     ClientAccess.mc().player
                   );
                   callback.cancel();
                   return;
@@ -219,7 +219,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
                < 4;
             craftingSlotIndex++
          ) {
-            ItemStack craftingStack = ClientAccess.cnclientMinecraft.player
+            ItemStack craftingStack = ClientAccess.mc().player
                .inventoryMenu
                .getCraftSlots()
                .getItems()
@@ -230,14 +230,14 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
                   slotId,
                   0,
                   ContainerInput.PICKUP,
-                  ClientAccess.cnclientMinecraft.player
+                  ClientAccess.mc().player
                );
                this.handleContainerInput(
                   containerId,
                   craftingSlotIndex + 1,
                   0,
                   ContainerInput.PICKUP,
-                  ClientAccess.cnclientMinecraft.player
+                  ClientAccess.mc().player
                );
                callback.cancel();
                return;
@@ -260,7 +260,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
          callback.cancel();
       } else {
          hand = NoInteractModule.selectUsableHand();
-         ItemStack heldStack = ClientAccess.cnclientMinecraft.player
+         ItemStack heldStack = ClientAccess.mc().player
             .getItemInHand(
                NoInteractModule.selectUsableHand()
             );
@@ -291,8 +291,8 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
                callback.cancel();
             }
 
-            ClientAccess.cnclientMinecraft.gameMode
-               .useItem(ClientAccess.cnclientMinecraft.player, hand);
+            ClientAccess.mc().gameMode
+               .useItem(ClientAccess.mc().player, hand);
          }
       }
    }
@@ -384,7 +384,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
       if (cnclient$MultiPlayerGameModeInteractionMixin$getAutoClickerModule().shouldProtectFriend(
 //#endif
             attackedEntity)
-         && actingPlayer == ClientAccess.cnclientMinecraft.player) {
+         && actingPlayer == ClientAccess.mc().player) {
          callback.cancel();
       }
    }
@@ -474,14 +474,14 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
       if (cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()) {
 //#endif
          if (blockState.getDestroyProgress(
-                  ClientAccess.cnclientMinecraft.player,
-                  ClientAccess.cnclientMinecraft.player.level(),
+                  ClientAccess.mc().player,
+                  ClientAccess.mc().player.level(),
                   blockPos
                )
                >= damageThreshold
             && !blockState.isAir()) {
             this.startPrediction(
-               ClientAccess.cnclientMinecraft.level,
+               ClientAccess.mc().level,
                sequence -> new ServerboundPlayerActionPacket(Action.STOP_DESTROY_BLOCK, blockPos, face, sequence)
             );
 //#if MC_1_21_11
@@ -490,7 +490,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
             if (cnclient$MultiPlayerGameModeInteractionMixin$getAntiCheatModule().is2b2tEnabled()) {
 //#endif
                this.startPrediction(
-                  ClientAccess.cnclientMinecraft.level,
+                  ClientAccess.mc().level,
                   sequence -> new ServerboundPlayerActionPacket(Action.ABORT_DESTROY_BLOCK, blockPos, face, sequence)
                );
             }

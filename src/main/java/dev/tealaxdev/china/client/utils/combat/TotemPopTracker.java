@@ -42,7 +42,7 @@ public final class TotemPopTracker implements ClientAccess {
       if (this.isWorldUnavailable()) {
          return;
       }
-      Iterator players = ClientAccess.cnclientMinecraft.level.players().iterator();
+      Iterator players = ClientAccess.mc().level.players().iterator();
 
       while (players.hasNext()) {
          Player player = (Player)players.next();
@@ -99,7 +99,7 @@ public final class TotemPopTracker implements ClientAccess {
             byte eventId = entityEventPacket.getEventId();
 
             if (eventId == 35) {
-               if (entityEventPacket.getEntity(ClientAccess.cnclientMinecraft.level) instanceof Player player) {
+               if (entityEventPacket.getEntity(ClientAccess.mc().level) instanceof Player player) {
                   String playerName = player.getGameProfile().name();
                   Map counts = this.popCounts;
                   BiFunction<String, Integer, Integer> incrementCount =
@@ -129,9 +129,9 @@ public final class TotemPopTracker implements ClientAccess {
 
             while (removedProfiles.hasNext()) {
                UUID removedId = (UUID)removedProfiles.next();
-               ClientPacketListener listener = ClientAccess.cnclientMinecraft.player == null
+               ClientPacketListener listener = ClientAccess.mc().player == null
                   ? null
-                  : ClientAccess.cnclientMinecraft.player.connection;
+                  : ClientAccess.mc().player.connection;
                if (listener == null) {
                   continue;
                }

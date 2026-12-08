@@ -196,7 +196,7 @@ public class SnakeGameComponent extends GridGameComponent {
 
    @Override
    protected int getTickDelayMillis() {
-      return GLFW.glfwGetKey(ClientAccess.cnclientMinecraft.getWindow().handle(), GLFW.GLFW_KEY_SPACE) == GLFW.GLFW_PRESS
+      return GLFW.glfwGetKey(ClientAccess.mc().getWindow().handle(), GLFW.GLFW_KEY_SPACE) == GLFW.GLFW_PRESS
          ? 200 : 500;
    }
 

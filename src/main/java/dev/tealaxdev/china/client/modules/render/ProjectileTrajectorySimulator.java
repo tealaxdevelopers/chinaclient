@@ -89,7 +89,7 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
       if (!(entity instanceof Projectile projectile)) return false;
       Vec3 movement = entity.getDeltaMovement();
       if (movement.lengthSqr() < 1.0e-10D || !finite(movement)) return false;
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null || !level.noCollision(entity, entity.getBoundingBox().deflate(1.0e-4D))) return false;
       Vec3 start = entity.getPosition((float)partialTick);
       this.position.set(start.x, start.y, start.z);
@@ -165,7 +165,7 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
       this.velocity.set(directionX, directionY, directionZ).normalize().mul(speed);
       if (addEntityVelocity) {
          Vec3 movement = entity.getDeltaMovement();
-         if (movement != null && entity == ClientAccess.cnclientMinecraft.player) {
+         if (movement != null && entity == ClientAccess.mc().player) {
             Vec3 previous = module.getPreviousPlayerVelocity();
             movement = new Vec3(Mth.lerp(partialTick, previous.x, movement.x),
                Mth.lerp(partialTick, previous.y, movement.y), Mth.lerp(partialTick, previous.z, movement.z));
@@ -191,7 +191,7 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
          if (configuredBow) {
             if (!(entity instanceof LivingEntity shooter)) return false;
             double currentPower = BowItem.getPowerForTime(shooter.getTicksUsingItem());
-            double previousPower = entity == ClientAccess.cnclientMinecraft.player ? module.getPreviousBowPower() : currentPower;
+            double previousPower = entity == ClientAccess.mc().player ? module.getPreviousBowPower() : currentPower;
             double bowPower = Mth.lerp(partialTick, previousPower, currentPower);
             if (bowPower <= 0.0D) {
                bowPower = autoBowModule.isToggled() ? BowItem.getPowerForTime(autoBowModule.getReleaseTicks()) : 1.0D;
@@ -304,7 +304,7 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
       if (!Double.isFinite(this.position.x) || !Double.isFinite(this.position.y) || !Double.isFinite(this.position.z)) {
          return SIMULATION_LIMIT;
       }
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       if (level == null || this.position.y < level.getMinY()) return SIMULATION_LIMIT;
       int chunkX = Mth.floor(this.position.x) >> 4;
       int chunkZ = Mth.floor(this.position.z) >> 4;
@@ -317,7 +317,7 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
    }
 
    private HitResult findCollision() {
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       BlockHitResult blockHit = level.clip(new ClipContext(this.segmentStart, this.segmentEnd, Block.COLLIDER,
          this.waterDrag == 0.0D ? Fluid.ANY : Fluid.NONE, this.sourceEntity));
       Vec3 end = blockHit.getType() == Type.MISS ? this.segmentEnd : blockHit.getLocation();
@@ -331,7 +331,7 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
 
    private boolean isInWater() {
       this.fluidPosition.set(this.position.x, this.position.y, this.position.z);
-      ClientLevel level = ClientAccess.cnclientMinecraft.level;
+      ClientLevel level = ClientAccess.mc().level;
       // The level can be null while switching worlds or during logout; the
       // simulation must simply stop instead of throwing on every tick.
       if (level == null) {

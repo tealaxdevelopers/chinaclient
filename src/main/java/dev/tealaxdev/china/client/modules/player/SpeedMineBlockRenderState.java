@@ -46,8 +46,8 @@ public class SpeedMineBlockRenderState implements ClientAccess {
       boolean instantRebreak = getSpeedMine().rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT;
       if (this.isEmpty() && !(instantRebreak && getSpeedMine().airSetting.getValue())
             && !getSpeedMine().fadeSetting.getValue()) return;
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(this.blockPos);
-      VoxelShape shape = state.getShape(ClientAccess.cnclientMinecraft.level, this.blockPos);
+      BlockState state = ClientAccess.mc().level.getBlockState(this.blockPos);
+      VoxelShape shape = state.getShape(ClientAccess.mc().level, this.blockPos);
       if (!shape.isEmpty()) this.renderBounds = shape.bounds();
       float partialTick = RenderUtils.getPartialTick();
       float currentProgress = this.progress;
@@ -118,8 +118,8 @@ public class SpeedMineBlockRenderState implements ClientAccess {
    }
 
    private boolean isEmpty() {
-      BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(this.blockPos);
-      VoxelShape shape = state.getShape(ClientAccess.cnclientMinecraft.level, this.blockPos);
+      BlockState state = ClientAccess.mc().level.getBlockState(this.blockPos);
+      VoxelShape shape = state.getShape(ClientAccess.mc().level, this.blockPos);
       return shape.isEmpty() || !WorldUtils.canMineBlock(this.blockPos);
    }
 

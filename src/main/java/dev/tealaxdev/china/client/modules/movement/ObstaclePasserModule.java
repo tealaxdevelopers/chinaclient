@@ -51,10 +51,10 @@ public final class ObstaclePasserModule extends Module {
    private ObstacleAlignmentDirection alignmentDirection;
 
    private boolean hasNearbyCollision() {
-      AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox();
+      AABB bounds = ClientAccess.mc().player.getBoundingBox();
       double horizontalInflation = BoundingBoxUtils.blockCornerInset;
       bounds = bounds.inflate(horizontalInflation, 0.0, horizontalInflation);
-      return !ClientAccess.cnclientMinecraft.level.noBlockCollision(ClientAccess.cnclientMinecraft.player, bounds);
+      return !ClientAccess.mc().level.noBlockCollision(ClientAccess.mc().player, bounds);
    }
 
    private boolean shouldAdjustBounceYaw() {
@@ -84,7 +84,7 @@ public final class ObstaclePasserModule extends Module {
          * MathConstants.NINETY_DEGREES;
       float scanYaw = roundedYaw + MathConstants.NINETY_DEGREES;
       Vec3 direction = Vec3.directionFromRotation(0.0F, scanYaw);
-      BlockPos playerPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
+      BlockPos playerPosition = ClientAccess.mc().player.blockPosition();
       double directionX = direction.x;
       double offsetX = Math.ceil(directionX);
       double directionZ = direction.z;
@@ -118,7 +118,7 @@ public final class ObstaclePasserModule extends Module {
    }
 
    private void captureTravelYaw() {
-      float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+      float playerYaw = ClientAccess.mc().player.getYRot();
 
       float yawSteps = (playerYaw + 1.0F)
          / MathConstants.FORTY_FIVE_DEGREES;
@@ -127,8 +127,8 @@ public final class ObstaclePasserModule extends Module {
    }
 
    private boolean canUseLoadedChunks() {
-      ClientChunkCache chunkSource = ClientAccess.cnclientMinecraft.level.getChunkSource();
-      ChunkPos capturedChunk = ClientAccess.cnclientMinecraft.player.chunkPosition();
+      ClientChunkCache chunkSource = ClientAccess.mc().level.getChunkSource();
+      ChunkPos capturedChunk = ClientAccess.mc().player.chunkPosition();
 
       if (!ChunkPos.rangeClosed(capturedChunk, 2).allMatch(chunk -> {
 //#if MC_1_21_11
@@ -161,7 +161,7 @@ public final class ObstaclePasserModule extends Module {
          BlockPos activeTarget = ClientContext.baritoneBridge.getGoalPosition();
          if (activeTarget != null) {
             Vec3 targetCenter = activeTarget.getBottomCenter();
-            Vec3 yawOrigin = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 yawOrigin = ClientAccess.mc().player.position();
             float targetYaw = RotationManager.calculateRotations(yawOrigin, targetCenter)[0];
             float currentTravelYaw = this.getTravelYaw();
             float yawDifference = Mth.degreesDifferenceAbs(targetYaw, currentTravelYaw);
@@ -170,7 +170,7 @@ public final class ObstaclePasserModule extends Module {
                return;
             }
 
-            Vec3 rangeOrigin = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 rangeOrigin = ClientAccess.mc().player.position();
             float targetDistance = Vec3Utils.horizontalDistance(rangeOrigin, targetCenter);
             int maximumTravel = this.maxTravelSetting.getValue();
             if (targetDistance > maximumTravel + 2) {
@@ -178,7 +178,7 @@ public final class ObstaclePasserModule extends Module {
                return;
             }
 
-            Vec3 arrivalOrigin = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 arrivalOrigin = ClientAccess.mc().player.position();
             float arrivalDistance = Vec3Utils.horizontalDistance(arrivalOrigin, targetCenter);
             if (arrivalDistance <= 1.0F) {
                ClientContext.baritoneBridge.cancelPathing();
@@ -230,7 +230,7 @@ public final class ObstaclePasserModule extends Module {
          Vec3 anchorCenter = this.anchorPosition.getBottomCenter();
          float projectionYaw = this.getTravelYaw();
          Vec3 horizontalDirection = this.createHorizontalDirection(projectionYaw);
-         Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+         Vec3 playerPosition = ClientAccess.mc().player.position();
          double anchorDistance = this.horizontalDistance(anchorCenter, playerPosition);
          Vec3 projectionOffset = horizontalDirection.scale(anchorDistance);
          BlockPos projectedPosition = BlockPos.containing((Position)anchorCenter.add(projectionOffset));
@@ -238,7 +238,7 @@ public final class ObstaclePasserModule extends Module {
          double projectedDistance = this.horizontalDistance(playerPosition, projectedDistanceTarget);
 
          if (projectedDistance > 32.0D) {
-            this.anchorPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
+            this.anchorPosition = ClientAccess.mc().player.blockPosition();
             this.captureTravelYaw();
             return;
          }
@@ -272,7 +272,7 @@ public final class ObstaclePasserModule extends Module {
          return false;
       }
 
-      boolean startPass = ClientAccess.cnclientMinecraft.player.horizontalCollision;
+      boolean startPass = ClientAccess.mc().player.horizontalCollision;
 
       if (this.shouldAdjustBounceYaw()) {
          double trackedMotion = ClientContext.movementSpeedTracker.getDisplaySpeed();
@@ -288,7 +288,7 @@ public final class ObstaclePasserModule extends Module {
                int movementState = ClientContext.playerStateTracker.getGroundedTicks();
 
                if (movementState > 3) {
-                  if (ClientAccess.cnclientMinecraft.player.onGround()) {
+                  if (ClientAccess.mc().player.onGround()) {
                      if (elytraFly.isToggled()) {
                         return true;
                      }
@@ -323,7 +323,7 @@ public final class ObstaclePasserModule extends Module {
          this.pathWasActive = false;
          this.alignmentDirection = null;
          this.passCooldownTicks = 0;
-         this.anchorPosition = ClientAccess.cnclientMinecraft.player.blockPosition();
+         this.anchorPosition = ClientAccess.mc().player.blockPosition();
          this.correctionWindow.clear();
 
          this.captureTravelYaw();
@@ -398,7 +398,7 @@ public final class ObstaclePasserModule extends Module {
       if (!this.isPathActive()) {
          flightInput: {
             if (!this.isElytraPassActive()) {
-               if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
+               if (ClientAccess.mc().player.isFallFlying()) {
                   break flightInput;
                }
 
@@ -425,12 +425,12 @@ public final class ObstaclePasserModule extends Module {
             }
          }
 
-         ClientAccess.cnclientMinecraft.player.setYRot(yaw);
+         ClientAccess.mc().player.setYRot(yaw);
       }
    }
 
    private Vec3 createHorizontalDirection(float yaw) {
-      Vec3 direction = ClientAccess.cnclientMinecraft.player.calculateViewVector(0.0F, yaw);
+      Vec3 direction = ClientAccess.mc().player.calculateViewVector(0.0F, yaw);
       double directionX = direction.x;
       double absoluteX = Math.abs(directionX);
 

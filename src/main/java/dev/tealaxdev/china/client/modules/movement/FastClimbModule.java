@@ -34,16 +34,16 @@ public class FastClimbModule extends Module {
    }
 
    private boolean isClimbableAtPlayer(BlockPos position) {
-      return ClientAccess.cnclientMinecraft.level.getBlockState(position).is(BlockTags.CLIMBABLE)
-         && BlockPos.containing(ClientAccess.cnclientMinecraft.player.position()).equals(position);
+      return ClientAccess.mc().level.getBlockState(position).is(BlockTags.CLIMBABLE)
+         && BlockPos.containing(ClientAccess.mc().player.position()).equals(position);
    }
 
    private void updateGroundedClimbable() {
-      if (!ClientAccess.cnclientMinecraft.player.onGround()) {
+      if (!ClientAccess.mc().player.onGround()) {
          return;
       }
       boolean foundClimbable = false;
-      AABB bounds = ClientAccess.cnclientMinecraft.player.getBoundingBox().inflate(0.1D);
+      AABB bounds = ClientAccess.mc().player.getBoundingBox().inflate(0.1D);
       for (BlockPos position : BlockPos.betweenClosed(bounds)) {
          if (this.isClimbableAtPlayer(position)) {
             foundClimbable = true;
@@ -67,7 +67,7 @@ public class FastClimbModule extends Module {
       if (!this.canFastClimb()) {
          return;
       }
-      AABB scanBounds = ClientAccess.cnclientMinecraft.player.getBoundingBox().inflate(0.1D);
+      AABB scanBounds = ClientAccess.mc().player.getBoundingBox().inflate(0.1D);
       BlockPos.betweenClosedStream(scanBounds)
          .map(BlockPos::immutable)
          .filter(this::isClimbableAtPlayer)

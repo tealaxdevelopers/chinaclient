@@ -15,7 +15,6 @@ import org.slf4j.LoggerFactory;
 
 public interface ClientAccess {
    Logger logger = LoggerFactory.getLogger(CNClient.NAME);
-   Minecraft cnclientMinecraft = Minecraft.getInstance();
    Gson gson = new GsonBuilder()
       .registerTypeAdapter(Item.class, new ItemRegistryJsonAdapter.ItemAdapter())
       .registerTypeAdapter(BlockItem.class, new ItemRegistryJsonAdapter.BlockItemAdapter())
@@ -28,9 +27,13 @@ public interface ClientAccess {
       return thread;
    });
 
+   static Minecraft mc() {
+      return Minecraft.getInstance();
+   }
+
    default boolean isWorldUnavailable() {
-      return ClientAccess.cnclientMinecraft.player == null
-         || ClientAccess.cnclientMinecraft.level == null;
+      return Minecraft.getInstance().player == null
+         || Minecraft.getInstance().level == null;
    }
 
 
@@ -39,7 +42,7 @@ public interface ClientAccess {
    }
 
    static boolean isLocalPlayer(Object candidate) {
-      return ClientAccess.cnclientMinecraft.player == candidate;
+      return Minecraft.getInstance().player == candidate;
    }
 
 }
