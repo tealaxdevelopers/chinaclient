@@ -140,7 +140,7 @@ public final class MultiversionTool {
       {"renderWithTooltipAndSubtitles", "renderWithTooltip"},
       {"debugEntries.isOverlayVisible()", "getDebugOverlay().showDebugScreen()"},
       {"this.minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE)", "this.minecraft.level.disconnect(net.minecraft.network.chat.Component.literal(\"Quit\"))"},
-      {"player.raycastHitResult(partialTick, cameraEntity)", "ClientAccess.cnclientMinecraft.hitResult"},
+      {"player.raycastHitResult(partialTick, cameraEntity)", "ClientAccess.mc().hitResult"},
       {"ItemTags.SPEARS", "ItemTags.SWORDS"},
       {"playingSound.getIdentifier()", "playingSound.getLocation()"},
       {"Blocks.IRON_CHAIN", "Blocks.CHAIN"},
