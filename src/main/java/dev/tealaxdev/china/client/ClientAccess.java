@@ -32,8 +32,10 @@ public interface ClientAccess {
    }
 
    default boolean isWorldUnavailable() {
-      return Minecraft.getInstance().player == null
-         || Minecraft.getInstance().level == null;
+      Minecraft minecraft = Minecraft.getInstance();
+      return minecraft == null
+         || minecraft.player == null
+         || minecraft.level == null;
    }
 
 
@@ -42,7 +44,8 @@ public interface ClientAccess {
    }
 
    static boolean isLocalPlayer(Object candidate) {
-      return Minecraft.getInstance().player == candidate;
+      Minecraft minecraft = Minecraft.getInstance();
+      return minecraft != null && minecraft.player != null && minecraft.player == candidate;
    }
 
 }
