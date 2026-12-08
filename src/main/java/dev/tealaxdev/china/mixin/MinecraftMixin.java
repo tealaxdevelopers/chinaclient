@@ -66,7 +66,22 @@ public class MinecraftMixin {
     * before vanilla assigns Minecraft.instance. ClientAccess caches
     * Minecraft.getInstance() in a static final, so publish the instance first.
     */
-   @Inject(method = "<init>", at = @At("HEAD"))
+   @Inject(
+      method = "<init>",
+//#if MC_26_1_2
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/util/thread/ReentrantBlockableEventLoop;<init>(Ljava/lang/String;Z)V",
+         shift = Shift.AFTER
+      )
+//#else
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/util/thread/ReentrantBlockableEventLoop;<init>(Ljava/lang/String;)V",
+         shift = Shift.AFTER
+      )
+//#endif
+   )
    private void cnclient$publishInstance(CallbackInfo ci) {
       MinecraftAccessor.cnclient$setInstance((Minecraft) (Object) this);
    }
