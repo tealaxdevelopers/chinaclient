@@ -18,6 +18,9 @@ import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
+//#if MC_26_1_2
+import dev.tealaxdev.china.client.render.GuiDeferredDraws;
+//#endif
 import dev.tealaxdev.china.client.modules.combat.NoHitDelayModule;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import dev.tealaxdev.china.client.modules.client.UIModule;
@@ -111,11 +114,26 @@ public class MinecraftMixin {
       }
    }
 
+   @Unique
+   private void cnclient$clearDeferredGuiDraws() {
+      //#if MC_26_1_2
+      GuiDeferredDraws.clear();
+      GuiDeferredDraws.deferEnabled = false;
+      //#endif
+   }
+
    @Inject(method = "destroy", at = @At("HEAD"))
    public void saveConfigurationOnDestroy(CallbackInfo callback) {
-      if (!shutdownSaveStarted
-         && ClientContext.configurationManager != null) {
-         shutdownSaveStarted = true;
+      if (shutdownSaveStarted || ClientContext.configurationManager == null) {
+         return;
+      }
+      shutdownSaveStarted = true;
+      // Deferred GUI draws still hold meshes for the frame being torn down;
+      // release them while the render device is alive.
+      this.cnclient$clearDeferredGuiDraws();
+      // A failure while disabling or saving must never turn a clean exit into
+      // a crash report.
+      try {
          // MixinModuleBindings starts out null and is filled in during
          // initializeClient(); a shutdown before that point must not NPE.
          if (uiModule != null) {
@@ -123,6 +141,8 @@ public class MinecraftMixin {
          }
          ClientContext.configurationManager
             .save();
+      } catch (RuntimeException | LinkageError shutdownFailure) {
+         ClientAccess.logger.warn("Could not finish client shutdown cleanly", shutdownFailure);
       }
    }
 
@@ -142,6 +162,9 @@ public class MinecraftMixin {
       Screen screen, boolean ignoredDisconnectFlag1, boolean ignoredDisconnectFlag2, CallbackInfo callback
    ) {
 //#endif
+      // Deferred draws queued for the world being left reference render
+      // targets that the disconnect closes.
+      this.cnclient$clearDeferredGuiDraws();
       MinecraftDisconnectEvent event = new MinecraftDisconnectEvent();
       ClientAccess.eventBus
          .post(event);

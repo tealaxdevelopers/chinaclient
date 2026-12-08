@@ -144,6 +144,26 @@ public class ReplenishModule extends Module {
       return true;
    }
 
+   /**
+    * Whether an empty hotbar slot should be refilled from the remembered
+    * stack. Max-stack-1 items are always eligible; a renamed stackable item
+    * only when its last count was below Threshold, the same rule
+    * replenishStack applies, instead of refilling it regardless of Threshold.
+    */
+   private boolean shouldRestore(RememberedStack remembered) {
+      if (remembered.item() == Items.AIR) {
+         return false;
+      }
+      if (remembered.item().getDefaultMaxStackSize() == 1) {
+         return true;
+      }
+      if (!this.renamedSetting.getValue() || !remembered.customNamePresent()) {
+         return false;
+      }
+      float threshold = (this.thresholdSetting.getValue()).floatValue() / 64.0F;
+      return (float)remembered.count() / remembered.item().getDefaultMaxStackSize() < threshold;
+   }
+
    private boolean areOtherScannedSlotsOccupied(int excludedSlot) {
       Inventory inventory = ClientAccess.cnclientMinecraft.player.getInventory();
       for (int slot = 0; slot < 9; slot++) {
@@ -165,11 +185,14 @@ public class ReplenishModule extends Module {
       for (int slot = 0; slot < 9; slot++) {
          ItemStack stack = player.getInventory().getItem(slot);
          RememberedStack remembered = this.rememberedHotbar.get(slot);
-         boolean restore = this.unstackableSetting.getValue()
-            && (remembered.item().getDefaultMaxStackSize() == 1 || this.renamedSetting.getValue() && remembered.customNamePresent());
-         if (restore && stack.isEmpty() && remembered.item() != Items.AIR && !containerOpen && this.restoreMissingItem(remembered.item(), slot)) {
-            this.replenishTimer.reset();
-            return;
+         if (this.unstackableSetting.getValue() && stack.isEmpty() && this.shouldRestore(remembered)) {
+            if (!containerOpen && this.restoreMissingItem(remembered.item(), slot)) {
+               this.replenishTimer.reset();
+               return;
+            }
+            // Keep the entry: the restore can succeed later, and Threshold
+            // still has to be checked against the last non-empty count.
+            continue;
          }
          this.rememberedHotbar.set(slot, RememberedStack.from(stack));
       }
@@ -285,14 +308,15 @@ public class ReplenishModule extends Module {
 
    private record RememberedStack(
       Item item,
-      boolean customNamePresent
+      boolean customNamePresent,
+      int count
    ) {
-      public static final ReplenishModule.RememberedStack EMPTY = new ReplenishModule.RememberedStack(Items.AIR, false);
+      public static final ReplenishModule.RememberedStack EMPTY = new ReplenishModule.RememberedStack(Items.AIR, false, 0);
 
       public static ReplenishModule.RememberedStack from(
          ItemStack stack
       ) {
-         return new RememberedStack(stack.getItem(), stack.has(DataComponents.CUSTOM_NAME));
+         return new RememberedStack(stack.getItem(), stack.has(DataComponents.CUSTOM_NAME), stack.getCount());
       }
 
    }

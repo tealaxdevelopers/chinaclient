@@ -60,7 +60,8 @@ public class IndicatorModule extends HudWidgetModule {
       this.vanillaSetting = this.add(new BooleanSetting("Vanilla", false,
          ignored -> this.renderSetting.getValue() == RenderMode.PROGRESSBAR));
       this.widthSetting = this.add(new NumberSetting<>("Width", 32.0F, 16.0F, 48.0F,
-         ignored -> this.renderSetting.getValue() == RenderMode.PROGRESSBAR));
+         ignored -> this.renderSetting.getValue() == RenderMode.PROGRESSBAR
+            || this.renderSetting.getValue() == RenderMode.OUTLINE));
       this.prefixSetting = this.add(new BooleanSetting("Prefix", true,
          ignored -> this.renderSetting.getValue() == RenderMode.TEXT));
       this.hideSetting = this.add(new BooleanSetting("Hide", false));
@@ -141,6 +142,9 @@ public class IndicatorModule extends HudWidgetModule {
       if (this.renderSetting.getValue() == RenderMode.TEXT) {
          return FontRenderer.INSTANCE.getHeight();
       }
+      if (this.renderSetting.getValue() == RenderMode.OUTLINE) {
+         return 4.0F;
+      }
       return this.vanillaSetting.getValue() ? 5.0F : 3.0F;
    }
 
@@ -191,6 +195,8 @@ public class IndicatorModule extends HudWidgetModule {
                FontRenderer.INSTANCE.drawWithShadow(poses,
                   data.formatText(this.prefixSetting.getValue()), x, y,
                   ColorUtils.withAlpha(this.getHudColor(y), opacity));
+            } else if (this.renderSetting.getValue() == RenderMode.OUTLINE) {
+               this.renderOutlineBar(poses, data.progress(), x, y, opacity);
             } else {
                this.renderBar(poses, mode, data.progress(), x, y, opacity);
             }
@@ -228,6 +234,16 @@ public class IndicatorModule extends HudWidgetModule {
          ColorUtils.darken(fill, 0.83F).hashCode(), fill.hashCode());
    }
 
+   private void renderOutlineBar(PoseStack poses, float progress, float x, float y, float opacity) {
+      float width = this.widthSetting.getValue();
+      float clamped = Mth.clamp(progress, 0.0F, 1.0F);
+      Color base = ColorUtils.withAlpha(this.getHudColor(y + 9.0F), opacity);
+      GuiDrawUtils.drawRectOutline(poses, x, y, x + width + 0.5F, y + 4.0F, base);
+      float fillWidth = Math.max((width - 0.5F) * clamped, 0.0F);
+      GuiDrawUtils.fillRect(poses, x + 0.5F, y + 0.5F, x + 0.5F + fillWidth, y + 3.5F,
+         ColorUtils.withAlpha(base, 0.5F * opacity));
+   }
+
    @EventHandler
    public void onLivingEntityAddEffectEvent(LivingEntityAddEffectEvent event) {
       MobEffectInstance incoming = event.getEffect();
@@ -242,7 +258,7 @@ public class IndicatorModule extends HudWidgetModule {
    }
 
    public enum RenderMode implements NamedEntry {
-      TEXT("Text"), PROGRESSBAR("ProgressBar");
+      TEXT("Text"), PROGRESSBAR("ProgressBar"), OUTLINE("Outline");
       private final String name;
       RenderMode(String name) { this.name = name; }
       @Override public String getName() { return this.name; }

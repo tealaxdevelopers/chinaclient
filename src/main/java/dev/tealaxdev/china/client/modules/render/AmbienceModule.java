@@ -61,6 +61,7 @@ public class AmbienceModule extends Module {
    private AmbienceModule.BrightnessChoice previousBrightness;
    private double savedGamma;
    private boolean weatherOverrideSuppressed;
+   private float weatherOpacityMultiplier = 1.0F;
    private ServerTimeSnapshot serverTimeSnapshot;
 
    @Override
@@ -97,6 +98,7 @@ public class AmbienceModule extends Module {
 
    @Override
    public void onToggle() {
+      this.refreshWeatherOpacity();
       if (ClientAccess.cnclientMinecraft.levelRenderer != null) {
          Setting<BrightnessChoice> brightnessOption = this.brightnessSetting;
          if (brightnessOption.getValue() == AmbienceModule.BrightnessChoice.SCREEN) {
@@ -228,8 +230,25 @@ public class AmbienceModule extends Module {
       return this.weatherOverrideSuppressed;
    }
 
+   /**
+    * Precomputed weather opacity multiplier. The weather renderer asks for
+    * this for every rain column, so the setting lookups are done once per
+    * tick instead of in the hot path.
+    */
+   public float getWeatherOpacityMultiplier() {
+      return this.weatherOpacityMultiplier;
+   }
+
+   private void refreshWeatherOpacity() {
+      boolean active = this.isToggled()
+         && this.worldWeatherSetting != null && this.worldWeatherSetting.getValue()
+         && this.opacitySetting != null;
+      this.weatherOpacityMultiplier = active ? this.opacitySetting.getValue() / 100.0F : 1.0F;
+   }
+
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      this.refreshWeatherOpacity();
       if (this.isWorldUnavailable()) {
          return;
       }
@@ -402,6 +421,8 @@ public class AmbienceModule extends Module {
       Predicate<Object> alwaysVisibility = ignored -> (this.weatherSetting.getValue()).supportsPrecipitation();
       this.weatherAlwaysSetting = this.add(new BooleanSetting("Always", false, alwaysVisibility).dependsOn(this.worldWeatherSetting));
       this.opacitySetting = this.add(new NumberSetting<>("Opacity", 100, 0, 100).withUnit("%").dependsOn(this.worldWeatherSetting));
+      this.worldWeatherSetting.setChangeCallback(this::refreshWeatherOpacity);
+      this.opacitySetting.setChangeCallback(this::refreshWeatherOpacity);
       this.fieldDepthSetting = this.add(new BooleanSetting("FieldDepth", false).markVisibilityDependency());
       this.strengthSetting = this.add(new NumberSetting<>("Strength", 10.0F, 1.0F, 20.0F).dependsOn(this.fieldDepthSetting));
       Setting<BrightnessChoice> brightnessForCallback = this.brightnessSetting;

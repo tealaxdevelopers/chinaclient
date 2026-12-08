@@ -38,6 +38,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 
 public class InventoryModule extends HudWidgetModule {
@@ -88,7 +89,7 @@ public class InventoryModule extends HudWidgetModule {
    }
 
    private Collection getSelectedItemTotals() {
-      HashMap itemCounts = new HashMap();
+      HashMap itemStacks = new HashMap();
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       if (player == null) {
          return new ArrayList<>();
@@ -97,27 +98,34 @@ public class InventoryModule extends HudWidgetModule {
 
       while (stacks.hasNext()) {
          ItemStack stack = (ItemStack)stacks.next();
-         Item item = stack.getItem();
          if (!stack.isEmpty()) {
             Setting<ListFilterMode> selectionOption = this.selectionSetting;
             ListFilterMode selectionMode = selectionOption.getValue();
             Setting<Set<Item>> itemsOption = this.itemsSetting;
-            if (ListFilterMode.matches(selectionMode, item, itemsOption)) {
-               byte zeroCount = 0;
-               Integer previousCount = (Integer)itemCounts.getOrDefault(item, Integer.valueOf(zeroCount));
-               int previousCountValue = previousCount;
-               int totalCount = previousCountValue + stack.getCount();
-               itemCounts.put(item, totalCount);
+            if (ListFilterMode.matches(selectionMode, stack.getItem(), itemsOption)) {
+               // Potions and tipped arrows share one item but differ by
+               // components; keying them by item alone merged every variant
+               // into the first one and rendered the wrong icon/color.
+               Object key = usesVariantKey(stack) ? stack.copyWithCount(1) : stack.getItem();
+               ItemStack total = (ItemStack)itemStacks.get(key);
+               if (total == null) {
+                  itemStacks.put(key, stack.copyWithCount(stack.getCount()));
+               } else {
+                  total.setCount(total.getCount() + stack.getCount());
+               }
             }
          }
       }
 
-      return itemCounts.entrySet().stream().map((Function<Entry, ItemStack>)entry -> {
-         return new ItemStack((ItemLike)entry.getKey(), (Integer)entry.getValue());
-      }).sorted(Comparator.comparing((Function<ItemStack, String>)stack -> {
-         Item item = stack.getItem();
-         return item.getDescriptionId();
+      return itemStacks.values().stream().sorted(Comparator.comparing((Function<ItemStack, String>)stack -> {
+         return stack.getItem().getDescriptionId();
       })).toList();
+   }
+
+   private static boolean usesVariantKey(ItemStack stack) {
+      Item item = stack.getItem();
+      return item == Items.POTION || item == Items.SPLASH_POTION || item == Items.LINGERING_POTION
+         || item == Items.TIPPED_ARROW;
    }
 
    private String formatStackCount(ItemStack stack) {

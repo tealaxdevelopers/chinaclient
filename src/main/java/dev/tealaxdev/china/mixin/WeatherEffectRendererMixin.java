@@ -31,23 +31,16 @@ public class WeatherEffectRendererMixin implements ClientAccess {
    @ModifyExpressionValue(method = "renderInstances", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;white(F)I"))
    private int cnclient$applyWeatherOpacity(int originalColor) {
 //#if MC_1_21_11
-      if (ambienceModule.isToggled()
-         && ambienceModule.worldWeatherSetting.getValue()) {
-         float opacityMultiplier = (ambienceModule.opacitySetting.getValue())
-               .intValue()
-            / 100.0F;
+      float opacityMultiplier = ambienceModule.getWeatherOpacityMultiplier();
 //#else
       AmbienceModule ambience = getAmbience();
-      if (ambience != null
-         && ambience.isToggled()
-         && ambience.worldWeatherSetting.getValue()) {
-         float opacityMultiplier = (ambience.opacitySetting.getValue()).intValue() / 100.0F;
+      float opacityMultiplier = ambience == null ? 1.0F : ambience.getWeatherOpacityMultiplier();
 //#endif
-         int adjustedAlpha = (int)(ARGB.alpha(originalColor) * opacityMultiplier) & 0xFF;
-         return adjustedAlpha << 24 | originalColor & 0xFFFFFF;
-      } else {
+      if (opacityMultiplier >= 1.0F) {
          return originalColor;
       }
+      int adjustedAlpha = (int)(ARGB.alpha(originalColor) * opacityMultiplier) & 0xFF;
+      return adjustedAlpha << 24 | originalColor & 0xFFFFFF;
    }
 
    @ModifyExpressionValue(

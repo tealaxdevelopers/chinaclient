@@ -441,6 +441,7 @@ public class AutoCrystalModule extends Module {
          .lowerHitbox(this.lowerHitBoxSetting.getValue() || crystalPvpCC)
 //#endif
          .expandMovingPlayers(!RotationManager.isMovementSyncEnabled() && !this.shouldIgnoreMiningBlock())
+         .ignoreSelf(this.forceSuicideSetting.getValue())
          .ignoreBaseBlock(this.basePlaceSetting.getValue() && this.canRetryBasePlacement())
 //#if MC_1_21_11
          .ignoreYoungItems(ignoreMiningBlock);
@@ -1604,6 +1605,18 @@ public class AutoCrystalModule extends Module {
       return !delayTimerSnapshot.hasElapsed(((long)(50.0F * delay)));
    }
 
+   /**
+    * ForceSuicide should not strip armor when there is no crystal left to
+    * detonate anyway.
+    */
+   private boolean hasCrystalForSuicide() {
+      Item crystalItem = Items.END_CRYSTAL;
+      if (ClientAccess.cnclientMinecraft.player.getOffhandItem().is(crystalItem)) {
+         return true;
+      }
+      return InventoryUtils.countItems(stack -> stack.is(crystalItem)) > 0;
+   }
+
    private void throwUnboundArmor() {
 //#if MC_1_21_11
 //#else
@@ -2154,7 +2167,8 @@ public class AutoCrystalModule extends Module {
       }
 
       if (this.forceSuicideSetting.getValue()) {
-         return candidate != ClientAccess.cnclientMinecraft.player;
+         LocalPlayer self = ClientAccess.cnclientMinecraft.player;
+         return candidate != self || self.isDeadOrDying() || self.isSpectator();
       }
 
       if (candidate instanceof Player friendCandidate) {
@@ -2495,7 +2509,7 @@ public class AutoCrystalModule extends Module {
          this.quiverThreatActive = this.isQuiverThreatPresent();
 
          if (this.forceSuicideSetting.getValue()) {
-            if (this.forceSuicideNoArmorSetting.getValue()) {
+            if (this.forceSuicideNoArmorSetting.getValue() && this.hasCrystalForSuicide()) {
                this.throwUnboundArmor();
             }
          }

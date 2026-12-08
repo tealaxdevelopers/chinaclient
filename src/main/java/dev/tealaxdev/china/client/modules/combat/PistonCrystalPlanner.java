@@ -13,12 +13,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.BiPredicate;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.AirBlock;
 import net.minecraft.world.level.block.Block;
@@ -36,12 +38,31 @@ import net.minecraft.world.phys.Vec3;
 
 final class PistonCrystalPlanner {
    private final PistonCrystalModule module;
+   private List<Entity> searchEntities = List.of();
+   private List<Item> availablePowerItems = List.of();
 
    PistonCrystalPlanner(PistonCrystalModule module) {
       this.module = module;
    }
 
    PistonCrystalPlan findPlan(Player target) {
+      // One entity snapshot per search: hasBlockingEntities() used to walk the
+      // full entity list for every piston position and every candidate.
+      List<Entity> entities = new ArrayList<>();
+      for (Entity entity : ClientAccess.cnclientMinecraft.level.entitiesForRendering()) {
+         entities.add(entity);
+      }
+      this.searchEntities = entities;
+      // Resolve the available redstone once per search instead of per piston
+      // position.
+      List<Item> powerItems = new ArrayList<>(2);
+      if (this.module.hasPowerItem(Items.REDSTONE_BLOCK)) {
+         powerItems.add(Items.REDSTONE_BLOCK);
+      }
+      if (this.module.hasPowerItem(Items.REDSTONE_TORCH)) {
+         powerItems.add(Items.REDSTONE_TORCH);
+      }
+      this.availablePowerItems = powerItems;
       for (int height = 0; height < 3; height++) {
          PistonCrystalPlan plan = this.findPlan(target, height);
          if (plan != null) {
@@ -75,7 +96,7 @@ final class PistonCrystalPlanner {
 
    private PistonCrystalPlan buildPlan(BlockPos crystalPosition, Direction outward) {
       if (!WorldUtils.isBedrockOrObsidian(crystalPosition.below()) || !WorldUtils.isReplaceable(crystalPosition)
-         || this.module.hasBlockingEntities(this.module.crystalBounds(crystalPosition), this::blocksCrystal)) {
+         || this.hasBlockingEntities(this.module.crystalBounds(crystalPosition), this::blocksCrystal)) {
          return null;
       }
       BlockPos base = crystalPosition.below();
@@ -94,7 +115,7 @@ final class PistonCrystalPlanner {
          return null;
       }
       return new PistonCrystalPlan(crystalPosition, new BlockHitResult(crystalHit, face, base, false), placement.position(),
-         outward.getOpposite(), placement.hit(), placement.powerPosition(), placement.powerHit());
+         outward.getOpposite(), placement.hit(), placement.powerPosition(), placement.powerHit(), placement.powerItem());
    }
 
    private boolean hasVerticalClearance(BlockPos position, Direction inward, int height) {
@@ -107,7 +128,11 @@ final class PistonCrystalPlanner {
    }
 
    private PistonPlacement findPiston(BlockPos crystalPosition, Direction outward) {
-      if (this.module.getPowerItem() == Items.AIR) {
+      // Only consider power items that are actually available right now; the
+      // plan carries the chosen one so the module never places a piston it
+      // cannot extend.
+      List<Item> powerItems = this.availablePowerItems;
+      if (powerItems.isEmpty()) {
          return null;
       }
       PistonPlacement selected = null;
@@ -133,14 +158,33 @@ final class PistonCrystalPlanner {
          if (!existingFacingCorrect && hit == null) {
             continue;
          }
-         PowerPlacement power = this.module.getPowerItem() == Items.REDSTONE_TORCH
-            ? this.findTorch(position, inward, crystalPosition) : this.findRedstone(position, inward, crystalPosition);
+         PowerPlacement power = null;
+         Item selectedPowerItem = null;
+         for (Item powerItem : powerItems) {
+            PowerPlacement candidatePower = powerItem == Items.REDSTONE_TORCH
+               ? this.findTorch(position, inward, crystalPosition)
+               : this.findRedstone(position, inward, crystalPosition);
+            if (candidatePower != null) {
+               power = candidatePower;
+               selectedPowerItem = powerItem;
+               break;
+            }
+         }
          if (power != null) {
-            selected = new PistonPlacement(position, hit, power.position(), power.hit());
+            selected = new PistonPlacement(position, hit, power.position(), power.hit(), selectedPowerItem);
             distance = candidateDistance;
          }
       }
       return selected;
+   }
+
+   private boolean hasBlockingEntities(AABB bounds, Predicate<Entity> predicate) {
+      for (Entity entity : this.searchEntities) {
+         if (predicate.test(entity) && entity.getBoundingBox().intersects(bounds)) {
+            return true;
+         }
+      }
+      return false;
    }
 
    private List<BlockPos> pistonPositions(BlockPos crystalPosition, Direction outward) {
@@ -159,7 +203,7 @@ final class PistonCrystalPlanner {
                }
                BlockPos position = crystalPosition.offset(x, y, z);
                if (!this.isPistonAngleValid(position) || !this.allowsPistonHead(position.relative(outward.getOpposite()))
-                  || this.module.hasBlockingEntities(new AABB(position), this::isPlayer)) {
+                  || this.hasBlockingEntities(new AABB(position), this::isPlayer)) {
                   continue;
                }
                var state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
@@ -243,7 +287,7 @@ final class PistonCrystalPlanner {
             continue;
          }
          var state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
-         if (!state.canBeReplaced() && !state.is(Blocks.REDSTONE_BLOCK) || this.module.hasBlockingEntities(new AABB(position), this::isPlayer)) {
+         if (!state.canBeReplaced() && !state.is(Blocks.REDSTONE_BLOCK) || this.hasBlockingEntities(new AABB(position), this::isPlayer)) {
             continue;
          }
          BlockHitResult hit = this.findHit(position, null, true, (support, side) -> true);
@@ -316,5 +360,5 @@ final class PistonCrystalPlanner {
 
    private record Candidate(BlockPos position, Direction outward) { }
    private record PowerPlacement(BlockPos position, BlockHitResult hit) { }
-   private record PistonPlacement(BlockPos position, BlockHitResult hit, BlockPos powerPosition, BlockHitResult powerHit) { }
+   private record PistonPlacement(BlockPos position, BlockHitResult hit, BlockPos powerPosition, BlockHitResult powerHit, Item powerItem) { }
 }

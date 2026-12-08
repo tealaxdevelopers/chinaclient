@@ -22,6 +22,7 @@ import net.minecraft.world.item.Items;
 public class TotemsModule extends HudWidgetModule {
    private ItemStack totemStack;
    private final Setting<Boolean> whiteSetting;
+   private final Setting<Boolean> lockSetting;
 
    @Override
    public float[] calculateDimensions() {
@@ -33,6 +34,10 @@ public class TotemsModule extends HudWidgetModule {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent ignoredEvent) {
+      // Lock freezes the displayed count until it is unlocked again.
+      if (this.lockSetting.getValue() && this.totemStack != null) {
+         return;
+      }
       LocalPlayer localPlayer = ClientAccess.cnclientMinecraft.player;
       if (!localPlayer.isSpectator()) {
          this.totemStack = new ItemStack(
@@ -93,6 +98,7 @@ public class TotemsModule extends HudWidgetModule {
       super("Totems", new String[0]);
 
       this.whiteSetting = this.add(new BooleanSetting("White", false));
+      this.lockSetting = this.add(new BooleanSetting("Lock", false));
       this.setRenderer(new ResizableHudWidgetRenderer(this));
    }
 

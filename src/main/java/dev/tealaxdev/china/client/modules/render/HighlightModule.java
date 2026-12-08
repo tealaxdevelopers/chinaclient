@@ -280,9 +280,16 @@ public class HighlightModule extends Module {
             Matrix4f poseMatrix = fillPose.pose();
             Setting<Color> fillColorSetting = this.fillColorSetting;
             Color fillColor = fillColorSetting.getValue();
-            VertexGeometry.appendFilledBox(
-               fillBuffer, poseMatrix, expandedBox, fillColor.hashCode()
-            );
+            // Block entities (chests, shulkers, signs...) are drawn after this
+            // pass. Their geometry sits inside the block, so a depth-writing
+            // fill would make them fail the depth test and disappear. Keep
+            // only the outline for those blocks.
+            ClientLevel blockEntityLevel = ClientAccess.cnclientMinecraft.level;
+            if (blockEntityLevel.getBlockEntity(blockPos) == null) {
+               VertexGeometry.appendFilledBox(
+                  fillBuffer, poseMatrix, expandedBox, fillColor.hashCode()
+               );
+            }
             MeshBuffer outlineBuffer = OUTLINE_BUFFER;
             Pose outlinePose = poseStack.last();
             Color outlineColor = this.colorSetting.getValue();

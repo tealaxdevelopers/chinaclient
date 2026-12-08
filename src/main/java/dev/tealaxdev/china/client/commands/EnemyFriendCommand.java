@@ -264,6 +264,36 @@ public final class EnemyFriendCommand extends Command {
             return 1;
          });
       root.then(listCommand);
+
+      ArgumentBuilder clearCommand = Command.literal("clear")
+         .executes((com.mojang.brigadier.Command<Object>)context -> {
+            SocialRegistry socials = ClientContext.socialRegistry;
+            // Snapshot first: removeSocial mutates the registry being iterated.
+            List<String> clearedNames = ((List<SocialEntry>)socials.getRegistry()).stream()
+               .filter(entry -> {
+                  return entry.role() == this.role;
+               })
+               .map(NamedEntry::getName)
+               .toList();
+            for (String name : clearedNames) {
+               socials.removeSocial(name);
+            }
+
+            String clearedHeading = this.formatRoleTemplate("%S list");
+            MutableComponent clearedMessage = Component.literal(clearedHeading);
+            if (clearedNames.isEmpty()) {
+               clearedMessage = clearedMessage.append(Component.literal(" is already empty"));
+            } else {
+               clearedMessage = clearedMessage
+                  .append(Component.literal(" cleared ("))
+                  .append(Component.literal(String.valueOf(clearedNames.size())))
+                  .append(Component.literal(")"));
+            }
+
+            ChatUtils.printChat(clearedMessage, ChatUtils.createSignature(-1));
+            return 1;
+         });
+      root.then(clearCommand);
       if (this.role != SocialRole.ENEMY) {
          commandBuilder = Command.literal("sync");
 

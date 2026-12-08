@@ -95,28 +95,63 @@ public final class FontAtlas {
       return (int)Math.ceil(Math.max(width, height) * Math.max(maxWidth, maxHeight)) + 1;
    }
 
-   private BufferedImage createMipLevel(int mipLevel) {
-      int scale = 1 << mipLevel;
-      int size = Math.max(1, this.atlasSize / scale);
+   private BufferedImage createMipLevel(int mipLevel, BufferedImage previousLevel) {
+      if (mipLevel > 0 && previousLevel != null) {
+         // Downsample the previous level instead of rasterizing the text again
+         // with a smaller font: bold glyphs overhang their reserved cell and
+         // would bleed into neighbouring glyphs at reduced sizes.
+         int size = Math.max(1, previousLevel.getWidth() / 2);
+         BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
+         for (int y = 0; y < size; y++) {
+            for (int x = 0; x < size; x++) {
+               image.setRGB(x, y, averagePixel(previousLevel, x * 2, y * 2));
+            }
+         }
+         return image;
+      }
+      int size = Math.max(1, this.atlasSize);
       BufferedImage image = new BufferedImage(size, size, BufferedImage.TYPE_INT_ARGB);
       Graphics2D graphics = image.createGraphics();
       try {
-         Font mipFont = mipLevel == 0 ? this.font : this.font.deriveFont(this.font.getSize2D() / scale);
-         graphics.setFont(mipFont);
+         graphics.setFont(this.font);
          graphics.setColor(Color.WHITE);
          configureGraphics(graphics);
          FontMetrics metrics = graphics.getFontMetrics();
-         int padding = Math.max(1, 2 / scale);
+         int padding = 2;
          CharIterator characters = this.glyphs.keySet().iterator();
          while (characters.hasNext()) {
             char character = characters.nextChar();
             Glyph glyph = this.glyphs.get(character);
-            graphics.drawString(Character.toString(character), glyph.x / scale + padding, glyph.y / scale + metrics.getAscent());
+            graphics.drawString(Character.toString(character), glyph.x + padding, glyph.y + metrics.getAscent());
          }
       } finally {
          graphics.dispose();
       }
       return image;
+   }
+
+   private static int averagePixel(BufferedImage image, int startX, int startY) {
+      int alpha = 0;
+      int red = 0;
+      int green = 0;
+      int blue = 0;
+      int count = 0;
+      for (int y = startY; y < startY + 2 && y < image.getHeight(); y++) {
+         for (int x = startX; x < startX + 2 && x < image.getWidth(); x++) {
+            int argb = image.getRGB(x, y);
+            int pixelAlpha = argb >>> 24;
+            // Premultiply so transparent texels do not darken the edges.
+            alpha += pixelAlpha;
+            red += (argb >>> 16 & 255) * pixelAlpha;
+            green += (argb >>> 8 & 255) * pixelAlpha;
+            blue += (argb & 255) * pixelAlpha;
+            count++;
+         }
+      }
+      if (count == 0 || alpha == 0) {
+         return 0;
+      }
+      return alpha / count << 24 | red / alpha << 16 | green / alpha << 8 | blue / alpha;
    }
 
    private static void configureGraphics(Graphics2D graphics) {
@@ -132,8 +167,10 @@ public final class FontAtlas {
    public void uploadTexture() {
       NativeImage[] mipImages = new NativeImage[2];
       try {
+         BufferedImage previousLevel = null;
          for (int level = 0; level < mipImages.length; level++) {
-            mipImages[level] = toNativeImage(this.createMipLevel(level));
+            previousLevel = this.createMipLevel(level, previousLevel);
+            mipImages[level] = toNativeImage(previousLevel);
          }
          ClientAccess.cnclientMinecraft.getTextureManager().register(ATLAS_TEXTURE, new MipmapFontTexture(() -> ATLAS_LABEL, mipImages));
       } catch (Exception exception) {
@@ -171,7 +208,15 @@ public final class FontAtlas {
       consumer.addVertex(poses.last(), x + glyph.width, y + glyph.height, z).setColor(argb).setUv(glyph.maximumUv.u, glyph.maximumUv.v);
       consumer.addVertex(poses.last(), x + glyph.width, y, z).setColor(argb).setUv(glyph.maximumUv.u, glyph.minimumUv.v);
       consumer.addVertex(poses.last(), x, y, z).setColor(argb).setUv(glyph.minimumUv.u, glyph.minimumUv.v);
-      return glyph.width - 8.0F;
+      return this.getAdvance(glyph);
+   }
+
+   private float getAdvance(Glyph glyph) {
+      // Bold and italic ink overhangs the measured bounds; keeping the full
+      // padding as advance makes neighbouring glyphs overlap (visible
+      // artifacts), so only reserve half of it for those styles.
+      boolean overhangs = this.font.isBold() || this.font.isItalic();
+      return glyph.width - (overhangs ? 4.0F : 8.0F);
    }
 
    public float getGlyphWidth(char character) {
@@ -179,7 +224,7 @@ public final class FontAtlas {
       if (glyph == null) {
          glyph = this.glyphs.get('?');
       }
-      return glyph == null ? 0.0F : glyph.width - 8.0F;
+      return glyph == null ? 0.0F : this.getAdvance(glyph);
    }
 
    public int getHeight() {

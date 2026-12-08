@@ -110,8 +110,9 @@ public class ElytraFlyModule extends Module {
    public final Setting<Boolean> autoPitchSetting;
    public final Setting<Boolean> silentSetting;
    public final Setting<Float> pitchSetting;
-   public final Setting<Boolean> packetSetting;
    public final Setting<Boolean> diagonalSetting;
+   public final Setting<Boolean> tridentSetting;
+   public final Setting<Boolean> blockDesyncSetting;
    public final Setting<Integer> maxBoostSetting;
    public final Setting<Boolean> compensateSetting;
    public final Setting<StopMotionChoice> stopMotionSetting;
@@ -183,20 +184,20 @@ public class ElytraFlyModule extends Module {
 
    private void startFallFlyingWithPacket() {
       if (this.enableTimer.hasElapsed(500L)
-         && !this.infDurabilitySetting.isVisible() && !this.isBouncePacketMode()) {
+         && !this.infDurabilitySetting.isVisible() && !this.isBounceMode()) {
          return;
       }
       PacketSender.sendStartFallFlying();
       ClientAccess.cnclientMinecraft.player.startFallFlying();
    }
 
-   private boolean isBouncePacketMode() {
-      return this.modeSetting.getValue() == ModeChoice.BOUNCE && this.packetSetting.getValue();
+   private boolean isBounceMode() {
+      return this.modeSetting.getValue() == ModeChoice.BOUNCE;
    }
 
    public boolean tryStartNormalFlight() {
       if (!(this.infDurabilitySetting.getValue()).isDisabled()
-         || this.isBouncePacketMode() || ClientContext.baritoneBridge.isPathingOrCalculating()
+         || this.isBounceMode() || ClientContext.baritoneBridge.isPathingOrCalculating()
          || obstaclePasserModule != null && obstaclePasserModule.isPassingObstacles()) {
          return false;
       }
@@ -421,7 +422,7 @@ public class ElytraFlyModule extends Module {
       if (!PlayerStateUtils.isLocalWearingElytra() && !InventoryUtils.getCarriedStack().isEmpty()) {
          return false;
       }
-      if (this.isBouncePacketMode() && PlayerStateUtils.isLocalWearingElytra()) {
+      if (this.isBounceMode() && PlayerStateUtils.isLocalWearingElytra()) {
          return true;
       }
       return switch (durabilityMode) {
@@ -502,7 +503,7 @@ public class ElytraFlyModule extends Module {
       }
       boolean durabilityEnabled = !(this.infDurabilitySetting.getValue()).isDisabled()
          && this.infDurabilitySetting.isVisible();
-      return this.isToggled() && (durabilityEnabled || this.isBouncePacketMode());
+      return this.isToggled() && (durabilityEnabled || this.isBounceMode());
    }
 
    @EventHandler
@@ -657,9 +658,12 @@ public class ElytraFlyModule extends Module {
       Predicate<Object> manualPitchVisible = ignored -> this.modeSetting.getValue() == ModeChoice.BOUNCE
          && this.pitchLockSetting.isExpanded() && !this.autoPitchSetting.getValue();
       this.pitchSetting = this.add(new NumberSetting<>("Pitch", 90.0F, -90.0F, 90.0F, manualPitchVisible));
-      this.packetSetting = this.add(new BooleanSetting("Packet", false, bounceVisibility).markVisibilityDependency());
-      this.diagonalSetting = this.add(new BooleanSetting("Diagonal", false, bounceVisibility).dependsOn(this.packetSetting));
-      this.maxBoostSetting = this.add(new NumberSetting<>("MaxBoost", 300, 40, 999, bounceVisibility).withUnit("km/h").dependsOn(this.packetSetting));
+      this.diagonalSetting = this.add(new BooleanSetting("Diagonal", false, bounceVisibility));
+      this.maxBoostSetting = this.add(new NumberSetting<>("MaxBoost", 300, 40, 999, bounceVisibility).withUnit("km/h"));
+      this.tridentSetting = this.add(new BooleanSetting("Trident", false, bounceVisibility));
+      Predicate<Object> blockDesyncVisibility = ignored -> this.modeSetting.getValue() == ModeChoice.BOUNCE
+         && this.tridentSetting.getValue();
+      this.blockDesyncSetting = this.add(new BooleanSetting("BlockDesync", false, blockDesyncVisibility));
       this.compensateSetting = this.add(new BooleanSetting("Compensate", true, bounceVisibility));
       Predicate<Object> newGrimVisibility = ignored -> this.modeSetting.getValue() == ModeChoice.NEWGRIM;
       this.stopMotionSetting = this.add(new EnumSetting<>("StopMotion", ElytraFlyModule.StopMotionChoice.NONE, newGrimVisibility));
@@ -688,7 +692,6 @@ public class ElytraFlyModule extends Module {
       this.pitchSetting.setConfigName("BouncePitch");
       this.minBoostSetting.setBoundaryLabel("GrimV3", SettingLabelCondition.MAX);
       this.limitSetting.setBoundaryLabel("Unlimited", SettingLabelCondition.MAX);
-      this.packetSetting.setConfigName("BounceBoost");
       this.maxBoostSetting.setConfigName("BounceMaxBoost");
       this.modeHandlers.register(ElytraFlyModule.ModeChoice.BOOST, new BoostElytraFlyHandler(this));
       this.modeHandlers.register(ElytraFlyModule.ModeChoice.CONTROL, new ControlElytraFlyHandler(this));

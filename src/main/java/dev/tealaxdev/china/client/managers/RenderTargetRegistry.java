@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.platform.Window;
+import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.function.Supplier;
 
@@ -22,8 +23,11 @@ public final class RenderTargetRegistry implements ClientAccess {
       if (ClientAccess.cnclientMinecraft == null || ClientAccess.cnclientMinecraft.getWindow() == null) {
          throw new IllegalStateException("Cannot create RenderTarget '" + name + "' before Minecraft window is initialized.");
       }
-      Window window = ClientAccess.cnclientMinecraft.getWindow();
-      TextureTarget target = new TextureTarget(name, Math.max(1, window.getWidth() / scale), Math.max(1, window.getHeight() / scale), true);
+      // Prefer the active render target: with render-resolution mods the
+      // window size is not the resolution being drawn at.
+      int width = RenderTargetUtils.getRenderWidth();
+      int height = RenderTargetUtils.getRenderHeight();
+      TextureTarget target = new TextureTarget(name, Math.max(1, width / scale), Math.max(1, height / scale), true);
       renderTargets.add(new ScaledTarget(target, scale));
       return target;
    }

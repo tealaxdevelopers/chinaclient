@@ -39,6 +39,7 @@ public class CrosshairModule extends Module {
    private final Setting<Boolean> elementsSetting;
    private final Setting<Boolean> topSetting;
    private final Setting<Boolean> centerSetting;
+   private final Setting<Boolean> decoratorSetting;
    private final Setting<Color> colorSetting;
    private final ClampedInterpolatedFloat movementAnimation;
 
@@ -158,6 +159,26 @@ public class CrosshairModule extends Module {
          GuiDrawUtils.fillRect(pose, centerX - gap - length, centerY - halfWidth, centerX - gap, centerY + halfWidth, color);
          GuiDrawUtils.fillRect(pose, centerX - halfWidth, centerY + gap, centerX + halfWidth, centerY + gap + length, color);
       }
+      if (this.decoratorSetting.getValue()) {
+         this.drawDecorator(pose, centerX, centerY, gap + length + 3.0F,
+            Math.max(1.0F, Math.round(halfWidth)), color);
+      }
+   }
+
+   private void drawDecorator(PoseStack pose, int centerX, int centerY, float radius, float thickness, Color color) {
+      float arm = 4.0F;
+      for (int signX = -1; signX <= 1; signX += 2) {
+         for (int signY = -1; signY <= 1; signY += 2) {
+            float cornerX = centerX + signX * radius;
+            float cornerY = centerY + signY * radius;
+            float endX = cornerX - signX * arm;
+            float endY = cornerY - signY * arm;
+            GuiDrawUtils.fillRect(pose, Math.min(cornerX, endX), cornerY,
+               Math.max(cornerX, endX), cornerY + thickness, color);
+            GuiDrawUtils.fillRect(pose, cornerX, Math.min(cornerY, endY),
+               cornerX + thickness, Math.max(cornerY, endY), color);
+         }
+      }
    }
 
    public CrosshairModule() {
@@ -174,6 +195,7 @@ public class CrosshairModule extends Module {
       this.elementsSetting = this.add(new BooleanSetting("Elements", false, ignored -> this.modeSetting.getValue() == CrosshairMode.CUSTOM).markAsGroup().markVisibilityDependency());
       this.topSetting = this.add(new BooleanSetting("Top", true).dependsOn(this.elementsSetting));
       this.centerSetting = this.add(new BooleanSetting("Center", true).dependsOn(this.elementsSetting));
+      this.decoratorSetting = this.add(new BooleanSetting("Decorator", false).dependsOn(this.elementsSetting));
       this.colorSetting = this.add(new ColorSetting("Color", new Color(-2828, true)).dependsOn(this.elementsSetting));
 
       this.movementAnimation = new ClampedInterpolatedFloat(

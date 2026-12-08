@@ -18,13 +18,15 @@ public class TridentItemMixin {
    @ModifyExpressionValue(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"))
    private boolean allowRiptideOnRelease(boolean inWaterOrRain) {
       return inWaterOrRain
-         || tridentModule.isAlwaysRiptideEnabled();
+         || tridentModule.isAlwaysRiptideEnabled()
+         || tridentModule.isBlockDesyncEnabled();
    }
 
    @ModifyExpressionValue(method = "use", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isInWaterOrRain()Z"))
    private boolean allowRiptideOnUse(boolean inWaterOrRain) {
       return inWaterOrRain
-         || tridentModule.isAlwaysRiptideEnabled();
+         || tridentModule.isAlwaysRiptideEnabled()
+         || tridentModule.isBlockDesyncEnabled();
    }
 
    @ModifyArgs(method = "releaseUsing", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;push(DDD)V"))

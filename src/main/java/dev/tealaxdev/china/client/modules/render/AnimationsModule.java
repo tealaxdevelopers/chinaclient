@@ -149,7 +149,10 @@ public class AnimationsModule extends Module {
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
       Vec3 playerPosition = player.position();
       Boolean smoothCameraEnabled = this.smoothCameraSetting.getValue();
+      // While riding, the camera follows the mount; smoothing towards the
+      // player position fought the vehicle movement and jittered the view.
       if (smoothCameraEnabled
+         && !player.isPassenger()
          && this.cameraPosition != null
          && this.previousCameraPosition != null) {
          this.previousCameraPosition = this.cameraPosition;
@@ -195,7 +198,7 @@ public class AnimationsModule extends Module {
          return;
       }
       LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-      if (player.getAbilities().flying) {
+      if (player.getAbilities().flying || player.isPassenger()) {
          return;
       }
       float partialTick = event.getPartialTick();

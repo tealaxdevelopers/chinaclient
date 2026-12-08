@@ -432,8 +432,20 @@ public class SearchModule extends Module {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundRespawnPacket) {
-
+         // A respawn can switch dimensions. Positions cached for the old
+         // level must be dropped, otherwise blocks in the new dimension are
+         // treated as already known and are never detected again.
+         this.knownBlockPositions.clear();
          this.resetChunkScanner();
+         // The packet handler is not guaranteed to run on the client thread,
+         // so touch the level and the scanner from the main thread.
+         ClientAccess.cnclientMinecraft.execute(() -> {
+            if (!this.isWorldUnavailable()) {
+               this.minimumBuildHeight = ClientAccess.cnclientMinecraft.level.getMinY();
+               this.maximumBuildHeight = getMaximumBuildHeight();
+            }
+            this.scanBlocksIfWorldAvailable();
+         });
       }
    }
 

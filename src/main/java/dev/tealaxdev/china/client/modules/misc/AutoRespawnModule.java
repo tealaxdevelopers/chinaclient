@@ -1,11 +1,9 @@
 package dev.tealaxdev.china.client.modules.misc;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
-import dev.tealaxdev.china.client.managers.TaskScheduler;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.modules.Module;
@@ -23,9 +21,13 @@ public class AutoRespawnModule extends Module {
    private final ElapsedTimer respawnTimer = new ElapsedTimer();
    private final Setting<Boolean> saySetting;
    private final Setting<String> messageSetting;
+   // Set from the netty thread by the respawn packet, consumed on the client
+   // thread once the player and its connection exist.
+   private volatile boolean sayPending;
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      this.sendPendingMessage();
       if (ClientAccess.cnclientMinecraft.screen instanceof DeathScreen) {
          ElapsedTimer timer = this.respawnTimer;
          if (timer.hasElapsed(100L)) {
@@ -38,25 +40,29 @@ public class AutoRespawnModule extends Module {
       }
    }
 
+   private void sendPendingMessage() {
+      if (!this.sayPending) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || player.connection == null) {
+         return;
+      }
+      this.sayPending = false;
+      if (this.saySetting.getValue()) {
+         ChatUtils.sendChatOrCommand(this.messageSetting.getValue());
+      }
+   }
+
    @EventHandler
    private void onPacketReceive(PacketEvent.Receive event) {
       if (event.getPacket() instanceof ClientboundRespawnPacket) {
-         Setting<Boolean> saySnapshot = this.saySetting;
-         Boolean say = saySnapshot.getValue();
-         if (say) {
-            TaskScheduler scheduler = ClientContext.taskScheduler;
-            Runnable sendMessage = () -> {
-               // Rotation tasks survive a disconnect; sendChatOrCommand() derefs
-               // player.connection without a null check.
-               LocalPlayer player = ClientAccess.cnclientMinecraft.player;
-               if (player == null || player.connection == null) {
-                  return;
-               }
-               Setting<String> messageSnapshot = this.messageSetting;
-               String message = messageSnapshot.getValue();
-               ChatUtils.sendChatOrCommand(message);
-            };
-            scheduler.scheduleRotationTask(sendMessage, 2);
+         // The respawn packet also arrives on login, before the player (and
+         // its connection) exists. A queued task silently dropped the message
+         // there; a pending flag sent from the tick handler works for both
+         // death respawns and login.
+         if (this.saySetting.getValue()) {
+            this.sayPending = true;
          }
       }
 

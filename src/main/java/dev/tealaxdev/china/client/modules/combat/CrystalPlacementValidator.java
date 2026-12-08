@@ -32,6 +32,7 @@ public final class CrystalPlacementValidator implements ClientAccess {
    private boolean expandMovingPlayers;
    private boolean ignoreBaseBlock;
    private boolean ignoreYoungItems;
+   private boolean ignoreSelf;
 //#if MC_1_21_11
 //#else
    private boolean ignorePlayers;
@@ -159,6 +160,11 @@ public final class CrystalPlacementValidator implements ClientAccess {
             continue;
          }
 
+         if (this.ignoreSelf && entity == ClientAccess.cnclientMinecraft.player) {
+            // ForceSuicide places the crystal inside the local hitbox on purpose.
+            continue;
+         }
+
          AABB entityBounds = entity.getBoundingBox();
 //#if MC_1_21_11
          if (entity instanceof Player && entity != ClientAccess.cnclientMinecraft.player) {
@@ -264,6 +270,11 @@ public final class CrystalPlacementValidator implements ClientAccess {
 
    public CrystalPlacementValidator ignoreYoungItems(boolean enabled) {
       this.ignoreYoungItems = enabled;
+      return this;
+   }
+
+   public CrystalPlacementValidator ignoreSelf(boolean enabled) {
+      this.ignoreSelf = enabled;
       return this;
    }
 

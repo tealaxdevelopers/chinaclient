@@ -21,6 +21,8 @@ import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.ColorSetting;
+import dev.tealaxdev.china.client.settings.EnumSetting;
+import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
@@ -56,6 +58,7 @@ public class TrajectoriesModule extends Module {
    private static final int MAX_TRACKED_PROJECTILES = 256;
    private final ProjectileTrajectorySimulator simulator = new ProjectileTrajectorySimulator();
    private final Setting<Float> lineWidthSetting;
+   private final Setting<Shape> shapeSetting;
    private final Setting<Boolean> onlyOwnSetting;
    private final Setting<Boolean> predictSetting;
    private final Setting<Boolean> airborneSetting;
@@ -77,6 +80,7 @@ public class TrajectoriesModule extends Module {
    public TrajectoriesModule() {
       super("Trajectories", "Draws trajectories for projectiles and bows.", ModuleCategory.RENDER, new String[0]);
       this.lineWidthSetting = this.add(new NumberSetting<>("LineWidth", 1.0F, 0.1F, 5.0F));
+      this.shapeSetting = this.add(new EnumSetting<>("Shape", Shape.LINE));
       this.onlyOwnSetting = this.add(new BooleanSetting("OnlyOwn", true));
       this.predictSetting = this.add(new BooleanSetting("Predict", true));
       this.airborneSetting = this.add(new BooleanSetting("Airborne", false).markVisibilityDependency());
@@ -263,8 +267,9 @@ public class TrajectoriesModule extends Module {
             RenderUtils.applyInverseViewBobbing(poses, event.getPartialTick());
             RenderUtils.applyCameraRotation(poses);
          }
-         Vec3 last = this.drawPolyline(poses, buffer, this.trail, null, color.getRGB(), lineWidth);
-         this.drawPolyline(poses, buffer, this.points, last, color.getRGB(), lineWidth);
+         Vec3 last = this.drawPolyline(poses, buffer, this.trail, null, color.getRGB(), lineWidth, Shape.LINE);
+         this.drawPolyline(poses, buffer, this.points, last, color.getRGB(), lineWidth,
+            TrajectoriesModule.this.shapeSetting.getValue());
          if (this.blockHitBounds != null) {
             WorldBoxRenderer.fillBox(poses, this.blockHitBounds, ColorUtils.withAlpha(color, 60));
             WorldBoxRenderer.outlineBox(poses, this.blockHitBounds, color, lineWidth);
@@ -275,12 +280,60 @@ public class TrajectoriesModule extends Module {
          }
       }
 
-      private Vec3 drawPolyline(PoseStack poses, BufferBuilder buffer, List<Vec3> path, Vec3 previous, int color, float lineWidth) {
+      private Vec3 drawPolyline(PoseStack poses, BufferBuilder buffer, List<Vec3> path, Vec3 previous, int color, float lineWidth, Shape shape) {
+         int index = 0;
          for (Vec3 point : path) {
-            if (previous != null) RenderUtils.INSTANCE.addWorldLine(poses, buffer, previous, point, lineWidth, color, color);
+            if (previous != null) {
+               switch (shape) {
+                  case LINE -> RenderUtils.INSTANCE.addWorldLine(poses, buffer, previous, point, lineWidth, color, color);
+                  case DOTS -> {
+                     if (index % 4 == 0) this.drawDot(poses, buffer, point, lineWidth, color);
+                  }
+                  case ARROWS -> {
+                     RenderUtils.INSTANCE.addWorldLine(poses, buffer, previous, point, lineWidth, color, color);
+                     if (index % 6 == 0) this.drawArrowHead(poses, buffer, previous, point, lineWidth, color);
+                  }
+               }
+            }
             previous = point;
+            index++;
          }
          return previous;
+      }
+
+      private void drawDot(PoseStack poses, BufferBuilder buffer, Vec3 point, float lineWidth, int color) {
+         double size = 0.06D;
+         RenderUtils.INSTANCE.addWorldLine(poses, buffer, point.add(-size, 0.0D, 0.0D), point.add(size, 0.0D, 0.0D), lineWidth, color, color);
+         RenderUtils.INSTANCE.addWorldLine(poses, buffer, point.add(0.0D, -size, 0.0D), point.add(0.0D, size, 0.0D), lineWidth, color, color);
+      }
+
+      private void drawArrowHead(PoseStack poses, BufferBuilder buffer, Vec3 from, Vec3 to, float lineWidth, int color) {
+         Vec3 direction = to.subtract(from);
+         if (direction.lengthSqr() < 1.0E-6D) return;
+         direction = direction.normalize();
+         Vec3 side = direction.cross(new Vec3(0.0D, 1.0D, 0.0D));
+         if (side.lengthSqr() < 1.0E-6D) {
+            side = direction.cross(new Vec3(1.0D, 0.0D, 0.0D));
+         }
+         side = side.normalize().scale(0.12D);
+         Vec3 back = to.subtract(direction.scale(0.18D));
+         RenderUtils.INSTANCE.addWorldLine(poses, buffer, to, back.add(side), lineWidth, color, color);
+         RenderUtils.INSTANCE.addWorldLine(poses, buffer, to, back.subtract(side), lineWidth, color, color);
+      }
+   }
+
+   public enum Shape implements NamedEntry {
+      LINE("Line"), DOTS("Dots"), ARROWS("Arrows");
+
+      private final String name;
+
+      Shape(String name) {
+         this.name = name;
+      }
+
+      @Override
+      public String getName() {
+         return this.name;
       }
    }
 }

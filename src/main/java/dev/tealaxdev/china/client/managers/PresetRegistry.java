@@ -15,12 +15,15 @@ import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.Collection;
+import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public final class PresetRegistry extends Registry<PresetData> implements ClientAccess {
+   private static final String ORDER_FILE_NAME = "order.txt";
    private final PresetCategory category;
    private final Path directory;
 
@@ -156,8 +159,20 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
          // Dosyaya başarılı yazıldıktan sonra bellekteki listeyi güncelle; disk
          // yazısı başarısız olursa eski preset kaybolmasın ve eşiz tutarsızlık
          // oluşmasın.
-         this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
-         this.entries.add(preset);
+         List<PresetData> orderedPresets = new ArrayList<>(this.entries);
+         int previousIndex = -1;
+         for (int presetIndex = 0; presetIndex < orderedPresets.size(); presetIndex++) {
+            if (orderedPresets.get(presetIndex).getName().equalsIgnoreCase(name)) {
+               previousIndex = presetIndex;
+               break;
+            }
+         }
+         orderedPresets.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
+         int insertIndex = previousIndex == -1 ? orderedPresets.size() : Math.min(previousIndex, orderedPresets.size());
+         orderedPresets.add(insertIndex, preset);
+         this.entries.clear();
+         this.entries.addAll(orderedPresets);
+         this.saveOrder();
       }
    }
 
@@ -171,7 +186,11 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
             ClientAccess.logger.warn("Could not delete preset file '{}': preset '{}' was kept", file, name);
             return false;
          }
-         return this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
+         boolean removed = this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(name));
+         if (removed) {
+            this.saveOrder();
+         }
+         return removed;
       }
    }
 
@@ -206,6 +225,7 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
 
          this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(oldName));
          this.entries.add(new PresetData(newName, preset.contents()));
+         this.saveOrder();
          return true;
       }
    }
@@ -238,7 +258,90 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
          } catch (Exception directoryFailure) {
             directoryFailure.printStackTrace();
          }
+         this.applySavedOrder();
       }
+   }
+
+   /**
+    * Moves an already loaded preset to a new position and persists the order.
+    *
+    * @param name preset name to move (case-insensitive)
+    * @param targetIndex desired index after the move, clamped to the list size
+    */
+   public void movePreset(String name, int targetIndex) {
+      synchronized (this.getRegistry()) {
+         List<PresetData> orderedPresets = new ArrayList<>(this.entries);
+         int sourceIndex = -1;
+         for (int presetIndex = 0; presetIndex < orderedPresets.size(); presetIndex++) {
+            if (orderedPresets.get(presetIndex).getName().equalsIgnoreCase(name)) {
+               sourceIndex = presetIndex;
+               break;
+            }
+         }
+         if (sourceIndex == -1) {
+            return;
+         }
+
+         PresetData movedPreset = orderedPresets.remove(sourceIndex);
+         int boundedTarget = Math.max(0, Math.min(targetIndex, orderedPresets.size()));
+         orderedPresets.add(boundedTarget, movedPreset);
+
+         this.entries.clear();
+         this.entries.addAll(orderedPresets);
+         this.saveOrder();
+      }
+   }
+
+   private void saveOrder() {
+      try {
+         Path orderPath = this.directory.resolve(ORDER_FILE_NAME);
+         StringBuilder orderText = new StringBuilder();
+         for (PresetData preset : this.entries) {
+            if (orderText.length() > 0) {
+               orderText.append('\n');
+            }
+            orderText.append(preset.getName());
+         }
+         FileUtils.writeUtf8(orderPath, orderText.toString());
+      } catch (IOException orderFailure) {
+         ClientAccess.logger.warn("Could not save preset order", orderFailure);
+      }
+   }
+
+   private void applySavedOrder() {
+      Path orderPath = this.directory.resolve(ORDER_FILE_NAME);
+      if (!Files.isRegularFile(orderPath)) {
+         return;
+      }
+
+      List<PresetData> reorderedPresets = new ArrayList<>();
+      try {
+         List<String> savedNames = Files.readAllLines(orderPath);
+         for (String savedName : savedNames) {
+            String trimmedName = savedName.trim();
+            if (trimmedName.isEmpty()) {
+               continue;
+            }
+            for (PresetData preset : this.entries) {
+               if (!reorderedPresets.contains(preset) && preset.getName().equalsIgnoreCase(trimmedName)) {
+                  reorderedPresets.add(preset);
+                  break;
+               }
+            }
+         }
+      } catch (IOException orderFailure) {
+         ClientAccess.logger.warn("Could not read preset order", orderFailure);
+         return;
+      }
+
+      // Presets created since the order was written keep their file order.
+      for (PresetData preset : this.entries) {
+         if (!reorderedPresets.contains(preset)) {
+            reorderedPresets.add(preset);
+         }
+      }
+      this.entries.clear();
+      this.entries.addAll(reorderedPresets);
    }
 
    public boolean copyPreset(String sourceName, String targetName) {

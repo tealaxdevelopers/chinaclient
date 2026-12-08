@@ -109,15 +109,18 @@ public class AnchorAuraModule extends Module {
    private final Setting<Boolean> antiSuicideSetting;
    private final Setting<Boolean> rotateSetting;
    private final Setting<Boolean> airPlaceSetting;
+   private final Setting<Boolean> alternativeSetting;
    private final Setting<Boolean> liquidPlaceSetting;
    private final Setting<Boolean> inhibitSetting;
    private final Setting<Boolean> sequentialSetting;
    private final Setting<Boolean> mineIgnoreSetting;
    final Setting<Boolean> renderSetting;
+   final Setting<Boolean> renderDamageSetting;
    private final Setting<Color> fillSetting;
    private final Setting<Color> outlineSetting;
-   private final Setting<Boolean> fadeSetting;
-   private final Setting<Float> fadeTimeSetting;
+   final Setting<Boolean> fadeSetting;
+   final Setting<Float> fadeTimeSetting;
+   private final AnchorDamageRenderer damageRenderer;
    private final Setting<Boolean> pauseSetting;
    private final Setting<Boolean> miningSetting;
    private final Setting<Boolean> eatingSetting;
@@ -342,6 +345,17 @@ public class AnchorAuraModule extends Module {
             this.interactWithAnchor(position, direction, hitPoint, swappedHand);
 
             InventoryUtils.selectHotbarSlotForPlacement(originalSlot);
+         } else if (this.alternativeSetting.getValue()) {
+            // Alternative: pull glowstone from the inventory instead of only the hotbar.
+            InventoryUtils.SwapSlot alternativeSlot = InventoryUtils.findSwapSlot(slotItemSnapshot, true);
+            if (alternativeSlot.isFound() && alternativeSlot.hand() == InteractionHand.MAIN_HAND) {
+               InventoryUtils.swapTo(alternativeSlot);
+               try {
+                  this.interactWithAnchor(position, direction, hitPoint, InteractionHand.MAIN_HAND);
+               } finally {
+                  InventoryUtils.swapBack(originalSlot, alternativeSlot);
+               }
+            }
          }
       }
 
@@ -530,11 +544,19 @@ public class AnchorAuraModule extends Module {
          int originalSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
          Item anchorItemSnapshot = Items.RESPAWN_ANCHOR;
          int anchorSlot = InventoryUtils.findHotbarSlot(anchorItemSnapshot);
+         InventoryUtils.SwapSlot alternativeSlot = null;
+         if (anchorSlot == -1 && this.alternativeSetting.getValue()) {
+            // Alternative: pull the anchor from the inventory instead of only the hotbar.
+            InventoryUtils.SwapSlot candidateSlot = InventoryUtils.findSwapSlot(anchorItemSnapshot, true);
+            if (candidateSlot.isFound() && candidateSlot.hand() == InteractionHand.MAIN_HAND) {
+               alternativeSlot = candidateSlot;
+            }
+         }
          AntiCheatModule ac = getAntiCheat();
          boolean offhandSwap = BlockInteractionUtils.findSupportDirection(position) == null
             && ac != null && ac.is2b2tEnabled() && this.airPlaceSetting.getValue();
 
-         if (anchorSlot != -1 || hand != InteractionHand.MAIN_HAND) {
+         if (anchorSlot != -1 || alternativeSlot != null || hand != InteractionHand.MAIN_HAND) {
             if (this.rotateSetting.getValue()) {
                RotationManager rotationSnapshot = ClientContext.rotationManager;
                Vec3 center = position.getCenter();
@@ -546,7 +568,11 @@ public class AnchorAuraModule extends Module {
             Item anchorBlockItem = Items.RESPAWN_ANCHOR;
             boolean selectedSwap = !mainStackSnapshot.is(anchorBlockItem);
             if (selectedSwap) {
-               InventoryUtils.selectHotbarSlotForPlacement(anchorSlot);
+               if (alternativeSlot != null) {
+                  InventoryUtils.swapTo(alternativeSlot);
+               } else {
+                  InventoryUtils.selectHotbarSlotForPlacement(anchorSlot);
+               }
             }
 
             if (offhandSwap) {
@@ -573,7 +599,11 @@ public class AnchorAuraModule extends Module {
             }
 
             if (selectedSwap) {
-               InventoryUtils.selectHotbarSlotForPlacement(originalSlot);
+               if (alternativeSlot != null) {
+                  InventoryUtils.swapBack(originalSlot, alternativeSlot);
+               } else {
+                  InventoryUtils.selectHotbarSlotForPlacement(originalSlot);
+               }
             }
          }
       }
@@ -801,6 +831,7 @@ public class AnchorAuraModule extends Module {
             if (placement != null) {
                if (this.selectAnchorHand() != null) {
                   BlockPos position = placement.base();
+                  this.damageRenderer.showDamage(position, placement.targetDamage().damage());
 
                   BlockState state = ClientAccess.cnclientMinecraft.level.getBlockState(position);
 
@@ -893,11 +924,13 @@ public class AnchorAuraModule extends Module {
       this.antiSuicideSetting = this.add(new BooleanSetting("AntiSuicide", true));
       this.rotateSetting = this.add(new BooleanSetting("Rotate", false));
       this.airPlaceSetting = this.add(new BooleanSetting("AirPlace", false));
+      this.alternativeSetting = this.add(new BooleanSetting("Alternative", false));
       this.liquidPlaceSetting = this.add(new BooleanSetting("LiquidPlace", false));
       this.inhibitSetting = this.add(new BooleanSetting("Inhibit", true));
       this.sequentialSetting = this.add(new BooleanSetting("Sequential", true));
       this.mineIgnoreSetting = this.add(new BooleanSetting("MineIgnore", false));
       this.renderSetting = this.add(new BooleanSetting("Render", true).markVisibilityDependency());
+      this.renderDamageSetting = this.add(new BooleanSetting("Damage", false).dependsOn(this.renderSetting));
       this.fillSetting = this.add(new ColorSetting("Fill", new Color(1136499199, true), unused -> this.renderSetting.isExpanded()));
       this.outlineSetting = this.add(new ColorSetting("Outline", new Color(-910321153, true), unused -> this.renderSetting.isExpanded()));
       this.fadeSetting = this.add(new BooleanSetting("Fade", true).markVisibilityDependency().dependsOn(this.renderSetting));
@@ -908,6 +941,8 @@ public class AnchorAuraModule extends Module {
       this.healthSetting = this.add(new NumberSetting<>("Health", 4.0F, 0.0F, 36.0F).withUnit("hp").dependsOn(this.pauseSetting));
       this.actionTimer = new ElapsedTimer();
       this.placementData = new AtomicReference();
+      this.damageRenderer = new AnchorDamageRenderer(this);
+      ClientAccess.eventBus.subscribe(this.damageRenderer);
       FeatureBoxRenderer renderer = ClientContext.featureBoxRenderer;
       FeatureBoxRenderer.RenderConfiguration renderConfiguration = new FeatureBoxRenderer.RenderConfiguration(
          this, this.fillSetting, this.outlineSetting,

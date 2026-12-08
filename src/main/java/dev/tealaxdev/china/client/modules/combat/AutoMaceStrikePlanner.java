@@ -7,6 +7,7 @@ import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -104,8 +105,11 @@ final class AutoMaceStrikePlanner {
       targetX = target.getX();
       targetY = target.getY();
       targetZ = target.getZ();
-      targetMotionX = targetX - target.xo;
-      targetMotionZ = targetZ - target.zo;
+      // Prefer the interpolated velocity over the raw last-tick delta: xo/zo is
+      // zero right after a teleport and stale while the server is lagging.
+      Vec3 targetVelocity = target.getDeltaMovement();
+      targetMotionX = Math.abs(targetVelocity.x) > 1.0E-4 ? targetVelocity.x : targetX - target.xo;
+      targetMotionZ = Math.abs(targetVelocity.z) > 1.0E-4 ? targetVelocity.z : targetZ - target.zo;
       double targetSpeed = Math.sqrt(targetMotionX * targetMotionX + targetMotionZ * targetMotionZ);
       if (targetSpeed > 1) {
          targetMotionX /= targetSpeed;
@@ -182,6 +186,13 @@ final class AutoMaceStrikePlanner {
             }
          }
       }
+      // Nearest approach points first: fewer simulated ticks per candidate and
+      // a better solution usually turns up before the search budget is spent.
+      candidates.sort(Comparator.comparingDouble(candidate -> {
+         double dx = targetX + candidate.x - playerX;
+         double dz = targetZ + candidate.z - playerZ;
+         return dx * dx + dz * dz;
+      }));
       return candidates;
    }
 

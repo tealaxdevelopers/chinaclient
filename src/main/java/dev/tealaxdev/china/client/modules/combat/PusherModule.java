@@ -55,6 +55,7 @@ public class PusherModule extends Module {
    }
    private final Setting<Float> rangeSetting;
    private final Setting<Boolean> alternativeSetting;
+   private final Setting<Boolean> airPlaceSetting;
    private final Setting<Integer> delaySetting;
    private final Setting<Boolean> rotateSetting;
    private final Setting<Boolean> raytraceSetting;
@@ -120,7 +121,12 @@ public class PusherModule extends Module {
                Vec3 angleCenterSnapshot = anglePosition.getCenter();
                Direction angleDirection = placement.direction();
 
-               rotationSnapshot.requestRotation(RotationManager.getRotationsToFace(angleCenterSnapshot, angleDirection), 500);
+               if (angleDirection != null) {
+                  rotationSnapshot.requestRotation(RotationManager.getRotationsToFace(angleCenterSnapshot, angleDirection), 500);
+               } else {
+                  // Air placement has no support face to aim at; aim at the block itself.
+                  rotationSnapshot.requestRotation(RotationManager.getRotationsToPosition(angleCenterSnapshot), 500);
+               }
             }
 
             if (!powerSlot.hotbar() && powerSlot.hand() == InteractionHand.MAIN_HAND
@@ -134,7 +140,7 @@ public class PusherModule extends Module {
                Direction placeDirectionSnapshot = placement.direction();
                InteractionHand placeHand = InteractionHand.MAIN_HAND;
 
-               powerPlaced = BlockInteractionUtils.placeBlockIgnoringCrystals(placePositionSnapshot, placeDirectionSnapshot, false, placeHand);
+               powerPlaced = BlockInteractionUtils.placeBlockIgnoringCrystals(placePositionSnapshot, placeDirectionSnapshot, this.airPlaceSetting.getValue(), placeHand);
                InteractionHand swingHand = InteractionHand.MAIN_HAND;
                PacketSender.sendSwing(swingHand);
             } finally {
@@ -206,7 +212,7 @@ public class PusherModule extends Module {
                   Direction placeDirectionSnapshot = placement.direction();
                   InteractionHand placeHand = InteractionHand.MAIN_HAND;
 
-                  BlockInteractionUtils.placeBlockIgnoringCrystals(placePositionSnapshot, placeDirectionSnapshot, false, placeHand);
+                  BlockInteractionUtils.placeBlockIgnoringCrystals(placePositionSnapshot, placeDirectionSnapshot, this.airPlaceSetting.getValue(), placeHand);
                   InteractionHand swingHand = InteractionHand.MAIN_HAND;
                   PacketSender.sendSwing(swingHand);
                } finally {
@@ -338,6 +344,13 @@ public class PusherModule extends Module {
          }
       }
 
+      if (this.airPlaceSetting.getValue()) {
+         // No support face to click: place the piston in the air and aim so the
+         // piston's facing ends up pushing the target.
+         Vec3 eyeSnapshot = ClientAccess.cnclientMinecraft.player.getEyePosition();
+         Vec3 aimPoint = eyeSnapshot.relative(facing.getOpposite(), 1.0D);
+         return new PusherModule.PistonPlacement(null, position, aimPoint);
+      }
       return null;
    }
 
@@ -362,6 +375,9 @@ public class PusherModule extends Module {
             Direction supportDirection = this.selectPowerDirection(torchFlag, position, excludedDirection);
             if (supportDirection != null) {
                placement = new PusherModule.PowerPlacement(supportDirection, position);
+            } else if (this.airPlaceSetting.getValue()) {
+               // No support found: place the power source in the air next to the piston.
+               placement = new PusherModule.PowerPlacement(null, position);
             }
          }
       }
@@ -440,6 +456,7 @@ public class PusherModule extends Module {
       super("Pusher", "Pushes your enemies out of their holes.", ModuleCategory.COMBAT, new String[0]);
       String rangeLabel = "Range";
       this.alternativeSetting = this.add(new BooleanSetting("Alternative", false));
+      this.airPlaceSetting = this.add(new BooleanSetting("AirPlace", false));
       this.rangeSetting = this.add(new NumberSetting<>(rangeLabel, 5.0F, 1.0F, 6.0F).withUnit("m"));
 
       this.delaySetting = this.add(new NumberSetting<>("Delay", 200, 0, 500).withUnit("ms"));

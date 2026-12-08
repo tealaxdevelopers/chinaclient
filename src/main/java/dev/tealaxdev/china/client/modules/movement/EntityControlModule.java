@@ -11,9 +11,13 @@ import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.utils.movement.MovementPhysics;
 import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.utils.KeyUtils;
+import dev.tealaxdev.china.client.integrations.ProtocolCompatibility;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
+import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
+import dev.tealaxdev.china.client.settings.EnumSetting;
+import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
@@ -24,14 +28,18 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.animal.camel.Camel;
 import net.minecraft.world.entity.animal.horse.AbstractHorse;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 
 public class EntityControlModule extends Module {
+   private static final double GRIM_BOAT_MAX_SPEED = 200.0D / 72.0D;
+   private static AntiCheatModule antiCheatModule;
    private final Setting<Boolean> copyYawSetting;
    public final Setting<Boolean> horseJumpSetting;
    private final Setting<Boolean> grimOverflowSetting;
+   private final Setting<Mode> modeSetting;
    final Setting<Boolean> entitySpeedSetting;
    private final Setting<Double> speedSetting;
    private final Setting<Boolean> noCollisionSetting;
@@ -52,6 +60,7 @@ public class EntityControlModule extends Module {
       this.copyYawSetting = this.add(new BooleanSetting("CopyYaw", false));
       this.horseJumpSetting = this.add(new BooleanSetting("HorseJump", true));
       this.grimOverflowSetting = this.add(new BooleanSetting("GrimOverflow", false));
+      this.modeSetting = this.add(new EnumSetting<>("Mode", Mode.NORMAL));
       this.entitySpeedSetting = this.add(new BooleanSetting("EntitySpeed", true).markVisibilityDependency());
       Predicate<Object> speedVisibility = ignored -> this.entitySpeedSetting.isExpanded();
       this.speedSetting = this.add(new NumberSetting<>("Speed", 1.0, 0.1, 20.0, speedVisibility));
@@ -121,6 +130,10 @@ public class EntityControlModule extends Module {
       if (vehicle instanceof Mob mob && !mob.isSaddled()) {
          return;
       }
+      Mode mode = this.modeSetting.getValue();
+      if (!this.isModeVehicleSupported(vehicle, mode)) {
+         return;
+      }
       double speed = this.speedSetting.getValue();
       double verticalSpeed = this.verticalSetting.getValue();
       if (speed >= 20.0D) {
@@ -138,6 +151,10 @@ public class EntityControlModule extends Module {
       double[] horizontalVelocity = pathMotion == null
          ? MovementPhysics.getHorizontalMotion(player.getViewYRot(RenderUtils.getPartialTick()), player.input, speed)
          : new double[]{pathMotion.x, pathMotion.z};
+      if (mode == Mode.GRIM_BOAT) {
+         // GrimBoat is documented to top out at 200 km/h.
+         horizontalVelocity = limitHorizontalSpeed(horizontalVelocity, GRIM_BOAT_MAX_SPEED);
+      }
       double velocityY;
       if (this.flightSetting.getValue()) {
          if (vehicle instanceof Boat boat) {
@@ -220,6 +237,58 @@ public class EntityControlModule extends Module {
    ) {
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
          this.accelerationStartMillis = System.currentTimeMillis();
+      }
+   }
+
+   private static double[] limitHorizontalSpeed(double[] velocity, double maximumSpeed) {
+      double horizontalSpeed = Math.hypot(velocity[0], velocity[1]);
+      if (horizontalSpeed <= maximumSpeed) {
+         return velocity;
+      }
+      double scale = maximumSpeed / horizontalSpeed;
+      return new double[]{velocity[0] * scale, velocity[1] * scale};
+   }
+
+   private boolean isModeVehicleSupported(Entity vehicle, Mode mode) {
+      return switch (mode) {
+         case NORMAL -> true;
+         // The boat exploit relies on another entity (upstream: "someone riding a
+         // pig") being the controlling passenger, so Grim's boat checks follow it
+         // instead of us while we push the vehicle.
+         case GRIM_BOAT -> vehicle instanceof Boat
+            && vehicle.getControllingPassenger() != ClientAccess.cnclientMinecraft.player;
+         case GRIM_CAMEL -> vehicle instanceof Camel
+            && this.isProtocolAtLeast1_21_5()
+            && !this.is2b2tServer();
+      };
+   }
+
+   private boolean isProtocolAtLeast1_21_5() {
+      // olderEq_1_21_4 is true for 1.21.4 and below, so this means 1.21.5+.
+      return !ProtocolCompatibility.getTargetVersion().olderEq_1_21_4();
+   }
+
+   private boolean is2b2tServer() {
+      if (antiCheatModule == null) {
+         antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
+      }
+      return antiCheatModule != null && antiCheatModule.is2b2tEnabled();
+   }
+
+   public enum Mode implements NamedEntry {
+      NORMAL("Normal"),
+      GRIM_BOAT("GrimBoat"),
+      GRIM_CAMEL("GrimCamel");
+
+      private final String displayName;
+
+      @Override
+      public String getName() {
+         return this.displayName;
+      }
+
+      Mode(String displayName) {
+         this.displayName = displayName;
       }
    }
 

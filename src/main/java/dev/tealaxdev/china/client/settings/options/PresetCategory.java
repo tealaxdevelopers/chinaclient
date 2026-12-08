@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.managers.MacroRegistry;
 import dev.tealaxdev.china.client.config.JsonUtils;
 import dev.tealaxdev.china.client.managers.ConfigurationManager;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
+import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.modules.HudWidgetModule;
 import dev.tealaxdev.china.client.modules.Keybind;
 import dev.tealaxdev.china.client.modules.Module;
@@ -403,6 +404,29 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
       }
 
    },
+   SOCIAL("Social") {
+
+      @Override
+      public void fromJson(JsonElement json) {
+         SocialRegistry registryForLock = ClientContext.socialRegistry;
+         synchronized ((List)registryForLock.getRegistry()) {
+            // SocialRegistry.fromJson replaces the list from the "socials"
+            // array, so loading a social preset is authoritative just like
+            // reloading socials.json.
+            SocialRegistry registryForLoad = ClientContext.socialRegistry;
+            registryForLoad.fromJson(json);
+         }
+      }
+
+      @Override
+      public JsonElement toJson() {
+         SocialRegistry socialRegistry = ClientContext.socialRegistry;
+         JsonObject preset = socialRegistry.toJson().getAsJsonObject();
+         this.writeMetadata(preset);
+         return preset;
+      }
+
+   },
    ALL("All") {
       @Override
       public JsonElement toJson() {
@@ -475,6 +499,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
          case "bind", "keybind", "keybinds" -> BINDS;
          case "module" -> MODULES;
          case "macros" -> MACRO;
+         case "socials", "friend", "friends", "enemy", "enemies" -> SOCIAL;
          default -> null;
       };
 //#endif

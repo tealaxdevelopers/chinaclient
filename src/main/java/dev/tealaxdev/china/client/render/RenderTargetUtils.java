@@ -74,6 +74,27 @@ public final class RenderTargetUtils implements ClientAccess {
       ((MinecraftAccessor)ClientAccess.cnclientMinecraft).cnclient$setFramebuffer(target);
    }
 
+   /**
+    * Width of the target being rendered into. GUI/render code must use this
+    * instead of the window size: mods such as RenderScale change the render
+    * resolution independently of the window.
+    */
+   public static int getRenderWidth() {
+      RenderTarget target = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      if (target != null && target.width > 0) {
+         return target.width;
+      }
+      return ClientAccess.cnclientMinecraft.getWindow().getScreenWidth();
+   }
+
+   public static int getRenderHeight() {
+      RenderTarget target = ClientAccess.cnclientMinecraft.getMainRenderTarget();
+      if (target != null && target.height > 0) {
+         return target.height;
+      }
+      return ClientAccess.cnclientMinecraft.getWindow().getScreenHeight();
+   }
+
    public static String readShaderSource(String resourcePath) {
       // getResourceAsStream returns null for a missing shader. The old assert
       // was compiled out at runtime, so that path threw an uncaught NPE and

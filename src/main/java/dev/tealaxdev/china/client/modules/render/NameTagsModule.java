@@ -112,6 +112,7 @@ public class NameTagsModule extends Module {
    private static ShaderModule shader;
    private static ColorsModule colorsModule;
    private final Setting<Integer> rangeSetting;
+   private final Setting<Boolean> fadeSetting;
    private final Setting<Float> scaleSetting;
    final Setting<Boolean> infoSetting;
    private final Setting<Boolean> nameSetting;
@@ -771,6 +772,21 @@ public class NameTagsModule extends Module {
       float tagScale = (float)MathUtils.getDistanceScale(
          cameraPosition, interpolatedPosition, scaleAsDouble
       );
+      float fadeOpacity = 1.0F;
+      if (this.fadeSetting.getValue()) {
+         int maximumRange = this.rangeSetting.getValue();
+         double distance = cameraPosition.distanceTo(interpolatedPosition);
+         float fadeStart = maximumRange * 0.6F;
+         if (maximumRange > 0 && distance > fadeStart) {
+            fadeOpacity = Mth.clamp(
+               1.0F - (float)((distance - fadeStart) / Math.max(1.0F, maximumRange - fadeStart)),
+               0.0F, 1.0F
+            );
+         }
+      }
+      if (fadeOpacity <= 0.01F) {
+         return;
+      }
       poses.pushPose();
       try {
          float scaleAboveOrigin = tagScale - 1.0F;
@@ -790,7 +806,7 @@ public class NameTagsModule extends Module {
       float textX = -FontRenderer.INSTANCE.getWidth(plainLabel);
       textX *= 0.5F;
 
-      Color outline = this.outlineSetting.getValue();
+      Color outline = ColorUtils.multiplyAlpha(this.outlineSetting.getValue(), fadeOpacity);
       float fillLeft = textX - 1.0F;
       float textFillWidth = textX * -1.0F;
       float fillWidth = textFillWidth + 1.0F;
@@ -798,7 +814,8 @@ public class NameTagsModule extends Module {
       float fillHeight = fillFontHeight + 1.0F;
       Setting<Color> fillOption = this.fillSetting;
       GuiDrawUtils.fillRect(
-         poses, fillLeft, -1.0F, fillWidth, fillHeight, fillOption.getValue()
+         poses, fillLeft, -1.0F, fillWidth, fillHeight,
+         ColorUtils.multiplyAlpha(fillOption.getValue(), fadeOpacity)
       );
       float outlineLeft = textX - 2.5F + 1.5F;
       float textOutlineWidth = textX * -1.0F;
@@ -836,7 +853,8 @@ public class NameTagsModule extends Module {
       FontsModule queriedFontsModule = fontsModule;
       queriedFontsModule.isToggled();
          FontRenderer.INSTANCE
-            .drawWithShadow(poses, label, textX, 1.0F, textColor, Font.DisplayMode.SEE_THROUGH);
+            .drawWithShadow(poses, label, textX, 1.0F,
+               ColorUtils.multiplyAlpha(textColor, fadeOpacity), Font.DisplayMode.SEE_THROUGH);
       if (entity instanceof Player equipmentPlayer) {
          this.collectEquipment(equipmentPlayer);
          this.renderEquipment(poses, equipmentPlayer);
@@ -932,6 +950,7 @@ public class NameTagsModule extends Module {
    public NameTagsModule() {
       super("NameTags", "Draws advanced nametags for living entities.", ModuleCategory.RENDER, new String[0]);
       this.rangeSetting = this.add(new NumberSetting<>("Range", 60, 1, 300).withUnit("m"));
+      this.fadeSetting = this.add(new BooleanSetting("Fade", false));
       this.scaleSetting = this.add(new NumberSetting<>("Scale", 1.2F, 0.1F, 3.0F));
       this.infoSetting = this.add(new BooleanSetting("Info", true).markAsGroup());
       this.nameSetting = this.add(new BooleanSetting("Name", true, ignored -> {
@@ -1192,6 +1211,7 @@ public class NameTagsModule extends Module {
    private static ShaderModule shader;
    private static ColorsModule colorsModule;
    private final Setting<Integer> rangeSetting;
+   private final Setting<Boolean> fadeSetting;
    private final Setting<Float> scaleSetting;
    final Setting<Boolean> infoSetting;
    private final Setting<Boolean> nameSetting;
@@ -1978,6 +1998,21 @@ public class NameTagsModule extends Module {
       float tagScale = (float)MathUtils.getDistanceScale(
          cameraPosition, interpolatedPosition, scaleAsDouble
       );
+      float fadeOpacity = 1.0F;
+      if (this.fadeSetting.getValue()) {
+         int maximumRange = this.rangeSetting.getValue();
+         double distance = cameraPosition.distanceTo(interpolatedPosition);
+         float fadeStart = maximumRange * 0.6F;
+         if (maximumRange > 0 && distance > fadeStart) {
+            fadeOpacity = Mth.clamp(
+               1.0F - (float)((distance - fadeStart) / Math.max(1.0F, maximumRange - fadeStart)),
+               0.0F, 1.0F
+            );
+         }
+      }
+      if (fadeOpacity <= 0.01F) {
+         return;
+      }
       poses.pushPose();
 //#if MC_1_21_11
       try {
@@ -2036,7 +2071,7 @@ public class NameTagsModule extends Module {
          poses, outlineLeft, -1.0F, outlineWidth, outlineFontHeight + 1.0F, outline
       );
 //#else
-         Color outline = this.outlineSetting.getValue();
+         Color outline = ColorUtils.multiplyAlpha(this.outlineSetting.getValue(), fadeOpacity);
          float fillLeft = textX - 1.0F;
          float textFillWidth = textX * -1.0F;
          float fillWidth = textFillWidth + 1.0F;
@@ -2044,7 +2079,8 @@ public class NameTagsModule extends Module {
          float fillHeight = fillFontHeight + 1.0F;
          Setting<Color> fillOption = this.fillSetting;
          GuiDrawUtils.fillRect(
-            poses, fillLeft, -1.0F, fillWidth, fillHeight, fillOption.getValue()
+            poses, fillLeft, -1.0F, fillWidth, fillHeight,
+            ColorUtils.multiplyAlpha(fillOption.getValue(), fadeOpacity)
          );
          float outlineLeft = textX - 2.5F + 1.5F;
          float textOutlineWidth = textX * -1.0F;
@@ -2115,7 +2151,8 @@ public class NameTagsModule extends Module {
       FontsModule queriedFontsModule = fontsModule;
       queriedFontsModule.isToggled();
          FontRenderer.INSTANCE
-            .drawWithShadow(poses, label, textX, 1.0F, textColor, Font.DisplayMode.SEE_THROUGH);
+            .drawWithShadow(poses, label, textX, 1.0F,
+               ColorUtils.multiplyAlpha(textColor, fadeOpacity), Font.DisplayMode.SEE_THROUGH);
       if (entity instanceof Player equipmentPlayer) {
          this.collectEquipment(equipmentPlayer);
          this.renderEquipment(poses, equipmentPlayer);
@@ -2123,7 +2160,8 @@ public class NameTagsModule extends Module {
          FontsModule queriedFontsModule = fontsModule;
          queriedFontsModule.isToggled();
             FontRenderer.INSTANCE
-               .drawWithShadow(poses, label, textX, 1.0F, textColor, Font.DisplayMode.SEE_THROUGH);
+               .drawWithShadow(poses, label, textX, 1.0F,
+               ColorUtils.multiplyAlpha(textColor, fadeOpacity), Font.DisplayMode.SEE_THROUGH);
          if (entity instanceof Player equipmentPlayer) {
             this.collectEquipment(equipmentPlayer);
             this.renderEquipment(poses, equipmentPlayer);
@@ -2235,6 +2273,7 @@ public class NameTagsModule extends Module {
    public NameTagsModule() {
       super("NameTags", "Draws advanced nametags for living entities.", ModuleCategory.RENDER, new String[0]);
       this.rangeSetting = this.add(new NumberSetting<>("Range", 60, 1, 300).withUnit("m"));
+      this.fadeSetting = this.add(new BooleanSetting("Fade", false));
       this.scaleSetting = this.add(new NumberSetting<>("Scale", 1.2F, 0.1F, 3.0F));
       this.infoSetting = this.add(new BooleanSetting("Info", true).markAsGroup());
       this.nameSetting = this.add(new BooleanSetting("Name", true, ignored -> {

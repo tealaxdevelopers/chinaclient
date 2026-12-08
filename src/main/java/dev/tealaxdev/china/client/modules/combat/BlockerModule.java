@@ -391,15 +391,40 @@ public class BlockerModule extends PlacementModule {
                continue;
             }
 
+            BlockPos updatedPosition = update.position();
             if (miningPosition != null) {
-               if (miningPosition.equals(update.position())) {
+               if (miningPosition.equals(updatedPosition)) {
                   continue;
                }
             }
 
+            SpeedMineModule smSnapshot = getSpeedMineModule();
+            if (smSnapshot != null) {
+               if (updatedPosition.equals(smSnapshot.getRebreakPos())) {
+                  continue;
+               }
+               var extraBreak = smSnapshot.getExtraBreakTarget();
+               if (extraBreak != null && updatedPosition.equals(extraBreak.getPosition())) {
+                  continue;
+               }
+            }
+
+            // Our own break progress is not an enemy destroy.
+            if (ClientContext.blockBreakTracker != null
+               && ClientContext.blockBreakTracker.isBreaking(updatedPosition)) {
+               continue;
+            }
+
+            // Ignore updates for positions that were already empty or
+            // replaceable (liquids, fire, post-destroy confirmations). Only a
+            // solid block that just turned to air is a real destroy.
+            BlockState previousState = ClientAccess.cnclientMinecraft.level.getBlockState(updatedPosition);
+            if (previousState.isAir() || previousState.canBeReplaced()) {
+               continue;
+            }
+
             synchronized (this.destroyedPositionExpiries) {
                Map<BlockPos, Long> expiryMap = this.destroyedPositionExpiries;
-               BlockPos updatedPosition = update.position();
                long now = System.currentTimeMillis();
 
 //#if MC_1_21_11

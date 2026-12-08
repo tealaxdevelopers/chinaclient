@@ -66,16 +66,19 @@ public class AutoEatModule extends Module {
    private final Setting<Boolean> pauseBaritoneSetting;
    private final Setting<Boolean> autoSwapSetting;
    private final Setting<Boolean> gapOverrideSetting;
+   private final Setting<Boolean> ominousSetting;
    private final Setting<SortChoice> sortSetting;
    private final Setting<Boolean> swapBackSetting;
    private final Setting<Boolean> autoEscapeSetting;
    private final Setting<Boolean> autoDisableSetting;
    private final ElapsedTimer escapeTimer;
+   private final ElapsedTimer ominousTimer;
    private int previousSelectedSlot;
    private boolean eating;
    private boolean continueUntilFull;
    private int swappedContainerSlot;
    private boolean gapOverrideEating;
+   private boolean ominousDrinking;
    private boolean wasUsingChorus;
 
    @Override
@@ -88,8 +91,10 @@ public class AutoEatModule extends Module {
       this.previousSelectedSlot = -1;
       this.swappedContainerSlot = -1;
       this.gapOverrideEating = false;
+      this.ominousDrinking = false;
       this.wasUsingChorus = false;
       this.escapeTimer.clear();
+      this.ominousTimer.clear();
    }
 
    private void restoreSwapState() {
@@ -197,6 +202,9 @@ public class AutoEatModule extends Module {
       boolean gapOverrideActive = this.updateGapOverrideState();
       ClientContext.baritoneBridge.releasePause(this);
       if (ClientAccess.cnclientMinecraft.screen != null) {
+         return;
+      }
+      if (this.handleOminous(ClientAccess.cnclientMinecraft.player)) {
          return;
       }
       boolean usingChorus = ClientAccess.cnclientMinecraft.player.isUsingItem()
@@ -310,6 +318,88 @@ public class AutoEatModule extends Module {
 
    public boolean isEating() {
       return this.eating;
+   }
+
+   /**
+    * Drinks an Ominous Bottle while no Bad Omen / Raid Omen is active, so raid
+    * farms can chain raids without a manual bottle every time. Returns whether
+    * it owns the current item use.
+    */
+   private boolean handleOminous(LocalPlayer player) {
+      if (!this.ominousSetting.getValue() || this.gapOverrideEating) {
+         return false;
+      }
+      if (player.isUsingItem()) {
+         if (!player.getUseItem().is(Items.OMINOUS_BOTTLE)) {
+            return false;
+         }
+         this.ominousDrinking = true;
+         this.eating = true;
+         return true;
+      }
+      if (this.ominousDrinking) {
+         this.ominousDrinking = false;
+         this.eating = false;
+      }
+      if (player.hasEffect(MobEffects.BAD_OMEN) || player.hasEffect(MobEffects.RAID_OMEN)) {
+         return false;
+      }
+      // The bottle's effect arrives a moment after the use ends; do not drink
+      // a second one in that window.
+      if (!this.ominousTimer.hasElapsed(1000L)) {
+         return false;
+      }
+      int bottleSlot = this.findOminousBottleSlot(player);
+      if (bottleSlot == -1) {
+         return false;
+      }
+      boolean useOffHand = bottleSlot == 40;
+      if (!useOffHand && player.getInventory().getSelectedSlot() != bottleSlot) {
+         if (!this.autoSwapSetting.getValue()) {
+            return false;
+         }
+         this.previousSelectedSlot = player.getInventory().getSelectedSlot();
+         InventoryUtils.selectHotbarSlotForPlacement(bottleSlot);
+      }
+      InteractionHand hand = useOffHand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+      ClientAccess.cnclientMinecraft.gameMode.useItem(player, hand);
+      this.ominousTimer.reset();
+      this.ominousDrinking = true;
+      this.eating = true;
+      return true;
+   }
+
+   private int findOminousBottleSlot(LocalPlayer player) {
+      Inventory inventory = player.getInventory();
+      for (int slot = 0; slot < 9; slot++) {
+         if (inventory.getItem(slot).is(Items.OMINOUS_BOTTLE)) {
+            return slot;
+         }
+      }
+      if (inventory.getItem(40).is(Items.OMINOUS_BOTTLE)) {
+         return 40;
+      }
+      if (!this.autoSwapSetting.getValue() || player.isUsingItem()) {
+         return -1;
+      }
+      for (int slot = 9; slot < 36; slot++) {
+         if (!inventory.getItem(slot).is(Items.OMINOUS_BOTTLE)) {
+            continue;
+         }
+         int targetHotbarSlot = -1;
+         for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
+            if (inventory.getItem(hotbarSlot).isEmpty()) {
+               targetHotbarSlot = hotbarSlot;
+               break;
+            }
+         }
+         if (targetHotbarSlot == -1) {
+            return -1;
+         }
+         this.swapContainerSlotWithHotbar(InventoryUtils.toMenuSlot(slot), targetHotbarSlot);
+         return targetHotbarSlot;
+      }
+      return -1;
    }
 
    private boolean updateGapOverrideState() {
@@ -644,6 +734,7 @@ public class AutoEatModule extends Module {
       this.untilFullSetting = this.add(new BooleanSetting("UntilFull", false));
       this.pauseBaritoneSetting = this.add(new BooleanSetting("PauseBaritone", false));
       this.gapOverrideSetting = this.add(new BooleanSetting("GapOverride", false));
+      this.ominousSetting = this.add(new BooleanSetting("Ominous", false));
       this.autoSwapSetting = this.add(new BooleanSetting("AutoSwap", true).markVisibilityDependency());
       AutoEatModule.SortChoice defaultSort = AutoEatModule.SortChoice.SATURATION;
       this.sortSetting = this.add(new EnumSetting<>("Sort", defaultSort).dependsOn(this.autoSwapSetting));
@@ -651,6 +742,7 @@ public class AutoEatModule extends Module {
       this.autoEscapeSetting = this.add(new BooleanSetting("AutoEscape", false).markVisibilityDependency());
       this.autoDisableSetting = this.add(new BooleanSetting("AutoDisable", false).dependsOn(this.autoEscapeSetting));
       this.escapeTimer = new ElapsedTimer();
+      this.ominousTimer = new ElapsedTimer();
       this.untilFullSetting.addVisibilityPredicate(ignored -> !this.hungerSetting.isAtMinimum());
       this.pauseBaritoneSetting.hideWithoutBaritone();
    }

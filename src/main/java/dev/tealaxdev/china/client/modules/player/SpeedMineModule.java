@@ -73,6 +73,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
@@ -114,6 +115,7 @@ public class SpeedMineModule extends Module {
    public final Setting<Boolean> grimSetting;
    private final Setting<Boolean> tpsSyncSetting;
    public final Setting<Boolean> noBreakDelaySetting;
+   public final Setting<Boolean> smartDelaySetting;
    public final Setting<Boolean> extraBreakSetting;
    public final Setting<Boolean> sneakExtendSetting;
    public final Setting<Boolean> rebreakEnabledSetting;
@@ -371,6 +373,14 @@ public class SpeedMineModule extends Module {
       return multiTaskModule.shouldPauseModule(this) && hand == InteractionHand.MAIN_HAND;
    }
 
+   private boolean isMainHandConsuming() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || !player.isUsingItem() || player.getUsedItemHand() != InteractionHand.MAIN_HAND) {
+         return false;
+      }
+      return player.getUseItem().has(DataComponents.CONSUMABLE);
+   }
+
    public ElapsedTimer getBreakDelayTimer() {
       return this.breakDelayTimer;
    }
@@ -432,8 +442,18 @@ public class SpeedMineModule extends Module {
       }
 
       ElapsedTimer timer = this.breakDelayTimer;
-
-      return !timer.hasElapsed(250L);
+      long delayMillis = 250L;
+      if (this.smartDelaySetting.getValue()) {
+         ServerStateManager serverState = ClientContext.serverStateManager;
+         // One-way latency plus the server's tick backlog: the next START must
+         // not overtake the STOP the server is still working through.
+         delayMillis += (long)Math.ceil(serverState.getLatencyMillis() * 0.5D);
+         float tickRateScale = serverState.getTickRateScale();
+         if (tickRateScale > 0.0F) {
+            delayMillis = (long)(delayMillis / tickRateScale);
+         }
+      }
+      return !timer.hasElapsed(delayMillis);
    }
 
    private boolean isAlternativeAllowed() {
@@ -1412,6 +1432,14 @@ public class SpeedMineModule extends Module {
                      BlockPos facePosition = this.miningPos;
 
                      destroyFace = selectDestroyFace(facePosition);
+                     // On 2b2t the alternative silent swap replaces the main-hand
+                     // item, which cancels an active eat/drink. Let the use finish.
+                     if (alternativeAllowed
+                        && this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT
+                        && RotationManager.is2b2tMode()
+                        && this.isMainHandConsuming()) {
+                        return;
+                     }
                      if (this.autoSwapModeSetting.getValue() != SpeedMineAutoSwapChoice.NONE && toolSlot != -1) {
                         if (ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot() != toolSlot) {
                            if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT && alternativeAllowed) {
@@ -1708,6 +1736,7 @@ public class SpeedMineModule extends Module {
       this.grimSetting = this.add(new BooleanSetting("Grim", false));
       this.tpsSyncSetting = this.add(new BooleanSetting("TPSSync", true));
       this.noBreakDelaySetting = this.add(new BooleanSetting("NoBreakDelay", true));
+      this.smartDelaySetting = this.add(new BooleanSetting("SmartDelay", true, ignored -> !this.noBreakDelaySetting.getValue()));
       this.extraBreakSetting = this.add(new BooleanSetting("ExtraBreak", false).markVisibilityDependency());
       this.sneakExtendSetting = this.add(new BooleanSetting("SneakExtend", false).dependsOn(this.extraBreakSetting));
       this.rebreakEnabledSetting = this.add(new BooleanSetting("Rebreak", true).markAsGroup().markVisibilityDependency());

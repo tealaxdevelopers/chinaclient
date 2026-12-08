@@ -16,14 +16,12 @@ import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import java.util.concurrent.TimeUnit;
-import java.util.function.Predicate;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -62,17 +60,23 @@ public class AutoFishModule extends Module {
 
    @EventHandler
    private void updateFishing(LocalPlayerPreTickEvent event) {
-      ItemStack capturedOffhand = ClientAccess.cnclientMinecraft.player.getOffhandItem();
+      LocalPlayer holdingPlayer = ClientAccess.cnclientMinecraft.player;
+      if (holdingPlayer == null || ClientAccess.cnclientMinecraft.screen != null) {
+         return;
+      }
+      ItemStack capturedOffhand = holdingPlayer.getOffhandItem();
       Item offhandRod = Items.FISHING_ROD;
 
       InteractionHand rodHand = capturedOffhand.is(offhandRod) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
       Item rod = Items.FISHING_ROD;
-      LocalPlayer holdingPlayer = ClientAccess.cnclientMinecraft.player;
       if (!holdingPlayer.isHolding(rod)) {
          return;
       }
       if (this.nearbySplashDetected) {
+         // The fish bit: reel in and wait for the recast delay before casting
+         // again instead of casting twice in the same tick.
          this.castIfNoHook(rodHand);
+         return;
       }
 
       if ((this.waterSetting.getValue()) && this.isWaterTargetMissing()) {
@@ -83,18 +87,21 @@ public class AutoFishModule extends Module {
 
       TimeUnit fallbackUnit = TimeUnit.MINUTES;
 
-      if (!capturedFallbackTimer.hasElapsed(1.0D, fallbackUnit)) {
-         if (ClientAccess.cnclientMinecraft.player.fishing != null) {
-            return;
-         }
+      if (capturedFallbackTimer.hasElapsed(1.0D, fallbackUnit)) {
+         // Stuck bobber (or a cast that never landed): reel in and start over.
+         this.useRod(rodHand);
+         return;
+      }
+      if (holdingPlayer.fishing != null) {
+         return;
+      }
 
-         ElapsedTimer capturedRecastTimer = this.castTimer;
-         double recastSeconds = (this.recastDelaySetting.getValue()).floatValue();
-         TimeUnit recastUnit = TimeUnit.SECONDS;
+      ElapsedTimer capturedRecastTimer = this.castTimer;
+      double recastSeconds = (this.recastDelaySetting.getValue()).floatValue();
+      TimeUnit recastUnit = TimeUnit.SECONDS;
 
-         if (!capturedRecastTimer.hasElapsed(recastSeconds, recastUnit)) {
-            return;
-         }
+      if (!capturedRecastTimer.hasElapsed(recastSeconds, recastUnit)) {
+         return;
       }
 
       this.useRod(rodHand);
@@ -104,20 +111,24 @@ public class AutoFishModule extends Module {
    private void detectNearbySplash(
       PacketEvent.Receive event
    ) {
-      if (event.getPacket() instanceof ClientboundSoundPacket soundPacket) {
-         var sound = soundPacket.getSound();
-         Predicate<ResourceKey<SoundEvent>> splashSound = key -> key.identifier().toString()
-            .equalsIgnoreCase("minecraft:entity.fishing_bobber.splash");
-         if (sound.is(splashSound)
-            && ClientAccess.cnclientMinecraft.player != null
-            && ClientAccess.cnclientMinecraft.player.fishing != null) {
-            Vec3 capturedSoundPosition = new Vec3(soundPacket.getX(), soundPacket.getY(), soundPacket.getZ());
-            Vec3 hookPosition = ClientAccess.cnclientMinecraft.player.fishing.position();
+      if (!(event.getPacket() instanceof ClientboundSoundPacket soundPacket)
+         || soundPacket.getSound().value() != SoundEvents.FISHING_BOBBER_SPLASH) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || player.fishing == null) {
+         return;
+      }
+      // Skip the splash of the cast itself landing in the water; a bite needs
+      // the bobber to have been out for a moment.
+      if (!this.castTimer.hasElapsed(500L)) {
+         return;
+      }
+      Vec3 capturedSoundPosition = new Vec3(soundPacket.getX(), soundPacket.getY(), soundPacket.getZ());
+      Vec3 hookPosition = player.fishing.position();
 
-            if (capturedSoundPosition.distanceTo(hookPosition) <= 1.0D) {
-               this.nearbySplashDetected = true;
-            }
-         }
+      if (capturedSoundPosition.distanceTo(hookPosition) <= 1.0D) {
+         this.nearbySplashDetected = true;
       }
    }
 

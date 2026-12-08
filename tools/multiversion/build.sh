@@ -122,8 +122,24 @@ read_manifest() {
   printf '%s' "$manifest"
 }
 
+# The access widener must ship in the runtime namespace of its Minecraft
+# version - Fabric Loader rejects any other namespace in production
+# ("Namespace (...) does not match current runtime namespace (...)").
+# 26.1.2 is unobfuscated (official namespace); the 1.21.x line runs intermediary.
+read_aw_header() {
+  local jarfile="$1" scratch header
+  if command -v unzip >/dev/null 2>&1; then
+    unzip -p "$jarfile" cnclient.accesswidener 2>/dev/null | head -n 1 || true
+    return
+  fi
+  scratch="$(mktemp -d "$WORK_DIR/tmp/aw.XXXXXX")"
+  header="$(cd "$scratch" && jar -xf "$jarfile" cnclient.accesswidener 2>/dev/null && head -n 1 cnclient.accesswidener || true)"
+  rm -rf "$scratch"
+  printf '%s' "$header"
+}
+
 build_version() {
-  local version="$1" wt jar sources_jar expected_mc expected_java manifest
+  local version="$1" wt jar sources_jar expected_mc expected_java manifest aw_header
   wt="$(mktemp -d "$WORK_DIR/worktrees/tmp.XXXXXX")"
   WT="$wt"
 
@@ -174,6 +190,18 @@ build_version() {
     exit 1
   fi
   echo "Manifest OK: Minecraft $expected_mc, Java $expected_java"
+
+  aw_header="$(read_aw_header "$wt/build/libs/$jar")"
+  expected_aw="intermediary"
+  if [ "$version" = "26.1.2" ]; then
+    expected_aw="official"
+  fi
+  if ! printf '%s' "$aw_header" | grep -q "accessWidener[[:space:]]\+v2[[:space:]]\+$expected_aw"; then
+    echo "ACCESS WIDENER CHECK FAILED: $jar does not ship the $expected_aw namespace" >&2
+    echo "  header: ${aw_header:-<missing>}" >&2
+    exit 1
+  fi
+  echo "Access widener OK: $expected_aw namespace"
 
   sources_jar="${jar%.jar}-sources.jar"
   if [ ! -f "$wt/build/libs/$sources_jar" ]; then

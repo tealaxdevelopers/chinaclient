@@ -67,7 +67,8 @@ public final class ObstaclePasserModule extends Module {
 
       if (elytraFly.isToggled()) {
          if (elytraFly.modeSetting.getValue() == ElytraFlyModule.ModeChoice.BOUNCE) {
-            return elytraFly.packetSetting.getValue();
+            // Bounce always runs the packet path now that the Packet setting is gone.
+            return true;
          }
       }
 

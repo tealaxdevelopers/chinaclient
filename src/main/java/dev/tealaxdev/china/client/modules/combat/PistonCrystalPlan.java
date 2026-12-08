@@ -2,6 +2,7 @@ package dev.tealaxdev.china.client.modules.combat;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.phys.BlockHitResult;
 
 record PistonCrystalPlan(
@@ -11,6 +12,7 @@ record PistonCrystalPlan(
    Direction pistonFacing,
    BlockHitResult pistonHit,
    BlockPos powerPosition,
-   BlockHitResult powerHit
+   BlockHitResult powerHit,
+   Item powerItem
 ) {
 }

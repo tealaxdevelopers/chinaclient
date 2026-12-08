@@ -25,6 +25,7 @@ import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
+import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.ColorSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
@@ -72,12 +73,20 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ScaffoldModule extends Module {
    private static AntiCheatModule antiCheatModule;
+   private static MultiTaskModule multiTaskModule;
 
    private static AntiCheatModule getAntiCheatModule() {
       if (antiCheatModule == null) {
          antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
       }
       return antiCheatModule;
+   }
+
+   private static MultiTaskModule getMultiTaskModule() {
+      if (multiTaskModule == null) {
+         multiTaskModule = ClientContext.getModule(MultiTaskModule.class);
+      }
+      return multiTaskModule;
    }
    private final Setting<ScaffoldMode> modeSetting;
    private final Setting<Integer> sizeSetting;
@@ -118,6 +127,13 @@ public class ScaffoldModule extends Module {
       }
    }
 
+   private void resetTellyBase() {
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player != null) {
+         this.tellyBaseY = player.getY();
+      }
+   }
+
    @Override
    public void onToggle() {
       if (!this.isWorldUnavailable() && this.savedJumpStrength > 0.0F) {
@@ -154,6 +170,10 @@ public class ScaffoldModule extends Module {
       if (ClientAccess.cnclientMinecraft.player.isHandsBusy()) {
          return;
       }
+      MultiTaskModule multiTask = getMultiTaskModule();
+      if (multiTask != null && multiTask.shouldPauseModule(this)) {
+         return;
+      }
       ElapsedTimer timer = this.inventoryClickTimer;
       if (!timer.hasElapsed(50L)) {
          if (ClientAccess.cnclientMinecraft.player.onGround()) {
@@ -164,7 +184,11 @@ public class ScaffoldModule extends Module {
          }
       }
 
-      if (!MovementPhysics.isLocalPlayerMoving() || ClientAccess.cnclientMinecraft.player.horizontalCollision) {
+      // Telly bridging places at the height you jumped from: only re-anchor
+      // the base while standing on ground (or against a wall). Re-anchoring
+      // whenever the player is not moving used to drag the base up with a
+      // mid-air stop and break the bridge.
+      if (ClientAccess.cnclientMinecraft.player.onGround() || ClientAccess.cnclientMinecraft.player.horizontalCollision) {
          this.tellyBaseY = ClientAccess.cnclientMinecraft.player.getY();
       }
 
@@ -790,6 +814,7 @@ public class ScaffoldModule extends Module {
       this.safeWalkSetting = this.add(new BooleanSetting("SafeWalk", true));
       this.airPlaceSetting = this.add(new BooleanSetting("AirPlace", false));
       this.tellySetting = this.add(new BooleanSetting("Telly", false));
+      this.tellySetting.setChangeCallback(this::resetTellyBase);
       this.rotateSetting = this.add(new BooleanSetting("Rotate", true));
       this.attackSetting = this.add(new BooleanSetting("Attack", true));
       this.renderSetting = this.add(new BooleanSetting("Render", true).markVisibilityDependency());

@@ -8,6 +8,7 @@ import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.render.RenderUtils;
+import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
 import dev.tealaxdev.china.client.utils.entity.PlayerState;
@@ -62,7 +63,7 @@ final class ESP2DRenderer implements ClientAccess {
          return;
       }
       float guiScale = window.getGuiScale();
-      if (guiScale <= 0.0F || window.getScreenWidth() <= 0 || window.getScreenHeight() <= 0) {
+      if (guiScale <= 0.0F || RenderTargetUtils.getRenderWidth() <= 0 || RenderTargetUtils.getRenderHeight() <= 0) {
          return;
       }
       PoseStack poses = event.getPoseStack();

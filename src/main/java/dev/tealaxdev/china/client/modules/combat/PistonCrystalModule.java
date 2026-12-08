@@ -60,7 +60,6 @@ public final class PistonCrystalModule extends Module {
    private final ElapsedTimer crystalTimer = new ElapsedTimer();
    private final ElapsedTimer forcedCrystalTimer = new ElapsedTimer();
    private final ElapsedTimer cycleTimer = new ElapsedTimer();
-   private Item powerItem = Items.AIR;
    private Player target;
    private PistonCrystalPlan plan;
    private boolean pistonPlaced;
@@ -112,7 +111,6 @@ public final class PistonCrystalModule extends Module {
          return;
       }
       this.stageTracker.update();
-      this.selectPowerItem();
       Player nextTarget = this.selectTarget();
       if (nextTarget != this.target) {
          this.plan = null;
@@ -179,6 +177,12 @@ public final class PistonCrystalModule extends Module {
       if (this.pistonPlaced) {
          return;
       }
+      // Never place a piston when the redstone that extends it is gone; it
+      // would be wasted.
+      Item powerItem = this.plan.powerItem();
+      if (powerItem == null || !InventoryUtils.findSwapSlot(powerItem, this.alternativeSetting.getValue()).isFound()) {
+         return;
+      }
       net.minecraft.world.level.block.state.BlockState existingPiston =
          ClientAccess.cnclientMinecraft.level.getBlockState(this.plan.pistonPosition());
       if (existingPiston.is(Blocks.PISTON)
@@ -219,7 +223,14 @@ public final class PistonCrystalModule extends Module {
    }
 
    private void placePower() {
-      if (this.pistonPlaced && !this.powerPlaced && this.placeItem(this.powerItem, this.plan.powerHit(), null)) {
+      if (!this.pistonPlaced || this.powerPlaced) {
+         return;
+      }
+      Item powerItem = this.plan.powerItem();
+      if (powerItem == null || !InventoryUtils.findSwapSlot(powerItem, this.alternativeSetting.getValue()).isFound()) {
+         return;
+      }
+      if (this.placeItem(powerItem, this.plan.powerHit(), null)) {
          if (this.renderSetting.getValue()) {
             ClientContext.featureBoxRenderer.addBox(this, this.plan.powerPosition());
          }
@@ -321,18 +332,8 @@ public final class PistonCrystalModule extends Module {
       this.plan = null;
    }
 
-   private void selectPowerItem() {
-      if (InventoryUtils.findSwapSlot(Items.REDSTONE_BLOCK, this.alternativeSetting.getValue()).isFound()) {
-         this.powerItem = Items.REDSTONE_BLOCK;
-      } else if (InventoryUtils.findSwapSlot(Items.REDSTONE_TORCH, this.alternativeSetting.getValue()).isFound()) {
-         this.powerItem = Items.REDSTONE_TORCH;
-      } else {
-         this.powerItem = Items.AIR;
-      }
-   }
-
-   Item getPowerItem() {
-      return this.powerItem;
+   boolean hasPowerItem(Item item) {
+      return InventoryUtils.findSwapSlot(item, this.alternativeSetting.getValue()).isFound();
    }
 
    boolean hasBlockingEntities(AABB bounds, Predicate<Entity> predicate) {

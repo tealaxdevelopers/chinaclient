@@ -23,6 +23,7 @@ import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.movement.ElytraFlyModule;
 import dev.tealaxdev.china.client.modules.movement.ObstaclePasserModule;
+import dev.tealaxdev.china.client.integrations.ProtocolCompatibility;
 
 import dev.tealaxdev.china.mixin.ServerboundMovePlayerPacketAccessor;
 import java.util.ArrayDeque;
@@ -39,14 +40,23 @@ import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
 
+   // getHorizontalSpeedKmh converts blocks per tick with * 20 ticks * 3.6.
+   private static final double KMH_PER_BLOCK_PER_TICK = 72.0D;
+   private static final double MAX_TRIDENT_SPEED_KMH = 500.0D;
+   private static final long TRIDENT_BOOST_INTERVAL_MILLIS = 500L;
+
    private static ObstaclePasserModule obstaclePasserModule;
    private final ElapsedTimer normalFlightRetryTimer = new ElapsedTimer();
+   private final ElapsedTimer tridentBoostTimer = new ElapsedTimer();
    private final Queue<Packet<?>> queuedPackets = new ArrayDeque<>();
    private int bounceCooldownTicks;
    private int bounceInputTicks;
@@ -76,8 +86,8 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
    @Override
    public void onEnable() {
       this.bounceInputTicks = 0;
-      this.diagonalPacketPending = this.module.diagonalSetting.getValue()
-         && this.module.packetSetting.getValue();
+      this.diagonalPacketPending = this.module.diagonalSetting.getValue();
+      this.tridentBoostTimer.reset();
    }
 
    @Override
@@ -96,6 +106,7 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handlePrePlayerTick(LocalPlayerPreTickEvent event) {
+      this.handleTridentBoost();
       if (this.diagonalPacketPending) {
          return;
       }
@@ -186,46 +197,43 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handleMovement(LocalPlayerMoveEvent event) {
-      Boolean packetMode = this.module.packetSetting.getValue();
-      if (packetMode) {
-         if (this.diagonalPacketPending) {
-            Vec3 bounceTarget = this.getBounceTarget();
-            Vec3 currentPosition = ClientAccess.cnclientMinecraft.player.position();
+      if (this.diagonalPacketPending) {
+         Vec3 bounceTarget = this.getBounceTarget();
+         Vec3 currentPosition = ClientAccess.cnclientMinecraft.player.position();
 
-            float targetDistance = Vec3Utils.horizontalDistance(bounceTarget, currentPosition);
+         float targetDistance = Vec3Utils.horizontalDistance(bounceTarget, currentPosition);
 
-            float clampedDistance = Mth.clamp(targetDistance, 0.0F, 0.1F);
-            double distanceAsDouble = clampedDistance;
+         float clampedDistance = Mth.clamp(targetDistance, 0.0F, 0.1F);
+         double distanceAsDouble = clampedDistance;
 
-            if (distanceAsDouble < 0.1D) {
-               this.diagonalPacketPending = false;
-               event.setHorizontalVelocity(0.0D, 0.0D);
-               LocalPlayer playerToPosition = ClientAccess.cnclientMinecraft.player;
-               double targetX = bounceTarget.x;
-               double currentHeight = ClientAccess.cnclientMinecraft.player.getY();
-               double targetZ = bounceTarget.z;
-               playerToPosition.setPos(targetX, currentHeight, targetZ);
-            } else {
-               Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
-               Vec3 targetDelta = bounceTarget.subtract(playerPosition);
-               Vec3 targetDirection = targetDelta.normalize();
-               Vec3 step = targetDirection.scale(0.11D);
-               event.setHorizontalVelocity(0.0D, 0.0D);
-               double stepZ = step.z;
-               double stepX = step.x;
-               event.setHorizontalVelocity(stepX, stepZ);
-            }
+         if (distanceAsDouble < 0.1D) {
+            this.diagonalPacketPending = false;
+            event.setHorizontalVelocity(0.0D, 0.0D);
+            LocalPlayer playerToPosition = ClientAccess.cnclientMinecraft.player;
+            double targetX = bounceTarget.x;
+            double currentHeight = ClientAccess.cnclientMinecraft.player.getY();
+            double targetZ = bounceTarget.z;
+            playerToPosition.setPos(targetX, currentHeight, targetZ);
          } else {
-            if (ClientContext.serverStateManager.hasElapsedSinceSetback(200L)) {
-               if (!PlayerStateUtils.isHungerLimited()) {
-                  if (PlayerStateUtils.isFallFlying()) {
-                     double displaySpeed = ClientContext.movementSpeedTracker.getDisplaySpeed();
-                     if (ClientAccess.cnclientMinecraft.player.onGround()) {
-                        Integer maximumBoost = this.module.maxBoostSetting.getValue();
-                        if (displaySpeed < maximumBoost.intValue()) {
-                           if (displaySpeed >= 97.0D) {
-                              event.setY(0.0D);
-                           }
+            Vec3 playerPosition = ClientAccess.cnclientMinecraft.player.position();
+            Vec3 targetDelta = bounceTarget.subtract(playerPosition);
+            Vec3 targetDirection = targetDelta.normalize();
+            Vec3 step = targetDirection.scale(0.11D);
+            event.setHorizontalVelocity(0.0D, 0.0D);
+            double stepZ = step.z;
+            double stepX = step.x;
+            event.setHorizontalVelocity(stepX, stepZ);
+         }
+      } else {
+         if (ClientContext.serverStateManager.hasElapsedSinceSetback(200L)) {
+            if (!PlayerStateUtils.isHungerLimited()) {
+               if (PlayerStateUtils.isFallFlying()) {
+                  double displaySpeed = ClientContext.movementSpeedTracker.getDisplaySpeed();
+                  if (ClientAccess.cnclientMinecraft.player.onGround()) {
+                     Integer maximumBoost = this.module.maxBoostSetting.getValue();
+                     if (displaySpeed < maximumBoost.intValue()) {
+                        if (displaySpeed >= 97.0D) {
+                           event.setY(0.0D);
                         }
                      }
                   }
@@ -241,22 +249,19 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
       if (canProcessPackets && !this.diagonalPacketPending) {
 
          if (!this.module.isItemUseSlowingFlight()) {
-            Boolean packetMode = this.module.packetSetting.getValue();
-            if (packetMode) {
-               Boolean diagonal = this.module.diagonalSetting.getValue();
-               if (diagonal) {
-                  float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
+            Boolean diagonal = this.module.diagonalSetting.getValue();
+            if (diagonal) {
+               float playerYaw = ClientAccess.cnclientMinecraft.player.getYRot();
 
-                  float yawSteps = (playerYaw + 1.0F) / FORTY_FIVE_DEGREES;
+               float yawSteps = (playerYaw + 1.0F) / FORTY_FIVE_DEGREES;
 
-                  float diagonalYaw = Math.round(yawSteps) * FORTY_FIVE_DEGREES;
+               float diagonalYaw = Math.round(yawSteps) * FORTY_FIVE_DEGREES;
 
-                  if (diagonalYaw % NINETY_DEGREES == 0.0F) {
-                     diagonalYaw += FORTY_FIVE_DEGREES;
-                  }
-
-                  ClientAccess.cnclientMinecraft.player.setYRot(diagonalYaw);
+               if (diagonalYaw % NINETY_DEGREES == 0.0F) {
+                  diagonalYaw += FORTY_FIVE_DEGREES;
                }
+
+               ClientAccess.cnclientMinecraft.player.setYRot(diagonalYaw);
             }
 
             if (ClientAccess.cnclientMinecraft.player.isFallFlying()) {
@@ -291,6 +296,65 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
       } else {
          this.flushQueuedPackets();
       }
+   }
+
+   /**
+    * Uses a held Riptide trident as a speed source while bouncing under an
+    * elytra. The boost direction follows the look vector and its magnitude is
+    * the vanilla spin-attack strength, so higher Riptide levels accelerate
+    * faster; horizontal speed is capped at 500 km/h like upstream.
+    *
+    * <p>Without BlockDesync the boost needs water or rain, matching vanilla's
+    * Riptide requirement. BlockDesync drops that check (it only works when the
+    * ViaFabric protocol is 1.20.6 or below, as the server still validates the
+    * riptide).
+    */
+   private void handleTridentBoost() {
+      if (!this.module.tridentSetting.getValue() || this.diagonalPacketPending
+         || this.isObstaclePasserActive() || this.module.isItemUseSlowingFlight()) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.cnclientMinecraft.player;
+      if (player == null || !PlayerStateUtils.isFallFlying()) {
+         return;
+      }
+      boolean blockDesyncActive = this.module.blockDesyncSetting.getValue()
+         && ProtocolCompatibility.getTargetVersion().olderEq_1_20_6();
+      if (!blockDesyncActive && !player.isInWaterOrRain()) {
+         return;
+      }
+      if (!this.tridentBoostTimer.hasElapsedAndReset(TRIDENT_BOOST_INTERVAL_MILLIS)) {
+         return;
+      }
+      ItemStack tridentStack = player.getMainHandItem();
+      if (!(tridentStack.getItem() instanceof TridentItem)) {
+         tridentStack = player.getOffhandItem();
+         if (!(tridentStack.getItem() instanceof TridentItem)) {
+            return;
+         }
+      }
+      float spinStrength = EnchantmentHelper.getTridentSpinAttackStrength(tridentStack, player);
+      if (spinStrength <= 0.0F) {
+         return;
+      }
+      Vec3 lookDirection = player.getViewVector(1.0F);
+      player.push(
+         lookDirection.x * spinStrength,
+         lookDirection.y * spinStrength,
+         lookDirection.z * spinStrength
+      );
+      this.capTridentSpeed(player);
+   }
+
+   private void capTridentSpeed(LocalPlayer player) {
+      Vec3 velocity = player.getDeltaMovement();
+      double horizontalSpeed = Math.hypot(velocity.x, velocity.z);
+      double maximumSpeed = MAX_TRIDENT_SPEED_KMH / KMH_PER_BLOCK_PER_TICK;
+      if (horizontalSpeed <= maximumSpeed) {
+         return;
+      }
+      double scale = maximumSpeed / horizontalSpeed;
+      Vec3Utils.setComponents(velocity, velocity.x * scale, velocity.y, velocity.z * scale);
    }
 
    @Override

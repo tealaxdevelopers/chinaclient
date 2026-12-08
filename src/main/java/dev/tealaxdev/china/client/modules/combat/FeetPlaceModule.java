@@ -75,6 +75,7 @@ public class FeetPlaceModule extends PlacementModule {
    private final Setting<Boolean> centerSetting;
    private final Setting<Boolean> flattenSetting;
    private final Setting<Boolean> coverSetting;
+   private final Setting<Boolean> faceSetting;
    private final Setting<Boolean> smartFaceSetting;
    private final Setting<BlockIgnoreMode> blockIgnoreSetting;
    private final Setting<Boolean> onlyObbySetting;
@@ -527,6 +528,21 @@ public class FeetPlaceModule extends PlacementModule {
          }
       }
 
+      if (this.faceSetting.getValue()) {
+         // Face: also surround the player's head level, which is where crystal
+         // explosions land when the attacker aims at the upper body.
+         for (Vec3 faceOffset : List.of(
+            new Vec3(-1.0D, offsetY + 1.0D, 0.0D),
+            new Vec3(1.0D, offsetY + 1.0D, 0.0D),
+            new Vec3(0.0D, offsetY + 1.0D, 1.0D),
+            new Vec3(0.0D, offsetY + 1.0D, -1.0D)
+         )) {
+            if (!offsets.contains(faceOffset)) {
+               offsets.add(faceOffset);
+            }
+         }
+      }
+
       if (this.flattenSetting.getValue()) {
          Vec3 flattenOffset = new Vec3(0.0, offsetY - 1, 0.0);
          offsets.add(flattenOffset);
@@ -741,6 +757,7 @@ public class FeetPlaceModule extends PlacementModule {
       this.centerSetting = this.add(new BooleanSetting("Center", true));
       this.flattenSetting = this.add(new BooleanSetting("Flatten", true));
       this.coverSetting = this.add(new BooleanSetting("Cover", false));
+      this.faceSetting = this.add(new BooleanSetting("Face", false));
       this.smartFaceSetting = this.add(new BooleanSetting("SmartFace", false));
       this.blockIgnoreSetting = this.add(new EnumSetting<>("BlockIgnore", BlockIgnoreMode.NONE));
       this.onlyObbySetting = this.add(new BooleanSetting("OnlyObby", false));

@@ -7,6 +7,7 @@ import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
+import dev.tealaxdev.china.client.events.PlayerTotemEvent;
 import dev.tealaxdev.china.client.utils.world.Waypoint;
 import dev.tealaxdev.china.client.utils.combat.DamageUtils;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
@@ -67,6 +68,7 @@ public class AutoLogModule extends Module {
    private final Setting<Boolean> tNTMinecartSetting;
    final Setting<Boolean> totemsSetting;
    private final Setting<Integer> totemCountSetting;
+   private final Setting<Boolean> popSetting;
    private final Setting<Boolean> elytraSetting;
    private final Setting<Integer> durabilitySetting;
    private final Setting<Boolean> assumeInventorySetting;
@@ -345,6 +347,22 @@ public class AutoLogModule extends Module {
    }
 
    @EventHandler
+   private void onPlayerTotem(
+      PlayerTotemEvent event
+   ) {
+      if (!this.popSetting.getValue() || this.isWorldUnavailable()) {
+         return;
+      }
+      if (event.getKind() != PlayerTotemEvent.Kind.TOTEM_POP) {
+         return;
+      }
+      if (event.getPlayer() != ClientAccess.cnclientMinecraft.player) {
+         return;
+      }
+      this.requestDisconnect("Your totem popped!");
+   }
+
+   @EventHandler
    private void onMinecraftRunTickEvent(MinecraftRunTickEvent event) {
       if (this.isWorldUnavailable()) {
          this.pendingDisconnect = null;
@@ -437,6 +455,7 @@ public class AutoLogModule extends Module {
          return this.totemsSetting.isExpanded();
       };
       this.totemCountSetting = this.add(new NumberSetting<>("TotemCount", 1, 0, 16, totemCountVisibility));
+      this.popSetting = this.add(new BooleanSetting("Pop", false));
       this.elytraSetting = this.add(new BooleanSetting("Elytra", false).markVisibilityDependency());
       this.durabilitySetting = this.add(new NumberSetting<>("Durability", 5, 1, 100).withUnit("%").dependsOn(this.elytraSetting));
       this.assumeInventorySetting = this.add(new BooleanSetting("AssumeInventory", false).dependsOn(this.elytraSetting));

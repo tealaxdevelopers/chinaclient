@@ -28,8 +28,18 @@ import net.minecraft.client.multiplayer.chat.GuiMessage.Line;
 import net.minecraft.network.chat.Component;
 
 public class AntiSpamModule extends Module {
-    private static final Pattern URL_PATTERN = Pattern.compile("(https?://)?([\\w\\-])+\\.{1}([a-zA-Z]{2,63})([/\\w-]*)*/?\\??([^#\\n\\r]*)?#?([^\\n\\r]*)");
-    private static final Pattern INVITE_PATTERN = Pattern.compile("gg/([a-zA-Z0-9]*)");
+    // Explicit protocol/www links, dotted hosts ending in a known TLD, and
+    // IPv4 addresses. The old pattern matched any "word.word" (a normal
+    // sentence like "Hello.World" was treated as a link) and its nested
+    // quantifiers could backtrack catastrophically on long chat messages.
+    private static final Pattern URL_PATTERN = Pattern.compile(
+            "(?i)(?:https?://|www\\.)\\S+"
+                    + "|\\b(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.){1,10}(?:com|net|org|io|gg|me|tv|co|uk|de|ru|cn|jp|kr|br|au|ca|us|xyz|top|site|online|shop|club|info|biz|dev|app|link|vip|cc|to|ly|in|id|fr|nl|pl|se|no|fi|dk|cz|tr|ir|kz|ua|by|ch|at|es|it|be|eu|edu|gov|mil|int)\\b(?:[/:?#]\\S*)?"
+                    + "|\\b(?:\\d{1,3}\\.){3}\\d{1,3}(?::\\d{1,5})?(?:/\\S*)?"
+    );
+    // "gg/..." only as its own token; the old pattern also matched the tail
+    // of words such as "egg/".
+    private static final Pattern INVITE_PATTERN = Pattern.compile("\\bgg/[a-zA-Z0-9]+");
 //#if MC_1_21_11
     private final Map<String, MessageStack> messageStacks = new HashMap<>();
 //#else

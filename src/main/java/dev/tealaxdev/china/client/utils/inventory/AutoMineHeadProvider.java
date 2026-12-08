@@ -21,7 +21,10 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.piston.PistonBaseBlock;
+import net.minecraft.world.level.block.piston.PistonHeadBlock;
 import net.minecraft.world.phys.AABB;
 
 public final class AutoMineHeadProvider extends AutoMineProviderBase {
@@ -68,15 +71,13 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
       AABB upperBounds = targetBounds.setMaxY(targetBounds.maxY + 0.5D);
       Optional<BlockPos> upperResult = BlockPos.betweenClosedStream(upperBounds)
          .map(BlockPos::immutable).filter(this::isHeadCandidateValid)
-         .max(Comparator.comparing(position -> {
-            return this.isAlreadyMining(position);
-         }));
+         .max(Comparator.comparing((BlockPos position) -> this.isPistonBlock(position))
+            .thenComparing(position -> this.isAlreadyMining(position)));
       BlockPos primaryPosition = upperResult.orElse(null);
       Optional<BlockPos> headResult = PlayerStateUtils.getSurroundPositions(target).stream()
          .map(BlockPos::immutable).map(BlockPos::above).filter(this::isHeadCandidateValid)
-         .max(Comparator.comparing(position -> {
-            return this.getCandidatePriority(position, candidates);
-         }));
+         .max(Comparator.comparing((BlockPos position) -> this.isPistonBlock(position))
+            .thenComparing(position -> this.getCandidatePriority(position, candidates)));
       BlockPos secondaryPosition = headResult.orElse(null);
       if (this.isAlternateHeadModeEnabled() && intersectsBedrock) {
          secondaryPosition = null;
@@ -144,14 +145,20 @@ public final class AutoMineHeadProvider extends AutoMineProviderBase {
       if (this.intersectsPlayer(position)) {
          return false;
       }
-      boolean baseAllowed = BlockInteractionUtils.getBlock(position) == Blocks.OBSIDIAN || this.isAlternateHeadModeEnabled();
+      boolean pistonBlock = this.isPistonBlock(position);
+      boolean baseAllowed = pistonBlock || BlockInteractionUtils.getBlock(position) == Blocks.OBSIDIAN || this.isAlternateHeadModeEnabled();
       ClientLevel level = ClientAccess.cnclientMinecraft.level;
       BlockPos abovePosition = position.above();
-      boolean aboveAllowed = level.isEmptyBlock(abovePosition) || this.isAlternateHeadModeEnabled();
+      boolean aboveAllowed = pistonBlock || level.isEmptyBlock(abovePosition) || this.isAlternateHeadModeEnabled();
       if ((!this.canStartMiningPosition(position) || !baseAllowed) && !this.isAlreadyMining(position)) {
          return false;
       }
       return aboveAllowed;
+   }
+
+   private boolean isPistonBlock(BlockPos position) {
+      Block block = BlockInteractionUtils.getBlock(position);
+      return block instanceof PistonBaseBlock || block instanceof PistonHeadBlock;
    }
 
    private boolean intersectsPlayer(BlockPos position) {

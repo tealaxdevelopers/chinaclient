@@ -17,6 +17,8 @@ import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.ColorSetting;
+import dev.tealaxdev.china.client.settings.EnumSetting;
+import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.math.MathUtils;
@@ -42,6 +44,7 @@ public class BreakHighlightModule extends Module {
    private final Setting<Double> rangeSetting;
    private final Setting<Boolean> friendsSetting;
    private final Setting<Boolean> enemyColorSetting;
+   private final Setting<ColorMode> colorModeSetting;
    private final Setting<Color> fillSetting;
    private final Setting<Color> outlineSetting;
 
@@ -67,6 +70,28 @@ public class BreakHighlightModule extends Module {
          center.subtract(scale * width / 2.0D, scale * height / 2.0D, scale * depth / 2.0D),
          center.add(scale * width / 2.0D, scale * height / 2.0D, scale * depth / 2.0D)
       );
+   }
+
+   private Color applyColorMode(Color base, Color partner, BlockPos position, boolean outline) {
+      ColorMode mode = this.colorModeSetting.getValue();
+      return switch (mode) {
+         case STATIC -> base;
+         case RAINBOW -> {
+            // Offset the hue by block position so neighbouring blocks are
+            // distinguishable instead of one flat rainbow.
+            int offset = position.hashCode() * 20 + (outline ? 180 : 0);
+            yield ColorUtils.rainbow(offset, 0.65F, 1.0F, base.getAlpha());
+         }
+         case GRADIENT -> {
+            // The two configured colors are the gradient endpoints; the phase
+            // slowly scrolls so the gradient is visible on a static block too.
+            float phase = Mth.frac(
+               (position.getX() + position.getY() * 0.5F + position.getZ() * 0.25F) * 0.08F
+                  + (float)(System.currentTimeMillis() % 4000L) / 4000.0F
+            );
+            yield ColorUtils.blend(base, partner, phase);
+         }
+      };
    }
 
    @EventHandler
@@ -144,13 +169,15 @@ public class BreakHighlightModule extends Module {
             }
          }
          PoseStack fillPoseStack = event.getPoseStack();
-         WorldBoxRenderer.fillBox(fillPoseStack, box, fillColor);
+         Color modeFillColor = this.applyColorMode(fillColor, outlineColor, entry.getPosition(), false);
+         Color modeOutlineColor = this.applyColorMode(outlineColor, fillColor, entry.getPosition(), true);
+         WorldBoxRenderer.fillBox(fillPoseStack, box, modeFillColor);
          PoseStack outlinePoseStack = event.getPoseStack();
          // Keep the full block visible from the first packet; the fill above
          // still grows with the mining progress.
          AABB fullBox = localBounds.move(offsetPosition);
-         WorldBoxRenderer.outlineBox(outlinePoseStack, fullBox, outlineColor, 1.0F);
-         WorldBoxRenderer.outlineBox(outlinePoseStack, box, outlineColor, 1.0F);
+         WorldBoxRenderer.outlineBox(outlinePoseStack, fullBox, modeOutlineColor, 1.0F);
+         WorldBoxRenderer.outlineBox(outlinePoseStack, box, modeOutlineColor, 1.0F);
 
           String breakerName = null;
           Entity breakerEntity = entry.getEntity();
@@ -206,7 +233,23 @@ public class BreakHighlightModule extends Module {
       this.rangeSetting = this.add(new NumberSetting<>("Range", 10.0D, 1.0D, 25.0D).withUnit("m"));
       this.friendsSetting = this.add(new BooleanSetting("Friends", true));
       this.enemyColorSetting = this.add(new BooleanSetting("EnemyColor", true));
+      this.colorModeSetting = this.add(new EnumSetting<>("ColorMode", ColorMode.STATIC));
       this.fillSetting = this.add(new ColorSetting("Fill", DEFAULT_FILL));
       this.outlineSetting = this.add(new ColorSetting("Outline", DEFAULT_OUTLINE));
+   }
+
+   public enum ColorMode implements NamedEntry {
+      STATIC("Static"), RAINBOW("Rainbow"), GRADIENT("Gradient");
+
+      private final String name;
+
+      ColorMode(String name) {
+         this.name = name;
+      }
+
+      @Override
+      public String getName() {
+         return this.name;
+      }
    }
 }

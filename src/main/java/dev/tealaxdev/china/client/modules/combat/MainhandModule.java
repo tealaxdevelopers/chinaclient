@@ -17,6 +17,8 @@ import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.player.AutoEatModule;
 import dev.tealaxdev.china.client.modules.player.NoInteractModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
+import dev.tealaxdev.china.client.settings.EnumSetting;
+import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
@@ -78,7 +80,8 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
       }
       return offhandModule;
    }
-   final Setting<Integer> slotSetting;
+   private Setting<SlotChoice> slotSetting;
+   private final Setting<MainhandItemChoice> itemSetting;
    final Setting<Integer> delaySetting;
    private final Setting<Float> safeSetting;
    private final Setting<Boolean> autoSelectSetting;
@@ -162,7 +165,7 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
    }
 
    public int getConfiguredHotbarSlot() {
-      return this.slotSetting.getValue() - 1;
+      return this.slotSetting.getValue().getHotbarIndex();
    }
 
    private boolean canUseGappleBind() {
@@ -188,6 +191,9 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
 
    private void autoSelectTotem() {
       if (this.autoSelectSetting.getValue()) {
+         if (getConfiguredHotbarSlot() < 0) {
+            return;
+         }
          ItemStack configuredStack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(getConfiguredHotbarSlot());
          Item configuredItem = configuredStack.getItem();
          if (configuredItem == Items.TOTEM_OF_UNDYING) {
@@ -219,6 +225,9 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
    }
 
    private Item getDesiredItem() {
+      if (this.itemSetting.getValue() == MainhandItemChoice.Crystal) {
+         return Items.END_CRYSTAL;
+      }
       int selectedSlot = ClientAccess.cnclientMinecraft.player.getInventory().getSelectedSlot();
       if (selectedSlot == getConfiguredHotbarSlot()) {
          if (this.gappleBindSetting.getValue()) {
@@ -241,6 +250,9 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
    }
 
    private boolean hasTotemAvailable() {
+      if (getConfiguredHotbarSlot() < 0) {
+         return false;
+      }
       ItemStack configuredStack = ClientAccess.cnclientMinecraft.player.getInventory().getItem(getConfiguredHotbarSlot());
       Item totem = Items.TOTEM_OF_UNDYING;
       if (configuredStack.is(totem)) {
@@ -329,6 +341,9 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
             this.temporaryHotbarSelection = false;
             return;
          }
+      }
+      if (getConfiguredHotbarSlot() < 0) {
+         return;
       }
       if (this.tickReady) {
          autoSelectTotem();
@@ -449,7 +464,8 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
 
    public MainhandModule() {
       super("Mainhand", "Auto totem for main hand.", ModuleCategory.COMBAT, new String[0]);
-      this.slotSetting = this.add(new NumberSetting<>("Slot", 1, 1, 9));
+      this.itemSetting = this.add(new EnumSetting<>("Item", MainhandItemChoice.Totem));
+      this.slotSetting = this.add(new EnumSetting<>("Slot", SlotChoice.Slot1));
       this.delaySetting = this.add(new NumberSetting<>("Delay", 25, 0, 500).withUnit("ms"));
       this.safeSetting = this.add(new NumberSetting<>("Safe", 8.0F, 0.0F, 36.0F).withUnit("hp"));
       Setting<Boolean> autoSelectOption = this.add(new BooleanSetting("AutoSelect", false).markVisibilityDependency());
@@ -470,5 +486,51 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
       this.interactionCooldownTimer = new ElapsedTimer();
       this.lethalDamageTracker = new LethalDamageTracker(this);
       this.autoSelectDelaySetting.setConfigName("SwapDelay");
+   }
+
+   private enum MainhandItemChoice implements NamedEntry {
+      Totem("Totem"),
+      Crystal("Crystal");
+
+      private final String displayName;
+
+      MainhandItemChoice(String displayName) {
+         this.displayName = displayName;
+      }
+
+      @Override
+      public String getName() {
+         return this.displayName;
+      }
+   }
+
+   private enum SlotChoice implements NamedEntry {
+      None("None", -1),
+      Slot1("1", 0),
+      Slot2("2", 1),
+      Slot3("3", 2),
+      Slot4("4", 3),
+      Slot5("5", 4),
+      Slot6("6", 5),
+      Slot7("7", 6),
+      Slot8("8", 7),
+      Slot9("9", 8);
+
+      private final String displayName;
+      private final int hotbarIndex;
+
+      SlotChoice(String displayName, int hotbarIndex) {
+         this.displayName = displayName;
+         this.hotbarIndex = hotbarIndex;
+      }
+
+      public int getHotbarIndex() {
+         return this.hotbarIndex;
+      }
+
+      @Override
+      public String getName() {
+         return this.displayName;
+      }
    }
 }

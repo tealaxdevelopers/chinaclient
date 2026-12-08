@@ -10,6 +10,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.level.block.BarrelBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -21,6 +22,7 @@ final class RegistryEntryCatalog {
    private static final List<Block> BLOCK_ENTRIES = createBlockEntries();
    private static final List<Item> ITEM_ENTRIES = createItemEntries();
    private static final List<EntityType<?>> ENTITY_ENTRIES = createEntityEntries();
+   private static final List<Potion> POTION_ENTRIES = createPotionEntries();
    private static final Map<Registry<?>, EntryList> ENTRIES_BY_REGISTRY = Map.of(
       BuiltInRegistries.BLOCK,
       EntryList.of(
@@ -33,6 +35,10 @@ final class RegistryEntryCatalog {
       BuiltInRegistries.ENTITY_TYPE,
       EntryList.of(
          ENTITY_ENTRIES
+      ),
+      BuiltInRegistries.POTION,
+      EntryList.of(
+         POTION_ENTRIES
       )
    );
 
@@ -77,11 +83,25 @@ final class RegistryEntryCatalog {
       List<Item> items = new ArrayList<>();
       items.add(Items.ENCHANTED_GOLDEN_APPLE);
       items.add(Items.GOLDEN_APPLE);
+      items.add(Items.POTION);
+      items.add(Items.SPLASH_POTION);
+      items.add(Items.LINGERING_POTION);
+      items.add(Items.TIPPED_ARROW);
       BLOCK_ENTRIES.stream()
          .map(Block::asItem)
          .filter(candidateItem -> candidateItem != Items.AIR)
          .forEach(items::add);
       return Collections.unmodifiableList(items);
+   }
+
+   private static List<Potion> createPotionEntries() {
+      // Potions have no item of their own; RegistryEntryComponent renders
+      // each one as a splash potion so the color is visible in the list.
+      List<Potion> potions = new ArrayList<>();
+      for (Potion potion : BuiltInRegistries.POTION) {
+         potions.add(potion);
+      }
+      return Collections.unmodifiableList(potions);
    }
 
    private static List<EntityType<?>> createEntityEntries() {

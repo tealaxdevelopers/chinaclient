@@ -38,8 +38,11 @@ public class PostProcessShaderPass extends BaseShaderPass {
       Matrix4fStack modelViewMatrix = RenderSystem.getModelViewStack();
       modelViewUniforms.set("u_ModelView", modelViewMatrix);
       ShaderUniforms sizeUniforms = this.uniforms;
-      float capturedWidth = (ClientAccess.cnclientMinecraft.getWindow()).getWidth();
-      float height = (ClientAccess.cnclientMinecraft.getWindow()).getHeight();
+      // gl_FragCoord is in the pixels of the target the quad is drawn into,
+      // so the size must follow the active render target, not the window;
+      // render-scale mods can make them differ.
+      float capturedWidth = RenderTargetUtils.getRenderWidth();
+      float height = RenderTargetUtils.getRenderHeight();
       sizeUniforms.set("u_Size", capturedWidth, height);
       this.uniforms.set("u_Texture", 15);
       this.uniforms.set("u_Time", (float)GLFW.glfwGetTime());
