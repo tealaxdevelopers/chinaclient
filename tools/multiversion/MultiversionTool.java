@@ -267,7 +267,7 @@ public final class MultiversionTool {
          text = regexReplace(text, "(?<![A-Za-z0-9_])([A-Za-z0-9_]*[Cc]amera|getMainCamera[(][)][)]?)(\\s*)[.]position[(][)]", "$1$2.getPosition()");
          text = regexReplace(text, "(?<![A-Za-z0-9_])([A-Za-z0-9_]*[Cc]amera)[.]yaw[(][)]", "$1.getYRot()");
          // Window.getGuiScale() is a double here (int later); shared code stores it in floats.
-         text = regexReplace(text, "(?<![A-Za-z0-9_.])([A-Za-z0-9_.]*(?:[Ww]indow|getWindow[(][)]))[.]getGuiScale[(][)]", "((float)$1.getGuiScale())");
+         text = regexReplace(text, "(?<![A-Za-z0-9_.])((?:ClientAccess\\.mc\\(\\)\\.)?[A-Za-z0-9_.]*(?:[Ww]indow|getWindow[(][)]))[.]getGuiScale[(][)]", "((float)$1.getGuiScale())");
          // GUI pose is a PoseStack here (a JOML Matrix3x2fStack later). Retype it and bridge the
          // 2-D translate/scale calls, which need an explicit z on PoseStack.
          text = text.replace("org.joml.Matrix3x2fStack", "com.mojang.blaze3d.vertex.PoseStack");
