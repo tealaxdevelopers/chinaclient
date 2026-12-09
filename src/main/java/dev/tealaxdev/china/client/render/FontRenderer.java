@@ -4,10 +4,6 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.modules.player.NameProtectModule;
-//#if MC_1_21_11
-import dev.tealaxdev.china.client.settings.options.FontsStyleChoice;
-//#else
-//#endif
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;

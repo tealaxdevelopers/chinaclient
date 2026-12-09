@@ -4,11 +4,6 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.utils.inventory.NoOpVertexConsumer;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
-//#if MC_1_21_8
-import com.mojang.blaze3d.vertex.ByteBufferBuilder;
-import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-//#endif
 import net.minecraft.client.renderer.OutlineBufferSource;
 import net.minecraft.client.renderer.rendertype.RenderType;
 

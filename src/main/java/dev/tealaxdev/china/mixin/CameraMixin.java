@@ -396,7 +396,7 @@ public abstract class CameraMixin {
       // MC 26.1.2: Camera.setup(...) se fusiono en alignWithEntity(F); la
       // entidad es el campo this.entity (ya no es argumento) y el partial tick
       // es el ARGUMENTO del metodo (capturado en captureAlignPartialTick):
-      // usar RenderUtils.getPartialTick() aca quedaba un frame atras (ver
+      // usar RenderUtils.getPartialTick() aca quedaba un frame atras.
 //#endif
       CameraSetupEvent event = new CameraSetupEvent(
 //#if MC_1_21_11

@@ -609,7 +609,14 @@ public final class FakeplayerCommand extends Command {
       public PlayerSkin getSkin() {
        if (this.useProtectedSkin) {
           PlayerSkin originalSkin = super.getSkin();
-          return originalSkin;
+          return new PlayerSkin(
+             FakeplayerCommand.protectedSkinTexture,
+             originalSkin.textureUrl(),
+             originalSkin.capeTexture(),
+             originalSkin.elytraTexture(),
+             Model.WIDE,
+             originalSkin.secure()
+          );
           } else {
              return super.getSkin();
           }

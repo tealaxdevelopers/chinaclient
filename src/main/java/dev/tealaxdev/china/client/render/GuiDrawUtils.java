@@ -332,9 +332,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 //#if MC_1_21_11
 //#else
 import dev.tealaxdev.china.client.gui.ScissorStack;
-import dev.tealaxdev.china.mixin.DynamicAtlasAllocatorAccessor;
 import dev.tealaxdev.china.mixin.GameRendererAccessor;
-import dev.tealaxdev.china.mixin.GuiItemAtlasAccessor;
 import dev.tealaxdev.china.mixin.GuiRenderStateAccessor;
 import dev.tealaxdev.china.mixin.GuiRendererAccessor;
 //#endif
@@ -360,7 +358,6 @@ import net.minecraft.client.gui.Font.DisplayMode;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.render.GuiItemAtlas;
 import net.minecraft.client.gui.render.GuiRenderer;
-import net.minecraft.client.gui.render.DynamicAtlasAllocator;
 import net.minecraft.client.gui.render.TextureSetup;
 //#endif
 import net.minecraft.client.player.LocalPlayer;
