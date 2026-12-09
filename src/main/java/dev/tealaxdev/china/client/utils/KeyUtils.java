@@ -115,7 +115,7 @@ public final class KeyUtils implements ClientAccess {
           //#endif
          String translationKey = key.getName();
 
-         String displayName = translationKey.replaceAll("key.keyboard.", "").replace(".", "_");
+         String displayName = translationKey.replace("key.keyboard.", "").replace(".", "_");
          return displayName.toUpperCase(java.util.Locale.ROOT);
       }
    }

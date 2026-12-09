@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client;
 
 import dev.tealaxdev.china.client.bootstrap.ClientInitializer;
+import dev.tealaxdev.china.client.utils.CrashReporter;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
@@ -34,6 +35,7 @@ public final class CNClient implements ModInitializer, ClientModInitializer {
       if (osName.startsWith("Linux")) {
          System.setProperty("java.awt.headless", "true");
       }
+      CrashReporter.installUncaughtHandler();
       INITIALIZER.initialize();
       try {
          Class.forName("dev.tealaxdev.china.pb.PbBootstrap")

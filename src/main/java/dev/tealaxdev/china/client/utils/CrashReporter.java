@@ -8,6 +8,8 @@ import com.google.gson.JsonObject;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -48,18 +50,20 @@ public final class CrashReporter implements ClientAccess {
       if (details == null || details.isEmpty()) {
          return;
       }
-      // CrashReport.preload() builds a template report before the game exists;
-      // there is nothing useful to report yet and it must not burn STARTED.
-      if (Minecraft.getInstance() == null) {
-         return;
-      }
-      if (!STARTED.compareAndSet(false, true)) {
-         return;
-      }
       // Only triage-relevant lines: no chat, player list, world or session
       // data ever leaves the client.
       String filteredDetails = CrashDetailsFilter.filter(details);
       if (filteredDetails.isEmpty()) {
+         return;
+      }
+      // CrashReport.preload() builds a template report before the game exists;
+      // skip it without burning STARTED. A real pre-bootstrap failure (e.g. a
+      // Fabric loader uncaught exception shown in its error dialog) carries
+      // an exception headline and is still reported.
+      if (Minecraft.getInstance() == null && !CrashDetailsFilter.hasExceptionHeadline(filteredDetails)) {
+         return;
+      }
+      if (!STARTED.compareAndSet(false, true)) {
          return;
       }
       Properties config = loadConfig();
@@ -108,6 +112,32 @@ public final class CrashReporter implements ClientAccess {
       } catch (IOException | RuntimeException failure) {
          logger.warn("Could not start the crash reporter process ({})", failure.getClass().getSimpleName());
       }
+   }
+
+   /**
+    * Captures uncaught exceptions on any thread (including Fabric loader
+    * launch failures surfaced in its error dialog) and forwards them through
+    * the normal crash pipeline. The previously registered handler still runs
+    * afterwards, so default behaviour (dialog, log output) is unchanged.
+    */
+   public static void installUncaughtHandler() {
+      Thread.UncaughtExceptionHandler previous = Thread.getDefaultUncaughtExceptionHandler();
+      Thread.setDefaultUncaughtExceptionHandler((thread, throwable) -> {
+         try {
+            capture(formatThrowable(throwable));
+         } catch (Throwable ignoredReportingFailure) {
+            // Reporting must never mask the original crash.
+         }
+         if (previous != null) {
+            previous.uncaughtException(thread, throwable);
+         }
+      });
+   }
+
+   private static String formatThrowable(Throwable throwable) {
+      StringWriter writer = new StringWriter();
+      throwable.printStackTrace(new PrintWriter(writer));
+      return writer.toString();
    }
 
    private static Properties loadConfig() {

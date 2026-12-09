@@ -58,7 +58,7 @@ public class KeybindArgumentType implements ArgumentType {
       while (keyboardSuggestions.hasNext()) {
          Key key = keyboardSuggestions.next();
          String suggestionText = key.getName();
-         String normalizedKeyName = suggestionText.replaceAll("key.keyboard.", "").replace(".", "_");
+         String normalizedKeyName = suggestionText.replace("key.keyboard.", "").replace(".", "_");
          String uppercaseKeyName = normalizedKeyName.toUpperCase(Locale.ROOT);
          String uppercaseQuery = remaining.toUpperCase(Locale.ROOT);
          if (SharedSuggestionProvider.matchesSubStr(uppercaseQuery, uppercaseKeyName)) {
@@ -70,8 +70,9 @@ public class KeybindArgumentType implements ArgumentType {
       while (aliases.hasNext()) {
          String alias = aliases.next();
          String uppercaseQuery = remaining.toUpperCase(Locale.ROOT);
-         if (SharedSuggestionProvider.matchesSubStr(uppercaseQuery, alias)) {
-            builder.suggest(uppercaseSuggestions ? alias : alias.toLowerCase(Locale.ROOT));
+         String uppercaseAlias = alias.toUpperCase(Locale.ROOT);
+         if (SharedSuggestionProvider.matchesSubStr(uppercaseQuery, uppercaseAlias)) {
+            builder.suggest(uppercaseSuggestions ? alias.toUpperCase(Locale.ROOT) : alias.toLowerCase(Locale.ROOT));
          }
       }
 

@@ -55,4 +55,16 @@ public final class CrashDetailsFilter {
       // Keep anything that names this client even in a non-standard format.
       return line.contains("dev.tealaxdev") || line.contains("cnclient");
    }
+
+   public static boolean hasExceptionHeadline(String details) {
+      if (details == null) {
+         return false;
+      }
+      for (String line : details.split("\n", -1)) {
+         if (EXCEPTION_HEADLINE.matcher(line.trim()).matches()) {
+            return true;
+         }
+      }
+      return false;
+   }
 }

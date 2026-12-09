@@ -75,9 +75,12 @@ public class WindowsPipe extends Pipe {
       }
 
       this.status = PipeStatus.CLOSING;
-      this.send(Packet.OpCode.CLOSE, new JsonObject());
-      this.status = PipeStatus.CLOSED;
-      this.file.close();
+      try {
+         this.send(Packet.OpCode.CLOSE, new JsonObject());
+      } finally {
+         this.status = PipeStatus.CLOSED;
+         this.file.close();
+      }
    }
 
    @Override
@@ -131,16 +134,16 @@ public class WindowsPipe extends Pipe {
       try {
          String steamPath;
          if (javaSpec >= 11.0F) {
-            steamPath = WinRegistry.readString(-2147483647L, "Software\\\\Valve\\\\Steam", "SteamExe");
+            steamPath = WinRegistry.readString(-2147483647L, "Software\\Valve\\Steam", "SteamExe");
          } else {
-            steamPath = WinRegistry.readString(-2147483647, "Software\\\\Valve\\\\Steam", "SteamExe");
+            steamPath = WinRegistry.readString(-2147483647, "Software\\Valve\\Steam", "SteamExe");
          }
 
          if (steamPath == null) {
             throw new RuntimeException("Steam exe path not found");
          }
 
-         steamPath = steamPath.replaceAll("/", "\\");
+         steamPath = steamPath.replace('/', '\\');
          String command = "\"" + steamPath + "\" steam://rungameid/" + steamId;
          this.registerApp(applicationId, command);
       } catch (Exception failure) {
