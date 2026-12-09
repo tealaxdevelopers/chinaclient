@@ -258,11 +258,16 @@ public final class FakeplayerCommand extends Command {
 
    @EventHandler
    private void updateRecordingAndPlayback(LocalPlayerSendPositionEvent event) {
-      if (this.fakePlayer != null) {
-         int deathTicks = this.fakePlayer.deathTime;
+      // The field is volatile and cleared from the packet thread (session end,
+      // disconnect); re-reading it between the null check and the dereference
+      // could observe null. Snapshot it once for this pass.
+      FakeplayerCommand.SimulatedPlayer simulatedPlayer = this.fakePlayer;
+      if (simulatedPlayer != null) {
+         int deathTicks = simulatedPlayer.deathTime;
 
          if (deathTicks > (6)) {
             this.fakePlayer = null;
+            simulatedPlayer = null;
          }
       }
 
@@ -290,7 +295,7 @@ public final class FakeplayerCommand extends Command {
          ));
       } else {
          if (event.getStage() == EventStage.Pre
-            && this.fakePlayer != null
+            && simulatedPlayer != null
             && this.playing
             && !this.recordedFrames.isEmpty()) {
             FakeplayerCommand.Frame frame = (FakeplayerCommand.Frame)this.recordedFrames.get(this.playbackIndex);
@@ -301,26 +306,25 @@ public final class FakeplayerCommand extends Command {
             float framePitch = frame.pitch();
             float frameYaw = frame.yaw();
             Vec3 framePosition = frame.position();
-            this.fakePlayer.moveOrInterpolateTo(framePosition, frameYaw, framePitch);
+            simulatedPlayer.moveOrInterpolateTo(framePosition, frameYaw, framePitch);
             Vec3 frameVelocity = frame.velocity();
-            this.fakePlayer.setDeltaMovement(frameVelocity);
+            simulatedPlayer.setDeltaMovement(frameVelocity);
             float playbackYaw = frame.yaw();
-            this.fakePlayer.setYRot(playbackYaw);
+            simulatedPlayer.setYRot(playbackYaw);
             float playbackPitch = frame.pitch();
-            this.fakePlayer.setXRot(playbackPitch);
+            simulatedPlayer.setXRot(playbackPitch);
             float playbackHeadYaw = frame.headYaw();
-            this.fakePlayer.setYHeadRot(playbackHeadYaw);
+            simulatedPlayer.setYHeadRot(playbackHeadYaw);
             boolean playbackSneaking = frame.sneaking();
-            this.fakePlayer.setShiftKeyDown(playbackSneaking);
+            simulatedPlayer.setShiftKeyDown(playbackSneaking);
             boolean playbackOnGround = frame.onGround();
-            this.fakePlayer.setOnGround(playbackOnGround);
-            FakeplayerCommand.SimulatedPlayer poseSource = this.fakePlayer;
-            if (poseSource.isShiftKeyDown()) {
+            simulatedPlayer.setOnGround(playbackOnGround);
+            if (simulatedPlayer.isShiftKeyDown()) {
                Pose crouchingPose = Pose.CROUCHING;
-               this.fakePlayer.setPose(crouchingPose);
+               simulatedPlayer.setPose(crouchingPose);
             } else {
                Pose standingPose = Pose.STANDING;
-               this.fakePlayer.setPose(standingPose);
+               simulatedPlayer.setPose(standingPose);
             }
          }
       }
@@ -912,11 +916,16 @@ public final class FakeplayerCommand extends Command {
 
    @EventHandler
    private void updateRecordingAndPlayback(LocalPlayerSendPositionEvent event) {
-      if (this.fakePlayer != null) {
-         int deathTicks = this.fakePlayer.deathTime;
+      // The field is volatile and cleared from the packet thread (session end,
+      // disconnect); re-reading it between the null check and the dereference
+      // could observe null. Snapshot it once for this pass.
+      FakeplayerCommand.SimulatedPlayer simulatedPlayer = this.fakePlayer;
+      if (simulatedPlayer != null) {
+         int deathTicks = simulatedPlayer.deathTime;
 
          if (deathTicks > (6)) {
             this.fakePlayer = null;
+            simulatedPlayer = null;
          }
       }
 
@@ -944,7 +953,7 @@ public final class FakeplayerCommand extends Command {
          ));
       } else {
          if (event.getStage() == EventStage.Pre
-            && this.fakePlayer != null
+            && simulatedPlayer != null
             && this.playing
             && !this.recordedFrames.isEmpty()) {
             FakeplayerCommand.Frame frame = (FakeplayerCommand.Frame)this.recordedFrames.get(this.playbackIndex);
@@ -955,26 +964,25 @@ public final class FakeplayerCommand extends Command {
             float framePitch = frame.pitch();
             float frameYaw = frame.yaw();
             Vec3 framePosition = frame.position();
-            this.fakePlayer.moveOrInterpolateTo(framePosition, frameYaw, framePitch);
+            simulatedPlayer.moveOrInterpolateTo(framePosition, frameYaw, framePitch);
             Vec3 frameVelocity = frame.velocity();
-            this.fakePlayer.setDeltaMovement(frameVelocity);
+            simulatedPlayer.setDeltaMovement(frameVelocity);
             float playbackYaw = frame.yaw();
-            this.fakePlayer.setYRot(playbackYaw);
+            simulatedPlayer.setYRot(playbackYaw);
             float playbackPitch = frame.pitch();
-            this.fakePlayer.setXRot(playbackPitch);
+            simulatedPlayer.setXRot(playbackPitch);
             float playbackHeadYaw = frame.headYaw();
-            this.fakePlayer.setYHeadRot(playbackHeadYaw);
+            simulatedPlayer.setYHeadRot(playbackHeadYaw);
             boolean playbackSneaking = frame.sneaking();
-            this.fakePlayer.setShiftKeyDown(playbackSneaking);
+            simulatedPlayer.setShiftKeyDown(playbackSneaking);
             boolean playbackOnGround = frame.onGround();
-            this.fakePlayer.setOnGround(playbackOnGround);
-            FakeplayerCommand.SimulatedPlayer poseSource = this.fakePlayer;
-            if (poseSource.isShiftKeyDown()) {
+            simulatedPlayer.setOnGround(playbackOnGround);
+            if (simulatedPlayer.isShiftKeyDown()) {
                Pose crouchingPose = Pose.CROUCHING;
-               this.fakePlayer.setPose(crouchingPose);
+               simulatedPlayer.setPose(crouchingPose);
             } else {
                Pose standingPose = Pose.STANDING;
-               this.fakePlayer.setPose(standingPose);
+               simulatedPlayer.setPose(standingPose);
             }
          }
       }

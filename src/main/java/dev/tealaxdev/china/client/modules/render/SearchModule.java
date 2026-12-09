@@ -306,6 +306,9 @@ public class SearchModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       this.minimumBuildHeight = ClientAccess.mc().level.getMinY();
 
       this.maximumBuildHeight = getMaximumBuildHeight();

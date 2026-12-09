@@ -121,7 +121,6 @@ public final class InventoryStateManager implements ClientAccess {
       if (RotationManager.isMovementSyncEnabled() && this.slotResyncArmed) {
          PacketSender.sendSelectedSlot((slot + 1) % 9);
          PacketSender.sendSelectedSlot(slot);
-         this.slotResyncArmed = true;
       }
    }
 

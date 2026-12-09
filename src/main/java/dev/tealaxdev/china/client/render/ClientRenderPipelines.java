@@ -325,7 +325,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline WORLD_LINES_DEPTH = RenderPipeline.builder(
          WORLD_LINES_SNIPPET
       )
-      .withLocation("pipeline/world_lines_pipeline")
+      .withLocation("pipeline/world_lines_depth_pipeline")
 //#if MC_1_21_11
       .withDepthTestFunction(DepthTestFunction.LEQUAL_DEPTH_TEST)
       .withBlend(BlendFunction.TRANSLUCENT)
@@ -344,7 +344,7 @@ public final class ClientRenderPipelines {
       )
       .withVertexShader("core/position_color")
       .withFragmentShader("core/position_color")
-      .withLocation("pipeline/world_lines_pipeline")
+      .withLocation("pipeline/world_lines_strip_pipeline")
       .withVertexFormat(DefaultVertexFormat.POSITION_COLOR, Mode.DEBUG_LINE_STRIP)
 //#if MC_1_21_11
       .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
@@ -398,7 +398,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline BLIT_TRANSLUCENT = RenderPipeline.builder(
 
       )
-      .withLocation("pipeline/tracy_blit")
+      .withLocation("pipeline/tracy_blit_translucent")
       .withVertexShader("core/screenquad")
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
@@ -415,7 +415,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline BLIT_LIGHTNING = RenderPipeline.builder(
 
       )
-      .withLocation("pipeline/tracy_blit")
+      .withLocation("pipeline/tracy_blit_lightning")
       .withVertexShader("core/screenquad")
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
@@ -432,7 +432,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline BLIT_PREMULTIPLIED_ALPHA = RenderPipeline.builder(
 
       )
-      .withLocation("pipeline/tracy_blit")
+      .withLocation("pipeline/tracy_blit_premultiplied")
       .withVertexShader("core/screenquad")
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
@@ -449,7 +449,7 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline BLIT_NO_BLEND = RenderPipeline.builder(
 
       )
-      .withLocation("pipeline/tracy_blit")
+      .withLocation("pipeline/tracy_blit_no_blend")
       .withVertexShader("core/screenquad")
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")

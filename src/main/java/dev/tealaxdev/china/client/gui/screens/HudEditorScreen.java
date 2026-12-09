@@ -618,7 +618,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       ResizableHudWidgetRenderer.clearActiveResize();
       if (this.draggingWidget) {
          HudAnchorGroup freeGroup = this.getAnchorGroup(HudAnchor.NONE);
-         if (!freeGroup.getWidgets().isEmpty()) {
+         if (freeGroup != null && !freeGroup.getWidgets().isEmpty()) {
             ((HudWidgetRenderer)freeGroup.getWidgets().getLast()).setSelected(false);
          }
          this.draggingWidget = false;

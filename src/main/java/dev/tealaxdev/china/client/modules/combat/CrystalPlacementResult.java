@@ -15,11 +15,11 @@ public record CrystalPlacementResult(
          return this;
       }
       int priority = this.kind.ordinal();
-      if (priority < other.kind.ordinal()) {
+      int otherPriority = other.kind.ordinal();
+      if (priority < otherPriority) {
          return this;
       }
-      priority = this.kind.ordinal();
-      if (priority > other.kind.ordinal()) {
+      if (priority > otherPriority) {
          return other;
       }
       return other.damage > this.damage ? other : this;

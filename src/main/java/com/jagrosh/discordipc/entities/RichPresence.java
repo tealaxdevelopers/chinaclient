@@ -134,7 +134,7 @@ public class RichPresence {
          }
 
          party.add("size", size);
-         party.add("privacy", new JsonPrimitive(this.partyPrivacy.ordinal()));
+         party.add("privacy", new JsonPrimitive(this.partyPrivacy == null ? PartyPrivacy.Public.ordinal() : this.partyPrivacy.ordinal()));
       }
 
       if (this.joinSecret != null && !this.joinSecret.isEmpty()) {
@@ -185,7 +185,7 @@ public class RichPresence {
          activity.add("secrets", secrets);
       }
 
-      if (this.buttons != null && !this.buttons.isJsonNull() && this.buttons.size() >= 1 && this.buttons.size() <= 2) {
+      if (this.buttons != null && !this.buttons.isJsonNull() && this.buttons.size() >= MIN_ALLOWED_BUTTONS && this.buttons.size() <= MAX_ALLOWED_BUTTONS) {
          activity.add("buttons", this.buttons);
       }
 

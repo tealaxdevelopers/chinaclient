@@ -51,12 +51,13 @@ public class User {
 
    public String getDefaultAvatarId() {
       int avatarIndex;
-      if (this.getDiscriminator().equals("0")) {
+      String discriminator = this.getDiscriminator();
+      if (discriminator == null || discriminator.equals("0")) {
          // Snowflake ids exceed int range: keep the 64-bit shift and use
          // floorMod so the index stays in [0, 6) instead of going negative.
          avatarIndex = Math.floorMod(this.getIdLong() >> 22, 6);
       } else {
-         avatarIndex = Integer.parseInt(this.getDiscriminator()) % 5;
+         avatarIndex = Integer.parseInt(discriminator) % 5;
       }
 
       return User.DefaultAvatar.values()[avatarIndex].toString();

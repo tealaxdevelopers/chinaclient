@@ -1,7 +1,6 @@
 package com.jagrosh.discordipc;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.jagrosh.discordipc.entities.Callback;
 import com.jagrosh.discordipc.entities.DiscordBuild;
 import com.jagrosh.discordipc.entities.Packet;
@@ -13,7 +12,6 @@ import com.jagrosh.discordipc.exceptions.NoDiscordClientException;
 import com.jagrosh.discordipc.impl.Backoff;
 import java.io.Closeable;
 import java.io.IOException;
-import java.lang.management.ManagementFactory;
 import java.util.HashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -77,8 +75,7 @@ public final class IPCClient implements Closeable {
    }
 
    private static int getPID() {
-      String runtimeName = ManagementFactory.getRuntimeMXBean().getName();
-      return Integer.parseInt(runtimeName.substring(0, runtimeName.indexOf(64)));
+      return (int) ProcessHandle.current().pid();
    }
 
    public Logger getCurrentLogger(Logger logger) {
@@ -138,6 +135,9 @@ public final class IPCClient implements Closeable {
 
    public void connect(DiscordBuild... preferredBuilds) throws NoDiscordClientException {
       this.checkConnected(false);
+      // A previous pipe can still be open after a disconnect; close it before
+      // replacing it or its file handle leaks on every reconnect.
+      this.close();
 
       long delay;
       while ((delay = this.nextDelay - System.currentTimeMillis()) > 0L) {
@@ -151,7 +151,9 @@ public final class IPCClient implements Closeable {
          }
       }
 
-      this.callbacks.clear();
+      synchronized (this.callbacks) {
+         this.callbacks.clear();
+      }
       this.pipe = null;
 
       try {
@@ -300,7 +302,10 @@ public final class IPCClient implements Closeable {
 
    private void startReading() {
       IPCClient client = this;
-      this.readThread = new Thread(() -> this.readPipe(client), "IPCClient-Reader");
+      // Snapshot the pipe: a reconnect replaces this.pipe, and the old reader
+      // must keep draining the old pipe instead of hijacking the new one.
+      Pipe pipe = this.pipe;
+      this.readThread = new Thread(() -> this.readPipe(client, pipe), "IPCClient-Reader");
       this.readThread.setDaemon(true);
       if (this.debugMode) {
          this.getCurrentLogger(LOGGER).info("[DEBUG] Starting IPCClient reading thread!");
@@ -309,11 +314,21 @@ public final class IPCClient implements Closeable {
       this.readThread.start();
    }
 
-   private void readPipe(IPCClient client) {
+   private Callback removeCallback(String nonce) {
+      if (nonce == null) {
+         return null;
+      }
+      // The writer thread puts callbacks into the same map.
+      synchronized (this.callbacks) {
+         return (Callback)this.callbacks.remove(nonce);
+      }
+   }
+
+   private void readPipe(IPCClient client, Pipe pipe) {
       try {
          while (true) {
             Packet packet;
-            if ((packet = this.pipe.read()).getOp() != Packet.OpCode.CLOSE) {
+            if ((packet = pipe.read()).getOp() != Packet.OpCode.CLOSE) {
                JsonObject json = packet.getJson();
                if (json != null) {
                   IPCClient.Event event = IPCClient.Event.of(
@@ -321,23 +336,27 @@ public final class IPCClient implements Closeable {
                   );
                   String nonce = json.has("nonce") && !json.get("nonce").isJsonNull() ? json.getAsJsonPrimitive("nonce").getAsString() : null;
                   switch (event) {
-                     case NULL:
-                        if (nonce != null && this.callbacks.containsKey(nonce)) {
-                           ((Callback)this.callbacks.remove(nonce)).succeed(packet);
+                     case NULL: {
+                        Callback callback = this.removeCallback(nonce);
+                        if (callback != null) {
+                           callback.succeed(packet);
                         }
+                        break;
+                     }
                      case READY:
                      default:
                         break;
-                     case ERROR:
-                        if (nonce != null && this.callbacks.containsKey(nonce)) {
-                           ((Callback)this.callbacks.remove(nonce))
-                              .fail(
-                                 json.has("data") && json.getAsJsonObject("data").has("message")
-                                    ? json.getAsJsonObject("data").getAsJsonPrimitive("message").getAsString()
-                                    : null
-                              );
+                     case ERROR: {
+                        Callback callback = this.removeCallback(nonce);
+                        if (callback != null) {
+                           callback.fail(
+                              json.has("data") && json.getAsJsonObject("data").has("message")
+                                 ? json.getAsJsonObject("data").getAsJsonPrimitive("message").getAsString()
+                                 : null
+                           );
                         }
                         break;
+                     }
                      case ACTIVITY_JOIN:
                         if (this.debugMode) {
                            this.getCurrentLogger(LOGGER).info("[DEBUG] Reading thread received a 'join' event.");
@@ -391,16 +410,16 @@ public final class IPCClient implements Closeable {
                   }
                }
             } else {
-               this.pipe.setStatus(PipeStatus.DISCONNECTED);
+               pipe.setStatus(PipeStatus.DISCONNECTED);
                if (this.listener != null) {
                   this.listener.onClose(client, packet.getJson());
                }
                break;
             }
          }
-      } catch (IOException | JsonParseException | ClassCastException | IllegalStateException failure) {
+      } catch (IOException | RuntimeException failure) {
          this.getCurrentLogger(LOGGER).error(String.format("Reading thread encountered an Exception: %s", failure));
-         this.pipe.setStatus(PipeStatus.DISCONNECTED);
+         pipe.setStatus(PipeStatus.DISCONNECTED);
          if (this.listener != null) {
             this.RECONNECT_TIME_MS.reset();
             this.updateReconnectTime();

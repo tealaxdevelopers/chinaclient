@@ -160,7 +160,9 @@ public final class PresetImportScreen extends ClientScreen {
 
          String categoryName = jsonObject.get("category").getAsString();
          return PresetCategory.findByName(categoryName);
-      } catch (IOException readFailure) {
+      } catch (IOException | RuntimeException readFailure) {
+         // A malformed dropped file must fall back to the manual category
+         // picker instead of crashing the game while opening the screen.
          return null;
       }
    }

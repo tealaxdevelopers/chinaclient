@@ -14,6 +14,7 @@ public class ShaderStageRenderState implements RenderState {
    private int savedMagFilter;
    private int savedWrapS;
    private int savedWrapT;
+   private int savedActiveTexture;
    private boolean savedBlend;
    private boolean entered;
 
@@ -40,6 +41,7 @@ public class ShaderStageRenderState implements RenderState {
          this.entered = true;
 
          this.savedProgram = GL11C.glGetInteger(GL20C.GL_CURRENT_PROGRAM);
+         this.savedActiveTexture = GL11C.glGetInteger(GL13C.GL_ACTIVE_TEXTURE);
 
          GL13C.glActiveTexture(GL13C.GL_TEXTURE15);
 
@@ -85,7 +87,7 @@ public class ShaderStageRenderState implements RenderState {
          int programToRestore = this.savedProgram;
          GL20C.glUseProgram(programToRestore);
 
-         GL13C.glActiveTexture(GL13C.GL_TEXTURE0);
+         GL13C.glActiveTexture(this.savedActiveTexture);
 
          if (this.savedBlend) {
             GL11C.glEnable(GL11C.GL_BLEND);

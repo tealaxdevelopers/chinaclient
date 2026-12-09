@@ -295,7 +295,7 @@ public final class ClientRenderTypes {
       )
    );
    private static final RenderType WORLD_LINES_LIGHTNING = create(
-      "world_fill_light", ClientRenderPipelines.WORLD_LINES_LIGHTNING
+      "world_lines_light", ClientRenderPipelines.WORLD_LINES_LIGHTNING
    );
    private static final RenderType WORLD_LINE_STRIP = RenderType.create(
       "world_lines_strip",

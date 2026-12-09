@@ -37,7 +37,10 @@ public final class LethalDamageTracker implements ClientAccess {
       }
 
       for (int predictionStep = 4; predictionStep >= 0; predictionStep--) {
-         AABB predictedPlayerBox = ClientContext.movementPredictionManager.getPredictedBoundingBox(ClientAccess.mc().player, predictionStep);
+         var predictionManager = ClientContext.movementPredictionManager;
+         AABB predictedPlayerBox = predictionManager != null
+            ? predictionManager.getPredictedBoundingBox(ClientAccess.mc().player, predictionStep)
+            : ClientAccess.mc().player.getBoundingBox();
          LocalPlayer playerForDamageCheck = ClientAccess.mc().player;
 
          double predictedDamage = DamageUtils.getCrystalDamage(crystalPosition, playerForDamageCheck, predictedPlayerBox);

@@ -280,13 +280,13 @@ public final class RenderUtils implements ClientAccess {
    public void fillRect(
       PoseStack poses, float left, float top, float right, float bottom, int z, int color
    ) {
-      if (left < right) {
+      if (left > right) {
          float previousLeft = left;
          left = right;
          right = previousLeft;
       }
 
-      if (top < bottom) {
+      if (top > bottom) {
          float previousTop = top;
          top = bottom;
          bottom = previousTop;
@@ -772,13 +772,13 @@ public final class RenderUtils implements ClientAccess {
    public void fillRect(
       PoseStack poses, float left, float top, float right, float bottom, int z, int color
    ) {
-      if (left < right) {
+      if (left > right) {
          float previousLeft = left;
          left = right;
          right = previousLeft;
       }
 
-      if (top < bottom) {
+      if (top > bottom) {
          float previousTop = top;
          top = bottom;
          bottom = previousTop;

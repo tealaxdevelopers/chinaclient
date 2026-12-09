@@ -371,7 +371,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          if (emptyContainerSlot != -1) {
             ContainerInput pickupClick = ContainerInput.PICKUP;
 //#endif
-            InventoryUtils.clickSlot(emptyContainerSlot, 0, pickupClick);
+            if (emptyContainerSlot != -1) {
+               InventoryUtils.clickSlot(emptyContainerSlot, 0, pickupClick);
+            }
          }
       }
 

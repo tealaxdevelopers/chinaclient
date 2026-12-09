@@ -408,8 +408,8 @@ public class AutoCrystalModule extends Module {
 
       boolean ignoreMiningBlock = this.shouldIgnoreMiningBlock();
 //#if MC_1_21_11
-      Setting<SpeedMineRebreakChoice> rebreakSetting = speedMine.rebreakSetting;
-      if (rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
+      Setting<SpeedMineRebreakChoice> rebreakSetting = speedMine == null ? null : speedMine.rebreakSetting;
+      if (rebreakSetting != null && rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
          Setting<Boolean> asyncSetting = speedMine.asyncSetting;
 //#else
       SpeedMineModule sm = getSpeedMine();
@@ -418,7 +418,7 @@ public class AutoCrystalModule extends Module {
 //#endif
 
 //#if MC_1_21_11
-         if (!asyncSetting.getValue()) {
+         if (asyncSetting != null && !asyncSetting.getValue()) {
 //#else
          if (asyncSetting != null && !asyncSetting.getValue()) {
 //#endif
@@ -478,12 +478,14 @@ public class AutoCrystalModule extends Module {
          }
       }
 
-      for (double offsetX = -Math.floor((this.placeRangeSetting.getValue()).floatValue());
-         offsetX < Math.ceil((this.placeRangeSetting.getValue()).floatValue()); offsetX += 1.0D) {
-         for (double offsetY = -Math.floor((this.placeRangeSetting.getValue()).floatValue());
-            offsetY < Math.ceil((this.placeRangeSetting.getValue()).floatValue()); offsetY += 1.0D) {
-            for (double offsetZ = -Math.floor((this.placeRangeSetting.getValue()).floatValue());
-               offsetZ < Math.ceil((this.placeRangeSetting.getValue()).floatValue()); offsetZ += 1.0D) {
+      // Read the range once: the scan is cubic, so re-reading the setting for
+      // every loop bound was thousands of redundant calls per calculation.
+      float scanRange = this.placeRangeSetting.getValue();
+      double scanExtent = Math.ceil(scanRange);
+      double scanStart = -Math.floor(scanRange);
+      for (double offsetX = scanStart; offsetX < scanExtent; offsetX += 1.0D) {
+         for (double offsetY = scanStart; offsetY < scanExtent; offsetY += 1.0D) {
+            for (double offsetZ = scanStart; offsetZ < scanExtent; offsetZ += 1.0D) {
 //#if MC_1_21_11
                if (scanEye == null) {
 //#else
@@ -1225,12 +1227,12 @@ public class AutoCrystalModule extends Module {
       double bestDamage = -1337.0D;
       boolean ignoreMiningBlock = this.shouldIgnoreMiningBlock();
 
-      BlockPos cachedBlockSnapshot = speedMine.getMiningOrNearlyBrokenPos();
+      BlockPos cachedBlockSnapshot = speedMine == null ? null : speedMine.getMiningOrNearlyBrokenPos();
       if (!WorldUtils.canMineBlock(cachedBlockSnapshot)) {
          ignoreMiningBlock = false;
       }
 
-      BlockPos miningBlock = registeredSpeedMine.getMiningOrNearlyBrokenPos();
+      BlockPos miningBlock = registeredSpeedMine == null ? null : registeredSpeedMine.getMiningOrNearlyBrokenPos();
       if (!WorldUtils.canMineBlock(miningBlock)) {
          miningBlock = null;
       }
@@ -1717,25 +1719,22 @@ public class AutoCrystalModule extends Module {
          this.ignoredBlocks.clear();
 
          if (this.mineIgnoreSetting.getValue()) {
-            if (this.shouldIgnoreMiningBlock()) {
+            if (this.shouldIgnoreMiningBlock() && speedMine != null) {
                SpeedMineModule miningModuleSnapshot = speedMine;
                BlockPos miningPosition = miningModuleSnapshot.getMiningPos();
                if (miningPosition != null) {
                   this.ignoredBlocks.add(miningPosition);
                }
 
-               miningModuleSnapshot = speedMine;
-               if (miningModuleSnapshot.getExtraBreakTarget() != null) {
-                  Set extraTargetIgnoredBlocks = this.ignoredBlocks;
-
-                  ExtraBreakTarget extraTargetResult = speedMine.getExtraBreakTarget();
-                  extraTargetIgnoredBlocks.add(extraTargetResult.getPosition());
+               ExtraBreakTarget extraTargetResult = speedMine.getExtraBreakTarget();
+               if (extraTargetResult != null) {
+                  this.ignoredBlocks.add(extraTargetResult.getPosition());
                }
             }
 
-            Setting<Boolean> assumeBreakingSetting = antiCheat.assumeBlockBreakingSetting;
+            Setting<Boolean> assumeBreakingSetting = antiCheat == null ? null : antiCheat.assumeBlockBreakingSetting;
 
-            if (assumeBreakingSetting.getValue()) {
+            if (assumeBreakingSetting != null && assumeBreakingSetting.getValue()) {
                Iterator trackedBreaks = ClientContext.blockBreakTracker.getEntries().iterator();
                while (trackedBreaks.hasNext()) {
                   BlockBreakEntry trackedBreak = (BlockBreakEntry)trackedBreaks.next();
@@ -1756,6 +1755,9 @@ public class AutoCrystalModule extends Module {
    AABB getTargetBounds(LivingEntity target) {
       if (this.predictionSetting.getValue() && target instanceof Player player) {
          MovementPredictionManager predictionSnapshot = ClientContext.movementPredictionManager;
+         if (predictionSnapshot == null) {
+            return BoundingBoxUtils.getInterpolationBounds(target);
+         }
 
          int predictionTicks = BoundingBoxUtils.getPredictionTicks(this.predictionTicksSetting);
          return predictionSnapshot.getPredictedBoundingBox(player, predictionTicks);
@@ -2103,23 +2105,14 @@ public class AutoCrystalModule extends Module {
    double calculateExplosionDamage(
       BlockPos base, LivingEntity target, AABB bounds, boolean ignoreBaseBlock
    ) {
-      BlockPos trackedBlock;
-      boolean miningMatchFlag = false;
+      BlockPos trackedBlock = ClientContext.worldStateManager.getUnconfirmedBreak();
 
-      trackedBlock = ClientContext.worldStateManager.getUnconfirmedBreak();
-      if (trackedBlock != null) {
-         if (speedMine.getMiningOrNearlyBrokenPos() != null) {
-            if (trackedBlock.equals(speedMine.getMiningOrNearlyBrokenPos())) {
-               miningMatchFlag = true;
-            }
-         }
-      }
-
-      boolean useIgnoredBlocks = ignoreBaseBlock || miningMatchFlag;
-      if (trackedBlock != null) {
-         SpeedMineModule ignoredBlockSnapshot = speedMine;
-         useIgnoredBlocks |= trackedBlock.equals(ignoredBlockSnapshot.getMiningOrNearlyBrokenPos());
-      }
+      // The unconfirmed break counts as a mining block only while it is the
+      // block being mined; otherwise its collision must be counted.
+      boolean useIgnoredBlocks = ignoreBaseBlock
+         || (trackedBlock != null
+            && speedMine != null
+            && trackedBlock.equals(speedMine.getMiningOrNearlyBrokenPos()));
 
       Vec3 explosionPosition = Vec3.upFromBottomCenterOf(base, 1.0D);
       Collection damageIgnoredBlocks;
@@ -2156,9 +2149,7 @@ public class AutoCrystalModule extends Module {
    }
    @EventHandler
    private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
-      Setting<Boolean> suicideSettingSnapshot = this.forceSuicideSetting;
-      Boolean disabledValue = false;
-      suicideSettingSnapshot.setValue(disabledValue);
+      this.forceSuicideSetting.setValue(false);
    }
 
    boolean isInvalidTarget(LivingEntity candidate) {
@@ -2171,12 +2162,6 @@ public class AutoCrystalModule extends Module {
          return candidate != self || self.isDeadOrDying() || self.isSpectator();
       }
 
-      if (candidate instanceof Player friendCandidate) {
-         SocialRegistry friends = ClientContext.socialRegistry;
-         if (friends.isFriendPlayer(friendCandidate)) {
-            return true;
-         }
-      }
       if (candidate instanceof Player player) {
          SocialRegistry friends = ClientContext.socialRegistry;
          if (friends.isFriendPlayer(player) || player.isCreative()) {
@@ -2297,7 +2282,7 @@ public class AutoCrystalModule extends Module {
                      if (failure instanceof InterruptedException) {
                         Thread.currentThread().interrupt();
                      }
-                     failure.printStackTrace();
+                     ClientAccess.logger.error("AutoCrystal placement calculation failed", failure);
                   }
                }
             }

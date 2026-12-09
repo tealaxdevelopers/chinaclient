@@ -46,7 +46,7 @@ public class MacPipe extends UnixPipe {
 
          writer.close();
       } catch (Exception failure) {
-         throw new RuntimeException("Failed to write fame info into '" + path + "'");
+         throw new RuntimeException("Failed to write game info into '" + path + "'");
       }
    }
 

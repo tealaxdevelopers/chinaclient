@@ -17,6 +17,11 @@ public class ChamsVertexConsumer implements VertexConsumer {
 
    @Override
    public VertexConsumer addVertex(float x, float y, float z) {
+      // The shine path resets the counter from setUv; a render type without UVs
+      // would otherwise leave it at 4 and the next vertex indexes past the quad.
+      if (this.vertexCount >= 4) {
+         this.vertexCount = 0;
+      }
       quadX[this.vertexCount] = x;
       quadY[this.vertexCount] = y;
       quadZ[this.vertexCount] = z;
@@ -72,7 +77,7 @@ public class ChamsVertexConsumer implements VertexConsumer {
 
    @Override
    public VertexConsumer setUv(float u, float v) {
-      if (!ChamsModule.renderingShineModels) {
+      if (!ChamsModule.renderingShineModels || this.vertexCount == 0) {
          return this;
       }
 

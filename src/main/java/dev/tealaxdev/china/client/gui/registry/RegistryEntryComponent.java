@@ -259,7 +259,10 @@ class RegistryEntryComponent<E> extends ButtonComponent {
          Holder potionHolder = BuiltInRegistries.POTION.wrapAsHolder(potion);
          return PotionContents.createItemStack(Items.SPLASH_POTION, potionHolder);
       } else {
-         return BuiltInRegistries.ITEM.getValue(identifier).getDefaultInstance();
+         // Entities without a spawn egg and without a same-named item resolve
+         // to null here; getDefaultInstance() on that would crash the screen.
+         Item item = BuiltInRegistries.ITEM.getValue(identifier);
+         return item == null ? ItemStack.EMPTY : item.getDefaultInstance();
       }
    }
 

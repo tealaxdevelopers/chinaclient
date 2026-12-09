@@ -50,6 +50,10 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
 //#endif
    private static final FloatAnimation weightWidthAnimation = new FloatAnimation();
    private static final FloatAnimation weightAlphaAnimation = new FloatAnimation();
+   // The tooltip record is rebuilt every frame and holds a stale BundleContents
+   // snapshot, so the "already selected" check below never sees our own packet.
+   // Remember the last index we sent to keep hover from spamming the server.
+   private static int lastSelectionSent = -1;
 
    public static BundleTooltipComponent fromSlot(Slot slot) {
       BundleContents contents = slot.getItem().get(DataComponents.BUNDLE_CONTENTS);
@@ -91,10 +95,12 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
          if (mouseX >= itemX && mouseX < itemX + 20 && mouseY >= itemY && mouseY < itemY + 20) {
             hoveredItem = entry.item();
 //#if MC_1_21_11
-            if (this.bundleContents.getSelectedItem() != index) {
+            boolean alreadySelected = this.bundleContents.getSelectedItem() == index;
 //#else
-            if (this.bundleContents.getSelectedItemIndex() != index) {
+            boolean alreadySelected = this.bundleContents.getSelectedItemIndex() == index;
 //#endif
+            if (!alreadySelected && lastSelectionSent != index) {
+               lastSelectionSent = index;
                BundleItem.toggleSelectedItem(this.slot.getItem(), index);
                PacketSender.send(new ServerboundSelectBundleItemPacket(this.slot.index, index));
             }

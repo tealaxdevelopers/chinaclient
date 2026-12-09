@@ -85,18 +85,18 @@ public class UnixPipe extends Pipe {
          + ";\n";
       String desktopFile = "/discord-" + applicationId + ".desktop";
       String path = home + "/.local";
-      if (this.mkdir(path)) {
-         this.ipcClient.getCurrentLogger(LOGGER).warn("[DEBUG] Failed to create directory '" + path + "', may already exist");
+      if (!this.mkdir(path)) {
+         this.ipcClient.getCurrentLogger(LOGGER).warn("Failed to create directory '" + path + "'");
       }
 
       path = path + "/share";
-      if (this.mkdir(path)) {
-         this.ipcClient.getCurrentLogger(LOGGER).warn("[DEBUG] Failed to create directory '" + path + "', may already exist");
+      if (!this.mkdir(path)) {
+         this.ipcClient.getCurrentLogger(LOGGER).warn("Failed to create directory '" + path + "'");
       }
 
       path = path + "/applications";
-      if (this.mkdir(path)) {
-         this.ipcClient.getCurrentLogger(LOGGER).warn("[DEBUG] Failed to create directory '" + path + "', may already exist");
+      if (!this.mkdir(path)) {
+         this.ipcClient.getCurrentLogger(LOGGER).warn("Failed to create directory '" + path + "'");
       }
 
       path = path + desktopFile;

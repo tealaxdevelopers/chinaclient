@@ -58,6 +58,11 @@ public class WindowsPipe extends Pipe {
       }
       Packet.OpCode opcode = codes[opcodeIndex];
       int length = Integer.reverseBytes(this.file.readInt());
+      // Same guard as the Unix transport: never allocate an announced length
+      // that is negative or absurd before validating it.
+      if (length < 0 || length > IpcFrameCodec.MAX_FRAME_BYTES) {
+         throw new IOException("IPC payload length out of range: " + length);
+      }
       byte[] payload = new byte[length];
       this.file.readFully(payload);
       return this.receive(opcode, payload);

@@ -754,7 +754,7 @@ public class AnchorAuraModule extends Module {
             if (failure instanceof InterruptedException) {
                Thread.currentThread().interrupt();
             }
-            failure.printStackTrace();
+            ClientAccess.logger.error("AnchorAura placement calculation failed", failure);
          }
       }
 

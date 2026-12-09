@@ -313,6 +313,11 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
       HitResult hit = this.findCollision();
       this.velocity.mul(this.isInWater() ? this.waterDrag : this.airDrag);
       this.velocity.y -= this.gravity;
+      // SIMULATION_LIMIT reports MISS by contract; keep it non-null so callers
+      // stop the loop instead of simulating the remaining ticks for nothing.
+      if (hit == SIMULATION_LIMIT) {
+         return SIMULATION_LIMIT;
+      }
       return hit.getType() == Type.MISS ? null : hit;
    }
 

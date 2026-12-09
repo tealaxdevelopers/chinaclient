@@ -129,9 +129,7 @@ final class AutoMaceStrikePlanner {
 
       boolean previousWorks = solution && simulate(selectedOffset, selectedMode, path);
       boolean good = previousWorks && acceptable();
-      boolean finalWorks = previousWorks;
       if (!good && (selectedOffset != null || !solution)) {
-         finalWorks = false;
          if (simulate(null, 1, null) && acceptable()) {
             selectedOffset = null;
             selectedMode = 1;
@@ -151,12 +149,12 @@ final class AutoMaceStrikePlanner {
       }
       if (search) {
          refreshSearch(previousWorks);
-         finalWorks = false;
       }
-      if (!finalWorks) {
-         path.clear();
-         finalWorks = solution && simulate(selectedOffset, selectedMode, path);
-      }
+      // Always replay the selected candidate: the last simulation may have
+      // been a rejected search entry or the fallback probe, so the stored
+      // rotation would otherwise describe the wrong offset.
+      path.clear();
+      boolean finalWorks = solution && simulate(selectedOffset, selectedMode, path);
       if (finalWorks) {
          selectedMode = simulationStage;
          selectedHitTicks = simulationHitTicks;
@@ -236,7 +234,7 @@ final class AutoMaceStrikePlanner {
    private boolean lineClear(Vec3 from, Vec3 to) {
       Vec3 delta = to.subtract(from);
       int steps = Math.max(1, Mth.ceil(delta.length() / 0.25));
-      for (int i = 0; i < steps; i++) {
+      for (int i = 0; i <= steps; i++) {
          Vec3 point = from.add(delta.scale((double) i / steps));
          if (!pointClear(point.x, point.y, point.z)) return false;
       }

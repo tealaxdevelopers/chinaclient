@@ -1,7 +1,6 @@
 package com.jagrosh.discordipc.entities.pipe;
 
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 import com.jagrosh.discordipc.IPCClient;
 import com.jagrosh.discordipc.IPCListener;
@@ -92,8 +91,17 @@ public abstract class Pipe {
             } else if (client.isDebugMode()) {
                client.getCurrentLogger(LOGGER).info(String.format("[DEBUG] Unable to locate IPC Pipe: \"%s\"", location));
             }
-         } catch (IOException | JsonParseException ignored) {
-            pipe = null;
+         } catch (IOException | RuntimeException failure) {
+            // A failed handshake must not leak the open pipe: without this
+            // the search loop would leave up to ten file handles behind.
+            if (pipe != null) {
+               try {
+                  pipe.close();
+               } catch (IOException closeFailure) {
+                  failure.addSuppressed(closeFailure);
+               }
+               pipe = null;
+            }
          }
       }
 
@@ -203,7 +211,11 @@ public abstract class Pipe {
          json.addProperty("nonce", nonce);
          Packet packet = new Packet(opcode, json, this.ipcClient.getEncoding());
          if (callback != null && !callback.isEmpty()) {
-            this.callbacks.put(nonce, callback);
+            // The reader thread removes callbacks while this thread adds them;
+            // HashMap is not safe for that without external locking.
+            synchronized (this.callbacks) {
+               this.callbacks.put(nonce, callback);
+            }
          }
 
          this.write(packet.toBytes());

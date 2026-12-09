@@ -1835,6 +1835,7 @@ public class NameTagsModule extends Module {
 //#if MC_1_21_11
 //#else
       GpuBufferSlice fogSliceSnapshot = RenderSystem.getShaderFog();
+      try {
       RenderSystem.setShaderFog(
          ((GameRendererAccessor)ClientAccess.mc().gameRenderer)
             .getFogRenderer()
@@ -1855,14 +1856,17 @@ public class NameTagsModule extends Module {
       } else {
          NameTagItemRenderer.flush();
       }
-//#if MC_1_21_11
-//#else
-      RenderSystem.setShaderFog(fogSliceSnapshot);
-//#endif
       lightingSnapshot = ClientAccess.mc().gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry levelLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.LEVEL;
       lightingSnapshot.setupFor(levelLightingEntry);
       GuiDrawUtils.flush(ClientRenderTypes.worldTagQuads(), true);
+//#if MC_1_21_11
+//#else
+      } finally {
+         // Restore the fog override even when the item flush above throws.
+         RenderSystem.setShaderFog(fogSliceSnapshot);
+      }
+//#endif
       } finally {
          // Restore the exact value captured before the override. Re-reading
          // and doubling the live option compounds any change made during the

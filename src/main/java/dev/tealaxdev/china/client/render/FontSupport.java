@@ -14,6 +14,7 @@ public final class FontSupport {
    private static final List<String> japaneseFonts = new CopyOnWriteArrayList<>();
    private static final List<String> bothFonts = new CopyOnWriteArrayList<>();
    private static final AtomicBoolean scanComplete = new AtomicBoolean(false);
+   private static final AtomicBoolean scanRunning = new AtomicBoolean(false);
 
    private FontSupport() {
    }
@@ -23,26 +24,40 @@ public final class FontSupport {
    }
 
    public static void initialize() {
+      // A second initialize() (font setting toggled again) must not append to
+      // the previous scan: families would be listed twice and the completion
+      // flag would flip while the old worker is still filling the lists.
+      if (!scanRunning.compareAndSet(false, true)) {
+         return;
+      }
       scanComplete.set(false);
+      chineseFonts.clear();
+      japaneseFonts.clear();
+      bothFonts.clear();
       Set<Character> chinese = new HashSet<>();
       Set<Character> japanese = new HashSet<>();
       FontLanguage.CHINESE.getRange().forEachCharacter(chinese::add);
       FontLanguage.JAPANESE.getRange().forEachCharacter(japanese::add);
       ClientAccess.executorService.submit(() -> {
-         Set<String> families = new HashSet<>();
-         for (Font font : GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts()) {
-            String family = font.getFamily();
-            if (families.add(family)) {
-               boolean supportsChinese = chinese.stream().allMatch(font::canDisplay);
-               boolean supportsJapanese = japanese.stream().allMatch(font::canDisplay);
-               if (supportsChinese) chineseFonts.add(family);
-               if (supportsJapanese) japaneseFonts.add(family);
-               if (supportsChinese && supportsJapanese) bothFonts.add(family);
+         try {
+            Set<String> families = new HashSet<>();
+            for (Font font : GraphicsEnvironment.getLocalGraphicsEnvironment().getAllFonts()) {
+               String family = font.getFamily();
+               if (families.add(family)) {
+                  boolean supportsChinese = chinese.stream().allMatch(font::canDisplay);
+                  boolean supportsJapanese = japanese.stream().allMatch(font::canDisplay);
+                  if (supportsChinese) chineseFonts.add(family);
+                  if (supportsJapanese) japaneseFonts.add(family);
+                  if (supportsChinese && supportsJapanese) bothFonts.add(family);
+               }
             }
+         } finally {
+            // Published only after every family list is filled, so a consumer
+            // on the client thread cannot observe a half-populated scan
+            // result; the running flag is released even if the scan threw.
+            scanComplete.set(true);
+            scanRunning.set(false);
          }
-         // Published only after every family list is filled, so a consumer on
-         // the client thread cannot observe a half-populated scan result.
-         scanComplete.set(true);
       });
    }
 

@@ -443,7 +443,13 @@ public abstract class CameraMixin {
          arguments.set(1, cnclient$CameraMixin$getElytrafly().pitchSetting.getValue());
       }
 
+//#if MC_1_21_11
       float partialTick = RenderUtils.getPartialTick();
+//#else
+      // 26.1.2: the alignWithEntity(F) argument captured at HEAD - RenderUtils
+      // is one frame behind here, same reason as in modifySetupPosition above.
+      float partialTick = this.cnclient$alignPartialTick;
+//#endif
       if (cnclient$CameraMixin$getFreecam().isToggled()) {
 //#if MC_1_21_11
          arguments.set(0, (float)cnclient$CameraMixin$getFreecam().getInterpolatedYaw(partialTick));

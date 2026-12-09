@@ -10,7 +10,7 @@ import java.nio.channels.WritableByteChannel;
 final class IpcFrameCodec {
     // The Discord IPC socket is local but a desynchronized or hostile peer
     // could announce a multi-gigabyte frame; reject it before allocating.
-    private static final int MAX_FRAME_BYTES = 16 * 1024 * 1024;
+    static final int MAX_FRAME_BYTES = 16 * 1024 * 1024;
     record Frame(int opcode, byte[] body) {}
 
     static Frame read(ReadableByteChannel input) throws IOException {

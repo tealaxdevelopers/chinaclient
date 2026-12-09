@@ -97,7 +97,7 @@ public final class ClientContext {
       return registry == null ? null : moduleType.cast(registry.getModule(moduleType));
    }
 
-   public static ClickGuiScreen getClickGui() {
+   public static synchronized ClickGuiScreen getClickGui() {
       if (clickGui == null) {
          clickGui = new ClickGuiScreen();
       }
@@ -105,7 +105,7 @@ public final class ClientContext {
       return clickGui;
    }
 
-   public static HudEditorScreen getHudEditor() {
+   public static synchronized HudEditorScreen getHudEditor() {
       if (hudEditor == null) {
          hudEditor = new HudEditorScreen();
       }

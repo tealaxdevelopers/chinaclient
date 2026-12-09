@@ -11,15 +11,11 @@ import dev.tealaxdev.china.client.utils.math.MathUtils;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.resources.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class ResizableHudWidgetRenderer extends HudWidgetRenderer {
 
    private static final HUDModule hudSettings = (HUDModule)ClientContext.getModule(HUDModule.class);
-   static {
-      Identifier.fromNamespaceAndPath("cnclient", "textures/triangle.png");
-   }
    private static ResizableHudWidgetRenderer activeResizeRenderer;
    private final Setting<Float> sizeSetting = new NumberSetting<>(
       "Size",
@@ -85,15 +81,19 @@ public class ResizableHudWidgetRenderer extends HudWidgetRenderer {
             if (activeResizeRenderer == this) {
                double contentWidth = sourceDimensions[0];
                double contentHeight = sourceDimensions[1];
-               double resizeScale = Math.min(
-                  (mouseX - this.getX()) / contentWidth,
-                  (mouseY - this.getY()) / contentHeight
-               );
-               this.sizeSetting
-                  .setValue(
-                     (float)MathUtils.floorToDecimals(
-                        resizeScale,2)
+               // An empty widget reports zero dimensions; dividing by it would
+               // store Infinity/NaN into the size setting and break the layout.
+               if (contentWidth > 0.0D && contentHeight > 0.0D) {
+                  double resizeScale = Math.min(
+                     (mouseX - this.getX()) / contentWidth,
+                     (mouseY - this.getY()) / contentHeight
                   );
+                  this.sizeSetting
+                     .setValue(
+                        (float)MathUtils.floorToDecimals(
+                           resizeScale,2)
+                     );
+               }
             }
 
             if (handleHovered && this.isMouseButtonPressed(1)) {

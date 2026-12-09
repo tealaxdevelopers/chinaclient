@@ -200,7 +200,9 @@ public final class ColorUtils {
    }
 
    public static Color withAlpha(Color color, float alpha) {
-      return withAlpha(color, Math.round(alpha * 255.0F));
+      // Round without clamping let alpha > 1 overflow past 255 and the Color
+      // constructor throw; the int overload clamps, so this one must too.
+      return withAlpha(color, Mth.clamp(Math.round(alpha * 255.0F), 0, 255));
    }
 
    public static int packArgb(

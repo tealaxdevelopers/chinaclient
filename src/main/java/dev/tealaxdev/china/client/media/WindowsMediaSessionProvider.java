@@ -180,8 +180,11 @@ public final class WindowsMediaSessionProvider implements PortableMediaSessionPr
                         long end = timeline.longInteger(7);
                         long current = timeline.longInteger(10);
 
-                        position = (current - start) / 10_000;
-                        duration = (end - start) / 10_000;
+                        // A seek can put the position before the timeline
+                        // start (or past its end); negative millis would make
+                        // the media HUD progress bar run backwards.
+                        position = Math.max(0L, (current - start) / 10_000);
+                        duration = Math.max(0L, (end - start) / 10_000);
                     }
                 }
                 return new MediaState(status, artist, title, position, duration);

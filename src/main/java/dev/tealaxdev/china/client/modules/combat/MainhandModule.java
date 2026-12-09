@@ -381,9 +381,13 @@ public class MainhandModule extends Module implements LethalDamageTracker.Lethal
          replacementSlot = InventoryUtils.toMenuSlot(replacementSlot);
       }
       if (this.previousReplacementSlot != -1) {
-         ItemStack previousStack = ClientAccess.mc().player.getInventory().getItem(this.previousReplacementSlot);
-         if (previousStack.is(desiredItem) && replacementSlot != -1) {
-            replacementSlot = this.previousReplacementSlot;
+         AbstractContainerMenu previousMenu = ClientAccess.mc().player.containerMenu;
+         if (this.previousReplacementSlot < previousMenu.slots.size()) {
+            // previousReplacementSlot is a menu slot id, not an inventory index.
+            ItemStack previousStack = previousMenu.getSlot(this.previousReplacementSlot).getItem();
+            if (previousStack.is(desiredItem) && replacementSlot != -1) {
+               replacementSlot = this.previousReplacementSlot;
+            }
          }
       }
       if (replacementSlot != -1) {

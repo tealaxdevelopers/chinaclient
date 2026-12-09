@@ -56,7 +56,10 @@ public class CoordLoggerModule extends Module {
             OpenOption[] writeOptions = new OpenOption[0];
             Files.write(logFile, retainedLines, writeOptions);
          }
-      } catch (IOException ignoredIOException) {
+      } catch (IOException writeFailure) {
+         // The coordinate log is a user-facing feature: a silent failure here
+         // loses entries without any trace in the console.
+         ClientAccess.logger.warn("Could not append coordinate log entry", writeFailure);
       }
    }
 
