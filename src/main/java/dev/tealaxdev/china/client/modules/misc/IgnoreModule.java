@@ -145,6 +145,11 @@ public class IgnoreModule extends Module {
         if (bracket >= 0 && bracket + 1 < sender.length()) {
             sender = sender.substring(bracket + 1).trim();
         }
+        // vanilla signed chat renders as "<Name> message": the '>' delimiter
+        // leaves a leading '<' on the sender token, so strip it before comparing.
+        if (sender.startsWith("<")) {
+            sender = sender.substring(1).trim();
+        }
         return sender.equals(name);
     }
 }

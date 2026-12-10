@@ -271,6 +271,10 @@ public abstract class GameRendererMixin {
       if (ClientAccess.mc().level == null) {
          return;
       }
+      // A screen (ClickGUI / HUD editor) that threw or closed mid-fade can leave the global
+      // render alpha below 1, which RenderTypeColorMixin applies to every draw: the whole
+      // HUD then looks washed out until a screen resets it. Always start from opaque white.
+      RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
       boolean nameReplacementWasBypassed = NameProtectModule.replacementBypassed;
       if (nameReplacementWasBypassed) {
          NameProtectModule.replacementBypassed = false;
@@ -698,6 +702,10 @@ public abstract class GameRendererMixin {
       if (ClientAccess.mc().level == null) {
          return;
       }
+      // A screen (ClickGUI / HUD editor) that threw or closed mid-fade can leave the global
+      // render alpha below 1, which RenderTypeColorMixin applies to every draw: the whole
+      // HUD then looks washed out until a screen resets it. Always start from opaque white.
+      RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
       boolean nameReplacementWasBypassed = NameProtectModule.replacementBypassed;
       if (nameReplacementWasBypassed) {
          NameProtectModule.replacementBypassed = false;
@@ -1495,6 +1503,10 @@ public abstract class GameRendererMixin {
       if (ClientAccess.mc().level == null) {
          return;
       }
+      // A screen (ClickGUI / HUD editor) that threw or closed mid-fade can leave the global
+      // render alpha below 1, which RenderTypeColorMixin applies to every draw: the whole
+      // HUD then looks washed out until a screen resets it. Always start from opaque white.
+      RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
       boolean nameReplacementWasBypassed = NameProtectModule.replacementBypassed;
       if (nameReplacementWasBypassed) {
          NameProtectModule.replacementBypassed = false;

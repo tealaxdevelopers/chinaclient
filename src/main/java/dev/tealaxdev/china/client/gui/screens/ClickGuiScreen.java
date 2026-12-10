@@ -357,7 +357,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          String completionSuffix = this.searchCompletion;
          String cursor = this.getSearchCursor();
          String cursorFormatting = String.valueOf(ChatFormatting.WHITE);
-         String searchLabel = completionText + completionFormatting + completionSuffix
+         String searchLabel = searchText + completionFormatting + completionSuffix
             + cursorFormatting + cursor;
          fontRenderer.drawWithShadow(
             poseStack,
@@ -472,6 +472,11 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    //#if MC_1_21_8
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
       boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
+      // Esc inside the search box clears the query instead of closing the whole GUI.
+      if (searchFocused && keyCode == GLFW.GLFW_KEY_ESCAPE) {
+         this.clearSearch();
+         return true;
+      }
       super.keyPressed(keyCode, scanCode, modifiers);
       Keybind toggleKeybind = UIModule.INSTANCE.getKeybind();
       if (toggleKeybind.code()
@@ -499,6 +504,11 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    //#else
    public boolean keyPressed(KeyEvent event) {
       boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
+      // Esc inside the search box clears the query instead of closing the whole GUI.
+      if (searchFocused && event.key() == GLFW.GLFW_KEY_ESCAPE) {
+         this.clearSearch();
+         return true;
+      }
       super.keyPressed(event);
       Keybind toggleKeybind = UIModule.INSTANCE.getKeybind();
       if (toggleKeybind.code()

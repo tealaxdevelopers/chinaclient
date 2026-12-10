@@ -29,6 +29,11 @@ public final class IgnoreCommand extends Command {
             return 1;
          }
          String lower = name.toLowerCase(Locale.ROOT);
+         // Ignore only filters while enabled (its event handlers are subscribed
+         // on enable), so adding a name turns the module on.
+         if (!module.isToggled()) {
+            module.enable();
+         }
          if (module.ignoredSetting.getValue().add(lower)) {
             Component msg = Component.nullToEmpty("Ignored " + name + ".");
             ChatUtils.printChat(msg, ChatUtils.createSignature(-4001));

@@ -563,6 +563,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          // or projection active for the rest of the frame (and every later one,
          // since begin/restore are guarded by saved state). Both restores are
          // idempotent.
+         RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
          GuiScaleUtils.restoreGuiScale();
 //#if MC_1_21_11
          GuiProjectionUtils.restoreProjection();
