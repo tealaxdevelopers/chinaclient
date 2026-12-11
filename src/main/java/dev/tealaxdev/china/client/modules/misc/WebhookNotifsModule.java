@@ -214,7 +214,13 @@ public class WebhookNotifsModule extends Module {
          StringBuilder batch = new StringBuilder();
          String timestamp = "[" + this.timestampFormatter.format(LocalDateTime.now()) + "] ";
          for (String message : this.pendingMessages) {
-            if (batch.length() > 1900) break;
+            // Reserve room for the timestamp and the code-block wrapper so the
+            // final Discord payload stays under its 2000 character limit; an
+            // oversized batch is rejected as a whole. The first message is
+            // always included to guarantee progress.
+            int timestampLength = this.timestampSetting.getValue() ? timestamp.length() : 0;
+            if (batch.length() > 0
+               && batch.length() + message.length() + timestampLength + 16 > 1900) break;
             if (this.timestampSetting.getValue()) batch.append(timestamp);
             batch.append(message).append('\n');
             this.includedMessages.add(message);

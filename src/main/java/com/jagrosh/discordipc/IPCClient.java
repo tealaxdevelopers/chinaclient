@@ -147,7 +147,11 @@ public final class IPCClient implements Closeable {
 
          try {
             Thread.sleep(delay);
-         } catch (InterruptedException ignored) {
+         } catch (InterruptedException interrupted) {
+            // Do not swallow the interrupt: restore the flag and stop the
+            // backoff wait so connect() can still attempt the pipe.
+            Thread.currentThread().interrupt();
+            break;
          }
       }
 
@@ -379,7 +383,10 @@ public final class IPCClient implements Closeable {
                         }
                   }
 
-                  if (this.listener != null && json.has("cmd") && json.getAsJsonPrimitive("cmd").getAsString().equals("DISPATCH")) {
+                  if (this.listener != null
+                     && json.has("cmd") && json.get("cmd").isJsonPrimitive()
+                     && json.has("evt") && json.get("evt").isJsonPrimitive()
+                     && json.getAsJsonPrimitive("cmd").getAsString().equals("DISPATCH")) {
                      try {
                         JsonObject data = json.getAsJsonObject("data");
                         switch (IPCClient.Event.of(json.getAsJsonPrimitive("evt").getAsString())) {

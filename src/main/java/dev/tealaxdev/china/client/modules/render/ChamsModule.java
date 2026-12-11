@@ -899,6 +899,11 @@ public class ChamsModule extends Module {
    public void onDisable() {
       renderingShineModels = false;
       renderingGlintBatch = false;
+      // Each ghost holds a strong SidePlayer reference; the list is only
+      // pruned while Pop renders, so it must not survive the module.
+      synchronized (this.popGhostTimes) {
+         this.popGhostTimes.clear();
+      }
    }
 
 //#endif
@@ -961,6 +966,15 @@ public class ChamsModule extends Module {
       this.popFillSetting = this.add(new ColorSetting("PopFill", new Color(935172607, true)).dependsOn(colorsRegistered));
       this.popLineSetting = this.add(new ColorSetting("PopLine", new Color(12425727, true)).dependsOn(colorsRegistered));
       this.popGhostTimes = new HashMap<>();
+      // Turning Pop off stops renderPopGhosts, the only place expired ghosts
+      // are evicted; clear them so they do not pin their SidePlayers forever.
+      popRegistered.setChangeCallback(() -> {
+         if (!popRegistered.getValue()) {
+            synchronized (this.popGhostTimes) {
+               this.popGhostTimes.clear();
+            }
+         }
+      });
       this.playersSetting.setConfigName("PlayerRange");
       this.crystalsSetting.setConfigName("CrystalRange");
       this.othersSetting.setConfigName("OtherRange");

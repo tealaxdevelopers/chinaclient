@@ -226,6 +226,11 @@ public final class FakeplayerCommand extends Command {
             if (InteractPacketUtils.getAction(interactionPacket)
                == InteractPacketUtils.Action.ATTACK) {
                Entity target = InteractPacketUtils.getEntity(interactionPacket);
+               if (target == null) {
+                  // The entity id can already be gone from the level when the
+                  // packet is replayed or sent right after a removal.
+                  return;
+               }
                int attackedEntityId = target.getId();
                FakeplayerCommand.SimulatedPlayer targetPlayer = this.fakePlayer;
                if (targetPlayer != null && attackedEntityId == targetPlayer.getId()) {
@@ -861,6 +866,11 @@ public final class FakeplayerCommand extends Command {
             if (InteractPacketUtils.getAction(interactionPacket)
                == InteractPacketUtils.Action.ATTACK) {
                Entity target = InteractPacketUtils.getEntity(interactionPacket);
+               if (target == null) {
+                  // The entity id can already be gone from the level when the
+                  // packet is replayed or sent right after a removal.
+                  return;
+               }
                int attackedEntityId = target.getId();
                FakeplayerCommand.SimulatedPlayer targetPlayer = this.fakePlayer;
                if (targetPlayer != null && attackedEntityId == targetPlayer.getId()) {

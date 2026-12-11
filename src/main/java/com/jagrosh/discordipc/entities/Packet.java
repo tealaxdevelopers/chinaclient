@@ -52,7 +52,10 @@ public class Packet {
 
    public String toDecodedString() {
       try {
-         return "Pkt:" + this.getOp() + new String(this.getJson().toString().getBytes(this.encoding));
+         String json = this.getJson().toString();
+         // Round-trip through the packet encoding on both sides; decoding with the
+         // platform default charset corrupted non-ASCII payloads.
+         return "Pkt:" + this.getOp() + new String(json.getBytes(this.encoding), this.encoding);
       } catch (UnsupportedEncodingException exception) {
          return "Pkt:" + this.getOp() + this.getJson().toString();
       }

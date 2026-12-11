@@ -15,7 +15,7 @@ import dev.tealaxdev.china.client.modules.exploit.FastLatencyModule;
 import dev.tealaxdev.china.client.settings.options.DimensionType;
 
 import com.mojang.authlib.GameProfile;
-import java.util.ArrayDeque;
+import java.util.concurrent.ConcurrentLinkedDeque;
 import java.util.Iterator;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
@@ -43,7 +43,9 @@ import net.minecraft.world.entity.player.Player;
 public final class ServerStateManager implements ClientAccess {
    private static FastLatencyModule fastLatency;
    private static final Pattern LATENCY_PATTERN;
-   private final ArrayDeque<Float> tickRateSamples;
+   // Concurrent deque: SetTime packets update this on the Netty thread while the
+   // connect handler clears it on the client thread.
+   private final ConcurrentLinkedDeque<Float> tickRateSamples;
    private final ElapsedTimer setbackTimer;
    private final ElapsedTimer teleportAckTimer;
    private final ElapsedTimer packetFlowTimer;
@@ -55,7 +57,7 @@ public final class ServerStateManager implements ClientAccess {
    private volatile float averageTickRate;
    private volatile long lastPacketMillis;
    private volatile long lastEntityPacketMillis;
-   private long lastTimeUpdateMillis;
+   private volatile long lastTimeUpdateMillis;
    private volatile int teleportId;
    private volatile boolean serverSprinting;
    private volatile boolean serverSneaking;
@@ -157,7 +159,7 @@ public final class ServerStateManager implements ClientAccess {
    }
 
    public ServerStateManager() {
-      this.tickRateSamples = new ArrayDeque<>(20);
+      this.tickRateSamples = new ConcurrentLinkedDeque<>();
       this.setbackTimer = new ElapsedTimer();
       this.teleportAckTimer = new ElapsedTimer();
       this.packetFlowTimer = new ElapsedTimer();
@@ -340,7 +342,7 @@ public final class ServerStateManager implements ClientAccess {
                );
             float upperClampedRate = Math.min(maxRate, measuredTickRate);
             this.latestTickRate = Math.max(0.0F, upperClampedRate);
-            ArrayDeque<Float> samples = this.tickRateSamples;
+            ConcurrentLinkedDeque<Float> samples = this.tickRateSamples;
             float capturedRate = this.latestTickRate;
             samples.add(capturedRate);
             float rateSum = 0.0F;

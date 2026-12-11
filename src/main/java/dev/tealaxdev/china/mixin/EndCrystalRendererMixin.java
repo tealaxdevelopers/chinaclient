@@ -103,6 +103,15 @@ public class EndCrystalRendererMixin {
       }
    }
 
+   @Inject(method = "render(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V", at = @At("RETURN"))
+   private void clearRenderedCrystal(
+      EndCrystalRenderState renderState, PoseStack poses, MultiBufferSource collector, int packedLight, CallbackInfo callback
+   ) {
+      // Never keep the last crystal (and through it the whole ClientLevel)
+      // reachable after the render or a disconnect.
+      renderedCrystal = null;
+   }
+
    @Inject(method = "getY", at = @At("HEAD"), cancellable = true)
    private static void applyCrystalBobOffset(
       float age, CallbackInfoReturnable<Float> callback
@@ -123,6 +132,7 @@ public class EndCrystalRendererMixin {
             && (autoCrystalModule.instantSetting
                   .getValue())
                .isEnabled()
+            && renderedCrystal != null
             && ((EndCrystalState)renderedCrystal).isClientAttacked()) {
             floatFactor *= ((EndCrystalState)renderedCrystal).getSpawnTime() % 2L
                   == 0L
@@ -312,6 +322,19 @@ public class EndCrystalRendererMixin {
             callback.cancel();
          }
       }
+   }
+
+//#if MC_1_21_11
+   @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/CameraRenderState;)V", at = @At("RETURN"))
+//#else
+   @Inject(method = "submit(Lnet/minecraft/client/renderer/entity/state/EndCrystalRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V", at = @At("RETURN"))
+//#endif
+   private void clearRenderedCrystal(
+      EndCrystalRenderState renderState, PoseStack poses, SubmitNodeCollector collector, CameraRenderState cameraState, CallbackInfo callback
+   ) {
+      // Never keep the last crystal (and through it the whole ClientLevel)
+      // reachable after the render or a disconnect.
+      renderedCrystal = null;
    }
 
    @Inject(method = "getY", at = @At("HEAD"), cancellable = true)

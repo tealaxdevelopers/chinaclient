@@ -95,7 +95,18 @@ public class DiscordModule extends Module {
          if (pendingConnection == null || !pendingConnection.isDone()) {
             return;
          }
-         IPCClient existingClient = pendingConnection.getNow(null);
+         IPCClient existingClient;
+         try {
+            existingClient = pendingConnection.getNow(null);
+         } catch (java.util.concurrent.CompletionException failedAttempt) {
+            // A failed reconnect leaves an exceptionally completed future here.
+            // getNow rethrows it, which used to skip the reconnect branch below
+            // and strand the module enabled-but-disconnected until re-toggled.
+            if (!this.reconnecting) {
+               return;
+            }
+            existingClient = null;
+         }
          if (existingClient == null || existingClient.getStatus() != com.jagrosh.discordipc.entities.pipe.PipeStatus.CONNECTED) {
             // Connection failed or Discord closed the pipe: reconnect instead of staying dead until re-toggled.
             if (this.reconnectTimer.hasElapsed(10000L)) {

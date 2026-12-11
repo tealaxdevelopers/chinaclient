@@ -437,6 +437,9 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
 
       for (Object secondWidgetElement : secondGroup.getWidgets()) {
          HudWidgetRenderer secondWidget = (HudWidgetRenderer)secondWidgetElement;
+         // The group anchor drives layout; the widget's own anchor must
+         // follow it or alignment/direction queries keep the old side.
+         secondWidget.setAnchor(firstAnchor);
          firstGroup.getWidgets()
             .add(secondWidget);
       }
@@ -446,6 +449,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
 
       for (Object firstWidgetElement : firstWidgets) {
          HudWidgetRenderer firstWidget = (HudWidgetRenderer)firstWidgetElement;
+         firstWidget.setAnchor(secondAnchor);
          secondGroup.getWidgets()
             .add(firstWidget);
       }

@@ -11,6 +11,9 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.item.trading.MerchantOffer;
 
 public final class VillagerOfferCache {
+   // Villager entity ids are never reused while the session lives, so without a
+   // bound every villager ever traded with would keep its offer snapshots.
+   private static final int MAX_TRACKED_VILLAGERS = 64;
    private final Map<Integer, Entry> entries = new HashMap<>();
 
    public synchronized long getLastUpdatedMillis(int entityId) {
@@ -22,6 +25,16 @@ public final class VillagerOfferCache {
       if (villager != null) {
          Map<Integer, Entry> capturedEntries = this.entries;
          int entityId = villager.getId();
+         if (!capturedEntries.containsKey(entityId)
+            && capturedEntries.size() >= MAX_TRACKED_VILLAGERS) {
+            // Evict the least recently updated villager, never the one being
+            // updated: its timestamp is refreshed below.
+            capturedEntries.entrySet().stream()
+               .min(Map.Entry.comparingByValue(
+                  java.util.Comparator.comparingLong(entryValue -> entryValue.lastUpdatedMillis)))
+               .map(Map.Entry::getKey)
+               .ifPresent(capturedEntries::remove);
+         }
          Entry entry = capturedEntries.computeIfAbsent(
             entityId, ignoredEntityId -> new Entry()
          );

@@ -81,8 +81,13 @@ public class FreeLookModule extends Module {
 //#if MC_1_21_11
 //#else
       // Do not restore a stale third-person type: it leaves the local body
-      // visible right after FreeLook is disabled.
-      ClientAccess.mc().options.setCameraType(CameraType.FIRST_PERSON);
+      // visible right after FreeLook is disabled. Only touch the option when
+      // FreeLook actually activated: a title-screen toggle calls disable()
+      // from onEnable and must not reset the user's camera type.
+      if (this.cameraType != null) {
+         ClientAccess.mc().options.setCameraType(CameraType.FIRST_PERSON);
+         this.cameraType = null;
+      }
 //#endif
       LocalPlayer yawPlayer = ClientAccess.mc().player;
 //#if MC_1_21_11

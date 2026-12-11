@@ -394,8 +394,10 @@ public final class PresetCommand extends Command {
 
    private static void reportImportFailure(Exception importFailure) {
       MutableComponent errorMessage = Component.literal("Failed to load module config");
-      StackTraceElement failureLocation = importFailure.getStackTrace()[0];
-      String failureLocationText = failureLocation.toString();
+      StackTraceElement[] failureTrace = importFailure.getStackTrace();
+      // An exception created without a stack trace must not turn the error
+      // report itself into an ArrayIndexOutOfBoundsException.
+      String failureLocationText = failureTrace.length > 0 ? failureTrace[0].toString() : importFailure.toString();
 
       if (!failureLocationText.contains("Base64") && !(importFailure instanceof IllegalArgumentException)) {
 

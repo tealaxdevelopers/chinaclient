@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.client.modules.render;
 
 import java.io.DataOutput;
-import java.nio.charset.StandardCharsets;
 import org.jetbrains.annotations.NotNull;
 
 public class CountingDataOutput implements DataOutput {
@@ -89,9 +88,21 @@ public class CountingDataOutput implements DataOutput {
 
    @Override
    public void writeUTF(@NotNull String value) {
-      int previousCount = this.byteCount;
-      int utfBytes = value.getBytes(StandardCharsets.UTF_8).length;
-      this.byteCount = previousCount + utfBytes + 2;
+      // DataOutput.writeUTF uses modified UTF-8: NUL takes two bytes and each
+      // UTF-16 code unit of a surrogate pair takes three, so a plain UTF-8
+      // length undercounts both.
+      int utfLength = 0;
+      for (int index = 0; index < value.length(); index++) {
+         char character = value.charAt(index);
+         if (character >= 0x0001 && character <= 0x007F) {
+            utfLength += 1;
+         } else if (character <= 0x07FF) {
+            utfLength += 2;
+         } else {
+            utfLength += 3;
+         }
+      }
+      this.byteCount += utfLength + 2;
    }
 
 }

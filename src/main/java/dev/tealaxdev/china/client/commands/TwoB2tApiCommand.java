@@ -15,6 +15,10 @@ public class TwoB2tApiCommand extends Command {
    public static String formatDuration(int totalSeconds) {
       StringBuilder duration = new StringBuilder();
 
+      // Clock skew between the API timestamp and the local clock can make the
+      // computed difference negative; a negative duration would render as
+      // "-5 seconds".
+      totalSeconds = Math.max(totalSeconds, 0);
       int days = totalSeconds / 86400;
       int hours = totalSeconds / 3600 % 24;
       int minutes = totalSeconds / 60 % 60;

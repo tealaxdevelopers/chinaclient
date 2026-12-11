@@ -237,7 +237,13 @@ public abstract class Pipe {
    }
 
    public Packet receive(Packet.OpCode opcode, byte[] payload) {
-      JsonObject json = new JsonParser().parse(new String(payload)).getAsJsonObject();
+      String text;
+      try {
+         text = new String(payload, this.ipcClient.getEncoding());
+      } catch (java.io.UnsupportedEncodingException unsupported) {
+         text = new String(payload);
+      }
+      JsonObject json = new JsonParser().parse(text).getAsJsonObject();
       Packet packet = new Packet(opcode, json, this.ipcClient.getEncoding());
       if (this.ipcClient.isDebugMode()) {
          this.ipcClient.getCurrentLogger(LOGGER).info(String.format("[DEBUG] Received packet: %s", packet));

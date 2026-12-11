@@ -21,6 +21,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionException;
 import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import net.minecraft.core.BlockPos;
@@ -109,7 +110,14 @@ final class EntityControlPathfinder implements ClientAccess, AbstractGameEventLi
       }
       AABB bounds = relativeBounds(vehicle);
       if (this.calculation != null && this.calculation.isDone()) {
-         EntityControlPathContext.Route result = this.calculation.getNow(null);
+         EntityControlPathContext.Route result;
+         try {
+            result = this.calculation.getNow(null);
+         } catch (CompletionException failedCalculation) {
+            // isDone() is also true for an exceptionally completed future,
+            // where getNow rethrows the failure wrapped in CompletionException.
+            result = null;
+         }
          this.calculation = null;
          if (result == null || result.nodes().isEmpty()) {
             if (!this.warnedNoRoute) {

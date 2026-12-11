@@ -13,6 +13,11 @@ import net.minecraft.resources.Identifier;
 
 public final class RegistrySetSetting<E> extends SetSetting<E> {
    private final Registry<E> registry;
+   // Identifiers that could not be resolved yet (a custom registry may still be
+   // empty while its content binds). They are written back by toJson() so a
+   // configuration save between load and the deferred post-bind reload cannot
+   // erase the user's saved entries from disk.
+   private final Set<Identifier> unresolvedEntries = new java.util.LinkedHashSet<>();
 
    @SafeVarargs
    public RegistrySetSetting(String name, Registry<E> entryRegistry, E... defaultEntries) {
@@ -49,6 +54,7 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
    public void fromJson(JsonElement json) {
       if (json != null && json.isJsonArray() && this.registry != null) {
          this.getValue().clear();
+         this.unresolvedEntries.clear();
          JsonArray array = json.getAsJsonArray();
          for (JsonElement element : array) {
             if (element == null || !element.isJsonPrimitive()) {
@@ -67,12 +73,24 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
             // guardados en ese estado temporal; CustomItemRegistries completea el
             // contenido y Configuration reload los aplica post-bind.
             if (!identifier.equals(lookupRegistry.getKey(entry))) {
+               this.unresolvedEntries.add(identifier);
                continue;
             }
 
             this.getValue().add(entry);
          }
       }
+   }
+
+   @Override
+   public JsonElement toJson() {
+      JsonArray json = super.toJson().getAsJsonArray();
+      for (Identifier identifier : this.unresolvedEntries) {
+         json.add("minecraft".equals(identifier.getNamespace())
+            ? identifier.toShortLanguageKey()
+            : identifier.toString());
+      }
+      return json;
    }
 
    public void modifyEntries(Consumer<Set<E>> editor) {

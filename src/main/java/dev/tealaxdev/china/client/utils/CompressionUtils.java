@@ -19,6 +19,11 @@ public final class CompressionUtils {
          while (!inflater.finished()) {
             int written = inflater.inflate(buffer);
             if (written == 0) {
+               // A finished stream can report 0 bytes with needsInput() == true
+               // (for example the valid empty payload): finished() wins.
+               if (inflater.finished()) {
+                  break;
+               }
                if (inflater.needsInput() || inflater.needsDictionary()) {
                   throw new IllegalArgumentException("Truncated compressed data");
                }

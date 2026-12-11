@@ -359,7 +359,9 @@ public abstract class ItemInHandRendererMixin {
 
    @Unique
    private Vector3f mirrorBlockingRotationInPlace(Vector3f rotation) {
-      return rotation.set(rotation.x, -rotation.y, -rotation.z);
+      // Never mutate the shared static: flipping its sign in place made the
+      // left-hand blocking rotation alternate between two values every frame.
+      return new Vector3f(rotation.x, -rotation.y, -rotation.z);
    }
    @Unique
    private static ViewModelModule cnclient$ItemInHandRendererMixin$getViewModel() {

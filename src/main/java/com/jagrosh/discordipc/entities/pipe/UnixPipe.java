@@ -118,7 +118,7 @@ public class UnixPipe extends Pipe {
 
          writer.close();
       } catch (Exception failure) {
-         throw new RuntimeException("Failed to write desktop info into '" + path + "'");
+         throw new RuntimeException("Failed to write desktop info into '" + path + "'", failure);
       }
 
       String mimeCommand = "xdg-mime default discord-" + applicationId + ".desktop x-scheme-handler/discord-" + applicationId;

@@ -533,12 +533,18 @@ public class MinesweeperGameComponent extends GridGameComponent {
    }
 
    private boolean isInFirstClickNeighborhood(int firstRow, int firstColumn, int position) {
-      for (int columnOffset = -1; columnOffset <= 1; columnOffset++) {
-         for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
-            int neighborPosition = (firstRow + rowOffset)
-                  * this.gridColumns
-               + firstColumn
-               + columnOffset;
+      int rowCount = this.gridRows - 1;
+      for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
+         int neighborRow = firstRow + rowOffset;
+         if (neighborRow < 0 || neighborRow >= rowCount) {
+            continue;
+         }
+         for (int columnOffset = -1; columnOffset <= 1; columnOffset++) {
+            int neighborColumn = firstColumn + columnOffset;
+            if (neighborColumn < 0 || neighborColumn >= this.gridColumns) {
+               continue;
+            }
+            int neighborPosition = neighborRow * this.gridColumns + neighborColumn;
             if (neighborPosition == position) {
                return true;
             }

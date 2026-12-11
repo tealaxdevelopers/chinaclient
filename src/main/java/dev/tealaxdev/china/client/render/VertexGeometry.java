@@ -32,10 +32,12 @@ public class VertexGeometry implements ClientAccess {
          vertices.addVertex(poseMatrix, maxX, minY, minZ).setColor(color);
          vertices.addVertex(poseMatrix, maxX, minY, maxZ).setColor(color);
          vertices.addVertex(poseMatrix, minX, minY, maxZ).setColor(color);
+         // Top face in the same outward (counter-clockwise) winding as the
+         // other five; the old order faced down, so culling dropped it.
          vertices.addVertex(poseMatrix, minX, maxY, minZ).setColor(color);
-         vertices.addVertex(poseMatrix, maxX, maxY, minZ).setColor(color);
-         vertices.addVertex(poseMatrix, maxX, maxY, maxZ).setColor(color);
          vertices.addVertex(poseMatrix, minX, maxY, maxZ).setColor(color);
+         vertices.addVertex(poseMatrix, maxX, maxY, maxZ).setColor(color);
+         vertices.addVertex(poseMatrix, maxX, maxY, minZ).setColor(color);
          vertices.addVertex(poseMatrix, minX, minY, minZ).setColor(color);
          vertices.addVertex(poseMatrix, minX, maxY, minZ).setColor(color);
          vertices.addVertex(poseMatrix, maxX, maxY, minZ).setColor(color);

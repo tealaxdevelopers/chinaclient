@@ -43,7 +43,8 @@ public final class TradeRegistry extends Registry<TradeDefinition> implements Cl
             TradeDefinition trade = gson.fromJson(element, tradeType);
             this.registerTrade(trade);
          } catch (Throwable failure) {
-            failure.printStackTrace();
+            // One malformed entry must not drop every remaining trade.
+            ClientAccess.logger.warn("Skipping malformed trade entry", failure);
          }
       }
    }
@@ -64,9 +65,13 @@ public final class TradeRegistry extends Registry<TradeDefinition> implements Cl
    }
 
    public void reregisterByName(String name) {
+      // Despite the legacy name this is the removal half of an update: the
+      // editor re-adds the saved trade right after, and the delete action
+      // relies on the entry being gone. registerTrade() would reject the
+      // duplicate name, so re-registering here was a silent no-op.
       Predicate<TradeDefinition> predicate = trade -> trade.getName().equalsIgnoreCase(name);
       Optional<TradeDefinition> match = this.findFirst(predicate);
-      Consumer<TradeDefinition> consumer = this::registerTrade;
+      Consumer<TradeDefinition> consumer = this::unregisterEntry;
       match.ifPresent(consumer);
    }
 

@@ -42,6 +42,9 @@ public final class FeetPlaceFireworkSupport implements ClientAccess {
 
    void onEnable() {
       this.pendingFireworks.clear();
+      // Spawn history is only pruned while the module processes fireworks;
+      // stale positions from the previous session would skew the threat check.
+      this.itemSpawnTimes.clear();
    }
 
    private boolean hasHorizontalNeighbor(BlockPos position, Iterable positions) {

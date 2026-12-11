@@ -194,10 +194,13 @@ public class RichPresence {
    }
 
    public String toDecodedJson(String encoding) {
+      String json = this.toJson().toString();
       try {
-         return new String(this.toJson().toString().getBytes(encoding));
+         // Decode with the same charset used to encode; the platform default
+         // corrupted non-ASCII payloads.
+         return new String(json.getBytes(encoding), encoding);
       } catch (Exception ignored) {
-         return this.toJson().toString();
+         return json;
       }
    }
 

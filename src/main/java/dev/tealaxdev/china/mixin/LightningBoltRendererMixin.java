@@ -17,20 +17,23 @@ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(LightningBoltRenderer.class)
 public final class LightningBoltRendererMixin {
+   // Weak: a strong static kept the last bolt (and through it the whole
+   // ClientLevel) alive after disconnecting from the server.
    @Unique
-   private static LightningBolt renderedLightningBolt;
+   private static java.lang.ref.WeakReference<LightningBolt> renderedLightningBolt = new java.lang.ref.WeakReference<>(null);
 
    @Inject(method = "extractRenderState(Lnet/minecraft/world/entity/LightningBolt;Lnet/minecraft/client/renderer/entity/state/LightningBoltRenderState;F)V", at = @At("HEAD"))
    private void captureRenderedLightningBolt(
       LightningBolt lightning, LightningBoltRenderState renderState, float partialTick, CallbackInfo callback
    ) {
-      renderedLightningBolt = lightning;
+      renderedLightningBolt = new java.lang.ref.WeakReference<>(lightning);
    }
 
    @ModifyArgs(method = "quad", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;setColor(FFFF)Lcom/mojang/blaze3d/vertex/VertexConsumer;"))
    private static void overrideClientLightningTint(Args arguments) {
-      if (renderedLightningBolt != null) {
-         if (((ClientLightningState)renderedLightningBolt).cnclient$isClient()
+      LightningBolt bolt = renderedLightningBolt.get();
+      if (bolt != null) {
+         if (((ClientLightningState)bolt).cnclient$isClient()
             && cnclient$LightningBoltRendererMixin$getKillEffectsModule().isToggled()
             && cnclient$LightningBoltRendererMixin$getKillEffectsModule().thunderSetting.getValue()) {
             Color lightningColor = cnclient$LightningBoltRendererMixin$getKillEffectsModule().colorSetting.getValue();

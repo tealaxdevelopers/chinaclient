@@ -51,14 +51,20 @@ public class StringSettingComponent extends SettingComponent<String> {
                   341
                )
                == 1) {
-               this.editingText = new StringBuilder(
-                     this.editingText
-                  )
-                  .insert(
-                     this.cursorIndex,
-                     ClientAccess.mc().keyboardHandler.getClipboard()
-                  )
-                  .toString();
+               String clipboard = ClientAccess.mc().keyboardHandler.getClipboard();
+               if (clipboard != null && !clipboard.isEmpty()) {
+                  this.editingText = new StringBuilder(
+                        this.editingText
+                     )
+                     .insert(
+                        this.cursorIndex,
+                        clipboard
+                     )
+                     .toString();
+                  // Keep the caret after the pasted text; otherwise the next
+                  // typed character lands in front of the pasted content.
+                  this.cursorIndex = this.cursorIndex + clipboard.length();
+               }
             }
             break;
          case 256:

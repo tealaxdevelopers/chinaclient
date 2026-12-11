@@ -43,10 +43,14 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    private boolean groundCollisionPresent;
 
    private float getAbsolutePositionDeltaSum() {
-      double deltaSum = ClientAccess.mc().player.getX() - ClientAccess.mc().player.xo;
-      deltaSum = deltaSum + ClientAccess.mc().player.getY() - ClientAccess.mc().player.yo;
-      deltaSum = deltaSum + ClientAccess.mc().player.getZ() - ClientAccess.mc().player.zo;
-      return (float)Math.abs(deltaSum);
+      LocalPlayer player = ClientAccess.mc().player;
+      double deltaX = player.getX() - player.xo;
+      double deltaY = player.getY() - player.yo;
+      double deltaZ = player.getZ() - player.zo;
+      // Sum per-axis magnitudes: signed deltas cancel on a diagonal move
+      // (e.g. +x/-z at 45 degrees summed to zero) and the player was then
+      // misclassified as stationary, enabling the static wall-velocity path.
+      return (float)(Math.abs(deltaX) + Math.abs(deltaY) + Math.abs(deltaZ));
    }
 
    public static boolean hasRaisedPlayerCollision() {

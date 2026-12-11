@@ -63,10 +63,12 @@ public class ShaderUniforms {
          return;
       }
       FloatBuffer matrixBuffer = MATRIX_BUFFER;
+      // Matrix4f.get() may write at the buffer's current position; without a
+      // clear the second upload would overflow the shared 16-float buffer.
+      matrixBuffer.clear();
       matrix.get(matrixBuffer);
       int location = getLocation(name);
-      FloatBuffer uploadBuffer = MATRIX_BUFFER;
-      GL20.glUniformMatrix4fv(location, false, uploadBuffer);
+      GL20.glUniformMatrix4fv(location, false, matrixBuffer);
    }
 
    public void set(String name, float value) {

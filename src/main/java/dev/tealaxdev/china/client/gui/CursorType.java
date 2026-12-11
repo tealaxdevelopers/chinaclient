@@ -19,10 +19,15 @@ public enum CursorType {
 
       if (cachedHandle == -1L) {
          Long createdHandle = (Long)this.cursorSupplier.get();
-         this.cursorHandle = createdHandle;
+         // 0 means glfwCreateStandardCursor failed. Caching it made the failure
+         // permanent; leave the sentinel so a later apply() can retry.
+         if (createdHandle != 0L) {
+            this.cursorHandle = createdHandle;
+         }
+         return createdHandle;
       }
 
-      return this.cursorHandle;
+      return cachedHandle;
    }
 
    public void apply() {
@@ -37,6 +42,11 @@ public enum CursorType {
          }
          long windowHandle = window.handle();
          long newCursorHandle = this.getHandle();
+         if (newCursorHandle == 0L) {
+            // Creation failed; getHandle() keeps its sentinel and retries on a
+            // later frame. Claiming the cursor here would suppress that retry.
+            return;
+         }
          long targetWindowHandle = windowHandle;
          GLFW.glfwSetCursor(targetWindowHandle, newCursorHandle);
          currentCursor = this;

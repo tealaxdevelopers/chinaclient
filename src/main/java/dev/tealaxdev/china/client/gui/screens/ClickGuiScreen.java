@@ -326,6 +326,17 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       this.editingSetting = component;
    }
 
+   /**
+    * Drops a finished edit reference. Components stop editing on Enter/Escape but
+    * do not clear the screen-wide pointer; while it stays set, preset paste and
+    * the secret unlock sequence are suppressed even though nothing is editing.
+    */
+   private void discardFinishedEditingSetting() {
+      if (this.editingSetting != null && !this.editingSetting.editing) {
+         this.editingSetting = null;
+      }
+   }
+
    @Override
    public void renderContents(
 //#if MC_1_21_11
@@ -471,6 +482,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    @Override
    //#if MC_1_21_8
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
+      this.discardFinishedEditingSetting();
       boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
       // Esc inside the search box clears the query instead of closing the whole GUI.
       if (searchFocused && keyCode == GLFW.GLFW_KEY_ESCAPE) {
@@ -503,6 +515,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
    //#else
    public boolean keyPressed(KeyEvent event) {
+      this.discardFinishedEditingSetting();
       boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
       // Esc inside the search box clears the query instead of closing the whole GUI.
       if (searchFocused && event.key() == GLFW.GLFW_KEY_ESCAPE) {

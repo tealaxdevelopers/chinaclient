@@ -443,7 +443,10 @@ public class ScaffoldModule extends Module {
             double movementDirectionX = movementDirection[0];
             double movementRadians = Math.atan2(directionZ, movementDirectionX);
 
-            float movementYaw = (float)(Math.toDegrees(movementRadians) - 270.0D);
+            // MC yaw convention: atan2(z, x) - 90 (same conversion as
+            // MovementPhysics.getMovementYaw). Subtracting 270 was 180 degrees
+            // off, so the snap only ever fired when placing behind the player.
+            float movementYaw = (float)(Math.toDegrees(movementRadians) - 90.0D);
             float placementYaw = rotations[0];
 
             if (Mth.degreesDifferenceAbs(movementYaw, placementYaw) < 6e+01F) {

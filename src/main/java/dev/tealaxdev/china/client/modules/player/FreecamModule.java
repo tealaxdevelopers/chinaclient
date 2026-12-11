@@ -128,15 +128,22 @@ public class FreecamModule extends Module {
       // module is disabled and a stale owner would force the camera in the
       // next world.
       GameOptionsOverrides.unregisterCameraOverride(this);
+      float[] savedRotation = this.savedPlayerRotation;
+      this.savedPlayerRotation = null;
+      // onEnable bails out on the title screen and calls disable() before any
+      // state was captured; the user's camera type must survive that path.
+      if (savedRotation == null) {
+         return;
+      }
       // Freecam always returns to the eye camera. Restoring a previously saved
       // third-person type left the local body visible right after disabling.
       ClientAccess.mc().options.setCameraType(CameraType.FIRST_PERSON);
       LocalPlayer player = ClientAccess.mc().player;
-      if (player == null || this.savedPlayerRotation == null) {
+      if (player == null) {
          return;
       }
-      player.setYRot(this.savedPlayerRotation[0]);
-      player.setXRot(this.savedPlayerRotation[1]);
+      player.setYRot(savedRotation[0]);
+      player.setXRot(savedRotation[1]);
    }
 
    @EventHandler
@@ -290,7 +297,10 @@ public class FreecamModule extends Module {
    ) {
       float currentSpeed = animation.getValue();
 
-      float speedIncrement = Math.signum(scrollDelta) * 0.1F * currentSpeed;
+      // The increment is proportional to the current speed, so a speed of 0
+      // used to be a dead end: scrolling up multiplied 0 by 0.1 and stayed 0.
+      // Keep a floor of 1 so the speed can always be raised again.
+      float speedIncrement = Math.signum(scrollDelta) * 0.1F * Math.max(currentSpeed, 1.0F);
       float requestedSpeed = currentSpeed + speedIncrement;
       float clampedSpeed = Mth.clamp(requestedSpeed, 0.0F, maximumSpeed);
       animation.setTarget(clampedSpeed);

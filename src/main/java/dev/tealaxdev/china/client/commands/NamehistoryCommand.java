@@ -109,8 +109,11 @@ public final class NamehistoryCommand extends Command {
    }
 
    private void showLookupFailure(Throwable failure) {
-      Throwable cause = failure.getCause();
-      String message = cause.getMessage();
+      // The lookup future often fails with the real error itself (no cause),
+      // and its message may be null; dereferencing either used to throw an
+      // NPE inside the error handler and hide the failure completely.
+      Throwable cause = failure.getCause() != null ? failure.getCause() : failure;
+      String message = cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName();
       MutableComponent errorMessage = Component.literal(message);
 
       ChatUtils.printChat(errorMessage, ChatUtils.createSignature(-3), ChatUtils.MessagePriority.HIGH);
@@ -166,6 +169,14 @@ public final class NamehistoryCommand extends Command {
    }
 
    private void showNameHistory(List<NameHistoryEntry> history) {
+      if (history != null && history.isEmpty()) {
+         ChatUtils.printChat(
+            Component.literal("No name history found."),
+            ChatUtils.createSignature(-3),
+            ChatUtils.MessagePriority.MID
+         );
+         return;
+      }
       if (history != null) {
          try {
             MutableComponent message = Component.empty();

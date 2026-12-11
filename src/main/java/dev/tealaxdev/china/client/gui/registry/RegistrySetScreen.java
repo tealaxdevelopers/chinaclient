@@ -162,7 +162,10 @@ public class RegistrySetScreen<E> extends ClientScreen {
             new ActionButtonComponent(
                this.extraPanel,
                "Clear",
-               () -> this.registrySetting.getValue().clear()
+               // modifyEntries() notifies change callbacks; a raw getValue().clear()
+               // silently skipped the module reloads (e.g. Xray renderer rebuild)
+               // that every other mutation path triggers.
+               () -> this.registrySetting.modifyEntries(set -> set.clear())
             )
          );
    }

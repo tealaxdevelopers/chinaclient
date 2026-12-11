@@ -160,9 +160,12 @@ public class BedPlacementScanner implements ClientAccess {
       BlockPos pointPosition = position;
       Direction pointFacing = this.bedDirection;
       BedPlacementScanner pointSelector = this;
-      this.hitPoint = pointSelector.selectHitPoint(
+      Vec3 selectedPoint = pointSelector.selectHitPoint(
          null, pointFacing, pointPosition
       );
+      // selectHitPoint can find no sample within range; a null hit location
+      // would NPE later when the use packet is built, so fall back to center.
+      this.hitPoint = selectedPoint != null ? selectedPoint : position.getCenter();
       return new BlockHitResult(this.hitPoint, direction, position, false);
    }
 
