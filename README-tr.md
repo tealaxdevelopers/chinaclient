@@ -116,7 +116,7 @@ Tüm JAR'lar `release/` dizinine yazılır.
 
 ### Client güvenli mi?
 
-İstemci tarafı bir mod için olabileceği kadar: cnclient açık kaynaktır, her satırını okuyabilir ve JAR'ı kendin bu repodan derleyebilirsin. Varsayılan olarak gizli servis çalıştırmaz ve verilerini bir yere yüklemez. Repo kökündeki `örnekler/` klasörü yalnızca geliştirme sırasında bakılan açık kaynak referans clientları barındırır - istemcinin parçası değildir ve çalışma anında hiç yüklenmez. Kod tarayıcıları ve antivirüs araçları bu klasörü bazen işaretler çünkü başka projelerin kaynak ve binary'leri orada durur; bu uyarılar referans koduyla ilgilidir, cnclient ile değil. Tek dışa giden özellik **Webhook** bildirim modülüdür ve **varsayılan olarak kapalıdır** - kendi hedefini ayarlamadıkça hiçbir şey göndermez. Oyun içinde `;webhook set <url>` (veya `;webhook telegram <bot-token> <chat-id>`) ile ya da Click GUI'de **Misc → WebhookNotifs** altından ayarlayabilirsin; ayarları Minecraft klasöründeki `cnclient-fabric/webhook.json` dosyasında tutulur. Birçok sunucunun utility client'ları yasakladığını unutma - kullanımın hesap riski sana aittir.
+İstemci tarafı bir mod için olabileceği kadar: cnclient açık kaynaktır, her satırını okuyabilir ve JAR'ı kendin bu repodan derleyebilirsin. Varsayılan olarak gizli servis çalıştırmaz. Tek otomatik dışa gönderim çökme raporlarıdır (client çöktüğünde varsayılan olarak gönderilir; kapatmak için aşağıdaki SSS girdisine bak). Repo kökündeki `örnekler/` klasörü yalnızca geliştirme sırasında bakılan açık kaynak referans clientları barındırır - istemcinin parçası değildir ve çalışma anında hiç yüklenmez. Kod tarayıcıları ve antivirüs araçları bu klasörü bazen işaretler çünkü başka projelerin kaynak ve binary'leri orada durur; bu uyarılar referans koduyla ilgilidir, cnclient ile değil. Çökme raporları dışında tek dışa giden özellik **Webhook** bildirim modülüdür ve **varsayılan olarak kapalıdır** - kendi hedefini ayarlamadıkça hiçbir şey göndermez. Oyun içinde `;webhook set <url>` (veya `;webhook telegram <bot-token> <chat-id>`) ile ya da Click GUI'de **Misc → WebhookNotifs** altından ayarlayabilirsin; ayarları Minecraft klasöründeki `cnclient-fabric/webhook.json` dosyasında tutulur. Birçok sunucunun utility client'ları yasakladığını unutma - kullanımın hesap riski sana aittir.
 
 ### Modüller nereden geliyor?
 
@@ -137,6 +137,20 @@ Yukarıdaki derleme bölümüne bak. Gereken sadece Git ve JDK - Windows'ta mult
 ### Hatayı nereye bildireceğim?
 
 https://github.com/tealaxdevelopers/chinaclient/issues adresinde issue aç veya Discord'a katıl (https://discord.gg/rS8XsYKway).
+
+### Client çöktüğünde ne oluyor?
+
+cnclient çökme raporunu otomatik olarak China Client collector'ına gönderir. Minecraft'ın crash report'una ve JVM'in yakalanmamış exception handler'ına kanca atar, raporu triyaj için gereken satırlara indirger (exception başlığı, neden zinciri, stack frame'leri, çöken thread) - sohbet, oyuncu listesi, dünya ve oturum verileri filtrelenir - ve kısa ömürlü bir alt süreç gönderir; böylece kapanış sırasındaki bir çökme bile iletilebilir. Gönderilen veri: zaman damgası, client ve Minecraft sürümleri, kullanıcı adın, işletim sistemi, Java sürümü, filtrelenmiş stack trace ve varsayılan olarak yüklü modların listesi.
+
+Raporlama `cnclient-fabric/crash-reporter.properties` dosyasından ayarlanır:
+
+```
+server=https://your-collector.example/report   # boş = raporlama kapalı
+token=shared-secret                           # isteğe bağlı, collector ile eşleşmeli
+includeMods=true                              # mod listesini ekle
+```
+
+Dosya yoksa raporlar China Client collector'ına gider. `server=` değerini boş bırakmak raporlamayı tamamen kapatır; kendi collector'ına da yönlendirebilirsin. Oyun normal kapanırsa veya zorla kapatılırsa hiçbir şey gönderilmez - yalnızca gerçek bir çökme raporlanır.
 
 ## Lisans
 

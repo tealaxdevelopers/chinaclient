@@ -118,7 +118,7 @@ The optional `runClient` task supports a local Prism Launcher instance. Set `pri
 
 ### Is the client safe?
 
-As safe as a client-side utility mod can be: cnclient is open source, so you can read every line and build the JAR yourself from this repository. It does not run hidden services or upload your data anywhere by default. The `örnekler/` folder at the repository root only holds open-source reference clients used during development - it is not part of the client and is never loaded at runtime. Code scanners and antivirus tools sometimes flag that folder because it vendors third-party sources and binaries from other projects; those warnings are about the reference code, not about cnclient. The only outbound feature is the **Webhook** notification module, and it is **disabled by default** - it sends nothing until you configure your own destination. Set it in-game with `;webhook set <url>` (or `;webhook telegram <bot-token> <chat-id>`), or from the Click GUI under **Misc → WebhookNotifs**; its settings live in `cnclient-fabric/webhook.json` inside your Minecraft folder. Keep in mind that many servers forbid utility clients - the account risk of using one is yours.
+As safe as a client-side utility mod can be: cnclient is open source, so you can read every line and build the JAR yourself from this repository. It does not run hidden services. The one automatic outbound transfer is the crash report - sent by default when the client crashes, and fully disableable (see the crash report FAQ entry below). The `örnekler/` folder at the repository root only holds open-source reference clients used during development - it is not part of the client and is never loaded at runtime. Code scanners and antivirus tools sometimes flag that folder because it vendors third-party sources and binaries from other projects; those warnings are about the reference code, not about cnclient. Apart from crash reports, the only outbound feature is the **Webhook** notification module, and it is **disabled by default** - it sends nothing until you configure your own destination. Set it in-game with `;webhook set <url>` (or `;webhook telegram <bot-token> <chat-id>`), or from the Click GUI under **Misc → WebhookNotifs**; its settings live in `cnclient-fabric/webhook.json` inside your Minecraft folder. Keep in mind that many servers forbid utility clients - the account risk of using one is yours.
 
 ### Where do the modules come from?
 
@@ -139,6 +139,20 @@ See the build section above. All you need is Git and a JDK - on Windows the mult
 ### Where do I report bugs?
 
 Open an issue at https://github.com/tealaxdevelopers/chinaclient/issues or join the Discord (https://discord.gg/rS8XsYKway).
+
+### What happens when the client crashes?
+
+cnclient sends a crash report to the China Client collector automatically. It hooks Minecraft's crash report and the JVM's uncaught-exception handler, reduces the report to the lines needed for triage (exception headline, cause chain, stack frames, crashing thread) - chat, player list, world and session data are filtered out - and a short-lived child process posts it, so a crash during shutdown can still be delivered. The payload contains the timestamp, client and Minecraft versions, your username, OS, Java version, the filtered stack trace and, by default, the list of loaded mods.
+
+Reporting is configured in `cnclient-fabric/crash-reporter.properties`:
+
+```
+server=https://your-collector.example/report   # empty disables reporting
+token=shared-secret                           # optional, must match the collector
+includeMods=true                              # attach the mod list
+```
+
+Without the file, reports go to the China Client collector. Set `server=` to an empty value to disable reporting entirely, or point it at your own collector. A normal exit or a forced kill sends nothing - only an actual crash is reported.
 
 ## License
 
