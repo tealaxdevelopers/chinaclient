@@ -165,10 +165,6 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FireworksModule())) throw new IllegalStateException("Registration rejected FireworksModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.FishTrapModule())) throw new IllegalStateException("Registration rejected FishTrapModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FlightModule())) throw new IllegalStateException("Registration rejected FlightModule");
-//#if MC_1_21_11
-      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FollowerModule())) throw new IllegalStateException("Registration rejected FollowerModule");
-//#else
-//#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.FontsModule())) throw new IllegalStateException("Registration rejected FontsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.FreeLookModule())) throw new IllegalStateException("Registration rejected FreeLookModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.FreecamModule())) throw new IllegalStateException("Registration rejected FreecamModule");

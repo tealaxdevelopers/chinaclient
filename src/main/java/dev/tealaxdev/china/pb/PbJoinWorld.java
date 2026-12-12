@@ -357,21 +357,30 @@ public final class PbJoinWorld {
       for (PlayerTeam team : scoreboard.getPlayerTeams()) {
          session.send(ClientboundSetPlayerTeamPacket.createAddOrModifyPacket(team, true));
       }
+      // One objective can be shown in several DisplaySlots. The client's
+      // METHOD_ADD handler calls Scoreboard.addObjective, which throws when
+      // the objective already exists, so announce and score each once.
+      Set<String> sentObjectives = new java.util.HashSet<>();
       for (DisplaySlot slot : DisplaySlot.values()) {
          Objective objective = scoreboard.getDisplayObjective(slot);
          if (objective == null) {
             continue;
          }
-         session.send(new ClientboundSetObjectivePacket(objective, ClientboundSetObjectivePacket.METHOD_ADD));
+         boolean firstSlot = sentObjectives.add(objective.getName());
+         if (firstSlot) {
+            session.send(new ClientboundSetObjectivePacket(objective, ClientboundSetObjectivePacket.METHOD_ADD));
+         }
          session.send(new ClientboundSetDisplayObjectivePacket(slot, objective));
-         for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
-            session.send(new ClientboundSetScorePacket(
-               entry.owner(),
-               objective.getName(),
-               entry.value(),
-               Optional.ofNullable(entry.display()),
-               Optional.ofNullable(entry.numberFormatOverride())
-            ));
+         if (firstSlot) {
+            for (PlayerScoreEntry entry : scoreboard.listPlayerScores(objective)) {
+               session.send(new ClientboundSetScorePacket(
+                  entry.owner(),
+                  objective.getName(),
+                  entry.value(),
+                  Optional.ofNullable(entry.display()),
+                  Optional.ofNullable(entry.numberFormatOverride())
+               ));
+            }
          }
       }
    }

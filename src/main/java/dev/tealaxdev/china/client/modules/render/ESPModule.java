@@ -228,7 +228,11 @@ public class ESPModule extends Module {
 
    @EventHandler
    private void expireChorusPositions(LocalPlayerTickEvent event) {
-      this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
+      // entrySet().removeIf is a compound view operation: Collections.synchronizedMap
+      // does not hold its mutex for it, while the packet thread may still put entries.
+      synchronized (this.chorusPositions) {
+         this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
+      }
    }
 
    private void renderGroupedItemLabels(WorldRenderEvent event, List<ESPItemGroup> groups) {
@@ -985,7 +989,9 @@ public class ESPModule extends Module {
    @EventHandler
    private void expireChorusPositions(LocalPlayerTickEvent event) {
 //#if MC_1_21_11
-      this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
+      synchronized (this.chorusPositions) {
+         this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
+      }
 //#else
       synchronized (this.chorusPositions) {
          this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);

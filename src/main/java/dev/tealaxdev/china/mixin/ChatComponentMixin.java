@@ -280,8 +280,11 @@ public abstract class ChatComponentMixin implements VisibleChatLinesAccess {
          if (!event.isCancelled()) {
             if (!originalMessage.equals(message)) {
                skip = true;
-               this.addMessage(message, messageSignature, tag);
-               skip = false;
+               try {
+                  this.addMessage(message, messageSignature, tag);
+               } finally {
+                  skip = false;
+               }
                return;
             }
 //#else

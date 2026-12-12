@@ -44,6 +44,9 @@ public final class AutoPresetRegistry implements ClientAccess, JsonConfigurable 
    @Override
    public void fromJson(JsonElement json) {
       JsonObject root = json.getAsJsonObject();
+      // Reload is authoritative: configuration.load() also runs again on world join,
+      // so a server removed from auto.json must not survive and be re-saved.
+      this.serverSettings.clear();
       Iterator serverIterator = root.entrySet().iterator();
 
       while (serverIterator.hasNext()) {

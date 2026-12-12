@@ -98,6 +98,22 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
       this.runChangeCallback();
    }
 
+   /**
+    * Explicit clear: drops the unresolved identifiers as well, otherwise the next
+    * save would write them back and undo the clear.
+    */
+   public void clearEntries() {
+      this.getValue().clear();
+      this.unresolvedEntries.clear();
+      this.runChangeCallback();
+   }
+
+   @Override
+   public void reset() {
+      super.reset();
+      this.unresolvedEntries.clear();
+   }
+
    @Override
    public String formatEntry(E entry) {
       Registry<E> entryRegistry = this.registry;

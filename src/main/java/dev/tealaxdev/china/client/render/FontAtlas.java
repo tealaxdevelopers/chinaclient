@@ -51,24 +51,16 @@ public final class FontAtlas {
          graphics.setFont(this.font);
          configureGraphics(graphics);
          FontMetrics metrics = graphics.getFontMetrics();
-         int rowHeight = 0;
-         int cursorX = 0;
-         int cursorY = 0;
-         for (char character : characters) {
-            Rectangle2D bounds = metrics.getStringBounds(Character.toString(character), graphics);
-            int width = align(bounds.getBounds().width + 8, 2);
-            int height = align(bounds.getBounds().height, 2);
-            if (cursorX + width >= this.atlasSize) {
-               cursorX = 0;
-               cursorY += rowHeight + 2;
-               rowHeight = 0;
+         // calculateAtlasSize is a lower bound: it assumes a perfect square
+         // grid and ignores the two-pixel gap between rows, so shelf packing
+         // can need more than the estimate. Repack into a larger atlas
+         // instead of silently clipping the last rows.
+         for (int attempt = 0; attempt < 4; attempt++) {
+            int requiredSize = this.layoutGlyphs(characters, metrics, graphics);
+            if (requiredSize <= this.atlasSize) {
+               break;
             }
-            Uv minUv = new Uv((float)cursorX / this.atlasSize, (float)cursorY / this.atlasSize);
-            Uv maxUv = new Uv((float)(cursorX + width) / this.atlasSize, (float)(cursorY + height) / this.atlasSize);
-            this.glyphs.put(character, new Glyph(cursorX, cursorY, width, height, minUv, maxUv));
-            this.fontHeight = Math.max(this.fontHeight, height);
-            rowHeight = Math.max(rowHeight, height);
-            cursorX += width;
+            this.atlasSize = align(requiredSize, 2);
          }
          if ("Dialog".equals(this.font.getFamily())) {
             this.fontHeight -= 2;
@@ -77,6 +69,33 @@ public final class FontAtlas {
          graphics.dispose();
          metricsImage.flush();
       }
+   }
+
+   private int layoutGlyphs(Collection<Character> characters, FontMetrics metrics, Graphics2D graphics) {
+      this.glyphs.clear();
+      this.fontHeight = -1;
+      int rowHeight = 0;
+      int cursorX = 0;
+      int cursorY = 0;
+      int requiredSize = 0;
+      for (char character : characters) {
+         Rectangle2D bounds = metrics.getStringBounds(Character.toString(character), graphics);
+         int width = align(bounds.getBounds().width + 8, 2);
+         int height = align(bounds.getBounds().height, 2);
+         if (cursorX + width >= this.atlasSize) {
+            cursorX = 0;
+            cursorY += rowHeight + 2;
+            rowHeight = 0;
+         }
+         Uv minUv = new Uv((float)cursorX / this.atlasSize, (float)cursorY / this.atlasSize);
+         Uv maxUv = new Uv((float)(cursorX + width) / this.atlasSize, (float)(cursorY + height) / this.atlasSize);
+         this.glyphs.put(character, new Glyph(cursorX, cursorY, width, height, minUv, maxUv));
+         this.fontHeight = Math.max(this.fontHeight, height);
+         rowHeight = Math.max(rowHeight, height);
+         cursorX += width;
+         requiredSize = Math.max(requiredSize, cursorY + height);
+      }
+      return requiredSize;
    }
 
    private int calculateAtlasSize(Collection<Character> characters) {

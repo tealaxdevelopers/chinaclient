@@ -135,11 +135,17 @@ public class StrictElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void handleIncomingPacket(PacketEvent.Receive event) {
+      // Packet receive events fire on the Netty thread; during a world unload
+      // the client thread may already have cleared the player.
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return;
+      }
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
-         if (ClientAccess.mc().player.isFallFlying()) {
-            if (!ClientAccess.mc().player.onGround()) {
+         if (player.isFallFlying()) {
+            if (!player.onGround()) {
                this.accelerationStartTimeMillis = System.currentTimeMillis();
-               ClientAccess.mc().player.stopFallFlying();
+               player.stopFallFlying();
             }
          }
       }

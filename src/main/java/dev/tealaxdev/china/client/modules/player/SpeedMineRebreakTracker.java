@@ -22,7 +22,9 @@ public final class SpeedMineRebreakTracker implements ClientAccess {
    private final SpeedMineModule speedMineModule;
    private final ElapsedTimer rebreakTimer = new ElapsedTimer();
    private boolean tracking;
-   private BlockPos pos;
+   // Written on the client thread, read from the Netty thread in
+   // handleBlockUpdates(); volatile publishes the tracked position.
+   private volatile BlockPos pos;
 
    public void validateTarget() {
       if (this.tracking && this.pos != null) {

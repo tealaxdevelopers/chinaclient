@@ -106,7 +106,11 @@ public abstract class AbstractItemListComponent<T> extends AbstractComponent {
    }
 
    public T getSelectedEntry() {
-      return this.selection;
+      // The list is rebuilt when the filter changes; a selection that is no
+      // longer visible must not be applied by the caller.
+      return this.selection != null && this.entries.contains(this.selection)
+         ? this.selection
+         : null;
    }
 
    @Override

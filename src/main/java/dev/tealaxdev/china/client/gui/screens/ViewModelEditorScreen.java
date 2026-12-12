@@ -359,11 +359,16 @@ public final class ViewModelEditorScreen extends ClientScreen {
 
       if (keyCode
          == 261) {
-         this.dragStartSnapshot = ViewModelSnapshot.createDefaults();
-         this.dragStartSnapshot
-            .apply(this.viewmodel);
+         // Snapshot the state being replaced, not the defaults that are applied:
+         // pushing the defaults made the first Ctrl + Z a no-op.
+         this.dragStartSnapshot = ViewModelSnapshot.capture(
+            this.viewmodel
+         );
          this.undoHistory
             .add(this.dragStartSnapshot);
+         ViewModelSnapshot defaultsSnapshot = ViewModelSnapshot.createDefaults();
+         defaultsSnapshot
+            .apply(this.viewmodel);
       }
 
       return super.keyPressed(keyCode, scanCode, modifiers);
@@ -382,11 +387,16 @@ public final class ViewModelEditorScreen extends ClientScreen {
 
       if (event.key()
          == 261) {
-         this.dragStartSnapshot = ViewModelSnapshot.createDefaults();
-         this.dragStartSnapshot
-            .apply(this.viewmodel);
+         // Snapshot the state being replaced, not the defaults that are applied:
+         // pushing the defaults made the first Ctrl + Z a no-op.
+         this.dragStartSnapshot = ViewModelSnapshot.capture(
+            this.viewmodel
+         );
          this.undoHistory
             .add(this.dragStartSnapshot);
+         ViewModelSnapshot defaultsSnapshot = ViewModelSnapshot.createDefaults();
+         defaultsSnapshot
+            .apply(this.viewmodel);
       }
 
       return super.keyPressed(event);

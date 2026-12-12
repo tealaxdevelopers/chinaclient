@@ -544,7 +544,11 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
 
       if (this.expanded) {
          for (GuiElement child : this.children) {
-            child.mouseClicked(mouseX, mouseY, button);
+            // Hidden children (search filter) are also skipped by render(); without
+            // this guard they kept receiving clicks at their stale offsets.
+            if (this.isChildVisible(child)) {
+               child.mouseClicked(mouseX, mouseY, button);
+            }
          }
       }
    }

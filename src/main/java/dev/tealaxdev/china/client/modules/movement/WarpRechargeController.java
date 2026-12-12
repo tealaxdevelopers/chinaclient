@@ -63,6 +63,12 @@ public class WarpRechargeController implements ClientAccess {
       if (this.warp.isToggled()
          && this.warp.modeSetting.getValue() == WarpModule.ModeChoice.ALTERNATIVE
          && event.getPacket() instanceof ServerboundPongPacket pong) {
+         // PingBypass/FakeLag/PingSpoof may already have answered or queued this
+         // pong and cancelled the event; the bus still dispatches to us. Queueing
+         // it again would send the same pong twice when the charge drains.
+         if (event.isCancelled()) {
+            return;
+         }
          if (!this.warp.hasMovementInputOrDisplacement()) {
             int pendingCount = this.pendingPongs.size();
             Integer chargeLimit = this.warp.chargeSetting.getValue();
