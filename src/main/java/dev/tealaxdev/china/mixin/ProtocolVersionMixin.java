@@ -18,6 +18,12 @@ public abstract class ProtocolVersionMixin implements ProtocolVersionAccess {
    }
 
    @Override
+   public boolean olderEq_1_21_1() {
+      // 1.21 and 1.21.1 share the same protocol version constant.
+      return this.olderThanOrEqualTo(ProtocolVersion.v1_21);
+   }
+
+   @Override
    public boolean olderEq_1_21_4() {
       return this.olderThanOrEqualTo(ProtocolVersion.v1_21_4);
    }

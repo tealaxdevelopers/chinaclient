@@ -16,6 +16,7 @@ import java.util.Comparator;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.world.phys.AABB;
@@ -23,8 +24,10 @@ import net.minecraft.world.phys.AABB;
 public class GrimVelocityHandler extends VelocityModeHandler {
    private boolean intersectsNonEmptyBlock;
    private boolean compensationPending;
+   private boolean hasSentRotation;
    private float lastSentYaw;
    private float lastSentPitch;
+   private long lastPositionPacketAt;
 
    private float getPlayerIntersectionSize(BlockPos blockPos) {
       AABB blockBounds = new AABB(blockPos);
@@ -55,8 +58,16 @@ public class GrimVelocityHandler extends VelocityModeHandler {
          return;
       }
       this.compensationPending = false;
-      PacketSender.sendPositionRotation(player.getX(), player.getY(), player.getZ(), this.lastSentYaw, this.lastSentPitch, player.onGround());
-      PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, target, Direction.DOWN);
+      // Before the first rotation packet the fields are still 0/0; sending that
+      // would snap the server-side view to yaw 0. Fall back to the local
+      // rotation until a real sent rotation has been recorded.
+      float yaw = this.hasSentRotation ? this.lastSentYaw : player.getYRot();
+      float pitch = this.hasSentRotation ? this.lastSentPitch : player.getXRot();
+      PacketSender.sendPositionRotation(player.getX(), player.getY(), player.getZ(), yaw, pitch, player.onGround());
+      // ABORT (not STOP): only the cancelled digging action with a downward
+      // face resets the server's attack cooldown, and it is also the action
+      // the breaking checks excuse instead of flagging.
+      PacketSender.sendPlayerAction(Action.ABORT_DESTROY_BLOCK, target, Direction.DOWN);
    }
 
    private BlockPos findCompensationBlock() {
@@ -81,6 +92,25 @@ public class GrimVelocityHandler extends VelocityModeHandler {
          || !ClientContext.serverStateManager.hasElapsedSinceSetback(100L);
    }
 
+   /**
+    * True right after a server position packet. The server has already resynced
+    * the player, and the movement prediction for that tick is a teleport, so a
+    * knockback received now can be dropped without the extra position packet
+    * the normal compensation path sends.
+    */
+   private boolean inPostTeleportWindow() {
+      return this.lastPositionPacketAt != 0L
+         && System.currentTimeMillis() - this.lastPositionPacketAt < 100L
+         && !ClientContext.serverStateManager.hasElapsedSinceSetback(100L);
+   }
+
+   @Override
+   public void onReceivePacket(PacketEvent.Receive event) {
+      if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
+         this.lastPositionPacketAt = System.currentTimeMillis();
+      }
+   }
+
    @Override
    public void onEntityMotion(
       ClientPacketListenerHandleSetEntityMotionEvent event
@@ -91,9 +121,14 @@ public class GrimVelocityHandler extends VelocityModeHandler {
       }
       int entityId = event.getEntityId();
 
-      if (entityId == player.getId() && !this.shouldLeaveMotionUnchanged()) {
-         event.cancel();
-         this.compensationPending = true;
+      if (entityId == player.getId()) {
+         if (this.inPostTeleportWindow()) {
+            event.cancel();
+            this.compensationPending = false;
+         } else if (!this.shouldLeaveMotionUnchanged()) {
+            event.cancel();
+            this.compensationPending = true;
+         }
       }
    }
 
@@ -111,6 +146,7 @@ public class GrimVelocityHandler extends VelocityModeHandler {
       if (event.getPacket() instanceof ServerboundMovePlayerPacket movementPacket && movementPacket.hasRotation()) {
          this.lastSentYaw = movementPacket.getYRot(0.0F);
          this.lastSentPitch = movementPacket.getXRot(0.0F);
+         this.hasSentRotation = true;
       }
    }
 

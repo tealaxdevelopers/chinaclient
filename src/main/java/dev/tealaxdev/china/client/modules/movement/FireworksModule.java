@@ -308,15 +308,27 @@ public final class FireworksModule extends Module {
          (Math.max(0.0D, currentLook.y) + Math.max(0.0D, previousLook.y)) * predictionScale);
       double maximumZ = Math.min(predictionScale,
          (Math.max(0.0D, currentLook.z) + Math.max(0.0D, previousLook.z)) * predictionScale);
-      AABB bounds = new AABB(
-         Math.min(0.0, minimumX - movement.x),
-         Math.min(0.0, minimumY - movement.y),
-         Math.min(0.0, minimumZ - movement.z),
-         Math.max(0.0, maximumX - movement.x),
-         Math.max(0.0, maximumY - movement.y),
-         Math.max(0.0, maximumZ - movement.z)
-      );
-      return bounds.contract(0.0, 0.0231D, 0.0);
+      double minX = Math.min(0.0, minimumX - movement.x);
+      double minZ = Math.min(0.0, minimumZ - movement.z);
+      double maxX = Math.max(0.0, maximumX - movement.x);
+      double maxZ = Math.max(0.0, maximumZ - movement.z);
+      // Shrink the vertical window by a gravity margin, but never past its own
+      // centre: with a near-level look the window is only a few thousandths
+      // tall, and a blind contract would invert it - clampToBounds then returns
+      // the upper (post-contract) value, which is ABOVE the prediction ceiling
+      // and defeats the whole point of clamping.
+      double gravityMargin = 0.0231D;
+      double minY = Math.min(0.0, minimumY - movement.y);
+      double maxY = Math.max(0.0, maximumY - movement.y);
+      if (maxY - minY > gravityMargin * 2.0D) {
+         minY += gravityMargin;
+         maxY -= gravityMargin;
+      } else {
+         double centerY = (minY + maxY) * 0.5D;
+         minY = centerY;
+         maxY = centerY;
+      }
+      return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
    }
 
    @EventHandler(priority = -100)

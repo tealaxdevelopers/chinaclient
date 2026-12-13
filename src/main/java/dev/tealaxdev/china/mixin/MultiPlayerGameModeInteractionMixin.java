@@ -26,6 +26,7 @@ import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemOnEvent;
 import dev.tealaxdev.china.client.modules.player.NoInteractModule;
 import dev.tealaxdev.china.client.modules.player.SpeedMineModule;
+import dev.tealaxdev.china.client.modules.movement.SprintModule;
 //#if MC_1_21_11
 //#else
 import dev.tealaxdev.china.client.modules.exploit.XCarryModule;
@@ -76,6 +77,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
    private static final InventoryTweaksModule inventoryTweaksModule = ClientContext.getModule(InventoryTweaksModule.class);
    private static final AntiCheatModule antiCheatModule = ClientContext.getModule(AntiCheatModule.class);
    private static SpeedMineModule speedmine = ClientContext.getModule(SpeedMineModule.class);
+   private static final SprintModule sprintModule = ClientContext.getModule(SprintModule.class);
 //#else
 //#endif
    @Shadow
@@ -96,6 +98,17 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
 
    @Shadow
    protected abstract void startPrediction(ClientLevel level, PredictiveAction action);
+
+//#if MC_1_21_11
+   // HEAD of attack runs before the attack packet is written, so a packet sent
+   // here reaches the server ahead of the hit.
+   @Inject(method = "attack", at = @At("HEAD"))
+   private void onAttackPacketPre(Player player, Entity target, CallbackInfo callback) {
+      if (sprintModule != null) {
+         sprintModule.onPreAttackPacket();
+      }
+   }
+//#endif
 
    @Inject(method = "destroyBlock", at = @At("HEAD"), cancellable = true)
    private void postDestroyBlockEvent(

@@ -25,6 +25,9 @@ public interface LocalPlayerAccessor {
    int cnclient$getTicksSinceLastPositionPacketSent();
 
    @Accessor("lastSentInput")
+   Input cnclient$getLastPlayerInput();
+
+   @Accessor("lastSentInput")
    void cnclient$setLastPlayerInput(Input lastSentInput);
 
    @Accessor("wasSprinting")

@@ -30,6 +30,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.game.ServerboundAttackPacket;
 //#endif
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket;
 import net.minecraft.tags.ItemTags;
 //#if MC_1_21_11
 import net.minecraft.util.thread.BlockableEventLoop;
@@ -47,7 +48,9 @@ public class CriticalsModule extends Module {
    private final Setting<Boolean> pauseOnMoveSetting;
    private final Setting<Boolean> onlyFullSetting;
    private final Setting<Boolean> onlyWeaponSetting;
+   private final Setting<Boolean> stopSprintSetting;
    private boolean pendingPositionCorrection;
+   private boolean sprintStoppedForCritical;
 
    private boolean isCriticalWeapon(ItemStack stack) {
       Item mace = Items.MACE;
@@ -104,9 +107,10 @@ public class CriticalsModule extends Module {
          return false;
       } else {
          if (this.modeSetting.getValue() == CriticalsModule.ModeChoice.GRIM) {
-            if (!ClientAccess.mc().player.onGround()) {
-               return true;
-            }
+            // Grim mode only works airborne: on the ground the downward
+            // packet is clipped by the ground collision, so the server adds
+            // no fall distance and the hit can never be critical.
+            return !ClientAccess.mc().player.onGround();
          }
 
          if (ClientAccess.mc().player.onGround() && ClientAccess.mc().player.verticalCollision) {
@@ -172,6 +176,7 @@ public class CriticalsModule extends Module {
                return;
             }
             if (!event.isCancelled()) {
+               this.stopSprintForCritical();
                this.performCritical();
             }
             BlockableEventLoop executor = ClientAccess.mc();
@@ -202,6 +207,7 @@ public class CriticalsModule extends Module {
          return;
       }
       if (!event.isCancelled()) {
+         this.stopSprintForCritical();
          this.performCritical();
 //#endif
       }
@@ -286,8 +292,15 @@ public class CriticalsModule extends Module {
             this.pendingPositionCorrection = true;
             break;
          case PACKET:
-            double[] offsets = new double[1];
+            // The server only accumulates fallDistance when the client moves
+            // DOWN with onGround=false. The first packet lifts the server-side
+            // player off the ground (that upward move resets fall distance),
+            // the second moves it back to the real Y, which adds 0.0625 to
+            // fallDistance while leaving onGround false. The attack packet
+            // sent right after then satisfies the server-side crit check.
+            double[] offsets = new double[2];
             offsets[0] = 0.0625101D;
+            offsets[1] = 0.0D;
             this.sendPositionOffsets(offsets);
       }
    }
@@ -302,6 +315,45 @@ public class CriticalsModule extends Module {
 
          PacketSender.sendPosition(x, y, z, false);
       }
+   }
+
+   /**
+    * Clears the server-side sprint flag around the critical attack.
+    * Player.attack only grants a critical hit when the server player is not
+    * sprinting, so a sprinting attack can never crit no matter what position
+    * packets were sent. The restart is queued on the client executor so it is
+    * written after the attack packet, and it is skipped when the player really
+    * stopped sprinting in the meantime (the client sends its own packet then).
+    */
+   private void stopSprintForCritical() {
+      if (!this.stopSprintSetting.getValue()) {
+         return;
+      }
+      // The setting is only shown for the packet-crit modes; keep the
+      // behaviour in sync so a value left over from another mode cannot alter
+      // the Grim / 2b2t sequences, which tune their own packet flows.
+      ModeChoice mode = this.modeSetting.getValue();
+      if (mode != ModeChoice.PACKET && mode != ModeChoice.NCP) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || !player.isSprinting()) {
+         return;
+      }
+      if (!this.sprintStoppedForCritical) {
+         PacketSender.sendPlayerCommand(ServerboundPlayerCommandPacket.Action.STOP_SPRINTING);
+         this.sprintStoppedForCritical = true;
+      }
+      ClientAccess.mc().execute(() -> {
+         if (!this.sprintStoppedForCritical) {
+            return;
+         }
+         this.sprintStoppedForCritical = false;
+         LocalPlayer current = ClientAccess.mc().player;
+         if (current != null && current.isSprinting()) {
+            PacketSender.sendPlayerCommand(ServerboundPlayerCommandPacket.Action.START_SPRINTING);
+         }
+      });
    }
 
 //#if MC_1_21_11
@@ -356,9 +408,14 @@ public class CriticalsModule extends Module {
       this.pauseOnMoveSetting = this.add(new BooleanSetting("PauseOnMove", false));
       this.onlyFullSetting = this.add(new BooleanSetting("OnlyFull", false));
       this.onlyWeaponSetting = this.add(new BooleanSetting("OnlyWeapon", true));
+      this.stopSprintSetting = this.add(new BooleanSetting("StopSprint", true));
       this.pauseOnMoveSetting.addVisibilityPredicate((Predicate<Boolean>) unused -> {
          Setting<ModeChoice> modeSource = this.modeSetting;
          return modeSource.getValue() != ModeChoice.GRIMV3;
+      });
+      this.stopSprintSetting.addVisibilityPredicate((Predicate<Boolean>) unused -> {
+         Setting<ModeChoice> modeSource = this.modeSetting;
+         return modeSource.getValue() == ModeChoice.PACKET || modeSource.getValue() == ModeChoice.NCP;
       });
       this.onlyFullSetting.addVisibilityPredicate((Predicate<Boolean>) unused -> {
          Setting<ModeChoice> modeSource = this.modeSetting;

@@ -39,14 +39,15 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
    private boolean inventoryInputSuppressed;
 
    private void flushQueuedActions() {
-      if (this.pendingActions.isEmpty()) return;
-      long attempts = 0L;
-      while (!this.pendingActions.isEmpty()) {
-         if (++attempts > 50L) break;
-         Runnable action = this.pendingActions.poll();
-         if (action != null) this.runReplayedAction(action);
+      // Replayed actions cannot enqueue new ones (queueOrRunAction returns
+      // while replaying), so the queue only shrinks. An arbitrary cut-off used
+      // to drop the remaining clicks silently, which lost inventory actions the
+      // server had already been told about.
+      Runnable action = this.pendingActions.poll();
+      while (action != null) {
+         this.runReplayedAction(action);
+         action = this.pendingActions.poll();
       }
-      this.pendingActions.clear();
    }
 
    public NoSlowInventoryGrimStrictMode(NoSlowModule noSlow) {

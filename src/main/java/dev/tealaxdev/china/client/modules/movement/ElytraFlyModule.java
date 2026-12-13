@@ -118,10 +118,7 @@ public class ElytraFlyModule extends Module {
    public final Setting<StopMotionChoice> stopMotionSetting;
    public final Setting<Boolean> fallChestplateSetting;
    public final Setting<Boolean> responsiveDescendSetting;
-//#if MC_1_21_11
-//#else
    public final Setting<Boolean> jumpSetting;
-//#endif
    public final Setting<Boolean> muteElytraSetting;
    public final Setting<InfDurabilityChoice> infDurabilitySetting;
    private final EnumSelectionMap<ElytraFlyModeHandler> modeHandlers;
@@ -669,10 +666,7 @@ public class ElytraFlyModule extends Module {
       this.stopMotionSetting = this.add(new EnumSetting<>("StopMotion", ElytraFlyModule.StopMotionChoice.NONE, newGrimVisibility));
       this.fallChestplateSetting = this.add(new BooleanSetting("FallChestplate", false, newGrimVisibility));
       this.responsiveDescendSetting = this.add(new BooleanSetting("ResponsiveDescend", false, newGrimVisibility));
-//#if MC_1_21_11
-//#else
       this.jumpSetting = this.add(new BooleanSetting("Jump", false, newGrimVisibility));
-//#endif
       this.muteElytraSetting = this.add(new BooleanSetting("MuteElytra", false));
       Predicate<Object> elytraFlyInfDurabilityPredicate = ignored -> this.modeSetting.getValue() == ModeChoice.BOOST
          || this.modeSetting.getValue() == ModeChoice.NEWGRIM

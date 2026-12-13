@@ -531,8 +531,14 @@ public class AutoTrapModule extends PlacementModule {
             float heightValue = targetSnapshot.getBbHeight();
 
             if (heightValue > 1.0F) {
-               int targetBlockY = BlockPos.containing(targetSnapshot.position()).getY();
-               positions.removeIf((Predicate<BlockPos>)plannedPos -> plannedPos.getY() == targetBlockY);
+               AABB targetBounds = targetSnapshot.getBoundingBox();
+               // Only drop positions the target's own hitbox occupies: those can
+               // never be placed. Dropping every position at the target's feet Y
+               // also removed the support ring that anchors the head/face
+               // placements, which left AutoTrap with nothing placeable in open
+               // terrain.
+               positions.removeIf((Predicate<BlockPos>)plannedPos ->
+                  BoundingBoxUtils.hasVolumeOverlap(targetBounds, new AABB(plannedPos)));
             }
          }
       }

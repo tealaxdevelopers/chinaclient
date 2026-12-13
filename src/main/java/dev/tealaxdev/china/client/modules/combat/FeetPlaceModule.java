@@ -333,6 +333,13 @@ public class FeetPlaceModule extends PlacementModule {
 
 
       if (!ClientAccess.mc().player.isPassenger()) {
+         // Center before collecting positions: this handler runs earlier in the
+         // tick than the old pre-tick centering, so the origin block, hitbox
+         // collision checks and strict-direction faces are computed from the
+         // position the blocks are actually placed at.
+         if (!this.centered && this.centerSetting.getValue()) {
+            this.centered = centerPlayer();
+         }
          ElapsedTimer timer = ClientContext.serverStateManager.getTeleportAckTimer();
 
          this.recentPositionCorrection = !timer.hasElapsed(
@@ -595,13 +602,6 @@ public class FeetPlaceModule extends PlacementModule {
             this.countNearbyCrystals();
          }
          this.crystalCountTimer.reset();
-      }
-      if (!this.centered) {
-         if (this.centerSetting.getValue()) {
-            if (!ClientAccess.mc().player.isPassenger()) {
-               this.centered = centerPlayer();
-            }
-         }
       }
    }
 

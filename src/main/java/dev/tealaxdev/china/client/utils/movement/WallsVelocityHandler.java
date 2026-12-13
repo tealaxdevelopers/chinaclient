@@ -41,6 +41,7 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    private final List<Long> recentPositionCorrections = Collections.synchronizedList(new ArrayList<>());
    private final ElapsedTimer correctionCooldown = new ElapsedTimer();
    private boolean groundCollisionPresent;
+   private boolean insideBlock;
 
    private float getAbsolutePositionDeltaSum() {
       LocalPlayer player = ClientAccess.mc().player;
@@ -103,7 +104,13 @@ public class WallsVelocityHandler extends VelocityModeHandler {
          }
          event.setYaw(previousYaw);
       }
-      event.setPitch(89.0F);
+      // The downward look only has a purpose while the player is actually
+      // inside a block. Sending it from open ground rewrites the rotation the
+      // server uses for hit validation, so attacks made while wall velocity is
+      // active no longer match the sent look and get rejected.
+      if (this.insideBlock) {
+         event.setPitch(89.0F);
+      }
    }
 
    @Override
@@ -199,6 +206,8 @@ public class WallsVelocityHandler extends VelocityModeHandler {
    @Override
    public void onTick() {
       this.groundCollisionPresent = hasUsableGroundCollision();
+      this.insideBlock = BlockPos.betweenClosedStream(ClientAccess.mc().player.getBoundingBox())
+         .anyMatch(position -> !ClientAccess.mc().level.isEmptyBlock(position));
       this.recentPositionCorrections.removeIf(receivedAt -> System.currentTimeMillis() > receivedAt + 500L);
       if (this.recentPositionCorrections.size() > 2) {
          this.correctionCooldown.reset();

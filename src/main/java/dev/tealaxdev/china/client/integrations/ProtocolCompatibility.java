@@ -25,6 +25,11 @@ public final class ProtocolCompatibility {
       }
 
       @Override
+      public boolean olderEq_1_21_1() {
+         return false;
+      }
+
+      @Override
       public boolean olderEq_1_21_4() {
          return false;
       }

@@ -3,6 +3,7 @@ package dev.tealaxdev.china.mixin;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.movement.FastWebModule;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
@@ -27,7 +28,10 @@ public class WebBlockMixin {
       BlockState state, Level level, BlockPos position, Entity entity, InsideBlockEffectApplier effects, boolean bl, CallbackInfo callback
 //#endif
    ) {
-      if (fastWebModule.isGrimEnabled()) {
+      // FastWeb only manages the local player's movement. Cancelling for every
+      // entity in the web would also freeze other players, mobs and items
+      // client-side.
+      if (entity == Minecraft.getInstance().player && fastWebModule != null && fastWebModule.isGrimEnabled()) {
          callback.cancel();
       }
    }

@@ -26,6 +26,7 @@ import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeHandleInventoryMouseClickEvent;
 import dev.tealaxdev.china.client.events.bus.EventBus;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
+import dev.tealaxdev.china.client.integrations.ProtocolCompatibility;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.AntiCheatRotationsChoice;
@@ -442,6 +443,28 @@ public final class RotationManager implements ClientAccess {
       float pitch = packetAngles[1];
 
       boolean onGround = ClientContext.playerStateTracker.isPacketOnGround();
+      this.sendSilentRotation(x, y, z, yaw, pitch, onGround);
+   }
+
+   /**
+    * Sends a silent rotation packet. A single yaw jump over 320 degrees is the
+    * pattern rotation checks look for. On pre-1.21.2 servers a tick may carry
+    * more than one movement packet, so a large turn is sent as a short seed
+    * step followed by the real angle. On 1.21.2+ servers the tick end packet
+    * limits a tick to one movement packet, so the angle is never split there.
+    */
+   private void sendSilentRotation(double x, double y, double z, float yaw, float pitch, boolean onGround) {
+      float[] known = ClientContext.playerStateTracker.getPacketRotations();
+      float baseYaw = known[0];
+      float basePitch = known[1];
+      float delta = yaw - baseYaw;
+      boolean canSplit = ProtocolCompatibility.getTargetVersion().olderEq_1_21_1();
+      if (!canSplit || Math.abs(delta) <= 320.0F) {
+         PacketSender.sendPositionRotation(x, y, z, yaw, pitch, onGround);
+         return;
+      }
+      float seedYaw = baseYaw + Math.copySign(35.0F, delta);
+      PacketSender.sendPositionRotation(x, y, z, seedYaw, basePitch, onGround);
       PacketSender.sendPositionRotation(x, y, z, yaw, pitch, onGround);
    }
 

@@ -2,6 +2,8 @@ package dev.tealaxdev.china.mixin;
 
 import org.spongepowered.asm.mixin.Unique;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
@@ -46,15 +48,22 @@ public abstract class FireworkRocketEntityMixin extends Entity {
       ElytraFlyModule.hook = false;
    }
 
-   @Inject(
+   /**
+    * Grim mode replaces the vanilla rocket boost with the module's own bounded
+    * boost, so only this single call is skipped. Cancelling the whole tick would
+    * also skip the rocket's position follow, rotation update, life counter and
+    * particles, and would leave the {@code beginRocketTick} hook set because the
+    * TAIL injection never runs.
+    */
+   @WrapOperation(
       method = "tick",
-      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V", shift = Shift.BEFORE),
-      cancellable = true
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setDeltaMovement(Lnet/minecraft/world/phys/Vec3;)V")
    )
-   private void cancelGrimRocketMovement(CallbackInfo callback) {
-      if (cnclient$FireworkRocketEntityMixin$getFireworksModule().isGrimBoostEnabled() && this.attachedToEntity == Minecraft.getInstance().player) {
-         callback.cancel();
+   private void skipGrimRocketMovement(LivingEntity entity, Vec3 movement, Operation<Void> original) {
+      if (cnclient$FireworkRocketEntityMixin$getFireworksModule().isGrimBoostEnabled() && entity == Minecraft.getInstance().player) {
+         return;
       }
+      original.call(entity, movement);
    }
 
    @Inject(
@@ -71,7 +80,7 @@ public abstract class FireworkRocketEntityMixin extends Entity {
          cnclient$FireworkRocketEntityMixin$getFireworksModule().resetRocketAge = false;
       }
       if (localRocket && cnclient$FireworkRocketEntityMixin$getFireworksModule().isGrimBoostEnabled()) {
-         callback.cancel();
+         // Grim mode already replaced the boost above; keep the rest of tick.
          return;
       }
       if (!localRocket) {

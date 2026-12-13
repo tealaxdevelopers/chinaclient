@@ -24,6 +24,7 @@ import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.utils.combat.RotationRequest;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.events.EventStage;
+import dev.tealaxdev.china.client.integrations.ProtocolCompatibility;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
@@ -45,8 +46,10 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
+import net.minecraft.network.protocol.game.ServerboundSwingPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
@@ -349,13 +352,37 @@ public class SprintModule extends Module {
    }
 
    /**
-    * Grim (GrimAnticheat/Grim#2849) resets its attack cooldown on every held-slot packet, while the
+    * Grim (GrimAnticheat/Grim#2849) resets its attack cooldown when the held item changes, while the
     * server only compares the held item once per tick. Switching away and straight back right before
     * the hit therefore clears Grim's cooldown without touching the real one, so the sprint kept after
     * the attack is not punished. The packets go straight to the channel so no other module sees a
     * slot change, and the server ends on the same slot it started on.
     */
+   /**
+    * Runs before the attack packet is written. A main-hand swing resets the
+    * server's idea of the attack cooldown, so the post-hit slowdown is not
+    * part of the movement prediction. The client's own cooldown and the
+    * server-side cooldown ticker are untouched; only an extra swing is sent.
+    */
+   public void onPreAttackPacket() {
+      if (!this.keepSetting.getValue() || !this.grimKeepSetting.getValue()) {
+         return;
+      }
+      if (ProtocolCompatibility.getTargetVersion().olderEq_1_21_1()) {
+         return;
+      }
+      PacketSender.sendDirect(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
+   }
+
    private void sendGrimCooldownReset() {
+      // From 1.21.2 the client announces the end of its tick, and Grim only
+      // refreshes its held-item cooldown at that packet: a switch away and
+      // back inside the tick is invisible to it, so the packets would only
+      // add noise on 1.21.2+ servers. Newer servers are handled by
+      // onPreAttackPacket() instead, which runs before the attack packet.
+      if (!ProtocolCompatibility.getTargetVersion().olderEq_1_21_1()) {
+         return;
+      }
       InventoryStateManager inventory = ClientContext.inventoryStateManager;
       if (inventory == null) {
          return;
@@ -364,8 +391,35 @@ public class SprintModule extends Module {
       if (slot < 0 || slot > 8) {
          return;
       }
-      PacketSender.sendDirect(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(slot % 8 + 1));
+      int resetSlot = this.findCooldownResetSlot(slot);
+      if (resetSlot < 0) {
+         return;
+      }
+      PacketSender.sendDirect(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(resetSlot));
       PacketSender.sendDirect(new net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket(slot));
+   }
+
+   /**
+    * Grim only treats a held-slot packet as an item change when the item
+    * actually differs (same-type damageable stacks are considered unchanged),
+    * so blindly using the next slot can leave the cooldown untouched.
+    *
+    * @param currentSlot server-side selected hotbar slot
+    * @return a hotbar slot holding a different item type, or -1 if none does
+    */
+   private int findCooldownResetSlot(int currentSlot) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return -1;
+      }
+      Item held = player.getInventory().getItem(currentSlot).getItem();
+      for (int offset = 1; offset < 9; offset++) {
+         int candidate = (currentSlot + offset) % 9;
+         if (player.getInventory().getItem(candidate).getItem() != held) {
+            return candidate;
+         }
+      }
+      return -1;
    }
 
    private boolean hasWaterBelowWhileAirborne() {

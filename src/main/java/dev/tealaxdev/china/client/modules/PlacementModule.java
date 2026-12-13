@@ -255,13 +255,9 @@ public abstract class PlacementModule extends Module {
 //#endif
       }
 
-//#if MC_1_21_11
-      if (this.placementJumpSetting.getValue() && jumpOrSleepingResult) {
-//#else
       if (this.placementAutoDisableSetting.getValue()
          && this.placementJumpSetting.getValue()
          && jumpOrSleepingResult) {
-//#endif
          this.setToggled(false);
          return true;
       }
@@ -557,8 +553,13 @@ public abstract class PlacementModule extends Module {
       this.filterPlacementPositions(blockSlot, candidates);
       this.sortPlacementPositions(candidates);
       Runnable placementTask = () -> this.placePositions(candidates);
-      LockUtils.runWithSharedLock(placementTask);
-      this.placementsThisCycle = 0;
+      try {
+         LockUtils.runWithSharedLock(placementTask);
+      } finally {
+         // A throwing placement must not leave the counter at the batch limit:
+         // every later cycle would then break before placing anything.
+         this.placementsThisCycle = 0;
+      }
    }
 
    protected boolean shouldSendBatchRotation() {
@@ -715,9 +716,9 @@ public abstract class PlacementModule extends Module {
 //#endif
 
 //#if MC_1_21_11
-            Runnable placementTask = () -> this.placePositions(candidates);
+            Runnable placementTask = this.createInstantPlacementTask(candidates);
 //#else
-      Runnable placementTask = () -> this.placePositions(candidates);
+      Runnable placementTask = this.createInstantPlacementTask(candidates);
 
       LockUtils.runWithSharedLock(placementTask);
    }
@@ -836,18 +837,10 @@ public abstract class PlacementModule extends Module {
    }
 
 
-//#if MC_1_21_11
-   private boolean tryPlaceAtHit(BlockPos blockPos, Vec3 hitPosition, ItemStack stack) {
-//#else
    private boolean tryPlaceAtHit(BlockPos blockPos, Vec3 hitPosition, ItemStack stack, InteractionHand hand) {
-//#endif
       Direction directionSnapshot = this.placementDirection;
 
       boolean airPlaceFlag = this.placementAirPlaceSetting.getValue();
-//#if MC_1_21_11
-      InteractionHand hand = InteractionHand.MAIN_HAND;
-//#else
-//#endif
 
       return BlockInteractionUtils.placeBlockIgnoringCrystals(blockPos, hitPosition, directionSnapshot, airPlaceFlag, hand, stack);
    }
@@ -928,7 +921,7 @@ public abstract class PlacementModule extends Module {
    private void onStepHeight(StepHeightEvent event) {
 //#if MC_1_21_11
       if (event.getStage() == EventStage.Post && event.getHeight() > MathConstants.ONE_HALF) {
-         if (this.placementJumpSetting.getValue()) {
+         if (this.placementAutoDisableSetting.getValue() && this.placementJumpSetting.getValue()) {
             this.disable();
          }
 //#else
@@ -1221,11 +1214,15 @@ public abstract class PlacementModule extends Module {
          this.inventoryPrepared = true;
       }
 
-//#if MC_1_21_11
-      if (!raytraceRequired && this.tryPlaceAtHit(blockPos, hitPosition, blockSlot.getStack())) {
-//#else
+      // Ask for the rotation before the interaction packet goes out. Silent
+      // rotations are written to the wire immediately, so the server validates
+      // the placement against a rotation it has already received instead of the
+      // previous tick's one (which made the first attempt at every position miss).
+      if (!raytraceRequired) {
+         this.requestPlacementRotation(rotations);
+      }
+
       if (!raytraceRequired && this.tryPlaceAtHit(blockPos, hitPosition, blockSlot.getStack(), blockSlot.hand())) {
-//#endif
          if (RotationManager.isMovementSyncEnabled()) {
             if (antiCheatModule.is2b2tEnabled()) {
                double yawBeforeJitter = rotations[0];
@@ -1253,13 +1250,6 @@ public abstract class PlacementModule extends Module {
             this.lastPlacementHitPosition = aimPointSnapshot.relative(aimPointDirection, aimPointOffset);
          }
 
-         if (this.placementRotateSetting.getValue()
-            && this.tickPlacementActive) {
-            RotationManager rotationManagerSnapshot = ClientContext.rotationManager;
-            int rotationPriority = this.getPlacementRotationPriority();
-            rotationManagerSnapshot.requestRotation(rotations, rotationPriority);
-         }
-
          this.placementsThisCycle = this.placementsThisCycle
             + 1;
          this.placedThisCycle = true;
@@ -1270,6 +1260,41 @@ public abstract class PlacementModule extends Module {
       return new PlacementModule.PlacementResult(
          !placementFailed, new PlacementModule.PlacementAngles(rotations[0], rotations[1])
       );
+   }
+
+   private void requestPlacementRotation(float[] rotations) {
+      if (!this.placementRotateSetting.getValue() || !this.tickPlacementActive) {
+         return;
+      }
+      RotationManager rotationManagerSnapshot = ClientContext.rotationManager;
+      if (rotationManagerSnapshot == null) {
+         return;
+      }
+      int rotationPriority = this.getPlacementRotationPriority();
+      rotationManagerSnapshot.requestRotation(rotations, rotationPriority);
+   }
+
+   /**
+    * Crystal-spawn placements run outside the rotation tick. Give them the
+    * batch limit and rotation handling of a normal cycle instead of the
+    * single-block cap, and do not steal the block budget from the main cycle.
+    *
+    * @param candidates Filtered placement positions
+    * @return Task that performs the instant placement
+    */
+   private Runnable createInstantPlacementTask(List candidates) {
+      return () -> {
+         int previousPlacements = this.placementsThisCycle;
+         boolean previousTickPlacement = this.tickPlacementActive;
+         this.placementsThisCycle = 0;
+         this.tickPlacementActive = true;
+         try {
+            this.placePositions(candidates);
+         } finally {
+            this.placementsThisCycle = previousPlacements;
+            this.tickPlacementActive = previousTickPlacement;
+         }
+      };
    }
 
    public abstract List getPlacementPositions();

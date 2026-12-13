@@ -112,6 +112,7 @@ public final class AuraModule extends Module {
    private final Setting<AuraSwapChoice> swapSetting;
    private final Setting<AuraMaceChoice> maceSetting;
    private final Setting<Boolean> alternativeMaceSetting;
+   private final Setting<Boolean> pauseEatingSetting;
    final Setting<Boolean> targetsSetting;
    private final Setting<Boolean> playersSetting;
    private final Setting<Boolean> invisibleSetting;
@@ -288,6 +289,14 @@ public final class AuraModule extends Module {
       }
       boolean inventorySwap = weaponSlot.isFound() && !weaponSlot.hotbar() && !weaponSlot.isInHand();
       if (swapRequired && inventorySwap && ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) {
+         return;
+      }
+      if (swapRequired && this.pauseEatingSetting.getValue()
+         && weaponSlot.isFound() && weaponSlot.slot() != originalSlot
+         && ClientAccess.mc().player.isUsingItem()
+         && ClientAccess.mc().player.getUsedItemHand() == InteractionHand.MAIN_HAND) {
+         // A weapon swap replaces the held stack and silently cancels eating or
+         // drinking; hold the attack until the use action finishes.
          return;
       }
       if (swapRequired) {
@@ -610,6 +619,7 @@ public final class AuraModule extends Module {
       this.swapSetting = this.add(new EnumSetting<>("Swap", AuraSwapChoice.NORMAL, swapVisibility).dependsOn(this.weaponsSetting));
       this.maceSetting = this.add(new EnumSetting<>("Mace", AuraMaceChoice.NONE).dependsOn(this.weaponsSetting));
       this.alternativeMaceSetting = this.add(new BooleanSetting("AlternativeMace", false).dependsOn(this.weaponsSetting));
+      this.pauseEatingSetting = this.add(new BooleanSetting("PauseEating", false));
       this.targetsSetting = this.add(new BooleanSetting("Targets", true).markAsGroup().markVisibilityDependency());
       this.playersSetting = this.add(new BooleanSetting("Players", true).markVisibilityDependency().dependsOn(this.targetsSetting));
       this.invisibleSetting = this.add(new BooleanSetting("Invisible", true).dependsOn(this.targetsSetting, this.playersSetting));
