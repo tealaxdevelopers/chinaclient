@@ -720,9 +720,47 @@ public class NameTagsModule extends Module {
    @EventHandler
    private void onNameTagCheck(NameTagRenderEvent event) {
       Entity entitySnapshot = event.getEntity();
-      if (this.shouldRenderEntity(entitySnapshot)) {
+      if (entitySnapshot != null && this.shouldSuppressVanillaTag(entitySnapshot)) {
          event.cancel();
       }
+   }
+
+   /**
+    * Whether the custom tag for this entity will actually be drawn.
+    *
+    * <p>Vanilla may only be cancelled when the custom tag takes its place:
+    * refreshVisibleEntities drops entities beyond Range and renderTag skips
+    * fully faded tags, so cancelling outside those gates left the entity with
+    * no tag at all (it vanished at distance).
+    */
+   private boolean shouldSuppressVanillaTag(Entity entity) {
+      if (!this.shouldRenderEntity(entity)) {
+         return false;
+      }
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
+      Vec3 entityPosition = entity.position();
+      Integer maximumRange = this.rangeSetting.getValue();
+      if (Vec3Utils.horizontalDistance(cameraPosition, entityPosition) > maximumRange.intValue()) {
+         return false;
+      }
+      Vec3 interpolatedPosition = entity.getPosition(RenderUtils.getPartialTick());
+      return this.computeFadeOpacity(cameraPosition, interpolatedPosition) > 0.01F;
+   }
+
+   private float computeFadeOpacity(Vec3 cameraPosition, Vec3 interpolatedPosition) {
+      if (!this.fadeSetting.getValue()) {
+         return 1.0F;
+      }
+      int maximumRange = this.rangeSetting.getValue();
+      double distance = cameraPosition.distanceTo(interpolatedPosition);
+      float fadeStart = maximumRange * 0.6F;
+      if (maximumRange > 0 && distance > fadeStart) {
+         return Mth.clamp(
+            1.0F - (float)((distance - fadeStart) / Math.max(1.0F, maximumRange - fadeStart)),
+            0.0F, 1.0F
+         );
+      }
+      return 1.0F;
    }
    private void drawText(
       PoseStack poses, String text, float x, float y, double scale, Color color, boolean vanillaFont, NameTagsModule.TextAlignment alignment
@@ -772,18 +810,7 @@ public class NameTagsModule extends Module {
       float tagScale = (float)MathUtils.getDistanceScale(
          cameraPosition, interpolatedPosition, scaleAsDouble
       );
-      float fadeOpacity = 1.0F;
-      if (this.fadeSetting.getValue()) {
-         int maximumRange = this.rangeSetting.getValue();
-         double distance = cameraPosition.distanceTo(interpolatedPosition);
-         float fadeStart = maximumRange * 0.6F;
-         if (maximumRange > 0 && distance > fadeStart) {
-            fadeOpacity = Mth.clamp(
-               1.0F - (float)((distance - fadeStart) / Math.max(1.0F, maximumRange - fadeStart)),
-               0.0F, 1.0F
-            );
-         }
-      }
+      float fadeOpacity = this.computeFadeOpacity(cameraPosition, interpolatedPosition);
       if (fadeOpacity <= 0.01F) {
          return;
       }
@@ -1921,9 +1948,47 @@ public class NameTagsModule extends Module {
    @EventHandler
    private void onNameTagCheck(NameTagRenderEvent event) {
       Entity entitySnapshot = event.getEntity();
-      if (this.shouldRenderEntity(entitySnapshot)) {
+      if (entitySnapshot != null && this.shouldSuppressVanillaTag(entitySnapshot)) {
          event.cancel();
       }
+   }
+
+   /**
+    * Whether the custom tag for this entity will actually be drawn.
+    *
+    * <p>Vanilla may only be cancelled when the custom tag takes its place:
+    * refreshVisibleEntities drops entities beyond Range and renderTag skips
+    * fully faded tags, so cancelling outside those gates left the entity with
+    * no tag at all (it vanished at distance).
+    */
+   private boolean shouldSuppressVanillaTag(Entity entity) {
+      if (!this.shouldRenderEntity(entity)) {
+         return false;
+      }
+      Vec3 cameraPosition = ClientAccess.mc().gameRenderer.getMainCamera().position();
+      Vec3 entityPosition = entity.position();
+      Integer maximumRange = this.rangeSetting.getValue();
+      if (Vec3Utils.horizontalDistance(cameraPosition, entityPosition) > maximumRange.intValue()) {
+         return false;
+      }
+      Vec3 interpolatedPosition = entity.getPosition(RenderUtils.getPartialTick());
+      return this.computeFadeOpacity(cameraPosition, interpolatedPosition) > 0.01F;
+   }
+
+   private float computeFadeOpacity(Vec3 cameraPosition, Vec3 interpolatedPosition) {
+      if (!this.fadeSetting.getValue()) {
+         return 1.0F;
+      }
+      int maximumRange = this.rangeSetting.getValue();
+      double distance = cameraPosition.distanceTo(interpolatedPosition);
+      float fadeStart = maximumRange * 0.6F;
+      if (maximumRange > 0 && distance > fadeStart) {
+         return Mth.clamp(
+            1.0F - (float)((distance - fadeStart) / Math.max(1.0F, maximumRange - fadeStart)),
+            0.0F, 1.0F
+         );
+      }
+      return 1.0F;
    }
    private void drawText(
       PoseStack poses, String text, float x, float y, double scale, Color color, boolean vanillaFont, NameTagsModule.TextAlignment alignment
@@ -2002,18 +2067,7 @@ public class NameTagsModule extends Module {
       float tagScale = (float)MathUtils.getDistanceScale(
          cameraPosition, interpolatedPosition, scaleAsDouble
       );
-      float fadeOpacity = 1.0F;
-      if (this.fadeSetting.getValue()) {
-         int maximumRange = this.rangeSetting.getValue();
-         double distance = cameraPosition.distanceTo(interpolatedPosition);
-         float fadeStart = maximumRange * 0.6F;
-         if (maximumRange > 0 && distance > fadeStart) {
-            fadeOpacity = Mth.clamp(
-               1.0F - (float)((distance - fadeStart) / Math.max(1.0F, maximumRange - fadeStart)),
-               0.0F, 1.0F
-            );
-         }
-      }
+      float fadeOpacity = this.computeFadeOpacity(cameraPosition, interpolatedPosition);
       if (fadeOpacity <= 0.01F) {
          return;
       }
@@ -2057,7 +2111,7 @@ public class NameTagsModule extends Module {
 //#endif
 
 //#if MC_1_21_11
-      Color outline = this.outlineSetting.getValue();
+      Color outline = ColorUtils.multiplyAlpha(this.outlineSetting.getValue(), fadeOpacity);
       float fillLeft = textX - 1.0F;
       float textFillWidth = textX * -1.0F;
       float fillWidth = textFillWidth + 1.0F;
@@ -2065,7 +2119,8 @@ public class NameTagsModule extends Module {
       float fillHeight = fillFontHeight + 1.0F;
       Setting<Color> fillOption = this.fillSetting;
       GuiDrawUtils.fillRect(
-         poses, fillLeft, -1.0F, fillWidth, fillHeight, fillOption.getValue()
+         poses, fillLeft, -1.0F, fillWidth, fillHeight,
+         ColorUtils.multiplyAlpha(fillOption.getValue(), fadeOpacity)
       );
       float outlineLeft = textX - 2.5F + 1.5F;
       float textOutlineWidth = textX * -1.0F;

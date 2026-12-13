@@ -174,8 +174,59 @@ public class ShaderModule extends Module {
    }
 
    private void renderEntity(WorldRenderEvent event, Entity entity) {
-      // Entity submits go through SubmitNodeCollector/CameraRenderState, both
-      // introduced after 1.21.8. The shader pass stays inert on this version.
+      // 1.21.8/1.21.5 render entities immediately (no SubmitNodeStorage /
+      // FeatureRenderDispatcher): replay the dispatcher transform and hand the
+      // renderer the shader's capture buffer source, which PostProcessShaderPass
+      // draws into the post target.
+      if (entity == null) {
+         return;
+      }
+      PoseStack poseStack = event.getPoseStack();
+      Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
+      float partialTick = event.getPartialTick();
+      double relativeX = Mth.lerp(partialTick, entity.xo, entity.getX()) - cameraPosition.x;
+      double relativeY = Mth.lerp(partialTick, entity.yo, entity.getY()) - cameraPosition.y;
+      double relativeZ = Mth.lerp(partialTick, entity.zo, entity.getZ()) - cameraPosition.z;
+      float fadeStart = this.fadeSetting.getValue() / 1e+02F;
+      Vec3 interpolatedPosition = entity.getPosition(partialTick);
+      double distanceToCamera = cameraPosition.distanceTo(interpolatedPosition);
+      float distanceAlpha = (float)(distanceToCamera / this.getEntityRange(entity));
+      if (distanceAlpha >= fadeStart) {
+         float distanceBeyondFade = distanceAlpha - fadeStart;
+         float fadeSpan = 1.0F - fadeStart;
+         float fadeProgressValue = fadeSpan <= 0.0F
+            ? (distanceBeyondFade > 0.0F ? 1.0F : 0.0F)
+            : distanceBeyondFade / fadeSpan;
+         distanceAlpha = 1.0F - Mth.clamp(fadeProgressValue, 0.0F, 1.0F);
+      } else {
+         distanceAlpha = 1.0F;
+      }
+      if (distanceAlpha <= 0.01F) {
+         return;
+      }
+      ShaderRegistry.setRenderColor(-1);
+      RenderUtils.setColorAlpha(distanceAlpha);
+      EntityRenderDispatcher dispatcher = ClientAccess.mc().getEntityRenderDispatcher();
+      EntityRenderer entityRenderer = dispatcher.getRenderer(entity);
+      EntityRenderState renderState = entityRenderer.createRenderState(entity, partialTick);
+      Vec3 renderOffset = entityRenderer.getRenderOffset(renderState);
+      int packedLight = entity.level() == null
+         ? 15728880
+         : dispatcher.getPackedLightCoords(entity, partialTick);
+      poseStack.pushPose();
+      try {
+         poseStack.translate(
+            relativeX + renderOffset.x,
+            relativeY + renderOffset.y,
+            relativeZ + renderOffset.z
+         );
+         entityRenderer.render(renderState, poseStack, ShaderRegistry.getBufferSource(), packedLight);
+      } finally {
+         poseStack.popPose();
+         // The alpha override is global; a failed render must not leak the
+         // faded alpha into every later render call.
+         RenderUtils.setColorAlpha(1.0F);
+      }
    }
 
    @EventHandler

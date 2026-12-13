@@ -51,8 +51,10 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
 
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
@@ -112,17 +114,20 @@ public abstract class GameRendererMixin {
       return !shader.isToggled() || !shader.handsSetting.getValue();
    }
 
-   @WrapWithCondition(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
-   private boolean applyNoBobTranslation(PoseStack poseStack, float x, float y, float z) {
+   // 1.21.5 bobView has no PoseStack.translate: the walk bob is applied as the
+   // Z-axis rotation of f6 (the third Axis.rotationDegrees call, ordinal 2).
+   // Scale that angle by the NoBob multiplier, mirroring the translate hook
+   // used by the other versions.
+   @ModifyArgs(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 2))
+   private void applyNoBobRotation(Args arguments) {
       if (!noBob.isToggled()) {
-         return true;
+         return;
       }
       float multiplier = noBob.multiplierSetting.getValue();
       if (multiplier == 0.0F) {
-         return true;
+         return;
       }
-      poseStack.translate(x * multiplier, y * multiplier, z * multiplier);
-      return false;
+      arguments.set(0, arguments.<Float>get(0) * multiplier);
    }
 
    @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
@@ -434,20 +439,11 @@ public abstract class GameRendererMixin {
       return noRenderModule.isToggled() && noRenderModule.blindnessSetting.getValue() ? 0.0F : Mth.lerp(fraction, start, end);
    }
 
-   @Inject(
-      method = "renderLevel",
-      at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/util/profiling/ProfilerFiller;popPush(Ljava/lang/String;)V", args = "ldc=level")
-   )
-   private void captureWorldProjectionMatrix(
-      DeltaTracker deltaTracker,
-      CallbackInfo callback,
-      @Local(ordinal = 0) Matrix4f projectionMatrix,
-      @Local(ordinal = 1) Matrix4f unusedSecondMatrix,
-      @Local(ordinal = 1) float unusedRenderFloat,
-      @Local PoseStack poses
-   ) {
-      RenderUtils.WORLD_PROJECTION_MATRIX.set(projectionMatrix);
-   }
+   // 1.21.5: the "level" popPush lives in GameRenderer.render(DeltaTracker, boolean),
+   // which calls renderLevel(DeltaTracker) - not inside renderLevel itself, so the
+   // former @Inject here never matched. The projection matrix is already captured
+   // by the WrapOperation on RenderSystem.setProjectionMatrix above, which does
+   // fire inside renderLevel (verified against 1.21.5 bytecode).
 
    @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;renderItemInHand(FZLorg/joml/Matrix4f;)V"))
    private boolean shouldRenderHands(
@@ -456,21 +452,20 @@ public abstract class GameRendererMixin {
       return !shader.isToggled() || !shader.handsSetting.getValue();
    }
 
-   @WrapWithCondition(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
-   private boolean applyNoBobTranslation(
-      PoseStack poseStack, float x, float y, float z
-   ) {
+   // 1.21.8 bobView has no PoseStack.translate either: the walk bob is the
+   // Axis.ZP rotation at ordinal 2 (verified against 1.21.8 bytecode).
+   @org.spongepowered.asm.mixin.injection.ModifyArgs(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 2))
+   private void applyNoBobRotation(org.spongepowered.asm.mixin.injection.invoke.arg.Args arguments) {
       if (!noBob.isToggled()) {
-         return true;
+         return;
       }
 
       float multiplier = noBob.multiplierSetting.getValue();
       if (multiplier == 0.0F) {
-         return true;
+         return;
       }
 
-      poseStack.translate(x * multiplier, y * multiplier, z * multiplier);
-      return false;
+      arguments.set(0, arguments.<Float>get(0) * multiplier);
    }
 
    @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
@@ -1013,23 +1008,33 @@ public abstract class GameRendererMixin {
 //#endif
    }
 
+//#if MC_1_21_11
+   // 1.21.11 bobView has no PoseStack.translate: the walk bob is the Axis.ZP
+   // rotation at ordinal 2 (verified against 1.21.11 bytecode). 26.1.2 still
+   // translates, so its hook below is kept as is.
+   @org.spongepowered.asm.mixin.injection.ModifyArgs(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 2))
+   private void applyNoBobRotation(org.spongepowered.asm.mixin.injection.invoke.arg.Args arguments) {
+      if (!noBob.isToggled()) {
+         return;
+      }
+
+      float multiplier = noBob.multiplierSetting.getValue();
+      if (multiplier == 0.0F) {
+         return;
+      }
+
+      arguments.set(0, arguments.<Float>get(0) * multiplier);
+   }
+//#else
    @WrapWithCondition(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
    private boolean applyNoBobTranslation(
       PoseStack poseStack, float x, float y, float z
    ) {
-//#if MC_1_21_11
-      if (!noBob.isToggled()) {
-//#else
       if (!cnclient$GameRendererMixin$getNoBob().isToggled()) {
-//#endif
          return true;
       }
 
-//#if MC_1_21_11
-      float multiplier = noBob.multiplierSetting.getValue();
-//#else
       float multiplier = cnclient$GameRendererMixin$getNoBob().multiplierSetting.getValue();
-//#endif
       if (multiplier == 0.0F) {
          return true;
       }
@@ -1037,6 +1042,7 @@ public abstract class GameRendererMixin {
       poseStack.translate(x * multiplier, y * multiplier, z * multiplier);
       return false;
    }
+//#endif
 
 //#if MC_1_21_11
    @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))

@@ -1,5 +1,96 @@
 //#if MC_1_21_5
-// Fog environment classes do not exist on 1.21.5 (excluded in its mixin config).
+package dev.tealaxdev.china.mixin;
+
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.modules.render.NoRenderModule;
+import dev.tealaxdev.china.client.modules.render.SkyboxModule;
+import dev.tealaxdev.china.client.settings.Setting;
+import java.awt.Color;
+import net.minecraft.client.Camera;
+import net.minecraft.client.renderer.FogParameters;
+import net.minecraft.client.renderer.FogRenderer;
+import net.minecraft.client.renderer.FogRenderer.FogMode;
+import org.joml.Vector4f;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/**
+ * MC 1.21.5 variant. 1.21.5 has no FogData/FogRenderer UBO: setupFog returns one
+ * immutable FogParameters per pass, so the NoRender range is applied to that
+ * pair directly, and the Skybox fog color is applied to the shared color vector
+ * computed once per frame by computeFogColor.
+ */
+@Mixin(FogRenderer.class)
+public class FogRendererMixin {
+   @Inject(method = "setupFog", at = @At("RETURN"), cancellable = true)
+   private static void applyNoRenderFog(
+      Camera camera, FogMode mode, Vector4f color, float renderDistance, boolean isFoggy, float partialTick,
+      CallbackInfoReturnable<FogParameters> callback
+   ) {
+      FogParameters original = callback.getReturnValue();
+      NoRenderModule noRender = cnclient$FogRendererMixin$getNoRenderModule();
+      if (noRender == null
+         || original == null
+         || original == FogParameters.NO_FOG
+         || !noRender.isToggled()
+         || !noRender.fogSetting.getValue()) {
+         return;
+      }
+      // Same split as NoRenderModule.applyFogSettings (1.21.6+ only, guarded out
+      // here): the sky pass carries the environmental fog and is only overridden
+      // when "Sky" is enabled; the terrain pass carries the render-distance fog.
+      boolean skyPass = mode == FogMode.FOG_SKY;
+      if (skyPass && !noRender.skySetting.getValue()) {
+         return;
+      }
+      Setting<Float> range = noRender.rangeSetting;
+      float start;
+      float end;
+      if (range.isAtMaximum()) {
+         // applyFogSettings works in chunks (viewDistance * 160); setupFog's
+         // renderDistance is already in blocks (viewDistance * 16).
+         float distance = Math.max(1024.0F, renderDistance * 10.0F);
+         start = distance;
+         end = distance;
+      } else {
+         start = 0.0F;
+         end = 0.5F * range.getValue() * renderDistance;
+      }
+      callback.setReturnValue(new FogParameters(
+         start, end, original.shape(), original.red(), original.green(), original.blue(), original.alpha()
+      ));
+   }
+
+   @ModifyReturnValue(method = "computeFogColor", at = @At("RETURN"))
+   private static Vector4f applySkyboxFogColor(Vector4f originalColor) {
+      SkyboxModule skybox = cnclient$FogRendererMixin$getSkyboxModule();
+      if (skybox == null || !skybox.isToggled() || !skybox.isCurrentDimensionEnabled()) {
+         return originalColor;
+      }
+      Color configuredColor = skybox.fogSetting.getValue();
+      originalColor.set(
+         configuredColor.getRed() / 255.0F,
+         configuredColor.getGreen() / 255.0F,
+         configuredColor.getBlue() / 255.0F,
+         configuredColor.getAlpha() / 255.0F
+      );
+      return originalColor;
+   }
+
+   @Unique
+   private static NoRenderModule cnclient$FogRendererMixin$getNoRenderModule() {
+      return ClientContext.getModule(NoRenderModule.class);
+   }
+
+   @Unique
+   private static SkyboxModule cnclient$FogRendererMixin$getSkyboxModule() {
+      return ClientContext.getModule(SkyboxModule.class);
+   }
+}
 //#else
 package dev.tealaxdev.china.mixin;
 

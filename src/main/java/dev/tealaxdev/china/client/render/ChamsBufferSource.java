@@ -25,4 +25,19 @@ public final class ChamsBufferSource extends BufferSource {
    public void clear() {
       this.consumersByRenderType.clear();
    }
+
+   // The shared BufferSource would dereference the null sharedBuffer/fixedBuffers
+   // passed to super(); every consumer here is capture-only, so there is never a
+   // real batch to end. Layers that end their batch mid-render must not NPE.
+   @Override
+   public void endBatch() {
+   }
+
+   @Override
+   public void endBatch(RenderType renderType) {
+   }
+
+   @Override
+   public void endLastBatch() {
+   }
 }

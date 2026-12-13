@@ -24,9 +24,9 @@ public class ScreenshotMixin {
    }
 
 //#if MC_1_21_11
-   // Mojang leaves the screenshot save lambda unnamed. This hook already runs
-   // on Util.ioPool(), so encode here directly instead of rescheduling a second
-   // IO task that could race the vanilla writeToFile call.
+   // The 1.21.x family maps the screenshot save lambda as method_22691. This
+   // hook already runs on Util.ioPool(), so encode here directly instead of
+   // rescheduling a second IO task that could race the vanilla writeToFile call.
    @Inject(method = "method_22691(Lcom/mojang/blaze3d/platform/NativeImage;Ljava/io/File;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
 //#else
    // 26.1.2 names the screenshot save lambda lambda$grab$1; it runs on the IO

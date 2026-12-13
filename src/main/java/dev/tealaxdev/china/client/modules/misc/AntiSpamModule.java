@@ -12,11 +12,7 @@ import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
-//#if MC_1_21_11
-import java.util.HashMap;
-//#else
 import java.util.LinkedHashMap;
-//#endif
 import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -40,16 +36,14 @@ public class AntiSpamModule extends Module {
     // "gg/..." only as its own token; the old pattern also matched the tail
     // of words such as "egg/".
     private static final Pattern INVITE_PATTERN = Pattern.compile("\\bgg/[a-zA-Z0-9]+");
-//#if MC_1_21_11
-    private final Map<String, MessageStack> messageStacks = new HashMap<>();
-//#else
+    // Bounded so a long session cannot grow the map with every unique chat
+    // line; the eldest stacked message is dropped first.
     private final Map<String, MessageStack> messageStacks = new LinkedHashMap<>(256, 0.75F, false) {
         @Override
         protected boolean removeEldestEntry(Map.Entry<String, MessageStack> eldest) {
             return size() > 512;
         }
     };
-//#endif
     public final Setting<Boolean> indicatorSetting;
     private final Setting<Boolean> linksSetting;
     private String pendingMessage;

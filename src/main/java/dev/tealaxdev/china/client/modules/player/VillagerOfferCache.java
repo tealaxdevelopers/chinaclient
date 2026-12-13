@@ -21,6 +21,14 @@ public final class VillagerOfferCache {
       return entry == null ? 0L : entry.lastUpdatedMillis;
    }
 
+   /**
+    * Stores the current offers of a villager, evicting the least recently
+    * updated villager once {@link #MAX_TRACKED_VILLAGERS} entries are tracked.
+    *
+    * <p>Eviction is by last update, not last read: entries only become stale
+    * through this method, and reads never refresh the offers they return, so
+    * counting a read as a use would only keep stale snapshots alive longer.
+    */
    public synchronized void updateOffers(AbstractVillager villager, Iterable<MerchantOffer> offers) {
       if (villager != null) {
          Map<Integer, Entry> capturedEntries = this.entries;

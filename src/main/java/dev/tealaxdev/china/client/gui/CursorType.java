@@ -20,11 +20,13 @@ public enum CursorType {
       if (cachedHandle == -1L) {
          Long createdHandle = (Long)this.cursorSupplier.get();
          // 0 means glfwCreateStandardCursor failed. Caching it made the failure
-         // permanent; leave the sentinel so a later apply() can retry.
-         if (createdHandle != 0L) {
+         // permanent; leave the sentinel so a later apply() can retry. A null
+         // supplier result must not be unboxed: it would throw instead of
+         // retrying on a later frame.
+         if (createdHandle != null && createdHandle != 0L) {
             this.cursorHandle = createdHandle;
          }
-         return createdHandle;
+         return createdHandle != null ? createdHandle : 0L;
       }
 
       return cachedHandle;

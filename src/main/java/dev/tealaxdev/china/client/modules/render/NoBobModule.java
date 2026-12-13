@@ -25,7 +25,15 @@ public class NoBobModule extends Module {
         Float multiplier = multiplierSetting.getValue();
         if (multiplier <= 0.0F) {
             LocalPlayer player = ClientAccess.mc().player;
+//#if MC_1_21_8
+            // 26.1.2 moved the walk distance into the avatar render state;
+            // 1.21.8/1.21.5 keep it on AbstractClientPlayer. Zero both values
+            // so the bob delta (walkDist - walkDistO) does not spike.
+            player.walkDist = 0.0F;
+            player.walkDistO = 0.0F;
+//#else
             player.avatarState().walkDist = 0.0F;
+//#endif
         }
     }
 }

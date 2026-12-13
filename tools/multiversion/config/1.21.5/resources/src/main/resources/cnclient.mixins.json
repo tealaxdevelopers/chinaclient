@@ -92,6 +92,7 @@
     "HumanoidMobRendererMixin",
     "BlockEntityRenderDispatcherMixin",
     "BlockEntityRendererMixin",
+    "FogRendererMixin",
     "AddressCheckMixin",
     "ModelBlockRendererMixin",
     "BossHealthOverlayMixin",

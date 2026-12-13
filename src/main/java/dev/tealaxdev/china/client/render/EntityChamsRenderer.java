@@ -13,6 +13,7 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.awt.Color;
+import net.minecraft.client.Camera;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.FrogModel;
 import net.minecraft.client.model.geom.ModelPart;
@@ -112,8 +113,51 @@ public final class EntityChamsRenderer implements ClientAccess {
    }
 
    public static void renderEntity(PoseStack poses, Entity entity) {
-      // Entity submission needs the 1.21.9+ submit-node/feature-dispatcher path.
-      // Keep chams meshes empty on 1.21.8 instead of failing to compile.
+      // 1.21.8/1.21.5 still render entities immediately (no SubmitNodeStorage /
+      // FeatureRenderDispatcher), so replay the dispatcher's transform and hand
+      // the renderer a capture-only MultiBufferSource. Every vertex the model
+      // and its layers emit lands in ChamsVertexConsumer, which fills the chams
+      // meshes that flush() draws later in the world pass.
+      if (entity == null) {
+         return;
+      }
+      renderingEntity = true;
+      try {
+         Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
+         if (camera == null) {
+            return;
+         }
+         Vec3 cameraPosition = camera.getPosition();
+         float partialTick = RenderUtils.getPartialTick();
+         if (entity instanceof SidePlayer) {
+            partialTick = 1.0F;
+         }
+         double x = Mth.lerp(partialTick, entity.xOld, entity.getX()) - cameraPosition.x;
+         double y = Mth.lerp(partialTick, entity.yOld, entity.getY()) - cameraPosition.y;
+         double z = Mth.lerp(partialTick, entity.zOld, entity.getZ()) - cameraPosition.z;
+         EntityRenderer renderer = ClientAccess.mc().getEntityRenderDispatcher().getRenderer(entity);
+         EntityRenderState renderState = renderer.createRenderState(entity, partialTick);
+         prepareRenderState(renderState);
+         Vec3 renderOffset = renderer.getRenderOffset(renderState);
+         int packedLight = entity.level() == null
+            ? 15728880
+            : ClientAccess.mc().getEntityRenderDispatcher().getPackedLightCoords(entity, partialTick);
+         poses.pushPose();
+         try {
+            poses.translate(
+               (float)(x + renderOffset.x()),
+               (float)(y + renderOffset.y()),
+               (float)(z + renderOffset.z())
+            );
+            renderer.render(renderState, poses, ChamsBufferSource.INSTANCE, packedLight);
+         } finally {
+            poses.popPose();
+         }
+      } finally {
+         // A renderer failure must not keep hiding model parts for every later
+         // entity in the session.
+         renderingEntity = false;
+      }
    }
 
    public static void drawMeshes(RenderType fillType, RenderType outlineType) {
@@ -165,6 +209,10 @@ public final class EntityChamsRenderer implements ClientAccess {
          ClientRenderTypes.worldFill(),
          ClientRenderTypes.worldLines()
       );
+      // The immediate path reuses one capture consumer per render type; drop
+      // them after the meshes are drawn so a frame that ended mid-quad cannot
+      // shift the vertex alignment of the next frame.
+      ChamsBufferSource.INSTANCE.clear();
    }
 
 }

@@ -297,7 +297,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
       }
    }
 
-   // Mojang leaves the use-on packet prediction lambda unnamed.
+   // The 1.21.x family maps the use-on packet prediction lambda as method_41933.
 //#if MC_1_21_11
    @ModifyReturnValue(method = "method_41933(Lorg/apache/commons/lang3/mutable/MutableObject;Lnet/minecraft/client/player/LocalPlayer;Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/phys/BlockHitResult;I)Lnet/minecraft/network/protocol/Packet;", at = @At("RETURN"))
 //#else
@@ -312,7 +312,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
       return packet;
    }
 
-   // Mojang leaves the use-item packet prediction lambda unnamed.
+   // The 1.21.x family maps the use-item packet prediction lambda as method_41929.
 //#if MC_1_21_11
    @Inject(method = "method_41929(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At("TAIL"))
 //#else
@@ -411,7 +411,6 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
       }
    }
 
-   // Mojang leaves the use-item packet prediction lambda unnamed.
 //#if MC_1_21_11
    @ModifyExpressionValue(method = "method_41929(Lnet/minecraft/world/InteractionHand;Lnet/minecraft/world/entity/player/Player;Lorg/apache/commons/lang3/mutable/MutableObject;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "NEW", target = "(Lnet/minecraft/world/InteractionHand;IFF)Lnet/minecraft/network/protocol/game/ServerboundUseItemPacket;"))
 //#else
@@ -437,7 +436,6 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
          : originalThreshold;
    }
 
-   // Mojang leaves the block-break prediction lambda unnamed.
 //#if MC_1_21_11
    @ModifyExpressionValue(method = "method_41930(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "CONSTANT", args = "floatValue=1.0"), require = 0)
 //#else

@@ -214,15 +214,20 @@ public class WebhookNotifsModule extends Module {
          StringBuilder batch = new StringBuilder();
          String timestamp = "[" + this.timestampFormatter.format(LocalDateTime.now()) + "] ";
          for (String message : this.pendingMessages) {
-            // Reserve room for the timestamp and the code-block wrapper so the
-            // final Discord payload stays under its 2000 character limit; an
-            // oversized batch is rejected as a whole. The first message is
-            // always included to guarantee progress.
+            // Discord rejects payloads over 2000 characters. The body is capped
+            // at 1900: the wrapper adds at most 21 characters ("@everyone\n" 10
+            // + opening "```" 3 + "ansi\n" 5 + closing "```" 3), and 1900 + 21 is
+            // still under 2000. The +16 below reserves the timestamp plus that
+            // wrapper while the batch grows, so a batch never reaches the cap.
             int timestampLength = this.timestampSetting.getValue() ? timestamp.length() : 0;
+            // A single chat message can exceed the whole limit by itself. Clip
+            // it instead of sending a payload Discord will reject as a whole;
+            // the original message is still removed from the queue below.
+            String clippedMessage = clipMessage(message, Math.max(1, 1900 - timestampLength));
             if (batch.length() > 0
-               && batch.length() + message.length() + timestampLength + 16 > 1900) break;
+               && batch.length() + clippedMessage.length() + timestampLength + 16 > 1900) break;
             if (this.timestampSetting.getValue()) batch.append(timestamp);
-            batch.append(message).append('\n');
+            batch.append(clippedMessage).append('\n');
             this.includedMessages.add(message);
          }
          String text = batch.substring(0, batch.length() - 1).replace("`", "'");
@@ -235,6 +240,15 @@ public class WebhookNotifsModule extends Module {
          for (String message : this.includedMessages) this.pendingMessages.remove(message);
          this.includedMessages.clear();
       }
+   }
+
+   private static String clipMessage(String message, int maximumLength) {
+      if (message.length() <= maximumLength) {
+         return message;
+      }
+      String suffix = "...";
+      int keptLength = Math.max(0, maximumLength - suffix.length());
+      return message.substring(0, keptLength) + suffix;
    }
 
    public WebhookNotifsModule() {

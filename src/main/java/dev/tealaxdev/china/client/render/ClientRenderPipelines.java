@@ -215,7 +215,10 @@ public final class ClientRenderPipelines {
    public static final RenderPipeline GUI_TRIANGLE_STRIP = RenderPipeline.builder(
          GUI_TRIANGLE_STRIP_SNIPPET
       )
-      .withLocation("pipeline/gui_trigs")
+      // Unique location: GUI_TRIANGLES already owns "pipeline/gui_trigs".
+      // RenderPipeline identity/caching is keyed by location, so two pipelines
+      // sharing one id can resolve to each other's primitive mode and format.
+      .withLocation("pipeline/gui_triangle_strip")
       .build();
    public static final RenderPipeline WORLD_FILL = RenderPipeline.builder(
          RenderPipelines.DEBUG_FILLED_SNIPPET

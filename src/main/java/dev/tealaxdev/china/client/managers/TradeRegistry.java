@@ -64,11 +64,15 @@ public final class TradeRegistry extends Registry<TradeDefinition> implements Cl
       return root;
    }
 
-   public void reregisterByName(String name) {
-      // Despite the legacy name this is the removal half of an update: the
-      // editor re-adds the saved trade right after, and the delete action
-      // relies on the entry being gone. registerTrade() would reject the
-      // duplicate name, so re-registering here was a silent no-op.
+   /**
+    * Removes the trade with this name, if present.
+    *
+    * <p>This is the removal half of an update: the editor re-adds the saved
+    * trade right after, and the delete action relies on the entry being gone.
+    * {@link #registerTrade(TradeDefinition)} rejects a duplicate name, so
+    * re-registering here would be a silent no-op.
+    */
+   public void unregisterByName(String name) {
       Predicate<TradeDefinition> predicate = trade -> trade.getName().equalsIgnoreCase(name);
       Optional<TradeDefinition> match = this.findFirst(predicate);
       Consumer<TradeDefinition> consumer = this::unregisterEntry;

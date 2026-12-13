@@ -135,7 +135,13 @@ public class PlayerTabOverlayMixin {
          : originalHatVisible;
    }
 
+//#if MC_1_21_5
+   // Intermediary 1.21.5 exposes the name lookup as method_1918(PlayerInfo) -> Component;
+   // "getNameForDisplay" is only its dev-mapping name and does not match production.
+   @Inject(method = "method_1918(Lnet/minecraft/client/multiplayer/PlayerInfo;)Lnet/minecraft/network/chat/Component;", at = @At("RETURN"), cancellable = true)
+//#else
    @Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true)
+//#endif
    private void highlightPlayerName(
       PlayerInfo playerInfo, CallbackInfoReturnable<Component> callback
    ) {
@@ -453,6 +459,12 @@ public class PlayerTabOverlayMixin {
       return scale == 1.0F ? originalWidth : (int)(originalWidth / scale);
    }
 
+//#if MC_26_1_2
+   // 26.1.2 exposes public getNameForDisplay(PlayerInfo) returning Component.
+   @Inject(method = "getNameForDisplay", at = @At("HEAD"), cancellable = true)
+   private void protectPlayerName(
+      PlayerInfo playerInfo, CallbackInfoReturnable<Component> callback
+//#else
 //#if MC_1_21_11
    // Mojang leaves the player name lookup lambda unnamed.
    @Inject(method = "method_46511(Lnet/minecraft/client/multiplayer/PlayerInfo;)Ljava/lang/String;", at = @At("HEAD"), cancellable = true)
@@ -464,11 +476,18 @@ public class PlayerTabOverlayMixin {
    private void protectPlayerName(
       PlayerInfo playerInfo, CallbackInfoReturnable<Component> callback
 //#endif
+//#endif
    ) {
+//#if MC_26_1_2
+      // 1.21.5 shares the 1.21.11 branch above, where the @Unique helpers are
+      // not compiled; resolve the module directly.
+      NameProtectModule nameProtect = ClientContext.getModule(NameProtectModule.class);
+//#else
 //#if MC_1_21_11
       NameProtectModule nameProtect = nameProtectModule;
 //#else
       NameProtectModule nameProtect = cnclient$PlayerTabOverlayMixin$getNameProtectModule();
+//#endif
 //#endif
       if (nameProtect == null || !nameProtect.isToggled()) {
          return;
@@ -482,16 +501,24 @@ public class PlayerTabOverlayMixin {
       GameProfile localProfile = localPlayer.getGameProfile();
       GameProfile profile = playerInfo.getProfile();
       if (profile.id() != null && profile.id().equals(localProfile.id())) {
+//#if MC_26_1_2
+         callback.setReturnValue(Component.literal(nameProtect.getProtectedName()));
+//#else
 //#if MC_1_21_11
          callback.setReturnValue(nameProtect.getProtectedName());
 //#else
          callback.setReturnValue(Component.literal(nameProtect.getProtectedName()));
 //#endif
+//#endif
       } else if (nameProtect.othersSetting.getValue()) {
+//#if MC_26_1_2
+         callback.setReturnValue(Component.literal("redacted"));
+//#else
 //#if MC_1_21_11
          callback.setReturnValue("redacted");
 //#else
          callback.setReturnValue(Component.literal("redacted"));
+//#endif
 //#endif
       }
    }
