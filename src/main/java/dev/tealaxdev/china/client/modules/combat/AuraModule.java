@@ -16,10 +16,12 @@ import dev.tealaxdev.china.client.settings.SettingLabelCondition;
 import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.LockUtils;
+import dev.tealaxdev.china.client.utils.entity.PlayerStateTracker;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.utils.combat.RaycastUtils;
 import dev.tealaxdev.china.client.events.EventStage;
+import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
@@ -37,12 +39,15 @@ import dev.tealaxdev.china.client.settings.options.AuraTypeChoice;
 import dev.tealaxdev.china.client.settings.options.AuraWeaponChoice;
 import dev.tealaxdev.china.client.settings.options.MultiTaskModeChoice;
 import dev.tealaxdev.china.client.settings.options.EntitySortChoice;
+import dev.tealaxdev.china.mixin.ServerboundMovePlayerPacketAccessor;
 
 import java.awt.Color;
 import java.util.function.Predicate;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.ItemTags;
@@ -66,6 +71,12 @@ import net.minecraft.world.phys.Vec3;
 
 public final class AuraModule extends Module {
    private static final InventoryUtils.SwapSlot NO_MACE = new InventoryUtils.SwapSlot(-1, false, InteractionHand.MAIN_HAND);
+   // One-shot position compensation applied to the movement packet that is
+   // sent right before a mace smash lands (mirrors the server-side rebound).
+   private static final double LAGBACK_PACKET_LIFT = 0.5D;
+   private static final double LAGBACK_PLAYER_LIFT = 0.25D;
+   // How long attacks/rotations are held after a server position correction.
+   private static final long LAGBACK_HOLD_MILLIS = 100L;
    private static AntiCheatModule antiCheat;
    private static MultiTaskModule multiTask;
    private static AutoMaceModule autoMace;
@@ -112,6 +123,7 @@ public final class AuraModule extends Module {
    private final Setting<AuraSwapChoice> swapSetting;
    private final Setting<AuraMaceChoice> maceSetting;
    private final Setting<Boolean> alternativeMaceSetting;
+   private final Setting<Boolean> lagBackSetting;
    private final Setting<Boolean> pauseEatingSetting;
    final Setting<Boolean> targetsSetting;
    private final Setting<Boolean> playersSetting;
@@ -129,6 +141,10 @@ public final class AuraModule extends Module {
    private final AuraAttackReadiness attackReadiness;
    private final AuraTargetRenderer targetRenderer;
    private int restoreSlot;
+   // Written from the attack path and the packet handlers (Send on the game
+   // thread, Receive on the Netty thread); volatile keeps both sides coherent.
+   private volatile boolean lagBackPending;
+   private volatile long lagBackSetbackAt;
    private Entity target;
    private Entity crosshairTarget;
 
@@ -228,6 +244,7 @@ public final class AuraModule extends Module {
    @Override
    public void onToggle() {
       this.target = null;
+      this.lagBackPending = false;
       ClientContext.baritoneBridge.releasePause(this);
    }
 
@@ -323,6 +340,17 @@ public final class AuraModule extends Module {
          Entity capturedAttackTarget = this.target;
          this.sendAttack(capturedAttackTarget);
 
+         if (this.lagBackSetting.getValue()
+            && maceSlot.isFound()
+            && PlayerStateUtils.getTrackedFallDistance() > 1.0F) {
+            // A density smash is the hit the server's fall prediction handles
+            // worst: arm the one-shot packet compensation for the landing.
+            ResourceKey densityEnchantment = Enchantments.DENSITY;
+            if (EnchantmentUtils.hasEnchantment(densityEnchantment, maceSlot.getStack())) {
+               this.lagBackPending = true;
+            }
+         }
+
          boolean useMagnet = this.magnetSetting.getValue()
          && this.target.getType() != EntityType.CREEPER
          && this.target.getType() != EntityType.END_CRYSTAL;
@@ -365,6 +393,13 @@ public final class AuraModule extends Module {
          return;
       }
       this.updateCrosshairTarget();
+      if (this.lagBackSetting.getValue()
+         && System.currentTimeMillis() - this.lagBackSetbackAt < LAGBACK_HOLD_MILLIS) {
+         // The server just corrected our position; attacking or rotating from
+         // the stale pre-correction position is what produces bad hits.
+         this.target = null;
+         return;
+      }
       boolean targetDead = this.target != null && !this.target.isAlive();
       MultiTaskModule mt = getMultiTask();
       boolean multiTaskBlocked = mt != null && mt.shouldPauseModule(this) && mt.getMode() == MultiTaskModeChoice.NONE;
@@ -454,6 +489,62 @@ public final class AuraModule extends Module {
       float[] rotations = RotationManager.calculateRotations(aimOrigin, aimPoint);
 
       ClientContext.rotationManager.requestRotation(rotations, 5);
+   }
+
+   @EventHandler
+   private void onLagBackSend(PacketEvent.Send event) {
+      if (!this.lagBackPending || !this.lagBackSetting.getValue()) {
+         return;
+      }
+      if (!(event.getPacket() instanceof ServerboundMovePlayerPacket movementPacket)
+         || !movementPacket.hasPosition()) {
+         return;
+      }
+      if (this.isWorldUnavailable()) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player.onGround()
+         || player.isFallFlying()
+         || PlayerStateUtils.getTrackedFallDistance() <= 1.0F) {
+         this.lagBackPending = false;
+         return;
+      }
+      PlayerStateTracker tracker = ClientContext.playerStateTracker;
+      double verticalMotion = tracker.getCurrentTickY() - tracker.getPreviousTickY();
+      if (verticalMotion >= 0.0D) {
+         return;
+      }
+      AABB fallPath = player.getBoundingBox().expandTowards(0.0D, verticalMotion * 1.5D, 0.0D);
+      if (ClientAccess.mc().level.noBlockCollision(player, fallPath)) {
+         return;
+      }
+      // About to land after the smash: lift the outgoing position together
+      // with the local player so the server's post-hit prediction does not
+      // rubber-band us back.
+      AABB liftedBounds = player.getBoundingBox().move(0.0D, LAGBACK_PACKET_LIFT, 0.0D);
+      if (!ClientAccess.mc().level.noBlockCollision(player, liftedBounds)) {
+         this.lagBackPending = false;
+         return;
+      }
+      ServerboundMovePlayerPacketAccessor accessor = (ServerboundMovePlayerPacketAccessor)movementPacket;
+      accessor.setY(movementPacket.getY(0.0D) + LAGBACK_PACKET_LIFT);
+      if (ClientAccess.mc().isSameThread()) {
+         player.setPos(player.getX(), player.getY() + LAGBACK_PLAYER_LIFT, player.getZ());
+      }
+      this.lagBackPending = false;
+   }
+
+   @EventHandler
+   private void onLagBackReceive(PacketEvent.Receive event) {
+      if (!this.lagBackSetting.getValue()) {
+         return;
+      }
+      if (!(event.getPacket() instanceof ClientboundPlayerPositionPacket)) {
+         return;
+      }
+      this.lagBackPending = false;
+      this.lagBackSetbackAt = System.currentTimeMillis();
    }
 
    private TargetSelector buildTargetFilter(float searchPadding) {
@@ -619,6 +710,7 @@ public final class AuraModule extends Module {
       this.swapSetting = this.add(new EnumSetting<>("Swap", AuraSwapChoice.NORMAL, swapVisibility).dependsOn(this.weaponsSetting));
       this.maceSetting = this.add(new EnumSetting<>("Mace", AuraMaceChoice.NONE).dependsOn(this.weaponsSetting));
       this.alternativeMaceSetting = this.add(new BooleanSetting("AlternativeMace", false).dependsOn(this.weaponsSetting));
+      this.lagBackSetting = this.add(new BooleanSetting("LagBack", false));
       this.pauseEatingSetting = this.add(new BooleanSetting("PauseEating", false));
       this.targetsSetting = this.add(new BooleanSetting("Targets", true).markAsGroup().markVisibilityDependency());
       this.playersSetting = this.add(new BooleanSetting("Players", true).markVisibilityDependency().dependsOn(this.targetsSetting));
