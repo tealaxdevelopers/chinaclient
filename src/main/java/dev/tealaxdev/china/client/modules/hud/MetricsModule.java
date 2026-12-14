@@ -48,14 +48,14 @@ public class MetricsModule extends HudWidgetModule {
 
    private static Component formatStackDurability(ItemStack stack) {
       int maximumDamage = stack.getMaxDamage();
+      if (maximumDamage <= 0) {
+         // Not damageable: the division below would produce NaN.
+         return Component.empty();
+      }
       int remainingDurability = maximumDamage - stack.getDamageValue();
       float remainingFraction = (float)remainingDurability / maximumDamage;
       Color durabilityColor = ColorUtils.redToGreen(remainingFraction);
       int textColor = durabilityColor.hashCode();
-      double fractionForNaNCheck = remainingFraction;
-      if (Double.isNaN(fractionForNaNCheck)) {
-         textColor = -1;
-      }
       String text = String.valueOf(remainingDurability);
       MutableComponent component = Component.literal(text);
       int colorArgument = textColor;

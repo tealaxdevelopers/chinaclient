@@ -365,7 +365,9 @@ public final class WorldStateManager implements ClientAccess {
       if (this.hasActiveGlassUpdate(position) && RotationManager.isMovementSyncEnabled()) {
          return false;
       }
-      if ((antiCheatModule.assumeBlockBreakingSetting.getValue()) && this.rollbackBlocks.containsKey(position)) {
+      if (antiCheatModule != null
+         && antiCheatModule.assumeBlockBreakingSetting.getValue()
+         && this.rollbackBlocks.containsKey(position)) {
          return false;
       }
       ClientLevel level = ClientAccess.mc().level;
@@ -386,6 +388,9 @@ public final class WorldStateManager implements ClientAccess {
    public void destroyBlockPredicted(BlockPos position) {
       this.saveBlockForRollback(position);
       MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      if (gameMode == null) {
+         return;
+      }
       gameMode.destroyBlock(position);
    }
 
@@ -412,18 +417,23 @@ public final class WorldStateManager implements ClientAccess {
       if (this.extraBreakTimer.hasElapsed(150L)) {
          this.extraBreak = null;
       }
-      this.confirmedPlacements.removeIf(position -> {
-         LocalPlayer player = ClientAccess.mc().player;
+      // sync: the packet handler adds to this set on the Netty thread while this
+      // iterating removeIf runs on the client thread (synchronizedSet does not
+      // make the default removeIf atomic).
+      synchronized (this.confirmedPlacements) {
+         this.confirmedPlacements.removeIf(position -> {
+            LocalPlayer player = ClientAccess.mc().player;
 //#if MC_1_21_11
-         if (player == null) {
-            return false;
-         }
-         BlockPos playerPosition = player.blockPosition();
-         return !position.closerThan(playerPosition, 128.0D);
+            if (player == null) {
+               return false;
+            }
+            BlockPos playerPosition = player.blockPosition();
+            return !position.closerThan(playerPosition, 128.0D);
 //#else
-         return player == null || !position.closerThan(player.blockPosition(), 128.0D);
+            return player == null || !position.closerThan(player.blockPosition(), 128.0D);
 //#endif
-      });
+         });
+      }
 //#if MC_1_21_11
 //#else
       int latencyMillis = ClientContext.serverStateManager != null
@@ -1007,7 +1017,12 @@ public final class WorldStateManager implements ClientAccess {
       ItemStack previous = hand == InteractionHand.MAIN_HAND ? this.mainHandSnapshot : this.offHandSnapshot;
       this.refreshHandSnapshots();
       ItemStack updated = hand == InteractionHand.MAIN_HAND ? this.mainHandSnapshot : this.offHandSnapshot;
-      return updated.isEmpty() ? previous : updated;
+      // Before the first snapshot both values are null; the use-item handler
+      // dereferences the result, so never return null.
+      if (updated.isEmpty()) {
+         return previous == null ? ItemStack.EMPTY : previous;
+      }
+      return updated;
    }
 
    public boolean hasKnownPlacement(BlockPos position) {
@@ -1114,9 +1129,12 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    public void saveBlockForRollback(BlockPos position) {
-      if (!this.rollbackBlocks.containsKey(position)) {
-         this.rollbackBlocks.put(position, new BlockStateSnapshot(
-            BlockStateSnapshot.captureState(position), position, System.currentTimeMillis()
+      // Immutable key: callers pass positions that may be reusable mutable
+      // cursors, and the position is also replayed later from the snapshot.
+      BlockPos key = position.immutable();
+      if (!this.rollbackBlocks.containsKey(key)) {
+         this.rollbackBlocks.put(key, new BlockStateSnapshot(
+            BlockStateSnapshot.captureState(key), key, System.currentTimeMillis()
          ));
       }
    }

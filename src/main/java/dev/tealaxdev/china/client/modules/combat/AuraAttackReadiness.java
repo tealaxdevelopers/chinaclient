@@ -126,17 +126,22 @@ public final class AuraAttackReadiness implements ClientAccess {
       PlayerStateTracker previousYSource = ClientContext.playerStateTracker;
       float verticalMovement = (float)(currentY - previousYSource.getPreviousTickY());
 
-      AABB collisionBounds = ClientAccess.mc().player.getBoundingBox();
+      AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
+      AABB collisionBounds;
       if (verticalMovement > 0.0F) {
-         double top = collisionBounds.maxY;
-         AABB upperSlice = collisionBounds.setMinY(top);
-         double upperY = verticalMovement;
-         collisionBounds = upperSlice.deflate(0.0, upperY, 0.0);
+         // Space entered while moving up: from the head to the next position.
+         // Deflating a zero-height slice used to invert the box (minY > maxY),
+         // so the upward collision check could never match.
+         collisionBounds = new AABB(
+            playerBounds.minX, playerBounds.maxY, playerBounds.minZ,
+            playerBounds.maxX, playerBounds.maxY + verticalMovement, playerBounds.maxZ
+         );
       } else {
-         double bottom = collisionBounds.minY;
-         AABB lowerSlice = collisionBounds.setMaxY(bottom);
-         double lowerY = verticalMovement;
-         collisionBounds = lowerSlice.deflate(0.0, lowerY, 0.0);
+         // Space entered while moving down: from the next position to the feet.
+         collisionBounds = new AABB(
+            playerBounds.minX, playerBounds.minY + verticalMovement, playerBounds.minZ,
+            playerBounds.maxX, playerBounds.minY, playerBounds.maxZ
+         );
       }
 
       CollisionGetter descendingLevel = ClientAccess.mc().level;

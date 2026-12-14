@@ -409,7 +409,7 @@ public final class IPCClient implements Closeable {
                                  Long.parseLong(userData.getAsJsonPrimitive("id").getAsString()),
                                  userData.has("avatar") && userData.get("avatar").isJsonPrimitive() ? userData.getAsJsonPrimitive("avatar").getAsString() : null
                               );
-                              this.listener.onActivityJoinRequest(client, data.has("secret") ? data.getAsJsonObject("secret").getAsString() : null, user);
+                              this.listener.onActivityJoinRequest(client, data.has("secret") && data.get("secret").isJsonPrimitive() ? data.getAsJsonPrimitive("secret").getAsString() : null, user);
                         }
                      } catch (Exception failure) {
                         this.getCurrentLogger(LOGGER).error(String.format("Exception when handling event: %s", failure));

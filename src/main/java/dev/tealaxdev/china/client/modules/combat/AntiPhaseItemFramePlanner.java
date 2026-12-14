@@ -28,7 +28,7 @@ public class AntiPhaseItemFramePlanner extends AntiPhaseFullBlockPlanner {
    protected AABB getPlacementBounds(BlockPos position, Direction supportDirection) {
       for (AntiPhasePlacementShape shape : itemFrameShapes) {
          Direction shapeDirection = shape.direction();
-         if (shapeDirection == supportDirection) {
+         if (shapeDirection == supportDirection.getOpposite()) {
             AABB shapeBounds = shape.bounds();
             return shapeBounds.move(position);
          }

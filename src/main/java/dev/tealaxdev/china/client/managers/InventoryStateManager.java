@@ -45,6 +45,7 @@ import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
@@ -59,14 +60,15 @@ public final class InventoryStateManager implements ClientAccess {
    private volatile boolean containerOpen;
    private volatile boolean clickBatching;
    private volatile boolean clickBatchCompleted;
-   private boolean localEntityEventPending;
-   private int serverSelectedSlot = -1;
+   // Written from Netty packet handlers, read from the client thread.
+   private volatile boolean localEntityEventPending;
+   private volatile int serverSelectedSlot = -1;
 
    /** Hotbar slot the server believes is selected, or -1 when unknown. */
    public int getServerSelectedSlot() {
       return this.serverSelectedSlot;
    }
-   private boolean slotResyncArmed;
+   private volatile boolean slotResyncArmed;
 
    public void setClickBatching(boolean batching) {
       if (this.clickBatching != batching) {
@@ -75,7 +77,7 @@ public final class InventoryStateManager implements ClientAccess {
          if (!(ClientAccess.mc().screen instanceof AbstractContainerScreen)) {
             if (RotationManager.isMovementSyncEnabled()) {
                XCarryModule xCarryModule = xCarry;
-               if (!(xCarryModule != null && xCarryModule.isToggled())
+               if (!(xCarryModule != null && xCarryModule.isKeepingOnClose())
                   && !this.clickBatching
                   && this.clickBatchCompleted) {
                   this.close();
@@ -103,11 +105,18 @@ public final class InventoryStateManager implements ClientAccess {
    }
 
    public void close() {
-      if (ClientAccess.mc().player == null) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
          this.containerOpen = false;
          return;
       }
-      Packet packet = new ServerboundContainerClosePacket(ClientAccess.mc().player.containerMenu.containerId);
+      // XCarry deliberately keeps the player inventory container open; its
+      // packet handler would swallow this close and leave containerOpen
+      // lying about the server state.
+      if (player.containerMenu == player.inventoryMenu && xCarry != null && xCarry.isKeepingOnClose()) {
+         return;
+      }
+      Packet packet = new ServerboundContainerClosePacket(player.containerMenu.containerId);
       PacketSender.send(packet);
       this.containerOpen = false;
    }
@@ -323,13 +332,30 @@ public final class InventoryStateManager implements ClientAccess {
          while (slotsIterator.hasNext()) {
             Integer readySlot = slotsIterator.next();
             InventoryStateManager.DeferredSlotUpdate removedUpdate = this.deferredSlotUpdates.remove(readySlot);
-            if (ClientAccess.mc().player == null || removedUpdate == null) {
+            LocalPlayer replayPlayer = ClientAccess.mc().player;
+            if (replayPlayer == null || removedUpdate == null) {
                continue;
             }
-            ClientPacketListener capturedConnection = ClientAccess.mc().player.connection;
-
             ClientboundContainerSetSlotPacket packet = removedUpdate.packet();
-
+            InventoryMenu inventoryMenu = replayPlayer.inventoryMenu;
+            if (packet.getSlot() < 0 || packet.getSlot() >= inventoryMenu.slots.size()) {
+               continue;
+            }
+            // setItem() inside handleContainerSetSlot overwrites the menu state
+            // id with the packet's. Replaying a packet older than the current
+            // state would rewind it, so drop anything a newer update replaced.
+            if (inventoryMenu.getStateId() >= packet.getStateId()) {
+               continue;
+            }
+            if (ItemStack.matches(inventoryMenu.getSlot(packet.getSlot()).getItem(), packet.getItem())) {
+               continue;
+            }
+            // The deferral only exists for stacks equal to another held stack;
+            // that condition may no longer hold when the replay finally runs.
+            if (!this.matchesOtherHeldStack(packet.getItem(), packet.getSlot())) {
+               continue;
+            }
+            ClientPacketListener capturedConnection = replayPlayer.connection;
             if (capturedConnection != null) {
                capturedConnection.handleContainerSetSlot(packet);
             }
@@ -337,7 +363,7 @@ public final class InventoryStateManager implements ClientAccess {
       }
 
       this.localEntityEventPending = false;
-      if ((xCarry != null && xCarry.isToggled())
+      if ((xCarry != null && xCarry.isKeepingOnClose())
          || ClientAccess.mc().screen instanceof AbstractContainerScreen) {
          return;
       }
@@ -368,10 +394,12 @@ public final class InventoryStateManager implements ClientAccess {
    ) {
       if (event.getPacket() instanceof ClientboundLoginPacket) {
          this.slotResyncArmed = true;
+         this.deferredSlotUpdates.clear();
       }
 
       if (event.getPacket() instanceof ClientboundContainerClosePacket closePacket) {
          this.containerOpen = false;
+         this.deferredSlotUpdates.clear();
       }
 
       if (event.getPacket() instanceof ClientboundDisconnectPacket) {
@@ -379,6 +407,7 @@ public final class InventoryStateManager implements ClientAccess {
          // stale open container does not leak into the next session.
          this.containerOpen = false;
          this.serverSelectedSlot = -1;
+         this.deferredSlotUpdates.clear();
       }
 
       if (event.getPacket() instanceof ClientboundContainerSetContentPacket) {

@@ -94,16 +94,34 @@ final class DbusSessionConnection implements MprisSessionSource.Connection {
 
     void authenticate() throws IOException {
         long deadline = System.nanoTime() + CALL_TIMEOUT_NANOS;
-        transport.writeFully("\0AUTH EXTERNAL\r\n".getBytes(StandardCharsets.US_ASCII), deadline);
+        String authData = externalAuthData();
+        String authCommand = authData.isEmpty() ? "\0AUTH EXTERNAL\r\n" : "\0AUTH EXTERNAL " + authData + "\r\n";
+        transport.writeFully(authCommand.getBytes(StandardCharsets.US_ASCII), deadline);
         String response = line(deadline);
         if (response.equals("DATA") || response.equals("DATA ")) {
-
-            transport.writeFully("DATA\r\n".getBytes(StandardCharsets.US_ASCII), deadline);
+            // The EXTERNAL mechanism expects the hex-encoded effective uid;
+            // dbus-daemon rejects an empty DATA response.
+            String dataCommand = authData.isEmpty() ? "DATA\r\n" : "DATA " + authData + "\r\n";
+            transport.writeFully(dataCommand.getBytes(StandardCharsets.US_ASCII), deadline);
             response = line(deadline);
         }
         if (!response.matches("OK [0-9a-fA-F]{32}")) throw new IOException("Session bus did not accept EXTERNAL peer credentials");
 
         transport.writeFully("BEGIN\r\n".getBytes(StandardCharsets.US_ASCII), deadline);
+    }
+    /** Hex-encoded effective uid advertised to the session bus EXTERNAL mechanism. */
+    private static String externalAuthData() {
+        try {
+            for (String statusLine : java.nio.file.Files.readAllLines(Path.of("/proc/self/status"))) {
+                if (!statusLine.startsWith("Uid:")) continue;
+                String[] fields = statusLine.trim().split("\\s+");
+                // real, effective, saved and filesystem uid; the socket
+                // credential the bus compares against is the effective one.
+                if (fields.length >= 3) return Long.toHexString(Long.parseLong(fields[2]));
+            }
+        } catch (IOException | RuntimeException ignored) {
+        }
+        return "";
     }
     private String line(long deadline) throws IOException {
         ByteArrayOutputStream bytes = new ByteArrayOutputStream(); byte[] one = new byte[1];

@@ -32,8 +32,10 @@ public class HeavenModule extends Module {
       Axis yAxis = Axis.Y;
       double capturedY = position.y;
 
+      // Cap the rise relative to where the camera started: clamping the
+      // absolute Y to 400 teleported the camera DOWN when dying above y=400.
       double heightLimit = 400.0D;
-      double clampedY = Math.min(capturedY, heightLimit);
+      double clampedY = Math.min(capturedY, capturedPosition.y + heightLimit);
       position = position.with(yAxis, clampedY);
       event.setPosition(position);
       event.cancel();

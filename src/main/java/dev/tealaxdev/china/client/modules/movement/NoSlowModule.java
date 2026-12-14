@@ -329,6 +329,12 @@ public class NoSlowModule extends Module {
          }
          Predicate<ItemStack> inventoryPredicate = stack -> !this.isFoodBowShieldOrPearl(stack);
          int inventorySlot = InventoryUtils.findInventorySlot(inventoryPredicate, true);
+         if (inventorySlot == -1) {
+            // Nothing to swap with: toMenuSlot(-1) stays -1 and the clicks
+            // below would send an invalid slot to the server.
+            PacketSender.sendUseItem(otherHand);
+            return;
+         }
          int containerSlot = InventoryUtils.toMenuSlot(inventorySlot);
 //#if MC_1_21_11
          ClientAccess.mc().gameMode.handleInventoryMouseClick(0, containerSlot, 40, ClickType.SWAP, ClientAccess.mc().player);

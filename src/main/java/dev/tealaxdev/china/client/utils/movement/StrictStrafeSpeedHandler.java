@@ -50,6 +50,8 @@ public final class StrictStrafeSpeedHandler extends SpeedModeHandler {
          && ClientContext.serverStateManager.getSetbackTimer().hasElapsed(250L)) {
          ClientContext.tickRateController.requestMultiplier(this.speedModule, 1.0888F);
       } else {
+         // Covers both the setback guard and UseTimer being switched off:
+         // a request from an earlier tick must not outlive either.
          ClientContext.tickRateController.releaseMultiplier(this.speedModule);
       }
       if (!MovementPhysics.isLocalPlayerMoving()) {

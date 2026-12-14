@@ -30,6 +30,11 @@ public final class KitInventorySortStrategy implements InventorySortStrategy {
       Kit kit = KitRegistry.getCurrentKit(kitManager);
       int startInclusive = scope.getStartInclusive();
       int endExclusive = scope.getEndExclusive();
+      if (kit == null) {
+         // No selected kit: identity order, so the sorter performs no swaps
+         // instead of failing on the missing kit.
+         return IntStream.range(startInclusive, endExclusive).boxed().toArray(Integer[]::new);
+      }
       List<Integer> inventorySlots = IntStream.range(startInclusive, endExclusive).boxed().toList();
       ArrayList<ItemStack> stacks = new ArrayList<>(
          inventorySlots.stream().map(InventorySortStrategy::getInventoryStack).toList()

@@ -193,24 +193,30 @@ public abstract class GameRendererMixin {
          cameraEntity.yRotO = freecam.previousCameraYaw;
          cameraEntity.xRotO = freecam.previousCameraPitch;
          this.pickingFromFreecam = true;
-         LockUtils.runWithSharedLock(() -> {
-            Vec3Utils.setComponents(
-               cameraEntity.position(),
-               freecam.cameraPosition.x,
-               freecam.cameraPosition.y - cameraEntity.getEyeHeight(cameraEntity.getPose()),
-               freecam.cameraPosition.z
-            );
-            this.pick(partialTick);
+         try {
+            LockUtils.runWithSharedLock(() -> {
+               Vec3Utils.setComponents(
+                  cameraEntity.position(),
+                  freecam.cameraPosition.x,
+                  freecam.cameraPosition.y - cameraEntity.getEyeHeight(cameraEntity.getPose()),
+                  freecam.cameraPosition.z
+               );
+               this.pick(partialTick);
+            });
+         } finally {
+            // A throw inside pick() must not leave the camera entity relocated
+            // or pickingFromFreecam stuck true (which would disable freecam
+            // picking for the rest of the session).
+            this.pickingFromFreecam = false;
             Vec3Utils.setComponents(cameraEntity.position(), savedX, savedY, savedZ);
-         });
-         this.pickingFromFreecam = false;
-         cameraEntity.xo = savedPreviousX;
-         cameraEntity.yo = savedPreviousY;
-         cameraEntity.zo = savedPreviousZ;
-         cameraEntity.setYRot(savedYaw);
-         cameraEntity.setXRot(savedPitch);
-         cameraEntity.yRotO = savedPreviousYaw;
-         cameraEntity.xRotO = savedPreviousPitch;
+            cameraEntity.xo = savedPreviousX;
+            cameraEntity.yo = savedPreviousY;
+            cameraEntity.zo = savedPreviousZ;
+            cameraEntity.setYRot(savedYaw);
+            cameraEntity.setXRot(savedPitch);
+            cameraEntity.yRotO = savedPreviousYaw;
+            cameraEntity.xRotO = savedPreviousPitch;
+         }
       }
       if (freelook.isToggled() && !freecam.isToggled()) {
          callback.cancel();
@@ -556,28 +562,34 @@ public abstract class GameRendererMixin {
          cameraEntity.yRotO = freecam.previousCameraYaw;
          cameraEntity.xRotO = freecam.previousCameraPitch;
          this.pickingFromFreecam = true;
-         LockUtils.runWithSharedLock(
-            () -> {
-               Vec3Utils.setComponents(
-                  cameraEntity.position(),
-                  freecam.cameraPosition.x,
-                  freecam.cameraPosition.y
-                     - cameraEntity.getEyeHeight(cameraEntity.getPose()),
-                  freecam.cameraPosition.z
-               );
-               this.pick(partialTick);
-               Vec3Utils.setComponents(
-                  cameraEntity.position(), savedX, savedY, savedZ
-               );
-            });
-         this.pickingFromFreecam = false;
-         cameraEntity.xo = savedPreviousX;
-         cameraEntity.yo = savedPreviousY;
-         cameraEntity.zo = savedPreviousZ;
-         cameraEntity.setYRot(savedYaw);
-         cameraEntity.setXRot(savedPitch);
-         cameraEntity.yRotO = savedPreviousYaw;
-         cameraEntity.xRotO = savedPreviousPitch;
+         try {
+            LockUtils.runWithSharedLock(
+               () -> {
+                  Vec3Utils.setComponents(
+                     cameraEntity.position(),
+                     freecam.cameraPosition.x,
+                     freecam.cameraPosition.y
+                        - cameraEntity.getEyeHeight(cameraEntity.getPose()),
+                     freecam.cameraPosition.z
+                  );
+                  this.pick(partialTick);
+               });
+         } finally {
+            // A throw inside pick() must not leave the camera entity relocated
+            // or pickingFromFreecam stuck true (which would disable freecam
+            // picking for the rest of the session).
+            this.pickingFromFreecam = false;
+            Vec3Utils.setComponents(
+               cameraEntity.position(), savedX, savedY, savedZ
+            );
+            cameraEntity.xo = savedPreviousX;
+            cameraEntity.yo = savedPreviousY;
+            cameraEntity.zo = savedPreviousZ;
+            cameraEntity.setYRot(savedYaw);
+            cameraEntity.setXRot(savedPitch);
+            cameraEntity.yRotO = savedPreviousYaw;
+            cameraEntity.xRotO = savedPreviousPitch;
+         }
       }
 
       if (freelook.isToggled() && !freecam.isToggled()) {
@@ -1198,28 +1210,34 @@ public abstract class GameRendererMixin {
          cameraEntity.yRotO = freecam.previousCameraYaw;
          cameraEntity.xRotO = freecam.previousCameraPitch;
          this.pickingFromFreecam = true;
-         LockUtils.runWithSharedLock(
-            () -> {
-               Vec3Utils.setComponents(
-                  cameraEntity.position(),
-                  freecam.cameraPosition.x,
-                  freecam.cameraPosition.y
-                     - cameraEntity.getEyeHeight(cameraEntity.getPose()),
-                  freecam.cameraPosition.z
-               );
-               this.pick(partialTick);
-               Vec3Utils.setComponents(
-                  cameraEntity.position(), savedX, savedY, savedZ
-               );
-            });
-         this.pickingFromFreecam = false;
-         cameraEntity.xo = savedPreviousX;
-         cameraEntity.yo = savedPreviousY;
-         cameraEntity.zo = savedPreviousZ;
-         cameraEntity.setYRot(savedYaw);
-         cameraEntity.setXRot(savedPitch);
-         cameraEntity.yRotO = savedPreviousYaw;
-         cameraEntity.xRotO = savedPreviousPitch;
+         try {
+            LockUtils.runWithSharedLock(
+               () -> {
+                  Vec3Utils.setComponents(
+                     cameraEntity.position(),
+                     freecam.cameraPosition.x,
+                     freecam.cameraPosition.y
+                        - cameraEntity.getEyeHeight(cameraEntity.getPose()),
+                     freecam.cameraPosition.z
+                  );
+                  this.pick(partialTick);
+               });
+         } finally {
+            // A throw inside pick() must not leave the camera entity relocated
+            // or pickingFromFreecam stuck true (which would disable freecam
+            // picking for the rest of the session).
+            this.pickingFromFreecam = false;
+            Vec3Utils.setComponents(
+               cameraEntity.position(), savedX, savedY, savedZ
+            );
+            cameraEntity.xo = savedPreviousX;
+            cameraEntity.yo = savedPreviousY;
+            cameraEntity.zo = savedPreviousZ;
+            cameraEntity.setYRot(savedYaw);
+            cameraEntity.setXRot(savedPitch);
+            cameraEntity.yRotO = savedPreviousYaw;
+            cameraEntity.xRotO = savedPreviousPitch;
+         }
       }
 //#else
    /**

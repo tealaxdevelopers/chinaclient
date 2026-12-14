@@ -54,12 +54,14 @@ public final class ColorJsonConverter {
                if (s.length() == 3) {
                   s = "" + s.charAt(0) + s.charAt(0) + s.charAt(1) + s.charAt(1) + s.charAt(2) + s.charAt(2);
                }
-               long val = Long.parseLong(s, 16);
-               if (s.length() <= 6) {
-                  return new Color((int) val, false);
-               } else {
-                  return new Color((int) val, true);
+               // Match ColorUtils.parseHexColor: only 6 (RGB) and 8 (ARGB)
+               // digits are valid here (3 was expanded above). Other lengths
+               // used to be parsed silently into a wrong color.
+               if (s.length() != 6 && s.length() != 8) {
+                  return Color.WHITE;
                }
+               long val = Long.parseLong(s, 16);
+               return s.length() == 6 ? new Color((int) val, false) : new Color((int) val, true);
             } catch (Exception ignored) {
             }
          }

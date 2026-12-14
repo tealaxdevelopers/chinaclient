@@ -25,9 +25,12 @@ public enum ScaffoldSwapChoice implements ClientAccess, NamedEntry {
          int originalSlot = inventory.getSelectedSlot();
 
          InventoryUtils.selectHotbarSlotForPlacement(slot);
-         action.run();
-
-         InventoryUtils.selectHotbarSlotForPlacement(originalSlot);
+         try {
+            action.run();
+         } finally {
+            // The action is module code and may throw; the swap must still be undone.
+            InventoryUtils.selectHotbarSlotForPlacement(originalSlot);
+         }
       }
 
    };

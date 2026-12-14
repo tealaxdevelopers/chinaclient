@@ -40,6 +40,10 @@ public final class BlockColorRegistry implements JsonConfigurable {
          if (blocksJson == null) {
             return;
          }
+         // Reload is authoritative: configuration.load() runs again on world
+         // join, and a color removed from colors.json would otherwise survive
+         // in memory and be written back on the next save.
+         this.colors.clear();
          blocksJson.asMap().forEach((blockId, colorJson) -> {
             try {
                ColorJsonConverter codec = COLOR_CODEC;

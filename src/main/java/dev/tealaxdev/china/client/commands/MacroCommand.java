@@ -179,7 +179,7 @@ public final class MacroCommand extends Command {
                ChatUtils.printChat(listLineMessage, ChatUtils.createSignature(listSignatureId));
             }
 
-            return 0;
+            return 1;
          });
       registrationBuilder.then(listBranch);
 

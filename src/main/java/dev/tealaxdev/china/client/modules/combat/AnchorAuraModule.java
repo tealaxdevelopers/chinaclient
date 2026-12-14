@@ -732,15 +732,20 @@ public class AnchorAuraModule extends Module {
    }
 
    private void updateCalculation() {
+      boolean invalidated = false;
       if (this.placementData.get() != null) {
          BlockPos positionSnapshot = ((AnchorPlacementResult)this.placementData.get()).base();
 
          if (this.isInvalidPlacement(positionSnapshot)) {
             this.placementData.set(null);
+            // The completed future still holds this rejected result; without
+            // the flag it would be published again below for one tick and
+            // used even though it was just invalidated.
+            invalidated = true;
          }
       }
 
-      if (this.calculationFuture != null && this.calculationFuture.isDone() && this.placementData.get() == null) {
+      if (!invalidated && this.calculationFuture != null && this.calculationFuture.isDone() && this.placementData.get() == null) {
          try {
             AnchorPlacementResult completedPlacement = this.calculationFuture.get();
             if (completedPlacement == null) {
@@ -783,31 +788,25 @@ public class AnchorAuraModule extends Module {
    private void onPacketReceived(
       PacketEvent.Receive event
    ) {
-      if (this.sequentialSetting.getValue()) {
-         if (this.placementData.get() != null) {
-            if (event.getPacket() instanceof ClientboundBlockUpdatePacket packet
-               && this.targetDamage != null) {
-               BlockState state = packet.getBlockState();
-               if (state.isAir()) {
-                  BlockPos updatedPosition = packet.getPos();
-                  AnchorPlacementResult placementSnapshot = (AnchorPlacementResult)this.placementData.get();
-
-                  if (updatedPosition.equals(placementSnapshot.base())) {
-                     placementSnapshot = (AnchorPlacementResult)this.placementData.get();
-
-                     BlockPos baseSnapshot = placementSnapshot.base();
-
-                     Direction directionSnapshot = ((AnchorPlacementResult)this.placementData.get()).direction();
-
-                     InteractionHand placeHand = this.selectAnchorHand();
-                     this.placeAnchor(baseSnapshot, directionSnapshot, placeHand);
-                  }
-               }
-            }
-
+      if (!this.sequentialSetting.getValue()) {
+         return;
+      }
+      if (!(event.getPacket() instanceof ClientboundBlockUpdatePacket packet)
+         || !packet.getBlockState().isAir()) {
+         return;
+      }
+      // Receive handlers run on the netty thread; inventory clicks and packet
+      // sends below must happen on the client thread.
+      BlockPos updatedPosition = packet.getPos().immutable();
+      ClientAccess.mc().execute(() -> {
+         AnchorPlacementResult placementSnapshot = (AnchorPlacementResult)this.placementData.get();
+         if (placementSnapshot == null || this.targetDamage == null
+            || !updatedPosition.equals(placementSnapshot.base())) {
             return;
          }
-      }
+         InteractionHand placeHand = this.selectAnchorHand();
+         this.placeAnchor(placementSnapshot.base(), placementSnapshot.direction(), placeHand);
+      });
    }
 
    @EventHandler

@@ -147,7 +147,7 @@ public class ActionCommand extends Command {
 
             if (PlayerStateUtils.isLocalWearingElytra()) {
                LocalPlayer playerForGroundCheck = ClientAccess.mc().player;
-               if (!playerForGroundCheck.onGround()) {
+               if (playerForGroundCheck != null && !playerForGroundCheck.onGround()) {
 
                   PacketSender.sendStartFallFlying();
                   LocalPlayer playerForTakeoff = ClientAccess.mc().player;

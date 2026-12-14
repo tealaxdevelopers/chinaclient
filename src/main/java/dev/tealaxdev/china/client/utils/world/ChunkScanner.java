@@ -27,10 +27,9 @@ public class ChunkScanner implements ClientAccess {
    private volatile ExecutorService executor;
 
    public void start() {
-//#if MC_1_21_11
-//#else
+      // Guard against a second start(): the executor from a previous run
+      // would otherwise leak and the bus subscription would double.
       this.stop();
-//#endif
       int requestedWorkers = this.workerCount;
 
       this.executor = createExecutor(requestedWorkers);

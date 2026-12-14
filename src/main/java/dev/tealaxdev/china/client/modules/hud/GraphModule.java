@@ -62,16 +62,24 @@ public class GraphModule extends HudWidgetModule {
          return;
       }
       buffer.begin(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
-      for (int sampleIndex = 1; sampleIndex < this.speedSamples.size(); sampleIndex++) {
-         float previousY = this.getSampleY(this.speedSamples.get(sampleIndex - 1));
-         float currentY = this.getSampleY(this.speedSamples.get(sampleIndex));
-         VertexGeometry.appendLine(
-            buffer, poses.last(), sampleIndex - 1, previousY, 0.0F, sampleIndex, currentY, 0.0F,
-            1.0F, this.getSampleColor(previousY, sampleIndex - 1), this.getSampleColor(currentY, sampleIndex)
-         );
+      try {
+         for (int sampleIndex = 1; sampleIndex < this.speedSamples.size(); sampleIndex++) {
+            float previousY = this.getSampleY(this.speedSamples.get(sampleIndex - 1));
+            float currentY = this.getSampleY(this.speedSamples.get(sampleIndex));
+            VertexGeometry.appendLine(
+               buffer, poses.last(), sampleIndex - 1, previousY, 0.0F, sampleIndex, currentY, 0.0F,
+               1.0F, this.getSampleColor(previousY, sampleIndex - 1), this.getSampleColor(currentY, sampleIndex)
+            );
+         }
+         MeshDrawContext.setRenderType(ClientRenderTypes.worldLines());
+         buffer.draw();
+      } finally {
+         if (buffer.isBuilding()) {
+            // A throwing sample draw must not leave the shared buffer open:
+            // its abandoned vertices would corrupt the next frame's mesh.
+            buffer.abort();
+         }
       }
-      MeshDrawContext.setRenderType(ClientRenderTypes.worldLines());
-      buffer.draw();
    }
 
    private float getSampleY(double sample) {

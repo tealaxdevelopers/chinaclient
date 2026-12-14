@@ -106,7 +106,10 @@ public class SearchModule extends Module {
    private final Set<BlockPos> knownBlockPositions;
    private final ElapsedTimer soundTimer;
    private final ChunkScanner chunkScanner;
-   private boolean alertPending;
+   // Written by the chunk scanner worker and read on the client thread; a
+   // plain boolean could keep the alert invisible until some unrelated
+   // synchronization published it.
+   private volatile boolean alertPending;
    private int minimumBuildHeight;
    private int maximumBuildHeight;
 

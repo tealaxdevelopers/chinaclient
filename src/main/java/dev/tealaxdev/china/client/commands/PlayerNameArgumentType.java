@@ -34,7 +34,12 @@ public class PlayerNameArgumentType implements ClientAccess, ReifiedArgumentType
 
    @Override
    public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
-      ClientPacketListener connection = ClientAccess.mc().player.connection;
+      // Suggestions can run off the client thread while the world is being
+      // left, when player/connection are already null.
+      ClientPacketListener connection = ClientAccess.mc().player == null ? null : ClientAccess.mc().player.connection;
+      if (connection == null) {
+         return builder.buildFuture();
+      }
       Stream<String> names = connection.getOnlinePlayers().stream().map(playerInfo -> {
          GameProfile profile = playerInfo.getProfile();
          return profile.name();

@@ -42,6 +42,9 @@ public class StrafeSpeedHandler extends SpeedModeHandler {
          } else {
             ClientContext.tickRateController.releaseMultiplier(this.speedModule);
          }
+      } else {
+         // Turning UseTimer off must drop a request left from an earlier tick.
+         ClientContext.tickRateController.releaseMultiplier(this.speedModule);
       }
       float speedMultiplier = !this.speedModule.explosionBoostTimer.hasElapsed(1000L)
          && this.speedModule.boostSetting.getValue() ? 1.2F : 1.0F;

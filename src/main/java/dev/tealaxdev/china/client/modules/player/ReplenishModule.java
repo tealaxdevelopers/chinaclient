@@ -39,6 +39,7 @@ import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.ContainerInput;
 //#endif
 import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -82,7 +83,12 @@ public class ReplenishModule extends Module {
    }
 
    private boolean replenishStack(int hotbarSlot) {
-      Inventory inventory = ClientAccess.mc().player.getInventory();
+      LocalPlayer player = ClientAccess.mc().player;
+      // Menu slot indices below (hotbar 36-44, crafting 1-4) are only valid
+      // for the player inventory menu; another open menu numbers its slots
+      // differently and a click would hit the wrong item.
+      if (player == null || player.containerMenu != player.inventoryMenu) return false;
+      Inventory inventory = player.getInventory();
       ItemStack target = inventory.getItem(hotbarSlot);
       if (!ListFilterMode.matches(this.selectionSetting.getValue(), target.getItem(),
             this.itemsSetting.getValue()) || target.isEmpty() || !target.isStackable()) return false;
@@ -99,11 +105,11 @@ public class ReplenishModule extends Module {
       }
       XCarryModule xc = getXCarryModule();
       if (xc != null && xc.isToggled() && !(ClientAccess.mc().screen instanceof InventoryScreen)) {
-         CraftingContainer crafting = ClientAccess.mc().player.inventoryMenu.getCraftSlots();
+         CraftingContainer crafting = player.inventoryMenu.getCraftSlots();
          for (int slot = 0; slot < 4; slot++) {
             ItemStack candidate = crafting.getItem(slot);
             if (!candidate.isEmpty() && ItemStack.isSameItemSameComponents(candidate, target) && candidate.getCount() > source.getCount()) {
-               sourceSlot = slot + 1;
+               sourceSlot = InventoryMenu.CRAFT_SLOT_START + slot;
                source = candidate;
             }
          }
@@ -206,6 +212,8 @@ public class ReplenishModule extends Module {
    }
 
    private boolean restoreMissingItem(Item item, int hotbarSlot) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || player.containerMenu != player.inventoryMenu) return false;
       ListFilterMode selectionMode = this.selectionSetting.getValue();
       Collection selectedItemValues = this.itemsSetting.getValue();
       if (!ListFilterMode.matches(selectionMode, item, selectedItemValues)) {

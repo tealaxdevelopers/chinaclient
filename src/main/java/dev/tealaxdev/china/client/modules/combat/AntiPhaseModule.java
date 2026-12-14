@@ -72,7 +72,10 @@ public class AntiPhaseModule extends Module {
    protected final Setting<Boolean> fadeSetting;
    protected final Setting<Float> fadeTimeSetting;
    private final ElapsedTimer placementTimer;
-   private AntiPhaseModule.PendingSwap pendingSwap;
+   // Every swap done during one cycle is undone in reverse order: a second
+   // placement in the same tick used to overwrite the first pending swap and
+   // left the player on the material slot.
+   private final java.util.Deque<AntiPhaseModule.PendingSwap> pendingSwaps = new java.util.ArrayDeque<>();
    private boolean useBanner;
 
    protected AntiPhasePlacementPlanner selectPlacementPlanner() {
@@ -197,14 +200,14 @@ public class AntiPhaseModule extends Module {
 
       if (hotbarSlot != -1) {
          InventoryUtils.selectHotbarSlot(hotbarSlot);
-         this.pendingSwap = new AntiPhaseModule.PendingSwap(
+         this.pendingSwaps.addLast(new AntiPhaseModule.PendingSwap(
             previousSlot, false
-         );
+         ));
       } else {
          InventoryUtils.swapIntoSelectedSlot(inventorySlot);
-         this.pendingSwap = new AntiPhaseModule.PendingSwap(
+         this.pendingSwaps.addLast(new AntiPhaseModule.PendingSwap(
             inventorySlot, true
-         );
+         ));
       }
 
       BlockHitResult hit = new BlockHitResult(
@@ -296,6 +299,23 @@ public class AntiPhaseModule extends Module {
       return false;
    }
 
+   @Override
+   public void onDisable() {
+      if (this.isWorldUnavailable()) {
+         this.pendingSwaps.clear();
+         return;
+      }
+      // An interrupted cycle can leave swaps applied; undo them in reverse.
+      AntiPhaseModule.PendingSwap pendingSwap;
+      while ((pendingSwap = this.pendingSwaps.pollLast()) != null) {
+         if (pendingSwap.inventorySwap) {
+            InventoryUtils.swapIntoSelectedSlot(pendingSwap.slot);
+         } else {
+            InventoryUtils.selectHotbarSlotForPlacement(pendingSwap.slot);
+         }
+      }
+   }
+
    @EventHandler
    private void onPlayerUpdate(RotationRequestEvent event) {
       ElapsedTimer placementTimerSnapshot = this.placementTimer;
@@ -303,7 +323,8 @@ public class AntiPhaseModule extends Module {
       long delayMillisSnapshot = (this.delaySetting.getValue()).intValue();
 
       if (placementTimerSnapshot.hasElapsedAndReset(delayMillisSnapshot)) {
-         if (!multiTask.shouldPauseModule(this)) {
+         MultiTaskModule multiTaskSnapshot = getMultiTask();
+         if (multiTaskSnapshot == null || !multiTaskSnapshot.shouldPauseModule(this)) {
             int placedCount = 0;
 
             List<AbstractClientPlayer> levelPlayers = ClientAccess.mc().level.players();
@@ -345,14 +366,13 @@ public class AntiPhaseModule extends Module {
                }
             }
 
-            if (this.pendingSwap != null) {
-               if (this.pendingSwap.inventorySwap) {
-                  InventoryUtils.swapIntoSelectedSlot(this.pendingSwap.slot);
+            AntiPhaseModule.PendingSwap pendingSwap;
+            while ((pendingSwap = this.pendingSwaps.pollLast()) != null) {
+               if (pendingSwap.inventorySwap) {
+                  InventoryUtils.swapIntoSelectedSlot(pendingSwap.slot);
                } else {
-                  InventoryUtils.selectHotbarSlotForPlacement(this.pendingSwap.slot);
+                  InventoryUtils.selectHotbarSlotForPlacement(pendingSwap.slot);
                }
-
-               this.pendingSwap = null;
             }
 
             return;
@@ -388,7 +408,6 @@ public class AntiPhaseModule extends Module {
       this.fadeSetting = this.add(new BooleanSetting("Fade", true).dependsOn(this.renderSetting));
       this.fadeTimeSetting = this.add(new NumberSetting<>("FadeTime", 1.0F, 0.1F, 1.0F).withUnit("s").dependsOn(this.renderSetting, this.fadeSetting));
       this.placementTimer = new ElapsedTimer();
-      this.pendingSwap = null;
       FeatureBoxRenderer rendererSnapshot = ClientContext.featureBoxRenderer;
       FeatureBoxRenderer.RenderConfiguration renderConfiguration = new FeatureBoxRenderer.RenderConfiguration(
          this, this.fillSetting, this.outlineSetting, this.lineWidthSetting, this.fadeTimeSetting,

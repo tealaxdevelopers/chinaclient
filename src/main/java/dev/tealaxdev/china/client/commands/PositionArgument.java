@@ -32,6 +32,11 @@ public class PositionArgument implements ArgumentType {
    public Vec3 parse(StringReader reader) throws CommandSyntaxException {
       int start = reader.getCursor();
       LocalPlayer player = Minecraft.getInstance().player;
+      if (player == null) {
+         // Suggestions and command parsing can run while the world is being
+         // left; report a command error instead of an NPE.
+         throw Vec3Argument.ERROR_NOT_COMPLETE.createWithContext(reader);
+      }
       if (reader.canRead() && reader.peek() == '^') {
          double left = readLocal(reader);
          readSeparator(reader, start);

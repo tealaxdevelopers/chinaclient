@@ -87,7 +87,10 @@ public class Waypoint implements NamedEntry {
       this.dimension = dimension;
       this.server = server;
       this.name = name;
-      this.cachedPosition = new Vec3(x, y, z);
+      // Cache the rounded values that are persisted, not the raw arguments:
+      // otherwise the immediate position differed from the one restored
+      // after a config reload and aim/click targets drifted by up to 0.05m.
+      this.cachedPosition = new Vec3(this.x, this.y, this.z);
       this.toggled = true;
    }
 

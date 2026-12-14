@@ -11,14 +11,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.phys.Vec3;
 
 public final class AngleCommand extends Command {
-   private static final RotationLockModule rotationLock;
+   private static RotationLockModule rotationLock;
 
    public AngleCommand() {
       super("angle");
    }
 
-   static {
-      rotationLock = ClientContext.getModule(RotationLockModule.class);
+   /**
+    * Resolved lazily: a static snapshot taken at class load could run before
+    * the module registry is populated and stay null forever.
+    */
+   private static RotationLockModule getRotationLock() {
+      if (rotationLock == null) {
+         rotationLock = ClientContext.getModule(RotationLockModule.class);
+      }
+      return rotationLock;
    }
 
    @Override
@@ -29,8 +36,13 @@ public final class AngleCommand extends Command {
       LiteralArgumentBuilder yawLockBuilder = Command.literal("yawlock");
       com.mojang.brigadier.Command<Object> yawLockAction = commandContext -> {
          Vec3 position = (Vec3)commandContext.getArgument("pos", Vec3.class);
+         RotationLockModule lock = getRotationLock();
+         if (lock == null) {
+            ChatUtils.printChat(Component.literal("Rotation lock module is not available."), -1);
+            return 0;
+         }
          float[] rotations = RotationManager.getRotationsToPosition(position);
-         rotationLock.yawValueSetting.setValue(rotations[0]);
+         lock.yawValueSetting.setValue(rotations[0]);
          return 1;
       };
       ArgumentBuilder yawLock = yawLockBuilder.executes(yawLockAction);

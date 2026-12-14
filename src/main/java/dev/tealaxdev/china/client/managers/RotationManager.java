@@ -647,12 +647,11 @@ public final class RotationManager implements ClientAccess {
 
    public static float[] getRotationsToPosition(Vec3 position) {
       LocalPlayer player = ClientAccess.mc().player;
-//#if MC_1_21_11
-//#else
+      // Guard runs on every version: the legacy branch had it, the 26.1.2 branch
+      // dereferenced a null player during disconnect/render transitions.
       if (player == null) {
          return new float[]{0.0F, 0.0F};
       }
-//#endif
       float partialTick = RenderUtils.getPartialTick();
 
       return calculateRotations(player.getEyePosition(partialTick), position);

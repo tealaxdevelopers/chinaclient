@@ -140,12 +140,38 @@ public class CustomShaderPass extends PreprocessedShaderPass implements Reloadab
          throw UncheckedExceptions.rethrow(failure);
       }
       String templateFragmentSource = fragmentSource;
-      fragmentSource = templateFragmentSource.replaceFirst(
-         "vec4\\s+mainImage\\s*\\(\\s*bool\\s+outline\\s*\\)\\s*\\{[\\s\\S]*?\\}",
-         java.util.regex.Matcher.quoteReplacement(customMainImage)
-      );
+      fragmentSource = replaceMainImage(templateFragmentSource, customMainImage);
 
       return CompiledShaderProgram.compile(vertexSource, fragmentSource);
+   }
+
+   private static final java.util.regex.Pattern MAIN_IMAGE_START = java.util.regex.Pattern.compile(
+      "vec4\\s+mainImage\\s*\\(\\s*bool\\s+outline\\s*\\)\\s*\\{"
+   );
+
+   /**
+    * Replaces the template's mainImage function with the user's source.
+    *
+    * <p>A lazy regex stops at the first closing brace, so a custom mainImage
+    * containing an if/for block was cut in the middle and the template's
+    * remaining body leaked into the compiled shader. Match the signature, then
+    * walk the braces to their matching close instead.
+    */
+   private static String replaceMainImage(String template, String replacement) {
+      java.util.regex.Matcher matcher = MAIN_IMAGE_START.matcher(template);
+      if (!matcher.find()) {
+         return template;
+      }
+      int depth = 0;
+      for (int index = matcher.end() - 1; index < template.length(); index++) {
+         char character = template.charAt(index);
+         if (character == '{') {
+            depth++;
+         } else if (character == '}' && --depth == 0) {
+            return template.substring(0, matcher.start()) + replacement + template.substring(index + 1);
+         }
+      }
+      return template;
    }
 
    public CustomShaderPass() {

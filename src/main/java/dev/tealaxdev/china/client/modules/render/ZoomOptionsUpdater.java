@@ -33,6 +33,10 @@ public class ZoomOptionsUpdater implements ClientAccess {
       if (fov >= this.zoomModule.baselineFov) {
          ZoomModule currentToggleModule = this.zoomModule;
          if (!currentToggleModule.isToggled()) {
+            // The scroll offset can push the computed FOV above the captured
+            // baseline; unsubscribing without restoring it would leave the
+            // user's FOV changed after Zoom is disabled.
+            GameOptionsOverrides.forceSetOptionValue(fovOption, this.zoomModule.baselineFov);
             EventBus bus = ClientAccess.eventBus;
             bus.unsubscribe(this);
             this.zoomModule.fovUpdateActive = false;

@@ -220,7 +220,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       GraphicsResourceAllocator allocator, DeltaTracker deltaTracker, boolean renderFlag, Camera camera,
       GameRenderer gameRenderer, Matrix4f inputMatrix1, Matrix4f inputMatrix2, CallbackInfo callback
    ) {
-      if (freecam.shouldHideHands() && this.savedHideGui != null) {
+      // Restore whenever a value was captured at HEAD; the freecam toggle may
+      // have changed mid-frame and must not strand hideGui = true.
+      if (this.savedHideGui != null) {
          ClientAccess.mc().options.hideGui = this.savedHideGui.getPlain();
          this.savedHideGui = null;
       }
@@ -556,7 +558,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       Matrix4f inputMatrix1, Matrix4f inputMatrix2, GpuBufferSlice inputBuffer, Vector4f inputColor,
       boolean renderFlag2, CallbackInfo callback
    ) {
-      if (freecam.shouldHideHands() && this.savedHideGui != null) {
+      // Restore whenever a value was captured at HEAD; the freecam toggle may
+      // have changed mid-frame and must not strand hideGui = true.
+      if (this.savedHideGui != null) {
          ClientAccess.mc().options.hideGui = this.savedHideGui.getPlain();
          this.savedHideGui = null;
       }
@@ -1298,14 +1302,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#endif
       CallbackInfo callback
    ) {
-//#if MC_1_21_11
-      if (freecam.shouldHideHands()
-//#else
-      FreecamModule freecam = getFreecam();
-      if (freecam != null
-         && freecam.shouldHideHands()
-//#endif
-         && this.savedHideGui != null) {
+      // Restore whenever a value was captured at HEAD; the freecam toggle may
+      // have changed mid-frame and must not strand hideGui = true.
+      if (this.savedHideGui != null) {
          ClientAccess.mc().options.hideGui = this.savedHideGui
             .getPlain();
          this.savedHideGui = null;

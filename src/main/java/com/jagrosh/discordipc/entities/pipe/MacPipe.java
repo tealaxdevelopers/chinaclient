@@ -33,7 +33,11 @@ public class MacPipe extends UnixPipe {
          FileWriter writer = new FileWriter(path);
 
          try {
-            writer.write("{\"command\": \"" + command + "\"}");
+            // Escape through Gson: a command path containing a quote or a
+            // backslash used to produce an invalid registration JSON file.
+            com.google.gson.JsonObject registration = new com.google.gson.JsonObject();
+            registration.addProperty("command", command);
+            writer.write(registration.toString());
          } catch (Throwable failure) {
             try {
                writer.close();
@@ -46,7 +50,7 @@ public class MacPipe extends UnixPipe {
 
          writer.close();
       } catch (Exception failure) {
-         throw new RuntimeException("Failed to write game info into '" + path + "'");
+         throw new RuntimeException("Failed to write game info into '" + path + "'", failure);
       }
    }
 

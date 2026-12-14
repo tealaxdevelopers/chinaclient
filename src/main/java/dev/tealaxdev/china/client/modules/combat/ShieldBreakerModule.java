@@ -66,9 +66,13 @@ public class ShieldBreakerModule extends Module {
 
       int previousSlot = player.getInventory().getSelectedSlot();
       InventoryUtils.swapTo(axeSlot);
-      ClientAccess.mc().gameMode.attack(player, target);
-      player.swing(InteractionHand.MAIN_HAND);
-      InventoryUtils.swapBack(previousSlot, axeSlot);
+      try {
+         ClientAccess.mc().gameMode.attack(player, target);
+         player.swing(InteractionHand.MAIN_HAND);
+      } finally {
+         // Never leave the axe selected when the attack throws.
+         InventoryUtils.swapBack(previousSlot, axeSlot);
+      }
       this.attackTimer.reset();
    }
 

@@ -7,8 +7,11 @@ import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.exploit.XCarryModule;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 
+import java.util.OptionalInt;
 import java.util.Set;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.NonNullList;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -70,16 +73,27 @@ public enum OffhandItemChoice implements ClientAccess, NamedEntry {
 
    public int findContainerSlot(boolean useCrapple) {
       Item itemToFind = this.getItem(useCrapple);
-      if (itemToFind == null || ClientAccess.mc().player == null) return -1;
+      LocalPlayer player = ClientAccess.mc().player;
+      if (itemToFind == null || player == null) return -1;
 
-      if (ClientAccess.mc().player.getOffhandItem().is(itemToFind)) return -1;
-      if (ClientAccess.mc().player.containerMenu != ClientAccess.mc().player.inventoryMenu) {
-         NonNullList<Slot> containerSlots = ClientAccess.mc().player.containerMenu.slots;
+      if (player.getOffhandItem().is(itemToFind)) return -1;
+      AbstractContainerMenu menu = player.containerMenu;
+      if (menu != player.inventoryMenu) {
+         NonNullList<Slot> containerSlots = menu.slots;
          for (Slot slot : containerSlots) {
             ItemStack slotStack = slot.getItem();
             if (slotStack.is(itemToFind)) return slot.index;
          }
+         // Fall back to the player inventory, translated into the open menu:
+         // inventory-menu indices (hotbar 36-44) would click unrelated slots.
+         int inventorySlot = InventoryUtils.findInventorySlot(stack -> stack.is(itemToFind), false);
+         if (inventorySlot == -1) return -1;
+         OptionalInt menuSlot = menu.findSlot(player.getInventory(), inventorySlot);
+         return menuSlot.isPresent() ? menuSlot.getAsInt() : -1;
       }
+      // Crafting storage only exists in the player inventory menu; searching
+      // it while another container is open would return slot ids that belong
+      // to that container instead.
       XCarryModule xc = getXCarry();
       boolean includeXCarry = xc != null && xc.isToggled();
       return InventoryUtils.findMenuSlot(itemToFind, includeXCarry);

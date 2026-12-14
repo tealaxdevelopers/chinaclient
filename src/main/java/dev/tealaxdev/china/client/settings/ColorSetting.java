@@ -151,7 +151,9 @@ public final class ColorSetting extends Setting<Color> {
       if (color == null) {
          return null;
       }
-      if (this.synced && colorsModule != null) {
+      // isSynced() (not the raw field): the theme color setting must never read
+      // itself through the synced branch below, or getValue() recurses forever.
+      if (this.isSynced() && colorsModule != null) {
          Setting<Color> themeSetting = colorsModule.themeColorSetting;
          Color themeColor = themeSetting != null ? themeSetting.getValue() : null;
          if (themeColor != null) {

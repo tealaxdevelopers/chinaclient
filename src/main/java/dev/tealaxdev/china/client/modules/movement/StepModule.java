@@ -124,6 +124,10 @@ public class StepModule extends Module {
       }
 
       if (offsets.isEmpty()) {
+         // No offsets means no step was really applied this tick; the timer
+         // requested above must not survive until the module is toggled.
+         TickRateController timer = ClientContext.tickRateController;
+         timer.releaseMultiplier(this);
          return;
       }
       for (Double offset : offsets) {

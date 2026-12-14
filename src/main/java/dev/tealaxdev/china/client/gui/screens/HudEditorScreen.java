@@ -730,10 +730,12 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
          this.snapWidget(graphics, poseStack, widget, size);
       }
 
-      float labelOpacity = this.hoverLabelOpacity
-         .updateAndGet();
+      // Target first, then sample: updating before the target makes the label
+      // appear one frame late with alpha 0 and fade out with a stale opacity.
       this.hoverLabelOpacity
          .setTarget(hoverLabel.isVisible());
+      float labelOpacity = this.hoverLabelOpacity
+         .updateAndGet();
       if (hoverLabel.isVisible()
          || labelOpacity > 0.1D) {
          FontRenderer.INSTANCE

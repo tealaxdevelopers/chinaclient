@@ -71,10 +71,13 @@ public class AutoBowReleaseModule extends Module {
          return;
       }
 
+      // Capture the hand before releasing: releaseUsingItem clears the use
+      // state, so getUsedItemHand() afterwards falls back to MAIN_HAND and an
+      // off-hand bow would be re-used from the wrong hand.
+      InteractionHand usedHand = ClientAccess.mc().player.getUsedItemHand();
       ClientAccess.mc().gameMode.releaseUsingItem(ClientAccess.mc().player);
       KeyMapping useKey = ClientAccess.mc().options.keyUse;
       if (useKey.isDown()) {
-         InteractionHand usedHand = ClientAccess.mc().player.getUsedItemHand();
          PacketSender.sendUseItem(usedHand);
          InteractionHand swingHand = InteractionHand.MAIN_HAND;
          PacketSender.sendSwing(swingHand);

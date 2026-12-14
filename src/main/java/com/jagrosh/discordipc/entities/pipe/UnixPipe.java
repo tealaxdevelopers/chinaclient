@@ -127,7 +127,9 @@ public class UnixPipe extends Pipe {
          ProcessBuilder process = new ProcessBuilder(mimeCommand.split(" "));
          process.environment();
          int exitCode = process.start().waitFor();
-         if (exitCode < 0) {
+         // waitFor() reports the process exit status: 0 is success, any
+         // non-zero value is a failure (it is never negative on Unix).
+         if (exitCode != 0) {
             throw new Exception("xdg-mime returned " + exitCode);
          }
       } catch (Exception failure) {

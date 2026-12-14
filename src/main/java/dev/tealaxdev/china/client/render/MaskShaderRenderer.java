@@ -85,7 +85,7 @@ public final class MaskShaderRenderer implements ClientAccess {
          } finally {
             GuiDeferredDraws.endMaskCapture(
                () -> executeMaskCaptureSetup(null, Color.WHITE),
-               MaskShaderRenderer::renderBlurEffect,
+               () -> renderBlurEffect(width),
                beforeGui
             );
          }
@@ -112,7 +112,11 @@ public final class MaskShaderRenderer implements ClientAccess {
       );
    }
 
-   private static void renderBlurEffect() {
+   private static void renderBlurEffect(float width) {
+      // The queued effect runs after the whole extract phase; another blur
+      // caller may have overwritten the shared blurWidth by then. Re-apply the
+      // width captured with this mask so each queued blur keeps its own.
+      blurWidth = width;
       ClientContext.shaderRegistry
          .render("blur_mask", () -> {});
    }

@@ -65,10 +65,17 @@ public final class TooltipComponentCapture {
    public static List captureComponents(
       GuiGraphics graphics, List text, Optional tooltipComponent
    ) {
+      // Stale components from an earlier tooltip must not leak into this one,
+      // and captureEnabled must be restored even if the call throws - a stuck
+      // true flag would make the mixin swallow every later vanilla tooltip.
+      capturedComponents = null;
       captureEnabled = true;
-      Font font = ClientAccess.mc().font;
-      graphics.setTooltipForNextFrame(font, text, tooltipComponent, 0, 0);
-      captureEnabled = false;
+      try {
+         Font font = ClientAccess.mc().font;
+         graphics.setTooltipForNextFrame(font, text, tooltipComponent, 0, 0);
+      } finally {
+         captureEnabled = false;
+      }
       return capturedComponents == null
          ? new ArrayList()
          : new ArrayList(capturedComponents);

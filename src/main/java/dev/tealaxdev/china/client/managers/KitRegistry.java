@@ -78,8 +78,11 @@ public final class KitRegistry extends dev.tealaxdev.china.client.managers.Regis
       // entries resolved from the earlier load instead of keeping stale item ids.
       this.entries.clear();
       JsonObject root = json.getAsJsonObject();
-      if (root.has("current")) {
-         this.setCurrentKitName(root.get("current").getAsString());
+      JsonElement currentElement = root.get("current");
+      // A kit may itself be named "current": toJson() then stores an array under
+      // that key and getAsString() would throw, aborting the whole kits load.
+      if (currentElement != null && currentElement.isJsonPrimitive()) {
+         this.setCurrentKitName(currentElement.getAsString());
       }
 
       Iterator kitEntries = root.entrySet().iterator();

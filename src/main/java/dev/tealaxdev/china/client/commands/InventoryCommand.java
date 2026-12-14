@@ -26,28 +26,16 @@ import net.minecraft.world.inventory.ContainerInput;
 public class InventoryCommand extends Command {
 
    private int openInventory(CommandContext context) {
-//#if MC_1_21_11
-//#else
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return 0;
       }
-//#endif
       MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
-//#if MC_1_21_11
-      if (gameMode.isServerControlledInventory()) {
-         LocalPlayer player = ClientAccess.mc().player;
-//#else
       if (gameMode != null && gameMode.isServerControlledInventory()) {
-//#endif
          player.sendOpenInventory();
          return 1;
       } else {
-//#if MC_1_21_11
-         InventoryScreen inventoryScreen = new InventoryScreen(ClientAccess.mc().player);
-//#else
          InventoryScreen inventoryScreen = new InventoryScreen(player);
-//#endif
          this.scheduleScreenChange(inventoryScreen);
          return 1;
       }

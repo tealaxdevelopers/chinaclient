@@ -357,6 +357,9 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (targetSlotStack.has(targetFoodComponent) && !this.tickAllowsSwap) return;
 
       this.beginInventorySwap();
+      boolean swapApplied;
+      // A throw between begin/end used to leave click batching enabled forever.
+      try {
 //#if MC_1_21_11
       if (!carriedStackBeforeSwap.isEmpty()) {
          if (!InventoryUtils.isInventoryFull()) {
@@ -383,7 +386,6 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
          ItemStack carriedStackForDirectSwap = InventoryUtils.getCarriedStack();
          useDirectSwap = carriedStackForDirectSwap.isEmpty();
       }
-      boolean swapApplied;
       if (useDirectSwap) {
          this.previousSwapSlot = chosenContainerSlot;
          MultiPlayerGameMode swapGameMode = ClientAccess.mc().gameMode;
@@ -407,12 +409,14 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
             this.previousSwapSlot = chosenContainerSlot;
          }
       }
+      } finally {
+         this.endInventorySwap();
+      }
       this.previousMenuClass = menuClass;
 
       if (swapApplied) {
          RECENT_SWAP_TIMER.reset();
       }
-      this.endInventorySwap();
       KeyMapping useKey = ClientAccess.mc().options.keyUse;
       if (swapApplied && KeyUtils.isPhysicallyDown(useKey)) {
          DataComponentType swapFoodComponent = DataComponents.FOOD;

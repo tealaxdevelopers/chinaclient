@@ -39,6 +39,9 @@ public class InventoryTweaksModule extends Module {
    private final Setting<Boolean> spamSetting;
    public final Setting<Boolean> fastArmorSetting;
    public final Setting<Boolean> bundleTweaksSetting;
+   // MultiPlayerGameModeInteractionMixin reads this field by name to gate the
+   // Shift + right click quick-move into the crafting storage slots. Keep the
+   // field name and type in sync with that mixin.
    public final Setting<Boolean> xCarryTweaksSetting;
    private final Setting<Boolean> noOffhandSwapSetting;
    private int lastQuickMovedSlotId = -1;

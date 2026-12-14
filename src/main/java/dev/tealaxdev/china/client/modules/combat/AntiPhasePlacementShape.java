@@ -12,7 +12,7 @@ public record AntiPhasePlacementShape(
    public static AntiPhasePlacementShape fromShape(
       Direction facing, VoxelShape shape
    ) {
-      return new AntiPhasePlacementShape(facing, shape.bounds());
+      return new AntiPhasePlacementShape(facing.getOpposite(), shape.bounds());
    }
 
 }

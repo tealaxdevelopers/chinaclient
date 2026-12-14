@@ -58,7 +58,11 @@ public class NoRotateModule extends Module {
       }
 
       ClientLevel collisionLevel = ClientAccess.mc().level;
-      BlockPos collisionPosition = BlockPos.ZERO;
+      // The shape must be resolved at the block the player is actually in;
+      // BlockPos.ZERO returned the default shape for position-dependent
+      // blocks (chests, fences, walls) and could hide that the player is
+      // standing inside one.
+      BlockPos collisionPosition = blockPosition;
       VoxelShape collisionShape = blockState.getCollisionShape(collisionLevel, collisionPosition);
       if (collisionShape.isEmpty()) {
          return false;

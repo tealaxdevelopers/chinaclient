@@ -153,12 +153,20 @@ public class SpeedMineModule extends Module {
    private final ElapsedTimer stalledBreakTimer;
    private static final AtomicBoolean swapPending = new AtomicBoolean();
    private static final AtomicBoolean restartPending = new AtomicBoolean();
+   // The server finishes a primed extra break on its own, so the estimate can
+   // sit at 1.0 while the block update is still on its way. Give up only when
+   // the estimate stops moving for this many ticks.
+   private static final int EXTRA_BREAK_STALL_LIMIT_TICKS = 100;
    protected float miningProgress;
    private boolean waitingForRebreak;
    private float silentSwapProgress;
    private int bestToolSlot;
    private int previousSelectedSlot;
    private ExtraBreakTarget extraBreakTarget;
+   private int extraBreakTicks;
+   private int extraBreakStallTicks;
+   private float extraBreakLastProgress;
+   private boolean extraBreakFinished;
    protected BlockPos miningPos;
    protected BlockPos lastMiningPos;
    public volatile boolean crystalAttackPending;
@@ -502,7 +510,8 @@ public class SpeedMineModule extends Module {
       owner.silentSwapProgress = owner.miningProgress = 0.0F;
       owner.bestToolSlot = -1;
       owner.pendingBreakPositions.clear();
-      owner.extraBreakTarget = null;
+      // The extra break is a second block the server is still finishing; it
+      // must outlive the primary target, which is reset on every retarget.
       owner.waitingForRebreak = false;
 
       owner.retargetTimer.reset();
@@ -527,6 +536,7 @@ public class SpeedMineModule extends Module {
    @Override
    public void onEnable() {
       reset(this);
+      this.clearExtraBreakTarget();
       this.lastMiningPos = null;
       swapPending.set(false);
       // The scheduled task that clears this flag is dropped on disconnect.
@@ -541,7 +551,7 @@ public class SpeedMineModule extends Module {
       // after a disable made them treat a stale block as actively mined.
       reset(this);
       this.lastMiningPos = null;
-      this.extraBreakTarget = null;
+      this.clearExtraBreakTarget();
       this.pendingBreakPositions.clear();
       this.renderQueue.clear();
       swapPending.set(false);
@@ -581,37 +591,69 @@ public class SpeedMineModule extends Module {
    }
 
    private void updateExtraBreakProgress(float progressScale) {
-      if (this.extraBreakTarget != null) {
-         BlockPos extraPosition = this.extraBreakTarget.getPosition();
-         BlockState extraState = ClientAccess.mc().level.getBlockState(extraPosition);
-         int extraToolSlot = InventoryUtils.findBestToolSlot(
-            extraPosition, this.alternativeSetting.getValue() && !RotationManager.is2b2tMode());
-         if (extraToolSlot < 0) {
-            return;
-         }
-         ItemStack extraTool = ClientAccess.mc().player.getInventory().getItem(extraToolSlot);
-         boolean extraOnGround = ClientAccess.mc().player.onGround();
-         double extraProgress = WorldUtils.getBreakProgress(
-               extraTool, extraState, extraOnGround
-            )
-            * progressScale;
-         ExtraBreakTarget extraTarget = this.extraBreakTarget;
-         float extraProgressFloat = (float)extraProgress;
-
-         extraTarget.addProgress(extraProgressFloat);
-         if (!(extraPosition.equals(this.miningPos))) {
-            SpeedMineRenderQueue extraRenderQueue = this.renderQueue;
-
-            float extraRenderProgress = this.extraBreakTarget.getClampedProgress();
-            extraRenderQueue.setProgress(extraPosition, extraRenderProgress);
-         }
-
-         if (ClientAccess.mc().level.isEmptyBlock(extraPosition)) {
-            this.extraBreakTarget = null;
-
-            this.extraBreakTimer.reset();
-         }
+      if (this.extraBreakTarget == null) {
+         return;
       }
+      BlockPos extraPosition = this.extraBreakTarget.getPosition();
+      ClientLevel extraLevel = ClientAccess.mc().level;
+      LocalPlayer extraPlayer = ClientAccess.mc().player;
+      if (extraLevel == null || extraPlayer == null
+         || !this.extraBreakSetting.getValue()
+         || extraLevel.isEmptyBlock(extraPosition)
+         || !this.isBlockAllowed(extraPosition)
+         || !this.isInMiningRange(extraPosition)) {
+         this.clearExtraBreakTarget();
+         return;
+      }
+
+      this.extraBreakTicks++;
+      BlockState extraState = extraLevel.getBlockState(extraPosition);
+      // Mirror the server's delayed-destroy estimate. It does not sum per-tick
+      // deltas: every tick it recomputes progress * (ticks since START + 1)
+      // with the item actually held, so a tool change moves the estimate too.
+      double extraDelta = WorldUtils.getBreakProgress(
+            extraPlayer.getMainHandItem(), extraState, extraPlayer.onGround())
+         * progressScale;
+      float extraProgress = Mth.clamp(
+         (float)(extraDelta * (this.extraBreakTicks + 1)), 0.0F, 1.0F);
+      this.extraBreakTarget.setProgress(extraProgress);
+      if (!extraPosition.equals(this.miningPos)) {
+         this.renderQueue.setProgress(extraPosition, extraProgress);
+      }
+
+      if (extraProgress > this.extraBreakLastProgress) {
+         this.extraBreakLastProgress = extraProgress;
+         this.extraBreakStallTicks = 0;
+      } else if (++this.extraBreakStallTicks > EXTRA_BREAK_STALL_LIMIT_TICKS) {
+         this.clearExtraBreakTarget();
+      }
+   }
+
+   private void clearExtraBreakTarget() {
+      this.extraBreakTarget = null;
+      this.extraBreakTicks = 0;
+      this.extraBreakStallTicks = 0;
+      this.extraBreakLastProgress = 0.0F;
+      this.extraBreakFinished = false;
+      this.extraBreakTimer.reset();
+   }
+
+   private void finishExtraBreak() {
+      BlockPos extraPosition = this.extraBreakTarget.getPosition();
+      if (!WorldUtils.canMineBlock(extraPosition)) {
+         this.clearExtraBreakTarget();
+         return;
+      }
+      Direction extraFace = selectDestroyFace(extraPosition);
+      this.extraBreakFinished = true;
+      ClientContext.swingManager.swing(InteractionHand.MAIN_HAND, SwingAction.MINING, true);
+      // The STOP is a shortcut: the server would finish the block on its own,
+      // and it only lands when this block is still the active destroy target.
+      PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, extraPosition, extraFace);
+      this.recordBreakAttempt(extraPosition);
+      this.playBreakEffects(extraPosition);
+      ClientContext.worldStateManager.markExtraBreak(extraPosition);
+      autoMineModule.miningTracker.rememberPosition(extraPosition);
    }
 
    private void updateMiningProgress(float progressScale) {
@@ -791,7 +833,7 @@ public class SpeedMineModule extends Module {
    private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
       reset(this);
       this.lastMiningPos = null;
-      this.extraBreakTarget = null;
+      this.clearExtraBreakTarget();
       // TaskScheduler drops the queued restart task on disconnect, so the
       // pending flag would otherwise stay set and block mining next session.
       restartPending.set(false);
@@ -804,7 +846,7 @@ public class SpeedMineModule extends Module {
       if (event.getPacket() instanceof ClientboundRespawnPacket) {
          reset(this);
          this.lastMiningPos = null;
-         this.extraBreakTarget = null;
+         this.clearExtraBreakTarget();
       }
 
       this.rebreakTracker.handleBlockUpdates(event);
@@ -1095,38 +1137,36 @@ public class SpeedMineModule extends Module {
                   }
                }
 
-               // Extra break sends a start and stop now so its progress can be tracked separately.
-               if (this.extraBreakSetting.getValue() && !instantBreak.breaksInOneTick()) {
+               // Priming an extra break: START then an early STOP hands the
+               // block to the server's delayed destroy, which finishes it
+               // while the primary target moves on to another block. Only one
+               // delayed destroy exists per player, so never prime a second.
+               boolean primedExtraBreak = false;
+               if (this.extraBreakSetting.getValue()
+                  && !instantBreak.breaksInOneTick()
+                  && this.extraBreakTarget == null) {
                   BlockPos extraStartPosition = this.miningPos;
-                  Action extraStartAction = Action.START_DESTROY_BLOCK;
-                  PacketSender.sendPlayerAction(extraStartAction, extraStartPosition, destroyFace);
-                  BlockPos extraGrimPosition = this.miningPos;
-                  this.sendGrimStartPacket(extraGrimPosition, destroyFace);
-                  BlockPos extraStopPosition = this.miningPos;
-                  Action extraStopAction = Action.STOP_DESTROY_BLOCK;
-                  PacketSender.sendPlayerAction(extraStopAction, extraStopPosition, destroyFace);
+                  PacketSender.sendPlayerAction(Action.START_DESTROY_BLOCK, extraStartPosition, destroyFace);
+                  this.sendGrimStartPacket(extraStartPosition, destroyFace);
+                  PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, extraStartPosition, destroyFace);
                   timer = this.breakDelayTimer;
                   timer.reset();
-                  if (this.extraBreakTarget == null) {
-                     this.extraBreakTarget = new ExtraBreakTarget(this.miningPos);
-                  }
-               } else {
+                  this.extraBreakTarget = new ExtraBreakTarget(this.miningPos);
+                  this.extraBreakTicks = 0;
+                  this.extraBreakStallTicks = 0;
+                  this.extraBreakLastProgress = 0.0F;
+                  this.extraBreakFinished = false;
+                  primedExtraBreak = true;
+               }
+               if (!primedExtraBreak) {
                   BlockPos startPosition = this.miningPos;
-                  Action startAction = Action.START_DESTROY_BLOCK;
-                  PacketSender.sendPlayerAction(startAction, startPosition, destroyFace);
-                  BlockPos grimPosition = this.miningPos;
-                  this.sendGrimStartPacket(grimPosition, destroyFace);
-                  if (instantBreak.canInstantBreak()) {
-                     if (!instantBreak.breaksInOneTick()) {
-                        BlockPos stopPosition = this.miningPos;
-                        Action stopAction = Action.STOP_DESTROY_BLOCK;
-                        PacketSender.sendPlayerAction(
-                           stopAction, stopPosition, destroyFace
-                        );
-                        timer = this.breakDelayTimer;
-
-                        timer.reset();
-                     }
+                  PacketSender.sendPlayerAction(Action.START_DESTROY_BLOCK, startPosition, destroyFace);
+                  this.sendGrimStartPacket(startPosition, destroyFace);
+                  if (instantBreak.canInstantBreak() && !instantBreak.breaksInOneTick()) {
+                     BlockPos stopPosition = this.miningPos;
+                     PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, stopPosition, destroyFace);
+                     timer = this.breakDelayTimer;
+                     timer.reset();
                   }
                }
 
@@ -1146,7 +1186,10 @@ public class SpeedMineModule extends Module {
                   BlockPos attemptPosition = this.miningPos;
                   this.recordBreakAttempt(attemptPosition);
                   this.startDestroyRetryTimer.clear();
-                  this.extraBreakTarget = null;
+                  if (this.extraBreakTarget != null
+                     && this.extraBreakTarget.getPosition().equals(this.miningPos)) {
+                     this.clearExtraBreakTarget();
+                  }
                   if ((this.rebreakSetting.getValue()).isInstant() && hardness == 0.0F) {
                      this.waitingForRebreak = true;
                   }
@@ -1168,8 +1211,6 @@ public class SpeedMineModule extends Module {
 
    @EventHandler(priority = 100)
    private void onMiningTick(RotationRequestEvent event) {
-      boolean extraInventorySwap;
-      boolean canSwapTools;
       if ((this.waitingForRebreak)) {
          BlockPos rebreakPosition = this.miningPos;
 
@@ -1210,99 +1251,14 @@ public class SpeedMineModule extends Module {
          }
       }
 
-      float health = EntityUtils.getPlayerHealthWithAbsorption();
-      canSwapTools = true;
-      if (!(health > 4.0F)) {
-         ItemStack heldStack = ClientAccess.mc().player.getMainHandItem();
-         Item totem = Items.TOTEM_OF_UNDYING;
-         if (heldStack.is(totem)) {
-            canSwapTools = false;
-         }
-      }
-
-      if (this.extraBreakTarget != null) {
-         ExtraBreakTarget extraTarget = this.extraBreakTarget;
-
-         if (!(extraTarget.getPosition()
-                  .equals(this.miningPos))) {
-            if (this.extraBreakTarget.getClampedProgress() >= 1.0F) {
-               if (!(this.isMainHandMultitask())
-                  && canSwapTools) {
-                  swapPending.set(true);
-                  extraInventorySwap = false;
-                  if (this.alternativeSetting.getValue()) {
-                     if (!RotationManager.is2b2tMode()) {
-                        extraInventorySwap = true;
-                     }
-                  }
-
-                  boolean useExtraInventorySwap = extraInventorySwap;
-                  int extraPreviousSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
-
-                  currentMiningPosition = this.extraBreakTarget.getPosition();
-                  // Inventory slots are only usable through the swap path; the
-                  // select-packet path must stay inside the hotbar (0-8).
-                  boolean allowExtraInventoryTools = useExtraInventorySwap;
-                  int extraToolSlot = InventoryUtils.findBestToolSlot(
-                     currentMiningPosition, allowExtraInventoryTools);
-                  if (extraToolSlot < 0) {
-                     swapPending.set(false);
-                     return;
-                  }
-                  if (useExtraInventorySwap) {
-                     InventoryUtils.swapIntoSelectedSlot(extraToolSlot);
-                  } else {
-                     PacketSender.sendSelectedSlot(extraToolSlot);
-                  }
-
-                  SwingInteractionManager extraSwingManager = ClientContext.swingManager;
-                  InteractionHand extraSwingHand = InteractionHand.MAIN_HAND;
-                  SwingAction extraSwingAction = SwingAction.MINING;
-                  extraSwingManager.swing(
-                     extraSwingHand, extraSwingAction, true
-                  );
-
-                  BlockPos extraRotationPosition = this.extraBreakTarget.getPosition();
-
-                  this.rotateToBlock(extraRotationPosition);
-
-                  BlockPos extraAttemptPosition = this.extraBreakTarget.getPosition();
-                  this.recordBreakAttempt(extraAttemptPosition);
-
-                  BlockPos extraEffectPosition = this.extraBreakTarget.getPosition();
-
-                  this.playBreakEffects(extraEffectPosition);
-
-                  this.extraBreakTimer.reset();
-
-                  ClientContext.worldStateManager.markExtraBreak(this.extraBreakTarget.getPosition());
-                  AutoMineMiningTracker miningTracker = autoMineModule.miningTracker;
-
-                  BlockPos trackedExtraPosition = this.extraBreakTarget.getPosition();
-                  miningTracker.rememberPosition(trackedExtraPosition);
-                  this.extraBreakTarget = null;
-                  TaskScheduler extraSwapScheduler = ClientContext.taskScheduler;
-
-                  // Restore the same swap mechanism after the extra break has been sent.
-                  Runnable restoreExtraSlot = () -> {
-                     if (useExtraInventorySwap) {
-                        InventoryUtils.swapIntoSelectedSlot(extraToolSlot);
-                     } else {
-                        PacketSender.sendSelectedSlot(extraPreviousSlot);
-                        LocalPlayer player = ClientAccess.mc().player;
-                        if (player != null) {
-                           Inventory inventory = player.getInventory();
-                           inventory.setSelectedSlot(extraPreviousSlot);
-                        }
-                     }
-                     swapPending.set(false);
-                  };
-
-                  extraSwapScheduler.scheduleRotationTask(restoreExtraSlot, 2);
-                  return;
-               }
-            }
-         }
+      // The extra break runs in the background: the server owns its progress,
+      // so only react once the estimate says it is done and the primary target
+      // has moved on. The block update clears the target afterwards.
+      if (this.extraBreakTarget != null
+         && !this.extraBreakFinished
+         && !this.extraBreakTarget.getPosition().equals(this.miningPos)
+         && this.extraBreakTarget.getClampedProgress() >= 1.0F) {
+         this.finishExtraBreak();
       }
 
       boolean lastBreakWasShulker = this.extraBreakTracker.getLastBlock() instanceof ShulkerBoxBlock;
@@ -1540,6 +1496,12 @@ public class SpeedMineModule extends Module {
                   BlockPos unconfirmedPosition = this.miningPos;
 
                   unconfirmedWorldState.markUnconfirmedBreak(unconfirmedPosition);
+                  // The primary flow just handled this block; drop the extra
+                  // slot only when it points at the same block.
+                  if (this.extraBreakTarget != null
+                     && this.extraBreakTarget.getPosition().equals(unconfirmedPosition)) {
+                     this.clearExtraBreakTarget();
+                  }
                   if ((this.rebreakSetting.getValue()).isFast()) {
                      BlockPos abortPosition = this.miningPos;
                      Action abortAction = Action.ABORT_DESTROY_BLOCK;

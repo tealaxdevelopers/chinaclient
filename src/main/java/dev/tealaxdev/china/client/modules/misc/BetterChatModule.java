@@ -206,7 +206,9 @@ public class BetterChatModule extends Module {
    }
 
    private static boolean isNameLetter(char character) {
-      return character >= 'a' && character <= 'z' || character >= 'A' && character <= 'Z';
+      // Minecraft names are [A-Za-z0-9_]; treating digits/underscore as
+      // boundaries highlighted "Player" inside "Player_12" or "Player2".
+      return Character.isLetterOrDigit(character) || character == '_';
    }
 
    private record NameHighlight(String name, Color color) {}

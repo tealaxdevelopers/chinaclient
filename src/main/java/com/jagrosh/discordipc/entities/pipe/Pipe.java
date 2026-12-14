@@ -84,8 +84,20 @@ public abstract class Pipe {
                   break;
                }
 
+               Pipe previousCandidate = candidates[pipe.build.ordinal()];
                candidates[pipe.build.ordinal()] = pipe;
                candidates[DiscordBuild.ANY.ordinal()] = pipe;
+               // Overwriting a candidate of the same build loses the only
+               // reference to the old pipe; close it now or its handle leaks.
+               if (previousCandidate != null && previousCandidate != pipe) {
+                  try {
+                     previousCandidate.close();
+                  } catch (IOException closeFailure) {
+                     if (client.isDebugMode()) {
+                        client.getCurrentLogger(LOGGER).info(String.format("[DEBUG] Failed to close an open IPC pipe: %s", closeFailure));
+                     }
+                  }
+               }
                pipe.build = null;
                pipe = null;
             } else if (client.isDebugMode()) {
@@ -134,6 +146,20 @@ public abstract class Pipe {
          }
 
          if (pipe == null) {
+            // No preferred build matched: close the discovered candidates
+            // before abandoning the search or their pipe handles leak.
+            candidates[DiscordBuild.ANY.ordinal()] = null;
+            for (Pipe candidate : candidates) {
+               if (candidate != null) {
+                  try {
+                     candidate.close();
+                  } catch (IOException closeFailure) {
+                     if (client.isDebugMode()) {
+                        client.getCurrentLogger(LOGGER).info(String.format("[DEBUG] Failed to close an open IPC pipe: %s", closeFailure));
+                     }
+                  }
+               }
+            }
             throw new NoDiscordClientException();
          }
       }
@@ -206,8 +232,9 @@ public abstract class Pipe {
    }
 
    public void send(Packet.OpCode opcode, JsonObject json, Callback callback) {
+      String nonce = null;
       try {
-         String nonce = generateNonce();
+         nonce = generateNonce();
          json.addProperty("nonce", nonce);
          Packet packet = new Packet(opcode, json, this.ipcClient.getEncoding());
          if (callback != null && !callback.isEmpty()) {
@@ -229,6 +256,17 @@ public abstract class Pipe {
       } catch (IOException failure) {
          this.ipcClient.getCurrentLogger(LOGGER).error("Encountered an IOException while sending a packet and disconnected!");
          this.status = PipeStatus.DISCONNECTED;
+         // No reply can arrive on a dead pipe: complete the registered
+         // callback instead of leaving it pending until the next reconnect.
+         if (nonce != null && callback != null && !callback.isEmpty()) {
+            Callback pendingCallback;
+            synchronized (this.callbacks) {
+               pendingCallback = (Callback)this.callbacks.remove(nonce);
+            }
+            if (pendingCallback != null) {
+               pendingCallback.fail("IOException while sending packet: " + failure.getMessage());
+            }
+         }
       }
    }
 

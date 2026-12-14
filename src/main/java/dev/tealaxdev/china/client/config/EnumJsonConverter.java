@@ -60,15 +60,17 @@ public final class EnumJsonConverter<E extends Enum<E>> {
    }
 
    public E fromJson(JsonElement json) {
+      // A missing or non-primitive entry must fall through to the default
+      // instead of throwing on getAsString() while a config is loaded.
+      String jsonName = json != null && json.isJsonPrimitive() ? json.getAsString() : null;
       for (E candidate : this.enumClass.getEnumConstants()) {
          if (!(candidate instanceof NamedEntry namedCandidate)) {
             throw new IllegalArgumentException();
          }
 
          if (!ExperimentalFeatures.isEnumConstantHidden(candidate)) {
-            String jsonName = json.getAsString();
             String candidateName = namedCandidate.getName();
-            if (jsonName.equalsIgnoreCase(candidateName)) {
+            if (jsonName != null && jsonName.equalsIgnoreCase(candidateName)) {
                return candidate;
             }
          }

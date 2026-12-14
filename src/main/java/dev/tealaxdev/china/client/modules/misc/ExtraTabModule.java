@@ -23,7 +23,6 @@ import java.awt.Color;
 import java.util.Comparator;
 import net.minecraft.Optionull;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.scores.PlayerTeam;
@@ -80,10 +79,10 @@ public class ExtraTabModule extends Module {
       boolean openTarget = false;
       if (smoothEnabled) {
          KeyMapping tabKey = ClientAccess.mc().options.keyPlayerList;
-         if (tabKey.isDown()) {
-            Minecraft minecraft = ClientAccess.mc();
-            openTarget = !minecraft.isLocalServer();
-         }
+         // The vanilla tab list is cancelled below whenever Smooth is on, so
+         // gating the animation on a multiplayer server left singleplayer
+         // with no tab list at all.
+         openTarget = tabKey.isDown();
       }
 
       animationSnapshot.setTarget(openTarget, 200L);

@@ -415,7 +415,12 @@ public class MinesweeperGameComponent extends GridGameComponent {
    void openCell(int row, int column) {
       MinesweeperCell cell = this.board[row][column];
       if (cell.state == MinesweeperCellState.OPEN) {
-         this.openNeighbors(row, column);
+         // Chording is only safe when the flags around this number match its
+         // count; opening neighbors unconditionally loses the game on a plain
+         // second click.
+         if (this.countAdjacentFlags(row, column) == this.countAdjacentMines(row, column)) {
+            this.openNeighbors(row, column);
+         }
          return;
       }
       if (cell.state != MinesweeperCellState.COVERED) {
@@ -504,6 +509,28 @@ public class MinesweeperGameComponent extends GridGameComponent {
             }
          }
       }
+   }
+
+   private int countAdjacentFlags(int row, int column) {
+      int flagCount = 0;
+
+      for (int rowOffset = -1; rowOffset <= 1; rowOffset++) {
+         for (int columnOffset = -1; columnOffset <= 1; columnOffset++) {
+            if (rowOffset != 0 || columnOffset != 0) {
+               int neighborRow = row + rowOffset;
+               int neighborColumn = column + columnOffset;
+               if (neighborRow >= 0
+                  && neighborRow < this.gridRows - 1
+                  && neighborColumn >= 0
+                  && neighborColumn < this.gridColumns
+                  && this.board[neighborRow][neighborColumn].state == MinesweeperCellState.FLAGGED) {
+                  flagCount++;
+               }
+            }
+         }
+      }
+
+      return flagCount;
    }
 
    private int countAdjacentMines(int row, int column) {

@@ -186,6 +186,10 @@ public class TetrisGameComponent extends GridGameComponent {
 
    @Override
    public void keyPressed(int keyCode) {
+      // A key can arrive before the first render tick initialized the game.
+      if (this.currentPiece == null || this.board == null) {
+         return;
+      }
       switch (keyCode) {
          case 32:
             this.hardDrop();

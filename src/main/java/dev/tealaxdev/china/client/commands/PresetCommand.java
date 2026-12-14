@@ -276,11 +276,14 @@ public final class PresetCommand extends Command {
 
       String presetName = preset.getName();
 
-      if (presetManager.applyPreset(presetName)) {
+      boolean loaded = presetManager.applyPreset(presetName);
+      if (loaded) {
          configurationManager.getPresetUndoState().push(undoAction);
       }
 
-      String loadedMessage = "Preset " + String.valueOf(preset.getName()) + " has been loaded.";
+      String loadedMessage = loaded
+         ? "Preset " + String.valueOf(preset.getName()) + " has been loaded."
+         : "Preset " + String.valueOf(preset.getName()) + " could not be loaded.";
       MutableComponent loadedMessageComponent = Component.literal(loadedMessage);
 
       ChatUtils.printChat(loadedMessageComponent, ChatUtils.createSignature(-1));
