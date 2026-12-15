@@ -35,6 +35,7 @@ import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
 import dev.tealaxdev.china.client.settings.SettingLabelCondition;
 import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
+import dev.tealaxdev.china.client.utils.movement.WallsVelocityHandler;
 import dev.tealaxdev.china.client.utils.LockUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.managers.MovementPredictionManager;
@@ -98,6 +99,7 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.BlockPos.MutableBlockPos;
+import net.minecraft.util.Mth;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
@@ -243,6 +245,7 @@ public class AutoCrystalModule extends Module {
    final Setting<Boolean> antiFriendKillSetting;
    private final Setting<Boolean> antiQuiverSetting;
    final Setting<Boolean> ignoreNakedsSetting;
+   private final Setting<Boolean> phasedSetting;
    public final Setting<Boolean> assumeBestArmorSetting;
    public final Setting<Boolean> forceSuicideSetting;
    private final Setting<Boolean> forceSuicideNoArmorSetting;
@@ -2133,6 +2136,24 @@ public class AutoCrystalModule extends Module {
          ignoredBase = null;
       }
 
+      // A phased player is embedded in blocks the server does not see him in.
+      // The exposure raycast stops at those blocks and predicts almost no
+      // damage, so the target is dropped by the minimum-damage policy. Treat
+      // the blocks he occupies as transparent, matching the server-side view.
+      if (this.phasedSetting.getValue()
+         && target instanceof Player phasedPlayer
+         && !phasedPlayer.isFallFlying()
+         && WallsVelocityHandler.hasCollisionAtHeight(phasedPlayer, phasedPlayer.getY() + 0.1D)) {
+         HashSet phasedBlocks = new HashSet(damageIgnoredBlocks);
+         for (BlockPos position : BlockPos.betweenClosed(
+            Mth.floor(bounds.minX), Mth.floor(bounds.minY), Mth.floor(bounds.minZ),
+            Mth.floor(bounds.maxX), Mth.floor(bounds.maxY), Mth.floor(bounds.maxZ)
+         )) {
+            phasedBlocks.add(position.immutable());
+         }
+         damageIgnoredBlocks = phasedBlocks;
+      }
+
       return DamageUtils.getExplosionDamage(explosionPosition, target, bounds, 6.0D, true, damageIgnoredBlocks, ignoredBase);
    }
 
@@ -2619,6 +2640,7 @@ public class AutoCrystalModule extends Module {
       this.antiFriendKillSetting = this.add(new BooleanSetting("AntiFriendKill", false).dependsOn(this.targetingSetting));
       this.antiQuiverSetting = this.add(new BooleanSetting("AntiQuiver", false).dependsOn(this.targetingSetting));
       this.ignoreNakedsSetting = this.add(new BooleanSetting("IgnoreNakeds", false).dependsOn(this.targetingSetting));
+      this.phasedSetting = this.add(new BooleanSetting("Phased", false));
       this.assumeBestArmorSetting = this.add(new BooleanSetting("AssumeBestArmor", false).dependsOn(this.targetingSetting));
       this.bossesSetting = this.add(new BooleanSetting("Bosses", false).dependsOn(this.targetingSetting));
       this.forceSuicideSetting = this.add(new BooleanSetting("ForceSuicide", false).markVisibilityDependency().dependsOn(this.targetingSetting));
