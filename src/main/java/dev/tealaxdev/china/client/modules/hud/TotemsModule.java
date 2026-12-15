@@ -20,15 +20,29 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 public class TotemsModule extends HudWidgetModule {
+   private static final float ICON_SIZE = 16.0F;
+   // Keeps the count above the icon and clear of its shadow.
+   private static final float TEXT_GAP = 2.0F;
    private ItemStack totemStack;
    private final Setting<Boolean> whiteSetting;
    private final Setting<Boolean> lockSetting;
 
+   private String getCountText() {
+      if (this.totemStack == null || this.totemStack.getCount() <= 1) {
+         return "";
+      }
+      return String.valueOf(this.totemStack.getCount());
+   }
+
    @Override
    public float[] calculateDimensions() {
+      FontRenderer font = FontRenderer.INSTANCE;
+      // Reserve the text strip so the HUD layout, editor preview and mouse
+      // bounds all match what renderContent actually draws.
+      float textWidth = font.getWidth(this.getCountText());
       float[] dimensions = new float[2];
-      dimensions[0] = 16.0F;
-      dimensions[1] = 16.0F;
+      dimensions[0] = Math.max(ICON_SIZE, textWidth);
+      dimensions[1] = font.getHeight() + TEXT_GAP + ICON_SIZE;
       return dimensions;
    }
 
@@ -52,45 +66,37 @@ public class TotemsModule extends HudWidgetModule {
 
    @Override
    public void renderContent(PoseStack poses) {
-      if (this.totemStack != null) {
-         ItemStack stackForEmptyCheck = this.totemStack;
-         if (stackForEmptyCheck.getCount() != 0) {
-            ItemStack stackToRender = this.totemStack;
+      if (this.totemStack == null || this.totemStack.getCount() == 0) {
+         return;
+      }
+      FontRenderer font = FontRenderer.INSTANCE;
+      float textHeight = font.getHeight();
+      float contentWidth = Math.max(
+         ICON_SIZE, font.getWidth(this.getCountText())
+      );
+      // The icon sits below the reserved text strip; both are centered in the
+      // widget box so multi-digit counts never overlap the icon.
+      float iconX = (contentWidth - ICON_SIZE) / 2.0F;
+      float iconY = textHeight + TEXT_GAP;
 
-            GuiDrawUtils.drawItem(
-               poses, stackToRender, 0.0F, 0.0F, -150.0F, true
-            );
-            ItemStack stackForOverlayCheck = this.totemStack;
-            if (stackForOverlayCheck.getCount() > 1) {
-               int totemCount = this.totemStack.getCount();
-               String countText = String.valueOf(totemCount);
-               poses.pushPose();
+      GuiDrawUtils.drawItem(
+         poses, this.totemStack, iconX, iconY, -150.0F, true
+      );
+      if (this.totemStack.getCount() > 1) {
+         String countText = String.valueOf(this.totemStack.getCount());
+         poses.pushPose();
 
-               double textDepth = 0.1D;
-               double textTranslateY = 0.0;
-               double textTranslateX = 0.0;
-               poses.translate(textTranslateX, textTranslateY, textDepth);
-               FontRenderer font = FontRenderer.INSTANCE;
+         double textDepth = 0.1D;
+         poses.translate(0.0, 0.0, textDepth);
 
-               float textX = 17.0F
-                  - FontRenderer.INSTANCE.getWidth(countText);
-               float textY = 9.0F;
-               Setting<Boolean> whiteOption = this.whiteSetting;
-               Boolean useWhite = whiteOption.getValue();
-               Color textColor;
-               if (useWhite) {
-                  textColor = Color.white;
-               } else {
+         float textX = (contentWidth - font.getWidth(countText)) / 2.0F;
+         float textY = 0.0F;
+         Color textColor = this.whiteSetting.getValue()
+            ? Color.white
+            : this.getHudColor(textY);
 
-                  textColor = this.getHudColor(9.0F);
-               }
-
-               font.drawWithShadow(poses, countText, textX, textY, textColor);
-               poses.popPose();
-            }
-
-            return;
-         }
+         font.drawWithShadow(poses, countText, textX, textY, textColor);
+         poses.popPose();
       }
    }
 
