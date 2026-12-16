@@ -10,8 +10,12 @@ public class AutoMineCandidates {
    private int priority;
 
    public void reset() {
+      // A reset starts a fresh selection round: a leftover secondary position
+      // or priority from the previous round would leak into the next one.
       this.primaryPosition = null;
+      this.secondaryPosition = null;
       this.miningCancellationRequested = false;
+      this.priority = 0;
    }
 
    public void requestMiningCancellation() {

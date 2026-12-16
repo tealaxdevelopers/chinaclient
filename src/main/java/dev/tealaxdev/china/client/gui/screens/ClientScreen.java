@@ -542,6 +542,18 @@ public class ClientScreen extends Screen implements ClientAccess {
       CursorType.STANDARD.apply();
    }
 
+   /**
+    * Restores the OS cursor when the screen is replaced. The transition close
+    * path swaps screens with {@code setScreen}, which calls {@code removed()}
+    * but never {@code onClose()}, so the last hover cursor (hand / I-beam)
+    * used to stick on the parent screen.
+    */
+   @Override
+   public void removed() {
+      super.removed();
+      CursorType.STANDARD.apply();
+   }
+
    @Override
 //#if MC_1_21_11
    public void renderBackground(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {

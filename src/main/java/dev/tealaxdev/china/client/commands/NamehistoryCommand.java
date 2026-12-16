@@ -169,7 +169,17 @@ public final class NamehistoryCommand extends Command {
    }
 
    private void showNameHistory(List<NameHistoryEntry> history) {
-      if (history != null && history.isEmpty()) {
+      if (history == null) {
+         // The API answered with something that is not a name array; without
+         // this the command would stay silent after its loading message.
+         ChatUtils.printChat(
+            Component.literal("Name history lookup returned an unexpected response."),
+            ChatUtils.createSignature(-3),
+            ChatUtils.MessagePriority.MID
+         );
+         return;
+      }
+      if (history.isEmpty()) {
          ChatUtils.printChat(
             Component.literal("No name history found."),
             ChatUtils.createSignature(-3),
@@ -177,43 +187,41 @@ public final class NamehistoryCommand extends Command {
          );
          return;
       }
-      if (history != null) {
-         try {
-            MutableComponent message = Component.empty();
-            NamehistoryCommand.NameHistoryEntry lastEntry = history.getLast();
+      try {
+         MutableComponent message = Component.empty();
+         NamehistoryCommand.NameHistoryEntry lastEntry = history.getLast();
 
-            String lastUsername = lastEntry.displayUsername();
+         String lastUsername = lastEntry.displayUsername();
 
-            NamehistoryCommand formatCommand = this;
-            message.append(formatCommand.formatText(lastUsername));
+         NamehistoryCommand formatCommand = this;
+         message.append(formatCommand.formatText(lastUsername));
 
-            message.append(("'s Name History: \n"));
-            StringBuilder lines = new StringBuilder();
+         message.append(("'s Name History: \n"));
+         StringBuilder lines = new StringBuilder();
 
-            for (int index = 0; index < history.size(); index++) {
-               NamehistoryCommand.NameHistoryEntry entry = history.get(index);
+         for (int index = 0; index < history.size(); index++) {
+            NamehistoryCommand.NameHistoryEntry entry = history.get(index);
 
-               Object[] lineArguments = new Object[3];
-               int lineNumber = index + 1;
-               lineArguments[0] = lineNumber;
-               lineArguments[1] = entry.displayUsername();
+            Object[] lineArguments = new Object[3];
+            int lineNumber = index + 1;
+            lineArguments[0] = lineNumber;
+            lineArguments[1] = entry.displayUsername();
 
-               lineArguments[(2)] = entry.formatChangeDate();
-               String line = "%d. %s (%s)".formatted(lineArguments);
-               lines.append(line);
-               if (index != history.size() - 1) {
+            lineArguments[(2)] = entry.formatChangeDate();
+            String line = "%d. %s (%s)".formatted(lineArguments);
+            lines.append(line);
+            if (index != history.size() - 1) {
 
-                  lines.append('\n');
-               }
+               lines.append('\n');
             }
-
-            String historyText = lines.toString();
-            message.append(historyText);
-
-            ChatUtils.printChat(message, ChatUtils.createSignature(-3));
-         } catch (Exception formatFailure) {
-            formatFailure.printStackTrace();
          }
+
+         String historyText = lines.toString();
+         message.append(historyText);
+
+         ChatUtils.printChat(message, ChatUtils.createSignature(-3));
+      } catch (Exception formatFailure) {
+         formatFailure.printStackTrace();
       }
    }
 

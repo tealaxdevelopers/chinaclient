@@ -171,13 +171,10 @@ public class RegistrySetScreen<E> extends ClientScreen {
    }
 
    private StringSetting createSearchSetting() {
-      StringSetting searchSetting = new StringSetting("Search", "");
-      searchSetting.setChangeCallback(() -> {
-         if (!searchSetting.getValue().isEmpty()) {
-            searchSetting.parseValue("");
-         }
-      });
-      return searchSetting;
+      // No change callback: the previous one reset every non-empty value to ""
+      // as soon as it was committed, so pressing Enter silently dropped the
+      // filter (entries read the setting once editing ends).
+      return new StringSetting("Search", "");
    }
 
 }

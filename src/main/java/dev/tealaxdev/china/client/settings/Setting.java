@@ -34,7 +34,23 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
 
    public boolean isAtMaximum() {
       Object maximum = this.getMaximumValue();
-      return maximum != null && maximum.equals(this.getValue());
+      return maximum != null && valuesMatch(maximum, this.getValue());
+   }
+
+   /**
+    * Compares two setting values, treating numbers by numeric value.
+    *
+    * <p>Boxed types can legitimately differ after config deserialization
+    * (an Integer bound against a Double value), and plain equals() would
+    * then report "not at bound" forever.</p>
+    */
+   public static boolean valuesMatch(Object first, Object second) {
+      if (Objects.equals(first, second)) {
+         return true;
+      }
+      return first instanceof Number firstNumber
+         && second instanceof Number secondNumber
+         && Double.compare(firstNumber.doubleValue(), secondNumber.doubleValue()) == 0;
    }
 
    public Setting<T> markVisibilityDependency() {
@@ -163,7 +179,7 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
 
    public boolean isAtMinimum() {
       Object minimum = this.getMinimumValue();
-      return minimum != null && minimum.equals(this.getValue());
+      return minimum != null && valuesMatch(minimum, this.getValue());
    }
 
    public T getDefaultValue() {

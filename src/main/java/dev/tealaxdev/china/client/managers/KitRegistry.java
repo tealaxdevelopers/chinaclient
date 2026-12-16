@@ -107,14 +107,20 @@ public final class KitRegistry extends dev.tealaxdev.china.client.managers.Regis
             }
             Kit.ItemDescriptor descriptor = null;
             if (slotObject.get("item") instanceof JsonObject itemObject) {
-               if (itemObject.has("id")) {
+               JsonElement itemIdElement = itemObject.get("id");
+               if (itemIdElement != null && itemIdElement.isJsonPrimitive()) {
                   int loadedItemId;
                   try {
-                     loadedItemId = itemObject.get("id").getAsInt();
+                     loadedItemId = itemIdElement.getAsInt();
                   } catch (NumberFormatException nonNumericItemId) {
-                     String itemIdentifier = itemObject.get("id").getAsString();
+                     String itemIdentifier = itemIdElement.getAsString();
                      DefaultedRegistry itemRegistry = BuiltInRegistries.ITEM;
-                     Identifier parsedIdentifier = Identifier.parse(itemIdentifier);
+                     // tryParse: a malformed id used to throw and abort the
+                     // whole kits file instead of just skipping this item.
+                     Identifier parsedIdentifier = Identifier.tryParse(itemIdentifier);
+                     if (parsedIdentifier == null) {
+                        continue;
+                     }
                      Item resolvedItem = (Item)itemRegistry.getValue(parsedIdentifier);
                      if (resolvedItem == null) {
                         continue;
@@ -129,8 +135,9 @@ public final class KitRegistry extends dev.tealaxdev.china.client.managers.Regis
                      loadedItemId = Item.getId(resolvedItem);
                   }
                   String potionSignature = null;
-                  if (itemObject.has("data")) {
-                     potionSignature = itemObject.get("data").getAsString();
+                  JsonElement dataElement = itemObject.get("data");
+                  if (dataElement != null && dataElement.isJsonPrimitive()) {
+                     potionSignature = dataElement.getAsString();
                   }
                   descriptor = new Kit.ItemDescriptor(loadedItemId, potionSignature);
                }
@@ -140,9 +147,10 @@ public final class KitRegistry extends dev.tealaxdev.china.client.managers.Regis
                   descriptor = new Kit.ItemDescriptor(primitiveItem.getAsInt(), null);
                }
             }
-            if (descriptor != null) {
+            JsonElement slotElement = slotObject.get("slot");
+            if (descriptor != null && slotElement.isJsonPrimitive() && slotElement.getAsJsonPrimitive().isNumber()) {
                Map itemsBySlot = kit.getItemsBySlot();
-               int slot = slotObject.get("slot").getAsInt();
+               int slot = slotElement.getAsInt();
                itemsBySlot.put(slot, descriptor);
             }
          }

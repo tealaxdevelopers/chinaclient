@@ -405,12 +405,16 @@ public final class ViewModelEditorScreen extends ClientScreen {
 
    @Override
    public void renderBackgroundOverlay(PoseStack poseStack) {
-      float screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth();
+      // Called from ClientScreen inside the gui-scale pose: raw window
+      // dimensions would draw the guide and instructions off center at any
+      // scale but 1.
+      float guiScaleMultiplier = (float)GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
+      float screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth() / guiScaleMultiplier;
 //#if MC_1_21_11
-      float screenHeight = ClientAccess.mc().getWindow().getScreenHeight();
+      float screenHeight = ClientAccess.mc().getWindow().getScreenHeight() / guiScaleMultiplier;
       RenderUtils.INSTANCE
 //#else
-      float screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight();
+      float screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight() / guiScaleMultiplier;
       dev.tealaxdev.china.client.render.GuiDrawUtils
 //#endif
          .fillRect(

@@ -20,6 +20,7 @@ import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiProjectionUtils;
+import dev.tealaxdev.china.client.render.GuiScaleUtils;
 import dev.tealaxdev.china.client.gui.components.ModuleComponent;
 import dev.tealaxdev.china.client.render.HudWidgetRenderer;
 import dev.tealaxdev.china.client.render.ResizableHudWidgetRenderer;
@@ -556,12 +557,17 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       int pressedKey = event.key();
    //#endif
       boolean overPanel = false;
+      // Panel bounds live in the gui-scaled space that mouse handlers divide
+      // into; this.mouseX/mouseY are raw screen coordinates.
+      double panelScale = GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
+      double panelMouseX = this.mouseX / panelScale;
+      double panelMouseY = this.mouseY / panelScale;
 
       for (Object panelElement : this.panels) {
          Panel panel = (Panel)panelElement;
          if (panel.isMouseOver(
-            this.mouseX,
-            this.mouseY
+            panelMouseX,
+            panelMouseY
          )) {
             overPanel = true;
             break;
@@ -800,14 +806,20 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
          .getFirst();
       int panelWidth = panel.getWidth();
       int panelHeight = panel.getHeight();
+      // The panel renders inside the gui-scale multiplier applied by
+      // ClientScreen; raw window dimensions would misplace it at any scale
+      // other than 1.
+      double panelScale = GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
+      int screenWidth = (int)(ClientAccess.mc().getWindow().getGuiScaledWidth() / panelScale);
+      int screenHeight = (int)(ClientAccess.mc().getWindow().getGuiScaledHeight() / panelScale);
       int panelX = (int)(
-         ClientAccess.mc().getWindow().getGuiScaledWidth()
+         screenWidth
                / 2.0F
             - panelWidth
                * 1.5F
       );
       int panelY = (int)(
-         (ClientAccess.mc().getWindow().getGuiScaledHeight() - panelHeight)
+         (screenHeight - panelHeight)
             / 2.0F
       );
       panel.setX(

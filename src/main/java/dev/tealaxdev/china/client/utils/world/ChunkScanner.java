@@ -152,6 +152,9 @@ public class ChunkScanner implements ClientAccess {
                   return;
                }
                LevelChunk chunk = level.getChunk(chunkX, chunkZ);
+                if (chunk == null) {
+                   return;
+                }
 //#else
                if (level == null) {
                   return;

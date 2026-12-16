@@ -157,6 +157,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FastClimbModule())) throw new IllegalStateException("Registration rejected FastClimbModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FastFallModule())) throw new IllegalStateException("Registration rejected FastFallModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.FastLatencyModule())) throw new IllegalStateException("Registration rejected FastLatencyModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.FastProjectileModule())) throw new IllegalStateException("Registration rejected FastProjectileModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.FastPlaceModule())) throw new IllegalStateException("Registration rejected FastPlaceModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FastStairsModule())) throw new IllegalStateException("Registration rejected FastStairsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.FastSwimModule())) throw new IllegalStateException("Registration rejected FastSwimModule");

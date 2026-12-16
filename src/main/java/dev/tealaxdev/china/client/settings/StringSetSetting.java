@@ -45,7 +45,10 @@ public final class StringSetSetting extends SetSetting<String> {
             // Normalize exactly like parseEntry()/formatEntry() do. Otherwise a
             // config holding "Death" never matches containsParsedEntry("death")
             // and the command path adds a duplicate lowercase entry.
-            values.add(this.parseEntry(text));
+            String normalized = this.parseEntry(text);
+            if (normalized != null) {
+               values.add(normalized);
+            }
          }
       }
    }

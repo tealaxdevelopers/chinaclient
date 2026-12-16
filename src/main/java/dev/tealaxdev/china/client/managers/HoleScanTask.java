@@ -6,6 +6,7 @@ import com.mojang.logging.LogUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -16,6 +17,7 @@ public final class HoleScanTask implements Runnable {
    private static final org.slf4j.Logger LOGGER = LogUtils.getLogger();
    private static final MutableBlockPos scanCursor;
    private final HoleManager holeManager;
+   private final AtomicBoolean scanQueued = new AtomicBoolean();
    private boolean failureLogged;
 
    private void scanNearbyHoles() {
@@ -87,17 +89,30 @@ public final class HoleScanTask implements Runnable {
       if (minecraft == null) {
          return;
       }
+      // The scan runs on the client thread. While that thread lags, the fixed
+      // 250 ms schedule keeps queueing passes and each one repeats the full
+      // block walk, so keep at most one scan in flight.
+      if (!this.scanQueued.compareAndSet(false, true)) {
+         return;
+      }
       // Chunk lookups and static cursor mutation are only safe on the client thread.
-      minecraft.execute(() -> {
-         try {
-            this.scanNearbyHoles();
-         } catch (Throwable failure) {
-            if (!this.failureLogged) {
-               this.failureLogged = true;
-               LOGGER.warn("Hole scan failed; keeping the previous hole list", failure);
+      try {
+         minecraft.execute(() -> {
+            this.scanQueued.set(false);
+            try {
+               this.scanNearbyHoles();
+            } catch (Throwable failure) {
+               if (!this.failureLogged) {
+                  this.failureLogged = true;
+                  LOGGER.warn("Hole scan failed; keeping the previous hole list", failure);
+               }
             }
-         }
-      });
+         });
+      } catch (RuntimeException rejection) {
+         // The client is shutting down and rejected the task; release the slot
+         // so a later pass is not blocked forever.
+         this.scanQueued.set(false);
+      }
    }
 
    private void addCoveredPositions(Set<Long> positions, AABB bounds, boolean trapped) {

@@ -27,11 +27,15 @@ public final class PbServer {
       if (!PbConfig.get().isServer() || instance != null) {
          return;
       }
-      instance = new PbServer();
+      // Keep a local handle: stopIfRunning() may clear the static field from
+      // another thread while this method is still starting the server, and
+      // dereferencing the shared field in the catch block would then NPE.
+      PbServer server = new PbServer();
+      instance = server;
       try {
-         instance.start();
+         server.start();
       } catch (Throwable failure) {
-         instance.stop();
+         server.stop();
          instance = null;
          dev.tealaxdev.china.client.CNClient.LOGGER.warn("PingBypass server mode failed to start", failure);
       }

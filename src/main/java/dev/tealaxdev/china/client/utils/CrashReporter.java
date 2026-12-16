@@ -105,10 +105,22 @@ public final class CrashReporter implements ClientAccess {
 
       try {
          Path payloadFile = Files.createTempFile("cnclient-crash-", ".properties");
-         try (OutputStream output = Files.newOutputStream(payloadFile)) {
-            payload.store(output, null);
+         try {
+            try (OutputStream output = Files.newOutputStream(payloadFile)) {
+               payload.store(output, null);
+            }
+            spawnReporter(payloadFile);
+            // The child process deletes the payload after reading it; only a
+            // failed spawn must clean it up here or the temp file leaks.
+            payloadFile = null;
+         } finally {
+            if (payloadFile != null) {
+               try {
+                  Files.deleteIfExists(payloadFile);
+               } catch (IOException ignoredCleanupFailure) {
+               }
+            }
          }
-         spawnReporter(payloadFile);
       } catch (IOException | RuntimeException failure) {
          logger.warn("Could not start the crash reporter process ({})", failure.getClass().getSimpleName());
       }

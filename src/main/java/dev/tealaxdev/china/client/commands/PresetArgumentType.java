@@ -37,8 +37,18 @@ public class PresetArgumentType implements ArgumentType {
       Supplier<Suggestions> suggestionsSupplier = () -> {
          ConfigurationManager configurationManager = ClientContext.configurationManager;
 
-         PresetCategory category = (PresetCategory)context.getArgument("category", PresetCategory.class);
+         PresetCategory category;
+         try {
+            category = (PresetCategory)context.getArgument("category", PresetCategory.class);
+         } catch (IllegalArgumentException missingCategory) {
+            // The type is reused by command trees that do not name the
+            // category argument "category"; suggest nothing instead of failing.
+            return builder.build();
+         }
          PresetRegistry presetRegistry = configurationManager.getPresetRegistry(category);
+         if (presetRegistry == null) {
+            return builder.build();
+         }
 
           List<String> presetNameSnapshot = new java.util.ArrayList<>();
           synchronized (presetRegistry.getRegistry()) {

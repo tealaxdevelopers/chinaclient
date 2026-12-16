@@ -193,6 +193,13 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    }
 
    private static double getDragScale() {
+      // Mouse handlers divide coordinates by calculateScaleMultiplier(guiScale)
+      // before they reach panels. getScaleMultiplier() disagrees with that when
+      // the advanced-ui-scale mod is loaded (it never applies a scale), which
+      // clamped dragged panels to the wrong bounds.
+      if (ClientAccess.mc().screen instanceof ClientScreen clientScreen) {
+         return GuiScaleUtils.calculateScaleMultiplier(clientScreen.getGuiScale());
+      }
       return GuiScaleUtils.getScaleMultiplier();
    }
 
@@ -509,7 +516,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       GuiDrawUtils.flush();
    }
 
-   protected boolean isChildVisible(GuiElement child) {
+   public boolean isChildVisible(GuiElement child) {
       return true;
    }
 
@@ -543,10 +550,14 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       }
 
       if (this.expanded) {
+         // Scrolled children can sit under the header (their hit box is
+         // clamped to the panel). The header is the drag zone, so it must not
+         // also click rows hidden behind it.
+         boolean overHeader = this.isMouseOverHeader(mouseX, mouseY);
          for (GuiElement child : this.children) {
             // Hidden children (search filter) are also skipped by render(); without
             // this guard they kept receiving clicks at their stale offsets.
-            if (this.isChildVisible(child)) {
+            if (!overHeader && this.isChildVisible(child)) {
                child.mouseClicked(mouseX, mouseY, button);
             }
          }

@@ -627,15 +627,13 @@ public final class RotationManager implements ClientAccess {
    }
 
    public static float[] addYawJitter(float[] angles) {
-//#if MC_1_21_11
-      float offset = AntiCheatModule.ROTATION_JITTER_STEP * (ClientAccess.mc().player.tickCount % 6);
-//#else
+      // Guard runs on every version: the 1.21.11 branch used to dereference a
+      // null player during disconnect/render transitions.
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return angles;
       }
       float offset = AntiCheatModule.ROTATION_JITTER_STEP * (player.tickCount % 6);
-//#endif
       return new float[]{Mth.wrapDegrees(angles[0] + offset), angles[1]};
    }
 
@@ -665,16 +663,13 @@ public final class RotationManager implements ClientAccess {
    }
 
    public void setRenderRotations(float[] angles, int holdTicks) {
-//#if MC_1_21_11
-      this.lastRotationTick = ClientAccess.mc().player
-         .tickCount;
-//#else
+      // Guard runs on every version: the 1.21.11 branch used to dereference a
+      // null player during disconnect/render transitions.
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
       this.lastRotationTick = player.tickCount;
-//#endif
       this.previousPitch = this.pitch;
       this.previousBodyYaw = this.bodyYaw;
       float requestedYaw = angles[0];
@@ -691,8 +686,11 @@ public final class RotationManager implements ClientAccess {
    }
 
    public void updateRenderRotationsIfNeeded(float yaw, float pitch) {
-      if (ClientAccess.mc().player.tickCount
-         != this.lastRotationTick) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return;
+      }
+      if (player.tickCount != this.lastRotationTick) {
          float[] angles = new float[2];
          angles[0] = yaw;
          angles[1] = pitch;

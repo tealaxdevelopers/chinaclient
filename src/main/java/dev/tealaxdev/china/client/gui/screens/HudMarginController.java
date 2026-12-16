@@ -40,10 +40,19 @@ public final class HudMarginController implements ClientAccess {
    ) {
       int screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth();
       int screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight();
-      boolean showHorizontalMargin = this.isOverHorizontalMargin(mouseX)
-         || this.draggingHorizontalMargin;
-      boolean showVerticalMargin = this.isOverVerticalMargin(mouseY)
-         || this.draggingVerticalMargin;
+      // An active drag owns the overlay: without this, moving the pointer into
+      // the other band mid-drag swapped the overlay and froze the dragged
+      // margin (its setSafeX/setSafeY call sits inside the branch).
+      boolean showHorizontalMargin = (
+            this.isOverHorizontalMargin(mouseX)
+               || this.draggingHorizontalMargin
+         )
+         && !this.draggingVerticalMargin;
+      boolean showVerticalMargin = (
+            this.isOverVerticalMargin(mouseY)
+               || this.draggingVerticalMargin
+         )
+         && !this.draggingHorizontalMargin;
       this.horizontalOverlayOpacity
          .setTarget(
             showHorizontalMargin
@@ -54,9 +63,12 @@ public final class HudMarginController implements ClientAccess {
       this.verticalOverlayOpacity
          .setTarget(
             showVerticalMargin
-                  && this.horizontalOverlayOpacity
-                        .getValue()
-                     == 0.0F
+                  && (
+                     this.draggingVerticalMargin
+                        || this.horizontalOverlayOpacity
+                              .getValue()
+                           <= 1.0E-2F
+                  )
                ? 1.4e+02F
                : 0.0F,
             250L
@@ -64,7 +76,8 @@ public final class HudMarginController implements ClientAccess {
       HUDModule h = getHud();
       if (this.horizontalOverlayOpacity
             .getValue()
-         > 0.0F) {
+         > 0.0F
+         && !this.draggingVerticalMargin) {
          if (this.draggingHorizontalMargin && h != null) {
             h.setSafeX(this.draggingFromRight ? Math.abs(mouseX - screenWidth) : mouseX);
          }

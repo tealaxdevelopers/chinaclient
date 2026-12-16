@@ -272,8 +272,12 @@ public final class InventoryUtils implements ClientAccess {
    }
 
    public static float getDurabilityPercent(ItemStack stack) {
-      if (!stack.isDamageableItem()) return 100.0F;
-      float remaining = ((float)stack.getMaxDamage() - (float)stack.getDamageValue()) / stack.getMaxDamage();
+      int maxDamage = stack.getMaxDamage();
+      // A "damageable" stack with a zero max damage (malformed data component)
+      // would divide by zero here and report NaN/negative durability; the
+      // DamageUtils variant already guards this.
+      if (!stack.isDamageableItem() || maxDamage <= 0) return 100.0F;
+      float remaining = ((float)maxDamage - (float)stack.getDamageValue()) / (float)maxDamage;
       return 100 - (int)((1.0F - remaining) * 100.0F);
    }
 

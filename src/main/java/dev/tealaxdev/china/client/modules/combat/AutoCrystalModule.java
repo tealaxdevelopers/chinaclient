@@ -245,7 +245,6 @@ public class AutoCrystalModule extends Module {
    final Setting<Boolean> antiFriendKillSetting;
    private final Setting<Boolean> antiQuiverSetting;
    final Setting<Boolean> ignoreNakedsSetting;
-   private final Setting<Boolean> phasedSetting;
    public final Setting<Boolean> assumeBestArmorSetting;
    public final Setting<Boolean> forceSuicideSetting;
    private final Setting<Boolean> forceSuicideNoArmorSetting;
@@ -2140,8 +2139,7 @@ public class AutoCrystalModule extends Module {
       // The exposure raycast stops at those blocks and predicts almost no
       // damage, so the target is dropped by the minimum-damage policy. Treat
       // the blocks he occupies as transparent, matching the server-side view.
-      if (this.phasedSetting.getValue()
-         && target instanceof Player phasedPlayer
+      if (target instanceof Player phasedPlayer
          && !phasedPlayer.isFallFlying()
          && WallsVelocityHandler.hasCollisionAtHeight(phasedPlayer, phasedPlayer.getY() + 0.1D)) {
          HashSet phasedBlocks = new HashSet(damageIgnoredBlocks);
@@ -2640,7 +2638,6 @@ public class AutoCrystalModule extends Module {
       this.antiFriendKillSetting = this.add(new BooleanSetting("AntiFriendKill", false).dependsOn(this.targetingSetting));
       this.antiQuiverSetting = this.add(new BooleanSetting("AntiQuiver", false).dependsOn(this.targetingSetting));
       this.ignoreNakedsSetting = this.add(new BooleanSetting("IgnoreNakeds", false).dependsOn(this.targetingSetting));
-      this.phasedSetting = this.add(new BooleanSetting("Phased", false));
       this.assumeBestArmorSetting = this.add(new BooleanSetting("AssumeBestArmor", false).dependsOn(this.targetingSetting));
       this.bossesSetting = this.add(new BooleanSetting("Bosses", false).dependsOn(this.targetingSetting));
       this.forceSuicideSetting = this.add(new BooleanSetting("ForceSuicide", false).markVisibilityDependency().dependsOn(this.targetingSetting));

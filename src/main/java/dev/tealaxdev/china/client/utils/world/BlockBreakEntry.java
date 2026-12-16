@@ -42,6 +42,11 @@ public final class BlockBreakEntry {
 
    public Entity getEntity() {
       ClientLevel level = Minecraft.getInstance().level;
+      if (level == null) {
+         // The world can be gone while an entry is still being inspected
+         // (disconnect); report "unknown" instead of throwing.
+         return null;
+      }
       int entityIdSnapshot = this.entityId;
       return level.getEntity(entityIdSnapshot);
    }
@@ -108,13 +113,17 @@ public final class BlockBreakEntry {
    }
 
    public void setProgress(float progress) {
-      if (this.progress == progress) {
+      // Clamp before comparing: a packet value outside 0..1 (e.g. 1.5) never
+      // matched the stored clamped value, so every packet reset the
+      // inactivity timer and re-triggered the previous-progress bookkeeping.
+      float clampedProgress = Mth.clamp(progress, 0.0F, 1.0F);
+      if (this.progress == clampedProgress) {
          return;
       }
-      this.previousProgress = progress == 0.0F ? 0.0F : this.progress;
+      this.previousProgress = clampedProgress == 0.0F ? 0.0F : this.progress;
 
       this.resetInactivityTimer();
-      this.progress = Mth.clamp(progress, 0.0F, 1.0F);
+      this.progress = clampedProgress;
    }
 
 }

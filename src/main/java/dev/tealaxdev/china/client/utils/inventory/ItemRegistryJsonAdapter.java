@@ -20,15 +20,17 @@ import net.minecraft.world.item.Item;
 public abstract class ItemRegistryJsonAdapter implements JsonDeserializer<Object>, JsonSerializer<Object> {
    protected Object resolveItem(String serializedIdentifier) {
       DefaultedRegistry<Item> items = BuiltInRegistries.ITEM;
-      Identifier identifier = Identifier.parse(serializedIdentifier);
-      return items.getValue(identifier);
+      // tryParse: a hand-edited or truncated identifier must read back as
+      // "no item" instead of throwing and aborting the whole config load.
+      Identifier identifier = Identifier.tryParse(serializedIdentifier == null ? "" : serializedIdentifier);
+      return identifier == null ? null : items.getValue(identifier);
    }
 
    @Override
    public Object deserialize(JsonElement json, Type targetType, JsonDeserializationContext context) {
       // serialize() writes JsonNull for items missing from the registry; reading
       // that back must not throw. null means "no item" to the settings layer.
-      if (json == null || json.isJsonNull()) {
+      if (json == null || !json.isJsonPrimitive()) {
          return null;
       }
       String serializedIdentifier = json.getAsString();

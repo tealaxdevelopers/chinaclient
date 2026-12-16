@@ -18,7 +18,9 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.mojang.authlib.GameProfile;
 import java.awt.Color;
+import java.util.ArrayList;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -91,6 +93,17 @@ public final class SocialRegistry extends Registry<SocialEntry> implements Clien
             return;
          }
          JsonArray socials = socialsElement.getAsJsonArray();
+         // Roles already stamped on the players in the world must be re-applied
+         // after the rebuild: registerSocial() below only updates the entries
+         // that still exist, so a social removed from socials.json would keep
+         // its old FRIEND/ENEMY role on the entity until the player rejoins.
+         List<String> previousNames = new ArrayList<>();
+         for (SocialEntry previousEntry : this.entries) {
+            String previousName = previousEntry.getName();
+            if (previousName != null) {
+               previousNames.add(previousName);
+            }
+         }
          // Reload is authoritative: match KitRegistry/WaypointRegistry so a
          // social removed from socials.json does not survive a config reload.
          this.entries.clear();
@@ -122,6 +135,11 @@ public final class SocialRegistry extends Registry<SocialEntry> implements Clien
                // One malformed entry must not drop every remaining friend/enemy.
                ClientAccess.logger.warn("Skipping malformed social entry", malformedEntry);
             }
+         }
+         // Re-apply the loaded roles: a removed social resolves to null here and
+         // its role is cleared from the entity, a changed one is overwritten.
+         for (String previousName : previousNames) {
+            this.updatePlayerRole(previousName, this.getRole(previousName));
          }
       }
    }

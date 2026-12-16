@@ -62,6 +62,12 @@ public class ExperimentalFeatures {
       Class moduleType = module.getClass();
 
       for (Field field : moduleType.getDeclaredFields()) {
+         // Only fields that can actually hold a Setting are unregistered;
+         // an @Experimental marker on a plain field must not crash the loop
+         // with a ClassCastException.
+         if (!Setting.class.isAssignableFrom(field.getType())) {
+            continue;
+         }
          if (!isFieldHidden(field)) {
             continue;
          }

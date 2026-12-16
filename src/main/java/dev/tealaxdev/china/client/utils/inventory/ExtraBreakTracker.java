@@ -45,6 +45,9 @@ public final class ExtraBreakTracker implements ClientAccess {
       long trackedAt = System.currentTimeMillis();
       breaksSnapshot.put(position, trackedAt);
       ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         return;
+      }
       BlockState blockState = level.getBlockState(position);
       if (!blockState.isAir()) {
          this.lastBlock = blockState.getBlock();

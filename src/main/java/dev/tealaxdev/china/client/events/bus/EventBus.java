@@ -3,7 +3,6 @@ package dev.tealaxdev.china.client.events.bus;
 import dev.tealaxdev.china.client.events.EventHandler;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
@@ -22,43 +21,55 @@ public class EventBus implements EventDispatcher {
    // in between; nothing is swallowed silently.
    private final Map<String, FailureLogState> failureLogStates = new ConcurrentHashMap<>();
 
-   private final Map<Object, List<EventListener>> instanceListenerCache =
-      Collections.synchronizedMap(new IdentityHashMap<>());
+   // Cache entry and registration change together under this lock, so a
+   // concurrent subscribe cannot resurrect an entry that unsubscribe just
+   // removed. Dispatch never takes it.
+   private final Object subscriptionLock = new Object();
+   private final Map<Object, List<EventListener>> instanceListenerCache = new IdentityHashMap<>();
    private final Map<Class<?>, List<EventListener>> staticListenerCache = new ConcurrentHashMap<>();
    private final Map<Class<?>, CopyOnWriteArrayList<EventListener>> listenersByEventClass = new ConcurrentHashMap<>();
 
    @Override
    public void subscribe(Object subscriber) {
-      this.subscribeListeners(this.getOrCreateListeners(subscriber.getClass(), subscriber), false);
+      synchronized (this.subscriptionLock) {
+         List<EventListener> listeners = this.instanceListenerCache.computeIfAbsent(
+            subscriber, ignored -> this.collectListeners(subscriber.getClass(), subscriber)
+         );
+         this.subscribeListeners(listeners);
+      }
    }
 
    @Override
    public void unsubscribe(Object subscriber) {
-      this.unsubscribeListeners(this.getOrCreateListeners(subscriber.getClass(), subscriber), false);
-      // Drop the cached listeners so unsubscribed (and possibly short-lived)
-      // subscribers are not retained forever by the identity-keyed cache.
-      synchronized (this.instanceListenerCache) {
-         this.instanceListenerCache.remove(subscriber);
+      // Remove the cache entry first: rebuilding the listeners (reflection
+      // plus method handle binding) just to discard them for an object that
+      // was never subscribed is wasted work, and unregistering before the
+      // removal leaves a window where a concurrent subscribe re-adds it.
+      synchronized (this.subscriptionLock) {
+         List<EventListener> listeners = this.instanceListenerCache.remove(subscriber);
+         if (listeners != null) {
+            this.unsubscribeListeners(listeners);
+         }
       }
    }
 
    @Override
    public void subscribeStatic(Class<?> listenerClass) {
-      this.subscribeListeners(this.getOrCreateListeners(listenerClass, null), true);
+      synchronized (this.subscriptionLock) {
+         List<EventListener> listeners = this.staticListenerCache.computeIfAbsent(
+            listenerClass, type -> this.collectListeners(type, null)
+         );
+         this.subscribeListeners(listeners);
+      }
    }
 
    @Override
    public void unsubscribeStatic(Class<?> listenerClass) {
-      this.unsubscribeListeners(this.getOrCreateListeners(listenerClass, null), true);
-      this.staticListenerCache.remove(listenerClass);
-   }
-
-   private List<EventListener> getOrCreateListeners(Class<?> listenerClass, Object subscriber) {
-      if (subscriber == null) {
-         return this.staticListenerCache.computeIfAbsent(listenerClass, type -> this.collectListeners(type, null));
-      }
-      synchronized (this.instanceListenerCache) {
-         return this.instanceListenerCache.computeIfAbsent(subscriber, key -> this.collectListeners(listenerClass, subscriber));
+      synchronized (this.subscriptionLock) {
+         List<EventListener> listeners = this.staticListenerCache.remove(listenerClass);
+         if (listeners != null) {
+            this.unsubscribeListeners(listeners);
+         }
       }
    }
 
@@ -74,9 +85,11 @@ public class EventBus implements EventDispatcher {
                && method.getParameterCount() == 1
                && !method.getParameterTypes()[0].isPrimitive()) {
                boolean isStaticHandler = java.lang.reflect.Modifier.isStatic(method.getModifiers());
-               // Static subscription has no receiver: binding an instance handler
-               // to null would throw and abort the whole subscription.
-               if (subscriber == null && !isStaticHandler) {
+               // A static subscription has no receiver (binding an instance
+               // handler to null would throw), and an instance subscription
+               // never registers static handlers: each cache collects only its
+               // own kind, so no handler is bound twice.
+               if (isStaticHandler != (subscriber == null)) {
                   continue;
                }
                if (!isStaticHandler && !java.lang.reflect.Modifier.isPrivate(method.getModifiers())
@@ -90,22 +103,15 @@ public class EventBus implements EventDispatcher {
       return List.copyOf(listeners);
    }
 
-   private void subscribeListeners(List<EventListener> listeners, boolean staticListeners) {
+   private void subscribeListeners(List<EventListener> listeners) {
       for (EventListener listener : listeners) {
-         // subscribe(Object) and subscribeStatic(Class) build separate listener
-         // objects for the same static handler, so each path must claim only its
-         // own kind or the handler runs twice while an instance is subscribed.
-         if (staticListeners == listener.isStatic()) {
-            this.subscribeListener(listener);
-         }
+         this.subscribeListener(listener);
       }
    }
 
-   private void unsubscribeListeners(List<EventListener> listeners, boolean staticListeners) {
+   private void unsubscribeListeners(List<EventListener> listeners) {
       for (EventListener listener : listeners) {
-         if (staticListeners == listener.isStatic()) {
-            this.unsubscribeListener(listener);
-         }
+         this.unsubscribeListener(listener);
       }
    }
 

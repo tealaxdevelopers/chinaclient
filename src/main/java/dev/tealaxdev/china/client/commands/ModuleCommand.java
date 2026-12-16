@@ -59,6 +59,19 @@ public final class ModuleCommand extends Command {
    private static NotificationsModule notifications;
    private final Module module;
 
+   /**
+    * Resolves the notifications module lazily: this class initializes while the
+    * command registry is built, which can happen before every module is bound.
+    */
+   private static NotificationsModule notifications() {
+      NotificationsModule resolved = notifications;
+      if (resolved == null) {
+         resolved = ClientContext.getModule(NotificationsModule.class);
+         notifications = resolved;
+      }
+      return resolved;
+   }
+
    @NotNull
    private MutableComponent createModuleTitle() {
       String moduleName = this.module.getName();
@@ -112,11 +125,6 @@ public final class ModuleCommand extends Command {
       this.module = module;
    }
 
-   static {
-
-      notifications = ClientContext.getModule(NotificationsModule.class);
-   }
-
    @Override
    public void exec(LiteralArgumentBuilder builder) {
 
@@ -153,8 +161,8 @@ public final class ModuleCommand extends Command {
             valuesToClear.clear();
 
             setSetting.runChangeCallback();
-            NotificationsModule notificationsForCheck = notifications;
-            if (NotificationsModule.shouldNotifyCommands(notificationsForCheck)) {
+            NotificationsModule notificationsForCheck = notifications();
+            if (notificationsForCheck != null && NotificationsModule.shouldNotifyCommands(notificationsForCheck)) {
                Module moduleForName = this.module;
                String moduleName = moduleForName.getName();
                MutableComponent moduleNameText = Component.literal(moduleName);
@@ -247,8 +255,8 @@ public final class ModuleCommand extends Command {
                valueText = changedEntryText.withStyle(changedEntryStyle);
             }
 
-            NotificationsModule notificationsForCheck = notifications;
-            if (NotificationsModule.shouldNotifyCommands(notificationsForCheck)) {
+            NotificationsModule notificationsForCheck = notifications();
+            if (notificationsForCheck != null && NotificationsModule.shouldNotifyCommands(notificationsForCheck)) {
                Module moduleForName = this.module;
                String moduleName = moduleForName.getName();
                MutableComponent moduleNameText = Component.literal(moduleName);

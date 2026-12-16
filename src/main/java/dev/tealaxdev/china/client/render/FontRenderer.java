@@ -67,13 +67,9 @@ public final class FontRenderer implements ClientAccess {
       if (FontsModule.INSTANCE.isToggled()
          && this.renderer != null) {
          return this.getRenderer().getHeight() - 1;
-      } else {
-         if (ClientAccess.mc().font == null) {
-            return 9;
-         }
-         java.util.Objects.requireNonNull(ClientAccess.mc().font);
-         return 9;
       }
+      // Vanilla line height; also the safe fallback before the font exists.
+      return 9;
    }
 
    public void flush() {

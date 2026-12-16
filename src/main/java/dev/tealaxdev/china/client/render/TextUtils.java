@@ -46,7 +46,11 @@ public class TextUtils {
          if (fontRenderer.getWidth(widthProbe) < maximumWidth) {
             line.append(character);
          } else {
-            lines.add(line.toString());
+            // The very first character can already overflow an empty line;
+            // adding the empty line would put a blank row above it.
+            if (!line.isEmpty()) {
+               lines.add(line.toString());
+            }
             line = new StringBuilder();
             // append(int) would write the digits "167"; the section sign needs a char.
             if (formattingCode != 65535) {

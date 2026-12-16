@@ -201,11 +201,7 @@ public final class PbJoinWorld {
       }
 
       GameProfile self = connection.getLocalGameProfile();
-//#if MC_1_21_11
       if (self != null && !entries.containsKey(self.id())) {
-//#else
-      if (self != null && !entries.containsKey(self.id())) {
-//#endif
          GameType mode = gameMode.getPlayerMode();
          entries.put(self.id(), new ClientboundPlayerInfoUpdatePacket.Entry(
             self.id(), self, true, 0, mode, null, true, 0, null

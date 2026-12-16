@@ -6,7 +6,6 @@ import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.regex.Matcher;
 import net.minecraft.ChatFormatting;
 import org.apache.commons.io.IOUtils;
 
@@ -66,8 +65,10 @@ public final class LanguageTable {
          }
          String untrimmedKey = line.substring(0, separatorIndex);
          String trimmedKey = untrimmedKey.trim();
-         String key = (sectionPrefix + "\u0001")
-            .replaceFirst("\u0001", Matcher.quoteReplacement(trimmedKey));
+         // Plain concatenation: the previous replaceFirst() built the key with
+         // a regex replacement, so a '$' or '\' in the section header threw or
+         // mangled the key.
+         String key = sectionPrefix + trimmedKey;
          String untrimmedValue = line.substring(separatorIndex + 1);
          String value = untrimmedValue.trim();
          if (value.length() >= 2

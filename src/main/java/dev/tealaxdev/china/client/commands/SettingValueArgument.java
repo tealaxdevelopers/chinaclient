@@ -21,6 +21,7 @@ import com.mojang.brigadier.arguments.ArgumentType;
 import com.mojang.brigadier.arguments.DoubleArgumentType;
 import com.mojang.brigadier.arguments.FloatArgumentType;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.LongArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
@@ -89,26 +90,34 @@ public class SettingValueArgument implements ArgumentType, ClientAccess {
          Stream<String> suggestedEnumNames = visibleEnumValues.map(enumNames);
          return SharedSuggestionProvider.suggest(suggestedEnumNames, builder);
       } else if (setting instanceof NumberSetting<?> numberSetting) {
-         Number currentNumber = numberSetting.getValue();
+         // The declared type (from the bounds) decides how the value is
+         // rendered and parsed; the current value may be temporarily polluted
+         // by an old config and would then cast the bounds to the wrong class.
+         Class<?> numberType = numberSetting.getDeclaredNumberType();
          String remainingInput = builder.getRemaining();
          if (remainingInput.isBlank()) {
             Object defaultNumber = numberSetting.getDefaultValue();
             String defaultSuggestion = String.valueOf(defaultNumber);
             SuggestionsBuilder suggestedDefaultBuilder = builder.suggest(defaultSuggestion);
             return suggestedDefaultBuilder.buildFuture();
-         } else if (currentNumber instanceof Float) {
+         } else if (numberType == Float.class) {
             float floatMinimum = (Float)(numberSetting.getMinimumValue());
             Float boxedFloatMaximum = (Float)(numberSetting.getMaximumValue());
             FloatArgumentType numberArgument = FloatArgumentType.floatArg(floatMinimum, boxedFloatMaximum);
             return numberArgument.listSuggestions(context, builder);
-         } else if (currentNumber instanceof Double) {
+         } else if (numberType == Double.class) {
             double doubleMinimum = (Double)(numberSetting.getMinimumValue());
             Double boxedDoubleMaximum = (Double)(numberSetting.getMaximumValue());
             DoubleArgumentType numberArgument = DoubleArgumentType.doubleArg(doubleMinimum, boxedDoubleMaximum);
             return numberArgument.listSuggestions(context, builder);
+         } else if (numberType == Long.class) {
+            long longMinimum = ((Number)numberSetting.getMinimumValue()).longValue();
+            Long boxedLongMaximum = ((Number)numberSetting.getMaximumValue()).longValue();
+            LongArgumentType numberArgument = LongArgumentType.longArg(longMinimum, boxedLongMaximum);
+            return numberArgument.listSuggestions(context, builder);
          } else {
-            int integerMinimum = (Integer)(numberSetting.getMinimumValue());
-            Integer boxedIntegerMaximum = (Integer)(numberSetting.getMaximumValue());
+            int integerMinimum = ((Number)numberSetting.getMinimumValue()).intValue();
+            Integer boxedIntegerMaximum = ((Number)numberSetting.getMaximumValue()).intValue();
             IntegerArgumentType numberArgument = IntegerArgumentType.integer(integerMinimum, boxedIntegerMaximum);
             return numberArgument.listSuggestions(context, builder);
          }

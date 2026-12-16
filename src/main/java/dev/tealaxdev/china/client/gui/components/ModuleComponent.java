@@ -134,7 +134,11 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    }
 
    private void handleCopyShortcut(int keyCode) {
+      // copyShortcutHovered is only refreshed while the row renders; a row
+      // hidden by the search filter keeps its stale value, so check the
+      // filter again before copying its preset.
       if (this.copyShortcutHovered
+         && this.panel.isChildVisible(this)
          && KeyUtils.isControlDown()
          && keyCode
             == 67) {

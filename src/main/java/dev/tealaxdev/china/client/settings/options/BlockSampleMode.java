@@ -79,8 +79,11 @@ public enum BlockSampleMode implements ClientAccess, NamedEntry {
       ).collect(Collectors.toList());
    }
 
-   private boolean isOppositeFaceCoordinate(int step, int roundedCoordinate) {
-      return step == 1 && roundedCoordinate == 0 || step == -1 && roundedCoordinate == 1;
+   private boolean isOppositeFaceCoordinate(int step, double coordinate) {
+      // Compare the raw coordinate: rounding 0.5 up to 1 used to drop the
+      // block-center sample for every negative face (DOWN/WEST/NORTH), which
+      // left FAST with an empty sample list on exactly half of the faces.
+      return step == 1 && coordinate < 0.5D || step == -1 && coordinate > 0.5D;
    }
 
    public List<Vec3> sampleFace(BlockPos position, Direction face) {
@@ -88,20 +91,17 @@ public enum BlockSampleMode implements ClientAccess, NamedEntry {
       for (Vec3 offset : this.offsets) {
          int axisStep = face.getStepX();
          double x = offset.x;
-         int roundedX = (int)Math.round(x);
-         if (this.isOppositeFaceCoordinate(axisStep, roundedX)) {
+         if (this.isOppositeFaceCoordinate(axisStep, x)) {
             continue;
          }
          axisStep = face.getStepY();
          double y = offset.y;
-         int roundedY = (int)Math.round(y);
-         if (this.isOppositeFaceCoordinate(axisStep, roundedY)) {
+         if (this.isOppositeFaceCoordinate(axisStep, y)) {
             continue;
          }
          axisStep = face.getStepZ();
          double z = offset.z;
-         int roundedZ = (int)Math.round(z);
-         if (this.isOppositeFaceCoordinate(axisStep, roundedZ)) {
+         if (this.isOppositeFaceCoordinate(axisStep, z)) {
             continue;
          }
          Vec3 blockOrigin = Vec3.atLowerCornerOf(position);

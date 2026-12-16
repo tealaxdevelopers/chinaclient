@@ -70,13 +70,22 @@ public class ChatFilterRegistry implements ClientAccess, JsonConfigurable {
             this.filters.clear();
          }
          for (int filterIndex = 0; filterIndex < serializedFilters.size(); filterIndex++) {
-            JsonObject filterObject = serializedFilters.get(filterIndex).getAsJsonObject();
-            if (filterObject.has("id") && filterObject.has("filter")) {
-               String id = filterObject.get("id").getAsString();
-               String filter = filterObject.get("filter").getAsString();
-               if (!this.containsId(id)) {
-                  this.add(id, filter);
-               }
+            // getAsJsonObject()/getAsString() used to throw out of the whole
+            // load for one malformed entry, losing every remaining filter.
+            JsonElement filterElement = serializedFilters.get(filterIndex);
+            if (!(filterElement instanceof JsonObject filterObject)) {
+               continue;
+            }
+            JsonElement idElement = filterObject.get("id");
+            JsonElement textElement = filterObject.get("filter");
+            if (idElement == null || !idElement.isJsonPrimitive()
+               || textElement == null || !textElement.isJsonPrimitive()) {
+               continue;
+            }
+            String id = idElement.getAsString();
+            String filter = textElement.getAsString();
+            if (!this.containsId(id)) {
+               this.add(id, filter);
             }
          }
       }

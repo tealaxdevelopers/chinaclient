@@ -131,7 +131,9 @@ public final class LegacyBranding {
         String text = settings.get(key) instanceof com.google.gson.JsonPrimitive primitive
             && primitive.isString() ? primitive.getAsString() : null;
         if (text != null && !canonicalBrandText(text).equals(text)) {
-            settings.addProperty(key, CNClient.NAME);
+            // Keep the custom part of the watermark text; replacing it with the
+            // bare client name dropped everything the user had written.
+            settings.addProperty(key, canonicalBrandText(text));
         }
     }
 

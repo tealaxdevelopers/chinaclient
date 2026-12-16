@@ -43,13 +43,42 @@ public final class ChatUtils implements ClientAccess {
    public static final List<Pattern> OUTGOING_WHISPER_PATTERNS;
 
    public static boolean isIncomingWhisper(String message) {
+      if (message == null) {
+         return false;
+      }
       String username = ClientAccess.mc().getUser().getName().toLowerCase(Locale.ROOT);
-      if (message.toLowerCase(Locale.ROOT).startsWith(username)) return false;
+      // Only skip when the name is a whole token: "catlover whispers: hi"
+      // starts with "cat" but is a whisper addressed to us, not sent by us.
+      if (startsWithNameToken(message, username)) return false;
       if (message.contains(" шепчет: ") || message.contains(" шепчет тебе: ")) return true;
       for (Pattern pattern : INCOMING_WHISPER_PATTERNS) {
+         if (pattern == ARROW_WHISPER_PATTERN) {
+            // "Sender -> Receiver: text" is a whisper to us only when we are
+            // the receiver; matching every arrow line also flagged public
+            // chat between two other players as a direct message.
+            var matcher = ARROW_WHISPER_PATTERN.matcher(message);
+            if (matcher.find()) {
+               String receiver = matcher.group(2);
+               if (receiver.equalsIgnoreCase(username) || receiver.equalsIgnoreCase("me")) return true;
+            }
+            continue;
+         }
          if (pattern.matcher(message).find()) return true;
       }
       return false;
+   }
+
+   /** True when the message starts with the name followed by a non-word character. */
+   private static boolean startsWithNameToken(String message, String lowerCaseName) {
+      String lowerMessage = message.toLowerCase(Locale.ROOT);
+      if (!lowerMessage.startsWith(lowerCaseName)) {
+         return false;
+      }
+      if (lowerMessage.length() == lowerCaseName.length()) {
+         return true;
+      }
+      char next = lowerMessage.charAt(lowerCaseName.length());
+      return !Character.isLetterOrDigit(next) && next != '_';
    }
 
    public static ClickEvent suggestCommand(String command) {
@@ -123,8 +152,11 @@ public final class ChatUtils implements ClientAccess {
    }
 
    public static boolean isOutgoingWhisper(String message) {
+      if (message == null) {
+         return false;
+      }
       String username = ClientAccess.mc().getUser().getName().toLowerCase(Locale.ROOT);
-      boolean startsWithUsername = message.toLowerCase(Locale.ROOT).startsWith(username);
+      boolean startsWithUsername = startsWithNameToken(message, username);
       for (Pattern pattern : OUTGOING_WHISPER_PATTERNS) {
          if ((pattern != ARROW_WHISPER_PATTERN || startsWithUsername) && pattern.matcher(message).find()) return true;
       }

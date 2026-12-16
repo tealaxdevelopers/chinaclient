@@ -31,9 +31,16 @@ public final class PbConfig {
       Path path = Path.of("config", "pingbypass.properties");
       if (Files.isRegularFile(path)) {
          try (InputStream input = Files.newInputStream(path)) {
-            this.properties.load(input);
+            // Parse into a fresh instance so a failed read cannot leave the
+            // shared properties half-populated.
+            Properties readProperties = new Properties();
+            readProperties.load(input);
+            this.properties.putAll(readProperties);
          } catch (IOException failure) {
             dev.tealaxdev.china.client.CNClient.LOGGER.warn("Could not read pingbypass.properties", failure);
+            // Keep loaded=false so a later call retries instead of silently
+            // running with defaults for the rest of the session.
+            return;
          }
       }
       this.loaded = true;

@@ -112,23 +112,34 @@ public final class InputOverrideManager {
     }
 
     private static final class PendingValue<T> extends PendingFlag {
+        // Requests can be issued from packet handlers (Netty thread) while the
+        // keyboard input tick consumes them on the client thread. volatile alone
+        // still allowed a lost update: a request written between the consume's
+        // read of the value and its reset was cleared without ever being applied.
+        // set() and consume() therefore share a monitor around the whole
+        // check-and-take.
         private T value;
 
-        public void set(T value) {
+        public synchronized void set(T value) {
             this.value = value;
             markPending();
         }
 
         void consume(Consumer<T> consumer) {
-            if (isPending()) {
-                consumer.accept(value);
+            T pendingValue;
+            synchronized (this) {
+                if (!isPending()) {
+                    return;
+                }
+                pendingValue = this.value;
                 reset();
             }
+            consumer.accept(pendingValue);
         }
     }
 
     private static class PendingFlag {
-        private boolean pending;
+        private volatile boolean pending;
 
         boolean isPending() {
             return pending;

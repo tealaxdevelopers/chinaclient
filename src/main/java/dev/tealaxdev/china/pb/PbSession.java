@@ -25,6 +25,7 @@ public final class PbSession {
    private volatile boolean joining;
    private volatile boolean playing;
    private volatile int joinTeleportId = Integer.MIN_VALUE;
+   private boolean joinOverflowReported;
    private final long connectedAt = System.currentTimeMillis();
 
    public PbSession(Channel channel) {
@@ -83,6 +84,7 @@ public final class PbSession {
    /** Stops live forwarding until the synthetic join sequence has been queued. */
    public synchronized void beginJoin() {
       this.joining = true;
+      this.joinOverflowReported = false;
       this.pending.clear();
    }
 
@@ -90,8 +92,18 @@ public final class PbSession {
    public synchronized void offer(Packet<?> packet) {
       if (this.playing) {
          this.sendDirect(packet);
-      } else if (this.joining && this.pending.size() < MAX_PENDING) {
-         this.pending.add(packet);
+      } else if (this.joining) {
+         if (this.pending.size() < MAX_PENDING) {
+            this.pending.add(packet);
+         } else if (!this.joinOverflowReported) {
+            // Dropping packets silently leaves the joining client in a
+            // half-desynced state; at least make the loss visible once.
+            this.joinOverflowReported = true;
+            dev.tealaxdev.china.client.CNClient.LOGGER.warn(
+               "PingBypass join backlog is full; dropping server packets for {}",
+               this.profile.name()
+            );
+         }
       }
    }
 

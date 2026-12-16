@@ -18,7 +18,15 @@ public record PresetData(String name, JsonObject contents) implements ClientAcce
 
    public void saveToDirectory(Path directory) throws IOException {
       String presetName = this.name;
-      Path targetPath = directory.resolve(presetName + ".json");
+      if (presetName == null || presetName.isBlank()) {
+         throw new IOException("Preset name is empty");
+      }
+      Path targetPath = directory.resolve(presetName + ".json").normalize();
+      // Defense in depth: preset names are validated at the command layer, but
+      // a name loaded from an existing file must never escape the directory.
+      if (!targetPath.startsWith(directory.normalize())) {
+         throw new IOException("Preset path escapes its directory: " + presetName);
+      }
       Gson gson = ClientAccess.gson;
       JsonObject contents = this.contents();
       String serializedContents = gson.toJson(contents);

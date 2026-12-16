@@ -41,7 +41,7 @@ public class ModuleCategoryPanel extends Panel implements ClientAccess {
    }
 
    @Override
-   protected boolean isChildVisible(GuiElement child) {
+   public boolean isChildVisible(GuiElement child) {
       EditBox searchBox = ClientContext.getClickGui()
          .getSearchBox();
       if (searchBox == null) {

@@ -54,6 +54,10 @@ public class QueueCommand extends TwoB2tApiCommand {
                            queueSummary.append("%d in priority queue".formatted(priorityQueue));
                         }
 
+                        if (queueSummary.length() == 0) {
+                           queueSummary.append("No queue data available");
+                        }
+
                         String summaryText = queueSummary.toString();
                         Component summaryMessage = Component.nullToEmpty(summaryText);
                         MessageSignature summarySignature = ChatUtils.objectSignature(this);

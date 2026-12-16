@@ -361,7 +361,6 @@ public final class EntityChamsRenderer implements ClientAccess {
    }
 
    public static void renderEntity(PoseStack poses, Entity entity) {
-      renderingEntity = true;
 //#if MC_1_21_11
       CameraRenderState cameraState = ClientAccess.mc().gameRenderer.getLevelRenderState().cameraRenderState;
 //#else
@@ -391,6 +390,10 @@ public final class EntityChamsRenderer implements ClientAccess {
       double renderX = x + renderOffset.x();
       double renderY = y + renderOffset.y();
       double renderZ = z + renderOffset.z();
+      // Set the flag only around the actual model render: createRenderState and
+      // the offset lookup above can throw, and a flag stuck at true would keep
+      // hiding model parts (hats, layers) for every later entity in the session.
+      renderingEntity = true;
       try {
          poses.pushPose();
          try {

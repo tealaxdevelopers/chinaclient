@@ -72,7 +72,7 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
             // al default ("air"). Descartar el fallback evita destruir los valores
             // guardados en ese estado temporal; CustomItemRegistries completea el
             // contenido y Configuration reload los aplica post-bind.
-            if (!identifier.equals(lookupRegistry.getKey(entry))) {
+            if (entry == null || !identifier.equals(lookupRegistry.getKey(entry))) {
                this.unresolvedEntries.add(identifier);
                continue;
             }
@@ -86,9 +86,14 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
    public JsonElement toJson() {
       JsonArray json = super.toJson().getAsJsonArray();
       for (Identifier identifier : this.unresolvedEntries) {
-         json.add("minecraft".equals(identifier.getNamespace())
+         String text = "minecraft".equals(identifier.getNamespace())
             ? identifier.toShortLanguageKey()
-            : identifier.toString());
+            : identifier.toString();
+         // An entry that resolved after a reload can still linger here; never
+         // write the same identifier twice.
+         if (!json.contains(new com.google.gson.JsonPrimitive(text))) {
+            json.add(text);
+         }
       }
       return json;
    }

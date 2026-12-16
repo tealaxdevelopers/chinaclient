@@ -16,11 +16,26 @@ import java.util.function.Predicate;
 
 public final class ModulePresetCodec {
    public ModulePresetCodec.DecodedPreset decode(String encodedPreset) {
-      encodedPreset = encodedPreset.trim().replace("\n", "").replace("\r", "");
-      String jsonText = new String(Base64.getDecoder().decode(encodedPreset), StandardCharsets.UTF_8);
-      JsonElement parsedJson = JsonParser.parseString(jsonText);
+      if (encodedPreset == null || encodedPreset.isBlank()) {
+         throw new IllegalArgumentException("Preset text is empty");
+      }
+      // Copied presets are often wrapped; the Base64 decoder rejects any
+      // whitespace, so strip all of it instead of only line breaks.
+      String compactPreset = encodedPreset.replaceAll("\\s+", "");
+      String jsonText;
+      try {
+         jsonText = new String(Base64.getDecoder().decode(compactPreset), StandardCharsets.UTF_8);
+      } catch (IllegalArgumentException invalidBase64) {
+         throw new IllegalArgumentException("Preset is not valid Base64", invalidBase64);
+      }
+      JsonElement parsedJson;
+      try {
+         parsedJson = JsonParser.parseString(jsonText);
+      } catch (com.google.gson.JsonParseException invalidJson) {
+         throw new IllegalArgumentException("Preset is not valid JSON", invalidJson);
+      }
       if (!parsedJson.isJsonObject()) {
-         throw new IllegalArgumentException();
+         throw new IllegalArgumentException("Preset is not a JSON object");
       }
 
       JsonObject presetJson = parsedJson.getAsJsonObject();
@@ -32,7 +47,7 @@ public final class ModulePresetCodec {
       };
       Module module = (Module)registry.findFirstOrNull(matchesModule);
       if (module == null) {
-         throw new IllegalArgumentException();
+         throw new IllegalArgumentException("Preset module not found: " + moduleConfigName);
       }
       return new ModulePresetCodec.DecodedPreset(module, presetJson);
    }
@@ -43,7 +58,7 @@ public final class ModulePresetCodec {
       } else if (presetJson.has("module")) {
          return presetJson.get("module").getAsString();
       } else {
-         throw new IllegalArgumentException();
+         throw new IllegalArgumentException("Preset has no module name");
       }
    }
 

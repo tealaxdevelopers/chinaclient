@@ -32,11 +32,19 @@ public class KeybindArgumentType implements ArgumentType {
    @Override
    public Keybind parse(StringReader reader) throws CommandSyntaxException {
       String name = reader.readString().trim();
+      Keybind keybind;
       try {
-         return KeyUtils.parseKeybind(name);
+         keybind = KeyUtils.parseKeybind(name);
       } catch (IllegalArgumentException failure) {
          throw UNKNOWN_KEY.create(name);
       }
+      // InputConstants.getKey() silently returns UNKNOWN (-1) for an unknown
+      // key name, which would unbind the module instead of reporting a typo.
+      // "none" stays available as an explicit way to clear a binding.
+      if (keybind.code() < 0 && !name.equalsIgnoreCase("none") && !name.equalsIgnoreCase("unknown")) {
+         throw UNKNOWN_KEY.create(name);
+      }
+      return keybind;
    }
 
    @Override

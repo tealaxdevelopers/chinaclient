@@ -183,10 +183,15 @@ public final class ColorSetting extends Setting<Color> {
 
    @Override
    public void parseValue(String text) {
+      if (text == null) {
+         return;
+      }
       try {
          Color parsedColor = ColorUtils.parseHexColor(text);
          this.setColor(parsedColor);
-      } catch (Throwable failure) {
+      } catch (IllegalArgumentException invalidColor) {
+         // Command input is user-typed; an invalid hex string must not crash
+         // and must not swallow Errors either.
       }
    }
 

@@ -205,6 +205,9 @@ public class PresetPanel extends Panel {
             );
       }
 
+      // Rows were rebuilt from scratch: lay them out now so the first frame
+      // after a mode switch does not draw every button stacked at offset 0.
+      this.updateLayout();
       this.requestListRefresh();
    }
 

@@ -47,8 +47,12 @@ public class LiquidBlockMixin {
 
          AABB bounds = new AABB(blockPos);
          Vec3 cameraPosition = Minecraft.getInstance().gameRenderer.getMainCamera().position();
+         // Clamp the camera itself, not its negation: the reach gate below
+         // compares this distance with the configured reach, and clamping
+         // -camera landed on the far side of the box, which made the distance
+         // always look larger than it is (the gate then never rejected).
          Vec3 clampedPosition = BoundingBoxUtils.clampToBounds(
-            cameraPosition.scale(-1.0), bounds
+            cameraPosition, bounds
          );
          double distanceSquared = clampedPosition.distanceToSqr(cameraPosition);
          if (bounds.contains(cameraPosition)) {

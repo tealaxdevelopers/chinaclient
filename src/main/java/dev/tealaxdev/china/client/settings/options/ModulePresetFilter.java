@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.managers.AbstractRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.render.LogoutSpotsModule;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import java.util.ArrayList;
@@ -130,8 +131,19 @@ public final class ModulePresetFilter {
       if (settingValue == null) {
          return false;
       }
-      if (settingValue.isJsonArray() && settingValue.getAsJsonArray().size() >= 3) {
-         return true;
+      if (settingValue.isJsonArray()) {
+         // Only numeric arrays are colors ([r, g, b(, a)]). A string set with
+         // three or more entries used to be misclassified as a color and kept
+         // in scalar-only presets.
+         JsonArray array = settingValue.getAsJsonArray();
+         if (array.size() >= 3) {
+            for (JsonElement channel : array) {
+               if (!channel.isJsonPrimitive() || !channel.getAsJsonPrimitive().isNumber()) {
+                  return false;
+               }
+            }
+            return true;
+         }
       }
       if (settingValue.isJsonObject()) {
          JsonObject obj = settingValue.getAsJsonObject();

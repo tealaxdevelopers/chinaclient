@@ -186,17 +186,15 @@ public final class ColorUtils {
    }
 
    public static Color blend(Color firstColor, Color secondColor, float firstWeight) {
-      try {
-         return new Color(
-            (int)(firstColor.getRed() * firstWeight + secondColor.getRed() * (1.0F - firstWeight)),
-            (int)(firstColor.getGreen() * firstWeight + secondColor.getGreen() * (1.0F - firstWeight)),
-            (int)(firstColor.getBlue() * firstWeight + secondColor.getBlue() * (1.0F - firstWeight)),
-            (int)(firstColor.getAlpha() * firstWeight + secondColor.getAlpha() * (1.0F - firstWeight))
-         );
-      } catch (IllegalArgumentException exception) {
-         exception.printStackTrace();
-         return Color.white;
-      }
+      // Clamp instead of catching: an out-of-range weight used to throw from
+      // the Color constructor and get swallowed with a stack-trace print.
+      float weight = Float.isNaN(firstWeight) ? 0.0F : Mth.clamp(firstWeight, 0.0F, 1.0F);
+      return new Color(
+         (int)(firstColor.getRed() * weight + secondColor.getRed() * (1.0F - weight)),
+         (int)(firstColor.getGreen() * weight + secondColor.getGreen() * (1.0F - weight)),
+         (int)(firstColor.getBlue() * weight + secondColor.getBlue() * (1.0F - weight)),
+         (int)(firstColor.getAlpha() * weight + secondColor.getAlpha() * (1.0F - weight))
+      );
    }
 
    public static Color withAlpha(Color color, float alpha) {

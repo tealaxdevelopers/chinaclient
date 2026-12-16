@@ -9,6 +9,7 @@ import dev.tealaxdev.china.client.events.GameModeUseItemPacketEvent;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.utils.combat.TargetSelector;
 import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
+import dev.tealaxdev.china.client.utils.inventory.EnchantmentUtils;
 import dev.tealaxdev.china.client.utils.inventory.PotionUtils;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.modules.Module;
@@ -37,7 +38,9 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.ProjectileWeaponItem;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -71,7 +74,7 @@ public class BowAimModule extends Module {
       }
    }
 
-   private static float[] calculateBallisticRotations(Entity target, boolean predictMotion, float predictionTicks) {
+   private static float[] calculateBallisticRotations(Entity target, boolean predictMotion, float predictionTicks, boolean trident) {
       LocalPlayer player = ClientAccess.mc().player;
       Vec3 targetPosition = target.position().add(0.0D, target.getBbHeight() / 2.0F + 0.1F, 0.0D);
       Vec3 eyePosition = player.getEyePosition();
@@ -81,9 +84,19 @@ public class BowAimModule extends Module {
       }
       Vec3 delta = targetPosition.subtract(eyePosition);
       double horizontalDistance = Math.hypot(delta.x, delta.z);
-      float charge = player.isHolding(Items.CROSSBOW) ? 1.0F : player.getTicksUsingItem() / 20.0F;
+      float charge;
+      if (player.isHolding(Items.CROSSBOW) || trident) {
+         // A crossbow fires at full power and a trident leaves the hand at its
+         // fixed speed once the charge completes; only bows scale with draw.
+         charge = 1.0F;
+      } else {
+         charge = player.getTicksUsingItem() / 20.0F;
+      }
       float launchPower = Math.min((charge * charge + 2.0F * charge) / 3.0F, 1.0F);
-      double gravity = 0.006F;
+      // The solver normalizes the launch speed to 1.0. An arrow leaves a bow at
+      // 3.0 b/t, a trident at 2.5 b/t, so the shared per-tick gravity (0.05)
+      // must be scaled by 1/speed^2 to keep the drop curve correct.
+      double gravity = trident ? 0.008D : 0.006D;
       float powerSquared = launchPower * launchPower;
       double discriminant = launchPower * launchPower * launchPower * launchPower
          - gravity * (gravity * (horizontalDistance * horizontalDistance) + 2.0D * delta.y * powerSquared);
@@ -118,6 +131,8 @@ public class BowAimModule extends Module {
 
       Item mainHandItem = ClientAccess.mc().player.getMainHandItem().getItem();
       boolean projectileWeapon = mainHandItem instanceof ProjectileWeaponItem;
+      boolean tridentWeapon = mainHandItem instanceof TridentItem
+         && !EnchantmentUtils.hasEnchantment(Enchantments.RIPTIDE, ClientAccess.mc().player.getMainHandItem());
 
       boolean activeUse = ClientAccess.mc().player.isUsingItem();
 
@@ -125,13 +140,18 @@ public class BowAimModule extends Module {
          activeUse = true;
       }
 
-      if (!projectileWeapon || !activeUse) {
+      if ((!projectileWeapon && !tridentWeapon) || !activeUse) {
          return;
       }
 
       if (this.onlyChargedSetting.getValue()) {
          if (mainHandItem instanceof CrossbowItem) {
             if (!CrossbowItem.isCharged(ClientAccess.mc().player.getMainHandItem())) {
+               return;
+            }
+         } else if (tridentWeapon) {
+            // A trident cannot be thrown before its 10 tick charge completes.
+            if (ClientAccess.mc().player.getTicksUsingItem() < 10) {
                return;
             }
          } else if (ClientAccess.mc().player.getTicksUsingItem() < 20) {
@@ -191,7 +211,7 @@ public class BowAimModule extends Module {
       float predictionTicks = predictMotion
          ? this.predictionTicksSetting.getValue() + distanceLeadTicks
          : 0.0F;
-      float[] rotations = calculateBallisticRotations(target, predictMotion, predictionTicks);
+      float[] rotations = calculateBallisticRotations(target, predictMotion, predictionTicks, tridentWeapon);
       if (rotations == null) {
          return;
       }

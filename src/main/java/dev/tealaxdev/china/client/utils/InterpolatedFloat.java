@@ -1,6 +1,5 @@
 package dev.tealaxdev.china.client.utils;
 
-import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.utils.FrameTiming;
 import dev.tealaxdev.china.client.ClientContext;
 
@@ -56,7 +55,9 @@ public class InterpolatedFloat {
       boolean shouldSnap = this.currentValue == this.targetValue;
       if (!shouldSnap) {
          float remainingDifference = this.targetValue - this.currentValue;
-         shouldSnap = Math.abs(remainingDifference) < MathConstants.HALF;
+         // 0.01 like ClampedInterpolatedFloat (and the reference client): a 0.5
+         // epsilon snapped every 0..1 progress animation at its midpoint.
+         shouldSnap = Math.abs(remainingDifference) < 0.01F;
       }
       if (shouldSnap) {
          float snapValue = this.targetValue;

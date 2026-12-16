@@ -392,7 +392,7 @@ public final class MacroCommand extends Command {
       Object[] commandArguments = new Object[2];
       commandArguments[0] = macro.getName();
       commandArguments[1] = lineNumber;
-      String suggestedCommand = ";macro commands %s edit %d ".formatted(commandArguments);
+      String suggestedCommand = CommandRegistry.getPrefix() + "macro commands %s edit %d ".formatted(commandArguments);
 
       String hoverText = "click to edit";
 
@@ -541,7 +541,7 @@ public final class MacroCommand extends Command {
       Object[] commandArguments = new Object[2];
       commandArguments[0] = macro.getName();
       commandArguments[1] = lineNumber;
-      String suggestedCommand = ";macro commands %s remove %d ".formatted(commandArguments);
+      String suggestedCommand = CommandRegistry.getPrefix() + "macro commands %s remove %d ".formatted(commandArguments);
 
       String hoverText = "click to remove";
 

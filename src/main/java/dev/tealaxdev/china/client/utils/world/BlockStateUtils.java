@@ -63,11 +63,14 @@ public final class BlockStateUtils implements ClientAccess {
 
    public static boolean isBlocking(BlockPos position) {
       ClientLevel level = ClientAccess.mc().level;
-      return isBlocking(level.getBlockState(position));
+      return level != null && isBlocking(level.getBlockState(position));
    }
 
    public static boolean isBlockingExceptCarpet(BlockPos position) {
       ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         return false;
+      }
       BlockState state = level.getBlockState(position);
       return isBlocking(state) && !(state.getBlock() instanceof CarpetBlock);
    }

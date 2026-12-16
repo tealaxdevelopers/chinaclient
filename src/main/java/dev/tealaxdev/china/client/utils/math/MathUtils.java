@@ -171,9 +171,13 @@ public final class MathUtils implements ClientAccess {
    public static double nearestBound(
       double value, double lowerBound, double upperBound
    ) {
-      double distanceFromLower = value - lowerBound;
-      double distanceFromUpper = upperBound - value;
-      return distanceFromUpper > distanceFromLower ? lowerBound : upperBound;
+      // Tolerate reversed bounds exactly like rangeProgress() does; without the
+      // swap a caller passing (max, min) silently gets the far bound back.
+      double lower = Math.min(lowerBound, upperBound);
+      double upper = Math.max(lowerBound, upperBound);
+      double distanceFromLower = value - lower;
+      double distanceFromUpper = upper - value;
+      return distanceFromUpper > distanceFromLower ? lower : upper;
    }
 
    public static Vec3 directionFromPitchYaw(float pitch, float yaw) {

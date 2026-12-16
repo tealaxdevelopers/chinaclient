@@ -295,9 +295,18 @@ public final class ServerStateManager implements ClientAccess {
    private void onPacketReceive(
       PacketEvent.Receive event
    ) {
-      Packet receivedPacket = event.getPacket();
+      this.handleReceivedPacket(event.getPacket());
+   }
+
+   /**
+    * Runs the connection bookkeeping for one received packet. Bundles are
+    * expanded: the vanilla bundle handler delivers their contents one by one,
+    * so a teleport or time packet inside a bundle must update the same state as
+    * a standalone one.
+    */
+   private void handleReceivedPacket(Packet receivedPacket) {
       this.recordReceivedPacket(receivedPacket);
-      if (event.getPacket() instanceof ClientboundPlayerPositionPacket positionPacket) {
+      if (receivedPacket instanceof ClientboundPlayerPositionPacket positionPacket) {
          this.teleportId = positionPacket.id();
          ElapsedTimer ackTimer = this.teleportAckTimer;
          if (ackTimer.hasElapsed(50L)) {
@@ -319,7 +328,7 @@ public final class ServerStateManager implements ClientAccess {
 //#endif
       }
 
-      if (event.getPacket() instanceof ClientboundSetTimePacket) {
+      if (receivedPacket instanceof ClientboundSetTimePacket) {
          if (this.lastTimeUpdateMillis != 0L) {
             int sampleCount = this.tickRateSamples.size();
 //#if MC_1_21_11
@@ -374,15 +383,19 @@ public final class ServerStateManager implements ClientAccess {
          this.lastTimeUpdateMillis = System.currentTimeMillis();
       }
 
-      if (event.getPacket() instanceof ClientboundBundlePacket bundlePacket) {
+      if (receivedPacket instanceof ClientboundBundlePacket bundlePacket) {
          for (Packet<?> subpacket : bundlePacket.subPackets()) {
             EventBus eventBus = ClientAccess.eventBus;
             PacketEvent.Receive subpacketEvent = new PacketEvent.Receive(subpacket);
             eventBus.post(subpacketEvent);
+            // The bus only lets modules observe the subpacket; the bundle
+            // contents themselves are applied by vanilla. Keep the manager's
+            // own state in sync with what vanilla is about to apply.
+            this.handleReceivedPacket(subpacket);
          }
       }
 
-      if (event.getPacket() instanceof ClientboundTabListPacket tabListPacket) {
+      if (receivedPacket instanceof ClientboundTabListPacket tabListPacket) {
 //#if MC_1_21_11
          LocalPlayer player = ClientAccess.mc().player;
          if (player == null || player.connection == null) {

@@ -86,7 +86,7 @@ public class TwoB2tApiCommand extends Command {
             }
             return switch (response.statusCode()) {
                case 200 -> dev.tealaxdev.china.client.ClientAccess.gson.fromJson(response.body(), JsonObject.class);
-               case 204 -> throw new IllegalStateException("No data" + (playerName == null || playerName.isEmpty() ? "" : " for player") + ".");
+               case 204 -> throw new IllegalStateException("No data" + (playerName == null || playerName.isEmpty() ? "" : " for player " + playerName) + ".");
                case 429 -> throw new IllegalStateException("You are being rate limited, please try again later.");
                default -> throw new IllegalStateException("Invalid server response code: " + response.statusCode() + ".");
             };

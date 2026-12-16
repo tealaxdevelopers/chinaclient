@@ -51,7 +51,9 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
          serverAddress = serverCheckConnection.getServerData().ip;
       }
 
-      String currentServer = serverAddress;
+      // ServerData.ip can be null (direct connect without an address);
+      // equalsIgnoreCase on it used to throw and hide every waypoint.
+      String currentServer = serverAddress == null ? "" : serverAddress;
       return this.entries.stream()
          .filter(candidate -> {
             if (candidate.getServer() != null) {

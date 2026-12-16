@@ -2,8 +2,6 @@ package dev.tealaxdev.china.client.commands;
 
 import dev.tealaxdev.china.client.managers.ConfigurationManager;
 import dev.tealaxdev.china.client.settings.options.PresetCategory;
-import dev.tealaxdev.china.client.utils.chat.ChatUtils;
-import net.minecraft.network.chat.Component;
 import net.minecraft.Util;
 
 import com.mojang.brigadier.builder.ArgumentBuilder;
@@ -74,12 +72,18 @@ public final class FolderCommand extends Command {
       try {
          Desktop desktop = Desktop.getDesktop();
          File file = directory.toFile();
-         desktop.open(file);
-      } catch (IOException failure) {
+         // open() throws IllegalArgumentException for a missing path and
+         // UnsupportedOperationException when the platform has no desktop;
+         // neither is an IOException, so both used to crash the command.
+         if (file.exists() && desktop.isSupported(Desktop.Action.OPEN)) {
+            desktop.open(file);
+            return 1;
+         }
+      } catch (IOException | RuntimeException failure) {
          failure.printStackTrace();
-         ChatUtils.printChat(Component.literal("Failed to open folder ").append(ChatUtils.watermarkText(directory.getFileName().toString())).append("."), ChatUtils.DEFAULT_SIGNATURE, ChatUtils.MessagePriority.MID);
       }
-
+      // Same cross-platform fallback the headless branch uses.
+      Util.getPlatform().openPath(directory);
       return 1;
    }
 

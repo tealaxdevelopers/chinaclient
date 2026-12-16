@@ -15,8 +15,10 @@ public final class LockUtils {
    }
 
    public static void runWithLock(Lock suppliedLock, Runnable action) {
+      // Acquire before the try: if lock() itself throws, the finally block must
+      // not unlock() a lock this thread never holds.
+      suppliedLock.lock();
       try {
-         suppliedLock.lock();
          action.run();
       } finally {
          suppliedLock.unlock();

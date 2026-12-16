@@ -16,6 +16,7 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
+import java.util.function.Predicate;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.player.LocalPlayer;
@@ -31,6 +32,7 @@ public class AvoidModule extends Module {
    private final Setting<Boolean> voidSetting;
    private final Setting<ModeChoice> modeSetting;
    private final Setting<Integer> heightSetting;
+   private final Setting<Boolean> forceGroundSetting;
    @Override
    public String getInfo() {
       if (!this.voidSetting.getValue()) {
@@ -108,7 +110,9 @@ public class AvoidModule extends Module {
          LocalPlayer stopPlayer = ClientAccess.mc().player;
          Vec3 stoppedVelocity = stopPlayer.getDeltaMovement().with(Axis.Y, 0.0);
          stopPlayer.setDeltaMovement(stoppedVelocity);
-         ClientAccess.mc().player.setOnGround(true);
+         if (this.forceGroundSetting.getValue()) {
+            ClientAccess.mc().player.setOnGround(true);
+         }
       }
    }
    public AvoidModule() {
@@ -118,6 +122,8 @@ public class AvoidModule extends Module {
       this.voidSetting = this.add(new BooleanSetting("Void", true).markVisibilityDependency());
       this.modeSetting = this.add(new EnumSetting<>("Mode", AvoidModule.ModeChoice.CANCEL).dependsOn(this.voidSetting));
       this.heightSetting = this.add(new NumberSetting<>("Height", 30, 1, 100).withUnit("m").dependsOn(this.voidSetting));
+      Predicate<Object> forceGroundVisibility = ignored -> this.modeSetting.getValue() == ModeChoice.CANCEL;
+      this.forceGroundSetting = this.add(new BooleanSetting("ForceGround", true, forceGroundVisibility));
       this.setDrawn(false);
    }
    public enum ModeChoice implements NamedEntry {

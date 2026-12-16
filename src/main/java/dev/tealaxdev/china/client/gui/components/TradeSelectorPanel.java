@@ -14,6 +14,7 @@ public abstract class TradeSelectorPanel<T> extends Panel implements ClientAcces
    protected final TradeItemsComponent tradeItems;
    protected final StringSettingComponent searchInput;
    private final boolean fromSide;
+   private boolean removalScheduled;
 
    public TradeSelectorPanel(TradeItemsComponent tradeItems, boolean fromSide) {
       super(fromSide ? "From" : "To");
@@ -39,7 +40,12 @@ public abstract class TradeSelectorPanel<T> extends Panel implements ClientAcces
          return;
       }
       if (!this.tradeItems
-         .isSelectorOpen()) {
+         .isSelectorOpen()
+         && !this.removalScheduled) {
+         // Schedule once: this renders every frame until the task runs, and
+         // the task queue grows unboundedly when rotation events are delayed
+         // (for example outside a world).
+         this.removalScheduled = true;
          ClientContext.taskScheduler
             .scheduleRotationTask(
                () -> screen.getPanels()

@@ -25,7 +25,9 @@ public final class PbLoginHandler implements ServerLoginPacketListener {
    public void handleHello(ServerboundHelloPacket packet) {
       GameProfile bot = PbBridge.localProfile();
       GameProfile profile = bot != null ? bot : new GameProfile(
-         packet.profileId() == null ? UUID.nameUUIDFromBytes(("OfflinePlayer:" + packet.name()).getBytes()) : packet.profileId(),
+         packet.profileId() == null
+            ? UUID.nameUUIDFromBytes(("OfflinePlayer:" + packet.name()).getBytes(java.nio.charset.StandardCharsets.UTF_8))
+            : packet.profileId(),
          packet.name()
       );
       this.session.setProfile(profile);

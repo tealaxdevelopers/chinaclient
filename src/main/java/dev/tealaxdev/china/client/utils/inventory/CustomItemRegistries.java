@@ -19,7 +19,9 @@ import net.minecraft.world.item.Item;
 public final class CustomItemRegistries {
 
    private static final List<RegistryInstaller> registryInstallers = new ArrayList<>();
-   private static boolean pendingInstall;
+   // Written from the registry worker that binds item components, read from the
+   // client thread (hasPendingInstall), so it must be volatile.
+   private static volatile boolean pendingInstall;
    public static final DefaultedRegistry foodItems = createFilteredItemRegistry(
       "food", (Predicate<Item>)ItemUtils::isFood
    );
@@ -55,7 +57,7 @@ public final class CustomItemRegistries {
       return pendingInstall;
    }
 
-   private static void attemptInstall() {
+   private static synchronized void attemptInstall() {
       boolean failed = false;
       for (RegistryInstaller installer : registryInstallers) {
          if (!installer.tryInstall()) {

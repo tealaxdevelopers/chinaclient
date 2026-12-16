@@ -17,6 +17,12 @@ public class AliasedLiteralArgument implements ArgumentType<String> {
    private final String[] aliases;
 
    public AliasedLiteralArgument(String... aliases) {
+      // listSuggestions() and Command.aliasedLiteral() both index the first
+      // alias, so an empty set would fail later with a confusing
+      // ArrayIndexOutOfBoundsException instead of at the call site.
+      if (aliases == null || aliases.length == 0) {
+         throw new IllegalArgumentException("An aliased literal needs at least one alias");
+      }
       this.aliases = aliases;
    }
 

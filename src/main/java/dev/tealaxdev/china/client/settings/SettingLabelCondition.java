@@ -10,7 +10,7 @@ public enum SettingLabelCondition {
             return false;
          }
          Object value = setting.getValue();
-         return value != null && value.equals(setting.getMinimumValue());
+         return value != null && Setting.valuesMatch(value, setting.getMinimumValue());
       }
    },
    MAX {
@@ -20,7 +20,7 @@ public enum SettingLabelCondition {
             return false;
          }
          Object value = setting.getValue();
-         return value != null && value.equals(setting.getMaximumValue());
+         return value != null && Setting.valuesMatch(value, setting.getMaximumValue());
       }
    };
 

@@ -224,7 +224,12 @@ public class StashFinderModule extends Module {
       ClientPacketListener serverCheckConnection = localPlayer == null ? null : localPlayer.connection;
       String serverAddress = "singleplayer";
       if (serverCheckConnection != null && serverCheckConnection.getServerData() != null) {
-         serverAddress = serverCheckConnection.getServerData().ip;
+         // ServerData.ip can be null (direct connect without an address); a
+         // null server name would never match the waypoint filter later.
+         String serverIp = serverCheckConnection.getServerData().ip;
+         if (serverIp != null) {
+            serverAddress = serverIp;
+         }
       }
 
       String server = serverAddress;

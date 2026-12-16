@@ -9,6 +9,7 @@ import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
+import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.Setting;
@@ -31,6 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class NoRotateModule extends Module {
    private final Setting<InBlocksChoice> inBlocksSetting;
+   private final Setting<Boolean> stopInWebsSetting;
    private float spoofYaw;
    private float spoofPitch;
    private boolean spoofPending;
@@ -45,7 +47,7 @@ public class NoRotateModule extends Module {
          return false;
       }
       LocalPlayer cobwebPlayer = ClientAccess.mc().player;
-      if (PlayerStateUtils.isInCobweb(cobwebPlayer)) {
+      if (this.stopInWebsSetting.getValue() && PlayerStateUtils.isInCobweb(cobwebPlayer)) {
          return false;
       }
 
@@ -166,6 +168,7 @@ public class NoRotateModule extends Module {
       super("NoRotate", "Cancels the rotations server sets for you.", ModuleCategory.PLAYER, new String[0]);
       NoRotateModule.InBlocksChoice inBlocksDefault = NoRotateModule.InBlocksChoice.OFF;
       this.inBlocksSetting = this.add(new EnumSetting<>("InBlocks", inBlocksDefault));
+      this.stopInWebsSetting = this.add(new BooleanSetting("StopInWebs", true));
    }
 
    enum InBlocksChoice implements NamedEntry {

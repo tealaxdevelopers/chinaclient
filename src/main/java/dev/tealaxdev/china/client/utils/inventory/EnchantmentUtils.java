@@ -47,6 +47,9 @@ public final class EnchantmentUtils implements ClientAccess {
    public static int getLevel(
       ResourceKey enchantment, EquipmentSlot slot, LivingEntity entity
    ) {
+      if (entity == null) {
+         return 0;
+      }
       ItemStack stack = entity.getItemBySlot(slot);
       return getLevel(enchantment, stack);
    }

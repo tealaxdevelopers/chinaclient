@@ -128,10 +128,14 @@ public class FlightModule extends Module {
             verticalOffset = -verticalOffset;
          }
 
+         // setY mutates the movement vector in place, which for MoverType.SELF
+         // is the player's own delta movement. Adding the offset a second time
+         // on top of that doubled the anti-kick jitter, so assign the final
+         // value instead (same shape as the jump/shift branches above).
          double eventY = event.getY() + verticalOffset;
          event.setY(eventY);
          ClientAccess.mc().player.setDeltaMovement(
-            ClientAccess.mc().player.getDeltaMovement().add(0.0, verticalOffset, 0.0)
+            ClientAccess.mc().player.getDeltaMovement().with(Axis.Y, eventY)
          );
       }
    }

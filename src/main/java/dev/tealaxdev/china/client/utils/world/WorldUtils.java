@@ -375,7 +375,11 @@ public final class WorldUtils implements ClientAccess {
       if (hit.getType() == Type.MISS) {
          return true;
       }
-      if (hit.getLocation().equals(target)) {
+      // The hit location is produced by slab intersections, so it is only
+      // float-close to the requested target, never exactly equal - an exact
+      // equals() check made this branch dead. Within a millimetre counts as
+      // "the ray reached the target".
+      if (hit.getLocation().distanceToSqr(target) < 1.0E-6D) {
          return true;
       }
       if (!hit.getBlockPos().equals(targetBlock)) {

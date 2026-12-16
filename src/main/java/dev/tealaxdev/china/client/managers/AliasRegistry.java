@@ -26,24 +26,39 @@ public final class AliasRegistry implements ClientAccess, JsonConfigurable {
    @Override
    public void fromJson(JsonElement input) {
       JsonObject json = input.getAsJsonObject();
+      // Reload is authoritative: configuration.load() runs again on world join,
+      // and an alias removed from aliases.json must not survive in memory and be
+      // written back on the next save. Matches KitRegistry/WaypointRegistry/
+      // SocialRegistry.
+      this.moduleAliases.clear();
+      this.playerAliases.clear();
       if (json.has("module")) {
          JsonObject moduleObject = json.getAsJsonObject("module");
          moduleObject.asMap().forEach((configuredModuleName, aliasElement) -> {
-            Optional<Module> moduleMatch = ClientContext.moduleRegistry.findFirst((Predicate<Module>)module -> {
-               return module.getName().equalsIgnoreCase(LegacyBranding.canonicalModuleName(configuredModuleName));
-            });
-            moduleMatch.ifPresent(module -> {
-               String alias = aliasElement.getAsString();
-               this.setModuleAlias(module, alias);
-            });
+            try {
+               Optional<Module> moduleMatch = ClientContext.moduleRegistry.findFirst((Predicate<Module>)module -> {
+                  return module.getName().equalsIgnoreCase(LegacyBranding.canonicalModuleName(configuredModuleName));
+               });
+               moduleMatch.ifPresent(module -> {
+                  String alias = aliasElement.getAsString();
+                  this.setModuleAlias(module, alias);
+               });
+            } catch (RuntimeException malformedAlias) {
+               // One malformed entry must not drop every remaining alias.
+               ClientAccess.logger.warn("Skipping malformed module alias for '{}'", configuredModuleName, malformedAlias);
+            }
          });
       }
 
       if (json.has("players")) {
          JsonObject playerObject = json.getAsJsonObject("players");
          playerObject.asMap().forEach((playerName, aliasElement) -> {
-            String alias = aliasElement.getAsString();
-            this.setPlayerAlias(playerName, alias);
+            try {
+               String alias = aliasElement.getAsString();
+               this.setPlayerAlias(playerName, alias);
+            } catch (RuntimeException malformedAlias) {
+               ClientAccess.logger.warn("Skipping malformed player alias for '{}'", playerName, malformedAlias);
+            }
          });
       }
    }

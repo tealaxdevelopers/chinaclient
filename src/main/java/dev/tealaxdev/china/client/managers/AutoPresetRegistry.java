@@ -43,7 +43,9 @@ public final class AutoPresetRegistry implements ClientAccess, JsonConfigurable 
 
    @Override
    public void fromJson(JsonElement json) {
-      JsonObject root = json.getAsJsonObject();
+      if (!(json instanceof JsonObject root)) {
+         return;
+      }
       // Reload is authoritative: configuration.load() also runs again on world join,
       // so a server removed from auto.json must not survive and be re-saved.
       this.serverSettings.clear();
@@ -53,7 +55,12 @@ public final class AutoPresetRegistry implements ClientAccess, JsonConfigurable 
          Entry serverEntry = (Entry)serverIterator.next();
          String server = (String)serverEntry.getKey();
          JsonElement serverJson = (JsonElement)serverEntry.getValue();
-         JsonObject settingsJson = serverJson.getAsJsonObject();
+         // A non-object server entry used to throw and abort the whole file,
+         // dropping every other server's presets.
+         if (!(serverJson instanceof JsonObject settingsJson)) {
+            ClientAccess.logger.warn("Skipping malformed auto preset entry for server '{}'", server);
+            continue;
+         }
          Iterator settingIterator = settingsJson.entrySet().iterator();
 
          while (settingIterator.hasNext()) {
@@ -61,14 +68,15 @@ public final class AutoPresetRegistry implements ClientAccess, JsonConfigurable 
             String categoryName = (String)settingEntry.getKey();
             PresetCategory category = PresetCategory.findByName(categoryName);
             JsonElement presetJson = (JsonElement)settingEntry.getValue();
-            String presetName = presetJson.getAsString();
-            if (category != null) {
-               this.setPreset(server, category, presetName);
+            if (category == null || !presetJson.isJsonPrimitive()) {
+               continue;
             }
+            String presetName = presetJson.getAsString();
+            this.setPreset(server, category, presetName);
          }
 
-         if (settingsJson.has("kit")) {
-            JsonElement kitJson = settingsJson.get("kit");
+         JsonElement kitJson = settingsJson.get("kit");
+         if (kitJson != null && kitJson.isJsonPrimitive()) {
             this.setKit(server, kitJson.getAsString());
          }
       }

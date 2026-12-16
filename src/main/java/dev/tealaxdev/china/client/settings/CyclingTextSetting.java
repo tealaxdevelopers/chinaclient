@@ -15,8 +15,11 @@ public interface CyclingTextSetting {
       String[] values = TextUtils.splitQuotedArguments(text);
       if (values.length > 1) {
          this.cycleValues(values);
-      } else {
-         this.setValueFromText(text == null ? "" : text);
+      } else if (values.length == 1) {
+         // Hand the unquoted token to the setting: passing the raw text would
+         // keep the surrounding quotes ("my value") and break enum/number
+         // parsing for every quoted single argument.
+         this.setValueFromText(values[0]);
       }
    }
 

@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.gui.components.PresetPanel;
 import dev.tealaxdev.china.client.utils.FloatAnimation;
 import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
+import dev.tealaxdev.china.client.render.GuiScaleUtils;
 import dev.tealaxdev.china.client.settings.options.PresetCategory;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -72,13 +73,23 @@ public final class PresetScreen extends ClientScreen {
          String hintText = "Drop preset files here";
          float hintWidth = FontRenderer.INSTANCE
             .getWidth(hintText);
+         // This runs inside the gui-scale pose applied by ClientScreen, so the
+         // raw window size would put the hint off center at any scale but 1.
+         float scaledWidth = (float)(
+            ClientAccess.mc().getWindow().getGuiScaledWidth()
+               / GuiScaleUtils.calculateScaleMultiplier(this.guiScale)
+         );
+         float scaledHeight = (float)(
+            ClientAccess.mc().getWindow().getGuiScaledHeight()
+               / GuiScaleUtils.calculateScaleMultiplier(this.guiScale)
+         );
          FontRenderer.INSTANCE
             .drawWithShadow(
                poseStack,
                hintText,
-               (ClientAccess.mc().getWindow().getGuiScaledWidth() - hintWidth)
+               (scaledWidth - hintWidth)
                   / 2.0F,
-               ClientAccess.mc().getWindow().getGuiScaledHeight()
+               scaledHeight
                   / 2.0F,
                Color.white
             );

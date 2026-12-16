@@ -28,7 +28,13 @@ public final class MprisSessionSource implements MediaSessionSource {
             Object response;
             try { response = connection.call(player, "/org/mpris/MediaPlayer2", "org.freedesktop.DBus.Properties", "GetAll", List.of("org.mpris.MediaPlayer2.Player")); }
             catch (DbusSessionConnection.MethodFailure gone) { continue; }
-            MediaSnapshot state = fromProperties(response);
+            MediaSnapshot state;
+            try {
+                state = fromProperties(response);
+            } catch (IOException malformed) {
+                // One misbehaving player must not hide every other player.
+                continue;
+            }
             if (state.playbackStatus() == MediaSnapshot.PLAYING) { selectedPlayer = player; return state; }
             if (fallbackPlayer == null) { fallback = state; fallbackPlayer = player; }
         }

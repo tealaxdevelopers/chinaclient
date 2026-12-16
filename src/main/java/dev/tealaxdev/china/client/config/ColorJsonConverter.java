@@ -14,20 +14,25 @@ public final class ColorJsonConverter {
       }
       if (json.isJsonArray()) {
          JsonArray array = json.getAsJsonArray();
-         if (array.size() >= 4) {
-            return new Color(
-               clamp(array.get(0).getAsInt()),
-               clamp(array.get(1).getAsInt()),
-               clamp(array.get(2).getAsInt()),
-               clamp(array.get(3).getAsInt())
-            );
-         } else if (array.size() >= 3) {
-            return new Color(
-               clamp(array.get(0).getAsInt()),
-               clamp(array.get(1).getAsInt()),
-               clamp(array.get(2).getAsInt()),
-               255
-            );
+         try {
+            if (array.size() >= 4) {
+               return new Color(
+                  clamp(array.get(0).getAsInt()),
+                  clamp(array.get(1).getAsInt()),
+                  clamp(array.get(2).getAsInt()),
+                  clamp(array.get(3).getAsInt())
+               );
+            } else if (array.size() >= 3) {
+               return new Color(
+                  clamp(array.get(0).getAsInt()),
+                  clamp(array.get(1).getAsInt()),
+                  clamp(array.get(2).getAsInt()),
+                  255
+               );
+            }
+         } catch (RuntimeException malformedComponents) {
+            // A truncated or non-numeric entry must not abort the whole config load.
+            return Color.WHITE;
          }
       } else if (json.isJsonObject()) {
          var obj = json.getAsJsonObject();
@@ -42,7 +47,12 @@ public final class ColorJsonConverter {
       } else if (json.isJsonPrimitive()) {
          var prim = json.getAsJsonPrimitive();
          if (prim.isNumber()) {
-            return new Color(prim.getAsInt(), true);
+            try {
+               return new Color(prim.getAsInt(), true);
+            } catch (RuntimeException malformedNumber) {
+               // Fractional or out-of-range numbers used to escape as an exception.
+               return Color.WHITE;
+            }
          } else if (prim.isString()) {
             try {
                String s = prim.getAsString().trim();
