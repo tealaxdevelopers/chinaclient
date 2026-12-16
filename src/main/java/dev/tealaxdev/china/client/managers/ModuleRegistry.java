@@ -135,6 +135,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.ChestSearchBarModule())) throw new IllegalStateException("Registration rejected ChestSearchBarModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.ChestStealerModule())) throw new IllegalStateException("Registration rejected ChestStealerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.ChorusControlModule())) throw new IllegalStateException("Registration rejected ChorusControlModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.ClickTPModule())) throw new IllegalStateException("Registration rejected ClickTPModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.ColorsModule())) throw new IllegalStateException("Registration rejected ColorsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.CoordLoggerModule())) throw new IllegalStateException("Registration rejected CoordLoggerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.CrawlTrapModule())) throw new IllegalStateException("Registration rejected CrawlTrapModule");
