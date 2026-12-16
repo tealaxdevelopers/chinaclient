@@ -53,7 +53,11 @@ public class ClampedInterpolatedFloat extends InterpolatedFloat {
          interpolationFactor = (float)(1.0D - (double)shiftedFactor * Math.pow(shiftedFactor, 3.0D));
       }
 
-      this.currentValue = this.previousValue + (this.currentValue - this.previousValue) * interpolationFactor;
+      // Same convergence fix as InterpolatedFloat.updateAndGet(): interpolate
+      // toward the target and refresh previousValue so a target set once does
+      // not decay back to the pre-animation value.
+      this.currentValue = this.previousValue + (this.targetValue - this.previousValue) * interpolationFactor;
+      this.previousValue = this.currentValue;
       boolean shouldSnap = this.currentValue == this.targetValue;
       if (!shouldSnap) {
          float targetDifference = this.targetValue - this.currentValue;

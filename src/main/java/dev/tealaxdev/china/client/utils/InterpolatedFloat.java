@@ -51,7 +51,14 @@ public class InterpolatedFloat {
          interpolationFactor = (float)(1.0D - (double)factorOffset * Math.pow(factorOffset, 3.0D));
       }
 
-      this.currentValue = this.previousValue + (this.currentValue - this.previousValue) * interpolationFactor;
+      // Lerp from the last animated value toward the target, then remember the
+      // result. Callers that re-assert the target every frame (setTarget then
+      // updateAndGet) behave exactly as before, while a one-shot setTarget()
+      // now keeps converging instead of decaying back to the value it started
+      // from (previousValue was never refreshed, so the old formula
+      // interpolated target -> start and the animation collapsed).
+      this.currentValue = this.previousValue + (this.targetValue - this.previousValue) * interpolationFactor;
+      this.previousValue = this.currentValue;
       boolean shouldSnap = this.currentValue == this.targetValue;
       if (!shouldSnap) {
          float remainingDifference = this.targetValue - this.currentValue;
