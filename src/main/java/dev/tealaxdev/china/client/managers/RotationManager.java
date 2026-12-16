@@ -275,12 +275,16 @@ public final class RotationManager implements ClientAccess {
    }
 
    public static boolean isSilentRotationMode() {
-      if (antiCheat == null) {
+      // Resolve through getAntiCheat() like is2b2tMode()/isMovementSyncEnabled():
+      // reading the raw field here reported "not silent" whenever the static
+      // binding had not happened yet, silently downgrading silent rotations.
+      AntiCheatModule module = getAntiCheat();
+      if (module == null) {
          return false;
       }
 
       if (isMovementSyncEnabled()) {
-         Setting<AntiCheatRotationsChoice> rotationSetting = antiCheat.rotationsSetting;
+         Setting<AntiCheatRotationsChoice> rotationSetting = module.rotationsSetting;
          if (rotationSetting.getValue() == AntiCheatRotationsChoice.SILENT) {
             return true;
          }

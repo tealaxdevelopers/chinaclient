@@ -293,7 +293,9 @@ public class AutoCrystalModule extends Module {
    private BlockPos previousPlacement;
    private boolean skip;
    private boolean auraHasAttackTarget;
-   public LivingEntity target;
+   // Read by the async placement worker (placement kind labeling) and by the
+   // packet-thread spawn handler; written on the client thread.
+   public volatile LivingEntity target;
    public LivingEntity previousTarget;
    private Vec3 eyePosition;
    static {
@@ -875,12 +877,8 @@ public class AutoCrystalModule extends Module {
          boolean miningSwapReset = false;
          if (!holdingCrystal) {
             if (this.shouldIgnoreMiningBlock()) {
-               Setting<Boolean> swapResetSetting = speedMine.swapResetSetting;
-
-               if (swapResetSetting.getValue()) {
-                  Setting<Boolean> alternativeMiningSetting = speedMine.alternativeSetting;
-
-                  if (alternativeMiningSetting.getValue()) {
+               if (speedMine != null && speedMine.swapResetSetting.getValue()) {
+                  if (speedMine.alternativeSetting.getValue()) {
                      alternativeSwap = true;
                      miningSwapReset = true;
                   }
@@ -911,7 +909,9 @@ public class AutoCrystalModule extends Module {
                   this.placementGate.set(miningSwapReset);
                } else {
                   if (this.autoSwapSetting.getValue() == ItemSwapMode.SILENT) {
-                     speedMine.crystalAttackPending = true;
+                     if (speedMine != null) {
+                        speedMine.crystalAttackPending = true;
+                     }
                      this.ignoreNextSlotChange();
                   }
 
@@ -1545,7 +1545,9 @@ public class AutoCrystalModule extends Module {
                if (alternativeSwap) {
                   InventoryUtils.swapIntoSelectedSlot(baseSlot);
                } else {
-                  speedMine.crystalAttackPending = true;
+                  if (speedMine != null) {
+                     speedMine.crystalAttackPending = true;
+                  }
                   InventoryUtils.selectHotbarSlotForPlacement(baseSlot);
                }
             }
@@ -2297,6 +2299,11 @@ public class AutoCrystalModule extends Module {
                         this.selectedDamage = (float)calculatedPlacement.damage();
                         this.target = calculatedPlacement.target();
                      }
+                  } catch (CancellationException cancellation) {
+                     // A cancelled scan has no result to publish; the next
+                     // tick schedules a fresh one.
+                     this.placementData.set(null);
+                     this.selectedDamage = 0.0F;
                   } catch (InterruptedException | ExecutionException failure) {
                      if (failure instanceof InterruptedException) {
                         Thread.currentThread().interrupt();

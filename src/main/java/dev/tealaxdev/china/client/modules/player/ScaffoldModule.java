@@ -101,6 +101,7 @@ public class ScaffoldModule extends Module {
    final Setting<Boolean> airPlaceSetting;
    final Setting<Boolean> tellySetting;
    private final Setting<Boolean> rotateSetting;
+   public final Setting<Boolean> stopSprintingSetting;
    public final Setting<Boolean> attackSetting;
    final Setting<Boolean> renderSetting;
    private final Setting<Float> lineWidthSetting;
@@ -819,6 +820,9 @@ public class ScaffoldModule extends Module {
       this.tellySetting = this.add(new BooleanSetting("Telly", false));
       this.tellySetting.setChangeCallback(this::resetTellyBase);
       this.rotateSetting = this.add(new BooleanSetting("Rotate", true));
+      // OpenMio Scaffold.stopSprinting default (false): only stop sprinting
+      // while bridging when the user opts in.
+      this.stopSprintingSetting = this.add(new BooleanSetting("StopSprinting", false));
       this.attackSetting = this.add(new BooleanSetting("Attack", true));
       this.renderSetting = this.add(new BooleanSetting("Render", true).markVisibilityDependency());
       this.lineWidthSetting = this.add(new NumberSetting<>("LineWidth", 1.0F, 0.5F, 5.0F, ignored -> this.isRenderVisible()));

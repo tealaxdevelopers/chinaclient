@@ -194,11 +194,16 @@ public final class EnemyFriendCommand extends Command {
          .suggests((com.mojang.brigadier.suggestion.SuggestionProvider<Object>)this::suggestRegisteredNames)
          .executes((com.mojang.brigadier.Command<Object>)context -> {
             String capturedInput = (String)context.getArgument("names", String.class);
-            String[] names = capturedInput.split(" ");
+            // Greedy input can contain runs of spaces (typos, pasted lists);
+            // split on any whitespace run so no empty token is treated as a name.
+            String[] names = capturedInput.trim().split("\\s+");
             ArrayList<String> removedNames = new ArrayList<>();
             ArrayList<String> missingNames = new ArrayList<>();
 
             for (String name : names) {
+               if (name.isBlank()) {
+                  continue;
+               }
                SocialRegistry socials = ClientContext.socialRegistry;
 
                if (socials.getRole(name)

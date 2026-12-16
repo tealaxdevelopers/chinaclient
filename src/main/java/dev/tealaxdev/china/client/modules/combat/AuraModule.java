@@ -413,6 +413,9 @@ public final class AuraModule extends Module {
 
       if (missingWeapon || targetDead || multiTaskBlocked) {
          this.target = null;
+         // The target this swap was made for is gone; restore before a new
+         // swap overwrites the stored slot.
+         this.restoreWeaponSlot();
          return;
       }
       AntiCheatModule ac = getAntiCheat();

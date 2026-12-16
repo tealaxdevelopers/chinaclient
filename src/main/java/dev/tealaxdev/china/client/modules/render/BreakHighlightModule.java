@@ -193,8 +193,8 @@ public class BreakHighlightModule extends Module {
              PoseStack namePose = event.getPoseStack();
              namePose.pushPose();
              namePose.translate(blockCenter.x - cameraPosition.x, blockCenter.y - cameraPosition.y + 0.5D, blockCenter.z - cameraPosition.z);
-             namePose.scale(-0.025F, -0.025F, 0.025F);
              namePose.mulPose(camera.rotation());
+             namePose.scale(0.025F, -0.025F, 0.025F);
              float nameWidth = FontRenderer.INSTANCE.getWidth(breakerName);
              FontRenderer.INSTANCE.drawWithShadow(namePose, net.minecraft.network.chat.Component.literal(breakerName), -nameWidth / 2.0F, 0.0F, Color.WHITE.getRGB());
              namePose.popPose();
@@ -219,8 +219,8 @@ public class BreakHighlightModule extends Module {
              PoseStack localPose = event.getPoseStack();
              localPose.pushPose();
              localPose.translate(localBlockCenter.x - localCamPos.x, localBlockCenter.y - localCamPos.y + 0.5D, localBlockCenter.z - localCamPos.z);
-             localPose.scale(-0.025F, -0.025F, 0.025F);
              localPose.mulPose(localCamera.rotation());
+             localPose.scale(0.025F, -0.025F, 0.025F);
              float localNameWidth = FontRenderer.INSTANCE.getWidth(localName);
              FontRenderer.INSTANCE.drawWithShadow(localPose, net.minecraft.network.chat.Component.literal(localName), -localNameWidth / 2.0F, 0.0F, Color.WHITE.getRGB());
              localPose.popPose();

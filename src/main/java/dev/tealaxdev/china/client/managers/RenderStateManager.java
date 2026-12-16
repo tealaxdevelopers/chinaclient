@@ -47,7 +47,10 @@ public final class RenderStateManager {
          GlStateManager._enableBlend();
          GlStateManager._disableCull();
       } else {
-         GlStateManager._polygonOffset(1.0F, 500000.0F);
+         // Restore the GL defaults, not the enter value negated: the cached
+         // factors survive the disable in GlStateManager and would be applied
+         // by any later enable that does not set its own values first.
+         GlStateManager._polygonOffset(0.0F, 0.0F);
          GlStateManager._disableBlend();
          GlStateManager._enableCull();
          GlStateManager._disablePolygonOffset();

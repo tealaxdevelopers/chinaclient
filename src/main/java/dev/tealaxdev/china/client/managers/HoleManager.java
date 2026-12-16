@@ -224,10 +224,7 @@ public final class HoleManager implements ClientAccess {
       if (face == null) {
          return box;
       }
-      Vec3i xVector = face.getUnitVec3i();
-      double x = xVector.getX();
-      Vec3i zVector = face.getUnitVec3i();
-      double z = zVector.getZ();
-      return box.expandTowards(x, 0.0D, z);
+      Vec3i directionVector = face.getUnitVec3i();
+      return box.expandTowards(directionVector.getX(), 0.0D, directionVector.getZ());
    }
 }

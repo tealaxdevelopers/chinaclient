@@ -219,15 +219,20 @@ public final class PlayerStateTracker implements ClientAccess {
       LocalPlayer heightPlayer = ClientAccess.mc().player;
       double downwardDistance = previousY - heightPlayer.getY();
       LocalPlayer groundPlayer = ClientAccess.mc().player;
-      if (!groundPlayer.onGround()) {
-         LocalPlayer liquidPlayer = ClientAccess.mc().player;
-         if (!PlayerStateUtils.isInLiquid(liquidPlayer)) {
-            if (downwardDistance > 0.0) {
-               this.fallDistance += (float)downwardDistance;
-            }
-
-            return;
+      // Vanilla resets fall distance on ladders/vines/scaffolding and in
+      // cobwebs (handleOnClimbable / makeStuckInBlock), so tracked distance
+      // must not keep growing there: NoFall, Step and the mace modules read it
+      // as the real fall distance.
+      boolean fallingUnsupported = !groundPlayer.onGround()
+         && !PlayerStateUtils.isInLiquid(groundPlayer)
+         && !groundPlayer.onClimbable()
+         && !PlayerStateUtils.isInCobweb(groundPlayer);
+      if (fallingUnsupported) {
+         if (downwardDistance > 0.0) {
+            this.fallDistance += (float)downwardDistance;
          }
+
+         return;
       }
 
       this.fallDistance = 0.0F;

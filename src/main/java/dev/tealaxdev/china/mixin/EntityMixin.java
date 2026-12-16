@@ -133,7 +133,9 @@ public abstract class EntityMixin implements EntityMotionAccess {
       Vec3 originalCollision, @Local(argsOnly = true) Vec3 movement
    ) {
       if (!ClientAccess.isLocalPlayer(this)) {
-         return this.collide(movement);
+         // Reuse the collision vanilla already computed: calling collide()
+         // again doubled the cost for every entity in the world.
+         return originalCollision;
       }
 
       LivingEntity entity = (LivingEntity)(Object)this;

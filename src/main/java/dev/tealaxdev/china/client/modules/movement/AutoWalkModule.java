@@ -55,6 +55,12 @@ public class AutoWalkModule extends Module {
    }
 
    private boolean shouldPauseForAction() {
+      // Mining/Eating are children of Pause; their stored values must not keep
+      // pausing the walk while the group is switched off (the values survive
+      // in the config even when the options are hidden).
+      if (!this.pauseSetting.getValue()) {
+         return false;
+      }
       return this.eatingSetting.getValue() && ClientAccess.mc().player.isUsingItem()
          || this.miningSetting.getValue() && this.isMining();
    }

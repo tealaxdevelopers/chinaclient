@@ -31,7 +31,9 @@ import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.phys.EntityHitResult;
 
 public class TriggerModule extends Module {
@@ -87,7 +89,8 @@ public class TriggerModule extends Module {
          return;
       }
 
-      if (!(ClientAccess.mc().player.getMainHandItem().getItem() instanceof AxeItem)) {
+      Item mainhandItem = ClientAccess.mc().player.getMainHandItem().getItem();
+      if (!(mainhandItem instanceof AxeItem) && !(mainhandItem instanceof TridentItem)) {
          ItemStack componentStack = ClientAccess.mc().player.getMainHandItem();
          DataComponentType<?> weaponComponent = DataComponents.WEAPON;
 

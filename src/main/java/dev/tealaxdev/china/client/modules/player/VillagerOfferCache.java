@@ -64,7 +64,10 @@ public final class VillagerOfferCache {
 
    public synchronized List<TradeOfferSnapshot> getOffers(int entityId) {
       Entry entry = this.entries.get(entityId);
-      return entry == null ? null : entry.offers;
+      // Hand out a snapshot: updateOffers() clears and refills the stored list
+      // under this lock, and callers iterate the result after the lock is
+      // released (a packet-thread update would otherwise mutate it mid-loop).
+      return entry == null ? null : List.copyOf(entry.offers);
    }
 
    private static class Entry {

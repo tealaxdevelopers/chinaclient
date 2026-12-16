@@ -92,7 +92,10 @@ public final class SwingInteractionManager implements ClientAccess {
       InteractionHand hand, SwingAction action, boolean packetOnly
    ) {
       AntiCheatModule antiCheatSnapshot = getAntiCheat();
-      if (!action.isEnabled(antiCheatSnapshot)) {
+      // The module is looked up lazily and may legitimately be absent (the
+      // static initializer only logs a warning). Treat that like "swing
+      // handling disabled" instead of throwing on every swing.
+      if (antiCheatSnapshot == null || !action.isEnabled(antiCheatSnapshot)) {
          if (!packetOnly) {
             this.swingClientSide(hand);
          }

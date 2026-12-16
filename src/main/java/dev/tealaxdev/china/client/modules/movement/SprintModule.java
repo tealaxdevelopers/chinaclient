@@ -29,6 +29,8 @@ import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
+import dev.tealaxdev.china.client.modules.player.RotationLockModule;
+import dev.tealaxdev.china.client.modules.player.ScaffoldModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
@@ -67,6 +69,8 @@ public class SprintModule extends Module {
    private static AntiCheatModule antiCheatModule;
    private static NoSlowModule noSlowModule;
    private static FlightModule flightModule;
+   private static RotationLockModule rotationLockModule;
+   private static ScaffoldModule scaffoldModule;
    final Setting<ModeChoice> modeSetting;
    private final Setting<Boolean> stopInLiquidsSetting;
    private final Setting<Boolean> inBlocksSetting;
@@ -114,6 +118,11 @@ public class SprintModule extends Module {
          return;
       }
       if (flightModule.isToggled()) {
+         return;
+      }
+      // RotationLock owns the outgoing yaw while it is active; spoofing the
+      // movement direction on top of it would fight the locked rotation.
+      if (rotationLockModule != null && rotationLockModule.isToggled()) {
          return;
       }
 
@@ -466,6 +475,11 @@ public class SprintModule extends Module {
             }
          }
       }
+      if (scaffoldModule != null
+         && scaffoldModule.isToggled()
+         && scaffoldModule.stopSprintingSetting.getValue()) {
+         return true;
+      }
       return false;
    }
 
@@ -615,6 +629,8 @@ public class SprintModule extends Module {
       antiCheatModule = (AntiCheatModule)registry.getModule(AntiCheatModule.class);
       noSlowModule = (NoSlowModule)registry.getModule(NoSlowModule.class);
       flightModule = (FlightModule)registry.getModule(FlightModule.class);
+      rotationLockModule = (RotationLockModule)registry.getModule(RotationLockModule.class);
+      scaffoldModule = (ScaffoldModule)registry.getModule(ScaffoldModule.class);
    }
 
    public SprintModule() {

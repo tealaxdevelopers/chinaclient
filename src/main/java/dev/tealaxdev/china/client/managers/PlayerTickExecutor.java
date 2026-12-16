@@ -25,6 +25,12 @@ public final class PlayerTickExecutor implements ClientAccess {
       if (player == null) {
          return;
       }
+      if (runningExtraTick) {
+         // A nested request (an extra tick triggered from inside an extra
+         // tick) would re-enter superTick() and double-tick movement, attack
+         // strength and item usage. The outer tick already covers it.
+         return;
+      }
       boolean previousRunningExtraTick = runningExtraTick;
       runningExtraTick = true;
       try {

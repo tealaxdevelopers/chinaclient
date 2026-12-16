@@ -755,6 +755,10 @@ public class AnchorAuraModule extends Module {
 
                this.targetDamage = completedPlacement.targetDamage();
             }
+         } catch (CancellationException cancellation) {
+            // A cancelled scan has no result to publish; a fresh one is
+            // scheduled below.
+            this.placementData.set(null);
          } catch (InterruptedException | ExecutionException failure) {
             if (failure instanceof InterruptedException) {
                Thread.currentThread().interrupt();

@@ -23,7 +23,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.Locale;
 import java.util.Queue;
-import java.util.regex.Matcher;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
@@ -48,20 +47,13 @@ public class AutoSignModule extends Module {
    private final Queue<PendingSign> pendingSigns;
 
    private boolean hasInputMacro() {
-      Setting<String> line1Snapshot = this.line1Setting;
-      String combinedLines = line1Snapshot.getValue();
-      Setting<String> line2Snapshot = this.line2Setting;
-      String line2 = line2Snapshot.getValue();
-      Setting<String> line3Snapshot = this.line3Setting;
-      String line3 = line3Snapshot.getValue();
-      Setting<String> line4Snapshot = this.line4Setting;
-      String line4 = line4Snapshot.getValue();
-      combinedLines = "\u0001\u0001\u0001\u0001"
-         .replaceFirst("\u0001", Matcher.quoteReplacement(String.valueOf(combinedLines)))
-         .replaceFirst("\u0001", Matcher.quoteReplacement(String.valueOf(line2)))
-         .replaceFirst("\u0001", Matcher.quoteReplacement(String.valueOf(line3)))
-         .replaceFirst("\u0001", Matcher.quoteReplacement(String.valueOf(line4)));
-      return combinedLines.contains("<input>");
+      // Check each line on its own: concatenating the four lines first made
+      // "<in" at the end of one line plus "put>" at the start of the next
+      // count as the <input> macro.
+      return this.line1Setting.getValue().contains("<input>")
+         || this.line2Setting.getValue().contains("<input>")
+         || this.line3Setting.getValue().contains("<input>")
+         || this.line4Setting.getValue().contains("<input>");
    }
 
    private long getDelayMillis() {
