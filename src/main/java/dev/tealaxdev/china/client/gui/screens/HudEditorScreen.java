@@ -166,6 +166,8 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    public boolean mouseClicked(double mouseX, double mouseY, int button) {
       HudAnchor dragAnchor = null;
       HudWidgetRenderer dragCandidate = null;
+      // Overlapping widgets would otherwise all react to one right click.
+      boolean widgetHandled = false;
 
       for (HudAnchorGroup group : anchorGroups) {
          for (int widgetIndex = group.getWidgets()
@@ -178,6 +180,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
                .get(widgetIndex);
             if (widget.isEnabled()
                && dragCandidate == null
+               && !widgetHandled
                && widget.isMouseOver(mouseX, mouseY)
                && !(
                   widget instanceof ResizableHudWidgetRenderer resizableWidget
@@ -185,6 +188,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
                         mouseX, mouseY
                      )
                )) {
+               widgetHandled = true;
                if (button == 0) {
                   dragAnchor = group.getAnchor();
                   dragCandidate = widget;
@@ -244,6 +248,8 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
       HudAnchor dragAnchor = null;
       HudWidgetRenderer dragCandidate = null;
+      // Overlapping widgets would otherwise all react to one right click.
+      boolean widgetHandled = false;
 
       for (HudAnchorGroup group : anchorGroups) {
          for (int widgetIndex = group.getWidgets()
@@ -256,6 +262,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
                .get(widgetIndex);
             if (widget.isEnabled()
                && dragCandidate == null
+               && !widgetHandled
                && widget.isMouseOver(event.x(), event.y())
                && !(
                   widget instanceof ResizableHudWidgetRenderer resizableWidget
@@ -263,6 +270,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
                         event.x(), event.y()
                      )
                )) {
+               widgetHandled = true;
                if (event.button() == 0) {
                   dragAnchor = group.getAnchor();
                   dragCandidate = widget;

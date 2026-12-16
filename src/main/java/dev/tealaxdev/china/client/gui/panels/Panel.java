@@ -579,18 +579,28 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    }
 
    @Override
-   public void mouseScrolled(double mouseX, double mouseY, double scrollAmount) {
-      if (this.expanded) {
-         if (this.isMouseOver(mouseX, mouseY)
-            && !this.heightLimitDisabled) {
-            this.scrollOffset = this.scrollOffset
-               + (int)(scrollAmount * 20.0D);
-         }
+   public boolean mouseScrolled(double mouseX, double mouseY, double scrollAmount) {
+      if (!this.expanded
+         || !this.isMouseOver(mouseX, mouseY)) {
+         return false;
+      }
 
-         for (GuiElement child : this.children) {
-            child.mouseScrolled(mouseX, mouseY, scrollAmount);
+      // Innermost element wins: a scrollable child (item list, ...) consumes
+      // the wheel before the panel moves its own content, otherwise both
+      // scrolled at once.
+      for (GuiElement child : this.children) {
+         if (child.mouseScrolled(mouseX, mouseY, scrollAmount)) {
+            return true;
          }
       }
+
+      if (!this.heightLimitDisabled) {
+         this.scrollOffset = this.scrollOffset
+            + (int)(scrollAmount * 20.0D);
+         return true;
+      }
+
+      return false;
    }
 
    @Override

@@ -610,10 +610,18 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    }
 
    @Override
-   public void mouseScrolled(double mouseX, double mouseY, double amount) {
-      for (GuiElement child : this.children) {
-         child.mouseScrolled(mouseX, mouseY, amount);
+   public boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+      if (!this.requestedOpen) {
+         return false;
       }
+
+      for (GuiElement child : this.children) {
+         if (child.mouseScrolled(mouseX, mouseY, amount)) {
+            return true;
+         }
+      }
+
+      return false;
    }
 
    @Override

@@ -52,7 +52,14 @@ public interface GuiElement {
    default void update(double mouseX, double mouseY) {
    }
 
-   default void mouseScrolled(double mouseX, double mouseY, double amount) {
+   /**
+    * Handles a scroll wheel event.
+    *
+    * @return true when this element consumed the scroll, so ancestors must not
+    *         scroll as well
+    */
+   default boolean mouseScrolled(double mouseX, double mouseY, double amount) {
+      return false;
    }
 
    default void mouseReleased(double mouseX, double mouseY, int button) {

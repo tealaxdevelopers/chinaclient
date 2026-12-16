@@ -13,12 +13,12 @@ import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.StringSetting;
+import dev.tealaxdev.china.client.utils.KeyUtils;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.regex.Matcher;
 import net.minecraft.util.Mth;
-import org.lwjgl.glfw.GLFW;
 
 public class StringSettingComponent extends SettingComponent<String> {
    private final ElapsedTimer cursorBlinkTimer = new ElapsedTimer();
@@ -46,11 +46,9 @@ public class StringSettingComponent extends SettingComponent<String> {
          .suppressEscapeClose();
       switch (key) {
          case 86:
-            if (GLFW.glfwGetKey(
-                  ClientAccess.mc().getWindow().handle(),
-                  341
-               )
-               == 1) {
+            // Both control keys count: querying only the left one made paste
+            // dead for users holding the right ctrl.
+            if (KeyUtils.isControlDown()) {
                String clipboard = ClientAccess.mc().keyboardHandler.getClipboard();
                if (clipboard != null && !clipboard.isEmpty()) {
                   this.editingText = new StringBuilder(
@@ -101,6 +99,17 @@ public class StringSettingComponent extends SettingComponent<String> {
 
             this.cursorIndex--;
             break;
+         case 261:
+            // Delete removes the character under the caret, unlike backspace.
+            if (this.editingText != null
+               && this.cursorIndex < this.editingText.length()) {
+               this.editingText = new StringBuilder(
+                     this.editingText
+                  )
+                  .deleteCharAt(this.cursorIndex)
+                  .toString();
+            }
+            break;
          case 262:
             if (this.cursorIndex
                < this.editingText.length()) {
@@ -110,6 +119,14 @@ public class StringSettingComponent extends SettingComponent<String> {
          case 263:
             if (this.cursorIndex > 0) {
                this.cursorIndex--;
+            }
+            break;
+         case 268:
+            this.cursorIndex = 0;
+            break;
+         case 269:
+            if (this.editingText != null) {
+               this.cursorIndex = this.editingText.length();
             }
       }
    }

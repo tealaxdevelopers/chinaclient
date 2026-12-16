@@ -18,7 +18,6 @@ import dev.tealaxdev.china.client.settings.Setting;
 import com.google.common.base.Predicates;
 import java.util.ArrayList;
 import java.util.Optional;
-import java.util.Objects;
 import java.util.Map;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.enchantment.Enchantment;
@@ -82,12 +81,6 @@ public class TradeEditorPanel extends Panel implements ClientAccess {
       );
       this.setY(64);
       this.disableHeightLimit();
-   }
-
-   @Override
-   public void mouseScrolled(double mouseX, double mouseY, double amount) {
-      super.mouseScrolled(mouseX, mouseY, amount);
-      Objects.requireNonNull(this.screen);
    }
 
    private void saveTrade() {

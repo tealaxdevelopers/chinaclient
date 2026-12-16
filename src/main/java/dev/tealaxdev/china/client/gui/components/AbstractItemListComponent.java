@@ -73,11 +73,18 @@ public abstract class AbstractItemListComponent<T> extends AbstractComponent {
    }
 
    @Override
-   public void mouseScrolled(double mouseX, double mouseY, double scrollAmount) {
-      super.mouseScrolled(mouseX, mouseY, (double)scrollAmount);
-      if (this.isMouseOver(mouseX, mouseY)) {
-         this.scrollOffset -= (int)Math.signum(scrollAmount);
+   public boolean mouseScrolled(double mouseX, double mouseY, double scrollAmount) {
+      if (!this.isMouseOver(mouseX, mouseY)) {
+         return false;
       }
+
+      this.clampScrollOffset();
+      int previousOffset = this.scrollOffset;
+      this.scrollOffset -= (int)Math.signum(scrollAmount);
+      this.clampScrollOffset();
+      // At either end the list lets the panel behind it take the wheel, like
+      // scroll chaining in a browser.
+      return this.scrollOffset != previousOffset;
    }
 
    private boolean isRowHovered(double mouseX, double mouseY, int row) {

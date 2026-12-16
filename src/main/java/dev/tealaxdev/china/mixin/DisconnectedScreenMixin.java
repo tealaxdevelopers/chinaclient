@@ -144,6 +144,14 @@ public class DisconnectedScreenMixin extends Screen {
 
    @Override
    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+      // The reconnect buttons are only added when server data is known; a
+      // disconnect without it still shows this screen, and touching a null
+      // button crashed the render.
+      if (this.autoReconnectButton == null) {
+         super.render(graphics, mouseX, mouseY, partialTick);
+         return;
+      }
+
       String reasonText = this.details.reason().getString();
       if (reasonText.contains("cnclient") && reasonText.contains("[AutoLog]")) {
          this.autoReconnectButton
@@ -376,6 +384,18 @@ public class DisconnectedScreenMixin extends Screen {
 //#else
    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
 //#endif
+      // The reconnect buttons are only added when server data is known; a
+      // disconnect without it still shows this screen, and touching a null
+      // button crashed the render.
+      if (this.autoReconnectButton == null) {
+//#if MC_1_21_11
+         super.render(graphics, mouseX, mouseY, partialTick);
+//#else
+         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+//#endif
+         return;
+      }
+
       String reasonText = this.details.reason().getString();
       if (reasonText.contains("cnclient") && reasonText.contains("[AutoLog]")) {
          this.autoReconnectButton

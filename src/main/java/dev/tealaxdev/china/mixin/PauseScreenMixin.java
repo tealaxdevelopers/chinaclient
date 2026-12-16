@@ -52,7 +52,14 @@ public abstract class PauseScreenMixin extends Screen {
          && !disconnectConfirmed) {
          client.setScreen(new DisconnectConfirmationScreen(() -> {
             disconnectConfirmed = true;
-            client.getReportingContext().draftReportHandled(client, this, () -> this.minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE), true);
+            try {
+               client.getReportingContext().draftReportHandled(client, this, () -> this.minecraft.disconnectFromWorld(ClientLevel.DEFAULT_QUIT_MESSAGE), true);
+            } finally {
+               // The legacy 1.21.x family shares this flag statically between
+               // pause screens; leaving it set skipped the AntiQuit
+               // confirmation after the first disconnect.
+               disconnectConfirmed = false;
+            }
          }));
          callback.cancel();
       } else {

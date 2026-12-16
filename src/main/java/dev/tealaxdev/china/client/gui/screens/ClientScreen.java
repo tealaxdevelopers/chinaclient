@@ -416,9 +416,12 @@ public class ClientScreen extends Screen implements ClientAccess {
       mouseX /= scale;
       mouseY /= scale;
       if (verticalAmount != 0.0) {
-         for (Panel panel : this.panels) {
-            if (!panel.isDragging()) {
-               panel.mouseScrolled(mouseX, mouseY, verticalAmount);
+         // Topmost panel first, and stop at the first one that consumes the
+         // wheel: overlapping panels must not all scroll together.
+         for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
+            if (this.panels.get(panelIndex)
+               .mouseScrolled(mouseX, mouseY, verticalAmount)) {
+               break;
             }
          }
       }
