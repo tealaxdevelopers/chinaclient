@@ -368,6 +368,10 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
                   FileUtils.writeUtf8(copyPath, serializedContents);
                   Collection<PresetData> copiedPresets = this.entries;
                   copiedPresets.add(new PresetData(targetName, preset.contents()));
+                  // Every other preset mutation persists the order file; without
+                  // this a stale entry for targetName in presets.txt would place
+                  // the copy at that old position after a restart.
+                  this.saveOrder();
                   return true;
                } catch (IOException writeFailure) {
                   writeFailure.printStackTrace();

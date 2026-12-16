@@ -267,6 +267,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.TridentModule())) throw new IllegalStateException("Registration rejected TridentModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.TunnelsModule())) throw new IllegalStateException("Registration rejected TunnelsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.UIModule())) throw new IllegalStateException("Registration rejected UIModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.UnfocusedFPSModule())) throw new IllegalStateException("Registration rejected UnfocusedFPSModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.VelocityModule())) throw new IllegalStateException("Registration rejected VelocityModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.ViewClipModule())) throw new IllegalStateException("Registration rejected ViewClipModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.ViewModelModule())) throw new IllegalStateException("Registration rejected ViewModelModule");

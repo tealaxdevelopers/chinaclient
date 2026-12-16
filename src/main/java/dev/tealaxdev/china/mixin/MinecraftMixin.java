@@ -228,10 +228,16 @@ public class MinecraftMixin {
    private void postMinecraftTick(CallbackInfo callback) {
       // Singleton event: a cancel from one tick must not stick for every later tick.
       MinecraftTickEvent.INSTANCE.resetCancellation();
-      ClientAccess.eventBus
-         .post(
-            MinecraftTickEvent.INSTANCE
-         );
+      try {
+         ClientAccess.eventBus
+            .post(
+               MinecraftTickEvent.INSTANCE
+            );
+      } finally {
+         // Leave the shared instance clean even if a handler cancels (or
+         // throws) so a second post point can never observe a stale cancel.
+         MinecraftTickEvent.INSTANCE.resetCancellation();
+      }
    }
 
    @ModifyExpressionValue(method = "handleKeybinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z"))

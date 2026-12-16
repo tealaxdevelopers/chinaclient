@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.utils.combat;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.PlayerTotemEvent;
 import dev.tealaxdev.china.client.events.ConnectScreenConnectEvent;
@@ -90,6 +91,18 @@ public final class TotemPopTracker implements ClientAccess {
       return (Integer)this.popCounts.getOrDefault(name, Integer.valueOf(0));
    }
 
+   /** Client-thread half of the pop packet handling; see onPacketReceive. */
+   private void recordTotemPop(Player player) {
+      String playerName = player.getGameProfile().name();
+      Map counts = this.popCounts;
+      BiFunction<String, Integer, Integer> incrementCount =
+         (ignoredKey, previousCount) -> previousCount == null ? 1 : previousCount + 1;
+      counts.compute(playerName, incrementCount);
+      EventBus eventBus = ClientAccess.eventBus;
+      PlayerTotemEvent popEvent = new PlayerTotemEvent(player, (Integer)this.popCounts.get(playerName), PlayerTotemEvent.Kind.TOTEM_POP);
+      eventBus.post(popEvent);
+   }
+
    @EventHandler
    private void onPacketReceive(
       PacketEvent.Receive event
@@ -99,15 +112,12 @@ public final class TotemPopTracker implements ClientAccess {
             byte eventId = entityEventPacket.getEventId();
 
             if (eventId == 35) {
+               // This fires on the Netty thread (vanilla resolves the entity
+               // there too). The consumers below build render-side ghost
+               // entities and touch level state, so the pop itself is handled
+               // on the client thread: capture the player now, post next tick.
                if (entityEventPacket.getEntity(ClientAccess.mc().level) instanceof Player player) {
-                  String playerName = player.getGameProfile().name();
-                  Map counts = this.popCounts;
-                  BiFunction<String, Integer, Integer> incrementCount =
-                     (ignoredKey, previousCount) -> previousCount == null ? 1 : previousCount + 1;
-                  counts.compute(playerName, incrementCount);
-                  EventBus eventBus = ClientAccess.eventBus;
-                  PlayerTotemEvent popEvent = new PlayerTotemEvent(player, (Integer)this.popCounts.get(playerName), PlayerTotemEvent.Kind.TOTEM_POP);
-                  eventBus.post(popEvent);
+                  ClientContext.taskScheduler.scheduleRunTickTask(() -> this.recordTotemPop(player));
                }
             }
          }

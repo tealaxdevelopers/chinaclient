@@ -13,6 +13,8 @@ import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.math.Vec3Utils;
 import dev.tealaxdev.china.client.utils.combat.TotemPopTracker;
+import dev.tealaxdev.china.client.utils.movement.WallsVelocityHandler;
+import dev.tealaxdev.china.client.managers.HoleManager;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.render.MeshBuffer;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
@@ -144,6 +146,9 @@ public class NameTagsModule extends Module {
    private final Setting<Boolean> enemySetting;
    private final Setting<Color> fillSetting;
    private final Setting<Color> outlineSetting;
+   private final Setting<Boolean> smartSetting;
+   private final Setting<Color> phaseSetting;
+   private final Setting<Color> holeSetting;
    private final Setting<Color> textSetting;
    private final Setting<Color> invisiblesSetting;
    private final Setting<Color> sneakSetting;
@@ -787,6 +792,28 @@ public class NameTagsModule extends Module {
          poses.popPose();
       }
    }
+   /**
+    * Outline color for a tag. With Smart enabled, a player embedded in blocks
+    * the server cannot see him in gets the Phase color, and any entity inside
+    * a hole gets the Hole color.
+    */
+   private Color getSmartOutline(LivingEntity entity) {
+      Color outline = this.outlineSetting.getValue();
+      if (!this.smartSetting.getValue()) {
+         return outline;
+      }
+      if (entity instanceof Player player
+         && !player.isFallFlying()
+         && WallsVelocityHandler.hasCollisionAtHeight(player, player.getY() + 0.1D)) {
+         return this.phaseSetting.getValue();
+      }
+      HoleManager holes = ClientContext.holeManager;
+      if (holes != null && holes.intersectsHole(entity.blockPosition())) {
+         return this.holeSetting.getValue();
+      }
+      return outline;
+   }
+
    private void renderTag(PoseStack poses, LivingEntity entity) {
       this.hasDurabilityText = this.hasEquipmentItem = false;
       AnimationsModule animationsSnapshot = animationsModule;
@@ -833,7 +860,7 @@ public class NameTagsModule extends Module {
       float textX = -FontRenderer.INSTANCE.getWidth(plainLabel);
       textX *= 0.5F;
 
-      Color outline = ColorUtils.multiplyAlpha(this.outlineSetting.getValue(), fadeOpacity);
+      Color outline = ColorUtils.multiplyAlpha(this.getSmartOutline(entity), fadeOpacity);
       float fillLeft = textX - 1.0F;
       float textFillWidth = textX * -1.0F;
       float fillWidth = textFillWidth + 1.0F;
@@ -1037,6 +1064,10 @@ public class NameTagsModule extends Module {
          Setting<Boolean> option = this.colorsSetting;
          return option.isExpanded();
       }));
+      this.smartSetting = this.add(new BooleanSetting("Smart", false).dependsOn(this.colorsSetting));
+      Predicate<Object> smartColorVisibility = ignored -> this.smartSetting.getValue();
+      this.phaseSetting = this.add(new ColorSetting("Phase", new Color(-65536, true), smartColorVisibility));
+      this.holeSetting = this.add(new ColorSetting("Hole", new Color(-16711936, true), smartColorVisibility));
       this.textSetting = this.add(new ColorSetting("Text", new Color(-1, true), ignored -> {
          Setting<Boolean> option = this.colorsSetting;
          return option.isExpanded();
@@ -1114,10 +1145,12 @@ import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.math.Vec3Utils;
 import dev.tealaxdev.china.client.utils.combat.TotemPopTracker;
+import dev.tealaxdev.china.client.utils.movement.WallsVelocityHandler;
 //#if MC_1_21_11
 //#else
 import dev.tealaxdev.china.client.utils.math.MathConstants;
 //#endif
+import dev.tealaxdev.china.client.managers.HoleManager;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.render.MeshBuffer;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
@@ -1270,6 +1303,9 @@ public class NameTagsModule extends Module {
    private final Setting<Boolean> enemySetting;
    private final Setting<Color> fillSetting;
    private final Setting<Color> outlineSetting;
+   private final Setting<Boolean> smartSetting;
+   private final Setting<Color> phaseSetting;
+   private final Setting<Color> holeSetting;
    private final Setting<Color> textSetting;
    private final Setting<Color> invisiblesSetting;
    private final Setting<Color> sneakSetting;
@@ -2044,6 +2080,28 @@ public class NameTagsModule extends Module {
 //#else
 //#endif
    }
+   /**
+    * Outline color for a tag. With Smart enabled, a player embedded in blocks
+    * the server cannot see him in gets the Phase color, and any entity inside
+    * a hole gets the Hole color.
+    */
+   private Color getSmartOutline(LivingEntity entity) {
+      Color outline = this.outlineSetting.getValue();
+      if (!this.smartSetting.getValue()) {
+         return outline;
+      }
+      if (entity instanceof Player player
+         && !player.isFallFlying()
+         && WallsVelocityHandler.hasCollisionAtHeight(player, player.getY() + 0.1D)) {
+         return this.phaseSetting.getValue();
+      }
+      HoleManager holes = ClientContext.holeManager;
+      if (holes != null && holes.intersectsHole(entity.blockPosition())) {
+         return this.holeSetting.getValue();
+      }
+      return outline;
+   }
+
    private void renderTag(PoseStack poses, LivingEntity entity) {
       this.hasDurabilityText = this.hasEquipmentItem = false;
       AnimationsModule animationsSnapshot = animationsModule;
@@ -2111,7 +2169,7 @@ public class NameTagsModule extends Module {
 //#endif
 
 //#if MC_1_21_11
-      Color outline = ColorUtils.multiplyAlpha(this.outlineSetting.getValue(), fadeOpacity);
+      Color outline = ColorUtils.multiplyAlpha(this.getSmartOutline(entity), fadeOpacity);
       float fillLeft = textX - 1.0F;
       float textFillWidth = textX * -1.0F;
       float fillWidth = textFillWidth + 1.0F;
@@ -2130,7 +2188,7 @@ public class NameTagsModule extends Module {
          poses, outlineLeft, -1.0F, outlineWidth, outlineFontHeight + 1.0F, outline
       );
 //#else
-         Color outline = ColorUtils.multiplyAlpha(this.outlineSetting.getValue(), fadeOpacity);
+         Color outline = ColorUtils.multiplyAlpha(this.getSmartOutline(entity), fadeOpacity);
          float fillLeft = textX - 1.0F;
          float textFillWidth = textX * -1.0F;
          float fillWidth = textFillWidth + 1.0F;
@@ -2392,6 +2450,10 @@ public class NameTagsModule extends Module {
          Setting<Boolean> option = this.colorsSetting;
          return option.isExpanded();
       }));
+      this.smartSetting = this.add(new BooleanSetting("Smart", false).dependsOn(this.colorsSetting));
+      Predicate<Object> smartColorVisibility = ignored -> this.smartSetting.getValue();
+      this.phaseSetting = this.add(new ColorSetting("Phase", new Color(-65536, true), smartColorVisibility));
+      this.holeSetting = this.add(new ColorSetting("Hole", new Color(-16711936, true), smartColorVisibility));
       this.textSetting = this.add(new ColorSetting("Text", new Color(-1, true), ignored -> {
          Setting<Boolean> option = this.colorsSetting;
          return option.isExpanded();

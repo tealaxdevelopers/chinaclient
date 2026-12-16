@@ -9,6 +9,7 @@ import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
 import dev.tealaxdev.china.client.events.PlayerTotemEvent;
 import dev.tealaxdev.china.client.utils.world.Waypoint;
+import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.utils.combat.DamageUtils;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
@@ -28,6 +29,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.ToIntFunction;
@@ -206,8 +208,17 @@ public class AutoLogModule extends Module {
          Waypoint nearestWaypoint = null;
          double waypointDistance = Double.MAX_VALUE;
          Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
+         // Waypoints store the dimension they were created in; a waypoint from
+         // another dimension shares raw coordinates but is not where the
+         // player is, and reacting to it logged the player out for a waypoint
+         // they cannot see. Same string format as WaypointsModule.
+         String currentDimension = WorldUtils.getDimension().getDisplayName().toLowerCase(Locale.ROOT);
          for (Object waypointEntry : visibleWaypoints) {
             Waypoint candidate = (Waypoint)waypointEntry;
+            String candidateDimension = candidate.getDimension();
+            if (candidateDimension != null && !candidateDimension.equals(currentDimension)) {
+               continue;
+            }
             double candidateDistance = candidate.distanceTo(eyePosition);
             if (candidateDistance < waypointDistance) {
                waypointDistance = candidateDistance;
