@@ -307,6 +307,230 @@ public final class GuiDrawUtils implements ClientAccess {
       );
    }
 
+   /**
+    * Segment count that keeps a circle approximation within a pixel of the
+    * true curve without overloading the shared quad buffer for big shapes.
+    */
+   private static int circleSegments(float radius) {
+      return Mth.clamp((int)Math.ceil(radius * 2.0F), 16, 64);
+   }
+
+   private static int lerpColor(int firstColor, int secondColor, float progress) {
+      float clamped = Mth.clamp(progress, 0.0F, 1.0F);
+      return ColorUtils.argb(
+         Math.round(Mth.lerp(clamped, ARGB.alpha(firstColor), ARGB.alpha(secondColor))),
+         Math.round(Mth.lerp(clamped, ARGB.red(firstColor), ARGB.red(secondColor))),
+         Math.round(Mth.lerp(clamped, ARGB.green(firstColor), ARGB.green(secondColor))),
+         Math.round(Mth.lerp(clamped, ARGB.blue(firstColor), ARGB.blue(secondColor)))
+      );
+   }
+
+   private static int colorAt(
+      int topColor, int bottomColor, float top, float bottom, float y
+   ) {
+      return bottom - top <= 0.0F
+         ? topColor
+         : lerpColor(topColor, bottomColor, (y - top) / (bottom - top));
+   }
+
+   public static void drawLine(
+      PoseStack poseStack, float fromX, float fromY, float toX, float toY, float width, int color
+   ) {
+      VertexGeometry.appendLine(
+         lineBuffer, poseStack.last(), fromX, fromY, 0.0F, toX, toY, 0.0F, width, color
+      );
+   }
+
+   public static void fillCircle(
+      PoseStack poseStack, float centerX, float centerY, float radius, int color
+   ) {
+      fillEllipse(poseStack, centerX, centerY, radius, radius, color);
+   }
+
+   public static void fillCircle(
+      PoseStack poseStack, float centerX, float centerY, float radius, int segments, int color
+   ) {
+      fillEllipse(poseStack, centerX, centerY, radius, radius, segments, color);
+   }
+
+   public static void fillEllipse(
+      PoseStack poseStack, float centerX, float centerY, float radiusX, float radiusY, int color
+   ) {
+      fillEllipse(
+         poseStack, centerX, centerY, radiusX, radiusY,
+         circleSegments(Math.max(radiusX, radiusY)), color
+      );
+   }
+
+   public static void fillEllipse(
+      PoseStack poseStack, float centerX, float centerY, float radiusX, float radiusY, int segments, int color
+   ) {
+      if (radiusX <= 0.0F || radiusY <= 0.0F) {
+         return;
+      }
+      int clampedSegments = Math.max(3, segments);
+      Matrix4f matrix = poseStack.last().pose();
+      double angleStep = Math.PI * 2.0D / clampedSegments;
+      float previousX = centerX + radiusX;
+      float previousY = centerY;
+      for (int segment = 1; segment <= clampedSegments; segment++) {
+         double angle = angleStep * segment;
+         float x = centerX + (float)(radiusX * Math.cos(angle));
+         float y = centerY + (float)(radiusY * Math.sin(angle));
+         // The shared mesh is QUADS-only; duplicating the last vertex collapses
+         // the quad into the triangle of the fan segment.
+         quadBuffer.addVertex(matrix, centerX, centerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousX, previousY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(color);
+         previousX = x;
+         previousY = y;
+      }
+   }
+
+   public static void drawCircleOutline(
+      PoseStack poseStack, float centerX, float centerY, float radius, float thickness, int color
+   ) {
+      drawEllipseOutline(
+         poseStack, centerX, centerY, radius, radius, thickness, circleSegments(radius), color
+      );
+   }
+
+   public static void drawEllipseOutline(
+      PoseStack poseStack, float centerX, float centerY, float radiusX, float radiusY, float thickness, int segments, int color
+   ) {
+      if (radiusX <= 0.0F || radiusY <= 0.0F || thickness <= 0.0F) {
+         return;
+      }
+      int clampedSegments = Math.max(3, segments);
+      float innerRadiusX = Math.max(radiusX - thickness, 0.0F);
+      float innerRadiusY = Math.max(radiusY - thickness, 0.0F);
+      Matrix4f matrix = poseStack.last().pose();
+      double angleStep = Math.PI * 2.0D / clampedSegments;
+      float previousOuterX = centerX + radiusX;
+      float previousOuterY = centerY;
+      float previousInnerX = centerX + innerRadiusX;
+      float previousInnerY = centerY;
+      for (int segment = 1; segment <= clampedSegments; segment++) {
+         double angle = angleStep * segment;
+         float cosine = (float)Math.cos(angle);
+         float sine = (float)Math.sin(angle);
+         float outerX = centerX + radiusX * cosine;
+         float outerY = centerY + radiusY * sine;
+         float innerX = centerX + innerRadiusX * cosine;
+         float innerY = centerY + innerRadiusY * sine;
+         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousInnerX, previousInnerY, 0.0F).setColor(color);
+         previousOuterX = outerX;
+         previousOuterY = outerY;
+         previousInnerX = innerX;
+         previousInnerY = innerY;
+      }
+   }
+
+   public static void fillTriangle(
+      PoseStack poseStack, float x1, float y1, float x2, float y2, float x3, float y3, int color
+   ) {
+      fillTriangle(poseStack, x1, y1, x2, y2, x3, y3, color, color, color);
+   }
+
+   public static void fillTriangle(
+      PoseStack poseStack, float x1, float y1, float x2, float y2, float x3, float y3, int firstColor, int secondColor, int thirdColor
+   ) {
+      Matrix4f matrix = poseStack.last().pose();
+      quadBuffer.addVertex(matrix, x1, y1, 0.0F).setColor(firstColor);
+      quadBuffer.addVertex(matrix, x2, y2, 0.0F).setColor(secondColor);
+      quadBuffer.addVertex(matrix, x3, y3, 0.0F).setColor(thirdColor);
+      quadBuffer.addVertex(matrix, x3, y3, 0.0F).setColor(thirdColor);
+   }
+
+   public static void drawTriangleOutline(
+      PoseStack poseStack, float x1, float y1, float x2, float y2, float x3, float y3, float width, int color
+   ) {
+      drawLine(poseStack, x1, y1, x2, y2, width, color);
+      drawLine(poseStack, x2, y2, x3, y3, width, color);
+      drawLine(poseStack, x3, y3, x1, y1, width, color);
+   }
+
+   public static void fillRoundedRect(
+      PoseStack poseStack, float left, float top, float right, float bottom, float radius, int color
+   ) {
+      fillRoundedRect(poseStack, left, top, right, bottom, radius, color, color);
+   }
+
+   public static void fillRoundedRect(
+      PoseStack poseStack, float left, float top, float right, float bottom, float radius, int topColor, int bottomColor
+   ) {
+      if (right < left) {
+         float previousLeft = left;
+         left = right;
+         right = previousLeft;
+      }
+      if (bottom < top) {
+         float previousTop = top;
+         top = bottom;
+         bottom = previousTop;
+      }
+      if (right - left <= 0.0F || bottom - top <= 0.0F) {
+         return;
+      }
+      Matrix4f matrix = poseStack.last().pose();
+      float cornerRadius = Mth.clamp(radius, 0.0F, Math.min(right - left, bottom - top) / 2.0F);
+      if (cornerRadius <= 0.0F) {
+         fillGradientRect(
+            matrix, left, top, right - left, bottom - top, topColor, topColor, bottomColor, bottomColor
+         );
+         return;
+      }
+      int middleTopColor = colorAt(topColor, bottomColor, top, bottom, top + cornerRadius);
+      int middleBottomColor = colorAt(topColor, bottomColor, top, bottom, bottom - cornerRadius);
+      // Middle column spans the full height; the side columns cover the
+      // straight edges between the corner arcs.
+      fillGradientRect(
+         matrix, left + cornerRadius, top, right - left - 2.0F * cornerRadius, bottom - top,
+         topColor, topColor, bottomColor, bottomColor
+      );
+      fillGradientRect(
+         matrix, left, top + cornerRadius, cornerRadius, bottom - top - 2.0F * cornerRadius,
+         middleTopColor, middleTopColor, middleBottomColor, middleBottomColor
+      );
+      fillGradientRect(
+         matrix, right - cornerRadius, top + cornerRadius, cornerRadius, bottom - top - 2.0F * cornerRadius,
+         middleTopColor, middleTopColor, middleBottomColor, middleBottomColor
+      );
+      int cornerSegments = Math.max(2, circleSegments(cornerRadius) / 4);
+      fillCorner(matrix, left + cornerRadius, top + cornerRadius, cornerRadius, 180.0D, 270.0D, cornerSegments, topColor, bottomColor, top, bottom);
+      fillCorner(matrix, right - cornerRadius, top + cornerRadius, cornerRadius, 270.0D, 360.0D, cornerSegments, topColor, bottomColor, top, bottom);
+      fillCorner(matrix, right - cornerRadius, bottom - cornerRadius, cornerRadius, 0.0D, 90.0D, cornerSegments, topColor, bottomColor, top, bottom);
+      fillCorner(matrix, left + cornerRadius, bottom - cornerRadius, cornerRadius, 90.0D, 180.0D, cornerSegments, topColor, bottomColor, top, bottom);
+   }
+
+   private static void fillCorner(
+      Matrix4f matrix, float centerX, float centerY, float radius, double startDegrees, double endDegrees, int segments,
+      int topColor, int bottomColor, float top, float bottom
+   ) {
+      double start = Math.toRadians(startDegrees);
+      double angleStep = (Math.toRadians(endDegrees) - start) / segments;
+      float previousX = centerX + radius * (float)Math.cos(start);
+      float previousY = centerY + radius * (float)Math.sin(start);
+      int centerColor = colorAt(topColor, bottomColor, top, bottom, centerY);
+      for (int segment = 1; segment <= segments; segment++) {
+         double angle = start + angleStep * segment;
+         float x = centerX + radius * (float)Math.cos(angle);
+         float y = centerY + radius * (float)Math.sin(angle);
+         int currentColor = colorAt(topColor, bottomColor, top, bottom, y);
+         int previousColor = colorAt(topColor, bottomColor, top, bottom, previousY);
+         quadBuffer.addVertex(matrix, centerX, centerY, 0.0F).setColor(centerColor);
+         quadBuffer.addVertex(matrix, previousX, previousY, 0.0F).setColor(previousColor);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
+         previousX = x;
+         previousY = y;
+      }
+   }
+
    public static void flush(boolean flushText) {
       flush(ClientRenderTypes.gui(), flushText);
    }
@@ -992,6 +1216,230 @@ public final class GuiDrawUtils implements ClientAccess {
       fillGradientRect(
          poseStack.last().pose(), x, y, width, height, leftColor, rightColor, rightColor, leftColor
       );
+   }
+
+   /**
+    * Segment count that keeps a circle approximation within a pixel of the
+    * true curve without overloading the shared quad buffer for big shapes.
+    */
+   private static int circleSegments(float radius) {
+      return Mth.clamp((int)Math.ceil(radius * 2.0F), 16, 64);
+   }
+
+   private static int lerpColor(int firstColor, int secondColor, float progress) {
+      float clamped = Mth.clamp(progress, 0.0F, 1.0F);
+      return ColorUtils.argb(
+         Math.round(Mth.lerp(clamped, ARGB.alpha(firstColor), ARGB.alpha(secondColor))),
+         Math.round(Mth.lerp(clamped, ARGB.red(firstColor), ARGB.red(secondColor))),
+         Math.round(Mth.lerp(clamped, ARGB.green(firstColor), ARGB.green(secondColor))),
+         Math.round(Mth.lerp(clamped, ARGB.blue(firstColor), ARGB.blue(secondColor)))
+      );
+   }
+
+   private static int colorAt(
+      int topColor, int bottomColor, float top, float bottom, float y
+   ) {
+      return bottom - top <= 0.0F
+         ? topColor
+         : lerpColor(topColor, bottomColor, (y - top) / (bottom - top));
+   }
+
+   public static void drawLine(
+      PoseStack poseStack, float fromX, float fromY, float toX, float toY, float width, int color
+   ) {
+      VertexGeometry.appendLine(
+         lineBuffer, poseStack.last(), fromX, fromY, 0.0F, toX, toY, 0.0F, width, color
+      );
+   }
+
+   public static void fillCircle(
+      PoseStack poseStack, float centerX, float centerY, float radius, int color
+   ) {
+      fillEllipse(poseStack, centerX, centerY, radius, radius, color);
+   }
+
+   public static void fillCircle(
+      PoseStack poseStack, float centerX, float centerY, float radius, int segments, int color
+   ) {
+      fillEllipse(poseStack, centerX, centerY, radius, radius, segments, color);
+   }
+
+   public static void fillEllipse(
+      PoseStack poseStack, float centerX, float centerY, float radiusX, float radiusY, int color
+   ) {
+      fillEllipse(
+         poseStack, centerX, centerY, radiusX, radiusY,
+         circleSegments(Math.max(radiusX, radiusY)), color
+      );
+   }
+
+   public static void fillEllipse(
+      PoseStack poseStack, float centerX, float centerY, float radiusX, float radiusY, int segments, int color
+   ) {
+      if (radiusX <= 0.0F || radiusY <= 0.0F) {
+         return;
+      }
+      int clampedSegments = Math.max(3, segments);
+      Matrix4f matrix = poseStack.last().pose();
+      double angleStep = Math.PI * 2.0D / clampedSegments;
+      float previousX = centerX + radiusX;
+      float previousY = centerY;
+      for (int segment = 1; segment <= clampedSegments; segment++) {
+         double angle = angleStep * segment;
+         float x = centerX + (float)(radiusX * Math.cos(angle));
+         float y = centerY + (float)(radiusY * Math.sin(angle));
+         // The shared mesh is QUADS-only; duplicating the last vertex collapses
+         // the quad into the triangle of the fan segment.
+         quadBuffer.addVertex(matrix, centerX, centerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousX, previousY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(color);
+         previousX = x;
+         previousY = y;
+      }
+   }
+
+   public static void drawCircleOutline(
+      PoseStack poseStack, float centerX, float centerY, float radius, float thickness, int color
+   ) {
+      drawEllipseOutline(
+         poseStack, centerX, centerY, radius, radius, thickness, circleSegments(radius), color
+      );
+   }
+
+   public static void drawEllipseOutline(
+      PoseStack poseStack, float centerX, float centerY, float radiusX, float radiusY, float thickness, int segments, int color
+   ) {
+      if (radiusX <= 0.0F || radiusY <= 0.0F || thickness <= 0.0F) {
+         return;
+      }
+      int clampedSegments = Math.max(3, segments);
+      float innerRadiusX = Math.max(radiusX - thickness, 0.0F);
+      float innerRadiusY = Math.max(radiusY - thickness, 0.0F);
+      Matrix4f matrix = poseStack.last().pose();
+      double angleStep = Math.PI * 2.0D / clampedSegments;
+      float previousOuterX = centerX + radiusX;
+      float previousOuterY = centerY;
+      float previousInnerX = centerX + innerRadiusX;
+      float previousInnerY = centerY;
+      for (int segment = 1; segment <= clampedSegments; segment++) {
+         double angle = angleStep * segment;
+         float cosine = (float)Math.cos(angle);
+         float sine = (float)Math.sin(angle);
+         float outerX = centerX + radiusX * cosine;
+         float outerY = centerY + radiusY * sine;
+         float innerX = centerX + innerRadiusX * cosine;
+         float innerY = centerY + innerRadiusY * sine;
+         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousInnerX, previousInnerY, 0.0F).setColor(color);
+         previousOuterX = outerX;
+         previousOuterY = outerY;
+         previousInnerX = innerX;
+         previousInnerY = innerY;
+      }
+   }
+
+   public static void fillTriangle(
+      PoseStack poseStack, float x1, float y1, float x2, float y2, float x3, float y3, int color
+   ) {
+      fillTriangle(poseStack, x1, y1, x2, y2, x3, y3, color, color, color);
+   }
+
+   public static void fillTriangle(
+      PoseStack poseStack, float x1, float y1, float x2, float y2, float x3, float y3, int firstColor, int secondColor, int thirdColor
+   ) {
+      Matrix4f matrix = poseStack.last().pose();
+      quadBuffer.addVertex(matrix, x1, y1, 0.0F).setColor(firstColor);
+      quadBuffer.addVertex(matrix, x2, y2, 0.0F).setColor(secondColor);
+      quadBuffer.addVertex(matrix, x3, y3, 0.0F).setColor(thirdColor);
+      quadBuffer.addVertex(matrix, x3, y3, 0.0F).setColor(thirdColor);
+   }
+
+   public static void drawTriangleOutline(
+      PoseStack poseStack, float x1, float y1, float x2, float y2, float x3, float y3, float width, int color
+   ) {
+      drawLine(poseStack, x1, y1, x2, y2, width, color);
+      drawLine(poseStack, x2, y2, x3, y3, width, color);
+      drawLine(poseStack, x3, y3, x1, y1, width, color);
+   }
+
+   public static void fillRoundedRect(
+      PoseStack poseStack, float left, float top, float right, float bottom, float radius, int color
+   ) {
+      fillRoundedRect(poseStack, left, top, right, bottom, radius, color, color);
+   }
+
+   public static void fillRoundedRect(
+      PoseStack poseStack, float left, float top, float right, float bottom, float radius, int topColor, int bottomColor
+   ) {
+      if (right < left) {
+         float previousLeft = left;
+         left = right;
+         right = previousLeft;
+      }
+      if (bottom < top) {
+         float previousTop = top;
+         top = bottom;
+         bottom = previousTop;
+      }
+      if (right - left <= 0.0F || bottom - top <= 0.0F) {
+         return;
+      }
+      Matrix4f matrix = poseStack.last().pose();
+      float cornerRadius = Mth.clamp(radius, 0.0F, Math.min(right - left, bottom - top) / 2.0F);
+      if (cornerRadius <= 0.0F) {
+         fillGradientRect(
+            matrix, left, top, right - left, bottom - top, topColor, topColor, bottomColor, bottomColor
+         );
+         return;
+      }
+      int middleTopColor = colorAt(topColor, bottomColor, top, bottom, top + cornerRadius);
+      int middleBottomColor = colorAt(topColor, bottomColor, top, bottom, bottom - cornerRadius);
+      // Middle column spans the full height; the side columns cover the
+      // straight edges between the corner arcs.
+      fillGradientRect(
+         matrix, left + cornerRadius, top, right - left - 2.0F * cornerRadius, bottom - top,
+         topColor, topColor, bottomColor, bottomColor
+      );
+      fillGradientRect(
+         matrix, left, top + cornerRadius, cornerRadius, bottom - top - 2.0F * cornerRadius,
+         middleTopColor, middleTopColor, middleBottomColor, middleBottomColor
+      );
+      fillGradientRect(
+         matrix, right - cornerRadius, top + cornerRadius, cornerRadius, bottom - top - 2.0F * cornerRadius,
+         middleTopColor, middleTopColor, middleBottomColor, middleBottomColor
+      );
+      int cornerSegments = Math.max(2, circleSegments(cornerRadius) / 4);
+      fillCorner(matrix, left + cornerRadius, top + cornerRadius, cornerRadius, 180.0D, 270.0D, cornerSegments, topColor, bottomColor, top, bottom);
+      fillCorner(matrix, right - cornerRadius, top + cornerRadius, cornerRadius, 270.0D, 360.0D, cornerSegments, topColor, bottomColor, top, bottom);
+      fillCorner(matrix, right - cornerRadius, bottom - cornerRadius, cornerRadius, 0.0D, 90.0D, cornerSegments, topColor, bottomColor, top, bottom);
+      fillCorner(matrix, left + cornerRadius, bottom - cornerRadius, cornerRadius, 90.0D, 180.0D, cornerSegments, topColor, bottomColor, top, bottom);
+   }
+
+   private static void fillCorner(
+      Matrix4f matrix, float centerX, float centerY, float radius, double startDegrees, double endDegrees, int segments,
+      int topColor, int bottomColor, float top, float bottom
+   ) {
+      double start = Math.toRadians(startDegrees);
+      double angleStep = (Math.toRadians(endDegrees) - start) / segments;
+      float previousX = centerX + radius * (float)Math.cos(start);
+      float previousY = centerY + radius * (float)Math.sin(start);
+      int centerColor = colorAt(topColor, bottomColor, top, bottom, centerY);
+      for (int segment = 1; segment <= segments; segment++) {
+         double angle = start + angleStep * segment;
+         float x = centerX + radius * (float)Math.cos(angle);
+         float y = centerY + radius * (float)Math.sin(angle);
+         int currentColor = colorAt(topColor, bottomColor, top, bottom, y);
+         int previousColor = colorAt(topColor, bottomColor, top, bottom, previousY);
+         quadBuffer.addVertex(matrix, centerX, centerY, 0.0F).setColor(centerColor);
+         quadBuffer.addVertex(matrix, previousX, previousY, 0.0F).setColor(previousColor);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
+         previousX = x;
+         previousY = y;
+      }
    }
 
    public static void flush(boolean flushText) {
