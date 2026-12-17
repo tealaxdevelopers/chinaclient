@@ -35,6 +35,12 @@ public final class HoleManager implements ClientAccess {
 
    private static final Direction[] horizontalDirections;
 
+   // Eight wall cells around a 2x2 quad hole; the four diagonal corners are
+   // excluded because a player hitbox cannot pass through a diagonal seam.
+   private static final int[][] quadRingOffsets = {
+      {-1, 0}, {-1, 1}, {0, -1}, {1, -1}, {2, 0}, {2, 1}, {0, 2}, {1, 2}
+   };
+
    private static final ScheduledExecutorService scanExecutor;
 
    private static final MutableBlockPos classificationCursor;
@@ -170,12 +176,18 @@ public final class HoleManager implements ClientAccess {
          BlockState sideState = ClientAccess.mc().level.getBlockState(classificationCursor);
          if (!BlockStateUtils.isBlocking(classificationCursor)) {
             if (doubleDirection != null || fromDirection != null) {
-               return null;
+               // More than one open side: not a plain or double hole. It can
+               // still be a cell of a 2x2 quad hole, which is classified
+               // separately. Recursive calls never anchor a quad.
+               return fromDirection == null ? classifyQuadHole(origin) : null;
             }
             BlockPos adjacentBlock = origin.relative(direction);
             HoleInfo adjacentHole = classifyHole(adjacentBlock, direction);
             if (adjacentHole == null) {
-               return null;
+               // The neighbour is not a plain hole either: together they may
+               // be two cells of a 2x2 quad hole. Recursive calls never anchor
+               // a quad.
+               return fromDirection == null ? classifyQuadHole(origin) : null;
             }
             if (!adjacentHole.trapped()) {
                trapped = false;
@@ -201,6 +213,93 @@ public final class HoleManager implements ClientAccess {
          }
       }
       return new HoleInfo(safety, origin, createHoleBounds(origin, doubleDirection), trapped);
+   }
+
+   /**
+    * Classifies the 2x2 quad holes that contain {@code origin}.
+    *
+    * <p>A quad hole is a 2x2 column of standable air fully enclosed by a
+    * blocking ring. Every cell has two perpendicular open sides, so the plain
+    * and double classification rejects them; the hole only traps a player as a
+    * whole. Origin is tried as each of the four corners and the result is
+    * always anchored at the minimum corner, so one quad yields one HoleInfo.
+    *
+    * @param origin standable air position to test
+    * @return the enclosing quad hole, or {@code null} when origin is not part of one
+    */
+   private static HoleInfo classifyQuadHole(BlockPos origin) {
+      for (int cornerX = 0; cornerX <= 1; cornerX++) {
+         for (int cornerZ = 0; cornerZ <= 1; cornerZ++) {
+            HoleInfo quad = classifyQuadAt(origin.offset(-cornerX, 0, -cornerZ));
+            if (quad != null) {
+               return quad;
+            }
+         }
+      }
+      return null;
+   }
+
+   /**
+    * Validates the 2x2 quad hole anchored at {@code minCorner}.
+    *
+    * @param minCorner minimum x/z corner of the 2x2 area
+    * @return the quad hole, or {@code null} when the area is not a valid hole
+    */
+   private static HoleInfo classifyQuadAt(BlockPos minCorner) {
+      if (ClientAccess.mc() == null || ClientAccess.mc().level == null) {
+         return null;
+      }
+      for (int xOffset = 0; xOffset <= 1; xOffset++) {
+         for (int zOffset = 0; zOffset <= 1; zOffset++) {
+            classificationCursor.set(minCorner.getX() + xOffset, minCorner.getY(), minCorner.getZ() + zOffset);
+            if (BlockStateUtils.isBlockingExceptCarpet(classificationCursor)) {
+               return null;
+            }
+            classificationCursor.setY(minCorner.getY() + 1);
+            if (BlockStateUtils.isBlocking(classificationCursor)) {
+               return null;
+            }
+         }
+      }
+      HoleInfo.Safety safety = HoleInfo.Safety.SAFE;
+      for (int[] ringOffset : quadRingOffsets) {
+         classificationCursor.set(minCorner.getX() + ringOffset[0], minCorner.getY(), minCorner.getZ() + ringOffset[1]);
+         BlockState ringState = ClientAccess.mc().level.getBlockState(classificationCursor);
+         if (!BlockStateUtils.isBlocking(classificationCursor)) {
+            return null;
+         }
+         if (ringState.is(Blocks.RESPAWN_ANCHOR) && !ClientContext.worldStateManager.getDimension().isNether()) {
+            return null;
+         }
+         if (BlockStateUtils.isWeakOrInstantlyBreakable(ringState)) {
+            return null;
+         }
+         if (BlockStateUtils.isBlastResistantBreakable(ringState)) {
+            safety = HoleInfo.Safety.UNSAFE;
+         }
+      }
+      boolean trapped = true;
+      for (int xOffset = 0; xOffset <= 1; xOffset++) {
+         for (int zOffset = 0; zOffset <= 1; zOffset++) {
+            classificationCursor.set(minCorner.getX() + xOffset, minCorner.getY() - 1, minCorner.getZ() + zOffset);
+            BlockState floorState = ClientAccess.mc().level.getBlockState(classificationCursor);
+            if (!BlockStateUtils.isBlocking(floorState)) {
+               return null;
+            }
+            if (floorState.getBlock() instanceof Portal || floorState.getBlock() instanceof LiquidBlock) {
+               return null;
+            }
+            if (!BlockStateUtils.isBlastResistantUnbreakable(floorState)) {
+               safety = HoleInfo.Safety.UNSAFE;
+            }
+            classificationCursor.setY(minCorner.getY() + 2);
+            if (!BlockStateUtils.isBlocking(classificationCursor)) {
+               trapped = false;
+            }
+         }
+      }
+      AABB bounds = new AABB(minCorner).expandTowards(1.0D, 1.0D, 1.0D);
+      return new HoleInfo(safety, minCorner.immutable(), bounds, trapped);
    }
 
    @EventHandler
