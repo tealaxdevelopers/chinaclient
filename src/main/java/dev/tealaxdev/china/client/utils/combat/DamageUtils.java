@@ -17,8 +17,6 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.tags.ItemTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
@@ -110,7 +108,10 @@ public final class DamageUtils implements ClientAccess {
       double quadraticImpact = impact * impact + impact;
       double scaledImpact = quadraticImpact / 2.0D;
       double rawDamage = scaledImpact * 7.0D * diameter;
-      float damage = (float)(rawDamage + 1.0D);
+      // Vanilla casts the explosion damage to int before armor reduction
+      // (Explosion.hurtEntities); keeping the fraction shifted every threshold
+      // comparison by up to one damage point.
+      float damage = (float)(int)(rawDamage + 1.0D);
       damage = scaleForDifficulty(damage);
 
       damage = applyDamageReduction(target, damage);
@@ -213,17 +214,12 @@ public final class DamageUtils implements ClientAccess {
       }
       int protectionScore = 0;
       if (target instanceof Player player) {
-         int assumedArmorUnits = 1;
          List<ItemStack> armorStacks = EquipmentUtils.getArmorStacks(player);
          Iterator armorItems = armorStacks.iterator();
          while (armorItems.hasNext()) {
             ItemStack armorItem = (ItemStack)armorItems.next();
 
             if (!armorItem.isEmpty()) {
-               TagKey headArmorTag = ItemTags.HEAD_ARMOR;
-               if (armorItem.is(headArmorTag)) {
-                  assumedArmorUnits--;
-               }
                Map enchantments = EnchantmentUtils.getLevels(armorItem);
                ResourceKey blastProtectionKey = Enchantments.BLAST_PROTECTION;
 
@@ -232,13 +228,15 @@ public final class DamageUtils implements ClientAccess {
                ResourceKey protectionKey = Enchantments.PROTECTION;
                Integer protectionLevel = (Integer)enchantments.getOrDefault(protectionKey, 0);
                protectionScore += blastContributionWord + protectionLevel;
-               assumedArmorUnits++;
             }
          }
          if (assumeBestArmor) {
-            float armorUnitsAsFloat = assumedArmorUnits;
-            float assumedArmorFraction = armorUnitsAsFloat / 4.0F;
-            protectionScore = (int)(assumedArmorFraction * 20.0F);
+            // "Assume best armor" is an upper bound on the target's protection,
+            // so it must be the enchantment cap regardless of what is worn; the
+            // old slot-count heuristic assumed less protection for a naked
+            // target than for a fully armored one. Reference clients (OpenMio,
+            // ThunderHack) use the same cap.
+            protectionScore = 20;
          }
       }
       if (protectionScore > 20) {
