@@ -139,17 +139,8 @@ public class WarpModule extends Module {
    @Override
    public void onDisable() {
       this.setFakeLagEnabled(false);
-      if (this.modeSetting.getValue() == WarpModule.ModeChoice.ALTERNATIVE && !this.isWorldUnavailable()) {
-         try {
-            while (this.rechargeController.releaseNextPong()) {
-               // Drain the stored pongs through the release path so the send
-               // event does not cancel them while the queue is still non-empty.
-            }
-         } catch (Exception ignored) {
-         }
-
-         this.rechargeController.pendingPongs.clear();
-      }
+      this.rechargeController.drainPendingPongs();
+      ClientContext.playerTickController.releaseMultiplier(this);
    }
 
    private void setFakeLagEnabled(boolean enabled) {
@@ -190,6 +181,11 @@ public class WarpModule extends Module {
          if (this.modeSetting.getValue() == WarpModule.ModeChoice.ALTERNATIVE) {
             this.updateAlternativeWarp();
          } else {
+            // Switching ALT -> PLAIN while charged leaves the stored pongs
+            // queued and the player-tick boost requested: PLAIN never drains
+            // either, so the server never gets its pong answers back.
+            this.rechargeController.drainPendingPongs();
+            ClientContext.playerTickController.releaseMultiplier(this);
             this.updatePlainWarp();
          }
       }

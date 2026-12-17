@@ -390,7 +390,8 @@ public final class MacroCommand extends Command {
    private Component formatEditAction(Macro macro, int lineNumber) {
 
       Object[] commandArguments = new Object[2];
-      commandArguments[0] = macro.getName();
+      // Macro names may contain spaces; the macro argument is a single token.
+      commandArguments[0] = quoteArgument(macro.getName());
       commandArguments[1] = lineNumber;
       String suggestedCommand = CommandRegistry.getPrefix() + "macro commands %s edit %d ".formatted(commandArguments);
 
@@ -539,7 +540,8 @@ public final class MacroCommand extends Command {
    private Component formatRemoveAction(Macro macro, int lineNumber) {
 
       Object[] commandArguments = new Object[2];
-      commandArguments[0] = macro.getName();
+      // Macro names may contain spaces; the macro argument is a single token.
+      commandArguments[0] = quoteArgument(macro.getName());
       commandArguments[1] = lineNumber;
       String suggestedCommand = CommandRegistry.getPrefix() + "macro commands %s remove %d ".formatted(commandArguments);
 

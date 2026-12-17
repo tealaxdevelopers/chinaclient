@@ -155,7 +155,9 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
       } else {
          Vec3 upVector = entity.getUpVector(1.0F);
          Quaterniond spreadRotation = new Quaterniond().setAngleAxis(spreadAngle, upVector.x, upVector.y, upVector.z);
-         Vec3 viewVector = entity.getViewVector(1.0F);
+         // Interpolate the view like every other input; 1.0F used the next
+         // tick's rotation and made the predicted path jitter against the camera.
+         Vec3 viewVector = entity.getViewVector((float)partialTick);
          Vector3d rotatedDirection = new Vector3d(viewVector.x, viewVector.y, viewVector.z);
          rotatedDirection.rotate(spreadRotation);
          directionX = rotatedDirection.x;

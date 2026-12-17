@@ -44,6 +44,32 @@ public class WarpRechargeController implements ClientAccess {
       return true;
    }
 
+   /**
+    * Releases every stored pong back to the server. Runs through
+    * {@link #releaseNextPong()} so the send handler does not cancel them while
+    * the queue is still non-empty. Without a live connection the queue is
+    * simply dropped: the pongs can no longer be delivered.
+    */
+   public void drainPendingPongs() {
+      if (this.pendingPongs.isEmpty()) {
+         return;
+      }
+      if (ClientAccess.mc().player == null || ClientAccess.mc().player.connection == null) {
+         this.pendingPongs.clear();
+         return;
+      }
+      try {
+         while (this.releaseNextPong()) {
+            // Drain until empty.
+         }
+      } catch (RuntimeException sendFailure) {
+         // The connection is going away (disconnect/close) and the remaining
+         // pongs can no longer be delivered; drop them instead of keeping a
+         // queue that would be retried forever.
+         this.pendingPongs.clear();
+      }
+   }
+
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
       if (this.warp.hasDisplacement() || this.warp.modeSetting.getValue() != WarpModule.ModeChoice.PLAIN) {

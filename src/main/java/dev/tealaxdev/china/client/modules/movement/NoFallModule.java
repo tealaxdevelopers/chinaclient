@@ -178,6 +178,29 @@ public class NoFallModule extends Module {
             target.setPosRaw(x, y, z);
          }
       },
+      LIMIT("Limit") {
+         @Override
+         public void beforePlayerTick() {
+            if (ClientAccess.mc().player == null || ClientAccess.mc().level == null) {
+               return;
+            }
+            if (PlayerStateUtils.getTrackedFallDistance() <= 3.0F || ClientAccess.mc().player.isFallFlying()) {
+               return;
+            }
+            if (!this.canApplyFallProtection()) {
+               return;
+            }
+            // Limit mode reports a fixed position while falling so the server
+            // never accumulates fall distance. The nether needs a real Y or the
+            // server rejects the 0/64 overworld point.
+            if (WorldUtils.getDimension().isNether()) {
+               PacketSender.sendPosition(ClientAccess.mc().player.getX(), 0.0D, ClientAccess.mc().player.getZ(), true);
+            } else {
+               PacketSender.sendPosition(0.0D, 64.0D, 0.0D, true);
+            }
+            ClientAccess.mc().player.resetFallDistance();
+         }
+      },
       TELEPORT("Teleport") {
          private boolean teleportPending;
 

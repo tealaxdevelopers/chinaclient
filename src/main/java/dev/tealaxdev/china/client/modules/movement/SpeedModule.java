@@ -45,6 +45,8 @@ public class SpeedModule extends Module {
    public final Setting<Boolean> inLiquidSetting;
    public final Setting<Boolean> useTimerSetting;
    public final Setting<Boolean> pauseInBlocksSetting;
+   public final Setting<Boolean> avoidUnloadedSetting;
+   public final Setting<Integer> avoidUnloadedTicksSetting;
    private boolean skipNextMoveAfterStep;
    public final ElapsedTimer explosionBoostTimer;
    private final EnumSelectionMap<SpeedModeHandler> modeHandlers;
@@ -204,6 +206,10 @@ public class SpeedModule extends Module {
       this.useTimerSetting = this.add(new BooleanSetting("UseTimer", true, timerVisibility));
       Predicate<Object> blocksVisibility = ignored -> this.modeSetting.getValue() != ModeChoice.Grim;
       this.pauseInBlocksSetting = this.add(new BooleanSetting("PauseInBlocks", true, blocksVisibility));
+      Predicate<Object> unloadedVisibility = ignored -> this.modeSetting.getValue() == ModeChoice.Vanilla;
+      this.avoidUnloadedSetting = this.add(new BooleanSetting("AvoidUnloaded", true, unloadedVisibility).markVisibilityDependency());
+      this.avoidUnloadedTicksSetting = this.add(new NumberSetting<>("UnloadedTicks", 5, 1, 20)
+         .dependsOn(this.avoidUnloadedSetting));
       this.explosionBoostTimer = new ElapsedTimer();
       this.modeHandlers = new EnumSelectionMap<>(this.modeSetting);
       this.modeHandlers.register(ModeChoice.Strafe, new StrafeSpeedHandler(this));
@@ -211,6 +217,13 @@ public class SpeedModule extends Module {
       this.modeHandlers.register(ModeChoice.Vanilla, new VanillaSpeedHandler(this));
       this.modeHandlers.register(ModeChoice.OnGround, new OnGroundSpeedHandler(this));
       this.modeHandlers.register(ModeChoice.Grim, new GrimSpeedHandler(this));
+      this.modeSetting.setChangeCallback(() -> {
+         // Only the strafe handlers release their tick-rate request; switching
+         // from them to another mode while enabled would leave the multiplier
+         // active until the whole module is toggled off.
+         ClientContext.tickRateController.releaseMultiplier(this);
+         this.reset();
+      });
    }
 
    public enum ModeChoice implements NamedEntry {

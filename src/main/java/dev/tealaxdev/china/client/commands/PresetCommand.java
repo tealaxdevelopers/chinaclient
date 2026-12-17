@@ -463,7 +463,10 @@ public final class PresetCommand extends Command {
                String moduleConfigName = module.getConfigName();
                JsonElement moduleConfig = LegacyBranding.findModuleConfig(contentsObject, moduleConfigName);
                module.fromJson(moduleConfig);
-            } catch (Exception ignoredLoadFailure) {
+            } catch (Exception moduleLoadFailure) {
+               // One broken module entry must not abort the others, but it must
+               // not disappear silently either.
+               ClientAccess.logger.warn("Could not load preset config for module {}", module.getName(), moduleLoadFailure);
             }
          }
       }

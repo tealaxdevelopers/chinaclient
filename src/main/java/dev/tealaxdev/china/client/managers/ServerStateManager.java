@@ -209,26 +209,44 @@ public final class ServerStateManager implements ClientAccess {
    private void onConnectionSendPacketEvent(
       PacketEvent.Send event
    ) {
-      Input extractedInput;
+      // Only the de-duplication belongs on the pre-send event. Every listener
+      // still runs after this one (the bus fans out without stopping on
+      // cancel), so a module can drop the packet after it was seen here; the
+      // server-side state is mirrored in onConnectionPostSendPacketEvent.
+      if (event.getPacket() instanceof ServerboundPlayerCommandPacket commandPacket) {
+         Action action = commandPacket.getAction();
+         if (action == Action.START_SPRINTING && this.serverSprinting) {
+            event.cancel();
+         } else if (action == Action.STOP_SPRINTING && !this.serverSprinting) {
+            event.cancel();
+         }
+      }
+   }
+
+   /**
+    * Mirrors the server-side state for packets that were really sent.
+    *
+    * <p>The bus delivers {@link PacketEvent.Send} to every listener without
+    * stopping on cancel, so a listener at any priority can drop a packet after
+    * this manager has seen it (AntiHunger drops sprint commands, PortalGodMode
+    * holds teleport acks). {@link PacketEvent.PostSend} is only posted by the
+    * connection once the packet passed that decision, so this mirror never
+    * records a sprint, sneak or teleport ack the server never received.
+    */
+   @EventHandler(priority = -9999, ignoreCancelled = true)
+   private void onConnectionPostSendPacketEvent(
+      PacketEvent.PostSend event
+   ) {
       if (event.getPacket() instanceof ServerboundPlayerCommandPacket commandPacket) {
          if (commandPacket.getAction() == Action.START_SPRINTING) {
-            if (this.serverSprinting) {
-               event.cancel();
-            }
-
             this.serverSprinting = true;
-         }
-
-         if (commandPacket.getAction() == Action.STOP_SPRINTING) {
-            if (!this.serverSprinting) {
-               event.cancel();
-            }
-
+         } else if (commandPacket.getAction() == Action.STOP_SPRINTING) {
             this.serverSprinting = false;
          }
       }
 
       if (event.getPacket() instanceof ServerboundPlayerInputPacket inputPacket) {
+         Input extractedInput;
          try {
             extractedInput = inputPacket.input();
          } catch (Throwable inputFailure) {

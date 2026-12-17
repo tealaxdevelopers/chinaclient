@@ -77,6 +77,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AntiBotModule())) throw new IllegalStateException("Registration rejected AntiBotModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.AntiCheatModule())) throw new IllegalStateException("Registration rejected AntiCheatModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AntiCyrillicModule())) throw new IllegalStateException("Registration rejected AntiCyrillicModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.AntiElytraTargetModule())) throw new IllegalStateException("Registration rejected AntiElytraTargetModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AntiFeetPlaceModule())) throw new IllegalStateException("Registration rejected AntiFeetPlaceModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.AntiHungerModule())) throw new IllegalStateException("Registration rejected AntiHungerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AntiPearlModule())) throw new IllegalStateException("Registration rejected AntiPearlModule");
@@ -97,6 +98,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AutoArmorModule())) throw new IllegalStateException("Registration rejected AutoArmorModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AutoBowReleaseModule())) throw new IllegalStateException("Registration rejected AutoBowReleaseModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AutoLoginModule())) throw new IllegalStateException("Registration rejected AutoLoginModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AutoAcceptModule())) throw new IllegalStateException("Registration rejected AutoAcceptModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.AutoBreedModule())) throw new IllegalStateException("Registration rejected AutoBreedModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AutoClickerModule())) throw new IllegalStateException("Registration rejected AutoClickerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.AutoCraftModule())) throw new IllegalStateException("Registration rejected AutoCraftModule");
@@ -213,6 +215,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.NoNarratorModule())) throw new IllegalStateException("Registration rejected NoNarratorModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.NoPeekModule())) throw new IllegalStateException("Registration rejected NoPeekModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.NoPacketKickModule())) throw new IllegalStateException("Registration rejected NoPacketKickModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.NoPushModule())) throw new IllegalStateException("Registration rejected NoPushModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.NoRenderModule())) throw new IllegalStateException("Registration rejected NoRenderModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.NoRotateModule())) throw new IllegalStateException("Registration rejected NoRotateModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.NoSlowModule())) throw new IllegalStateException("Registration rejected NoSlowModule");
@@ -238,6 +241,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.SafeWalkModule())) throw new IllegalStateException("Registration rejected SafeWalkModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.ScaffoldModule())) throw new IllegalStateException("Registration rejected ScaffoldModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.SearchModule())) throw new IllegalStateException("Registration rejected SearchModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.SecretCloseModule())) throw new IllegalStateException("Registration rejected SecretCloseModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.SelfFillModule())) throw new IllegalStateException("Registration rejected SelfFillModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.SelfTrapModule())) throw new IllegalStateException("Registration rejected SelfTrapModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.SelfWebModule())) throw new IllegalStateException("Registration rejected SelfWebModule");

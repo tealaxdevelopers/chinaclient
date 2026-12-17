@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.events.LocalPlayerMoveEvent;
 
+import net.minecraft.client.multiplayer.ClientChunkCache;
 import net.minecraft.client.player.ClientInput;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.Mth;
@@ -153,6 +154,29 @@ public class MovementPhysics implements ClientAccess {
 
    public static boolean isLocalPlayerMoving() {
       return isMoving(ClientAccess.mc().player);
+   }
+
+   /**
+    * Checks whether the chunk containing the given world coordinates is
+    * loaded on the client.
+    *
+    * <p>Chunk coordinates are derived with plain math instead of
+    * {@code ChunkPos} accessors because those changed shape between the
+    * supported multiversion targets.
+    *
+    * @param x world x coordinate
+    * @param z world z coordinate
+    * @return true when the chunk is loaded, or when no world is available
+    */
+   public static boolean isChunkLoadedAt(double x, double z) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || ClientAccess.mc().level == null) {
+         return true;
+      }
+      ClientChunkCache chunks = ClientAccess.mc().level.getChunkSource();
+      int chunkX = (int)Math.floor(x) >> 4;
+      int chunkZ = (int)Math.floor(z) >> 4;
+      return chunks.hasChunk(chunkX, chunkZ);
    }
 
    public static boolean isMoving(Player player) {

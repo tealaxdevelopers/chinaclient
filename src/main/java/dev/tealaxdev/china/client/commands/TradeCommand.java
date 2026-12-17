@@ -206,7 +206,8 @@ public final class TradeCommand extends Command {
       String prefix = CommandRegistry.getPrefix();
       String tradeName = trade.getName();
 
-      String editCommand = String.valueOf(prefix) + "trade edit " + String.valueOf(tradeName);
+      // Trade names may contain spaces; the trade argument is a single token.
+      String editCommand = String.valueOf(prefix) + "trade edit " + quoteArgument(tradeName);
       String name = trade.getName();
       MutableComponent component = Component.literal(name);
 

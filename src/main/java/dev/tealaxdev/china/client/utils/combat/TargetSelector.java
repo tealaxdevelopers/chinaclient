@@ -62,41 +62,7 @@ public final class TargetSelector implements ClientAccess {
       }
 
       for (Entity candidate : level.entitiesForRendering()) {
-         if (candidate instanceof ExperienceOrb) {
-            continue;
-         }
-
-         if (!WorldUtils.isTargetable(candidate) || !this.matchesTargetType(candidate)) {
-            continue;
-         }
-         if (!(candidate instanceof Player) && candidate.hasCustomName() && this.ignoreNamedEntities) {
-            continue;
-         }
-         if (candidate instanceof Player playerCandidate) {
-
-            if (playerCandidate.isInvisible() && this.ignoreInvisiblePlayers) {
-               continue;
-            }
-         }
-         if (this.predicate != null && !this.predicate.test(candidate)) {
-            continue;
-         }
-
-         boolean useExtraRange = this.extraRangeEnabled;
-         double distance = WorldUtils.getEntityDistance(candidate, useExtraRange);
-         float wallLimit = this.wallRange;
-         float visibleLimit = this.visibleRange;
-         if (distance > Math.max(visibleLimit, wallLimit)) {
-            continue;
-         }
-
-         float rangeDifference = this.wallRange - this.visibleRange;
-         boolean useVisibleRange = Math.abs(rangeDifference) <= 0.01D;
-         if (!useVisibleRange) {
-            useVisibleRange = RaycastUtils.hasVisibleEntitySample(candidate);
-         }
-         float applicableRange = useVisibleRange ? this.visibleRange : this.wallRange;
-         if (distance > applicableRange) {
+         if (!this.isEligible(candidate)) {
             continue;
          }
          if (selected == null || this.comparator.compare(candidate, selected) < 0) {
@@ -105,6 +71,52 @@ public final class TargetSelector implements ClientAccess {
       }
 
       return selected;
+   }
+
+   /**
+    * Runs the same filters {@link #select()} applies to every candidate.
+    * Callers that hold a target across ticks (aura lock) use this to decide
+    * whether the held target is still valid instead of re-running selection.
+    *
+    * @param candidate Entity to test
+    * @return true if the entity would be considered for selection
+    */
+   public boolean isEligible(Entity candidate) {
+      if (candidate == null || candidate instanceof ExperienceOrb) {
+         return false;
+      }
+
+      if (!WorldUtils.isTargetable(candidate) || !this.matchesTargetType(candidate)) {
+         return false;
+      }
+      if (!(candidate instanceof Player) && candidate.hasCustomName() && this.ignoreNamedEntities) {
+         return false;
+      }
+      if (candidate instanceof Player playerCandidate) {
+
+         if (playerCandidate.isInvisible() && this.ignoreInvisiblePlayers) {
+            return false;
+         }
+      }
+      if (this.predicate != null && !this.predicate.test(candidate)) {
+         return false;
+      }
+
+      boolean useExtraRange = this.extraRangeEnabled;
+      double distance = WorldUtils.getEntityDistance(candidate, useExtraRange);
+      float wallLimit = this.wallRange;
+      float visibleLimit = this.visibleRange;
+      if (distance > Math.max(visibleLimit, wallLimit)) {
+         return false;
+      }
+
+      float rangeDifference = this.wallRange - this.visibleRange;
+      boolean useVisibleRange = Math.abs(rangeDifference) <= 0.01D;
+      if (!useVisibleRange) {
+         useVisibleRange = RaycastUtils.hasVisibleEntitySample(candidate);
+      }
+      float applicableRange = useVisibleRange ? this.visibleRange : this.wallRange;
+      return distance <= applicableRange;
    }
 
    private boolean matchesTargetType(Entity candidate) {

@@ -1,8 +1,11 @@
 package dev.tealaxdev.china.client.modules.misc;
 
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
+import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.managers.ConfigurationManager;
@@ -22,6 +25,9 @@ import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.ChatFormatting;
+import net.minecraft.client.multiplayer.ClientPacketListener;
+import net.minecraft.client.multiplayer.PlayerInfo;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
@@ -37,6 +43,8 @@ public class SpammerModule extends Module {
    private final Setting<Boolean> smartDelaySetting;
    private final Setting<Boolean> randomSetting;
    private final Setting<Boolean> autoDisableSetting;
+   private final Setting<Boolean> whisperSetting;
+   private final Setting<String> whisperCommandSetting;
    private final Random messageRandom;
    private final List<String> messages;
    private final ElapsedTimer sendTimer;
@@ -129,6 +137,23 @@ public class SpammerModule extends Module {
          }
 
          String message = messagesSnapshot.get(selectedIndex);
+         Setting<Boolean> whisperSnapshot = this.whisperSetting;
+         Boolean whisperEnabled = whisperSnapshot.getValue();
+         if (whisperEnabled) {
+            String target = this.pickWhisperTarget();
+            if (target == null) {
+               // Nobody to whisper to right now: keep the timer in sync so the
+               // next tick does not fire a burst once someone joins.
+               timerCapture = this.sendTimer;
+               timerCapture.reset();
+               return;
+            }
+
+            Setting<String> whisperCommandSnapshot = this.whisperCommandSetting;
+            String whisperCommand = whisperCommandSnapshot.getValue();
+            message = "/" + whisperCommand + " " + target + " " + message;
+         }
+
          ChatUtils.sendChatOrCommand(message);
 
          this.nextMessageIndex = (
@@ -146,6 +171,40 @@ public class SpammerModule extends Module {
       }
    }
 
+   /**
+    * Picks a random listed online player for whisper mode, skipping the local
+    * player and friends.
+    *
+    * @return the player name, or null when nobody is eligible
+    */
+   private String pickWhisperTarget() {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return null;
+      }
+      ClientPacketListener connection = player.connection;
+      if (connection == null) {
+         return null;
+      }
+      SocialRegistry socialRegistry = ClientContext.socialRegistry;
+      String ownName = player.getGameProfile().name();
+      List<String> candidates = new ArrayList<>();
+      for (PlayerInfo info : connection.getListedOnlinePlayers()) {
+         String name = info.getProfile().name();
+         if (name == null || name.equals(ownName)) {
+            continue;
+         }
+         if (socialRegistry != null && socialRegistry.isFriendName(name)) {
+            continue;
+         }
+         candidates.add(name);
+      }
+      if (candidates.isEmpty()) {
+         return null;
+      }
+      return candidates.get(this.messageRandom.nextInt(candidates.size()));
+   }
+
    public SpammerModule() {
       super("Spammer", "Spams messages from a selected text file.", ModuleCategory.MISC, new String[0]);
       this.pathSetting = this.add(new StringSetting("Path", "spammer.txt"));
@@ -154,6 +213,12 @@ public class SpammerModule extends Module {
       this.smartDelaySetting = this.add(new BooleanSetting("SmartDelay", true));
       this.randomSetting = this.add(new BooleanSetting("Random", false));
       this.autoDisableSetting = this.add(new BooleanSetting("AutoDisable", false));
+      BooleanSetting whisperOption = new BooleanSetting("Whisper", false);
+      whisperOption.markVisibilityDependency();
+      this.whisperSetting = this.add(whisperOption);
+      this.whisperCommandSetting = this.add(
+         new StringSetting("Command", "msg").dependsOn(this.whisperSetting)
+      );
       this.messageRandom = new Random();
       this.messages = new ArrayList<>();
       this.sendTimer = new ElapsedTimer();

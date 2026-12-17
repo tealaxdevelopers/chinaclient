@@ -44,21 +44,13 @@ public class AliasedLiteralArgument implements ArgumentType<String> {
 
    @Override
    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-      String remaining = builder.getRemaining();
+      // Suggest every alias that matches the typed prefix, not just the
+      // primary one: with ("restore", "backup") typing "ba" offered nothing.
+      String uppercaseRemaining = builder.getRemaining().toUpperCase(Locale.ROOT);
       for (String alias : this.aliases) {
-         if (alias.equalsIgnoreCase(remaining)) {
+         if (SharedSuggestionProvider.matchesSubStr(uppercaseRemaining, alias.toUpperCase(Locale.ROOT))) {
             builder.suggest(alias);
-            return builder.buildFuture();
          }
-      }
-
-      String remainingInput = builder.getRemaining();
-      String primaryAlias = this.aliases[0];
-      if (SharedSuggestionProvider.matchesSubStr(
-         remainingInput.toUpperCase(Locale.ROOT), primaryAlias.toUpperCase(Locale.ROOT)
-      )) {
-         String primarySuggestion = this.aliases[0];
-         builder.suggest(primarySuggestion);
       }
       return builder.buildFuture();
    }

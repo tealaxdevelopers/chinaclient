@@ -104,7 +104,10 @@ public class AutoBreedModule extends Module {
          entityScan:
          while (entities.hasNext()) {
             if (entities.next() instanceof LivingEntity livingEntity) {
-               Iterator<BreedingCooldown> cooldowns = this.breedingCooldowns.iterator();
+               // Iterate a snapshot: the scan below adds to breedingCooldowns when it
+               // breeds something, and mutating the backing list mid-iteration threw
+               // ConcurrentModificationException whenever Frequency allowed more.
+               Iterator<BreedingCooldown> cooldowns = new ArrayList<>(this.breedingCooldowns).iterator();
 
                while (cooldowns.hasNext()) {
                   BreedingCooldown cooldown = cooldowns.next();

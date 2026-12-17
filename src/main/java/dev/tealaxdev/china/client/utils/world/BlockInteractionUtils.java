@@ -130,8 +130,29 @@ public final class BlockInteractionUtils implements ClientAccess {
       placementDirections = new Direction[]{Direction.DOWN, Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST, Direction.UP};
       interactionTimer = new ElapsedTimer();
       isPlacingBlock = false;
-      antiCheat = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
-      killEffects = (KillEffectsModule)ClientContext.getModule(KillEffectsModule.class);
+   }
+
+   /**
+    * Resolved lazily: this class can initialize while modules are still being
+    * constructed, so a static snapshot taken there could stay null forever and
+    * silently disable strict-direction and kill-effect tracking.
+    */
+   private static AntiCheatModule getAntiCheat() {
+      AntiCheatModule resolved = antiCheat;
+      if (resolved == null) {
+         resolved = (AntiCheatModule)ClientContext.getModule(AntiCheatModule.class);
+         antiCheat = resolved;
+      }
+      return resolved;
+   }
+
+   private static KillEffectsModule getKillEffects() {
+      KillEffectsModule resolved = killEffects;
+      if (resolved == null) {
+         resolved = (KillEffectsModule)ClientContext.getModule(KillEffectsModule.class);
+         killEffects = resolved;
+      }
+      return resolved;
    }
 
    public static boolean canPlaceAt(
@@ -573,12 +594,13 @@ public final class BlockInteractionUtils implements ClientAccess {
       int entityId = entity.getId();
 
       if (attackManagerSnapshot.attackEntity(entityId)) {
+         KillEffectsModule killEffectsModule = getKillEffects();
 //#if MC_1_21_11
-         if (killEffects != null && killEffects.isToggled() && entity instanceof Player targetPlayer) {
-            killEffects.trackTarget(targetPlayer);
+         if (killEffectsModule != null && killEffectsModule.isToggled() && entity instanceof Player targetPlayer) {
+            killEffectsModule.trackTarget(targetPlayer);
 //#else
-         if (killEffects != null && killEffects.isToggled() && entity instanceof Player targetPlayer) {
-            killEffects.trackTarget(targetPlayer);
+         if (killEffectsModule != null && killEffectsModule.isToggled() && entity instanceof Player targetPlayer) {
+            killEffectsModule.trackTarget(targetPlayer);
 //#endif
          }
 
@@ -829,7 +851,8 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static boolean isStrictDirectionEnabled() {
-      Setting<AntiCheatStrictDirectionChoice> strictDirectionSetting = antiCheat != null ? antiCheat.strictDirectionSetting : null;
+      AntiCheatModule antiCheatModule = getAntiCheat();
+      Setting<AntiCheatStrictDirectionChoice> strictDirectionSetting = antiCheatModule != null ? antiCheatModule.strictDirectionSetting : null;
       return strictDirectionSetting != null && strictDirectionSetting.getValue() != AntiCheatStrictDirectionChoice.OFF;
    }
 
@@ -887,7 +910,8 @@ public final class BlockInteractionUtils implements ClientAccess {
       Direction[] directionOrder = placementDirections;
       ArrayList<Direction> directions = new ArrayList<>(List.of(directionOrder));
       if (position == null) return directions;
-      Setting<AntiCheatStrictDirectionChoice> strictDirectionSetting = antiCheat != null ? antiCheat.strictDirectionSetting : null;
+      AntiCheatModule antiCheatModule = getAntiCheat();
+      Setting<AntiCheatStrictDirectionChoice> strictDirectionSetting = antiCheatModule != null ? antiCheatModule.strictDirectionSetting : null;
       AntiCheatStrictDirectionChoice strictDirection = strictDirectionSetting != null
          ? strictDirectionSetting.getValue() : AntiCheatStrictDirectionChoice.OFF;
       if (strictDirection == AntiCheatStrictDirectionChoice.NCP) {

@@ -35,6 +35,21 @@ public final class WaypointsCommand extends Command {
       return dev.tealaxdev.china.client.utils.ServerAddressUtils.getCurrentServerAddress();
    }
 
+   /**
+    * Registers a waypoint and reports the actual outcome. The registry rejects
+    * duplicates (same name and server), so claiming success unconditionally
+    * would leave the user believing the waypoint was stored when it was not.
+    */
+   private static int registerWaypoint(String name, Vec3 position, String dimensionKey) {
+      Waypoint waypoint = new Waypoint(name, position, dimensionKey, getCurrentServerKey());
+      WaypointRegistry waypointRegistry = ClientContext.waypointRegistry;
+      boolean registered = waypointRegistry.registerWaypoint(waypoint);
+
+      MutableComponent message = Component.literal("Waypoint ").append(waypoint.getDisplayComponent());
+      ChatUtils.printChat(message.append(registered ? " has been created" : " already exists for this server"), -1);
+      return registered ? 1 : 0;
+   }
+
    public WaypointsCommand() {
       super("waypoints");
       String[] aliases = new String[1];
@@ -60,20 +75,7 @@ public final class WaypointsCommand extends Command {
             String dimensionDisplayName = currentDimension.getDisplayName();
             String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
 
-            Waypoint waypoint = new Waypoint(
-               name, position, dimensionKey, getCurrentServerKey()
-            );
-            WaypointRegistry waypointRegistry = ClientContext.waypointRegistry;
-            waypointRegistry.registerWaypoint(waypoint);
-
-            String messagePrefix = "Waypoint ";
-            MutableComponent message = Component.literal(messagePrefix);
-            MutableComponent messageWithWaypoint = message.append(waypoint.getDisplayComponent());
-
-            String messageSuffix = " has been created";
-            MutableComponent messageForSuffix = messageWithWaypoint;
-            ChatUtils.printChat(messageForSuffix.append(messageSuffix), -1);
-            return 1;
+            return registerWaypoint(name, position, dimensionKey);
          });
 
       ArgumentBuilder dimensionBranch = (Command.argument("dimension", new EnumArgumentType(DimensionType.class, "dimension"))).executes((com.mojang.brigadier.Command<Object>)context -> {
@@ -86,20 +88,7 @@ public final class WaypointsCommand extends Command {
             String dimensionDisplayName = dimension.getDisplayName();
             String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
 
-            Waypoint waypoint = new Waypoint(
-               name, position, dimensionKey, getCurrentServerKey()
-            );
-            WaypointRegistry waypointRegistry = ClientContext.waypointRegistry;
-            waypointRegistry.registerWaypoint(waypoint);
-
-            String messagePrefix = "Waypoint ";
-            MutableComponent message = Component.literal(messagePrefix);
-            MutableComponent messageWithWaypoint = message.append(waypoint.getDisplayComponent());
-
-            String messageSuffix = " has been created";
-            MutableComponent messageForSuffix = messageWithWaypoint;
-            ChatUtils.printChat(messageForSuffix.append(messageSuffix), -1);
-            return 1;
+            return registerWaypoint(name, position, dimensionKey);
          });
       ArgumentBuilder positionWithDimension = positionBranch.then(dimensionBranch);
       ArgumentBuilder addBranch = ((RequiredArgumentBuilder)operationArgument.then(positionWithDimension)).executes((com.mojang.brigadier.Command<Object>)context -> {
@@ -112,20 +101,7 @@ public final class WaypointsCommand extends Command {
             LocalPlayer playerForPosition = ClientAccess.mc().player;
             Vec3 playerPosition = playerForPosition.position();
 
-            Waypoint waypoint = new Waypoint(
-               name, playerPosition, dimensionKey, getCurrentServerKey()
-            );
-            WaypointRegistry waypointRegistry = ClientContext.waypointRegistry;
-            waypointRegistry.registerWaypoint(waypoint);
-
-            String messagePrefix = "Waypoint ";
-            MutableComponent message = Component.literal(messagePrefix);
-            MutableComponent messageWithWaypoint = message.append(waypoint.getDisplayComponent());
-
-            String messageSuffix = " has been created";
-            MutableComponent messageForSuffix = messageWithWaypoint;
-            ChatUtils.printChat(messageForSuffix.append(messageSuffix), -1);
-            return 1;
+            return registerWaypoint(name, playerPosition, dimensionKey);
          });
       ArgumentBuilder addTree = operationBuilder.then(addBranch);
       LiteralArgumentBuilder rootWithCommands = (LiteralArgumentBuilder)root.then(addTree);
@@ -147,7 +123,7 @@ public final class WaypointsCommand extends Command {
 
             String server = (String)context.getArgument("server", String.class);
             WaypointRegistry waypointRegistry = ClientContext.waypointRegistry;
-            ((List)waypointRegistry.getRegistry()).removeIf((Predicate<Waypoint>)candidate -> {
+            boolean removed = ((List)waypointRegistry.getRegistry()).removeIf((Predicate<Waypoint>)candidate -> {
 
                String candidateServer = candidate.getServer();
                if (server.equalsIgnoreCase(candidateServer)) {
@@ -160,13 +136,8 @@ public final class WaypointsCommand extends Command {
                return false;
             });
 
-            String messagePrefix = "Waypoint ";
-            MutableComponent message = Component.literal(messagePrefix);
-            MutableComponent messageWithName = message.append(name);
-
-            String messageSuffix = " has been removed";
-            MutableComponent messageForSuffix = messageWithName;
-            ChatUtils.printChat(messageForSuffix.append(messageSuffix), -1);
+            MutableComponent message = Component.literal("Waypoint ").append(name);
+            ChatUtils.printChat(message.append(removed ? " has been removed" : " was not found"), -1);
             return 1;
          });
       ArgumentBuilder removeServerTree = operationArgument.then(removeNameBranch);
@@ -206,9 +177,21 @@ public final class WaypointsCommand extends Command {
                return 1;
             } else {
                WaypointRegistry registryForRemoval = ClientContext.waypointRegistry;
+               List replacementRegistry = (List)registryForRemoval.getRegistry();
+               String sourceServer = waypoint.getServer();
+               boolean targetExists = replacementRegistry.stream().anyMatch((Predicate<Waypoint>)candidate -> {
+                  String candidateName = candidate.getName();
+                  if (candidateName == null || !candidateName.equalsIgnoreCase(targetName)) {
+                     return false;
+                  }
+                  String candidateServer = candidate.getServer();
+                  return candidateServer == null ? sourceServer == null : candidateServer.equalsIgnoreCase(sourceServer);
+               });
+               if (targetExists) {
+                  ChatUtils.printChat(Component.nullToEmpty("Waypoint " + targetName + " already exists"), -1);
+                  return 1;
+               }
                ((List)registryForRemoval.getRegistry()).removeIf(matchesWaypoint);
-               WaypointRegistry registryForReplacement = ClientContext.waypointRegistry;
-               List replacementRegistry = (List)registryForReplacement.getRegistry();
 
                Vec3 waypointPosition = waypoint.getPosition();
 
@@ -338,7 +321,10 @@ public final class WaypointsCommand extends Command {
             String candidateServerSnapshot = candidate.getServer();
             return candidateServerSnapshot != null && candidateServerSnapshot.equalsIgnoreCase(server);
          })
-         .map(Waypoint::getName);
+         .map(Waypoint::getName)
+         // Names may contain spaces; without quoting the suggestion cannot be
+         // parsed back by the string() arguments that consume it.
+         .map(name -> quoteArgument(name));
       return SharedSuggestionProvider.suggest(names, builder);
    }
 

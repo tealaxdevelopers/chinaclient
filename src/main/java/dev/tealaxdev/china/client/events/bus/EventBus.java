@@ -167,7 +167,11 @@ public class EventBus implements EventDispatcher {
     */
    private void dispatch(EventListener listener, Object event) {
       try {
-         listener.call(event);
+         // shouldInvoke shares the isolation: a filter that throws must not
+         // take the event down either.
+         if (listener.shouldInvoke(event)) {
+            listener.call(event);
+         }
       } catch (Throwable failure) {
          if (failure instanceof VirtualMachineError
             || failure instanceof ThreadDeath

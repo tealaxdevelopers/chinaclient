@@ -17,6 +17,18 @@ public final class VanillaSpeedHandler extends SpeedModeHandler {
          return;
       }
       double speed = this.speedModule.speedSetting.getValue();
-      MovementPhysics.applyHorizontalMotion(event, MovementPhysics.applySpeedEffects(false, speed));
+      double[] motion = MovementPhysics.applyHorizontalMotion(
+         event, MovementPhysics.applySpeedEffects(false, speed)
+      );
+      if (this.speedModule.avoidUnloadedSetting.getValue()) {
+         // Flying into an unloaded chunk gets rubber-banded back by the
+         // server; halt the movement instead (openboze Speed "AvoidUnloaded").
+         int ticks = this.speedModule.avoidUnloadedTicksSetting.getValue();
+         double aheadX = ClientAccess.mc().player.getX() + motion[0] * ticks;
+         double aheadZ = ClientAccess.mc().player.getZ() + motion[1] * ticks;
+         if (!MovementPhysics.isChunkLoadedAt(aheadX, aheadZ)) {
+            event.setHorizontalVelocity(0.0, 0.0);
+         }
+      }
    }
 }

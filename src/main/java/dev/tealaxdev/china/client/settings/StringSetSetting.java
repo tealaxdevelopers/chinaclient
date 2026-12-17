@@ -50,6 +50,10 @@ public final class StringSetSetting extends SetSetting<String> {
                values.add(normalized);
             }
          }
+         // The set was mutated in place, so Setting.setValue() (and with it the
+         // change callback) never runs; listeners would otherwise miss every
+         // config/preset load. SetSetting.reset() fires it for the same reason.
+         this.runChangeCallback();
       }
    }
 

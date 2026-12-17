@@ -69,4 +69,20 @@ public abstract class Command extends NamedFeature implements ClientAccess {
       return emptyComponent.append(ChatUtils.watermarkText(text));
    }
 
+   /**
+    * Wraps a value in quotes when it contains whitespace so it can be pasted
+    * back as a single Brigadier token. Used for suggestions and click commands
+    * built from user-chosen names (macros, waypoints, trades, ...).
+    */
+   protected static String quoteArgument(String value) {
+      if (value == null || value.isEmpty()) {
+         return "";
+      }
+      if (value.chars().noneMatch(Character::isWhitespace)) {
+         return value;
+      }
+      char quote = value.indexOf('"') >= 0 && value.indexOf('\'') < 0 ? '\'' : '"';
+      return quote + value + quote;
+   }
+
 }

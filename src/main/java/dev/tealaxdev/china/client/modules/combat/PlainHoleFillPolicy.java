@@ -60,6 +60,13 @@ public class PlainHoleFillPolicy implements ClientAccess {
       Vec3 holeCenter = rangePosition.getCenter();
       double distance = eyeSnapshot.distanceTo(holeCenter);
 
+      // ORH HoleFiller "Distance": keep a minimum gap to the hole so the hole
+      // under our own feet is not filled.
+      Float minimumDistance = this.holeFillModule.minimumDistanceSetting.getValue();
+      if (minimumDistance.floatValue() > 0.0F && distance < minimumDistance.floatValue()) {
+         return false;
+      }
+
       Float configuredRange = this.holeFillModule.rangeSetting.getValue();
       if (distance <= configuredRange.floatValue()) {
          double eyeY = ClientAccess.mc().player.getEyePosition().y;

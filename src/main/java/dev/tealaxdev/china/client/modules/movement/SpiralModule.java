@@ -57,6 +57,9 @@ public class SpiralModule extends Module {
       this.waypointIndex = 0;
       this.waypointTicks = 0;
       this.waypoints.clear();
+      // The forward override requested on the last tick may still be pending
+      // and would be applied once after the module is already off.
+      ClientContext.inputOverrides.requestReset();
    }
 
    private void buildWaypoints(Vec3 origin) {

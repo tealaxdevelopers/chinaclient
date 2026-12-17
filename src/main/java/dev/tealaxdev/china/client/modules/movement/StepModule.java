@@ -33,6 +33,7 @@ public class StepModule extends Module {
    private final Setting<Boolean> safeDisableSetting;
    final Setting<Boolean> useTimerSetting;
    private final Setting<Float> timerSpeedSetting;
+   private final Setting<Boolean> strictSetting;
    private boolean usingStepTimer;
    private int stepCount;
 
@@ -115,12 +116,21 @@ public class StepModule extends Module {
 
       this.stepCount++;
       float height = event.getHeight();
-      if (height <= 1.0F) {
+      if (this.strictSetting.getValue()) {
+         // Strict sends the ascending NCP confirm ladder instead of the
+         // generic one; heights above 1.1661 append the real step so the
+         // server sees a continuous climb.
+         offsets.addAll(this.buildStrictOffsets(height));
+      } else if (height <= 1.0F) {
          offsets.addAll(List.of(0.42D * height, 0.75D * height));
       } else if (height <= 1.5D) {
          offsets.addAll(List.of(0.42D, 0.75D, 1.0D, 1.16D, 1.23D, 1.2D));
-      } else if (height <= this.heightSetting.getValue()) {
+      } else if (height <= Math.min(2.0D, this.heightSetting.getValue())) {
          offsets.addAll(List.of(0.42D, 0.78D, 0.63D, 0.51D, 0.9D, 1.21D, 1.45D, 1.43D));
+      } else if (height <= this.heightSetting.getValue()) {
+         // Tall steps (above 2.0 blocks) need the longer offset ladder from ORH;
+         // the 2.0 ladder tops out at 1.43 and never clears the block.
+         offsets.addAll(List.of(0.42D, 0.821D, 0.699D, 0.599D, 1.022D, 1.372D, 1.652D, 1.869D, 2.019D, 1.907D));
       }
 
       if (offsets.isEmpty()) {
@@ -135,9 +145,27 @@ public class StepModule extends Module {
          double baseY = ClientAccess.mc().player.getY();
          double y = baseY + offset;
          double z = ClientAccess.mc().player.getZ();
-         boolean onGround = ClientAccess.mc().player.onGround();
-         PacketSender.sendPosition(x, y, z, onGround);
+         // The confirm ladder simulates the ascent, so every intermediate
+         // position is airborne. Sending onGround=true at a raised Y makes
+         // the server see a ground claim it can disprove and flag the step.
+         PacketSender.sendPosition(x, y, z, false);
       }
+   }
+
+   /**
+    * Builds the strict (NCP confirm) step ladder for a real step height.
+    *
+    * @param stepHeight Vertical distance the player actually stepped
+    * @return Ordered offsets, ending at the real step height
+    */
+   private List<Double> buildStrictOffsets(float stepHeight) {
+      if (stepHeight > 1.1661F) {
+         return List.of(0.42D, 0.7532D, 1.001D, 1.1661D, (double)stepHeight);
+      }
+      if (stepHeight > 1.015F) {
+         return List.of(0.42D, 0.7532D, 1.001D, (double)stepHeight);
+      }
+      return List.of(0.42D * stepHeight, 0.7532D * stepHeight, (double)stepHeight);
    }
 
    @EventHandler
@@ -162,6 +190,8 @@ public class StepModule extends Module {
       this.useTimerSetting = this.add(new BooleanSetting("UseTimer", true, timerVisibility).markVisibilityDependency());
       Predicate<Object> timerSpeedVisibility = ignored -> this.modeSetting.getValue() == ModeChoice.NORMAL && this.useTimerSetting.isExpanded();
       this.timerSpeedSetting = this.add(new NumberSetting<>("TimerSpeed", 0.3F, 0.01F, 1.0F, timerSpeedVisibility));
+      Predicate<Object> strictVisibility = ignored -> this.modeSetting.getValue() == ModeChoice.NORMAL;
+      this.strictSetting = this.add(new BooleanSetting("Strict", false, strictVisibility));
       this.stepCount = 0;
    }
 

@@ -70,7 +70,13 @@ public class SnakeGameComponent extends GridGameComponent {
          );
       }
 
-      if (this.segments.contains(nextHead)) {
+      // The tail cell is vacated by this same tick (the addFirst/removeLast
+      // below), so moving into it is legal; checking the whole list first
+      // killed the snake on that move. When the snake grows by eating, the
+      // tail stays, so every segment still counts.
+      int hitIndex = this.segments.indexOf(nextHead);
+      boolean growing = nextHead.equals(this.food);
+      if (hitIndex >= 0 && (growing || hitIndex != this.segments.size() - 1)) {
          this.gameOver = true;
          return;
       }

@@ -296,9 +296,11 @@ public final class ViewModelEditorScreen extends ClientScreen {
          return super.mouseScrolled(mouseX, mouseY, horizontalScroll, verticalScroll);
       }
 
+      // This override runs before ClientScreen divides mouse coordinates, so
+      // mouseX is raw gui-scaled space here: compare it with the window width
+      // directly. (onMouseClick receives already-divided coordinates, which is
+      // why it multiplies the multiplier back.)
       boolean overOffhand = mouseX
-            * GuiScaleUtils.calculateScaleMultiplier(
-               this.guiScale)
          < ClientAccess.mc().getWindow().getGuiScaledWidth()
             / 2.0F;
       float depthDelta = (float)(verticalScroll * -0.10000000149011612D);
@@ -411,7 +413,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
       float guiScaleMultiplier = (float)GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
       float screenWidth = ClientAccess.mc().getWindow().getGuiScaledWidth() / guiScaleMultiplier;
 //#if MC_1_21_11
-      float screenHeight = ClientAccess.mc().getWindow().getScreenHeight() / guiScaleMultiplier;
+      float screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight() / guiScaleMultiplier;
       RenderUtils.INSTANCE
 //#else
       float screenHeight = ClientAccess.mc().getWindow().getGuiScaledHeight() / guiScaleMultiplier;

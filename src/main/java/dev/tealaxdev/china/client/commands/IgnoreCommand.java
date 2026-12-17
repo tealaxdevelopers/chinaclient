@@ -34,12 +34,16 @@ public final class IgnoreCommand extends Command {
          if (!module.isToggled()) {
             module.enable();
          }
-         if (module.ignoredSetting.getValue().add(lower)) {
-            Component msg = Component.nullToEmpty("Ignored " + name + ".");
-            ChatUtils.printChat(msg, ChatUtils.createSignature(-4001));
-         } else {
+         // addEntry runs the setting's change callback (save + listeners); the
+         // raw set is the live backing collection, so mutating it directly
+         // would skip them.
+         if (module.ignoredSetting.containsEntry(lower)) {
             Component msg = Component.nullToEmpty(name + " is already ignored.");
             ChatUtils.printChat(msg, ChatUtils.createSignature(-4002));
+         } else {
+            module.ignoredSetting.addEntry(lower);
+            Component msg = Component.nullToEmpty("Ignored " + name + ".");
+            ChatUtils.printChat(msg, ChatUtils.createSignature(-4001));
          }
          return 1;
       };

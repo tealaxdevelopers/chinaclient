@@ -6,7 +6,6 @@ import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.modules.PlacementModule;
 import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
-import dev.tealaxdev.china.client.settings.SettingLabelCondition;
 import dev.tealaxdev.china.client.managers.HoleManager;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
@@ -360,7 +359,7 @@ public class WebAuraModule extends PlacementModule {
       this.selfSafetySetting = this.add(new BooleanSetting("SelfSafety", false));
       this.extrapolationSetting = this.add(new BooleanSetting("Extrapolation", true).markVisibilityDependency());
       this.ticksSetting = this.add(new NumberSetting<>("Ticks", 4, 0, 8)
-         .setBoundaryLabel("Auto", SettingLabelCondition.MIN).dependsOn(this.extrapolationSetting));
+         .dependsOn(this.extrapolationSetting));
 //#if MC_1_21_11
 //#else
       this.landingSetting = this.add(new BooleanSetting("Landing", true));

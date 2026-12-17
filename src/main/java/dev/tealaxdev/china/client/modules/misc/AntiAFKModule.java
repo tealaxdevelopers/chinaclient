@@ -5,6 +5,7 @@ import java.util.function.Predicate;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ChatMessageEvent;
+import dev.tealaxdev.china.client.events.ConnectScreenConnectEvent;
 import dev.tealaxdev.china.client.events.InputPressEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
@@ -25,7 +26,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.concurrent.TimeUnit;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.util.thread.BlockableEventLoop;
@@ -39,10 +39,13 @@ public class AntiAFKModule extends Module {
    private final Setting<Boolean> rotateSetting;
    final Setting<Boolean> attackSetting;
    private final Setting<Boolean> onlySwingSetting;
+   private final Setting<Boolean> moveSetting;
    private final ElapsedTimer idleTimer;
    private final ElapsedTimer actionTimer;
    private boolean jumpActionPending;
    private boolean sneakActionPending;
+   private int moveTicksRemaining;
+   private MoveDirection moveDirection = MoveDirection.NONE;
 
    private List<Runnable> createActions() {
       List<Runnable> actions = new ArrayList<>();
@@ -94,7 +97,54 @@ public class AntiAFKModule extends Module {
          });
       }
 
+      Setting<Boolean> moveSnapshot = this.moveSetting;
+      Boolean moveEnabled = moveSnapshot.getValue();
+      if (moveEnabled) {
+         actions.add(this::beginRandomMove);
+      }
+
       return actions;
+   }
+
+   /**
+    * Starts a short burst of movement in a random direction. The keys are held
+    * for a few ticks and released in {@link #tickMove()} so the player does not
+    * keep walking forever.
+    */
+   private void beginRandomMove() {
+      // A previous burst may still be running when the action timer fires
+      // again; release its key first or it stays held forever.
+      if (this.moveDirection != MoveDirection.NONE) {
+         this.applyMove(this.moveDirection, false);
+      }
+      MoveDirection[] directions = MoveDirection.values();
+      // Index 0 is NONE, skip it.
+      this.moveDirection = directions[1 + new Random().nextInt(directions.length - 1)];
+      this.moveTicksRemaining = 10 + new Random().nextInt(10);
+   }
+
+   private void tickMove() {
+      if (this.moveTicksRemaining <= 0) {
+         return;
+      }
+      this.applyMove(this.moveDirection, true);
+      this.moveTicksRemaining--;
+      if (this.moveTicksRemaining <= 0) {
+         this.applyMove(this.moveDirection, false);
+         this.moveDirection = MoveDirection.NONE;
+      }
+   }
+
+   private void applyMove(MoveDirection direction, boolean pressed) {
+      InputOverrideManager overrides = ClientContext.inputOverrides;
+      switch (direction) {
+         case FORWARD -> overrides.requestForward(pressed);
+         case BACK -> overrides.requestBack(pressed);
+         case LEFT -> overrides.requestLeft(pressed);
+         case RIGHT -> overrides.requestRight(pressed);
+         case NONE -> {
+         }
+      }
    }
 
    private boolean isIdle() {
@@ -105,6 +155,23 @@ public class AntiAFKModule extends Module {
       long delayMillis = (long)(delaySeconds * 1e+03F);
 
       return timerSnapshot.hasElapsed(delayMillis);
+   }
+
+   /**
+    * Held keys are continuous activity. The reference checks every key binding
+    * each tick; relying on press events alone would mark a player who keeps a
+    * movement key held as AFK after the delay and fire actions under their feet.
+    */
+   private boolean hasHeldMovementInput() {
+      return ClientAccess.mc().options.keyUp.isDown()
+         || ClientAccess.mc().options.keyDown.isDown()
+         || ClientAccess.mc().options.keyLeft.isDown()
+         || ClientAccess.mc().options.keyRight.isDown()
+         || ClientAccess.mc().options.keyJump.isDown()
+         || ClientAccess.mc().options.keyShift.isDown()
+         || ClientAccess.mc().options.keySprint.isDown()
+         || ClientAccess.mc().options.keyAttack.isDown()
+         || ClientAccess.mc().options.keyUse.isDown();
    }
 
    @Override
@@ -120,6 +187,21 @@ public class AntiAFKModule extends Module {
       // fires as soon as the module is enabled again.
       this.jumpActionPending = false;
       this.sneakActionPending = false;
+      // Release a held movement key, otherwise the player keeps walking after
+      // the module is disabled.
+      if (this.moveDirection != MoveDirection.NONE) {
+         this.applyMove(this.moveDirection, false);
+      }
+      this.moveDirection = MoveDirection.NONE;
+      this.moveTicksRemaining = 0;
+   }
+
+   @EventHandler
+   private void onConnectScreenConnectEvent(ConnectScreenConnectEvent event) {
+      // The module stays enabled across servers; without this the timers from
+      // the previous session can fire an action on the first tick after join.
+      this.idleTimer.reset();
+      this.actionTimer.reset();
    }
 
    @EventHandler
@@ -134,18 +216,12 @@ public class AntiAFKModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      this.tickMove();
+      if (this.hasHeldMovementInput()) {
+         this.idleTimer.reset();
+      }
       if (!this.isIdle()) {
          return;
-      }
-      KeyMapping jumpKeySnapshot = ClientAccess.mc().options.keyJump;
-      if (jumpKeySnapshot.isDown()) {
-         Setting<Boolean> jumpSettingSnapshot = this.jumpSetting;
-         Boolean jumpEnabled = jumpSettingSnapshot.getValue();
-         if (jumpEnabled) {
-            boolean jumpPressed = false;
-            KeyMapping jumpKey = ClientAccess.mc().options.keyJump;
-            jumpKey.setDown(jumpPressed);
-         }
       }
 
       ElapsedTimer timerCapture = this.actionTimer;
@@ -231,6 +307,8 @@ public class AntiAFKModule extends Module {
       this.jumpSetting = this.add(new BooleanSetting("Jump", jumpDefault));
       Boolean sneakDefault = false;
       this.sneakSetting = this.add(new BooleanSetting("Sneak", sneakDefault));
+      Boolean moveDefault = false;
+      this.moveSetting = this.add(new BooleanSetting("Move", moveDefault));
       Boolean rotateDefault = false;
       this.rotateSetting = this.add(new BooleanSetting("Rotate", rotateDefault));
       Boolean attackDefault = false;
@@ -240,6 +318,14 @@ public class AntiAFKModule extends Module {
       this.onlySwingSetting = this.add(new BooleanSetting("OnlySwing", onlySwingDefault, onlySwingVisible));
       this.idleTimer = new ElapsedTimer();
       this.actionTimer = new ElapsedTimer();
+   }
+
+   private enum MoveDirection {
+      NONE,
+      FORWARD,
+      BACK,
+      LEFT,
+      RIGHT
    }
 
 }

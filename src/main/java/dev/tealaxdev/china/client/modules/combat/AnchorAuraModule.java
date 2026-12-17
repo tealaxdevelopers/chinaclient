@@ -54,6 +54,7 @@ import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -319,6 +320,62 @@ public class AnchorAuraModule extends Module {
       };
 
       interactionScheduler.runWithoutSneaking(interactionCallback);
+   }
+
+   /**
+    * Finds a hotbar slot whose item the server treats as a use on the anchor
+    * (not a block placement or another glowstone charge).
+    *
+    * @param originalSlot Currently selected hotbar slot
+    * @return Hotbar slot index with a non-block item, or -1 if none exists
+    */
+   private int findDetonationSlot(int originalSlot) {
+      for (int slot = 0; slot < 9; slot++) {
+         if (slot == originalSlot) {
+            continue;
+         }
+         ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
+         if (stack.isEmpty() || stack.getItem() instanceof BlockItem) {
+            continue;
+         }
+         return slot;
+      }
+      return -1;
+   }
+
+   /**
+    * Detonates a charged anchor with an item that triggers the explosion.
+    * Holding a block item (glowstone included) would charge the anchor again
+    * or place the block next to it instead of exploding, so a non-block slot
+    * is selected for the interaction and the original slot restored after.
+    *
+    * @return true if the detonation interaction was sent
+    */
+   private boolean detonateAnchor(
+      BlockPos position, Direction direction, Vec3 hitPoint, int originalSlot
+   ) {
+      InteractionHand detonationHand = InteractionHand.MAIN_HAND;
+      ItemStack mainStack = ClientAccess.mc().player.getMainHandItem();
+      int swapSlot = -1;
+
+      if (mainStack.getItem() instanceof BlockItem) {
+         swapSlot = this.findDetonationSlot(originalSlot);
+         if (swapSlot == -1) {
+            ItemStack offhandStack = ClientAccess.mc().player.getOffhandItem();
+            if (offhandStack.isEmpty() || offhandStack.getItem() instanceof BlockItem) {
+               return false;
+            }
+            detonationHand = InteractionHand.OFF_HAND;
+         } else {
+            InventoryUtils.selectHotbarSlotForPlacement(swapSlot);
+         }
+      }
+
+      this.interactWithAnchor(position, direction, hitPoint, detonationHand);
+      if (swapSlot != -1) {
+         InventoryUtils.selectHotbarSlotForPlacement(originalSlot);
+      }
+      return true;
    }
 
    private void chargeAnchor(BlockPos position, Direction direction, int originalSlot) {
@@ -872,8 +929,9 @@ public class AnchorAuraModule extends Module {
                      }
 
                      Vec3 detonationCenter = Vec3.atCenterOf(position);
-                     InteractionHand detonationHand = InteractionHand.MAIN_HAND;
-                     this.interactWithAnchor(position, direction, detonationCenter, detonationHand);
+                     if (!this.detonateAnchor(position, direction, detonationCenter, originalSlot)) {
+                        return;
+                     }
                      // chargeAnchor() resets the timer, but the already-charged path
                      // skips it; reset here so Delay + latency gates every detonation.
                      this.actionTimer.reset();

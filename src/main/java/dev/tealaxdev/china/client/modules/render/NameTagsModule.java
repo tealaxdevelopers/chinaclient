@@ -904,8 +904,6 @@ public class NameTagsModule extends Module {
          }
       }
 
-      FontsModule queriedFontsModule = fontsModule;
-      queriedFontsModule.isToggled();
          FontRenderer.INSTANCE
             .drawWithShadow(poses, label, textX, 1.0F,
                ColorUtils.multiplyAlpha(textColor, fadeOpacity), Font.DisplayMode.SEE_THROUGH);
@@ -2265,8 +2263,6 @@ public class NameTagsModule extends Module {
 //#endif
 
 //#if MC_1_21_11
-      FontsModule queriedFontsModule = fontsModule;
-      queriedFontsModule.isToggled();
          FontRenderer.INSTANCE
             .drawWithShadow(poses, label, textX, 1.0F,
                ColorUtils.multiplyAlpha(textColor, fadeOpacity), Font.DisplayMode.SEE_THROUGH);
@@ -2274,8 +2270,6 @@ public class NameTagsModule extends Module {
          this.collectEquipment(equipmentPlayer);
          this.renderEquipment(poses, equipmentPlayer);
 //#else
-         FontsModule queriedFontsModule = fontsModule;
-         queriedFontsModule.isToggled();
             FontRenderer.INSTANCE
                .drawWithShadow(poses, label, textX, 1.0F,
                ColorUtils.multiplyAlpha(textColor, fadeOpacity), Font.DisplayMode.SEE_THROUGH);

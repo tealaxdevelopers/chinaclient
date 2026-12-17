@@ -37,7 +37,9 @@ public final class ParityDump {
          write(path);
          ClientAccess.logger.info("Parity dump written to {}", path);
       } catch (Exception failure) {
-         throw new IllegalStateException("Parity dump failed", failure);
+         // A diagnostic dump must never abort client startup; the property is
+         // only set for parity tooling and a bad path is a tooling problem.
+         ClientAccess.logger.error("Parity dump failed", failure);
       }
    }
 

@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.client.events.bus;
 
+import dev.tealaxdev.china.client.events.CancellableEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import java.lang.invoke.LambdaMetafactory;
 import java.lang.invoke.MethodHandle;
@@ -12,6 +13,7 @@ import java.util.function.Consumer;
 public final class MethodEventListener implements EventListener {
    private final Class<?> eventType;
    private final boolean staticListener;
+   private final boolean ignoreCancelled;
    private final int priority;
    private final Consumer<Object> consumer;
 
@@ -19,7 +21,9 @@ public final class MethodEventListener implements EventListener {
    public MethodEventListener(Class<?> declaringClass, Object subscriber, Method handlerMethod) {
       this.eventType = handlerMethod.getParameterTypes()[0];
       this.staticListener = Modifier.isStatic(handlerMethod.getModifiers());
-      this.priority = handlerMethod.getAnnotation(EventHandler.class).priority();
+      EventHandler handler = handlerMethod.getAnnotation(EventHandler.class);
+      this.priority = handler.priority();
+      this.ignoreCancelled = handler.ignoreCancelled();
       try {
          MethodHandles.Lookup lookup = MethodHandles.privateLookupIn(declaringClass, MethodHandles.lookup());
          MethodType handlerType = MethodType.methodType(void.class, this.eventType);
@@ -54,6 +58,13 @@ public final class MethodEventListener implements EventListener {
    @Override
    public int getPriority() {
       return this.priority;
+   }
+
+   @Override
+   public boolean shouldInvoke(Object event) {
+      return !this.ignoreCancelled
+         || !(event instanceof CancellableEvent cancellable)
+         || !cancellable.isCancelled();
    }
 
    @Override

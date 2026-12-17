@@ -594,7 +594,11 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          }
       }
 
-      if (!this.heightLimitDisabled) {
+      // Same guard as ORH's ScrollableView#canScroll: only take the wheel
+      // when the content actually overflows. A short panel used to consume
+      // the scroll anyway, so the panel underneath the cursor never moved.
+      if (!this.heightLimitDisabled
+         && this.contentHeight > this.height) {
          this.scrollOffset = this.scrollOffset
             + (int)(scrollAmount * 20.0D);
          return true;

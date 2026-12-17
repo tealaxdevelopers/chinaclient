@@ -234,6 +234,18 @@ public class CriticalsModule extends Module {
       }
 
       switch ((this.modeSetting.getValue())) {
+         case VANILLA:
+            // Classic NCP crit: lift off the ground and descend in two steps so
+            // the server accumulates fall distance while onGround stays false.
+            if (ClientAccess.mc().player.onGround() && !ClientAccess.mc().options.keyJump.isDown()) {
+               double jitter = 1.0E-7D + 1.0E-7D * (1.0D + Math.random() * (Math.random() < 0.5D ? 34.0D : 43.0D));
+               double[] vanillaOffsets = new double[3];
+               vanillaOffsets[0] = 0.1016D + jitter * 3.0D;
+               vanillaOffsets[1] = 0.0202D + jitter * 2.0D;
+               vanillaOffsets[2] = 3.239E-4D + jitter;
+               this.sendPositionOffsets(vanillaOffsets);
+            }
+            break;
          case NCP:
             LocalPlayer ncpPlayer = ClientAccess.mc().player;
 
@@ -426,6 +438,7 @@ public class CriticalsModule extends Module {
    public enum ModeChoice implements NamedEntry {
       PACKET("Packet"),
       NCP("NCP"),
+      VANILLA("Vanilla"),
       GRIM("Grim"),
       GRIMV3("2b2t");
 

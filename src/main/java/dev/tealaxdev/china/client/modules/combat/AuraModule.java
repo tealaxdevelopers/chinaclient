@@ -102,6 +102,7 @@ public final class AuraModule extends Module {
       return autoMace;
    }
    private final Setting<EntitySortChoice> sortingSetting;
+   private final Setting<Boolean> lockSetting;
    private final Setting<Float> fovSetting;
    final Setting<Float> delaySetting;
    public final Setting<Float> rangeSetting;
@@ -433,7 +434,14 @@ public final class AuraModule extends Module {
       }
 
       TargetSelector targetFilter = this.buildTargetFilter(searchPadding);
-      this.target = targetFilter.select();
+      Entity lockedTarget = this.target;
+      if (this.lockSetting.getValue() && lockedTarget != null && targetFilter.isEligible(lockedTarget)) {
+         // Hold the current target while it stays valid (single-target mode);
+         // reselecting every tick made Aura flip between two enemies.
+         this.target = lockedTarget;
+      } else {
+         this.target = targetFilter.select();
+      }
       ClientContext.baritoneBridge.releasePause(this);
 
       if (this.pauseBaritoneSetting.getValue() && this.target != null) {
@@ -687,6 +695,7 @@ public final class AuraModule extends Module {
    public AuraModule() {
       super("Aura", "Attacks entities nearby.", ModuleCategory.COMBAT, new String[]{"killaura", "forcefield", "ka"});
       this.sortingSetting = this.add(new EnumSetting<>("Sorting", EntitySortChoice.DISTANCE));
+      this.lockSetting = this.add(new BooleanSetting("Lock", false));
       this.fovSetting = this.add(new NumberSetting<>("Fov", 180.0F, 0.0F, 180.0F).withUnit("°"));
       this.delaySetting = this.add(new NumberSetting<>("Delay", 1.0F, 0.0F, 1.0F));
       this.rangeSetting = this.add(new NumberSetting<>("Range", 10.0F, 1.0F, 10.0F).withUnit("m"));

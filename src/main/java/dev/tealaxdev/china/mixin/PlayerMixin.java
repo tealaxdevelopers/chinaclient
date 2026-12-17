@@ -17,6 +17,7 @@ import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.commands.FakeplayerCommand;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.movement.NoSlowModule;
+import dev.tealaxdev.china.client.modules.movement.NoPushModule;
 import dev.tealaxdev.china.client.events.PlayerAttackEvent;
 import dev.tealaxdev.china.client.events.PlayerIsStayingOnGroundSurfaceEvent;
 import dev.tealaxdev.china.client.modules.exploit.ReachModule;
@@ -218,6 +219,17 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
    private void forceSecondaryUseWhilePlacing(CallbackInfoReturnable<Boolean> callback) {
       if (BlockInteractionUtils.isPlacingBlock) {
          callback.setReturnValue(true);
+      }
+   }
+
+   @Inject(method = "isPushedByFluid", at = @At("HEAD"), cancellable = true)
+   private void cancelLiquidPush(CallbackInfoReturnable<Boolean> callback) {
+      if (!ClientAccess.isLocalPlayer(this)) {
+         return;
+      }
+      NoPushModule noPush = ClientContext.getModule(NoPushModule.class);
+      if (noPush != null && noPush.isToggled() && noPush.liquidPushSetting.getValue()) {
+         callback.setReturnValue(false);
       }
    }
 

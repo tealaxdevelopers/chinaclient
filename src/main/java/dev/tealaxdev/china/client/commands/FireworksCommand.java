@@ -19,13 +19,26 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 public final class FireworksCommand extends Command {
-   private static final FireworksModule fireworksModule = ClientContext.getModule(FireworksModule.class);
+   private static FireworksModule fireworksModule;
    private int launchTicksRemaining;
 
    public FireworksCommand() {
       super("fireworks");
       EventBus eventBus = ClientAccess.eventBus;
       eventBus.subscribe(this);
+   }
+
+   /**
+    * Resolved lazily: a static snapshot taken at class load could run before
+    * the module registry is populated and stay null forever.
+    */
+   private static FireworksModule fireworks() {
+      FireworksModule resolved = fireworksModule;
+      if (resolved == null) {
+         resolved = ClientContext.getModule(FireworksModule.class);
+         fireworksModule = resolved;
+      }
+      return resolved;
    }
 
    private void useRocket() {
@@ -56,8 +69,11 @@ public final class FireworksCommand extends Command {
       }
 
       this.withTemporaryRocketSlot(selectedSlot, rocketSlot, useInventorySwap, () -> {
-         ElapsedTimer rocketUseTimer = fireworksModule.rocketUseTimer;
-         rocketUseTimer.reset();
+         FireworksModule module = fireworks();
+         if (module != null) {
+            ElapsedTimer rocketUseTimer = module.rocketUseTimer;
+            rocketUseTimer.reset();
+         }
          MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
          LocalPlayer player = ClientAccess.mc().player;
          InteractionHand useHand = InteractionHand.MAIN_HAND;

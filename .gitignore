@@ -37,3 +37,33 @@ tools/pb-bootstrap/server.zip
 tools/pb-bootstrap/test/
 tools/pb-bootstrap/sftp_upload.py
 tools/pb-bootstrap/deploy/
+
+# Root-level dev-run artifacts (exploded jar output): never source
+/META-INF/
+/assets/
+/com/
+/cnclient.mixins.json
+/cnclient.accesswidener
+/fabric.mod.json
+/AtmosphericFogEnvironmentMixin.java
+/DynamicAtlasAllocatorAccessor.java
+/EntityFluidInteractionMixin.java
+/GuiDeferredDraws.java
+/GuiItemAtlasAccessor.java
+/GuiItemAtlasTexture.java
+/GuiRenderStateAccessor.java
+/GuiRendererAccessor.java
+/MaterialInfoMixin.java
+/RegistryDataCollectorMixin.java
+/tools/agentbus/
+
+# Local reference client clones (downloaded, not source)
+/örnekler/OpenMio/
+/örnekler/mio1215_merged/
+/örnekler/mio1215_merged-src/
+/örnekler/mio_1.21.1_merged_deobf/
+/örnekler/mio_1.21.1_merged_deobf-src/
+/örnekler/OpenRusherHack/
+/örnekler/openboze/
+/örnekler/better-shoreline/
+/örnekler/BleachHack/

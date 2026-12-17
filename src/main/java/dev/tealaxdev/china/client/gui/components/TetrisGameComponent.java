@@ -288,6 +288,11 @@ public class TetrisGameComponent extends GridGameComponent {
    }
 
    private void lockPiece() {
+      // After a game over / line clear the current piece has no shape; writing
+      // its (0,0) coordinates would erase board cells at the spawn position.
+      if (this.currentPiece.getShape() == TetrisShape.NoShape) {
+         return;
+      }
       for (int blockIndex = 0; blockIndex < 4; blockIndex++) {
          int blockX = this.pieceX
             + this.currentPiece
@@ -402,6 +407,10 @@ public class TetrisGameComponent extends GridGameComponent {
             for (int clearColumn = 0; clearColumn < this.gridColumns; clearColumn++) {
                this.board[(this.gridRows - 1) * this.gridColumns + clearColumn] = TetrisShape.NoShape;
             }
+            // The row above just moved into this index: re-check it, or two
+            // full rows in a row only clear one per pass (and the score
+            // under-counts).
+            row++;
          }
       }
 

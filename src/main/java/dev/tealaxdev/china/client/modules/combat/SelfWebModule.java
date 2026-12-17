@@ -158,9 +158,10 @@ public class SelfWebModule extends Module {
       } finally {
          AABB restoredBounds = previousBounds;
          ClientAccess.mc().player.setBoundingBox(restoredBounds);
+         // Restore the hotbar slot in the finally too: a throwing placement
+         // packet used to leave the player holding the cobweb stack.
+         InventoryUtils.selectHotbarSlotForPlacement(previousSlot);
       }
-
-      InventoryUtils.selectHotbarSlotForPlacement(previousSlot);
 
       if (this.rotateSetting.getValue()) {
          RotationManager rotationManagerSnapshot = ClientContext.rotationManager;

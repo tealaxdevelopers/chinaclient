@@ -24,12 +24,14 @@ import net.minecraft.network.chat.MessageSignature;
 
 public final class AutopresetCommand extends Command {
 
-   private int addPreset(CommandContext context) {
+   private int addPreset(CommandContext context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
       String server = (String)(context.getArgument("server", String.class));
 
       PresetCategory category = (PresetCategory)(context.getArgument("category", PresetCategory.class));
 
-      String preset = (String)(context.getArgument("preset", String.class));
+      // Resolve against the loaded presets: storing a name that does not exist
+      // would only fail silently when the server is joined.
+      String preset = PresetArgumentType.getPreset(context, "category", "preset").getName();
       AutoPresetRegistry capturedAutopresets = ClientContext.autoPresetRegistry;
       Locale locale = Locale.ROOT;
       String normalizedServer = server.toLowerCase(locale);
@@ -121,7 +123,8 @@ public final class AutopresetCommand extends Command {
       ServerStateManager capturedServerState = ClientContext.serverStateManager;
 
       ServerData serverData = capturedServerState.getServerData();
-      if (serverData == null) {
+      // ServerData.ip is null on a direct connect without an address.
+      if (serverData == null || serverData.ip == null) {
          return builder.buildFuture();
       } else {
          String serverAddress = serverData.ip;

@@ -62,6 +62,11 @@ public final class TradeDefinition implements NamedEntry {
    }
 
    public boolean matches(TradeOfferSnapshot offer) {
+      // TradeOfferSnapshot.OUT_OF_STOCK carries null stacks; matching it must
+      // report "no match" instead of throwing on the first is() call.
+      if (offer == null || offer.firstCost() == null || offer.result() == null) {
+         return false;
+      }
       ItemStack matchedStack = offer.firstCost();
       Item fromItem = this.from;
       if (matchedStack.is(fromItem)) {

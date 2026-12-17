@@ -3,6 +3,8 @@ package dev.tealaxdev.china.client.gui.components;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.render.GuiScaleUtils;
+import dev.tealaxdev.china.client.modules.client.UIModule;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.gui.screens.TradeEditorScreen;
 import dev.tealaxdev.china.client.gui.components.ActionButtonComponent;
@@ -73,11 +75,18 @@ public class TradeEditorPanel extends Panel implements ClientAccess {
             this::clearEnchantments
          );
       this.setX(
-         (
-               ClientAccess.mc().getWindow().getGuiScaledWidth()
+         (int)(
+            (
+                  ClientAccess.mc().getWindow().getGuiScaledWidth()
+                     / (
+                        GuiScaleUtils.isAdvancedUiScaleLoaded()
+                           ? 1.0D
+                           : UIModule.INSTANCE.scaleSetting.getValue()
+                     )
                   - this.getWidth()
-            )
-            / (2)
+               )
+               / (2)
+         )
       );
       this.setY(64);
       this.disableHeightLimit();

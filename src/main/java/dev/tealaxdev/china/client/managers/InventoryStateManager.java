@@ -209,14 +209,10 @@ public final class InventoryStateManager implements ClientAccess {
       return false;
    }
 
-   @EventHandler(priority = -100)
+   @EventHandler(priority = -100, ignoreCancelled = true)
    private void onMultiPlayerGameModeHandleInventoryMouseClickEvent(
       MultiPlayerGameModeHandleInventoryMouseClickEvent event
    ) {
-      if (event.isCancelled()) {
-         return;
-      }
-
       Minecraft minecraft = ClientAccess.mc();
       Runnable recordClick = this::recordClick;
       minecraft.execute(recordClick);
@@ -275,14 +271,10 @@ public final class InventoryStateManager implements ClientAccess {
       });
    }
 
-   @EventHandler(priority = -100)
+   @EventHandler(priority = -100, ignoreCancelled = true)
    private void onConnectionSendPacketEvent(
       PacketEvent.Send event
    ) {
-      if (event.isCancelled()) {
-         return;
-      }
-
       if (event.getPacket() instanceof ServerboundContainerClickPacket) {
          this.containerOpen = true;
 

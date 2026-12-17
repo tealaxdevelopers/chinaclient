@@ -36,6 +36,7 @@ import dev.tealaxdev.china.client.managers.TradeRegistry;
 import dev.tealaxdev.china.client.managers.WaypointRegistry;
 import dev.tealaxdev.china.client.managers.WebhookManager;
 import dev.tealaxdev.china.client.managers.WorldStateManager;
+import dev.tealaxdev.china.client.parity.ParityDump;
 import dev.tealaxdev.china.client.render.FeatureBoxRenderer;
 import dev.tealaxdev.china.client.render.FontSupport;
 import dev.tealaxdev.china.client.render.text.LanguageTable;
@@ -152,6 +153,9 @@ public final class ClientInitializer {
       ClientContext.configurationManager = new ConfigurationManager();
       ConfigurationManager configuration = ClientContext.configurationManager;
       CustomItemRegistries.initialize();
+      // Must run before the configuration is applied so the dump captures
+      // defaults, not the loaded values.
+      ParityDump.dumpIfRequested();
       configuration.load();
       this.clientInitialized = true;
       CNClient.LOGGER.info("cnclient client initialization completed.");

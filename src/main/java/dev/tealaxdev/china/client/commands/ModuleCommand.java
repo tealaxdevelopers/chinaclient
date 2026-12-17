@@ -109,7 +109,7 @@ public final class ModuleCommand extends Command {
 
    private Component moduleDescriptionText() {
       String description = this.module.getDescription();
-      String firstDescriptionLine = description.split("\n")[0];
+      String firstDescriptionLine = description == null ? "" : description.split("\n")[0];
       return Component.literal(firstDescriptionLine);
    }
 
@@ -434,14 +434,18 @@ public final class ModuleCommand extends Command {
                   break;
                case ColorSetting colorSetting:
 
+                  Color currentColor = colorSetting.getColor();
+                  if (currentColor == null) {
+                     currentColor = Color.WHITE;
+                  }
                   String colorString = ColorUtils.formatRgb(
-                     colorSetting.getColor(),
+                     currentColor,
                      !colorSetting.opaqueColor
                   );
                   MutableComponent overviewColorText = Component.literal(colorString);
+                  Color overviewColor = currentColor;
                   UnaryOperator<Style> overviewColorValueStyle = colorStyle -> {
-                     Color currentColor = colorSetting.getColor();
-                     int colorRgb = currentColor.hashCode();
+                     int colorRgb = overviewColor.hashCode();
                      return colorStyle.withColor(colorRgb);
                   };
                   Component overviewColorValue = overviewColorText.withStyle(overviewColorValueStyle);
@@ -449,7 +453,8 @@ public final class ModuleCommand extends Command {
                   break;
                default:
                   Object settingValue = setting.getValue();
-                  String settingValueString = settingValue.toString();
+                  // A setting with no value must not abort the whole overview.
+                  String settingValueString = String.valueOf(settingValue);
                   MutableComponent settingValueText = Component.literal(settingValueString);
                   ChatFormatting valueFormatting = ChatFormatting.GRAY;
                   Component overviewOtherValue = settingValueText.withStyle(valueFormatting);
@@ -460,7 +465,10 @@ public final class ModuleCommand extends Command {
             String moduleName = this.module.getName();
             String lowercaseModuleName = moduleName.toLowerCase(Locale.ROOT);
 
-            String settingCommand = String.valueOf(commandPrefix) + String.valueOf(lowercaseModuleName) + " " + String.valueOf(setting.getName()) + " ";
+            // The setting argument type resolves settings by config name, not by
+            // display name ("Swing Main Hand" -> "SwingMainHand"); suggesting the
+            // display name produced a click command that could not be parsed.
+            String settingCommand = String.valueOf(commandPrefix) + String.valueOf(lowercaseModuleName) + " " + String.valueOf(setting.getConfigName()) + " ";
             UnaryOperator<Style> overviewSuggestionStyle = suggestionStyle -> {
                ClickEvent settingClick = new SuggestCommand(settingCommand);
                return suggestionStyle.withClickEvent(settingClick);
@@ -512,16 +520,19 @@ public final class ModuleCommand extends Command {
 
    private Component createSettingValueText(Setting<?> setting) {
       Object value = setting.getValue();
-      String valueString = value.toString();
+      // Nullable values (e.g. an unset identifier) must render as empty text
+      // instead of throwing inside toString().
+      String valueString = String.valueOf(value);
       MutableComponent text = Component.literal(valueString);
       if (setting instanceof ColorSetting colorSetting) {
 
+         Color color = colorSetting.getColor();
          String colorString = ColorUtils.toHex(
-            colorSetting.getColor(), true
+            color == null ? Color.WHITE : color, true
          );
          MutableComponent settingColorText = Component.literal(colorString);
          UnaryOperator<Style> settingColorStyle = colorStyle -> {
-            int colorRgb = setting.getValue().hashCode();
+            int colorRgb = color == null ? 0 : color.hashCode();
             return colorStyle.withColor(colorRgb);
          };
          text = settingColorText.withStyle(settingColorStyle);
@@ -539,8 +550,7 @@ public final class ModuleCommand extends Command {
          text = ComponentUtils.formatList(setValues, formattedSeparator, valueToComponent);
       } else if (setting instanceof IdentifierSetting identifierSetting) {
          NamedIdentifier identifier = identifierSetting.getValue();
-
-         String identifierName = identifier.getName();
+         String identifierName = identifier == null ? "" : identifier.getName();
          text = Component.literal(identifierName);
       }
 

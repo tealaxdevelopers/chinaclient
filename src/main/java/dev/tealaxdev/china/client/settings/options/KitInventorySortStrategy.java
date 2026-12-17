@@ -11,7 +11,6 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map.Entry;
 import java.util.stream.IntStream;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 
 public final class KitInventorySortStrategy implements InventorySortStrategy {
@@ -57,11 +56,12 @@ public final class KitInventorySortStrategy implements InventorySortStrategy {
             if (kitSlot < scope.getEndExclusive()) {
                int targetIndex = kitSlot - scope.getStartInclusive();
                Kit.ItemDescriptor kitItem = (Kit.ItemDescriptor)entry.getValue();
-               int desiredItemId = kitItem.itemId();
-               Item desiredItem = Item.byId(desiredItemId);
+               // Match the full descriptor (item id plus potion signature) like
+               // the chest stealer and shulker refill do; comparing only the
+               // item id swapped e.g. a Weakness potion into a Healing slot.
                ItemStack targetStack = stacks.get(targetIndex);
                if (!targetStack.isEmpty()) {
-                  if (targetStack.getItem() == desiredItem) {
+                  if (kitItem.matches(targetStack)) {
                      claimedSlots[targetIndex] = true;
                      continue;
                   }
@@ -71,7 +71,7 @@ public final class KitInventorySortStrategy implements InventorySortStrategy {
                   if (!claimedSlots[candidateIndex] && candidateIndex != targetIndex) {
                      ItemStack candidateStack = stacks.get(candidateIndex);
                      if (!candidateStack.isEmpty()) {
-                        if (candidateStack.getItem() == desiredItem) {
+                        if (kitItem.matches(candidateStack)) {
                            Collections.swap(sourceSlots, targetIndex, candidateIndex);
                            Collections.swap(stacks, targetIndex, candidateIndex);
                            claimedSlots[targetIndex] = true;

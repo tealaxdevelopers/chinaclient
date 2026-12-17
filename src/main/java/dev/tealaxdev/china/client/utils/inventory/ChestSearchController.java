@@ -138,6 +138,9 @@ public class ChestSearchController {
    }
 
    private static String normalize(String value) {
+      // Callers check the result for null right after normalizing, so a null
+      // query must come back as null instead of throwing here first.
+      if (value == null) return null;
       return ChatFormatting.stripFormatting(value.trim().toLowerCase(Locale.ROOT));
    }
 

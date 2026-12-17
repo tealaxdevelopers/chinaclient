@@ -79,6 +79,10 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
 
             this.getValue().add(entry);
          }
+         // In-place mutation skips Setting.setValue(), so notify listeners here
+         // or callbacks (renderer reload, search rescan, ...) never see a loaded
+         // config or preset. SetSetting.reset() does the same for resets.
+         this.runChangeCallback();
       }
    }
 

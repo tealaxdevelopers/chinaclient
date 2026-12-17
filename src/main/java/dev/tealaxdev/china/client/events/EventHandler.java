@@ -9,4 +9,11 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 public @interface EventHandler {
    int priority() default 0;
+
+   /**
+    * When true, the handler is skipped for cancellable events that another
+    * listener already cancelled. Defaults to false: every handler keeps
+    * receiving every event unless it explicitly opts out.
+    */
+   boolean ignoreCancelled() default false;
 }

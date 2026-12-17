@@ -36,7 +36,12 @@ public final class MovementInputProcessor implements ClientAccess {
    }
 
    public MovementDirection getRelativeDirection(float movementYaw, float rotationYaw) {
-      double difference = (Mth.degreesDifference(movementYaw, rotationYaw) + 360.0D) % 360.0D;
+      // Bearing of the movement direction relative to the look direction:
+      // positive when the movement is clockwise (to the right) of the look.
+      // degreesDifference(from, to) is wrapDegrees(to - from), so the look yaw
+      // must be the "from" argument; with the arguments reversed every
+      // direction was mirrored (right movement became LEFT keys).
+      double difference = (Mth.degreesDifference(rotationYaw, movementYaw) + 360.0D) % 360.0D;
       MovementDirection[] directions = MovementDirection.values();
       return directions[(int)Math.round(difference / 45.0D) % directions.length];
    }

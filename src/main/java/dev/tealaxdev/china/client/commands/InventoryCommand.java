@@ -97,11 +97,9 @@ public class InventoryCommand extends Command {
          message.append("Failed to click in inventory due to: ");
          if (failure instanceof ReportedException) {
             Throwable cause = failure.getCause();
-//#if MC_1_21_11
-            String causeMessage = cause.getMessage();
-//#else
+            // A ReportedException normally carries a cause, but never let a
+            // null one turn the error report into a second NPE.
             String causeMessage = cause != null ? cause.getMessage() : failure.getMessage();
-//#endif
             message.append(causeMessage);
          } else {
             String failureMessage = failure.getMessage();

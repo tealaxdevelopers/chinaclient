@@ -47,12 +47,10 @@ public class ArrayArgumentType implements ArgumentType<Object[]> {
 
    @Override
    public <S> CompletableFuture<Suggestions> listSuggestions(CommandContext<S> context, SuggestionsBuilder builder) {
-      String[] elements = builder.getRemaining().split(" ");
-      if (elements.length == 0) {
-         ArgumentType<?> argument = this.elementArgument;
-         return argument.listSuggestions(context, builder);
-      }
-
+      // Keep the trailing empty token: with split(" ") a remaining input of
+      // "Steve " yields ["Steve"], so the suggestions would target the name
+      // before the space instead of starting a fresh element.
+      String[] elements = builder.getRemaining().split(" ", -1);
       int suggestionStart = builder.getStart();
       String remainingInput = builder.getRemaining();
       int remainingEnd = suggestionStart + remainingInput.length();

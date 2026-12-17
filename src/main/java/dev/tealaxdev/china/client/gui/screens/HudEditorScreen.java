@@ -79,8 +79,13 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       this.panels
          .add(this.modulePanel);
 
-      for (HudAnchor anchor : HudAnchor.values()) {
-         anchorGroups.add(new HudAnchorGroup(anchor));
+      // anchorGroups is static: a second screen instance (or a re-creation
+      // after the singleton is dropped) used to append duplicate groups,
+      // which rendered and hit-tested every widget twice.
+      if (anchorGroups.isEmpty()) {
+         for (HudAnchor anchor : HudAnchor.values()) {
+            anchorGroups.add(new HudAnchorGroup(anchor));
+         }
       }
    }
 

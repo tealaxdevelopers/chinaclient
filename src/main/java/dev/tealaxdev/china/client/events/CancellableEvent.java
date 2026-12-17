@@ -7,11 +7,15 @@ public class CancellableEvent {
       return this.cancelled;
    }
 
+   public void setCancelled(boolean cancelled) {
+      this.cancelled = cancelled;
+   }
+
    public void resetCancellation() {
-      this.cancelled = false;
+      this.setCancelled(false);
    }
 
    public void cancel() {
-      this.cancelled = true;
+      this.setCancelled(true);
    }
 }

@@ -447,12 +447,14 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
             .getValue()
          * 0.2F;
       int dimmerColor = ARGB.color(dimmerOpacity, 0);
+      // Runs inside the gui-scale pose applied by ClientScreen; raw window
+      // dimensions left part of the screen undimmed at any scale but 1.
       GuiDrawUtils.fillRect(
          poseStack,
          0.0F,
          0.0F,
-         ClientAccess.mc().getWindow().getGuiScaledWidth(),
-         ClientAccess.mc().getWindow().getGuiScaledHeight(),
+         GuiScaleUtils.getScaledWidth(),
+         GuiScaleUtils.getScaledHeight(),
          dimmerColor
       );
    }

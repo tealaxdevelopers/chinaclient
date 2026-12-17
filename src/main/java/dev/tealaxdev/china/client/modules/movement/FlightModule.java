@@ -41,6 +41,7 @@ public class FlightModule extends Module {
 //#else
    private Packed savedAbilities;
 //#endif
+   private LocalPlayer savedAbilitiesOwner;
    private long accelerationStartTimeMillis;
 
    protected double computeFlightSpeed() {
@@ -54,22 +55,30 @@ public class FlightModule extends Module {
    }
 
    private void saveAbilities() {
-//#if MC_1_21_5
+      this.savedAbilitiesOwner = ClientAccess.mc().player;
+      //#if MC_1_21_5
       this.savedAbilities = new CompoundTag();
       ClientAccess.mc().player.getAbilities().addSaveData(this.savedAbilities);
-//#else
+      //#else
       this.savedAbilities = ClientAccess.mc().player.getAbilities().pack();
-//#endif
+      //#endif
    }
 
    private void restoreAbilities() {
       if (this.savedAbilities != null) {
-//#if MC_1_21_5
-         ClientAccess.mc().player.getAbilities().loadSaveData(this.savedAbilities);
-//#else
-         ClientAccess.mc().player.getAbilities().apply(this.savedAbilities);
-//#endif
+         // The snapshot belongs to the player instance it was taken from. After
+         // a world switch (reconnect while toggled) applying it would overwrite
+         // the new player's abilities with the old world's values, so a stale
+         // snapshot is dropped instead.
+         if (this.savedAbilitiesOwner == ClientAccess.mc().player) {
+            //#if MC_1_21_5
+            ClientAccess.mc().player.getAbilities().loadSaveData(this.savedAbilities);
+            //#else
+            ClientAccess.mc().player.getAbilities().apply(this.savedAbilities);
+            //#endif
+         }
          this.savedAbilities = null;
+         this.savedAbilitiesOwner = null;
       }
    }
 
@@ -94,10 +103,8 @@ public class FlightModule extends Module {
 
    @Override
    public void onDisable() {
-      if (!this.isWorldUnavailable()) {
-         if (this.modeSetting.getValue() == FlightModule.ModeChoice.VANILLA) {
-            this.restoreAbilities();
-         }
+      if (this.modeSetting.getValue() == FlightModule.ModeChoice.VANILLA) {
+         this.restoreAbilities();
       }
    }
 

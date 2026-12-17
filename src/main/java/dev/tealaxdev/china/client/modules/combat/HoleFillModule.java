@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.BlockUpdateAppliedEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.utils.movement.MovementPhysics;
 import dev.tealaxdev.china.client.utils.world.BlockStateUtils;
 import dev.tealaxdev.china.client.modules.PlacementModule;
 import dev.tealaxdev.china.client.settings.SettingLabelCondition;
@@ -45,6 +46,8 @@ public class HoleFillModule extends PlacementModule {
    final Setting<ModeChoice> modeSetting;
    protected final Setting<Float> rangeSetting;
    protected final Setting<Float> verticalRangeSetting;
+   protected final Setting<Float> minimumDistanceSetting;
+   protected final Setting<Boolean> whileIdleSetting;
    protected final Setting<Boolean> doublesSetting;
    protected final Setting<Boolean> onlySafeSetting;
    protected final Setting<Boolean> selfSetting;
@@ -92,6 +95,12 @@ public class HoleFillModule extends PlacementModule {
    @Override
    protected void runPlacementCycle() {
       if (ClientAccess.mc().player == null || ClientAccess.mc().level == null) {
+         return;
+      }
+
+      // ORH HoleFiller "WhileIdle": placements while walking are wasted or
+      // rotate away from the hole; only run the cycle while standing still.
+      if (this.whileIdleSetting.getValue() && MovementPhysics.isLocalPlayerMoving()) {
          return;
       }
 
@@ -200,13 +209,17 @@ public class HoleFillModule extends PlacementModule {
       this.modeSetting = this.add(new EnumSetting<>("Mode", ModeChoice.PLAIN));
       this.rangeSetting = this.add(new NumberSetting<>("Range", 4.0F, 1.0F, 6.5F).withUnit("m"));
       this.verticalRangeSetting = this.add(new NumberSetting<>("VerticalRange", 3.0F, 1.0F, 6.0F).withUnit("m"));
+      // ORH HoleFiller "Distance": minimum distance to target holes, so the
+      // hole you are standing in (or brushing past) is not filled.
+      this.minimumDistanceSetting = this.add(new NumberSetting<>("Distance", 0.0F, 0.0F, 6.0F).withUnit("m"));
+      this.whileIdleSetting = this.add(new BooleanSetting("WhileIdle", false));
       this.doublesSetting = this.add(new BooleanSetting("Doubles", false));
       this.onlySafeSetting = this.add(new BooleanSetting("OnlySafe", false));
       this.selfSetting = this.add(new BooleanSetting("Self", true));
       this.extrapolationSetting = this.add(new BooleanSetting("Extrapolation", true).markVisibilityDependency());
       Predicate<Object> ticksVisibility = unused -> this.extrapolationSetting.isExpanded();
       this.ticksSetting = this.add(new NumberSetting<>("Ticks", 4, 0, 8, ticksVisibility)
-         .setBoundaryLabel("Auto", SettingLabelCondition.MIN));
+         .setBoundaryLabel("None", SettingLabelCondition.MIN));
       Predicate<Object> smartVisibility = unused -> this.modeSetting.getValue() == ModeChoice.SMART;
       this.smartSetting = this.add(new BooleanSetting("Smart", false, smartVisibility).markAsGroup());
       this.smartRangeSetting = this.add(new NumberSetting<>("SmartRange", 1.5F, 0.5F, 4.0F).dependsOn(this.smartSetting));

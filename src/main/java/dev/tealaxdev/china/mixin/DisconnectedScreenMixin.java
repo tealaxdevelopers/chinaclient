@@ -154,6 +154,9 @@ public class DisconnectedScreenMixin extends Screen {
 
       String reasonText = this.details.reason().getString();
       if (reasonText.contains("cnclient") && reasonText.contains("[AutoLog]")) {
+         // AutoLog disconnect: only the AutoReconnect button is meaningless
+         // here. Skipping super.render left the whole screen blank (no reason
+         // text, no Reconnect button) and nothing replaces it on its own.
          this.autoReconnectButton
             .setX(-1000);
          this.autoReconnectButton
@@ -163,8 +166,8 @@ public class DisconnectedScreenMixin extends Screen {
          this.autoReconnectButton
             .setMessage(this.getAutoReconnectButtonMessage());
          this.autoReconnectButton.setFocused(false);
-         super.render(graphics, mouseX, mouseY, partialTick);
       }
+      super.render(graphics, mouseX, mouseY, partialTick);
    }
 
    private void tryAutoReconnect() {
@@ -398,6 +401,9 @@ public class DisconnectedScreenMixin extends Screen {
 
       String reasonText = this.details.reason().getString();
       if (reasonText.contains("cnclient") && reasonText.contains("[AutoLog]")) {
+         // AutoLog disconnect: only the AutoReconnect button is meaningless
+         // here. Skipping the render left the whole screen blank (no reason
+         // text, no Reconnect button) and nothing replaces it on its own.
          this.autoReconnectButton
             .setX(-1000);
          this.autoReconnectButton
@@ -407,12 +413,12 @@ public class DisconnectedScreenMixin extends Screen {
          this.autoReconnectButton
             .setMessage(this.getAutoReconnectButtonMessage());
          this.autoReconnectButton.setFocused(false);
-//#if MC_1_21_11
-         super.render(graphics, mouseX, mouseY, partialTick);
-//#else
-         super.extractRenderState(graphics, mouseX, mouseY, partialTick);
-//#endif
       }
+//#if MC_1_21_11
+      super.render(graphics, mouseX, mouseY, partialTick);
+//#else
+      super.extractRenderState(graphics, mouseX, mouseY, partialTick);
+//#endif
    }
 
    private void tryAutoReconnect() {

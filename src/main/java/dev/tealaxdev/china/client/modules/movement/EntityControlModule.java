@@ -29,8 +29,8 @@ import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.animal.camel.Camel;
-import net.minecraft.world.entity.animal.equine.AbstractHorse;
-import net.minecraft.world.entity.vehicle.boat.Boat;
+import net.minecraft.world.entity.animal.horse.AbstractHorse;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.phys.Vec3;
 
 public class EntityControlModule extends Module {
@@ -46,6 +46,7 @@ public class EntityControlModule extends Module {
    private final Setting<Boolean> pathFinderSetting;
    private final Setting<Boolean> glideSetting;
    private final Setting<Boolean> accelerateSetting;
+   private final Setting<Boolean> fastFallSetting;
    private final Setting<Boolean> flightSetting;
    private final Setting<Float> verticalSetting;
    private boolean useNegativeFlightJitter;
@@ -72,6 +73,8 @@ public class EntityControlModule extends Module {
       this.glideSetting = this.add(new BooleanSetting("Glide", false, glideVisibility));
       Predicate<Object> accelerateVisibility = ignored -> this.entitySpeedSetting.isExpanded();
       this.accelerateSetting = this.add(new BooleanSetting("Accelerate", false, accelerateVisibility));
+      Predicate<Object> fastFallVisibility = ignored -> this.entitySpeedSetting.isExpanded();
+      this.fastFallSetting = this.add(new BooleanSetting("FastFall", false, fastFallVisibility));
       Predicate<Object> flightVisibility = ignored -> this.entitySpeedSetting.isExpanded();
       this.flightSetting = this.add(new BooleanSetting("Flight", false, flightVisibility).markVisibilityDependency());
       this.verticalSetting = this.add(new NumberSetting<>("Vertical", 10.0F, 0.0F, 20.0F).dependsOn(this.flightSetting, this.entitySpeedSetting));
@@ -181,7 +184,16 @@ public class EntityControlModule extends Module {
       } else {
          // Flight was switched off while riding; undo the gravity override.
          this.restoreBoatGravity();
-         velocityY = event.getY();
+         double currentY = event.getY();
+         // Descend faster while airborne on a vehicle (openboze EntitySpeed
+         // "FastFall"). Water/lava are excluded so a floating boat does not
+         // dive, and ground vehicles keep their normal collision-clamped fall.
+         boolean fastFall = this.fastFallSetting.getValue()
+            && currentY < 0.0D
+            && !vehicle.onGround()
+            && !vehicle.isInWater()
+            && !vehicle.isInLava();
+         velocityY = fastFall ? -3.0D : currentY;
       }
       event.setVelocity(new Vec3(horizontalVelocity[0], velocityY, horizontalVelocity[1]));
       this.useNegativeFlightJitter = !this.useNegativeFlightJitter;

@@ -10,6 +10,7 @@ import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemOnEvent;
 import dev.tealaxdev.china.client.managers.ServerStateManager;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.utils.inventory.ItemUtils;
+import dev.tealaxdev.china.client.utils.inventory.EquipmentUtils;
 import dev.tealaxdev.china.client.utils.world.BlockStateUtils;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
@@ -138,6 +139,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    private final Setting<Integer> delaySetting;
    final Setting<Float> healthSetting;
    final Setting<Boolean> lethalSetting;
+   final Setting<Boolean> nonFullArmorSetting;
    final Setting<Boolean> elytraSetting;
    private final Setting<Boolean> directSwapSetting;
    private final Setting<Boolean> containersSetting;
@@ -712,6 +714,15 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       if (!delayTimerForCheck.hasElapsed(delayMillis)) return;
       this.swapToChosenItem();
    }
+   private static boolean hasMissingArmorPiece(LocalPlayer player) {
+      for (ItemStack armorStack : EquipmentUtils.getArmorStacks(player)) {
+         if (armorStack.isEmpty()) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    private OffhandItemChoice selectOffhandChoice() {
       AutoCrystalModule ac = getAutoCrystal();
       if (ac != null && ac.isToggled()) {
@@ -724,6 +735,13 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       OffhandItemChoice selectedChoice = OffhandItemChoice.Totem;
 
       if (this.lethalDamageTracker.shouldHoldTotem() && this.hasInventoryTotem) return OffhandItemChoice.Totem;
+      // ORH AutoTotem "NonFullArmor": a missing armor piece means any hit
+      // lands at full force, so keep a totem ready even above the health
+      // threshold.
+      if (this.nonFullArmorSetting.getValue() && this.hasInventoryTotem
+         && hasMissingArmorPiece(ClientAccess.mc().player)) {
+         return OffhandItemChoice.Totem;
+      }
       float currentHealthWithAbsorption = EntityUtils.getPlayerHealthWithAbsorption();
       Float healthThreshold = this.healthSetting.getValue();
       if (currentHealthWithAbsorption > healthThreshold) {
@@ -805,6 +823,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       this.delaySetting = this.add(new NumberSetting<>("Delay", 25, 0, 500).withUnit("ms"));
       this.healthSetting = this.add(new NumberSetting<>("Health", 16.0F, 0.0F, 36.0F).withUnit("hp"));
       this.lethalSetting = this.add(new BooleanSetting("Lethal", true));
+      this.nonFullArmorSetting = this.add(new BooleanSetting("NonFullArmor", false));
       this.elytraSetting = this.add(new BooleanSetting("Elytra", true));
       this.directSwapSetting = this.add(new BooleanSetting("1.17+", true));
       this.containersSetting = this.add(new BooleanSetting("Containers", true));

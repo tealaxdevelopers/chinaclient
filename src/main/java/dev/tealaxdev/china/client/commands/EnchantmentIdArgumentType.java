@@ -24,9 +24,13 @@ import net.minecraft.resources.ResourceKey;
 
 public class EnchantmentIdArgumentType implements ArgumentType, ClientAccess {
    private static final String UNKNOWN_ENCHANTMENT_PREFIX;
+   private static final com.mojang.brigadier.exceptions.SimpleCommandExceptionType REQUIRES_WORLD;
 
    static {
       UNKNOWN_ENCHANTMENT_PREFIX = "Element not found ";
+      REQUIRES_WORLD = new com.mojang.brigadier.exceptions.SimpleCommandExceptionType(
+         new com.mojang.brigadier.LiteralMessage("This command requires a world.")
+      );
    }
 
    @Override
@@ -34,6 +38,9 @@ public class EnchantmentIdArgumentType implements ArgumentType, ClientAccess {
 
          String enchantmentId = reader.readString();
          ClientLevel level = ClientAccess.mc().level;
+         if (level == null) {
+            throw REQUIRES_WORLD.createWithContext(reader);
+         }
          RegistryAccess registryAccess = level.registryAccess();
          ResourceKey enchantmentKey = Registries.ENCHANTMENT;
          Registry enchantments = registryAccess.lookupOrThrow(enchantmentKey);
@@ -70,6 +77,9 @@ public class EnchantmentIdArgumentType implements ArgumentType, ClientAccess {
    @Override
    public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
       ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         return builder.buildFuture();
+      }
       RegistryAccess registryAccess = level.registryAccess();
       ResourceKey enchantmentKey = Registries.ENCHANTMENT;
       Registry enchantments = registryAccess.lookupOrThrow(enchantmentKey);

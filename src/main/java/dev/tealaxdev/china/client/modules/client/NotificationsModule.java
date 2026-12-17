@@ -2,6 +2,9 @@ package dev.tealaxdev.china.client.modules.client;
 
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.events.ChatMessageEvent;
+import dev.tealaxdev.china.client.events.EventStage;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.PlayerTotemEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
@@ -17,13 +20,20 @@ import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.StringSetting;
 
+import java.awt.AWTException;
 import java.awt.Color;
+import java.awt.Graphics2D;
+import java.awt.HeadlessException;
+import java.awt.SystemTray;
+import java.awt.TrayIcon;
+import java.awt.image.BufferedImage;
 import java.io.File;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Random;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
@@ -53,6 +63,15 @@ public class NotificationsModule extends Module {
    private final Setting<Boolean> onlyEnemiesSetting;
    private final Setting<Boolean> randomSetting;
    private final Setting<Boolean> refreshSetting;
+   private final Setting<Boolean> desktopSetting;
+   private final Setting<Boolean> desktopDisconnectSetting;
+   private final Setting<Boolean> desktopMentionSetting;
+   private final Setting<Boolean> desktopWhisperSetting;
+   private final Setting<Boolean> desktopTotemSetting;
+   private final Setting<Boolean> desktopDeathSetting;
+   private TrayIcon desktopTrayIcon;
+   private SystemTray desktopSystemTray;
+   private boolean desktopUnsupportedReported;
    private final AtomicInteger totemMessageIndex = new AtomicInteger(0);
    private final List<String> totemMessages;
    private final Random totemRandom;
@@ -60,6 +79,109 @@ public class NotificationsModule extends Module {
    @Override
    public void onEnable() {
       this.reloadTotemMessages();
+      if (this.desktopSetting.getValue()) {
+         this.ensureDesktopTray();
+      }
+   }
+
+   @Override
+   public void onDisable() {
+      this.removeDesktopTray();
+   }
+
+   /**
+    * Creates the system tray icon used for desktop notifications. Does nothing
+    * when desktop notifications are unavailable (headless JVM, unsupported OS).
+    */
+   private void ensureDesktopTray() {
+      if (this.desktopTrayIcon != null) {
+         return;
+      }
+      if (!SystemTray.isSupported()) {
+         this.reportDesktopUnsupported();
+         return;
+      }
+
+      try {
+         BufferedImage iconImage = new BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB);
+         Graphics2D graphics = iconImage.createGraphics();
+         Color iconColor = this.watermarkSetting.getValue();
+         graphics.setColor(iconColor);
+         graphics.fillRoundRect(0, 0, 16, 16, 6, 6);
+         graphics.setColor(iconColor.darker());
+         graphics.drawRoundRect(0, 0, 15, 15, 6, 6);
+         graphics.dispose();
+
+         TrayIcon trayIcon = new TrayIcon(iconImage, "china client");
+         trayIcon.setImageAutoSize(true);
+         SystemTray systemTray = SystemTray.getSystemTray();
+         systemTray.add(trayIcon);
+         this.desktopTrayIcon = trayIcon;
+         this.desktopSystemTray = systemTray;
+      } catch (AWTException | HeadlessException failure) {
+         this.reportDesktopUnsupported();
+      }
+   }
+
+   private void removeDesktopTray() {
+      if (this.desktopTrayIcon != null && this.desktopSystemTray != null) {
+         this.desktopSystemTray.remove(this.desktopTrayIcon);
+      }
+      this.desktopTrayIcon = null;
+      this.desktopSystemTray = null;
+   }
+
+   private void reportDesktopUnsupported() {
+      if (this.desktopUnsupportedReported) {
+         return;
+      }
+      this.desktopUnsupportedReported = true;
+      MutableComponent message = Component.literal("Desktop notifications are not supported on this system")
+         .withStyle(style -> style.withColor(ChatFormatting.RED));
+      ChatUtils.printChat(message, ChatUtils.createSignature("desktop".hashCode()));
+   }
+
+   /**
+    * Shows an OS-level notification. Safe to call from any thread: the tray
+    * icon queues the message on the AWT event thread itself.
+    */
+   private void pushDesktopNotification(String title, String text) {
+      TrayIcon trayIcon = this.desktopTrayIcon;
+      if (trayIcon == null) {
+         return;
+      }
+      trayIcon.displayMessage(title, text, TrayIcon.MessageType.NONE);
+   }
+
+   @EventHandler
+   private void onDesktopDisconnect(MinecraftDisconnectEvent event) {
+      if (!this.desktopSetting.getValue() || !this.desktopDisconnectSetting.getValue()) {
+         return;
+      }
+      this.pushDesktopNotification("Disconnected", "You have been disconnected from the server");
+   }
+
+   @EventHandler
+   private void onDesktopChatMessage(ChatMessageEvent event) {
+      if (!this.desktopSetting.getValue() || event.getStage() != EventStage.Pre || event.getMessage() == null) {
+         return;
+      }
+      String text = event.getMessage().getString();
+      if (text.isBlank()) {
+         return;
+      }
+      if (this.desktopWhisperSetting.getValue() && ChatUtils.isIncomingWhisper(text)) {
+         this.pushDesktopNotification("Whisper", text);
+         return;
+      }
+      if (this.desktopMentionSetting.getValue()) {
+         String ownName = ClientAccess.mc().getUser().getName();
+         if (ownName != null
+            && !ownName.isEmpty()
+            && text.toLowerCase(Locale.ROOT).contains(ownName.toLowerCase(Locale.ROOT))) {
+            this.pushDesktopNotification("Mention", text);
+         }
+      }
    }
 
    private void printTotemNotification(String playerName, String actionText, int popCount) {
@@ -191,6 +313,20 @@ public class NotificationsModule extends Module {
    private void onPlayerTotem(PlayerTotemEvent event) {
       LocalPlayer localPlayer = ClientAccess.mc().player;
       boolean self = localPlayer == event.getPlayer();
+      if (this.desktopSetting.getValue()) {
+         String desktopName = self ? "You" : event.getName();
+         if (event.getKind() == PlayerTotemEvent.Kind.DEATH) {
+            if (this.desktopDeathSetting.getValue()) {
+               this.pushDesktopNotification(
+                  "Death", desktopName + " died after popping " + event.getPopCount() + " totems"
+               );
+            }
+         } else if (this.desktopTotemSetting.getValue()) {
+            this.pushDesktopNotification(
+               "TotemPop", desktopName + " popped " + event.getPopCount() + " totems"
+            );
+         }
+      }
       Setting<Boolean> popsOption = this.totemPopsSetting;
       Boolean notifyPops = popsOption.getValue();
       if (!notifyPops) {
@@ -371,6 +507,24 @@ public class NotificationsModule extends Module {
       super("Notifications", "Lets you know about what's going on in the chat.", ModuleCategory.CLIENT, new String[0]);
       this.watermarkSetting = this.add(new ColorSetting(("Watermark"), new Color(-4351489, true)));
       this.bracketsSetting = this.add(new ColorSetting("Brackets", new Color(-4351489, true)));
+      BooleanSetting desktopOption = new BooleanSetting("Desktop", false);
+      desktopOption.markVisibilityDependency();
+      this.desktopSetting = this.add(desktopOption);
+      this.desktopDisconnectSetting = this.add(
+         new BooleanSetting("DesktopDisconnect", true).dependsOn(this.desktopSetting)
+      );
+      this.desktopMentionSetting = this.add(
+         new BooleanSetting("DesktopMention", true).dependsOn(this.desktopSetting)
+      );
+      this.desktopWhisperSetting = this.add(
+         new BooleanSetting("DesktopWhisper", true).dependsOn(this.desktopSetting)
+      );
+      this.desktopTotemSetting = this.add(
+         new BooleanSetting("DesktopTotem", false).dependsOn(this.desktopSetting)
+      );
+      this.desktopDeathSetting = this.add(
+         new BooleanSetting("DesktopDeath", true).dependsOn(this.desktopSetting)
+      );
       this.commandsSetting = this.add(new BooleanSetting(("Commands"), true));
       BooleanSetting modulesOption = new BooleanSetting("Modules", true);
       modulesOption.markVisibilityDependency();
@@ -424,6 +578,16 @@ public class NotificationsModule extends Module {
       });
       this.randomSetting.setChangeCallback(() -> this.totemMessageIndex.set(0));
       this.pathSetting.setChangeCallback(this::reloadTotemMessages);
+      this.desktopSetting.setChangeCallback(() -> {
+         if (!this.isToggled()) {
+            return;
+         }
+         if (this.desktopSetting.getValue()) {
+            this.ensureDesktopTray();
+         } else {
+            this.removeDesktopTray();
+         }
+      });
    }
 
 }

@@ -18,9 +18,11 @@ import dev.tealaxdev.china.client.modules.render.FreeLookModule;
 import dev.tealaxdev.china.client.modules.player.FreecamModule;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.render.NoRenderModule;
+import dev.tealaxdev.china.client.modules.movement.NoPushModule;
 import dev.tealaxdev.china.client.modules.movement.NoSlowModule;
 import dev.tealaxdev.china.client.modules.movement.VelocityModule;
 import net.minecraft.client.Minecraft;
+import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -93,9 +95,36 @@ public abstract class EntityMixin implements EntityMotionAccess {
 
    @Inject(method = "push(Lnet/minecraft/world/entity/Entity;)V", at = @At("HEAD"), cancellable = true)
    private void cancelEntityPush(Entity otherEntity, CallbackInfo callback) {
-      if (this.equals(Minecraft.getInstance().player)
-         && velocityModule.isToggled()
-         && velocityModule.pushSetting.getValue()) {
+      if (this.equals(Minecraft.getInstance().player)) {
+         if (velocityModule.isToggled() && velocityModule.pushSetting.getValue()) {
+            callback.cancel();
+            return;
+         }
+         NoPushModule noPush = ClientContext.getModule(NoPushModule.class);
+         if (noPush != null && noPush.isToggled() && noPush.entityPushSetting.getValue()) {
+            callback.cancel();
+         }
+      }
+   }
+
+   @Inject(method = "handleOnAboveBubbleColumn", at = @At("HEAD"), cancellable = true)
+   private static void cancelAboveBubblePush(Entity entity, boolean dragDown, BlockPos pos, CallbackInfo callback) {
+      if (!ClientAccess.isLocalPlayer(entity)) {
+         return;
+      }
+      NoPushModule noPush = ClientContext.getModule(NoPushModule.class);
+      if (noPush != null && noPush.isToggled() && noPush.blockPushSetting.getValue()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(method = "handleOnInsideBubbleColumn", at = @At("HEAD"), cancellable = true)
+   private static void cancelInsideBubblePush(Entity entity, boolean dragDown, CallbackInfo callback) {
+      if (!ClientAccess.isLocalPlayer(entity)) {
+         return;
+      }
+      NoPushModule noPush = ClientContext.getModule(NoPushModule.class);
+      if (noPush != null && noPush.isToggled() && noPush.blockPushSetting.getValue()) {
          callback.cancel();
       }
    }

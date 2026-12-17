@@ -283,19 +283,19 @@ public class SearchModule extends Module {
             if (drawFill) {
                float alpha = this.fillSetting.getValue() * 0.01F;
                WorldBoxRenderer.fillBox(
-                  event.getPoseStack(), result.bounds, ARGB.color(alpha, result.argb)
+                  event.getPoseStack(), result.bounds, dev.tealaxdev.china.client.render.ColorUtils.argb(alpha, result.argb)
                );
             }
             if (drawOutline) {
                float alpha = this.outlineSetting.getValue() * 0.01F;
-               int color = ARGB.color(alpha, result.argb);
+               int color = dev.tealaxdev.china.client.render.ColorUtils.argb(alpha, result.argb);
                WorldBoxRenderer.outlineBox(event.getPoseStack(), result.bounds, color, 1.0F);
             }
          }
 
          if (drawTracers) {
             float alpha = this.tracersSetting.getValue() * 0.01F;
-            LineMeshRenderer.addTracer(result.center, ARGB.color(alpha, result.argb));
+            LineMeshRenderer.addTracer(result.center, dev.tealaxdev.china.client.render.ColorUtils.argb(alpha, result.argb));
          }
       });
    }
@@ -366,9 +366,10 @@ public class SearchModule extends Module {
          if (!this.tracersSetting.isAtMinimum()) {
             float alpha = this.tracersSetting.getValue() * 0.01F;
             Color tracerColor = ColorUtils.withAlpha(color, alpha);
-            Color transformedTracerColor = (colorsModule.schemeSetting.getValue())
-               .transform(tracerColor);
-            LineMeshRenderer.addTracer(bounds.getCenter(), transformedTracerColor);
+            // `color` already went through the color scheme above; transforming again
+            // applied the scheme matrix twice (a hue rotation rotated the hue twice),
+            // so the tracer no longer matched the box it points at.
+            LineMeshRenderer.addTracer(bounds.getCenter(), tracerColor);
          }
       }
    }
@@ -583,7 +584,12 @@ public class SearchModule extends Module {
                   }
                }
 
-               this.alertPending = updatedNewlyKnown;
+               // Never clear a pending alert here: the chunk scanner sets it
+               // from another thread, and an already-known block changing
+               // state is not a reason to drop an alert that was just raised.
+               if (updatedNewlyKnown) {
+                  this.alertPending = true;
+               }
             } else {
                this.blocksByPosition.remove(updatedPosition);
             }

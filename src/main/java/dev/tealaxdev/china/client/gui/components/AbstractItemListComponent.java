@@ -89,7 +89,9 @@ public abstract class AbstractItemListComponent<T> extends AbstractComponent {
 
    private boolean isRowHovered(double mouseX, double mouseY, int row) {
       int relativeMouseY = (int)(mouseY - this.panel.getY() - this.yOffset);
-      return this.isMouseOver(mouseX, mouseY) && relativeMouseY / 16 == row;
+      // Negative offsets (row scrolled under the panel header) truncate to 0
+      // and highlighted the first row; keep them out of row 0.
+      return this.isMouseOver(mouseX, mouseY) && Math.max(relativeMouseY, 0) / 16 == row;
    }
 
    private void clampScrollOffset() {

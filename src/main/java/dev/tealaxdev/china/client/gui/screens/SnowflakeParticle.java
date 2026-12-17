@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.render.GuiScaleUtils;
 import dev.tealaxdev.china.client.modules.client.UIModule;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.FrameTiming;
@@ -43,8 +44,10 @@ public class SnowflakeParticle implements ClientAccess {
    public void render(PoseStack poseStack) {
       Font clientFont = ClientAccess.mc().font;
       double relativeX = this.initialRelativeX + this.relativeY * this.horizontalDrift;
-      int screenWidth = (ClientAccess.mc().getWindow()).getGuiScaledWidth();
-      int screenHeight = (ClientAccess.mc().getWindow()).getGuiScaledHeight();
+      // Rendered inside ClientScreen's gui-scale pose: raw window dimensions
+      // scattered the flakes off-screen at any UI scale but 1.
+      int screenWidth = GuiScaleUtils.getScaledWidth();
+      int screenHeight = GuiScaleUtils.getScaledHeight();
       float screenX = (float)(relativeX * screenWidth);
       float renderValue = this.relativeY * screenHeight;
       renderValue *= 0.5F;

@@ -320,10 +320,13 @@ public class ArmorModule extends HudWidgetModule {
                   }
                }
 
-               xOffset += 18;
             } else {
                this.durabilityInitialized[armorIndex] = false;
             }
+            // Every armor slot keeps its column even when empty: the icons must
+            // not slide left when a piece breaks (the durability animations are
+            // keyed by slot index and would follow the wrong icon).
+            xOffset += 18;
          }
 
          RenderUtils.INSTANCE

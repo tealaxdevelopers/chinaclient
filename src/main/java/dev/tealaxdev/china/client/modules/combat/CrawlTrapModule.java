@@ -20,11 +20,13 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.TrapDoorBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class CrawlTrapModule extends PlacementModule {
    private final Setting<Float> targetRangeSetting;
    private final Setting<Boolean> ignoreNakedsSetting;
+   private final Setting<Integer> extrapolationSetting;
 
    public CrawlTrapModule() {
       super(
@@ -35,6 +37,7 @@ public class CrawlTrapModule extends PlacementModule {
       );
       this.targetRangeSetting = this.add(new NumberSetting<>("TargetRange", 5.0F, 1.0F, 8.0F).withUnit("m"));
       this.ignoreNakedsSetting = this.add(new BooleanSetting("IgnoreNakeds", false));
+      this.extrapolationSetting = this.add(new NumberSetting<>("Extrapolation", 0, 0, 5).withUnit("t"));
       this.placementJumpSetting.setDefaultValue(false);
       this.placementRotateSetting.setDefaultValue(true);
       this.placementAttackSetting.setDefaultValue(false);
@@ -45,6 +48,19 @@ public class CrawlTrapModule extends PlacementModule {
    @Override
    protected InventoryUtils.SwapSlot findPlacementSwapSlot() {
       return InventoryUtils.findSwapSlot(Items.OAK_TRAPDOOR, false);
+   }
+
+   private BlockPos getTrapBase(Player target) {
+      int ticks = this.extrapolationSetting.getValue();
+      if (ticks <= 0) {
+         return target.blockPosition();
+      }
+      // Place above where the target will be: a trapdoor above the current
+      // block is useless once they have moved out.
+      AABB predictedBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(target, ticks);
+      return BlockPos.containing(
+         predictedBounds.getCenter().x, predictedBounds.minY, predictedBounds.getCenter().z
+      );
    }
 
    @Override
@@ -63,7 +79,7 @@ public class CrawlTrapModule extends PlacementModule {
             continue;
          }
 
-         BlockPos targetPosition = target.blockPosition();
+         BlockPos targetPosition = this.getTrapBase(target);
          if (!ClientAccess.mc().level.getBlockState(targetPosition).canBeReplaced()) {
             continue;
          }
