@@ -748,8 +748,10 @@ public class LogoutSpotsModule extends Module {
       this.spotsByName = new Object2ObjectOpenHashMap<>();
       this.pendingRemovals = new ArrayList<>();
       this.distanceSetting.setBoundaryLabel("Unlimited", SettingLabelCondition.MAX);
-      this.loginSoundSetting.setConfigName("LoginSoundPath");
-      this.soundSetting.setConfigName("LogoutSoundPath");
+      this.loginSoundSetting.setConfigName("LoginSound");
+      this.soundSetting.setConfigName("LogoutSound");
+      this.loginSoundPathSetting.setConfigName("LoginSoundPath");
+      this.soundPathSetting.setConfigName("LogoutSoundPath");
       this.setDrawn(false);
    }
 
