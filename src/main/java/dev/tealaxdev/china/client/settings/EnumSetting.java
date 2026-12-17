@@ -26,7 +26,9 @@ public final class EnumSetting<E extends Enum<E> & NamedEntry> extends Setting<E
 
    @Override
    public boolean matchesText(String text) {
-      return text != null && this.toJson().getAsString().equalsIgnoreCase(text);
+      // Aliases count as a match: cycling from a legacy name must continue
+      // from the current value instead of jumping to the first option.
+      return this.converter.matches(this.getValue(), text);
    }
 
    @Override

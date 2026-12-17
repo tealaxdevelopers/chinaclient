@@ -40,7 +40,7 @@ public final class EnumJsonConverter<E extends Enum<E>> {
       return -1;
    }
 
-   /** Exact (case-insensitive) match by display name, or null when nothing matches. */
+   /** Exact (case-insensitive) match by display name or alias, or null when nothing matches. */
    public E find(JsonElement json) {
       if (json == null || !json.isJsonPrimitive()) {
          return null;
@@ -52,37 +52,50 @@ public final class EnumJsonConverter<E extends Enum<E>> {
          }
 
          if (!ExperimentalFeatures.isEnumConstantHidden(candidate)
-            && jsonName.equalsIgnoreCase(namedCandidate.getName())) {
+            && matchesNameOrAlias(namedCandidate, jsonName)) {
             return candidate;
          }
       }
       return null;
    }
 
-   public E fromJson(JsonElement json) {
-      // A missing or non-primitive entry must fall through to the default
-      // instead of throwing on getAsString() while a config is loaded.
-      String jsonName = json != null && json.isJsonPrimitive() ? json.getAsString() : null;
-      for (E candidate : this.enumClass.getEnumConstants()) {
-         if (!(candidate instanceof NamedEntry namedCandidate)) {
-            throw new IllegalArgumentException();
-         }
+   /** True when the text names the given value by display name or alias. */
+   public boolean matches(E value, String text) {
+      if (value == null || text == null) {
+         return false;
+      }
+      if (!(value instanceof NamedEntry namedValue)) {
+         throw new IllegalArgumentException();
+      }
+      return matchesNameOrAlias(namedValue, text);
+   }
 
-         if (!ExperimentalFeatures.isEnumConstantHidden(candidate)) {
-            String candidateName = namedCandidate.getName();
-            if (jsonName != null && jsonName.equalsIgnoreCase(candidateName)) {
-               return candidate;
-            }
+   private static boolean matchesNameOrAlias(NamedEntry candidate, String text) {
+      if (text.equalsIgnoreCase(candidate.getName())) {
+         return true;
+      }
+      for (String alias : candidate.getAliases()) {
+         if (text.equalsIgnoreCase(alias)) {
+            return true;
          }
       }
+      return false;
+   }
 
+   public E fromJson(JsonElement json) {
+      // A missing, unknown or non-primitive entry falls through to the default
+      // instead of throwing on getAsString() while a config is loaded. Aliases
+      // resolve here too, so a renamed display name keeps old configs working.
+      E match = this.find(json);
+      if (match != null) {
+         return match;
+      }
       for (E candidate : this.enumClass.getEnumConstants()) {
          // The fallback must never hand out a hidden @Experimental constant.
          if (!ExperimentalFeatures.isEnumConstantHidden(candidate)) {
             return candidate;
          }
       }
-
       return this.enumClass.getEnumConstants()[0];
    }
 
