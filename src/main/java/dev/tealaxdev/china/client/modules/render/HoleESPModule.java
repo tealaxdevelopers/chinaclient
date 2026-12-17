@@ -24,6 +24,7 @@ import dev.tealaxdev.china.client.utils.math.MathUtils;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.Iterator;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
@@ -47,11 +48,52 @@ public class HoleESPModule extends Module {
    final Setting<Boolean> unsafeSetting;
    private final Setting<Color> unsafeFillSetting;
    private final Setting<Color> unsafeOutlineSetting;
+   /**
+    * Whether a hole passes every module-level filter (the same ones the world
+    * render applies): the trapped toggle, the safe/unsafe toggles, the radius
+    * around the camera and the hide-own rule. Frustum culling and fading are
+    * render-time effects, so they are not part of this predicate.
+    */
+   private boolean isHoleShown(HoleInfo hole, Vec3 cameraPosition) {
+      if (hole.trapped()) {
+         if (!this.trappedSetting.getValue()) {
+            return false;
+         }
+      } else if (hole.safety() == HoleInfo.Safety.SAFE) {
+         if (!this.safeSetting.getValue()) {
+            return false;
+         }
+      } else if (!this.unsafeSetting.getValue()) {
+         return false;
+      }
+      double rangeRadius = (this.radiusSetting.getValue()).intValue();
+      if (!hole.pos().closerToCenterThan(cameraPosition, rangeRadius)) {
+         return false;
+      }
+      if (this.hideOwnSetting.getValue() && !this.fadeSetting.getValue()) {
+         Minecraft minecraft = ClientAccess.mc();
+         if (minecraft.player != null && minecraft.player.getBoundingBox().intersects(hole.bounds())) {
+            return false;
+         }
+      }
+      return true;
+   }
+
    @Override
    public String getInfo() {
       HoleManager holeManagerSnapshot = ClientContext.holeManager;
-      int holeCount = holeManagerSnapshot.getHoles().size();
-      return String.valueOf(holeCount);
+      Minecraft minecraft = ClientAccess.mc();
+      if (holeManagerSnapshot == null || minecraft == null || minecraft.level == null || minecraft.player == null) {
+         return "0";
+      }
+      Vec3 cameraPosition = (minecraft.gameRenderer.getMainCamera()).position();
+      int shownHoleCount = 0;
+      for (HoleInfo hole : holeManagerSnapshot.getHoles()) {
+         if (this.isHoleShown(hole, cameraPosition)) {
+            shownHoleCount++;
+         }
+      }
+      return String.valueOf(shownHoleCount);
    }
    @EventHandler
    private void onWorldRender(WorldRenderEvent.Main event) {
@@ -70,24 +112,7 @@ public class HoleESPModule extends Module {
       Iterator<HoleInfo> holes = holeManagerSnapshot.getHoles().iterator();
       while (holes.hasNext()) {
          HoleInfo hole = holes.next();
-         Boolean configuredTrapped = this.trappedSetting.getValue();
-         if (!configuredTrapped && hole.trapped()) {
-            continue;
-         }
-         BlockPos rangePosition = hole.pos();
-         double rangeRadius = (this.radiusSetting.getValue()).intValue();
-         if (rangePosition.closerToCenterThan(cameraPosition, rangeRadius)) {
-            AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
-            AABB ownIntersectionBounds = hole.bounds();
-            if (playerBounds.intersects(ownIntersectionBounds)) {
-               Boolean configuredHideOwn = this.hideOwnSetting.getValue();
-               if (configuredHideOwn) {
-                  Boolean configuredFade = this.fadeSetting.getValue();
-                  if (!configuredFade) {
-                     continue;
-                  }
-               }
-            }
+         if (this.isHoleShown(hole, cameraPosition)) {
             AABB holeBounds = hole.bounds();
             if (RotationManager.isVisible(holeBounds)) {
                Color fillColor = this.safeFillSetting.getValue();
