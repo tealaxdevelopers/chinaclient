@@ -141,7 +141,7 @@ public class Waypoint implements NamedEntry {
       Object[] commandArguments = new Object[2];
 
       commandArguments[0] = CommandRegistry.getPrefix();
-      commandArguments[1] = this.getName();
+      commandArguments[1] = quoteArgument(this.getName());
       Object[] commandFormatArguments = commandArguments;
       String commandFormat = "%swaypoints toggle %s";
       String toggleCommand = commandFormat.formatted(commandFormatArguments);
@@ -159,15 +159,35 @@ public class Waypoint implements NamedEntry {
       });
    }
 
+   /**
+    * Case-insensitive lookup used by the walk/elytra commands. The remove,
+    * rename and toggle command branches and the registry's duplicate check all
+    * compare names ignoring case, so a case-sensitive match here made
+    * ";waypoints walk My Base" fail for a waypoint created as "my base".
+    */
    public boolean matches(String requestedName, String requestedServer) {
-      if (this.getName().equals(requestedName)) {
-         String waypointServer = this.getServer();
-         if (waypointServer.equalsIgnoreCase(requestedServer)) {
-            return true;
-         }
+      String waypointName = this.getName();
+      if (waypointName == null || requestedName == null || !waypointName.equalsIgnoreCase(requestedName)) {
+         return false;
       }
+      String waypointServer = this.getServer();
+      return waypointServer != null && requestedServer != null && waypointServer.equalsIgnoreCase(requestedServer);
+   }
 
-      return false;
+   /**
+    * Wraps a value in quotes when it contains whitespace so it survives as a
+    * single Brigadier token in the click command. Mirrors
+    * {@code dev.tealaxdev.china.client.commands.Command#quoteArgument}.
+    */
+   private static String quoteArgument(String value) {
+      if (value == null || value.isEmpty()) {
+         return "";
+      }
+      if (value.chars().noneMatch(Character::isWhitespace)) {
+         return value;
+      }
+      char quote = value.indexOf('"') >= 0 && value.indexOf('\'') < 0 ? '\'' : '"';
+      return quote + value + quote;
    }
 
 }
