@@ -545,8 +545,53 @@ public class ESPModule extends Module {
    }
 
    private void renderBlockEntities(WorldRenderEvent event) {
-      // Block-entity shader highlights use BlockEntityRenderState plus the
-      // submit-node API; both are unavailable on 1.21.8.
+      // 1.21.8 still has the immediate-mode block entity API
+      // (BlockEntityRenderDispatcher#render), so highlights go through the
+      // outline buffer source instead of the 26.1.2 submit-node path.
+      PoseStack poses = event.getPoseStack();
+      poses.pushPose();
+      try {
+         this.renderingBlockEntities = true;
+         Vec3 cameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
+         ColorOutlineBufferSource renderTarget = ShaderRegistry.getBufferSource();
+         EntityCullingOverrides.disableCulling();
+         if (this.blockRefreshTimer.hasElapsedAndReset(10L)) {
+            this.refreshBlockEntityCache();
+         }
+         BlockEntityRenderDispatcher dispatcher = ClientAccess.mc().getBlockEntityRenderDispatcher();
+         float partialTick = event.getPartialTick();
+         for (BlockEntityRenderEntry entry : this.visibleBlockEntities) {
+            BlockEntity blockEntity = entry.blockEntity();
+            ESPRenderHelper colorHelperSnapshot = this.renderHelper;
+            Color highlightColor = colorHelperSnapshot.getBlockEntityColor(blockEntity);
+            Boolean configuredLooted = this.lootedSetting.getValue();
+            if (configuredLooted) {
+               if (this.lootedStorage.isLooted(blockEntity)) {
+                  highlightColor = LootedStorageTracker.getLootedColor();
+               }
+            }
+            Color opaqueColor = new Color(
+               (colorsModule.schemeSetting.getValue()).transform(highlightColor).hashCode(), false
+            );
+            BlockPos blockPosition = blockEntity.getBlockPos();
+            poses.pushPose();
+            try {
+               poses.translate(
+                  blockPosition.getX() - cameraPosition.x,
+                  blockPosition.getY() - cameraPosition.y,
+                  blockPosition.getZ() - cameraPosition.z
+               );
+               renderTarget.setColorArgb(opaqueColor.hashCode());
+               dispatcher.render(blockEntity, partialTick, poses, renderTarget);
+            } finally {
+               poses.popPose();
+            }
+         }
+      } finally {
+         EntityCullingOverrides.restoreCulling();
+         this.renderingBlockEntities = false;
+         poses.popPose();
+      }
    }
 
    public static void bindModules(ModuleRegistry modules) {
