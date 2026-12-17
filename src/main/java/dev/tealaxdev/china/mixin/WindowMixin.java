@@ -26,7 +26,11 @@ public class WindowMixin {
    private void configureWindowHints(
       WindowEventHandler eventHandler, ScreenManager screenManager, DisplayData displayData, String preferredFullscreenMode, String title, CallbackInfo callback
    ) {
-      GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_FORWARD_COMPAT, GLFW.GLFW_FALSE);
+      // macOS requires a forward-compatible GL context; only force it off
+      // elsewhere (openboze WindowMixin keeps the original hint on Mac).
+      if (GLFW.glfwGetPlatform() != GLFW.GLFW_PLATFORM_COCOA) {
+         GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_FORWARD_COMPAT, GLFW.GLFW_FALSE);
+      }
    }
 //#else
    @Inject(
@@ -36,7 +40,11 @@ public class WindowMixin {
    private static void configureWindowHints(
       int width, int height, String title, long monitor, GpuBackend backend, CallbackInfoReturnable<Long> callback
    ) {
-      GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_FORWARD_COMPAT, GLFW.GLFW_FALSE);
+      // macOS requires a forward-compatible GL context; only force it off
+      // elsewhere (openboze WindowMixin keeps the original hint on Mac).
+      if (GLFW.glfwGetPlatform() != GLFW.GLFW_PLATFORM_COCOA) {
+         GLFW.glfwWindowHint(GLFW.GLFW_OPENGL_FORWARD_COMPAT, GLFW.GLFW_FALSE);
+      }
    }
 //#endif
 }
