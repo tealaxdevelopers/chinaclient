@@ -4,8 +4,9 @@ import com.mojang.blaze3d.platform.NativeImage;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.tealaxdev.china.client.ClientAccess;
-import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.chars.CharIterator;
+import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.ints.IntCollection;
+import it.unimi.dsi.fastutil.ints.IntIterator;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.FontMetrics;
@@ -18,7 +19,6 @@ import java.awt.image.BufferedImage;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.ByteBuffer;
-import java.util.Collection;
 import javax.imageio.ImageIO;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.BufferUtils;
@@ -29,7 +29,7 @@ public final class FontAtlas {
    public static final int LAYOUT_VALUE = 4;
    public static final int SECONDARY_LAYOUT_VALUE = 1;
    public static final float LAYOUT_SCALE = 0.25F;
-   private final Char2ObjectOpenHashMap<Glyph> glyphs = new Char2ObjectOpenHashMap<>();
+   private final Int2ObjectOpenHashMap<Glyph> glyphs = new Int2ObjectOpenHashMap<>();
    private final Font font;
    private int fontHeight = -1;
    private int atlasSize = -1;
@@ -43,8 +43,8 @@ public final class FontAtlas {
       ClientAccess.mc().getTextureManager().release(ATLAS_TEXTURE);
    }
 
-   public void buildAtlas(Collection<Character> characters) {
-      this.atlasSize = align(this.calculateAtlasSize(characters), 2);
+   public void buildAtlas(IntCollection codePoints) {
+      this.atlasSize = align(this.calculateAtlasSize(codePoints), 2);
       BufferedImage metricsImage = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
       Graphics2D graphics = metricsImage.createGraphics();
       try {
@@ -56,7 +56,7 @@ public final class FontAtlas {
          // can need more than the estimate. Repack into a larger atlas
          // instead of silently clipping the last rows.
          for (int attempt = 0; attempt < 4; attempt++) {
-            int requiredSize = this.layoutGlyphs(characters, metrics, graphics);
+            int requiredSize = this.layoutGlyphs(codePoints, metrics, graphics);
             if (requiredSize <= this.atlasSize) {
                break;
             }
@@ -71,15 +71,21 @@ public final class FontAtlas {
       }
    }
 
-   private int layoutGlyphs(Collection<Character> characters, FontMetrics metrics, Graphics2D graphics) {
+   private int layoutGlyphs(IntCollection codePoints, FontMetrics metrics, Graphics2D graphics) {
       this.glyphs.clear();
       this.fontHeight = -1;
       int rowHeight = 0;
       int cursorX = 0;
       int cursorY = 0;
       int requiredSize = 0;
-      for (char character : characters) {
-         Rectangle2D bounds = metrics.getStringBounds(Character.toString(character), graphics);
+      IntIterator iterator = codePoints.iterator();
+      while (iterator.hasNext()) {
+         int codePoint = iterator.nextInt();
+         if (!Character.isValidCodePoint(codePoint)) {
+            continue;
+         }
+         String text = new String(Character.toChars(codePoint));
+         Rectangle2D bounds = metrics.getStringBounds(text, graphics);
          int width = align(bounds.getBounds().width + 8, 2);
          int height = align(bounds.getBounds().height, 2);
          if (cursorX + width >= this.atlasSize) {
@@ -89,7 +95,7 @@ public final class FontAtlas {
          }
          Uv minUv = new Uv((float)cursorX / this.atlasSize, (float)cursorY / this.atlasSize);
          Uv maxUv = new Uv((float)(cursorX + width) / this.atlasSize, (float)(cursorY + height) / this.atlasSize);
-         this.glyphs.put(character, new Glyph(cursorX, cursorY, width, height, minUv, maxUv));
+         this.glyphs.put(codePoint, new Glyph(cursorX, cursorY, width, height, minUv, maxUv));
          this.fontHeight = Math.max(this.fontHeight, height);
          rowHeight = Math.max(rowHeight, height);
          cursorX += width;
@@ -98,19 +104,24 @@ public final class FontAtlas {
       return requiredSize;
    }
 
-   private int calculateAtlasSize(Collection<Character> characters) {
+   private int calculateAtlasSize(IntCollection codePoints) {
       double maxWidth = -1.0D;
       double maxHeight = -1.0D;
       FontRenderContext context = new FontRenderContext(new AffineTransform(), true, true);
-      for (char character : characters) {
-         Rectangle2D bounds = this.font.getStringBounds(Character.toString(character), context);
+      IntIterator iterator = codePoints.iterator();
+      while (iterator.hasNext()) {
+         int codePoint = iterator.nextInt();
+         if (!Character.isValidCodePoint(codePoint)) {
+            continue;
+         }
+         Rectangle2D bounds = this.font.getStringBounds(new String(Character.toChars(codePoint)), context);
          maxWidth = Math.max(maxWidth, bounds.getWidth());
          maxHeight = Math.max(maxHeight, bounds.getHeight());
       }
       maxWidth += 8.0D;
       maxHeight += 4.0D;
-      double width = Math.ceil(Math.sqrt(maxWidth * maxWidth * characters.size()) / maxWidth);
-      double height = Math.ceil(Math.sqrt(maxHeight * maxHeight * characters.size()) / maxHeight);
+      double width = Math.ceil(Math.sqrt(maxWidth * maxWidth * codePoints.size()) / maxWidth);
+      double height = Math.ceil(Math.sqrt(maxHeight * maxHeight * codePoints.size()) / maxHeight);
       return (int)Math.ceil(Math.max(width, height) * Math.max(maxWidth, maxHeight)) + 1;
    }
 
@@ -137,11 +148,11 @@ public final class FontAtlas {
          configureGraphics(graphics);
          FontMetrics metrics = graphics.getFontMetrics();
          int padding = 2;
-         CharIterator characters = this.glyphs.keySet().iterator();
-         while (characters.hasNext()) {
-            char character = characters.nextChar();
-            Glyph glyph = this.glyphs.get(character);
-            graphics.drawString(Character.toString(character), glyph.x + padding, glyph.y + metrics.getAscent());
+         IntIterator codePoints = this.glyphs.keySet().iterator();
+         while (codePoints.hasNext()) {
+            int codePoint = codePoints.nextInt();
+            Glyph glyph = this.glyphs.get(codePoint);
+            graphics.drawString(new String(Character.toChars(codePoint)), glyph.x + padding, glyph.y + metrics.getAscent());
          }
       } finally {
          graphics.dispose();
@@ -212,8 +223,8 @@ public final class FontAtlas {
       return NativeImage.read(buffer);
    }
 
-   public float drawGlyph(PoseStack poses, VertexConsumer consumer, char character, float x, float y, int argb) {
-      Glyph glyph = this.glyphs.get(character);
+   public float drawGlyph(PoseStack poses, VertexConsumer consumer, int codePoint, float x, float y, int argb) {
+      Glyph glyph = this.glyphs.get(codePoint);
       if (glyph == null) {
          // Same fallback as getGlyphWidth: draw the placeholder so the advance
          // that layout reserved for this character is not left as a blank gap.
@@ -238,8 +249,8 @@ public final class FontAtlas {
       return glyph.width - (overhangs ? 4.0F : 8.0F);
    }
 
-   public float getGlyphWidth(char character) {
-      Glyph glyph = this.glyphs.get(character);
+   public float getGlyphWidth(int codePoint) {
+      Glyph glyph = this.glyphs.get(codePoint);
       if (glyph == null) {
          glyph = this.glyphs.get('?');
       }

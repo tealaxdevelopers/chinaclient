@@ -15,7 +15,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.settings.options.FontsStyleChoice;
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.chars.CharArraySet;
+import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 import java.awt.Font;
 import java.util.Collection;
 import java.util.Map;
@@ -131,9 +131,9 @@ public final class AtlasTextRenderer {
    }
 
    public static AtlasTextRenderer create(String fontName, int fontSize, FontsStyleChoice style, Set<FontLanguage> languages) {
-      CharArraySet characters = new CharArraySet(estimateCharacterCount(languages));
+      IntOpenHashSet codePoints = new IntOpenHashSet(estimateCharacterCount(languages));
       for (FontLanguage language : languages) {
-         language.getRange().addTo(characters);
+         language.getRange().forEachCodePoint(codePoints::add);
       }
       int awtStyle = switch (style) {
          case PLAIN -> Font.PLAIN;
@@ -142,7 +142,7 @@ public final class AtlasTextRenderer {
          case BOLDITALIC -> Font.BOLD | Font.ITALIC;
       };
       FontAtlas atlas = new FontAtlas(new Font(fontName, awtStyle, fontSize));
-      atlas.buildAtlas(characters);
+      atlas.buildAtlas(codePoints);
       atlas.uploadTexture();
       return new AtlasTextRenderer(atlas);
    }
@@ -157,11 +157,14 @@ public final class AtlasTextRenderer {
             glyphMesh.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
          }
          boolean formattingCode = false;
-         for (int index = 0, length = text.length(); index < length; index++) {
-            char character = text.charAt(index);
+         for (int index = 0, length = text.length(); index < length; ) {
+            int codePoint = text.codePointAt(index);
+            index += Character.charCount(codePoint);
             if (formattingCode) {
                formattingCode = false;
-               ChatFormatting format = FORMATTING_CODES.get(Character.toLowerCase(character));
+               ChatFormatting format = codePoint <= Character.MAX_VALUE
+                  ? FORMATTING_CODES.get(Character.toLowerCase((char)codePoint))
+                  : null;
                if (format == null || format == ChatFormatting.RESET) {
                   color = baseColor;
                } else if (format.getColor() != null) {
@@ -173,10 +176,10 @@ public final class AtlasTextRenderer {
                   }
                   color = (baseColor & 0xFF000000) | (rgb & 0x00FFFFFF);
                }
-            } else if (character == '\u00a7') {
+            } else if (codePoint == '\u00a7') {
                formattingCode = true;
             } else {
-               this.cursorX += this.atlas.drawGlyph(poses, glyphMesh, character, this.cursorX, this.cursorY, color);
+               this.cursorX += this.atlas.drawGlyph(poses, glyphMesh, codePoint, this.cursorX, this.cursorY, color);
             }
          }
       } finally {
@@ -184,8 +187,8 @@ public final class AtlasTextRenderer {
       }
    }
 
-   public float getCharacterWidth(char character) {
-      return this.atlas.getGlyphWidth(character) * ATLAS_SCALE;
+   public float getCharacterWidth(int codePoint) {
+      return this.atlas.getGlyphWidth(codePoint) * ATLAS_SCALE;
    }
 
    private int drawPass(PoseStack poses, String text, float x, float y, int argb, boolean shadowPass) {
@@ -230,14 +233,15 @@ public final class AtlasTextRenderer {
       }
       float width = 0.0F;
       boolean formattingCode = false;
-      for (int index = 0, length = text.length(); index < length; index++) {
-         char character = text.charAt(index);
+      for (int index = 0, length = text.length(); index < length; ) {
+         int codePoint = text.codePointAt(index);
+         index += Character.charCount(codePoint);
          if (formattingCode) {
             formattingCode = false;
-         } else if (character == '\u00a7') {
+         } else if (codePoint == '\u00a7') {
             formattingCode = true;
          } else {
-            width += this.atlas.getGlyphWidth(character);
+            width += this.atlas.getGlyphWidth(codePoint);
          }
       }
       return (int)(width * ATLAS_SCALE + 1.0F);
