@@ -23,7 +23,10 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
 
 public final class PotionUtils {
-   private static final Map EFFECTS_BY_COLOR;
+   // Several effects share one particle color (e.g. Instant Health and
+   // Saturation), so a color can map to more than one candidate effect. A
+   // single-value map silently dropped every candidate but the last registered.
+   private static final Map<Integer, Set<Holder<MobEffect>>> EFFECTS_BY_COLOR;
    public static final Potion MISSING_POTION;
 
    private PotionUtils() {
@@ -40,9 +43,18 @@ public final class PotionUtils {
       return potionHolder == null ? MISSING_POTION : (Potion)potionHolder.value();
    }
 
-   public static Set getEffectsByParticleColor(LivingEntity entity) {
+   /**
+    * Resolves the potion effects an entity may have from the swirl particles it
+    * emits. Particle colors are the only effect information synced for other
+    * players, so a color shared by several effects yields all of them as
+    * candidates instead of an arbitrary one.
+    *
+    * @param entity living entity to inspect
+    * @return every effect whose color matches a swirl particle, possibly empty
+    */
+   public static Set<Holder<MobEffect>> getEffectsByParticleColor(LivingEntity entity) {
       EntityDataAccessor swirlAccessor = LivingEntityAccessor.cnclient$potion_swirls();
-      HashSet effects = new HashSet();
+      Set<Holder<MobEffect>> effects = new HashSet<>();
       Iterator particles = ((List)entity.getEntityData().get(swirlAccessor)).iterator();
 
       while (particles.hasNext()) {
@@ -52,9 +64,9 @@ public final class PotionUtils {
             float green = colorParticle.getGreen();
             float blue = colorParticle.getBlue();
             int color = ARGB.colorFromFloat(alpha, red, green, blue);
-            Holder effect = (Holder)EFFECTS_BY_COLOR.get(color);
-            if (effect != null) {
-               effects.add(effect);
+            Set<Holder<MobEffect>> matchingEffects = EFFECTS_BY_COLOR.get(color);
+            if (matchingEffects != null) {
+               effects.addAll(matchingEffects);
             }
          }
       }
@@ -63,15 +75,14 @@ public final class PotionUtils {
    }
 
    static {
-      EFFECTS_BY_COLOR = new HashMap();
+      EFFECTS_BY_COLOR = new HashMap<>();
       MISSING_POTION = new Potion("empty");
       BuiltInRegistries.MOB_EFFECT.listElements().forEach(PotionUtils::registerEffectColor);
    }
 
    private static void registerEffectColor(Reference<MobEffect> reference) {
-      Map colorLookup = EFFECTS_BY_COLOR;
-      int effectColor = ((MobEffect)reference.value()).getColor();
+      int effectColor = reference.value().getColor();
       int color = ARGB.color(255, effectColor);
-      colorLookup.put(color, reference);
+      EFFECTS_BY_COLOR.computeIfAbsent(color, unused -> new HashSet<>()).add(reference);
    }
 }
