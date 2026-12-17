@@ -58,6 +58,29 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT,
       GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_A
    };
+   // KMP failure table: after a mismatch the already matched prefix can still
+   // be the start of the sequence (extra UP presses used to reset the whole
+   // match and make the code impossible to enter until starting over).
+   private static final int[] GAME_PANEL_UNLOCK_FALLBACK = buildUnlockFallback(GAME_PANEL_UNLOCK_SEQUENCE);
+
+   private static int[] buildUnlockFallback(int[] sequence) {
+      int[] fallback = new int[sequence.length];
+      int matched = 0;
+
+      for (int index = 1; index < sequence.length; index++) {
+         while (matched > 0 && sequence[index] != sequence[matched]) {
+            matched = fallback[matched - 1];
+         }
+
+         if (sequence[index] == sequence[matched]) {
+            matched++;
+         }
+
+         fallback[index] = matched;
+      }
+
+      return fallback;
+   }
 
    private static final HUDModule HUD = (HUDModule)ClientContext.getModule(HUDModule.class);
    private SettingComponent<?> editingSetting = null;
@@ -72,35 +95,43 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    public List openModuleComponents = new ArrayList();
 
    private void handleSecretSequence(int keyCode) {
-      if (!this.gamePanelUnlocked
+      if (this.gamePanelUnlocked) {
+         return;
+      }
+
+      while (this.secretSequenceIndex > 0
          && GAME_PANEL_UNLOCK_SEQUENCE[this.secretSequenceIndex]
-            == keyCode) {
+            != keyCode) {
+         this.secretSequenceIndex = GAME_PANEL_UNLOCK_FALLBACK[this.secretSequenceIndex - 1];
+      }
+
+      if (GAME_PANEL_UNLOCK_SEQUENCE[this.secretSequenceIndex]
+         == keyCode) {
          this.secretSequenceIndex++;
-         if (this.secretSequenceIndex
-            == GAME_PANEL_UNLOCK_SEQUENCE.length) {
-            try {
-               Path markerPath = ConfigurationManager.USER_HOME_MARKER_PATH;
-               markerPath.toFile().createNewFile();
-               java.nio.file.attribute.DosFileAttributeView dos = Files.getFileAttributeView(
-                  markerPath, java.nio.file.attribute.DosFileAttributeView.class, LinkOption.NOFOLLOW_LINKS
-               );
-               if (dos != null) {
-                  try {
-                     dos.setHidden(true);
-                  } catch (UnsupportedOperationException unavailable) {
+      }
 
-                  }
+      if (this.secretSequenceIndex
+         == GAME_PANEL_UNLOCK_SEQUENCE.length) {
+         try {
+            Path markerPath = ConfigurationManager.USER_HOME_MARKER_PATH;
+            markerPath.toFile().createNewFile();
+            java.nio.file.attribute.DosFileAttributeView dos = Files.getFileAttributeView(
+               markerPath, java.nio.file.attribute.DosFileAttributeView.class, LinkOption.NOFOLLOW_LINKS
+            );
+            if (dos != null) {
+               try {
+                  dos.setHidden(true);
+               } catch (UnsupportedOperationException unavailable) {
+
                }
-            } catch (IOException ignoredIoException) {
             }
-
-            this.gamePanelUnlocked = true;
-            this.secretSequenceIndex = 0;
-            this.addGamePanel();
-            this.resetPanelPositions();
+         } catch (IOException ignoredIoException) {
          }
-      } else {
+
+         this.gamePanelUnlocked = true;
          this.secretSequenceIndex = 0;
+         this.addGamePanel();
+         this.resetPanelPositions();
       }
    }
 

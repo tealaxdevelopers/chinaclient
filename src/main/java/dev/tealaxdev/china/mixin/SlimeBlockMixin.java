@@ -3,6 +3,7 @@ package dev.tealaxdev.china.mixin;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.movement.NoSlowModule;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -22,14 +23,18 @@ public class SlimeBlockMixin {
    private void suppressSlimeStepEffect(
       Level level, BlockPos blockPos, BlockState blockState, Entity entity, CallbackInfo callback
    ) {
-      if (noslow.isToggled() && noslow.slimeSetting.getValue()) {
+      // NoSlow only manages the local player's movement. Cancelling for every
+      // entity also freezes other players, mobs and items on slime blocks
+      // client-side, which desyncs them from the server (same rule as
+      // WebBlockMixin).
+      if (entity == Minecraft.getInstance().player && noslow.isToggled() && noslow.slimeSetting.getValue()) {
          callback.cancel();
       }
    }
 
    @Inject(method = "bounceUp", at = @At("HEAD"), cancellable = true)
    private void suppressSlimeBounce(Entity entity, CallbackInfo callback) {
-      if (noslow.isToggled() && noslow.slimeSetting.getValue() && noslow.noSlimeBounceSetting.getValue()) {
+      if (entity == Minecraft.getInstance().player && noslow.isToggled() && noslow.slimeSetting.getValue() && noslow.noSlimeBounceSetting.getValue()) {
          callback.cancel();
       }
    }

@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.movement.NoSlowModule;
+import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.SweetBerryBushBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -23,7 +24,11 @@ public class SweetBerryBushBlockMixin {
    private boolean allowBerryBushSlowdown(
       Entity entity, BlockState blockState, Vec3 slowdown
    ) {
-      return !noSlowModule.isToggled()
+      // Only skip the stuck effect for the local player: other entities must
+      // keep their client-side movement in sync with the server (same rule as
+      // WebBlockMixin).
+      return entity != Minecraft.getInstance().player
+         || !noSlowModule.isToggled()
          || !noSlowModule.berryBushSetting.getValue();
    }
 
