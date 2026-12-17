@@ -24,7 +24,9 @@ public final class KeyUtils implements ClientAccess {
    }
 
    public static boolean isAltDown() {
-      return isPhysicalKeyDown(GLFW.GLFW_KEY_LEFT_ALT);
+      // Both sides, like isShiftDown()/isControlDown(): a user holding right
+      // alt could not trigger the alt modifier shortcut in the view-model editor.
+      return isPhysicalKeyDown(GLFW.GLFW_KEY_LEFT_ALT) || isPhysicalKeyDown(GLFW.GLFW_KEY_RIGHT_ALT);
    }
 
    private KeyUtils() {
@@ -32,13 +34,13 @@ public final class KeyUtils implements ClientAccess {
 
    static {
       KEY_ALIASES = Map.ofEntries(
-         Map.entry("rshift", 344),
-         Map.entry("rctrl", 345),
+         Map.entry("rshift", GLFW.GLFW_KEY_RIGHT_SHIFT),
+         Map.entry("rctrl", GLFW.GLFW_KEY_RIGHT_CONTROL),
          Map.entry("ralt", GLFW.GLFW_KEY_RIGHT_ALT),
-         Map.entry("shift", 340),
-         Map.entry("alt", 342),
-         Map.entry("ctrl", 341),
-         Map.entry("capslock", 280)
+         Map.entry("shift", GLFW.GLFW_KEY_LEFT_SHIFT),
+         Map.entry("alt", GLFW.GLFW_KEY_LEFT_ALT),
+         Map.entry("ctrl", GLFW.GLFW_KEY_LEFT_CONTROL),
+         Map.entry("capslock", GLFW.GLFW_KEY_CAPS_LOCK)
       );
    }
 
@@ -121,6 +123,11 @@ public final class KeyUtils implements ClientAccess {
    }
 
    public static boolean isPhysicalMouseButtonDown(int button) {
+      // Mirrors the guard in isPhysicalKeyDown(): GLFW rejects negative
+      // buttons, and a hand-edited config can hold "mouse-1".
+      if (button < 0) {
+         return false;
+      }
       Window window = ClientAccess.mc().getWindow();
       long handle = window.handle();
       return GLFW.glfwGetMouseButton(handle, button) == 1;
