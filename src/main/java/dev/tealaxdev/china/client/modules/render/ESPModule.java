@@ -1197,7 +1197,7 @@ public class ESPModule extends Module {
       if (lineMesh != null) {
          RenderType meshRenderType = ClientRenderTypes.worldLinesDepth();
          //#if MC_26_2
-         lineMesh.close();
+         dev.tealaxdev.china.client.render.MeshDrawContext.draw(meshRenderType, lineMesh);
          //#else
          meshRenderType.draw(lineMesh);
          //#endif

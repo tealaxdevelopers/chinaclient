@@ -4,10 +4,22 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
 import com.mojang.blaze3d.vertex.MeshData;
 import net.minecraft.client.renderer.rendertype.RenderType;
+//#if MC_26_2
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
+import com.mojang.blaze3d.vertex.VertexFormatElement;
+import dev.tealaxdev.china.client.ClientAccess;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+import net.minecraft.client.renderer.StagedVertexBuffer;
+//#endif
 
 public final class MeshDrawContext {
    private static final MeshBuffer SHARED_BUFFER = MeshBuffer.create();
    private static RenderType currentRenderType;
+//#if MC_26_2
+   private static StagedVertexBuffer stagedBuffer;
+//#endif
 
    public static RenderType getRenderType() {
       return currentRenderType;
@@ -23,6 +35,99 @@ public final class MeshDrawContext {
 //#endif
    }
 
+//#if MC_26_2
+   /**
+    * Draws {@code mesh} with {@code renderType} right away and releases the mesh.
+    *
+    * <p>26.2 removed {@code RenderType#draw(MeshData)}; the mesh is replayed into
+    * a staged vertex draw and executed against the current projection/model-view
+    * state, which keeps every immediate draw working on that target.
+    *
+    * @param renderType render type whose pipeline/textures should draw
+    * @param mesh built vertex data; closed by this method
+    */
+   public static void draw(RenderType renderType, MeshData mesh) {
+      if (mesh == null) {
+         return;
+      }
+      if (renderType == null) {
+         mesh.close();
+         return;
+      }
+      StagedVertexBuffer staged = staged();
+      try {
+         MeshData.DrawState state = mesh.drawState();
+         StagedVertexBuffer.Draw draw = staged.appendDraw(state.format(), state.primitiveTopology());
+         replay(mesh, state, staged.getVertexBuilder(draw));
+         staged.upload();
+         StagedVertexBuffer.ExecuteInfo executeInfo = staged.getExecuteInfo(draw);
+         if (executeInfo != null) {
+            renderType.prepare().drawFromBuffer(executeInfo);
+         }
+      } catch (RuntimeException failure) {
+         ClientAccess.logger.warn("cnclient: dropped a " + renderType + " mesh that could not be replayed", failure);
+      } finally {
+         mesh.close();
+         staged.endDraw();
+         staged.endFrame();
+      }
+   }
+
+   private static StagedVertexBuffer staged() {
+      if (stagedBuffer == null) {
+         // A private staging buffer keeps the client's immediate draws out of
+         // the vanilla per-frame one: the GUI frame still owns that buffer
+         // between upload() and endDraw() while deferred draws drain.
+         stagedBuffer = new StagedVertexBuffer(() -> "cnclient immediate", 1048576);
+      }
+      return stagedBuffer;
+   }
+
+   /**
+    * Replays the raw vertex data of a mesh into a {@link VertexConsumer} using
+    * the element layout recorded by the buffer builder.
+    */
+   private static void replay(MeshData mesh, MeshData.DrawState state, VertexConsumer out) {
+      VertexFormat format = state.format();
+      int vertexSize = format.getVertexSize();
+      ByteBuffer buffer = mesh.vertexBuffer().duplicate().order(ByteOrder.nativeOrder());
+      int base = buffer.position();
+      for (int vertex = 0; vertex < state.vertexCount(); vertex++) {
+         int vertexOffset = base + vertex * vertexSize;
+         for (VertexFormatElement element : format.getElements()) {
+            int offset = vertexOffset + element.offset();
+            switch (element.name()) {
+               case "Position" -> out.addVertex(
+                  buffer.getFloat(offset),
+                  buffer.getFloat(offset + 4),
+                  buffer.getFloat(offset + 8)
+               );
+               case "Color" -> out.setColor(buffer.getInt(offset));
+               case "UV0" -> out.setUv(
+                  buffer.getFloat(offset),
+                  buffer.getFloat(offset + 4)
+               );
+               case "UV1" -> {
+                  int packed = buffer.getInt(offset);
+                  out.setUv1(packed & 0xFFFF, packed >>> 16);
+               }
+               case "UV2" -> {
+                  int packed = buffer.getInt(offset);
+                  out.setUv2(packed & 0xFFFF, packed >>> 16);
+               }
+               case "Normal" -> out.setNormal(
+                  buffer.get(offset) / 127.0F,
+                  buffer.get(offset + 1) / 127.0F,
+                  buffer.get(offset + 2) / 127.0F
+               );
+               case "LineWidth" -> out.setLineWidth(buffer.getFloat(offset));
+               default -> throw new IllegalStateException("Unknown vertex element " + element.name());
+            }
+         }
+      }
+   }
+
+//#endif
    public static void setRenderType(RenderType renderType) {
       currentRenderType = renderType;
    }

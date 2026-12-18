@@ -116,7 +116,7 @@ public class SkyboxModule extends Module {
       RenderType renderTypeCapture = ClientRenderTypes.entityShader();
       MeshData mesh = buffer.buildOrThrow();
       //#if MC_26_2
-      mesh.close();
+      dev.tealaxdev.china.client.render.MeshDrawContext.draw(renderTypeCapture, mesh);
       //#else
       renderTypeCapture.draw(mesh);
       //#endif

@@ -647,7 +647,7 @@ public class NameTagsModule extends Module {
          MeshData overlayMeshData = this.overlayMesh
             .build();
          //#if MC_26_2
-         overlayMeshData.close();
+         dev.tealaxdev.china.client.render.MeshDrawContext.draw(overlayRenderTypeSnapshot, overlayMeshData);
          //#else
          overlayRenderTypeSnapshot.draw(overlayMeshData);
          //#endif
@@ -1892,7 +1892,7 @@ public class NameTagsModule extends Module {
          MeshData overlayMeshData = this.overlayMesh
             .build();
          //#if MC_26_2
-         overlayMeshData.close();
+         dev.tealaxdev.china.client.render.MeshDrawContext.draw(overlayRenderTypeSnapshot, overlayMeshData);
          //#else
          overlayRenderTypeSnapshot.draw(overlayMeshData);
          //#endif
