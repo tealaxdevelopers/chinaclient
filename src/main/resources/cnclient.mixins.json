@@ -139,7 +139,10 @@
                    "CustomHeadLayerMixin",
                    "ItemInHandLayerMixin",
                    "ItemInHandRendererMixin",
+//#if MC_26_2
+//#else
                    "MultiBufferSourceBufferSourceMixin",
+//#endif
                    "FramerateLimitTrackerMixin",
                    "GuiMixin",
                    "ScreenEffectRendererMixin",
@@ -200,13 +203,19 @@
                    "KeyMappingAccessor",
                    "MerchantScreenAccessor",
                    "NativeImageAccessor",
+//#if MC_26_2
+//#else
                    "OutlineBufferSourceAccessor",
+//#endif
                    "PostChainAccessor",
                    "UserAccessor",
                    "CommandSuggestionsSuggestionsListAccessor",
                    "TextureManagerAccessor",
                    "LevelRendererAccessor",
+//#if MC_26_2
+//#else
                    "BatchableBufferSourceMixin",
+//#endif
                    "LocalPlayerMixin",
                    "MultiPlayerGameModeMixin",
                    "KeyMappingMixin",
