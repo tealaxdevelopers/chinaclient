@@ -56,6 +56,14 @@ public final class AuraAttackCooldown implements ClientAccess {
          List modifierEntries = modifiers.modifiers();
          effectiveSpeed = ItemAttributeUtils.applyModifiers(modifierAttribute, attackSpeed, modifierEntries);
       }
+      if (!(effectiveSpeed > 0.0D)) {
+         // A modifier chain that cancels attack speed would make the cooldown
+         // infinite and Aura would wait forever; fall back to the base speed.
+         effectiveSpeed = attackSpeed;
+      }
+      if (!(effectiveSpeed > 0.0D)) {
+         return 1.0F;
+      }
       double attackPeriod = 1.0D / effectiveSpeed;
       float attackTicks = (float)(attackPeriod * 20.0D);
       float strength = (float)(elapsedTicks / attackTicks);

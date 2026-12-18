@@ -21,9 +21,30 @@ public enum CrystalLethality implements ClientAccess {
    public static CrystalLethality classifyLethality(
       LivingEntity target, double damage
    ) {
-      boolean lethalDamage = damage >= EntityUtils.getHealthWithAbsorption(target);
-      boolean holdingTotem = target.getOffhandItem().is(Items.TOTEM_OF_UNDYING)
-         || target.getMainHandItem().is(Items.TOTEM_OF_UNDYING);
+      return classifyLethality(target, damage, null);
+   }
+
+   /**
+    * Snapshot-aware variant used by the async placement scan.
+    *
+    * @param target Living entity the damage applies to
+    * @param damage Computed explosion damage
+    * @param snapshot Client-thread snapshot, or {@code null} to read live state
+    * @return Lethality classification for the damage
+    */
+   public static CrystalLethality classifyLethality(
+      LivingEntity target, double damage, AutoCrystalScanSnapshot snapshot
+   ) {
+      AutoCrystalScanSnapshot.LivingSample sample = snapshot != null ? snapshot.sampleOf(target) : null;
+      float health = sample != null ? sample.health() : EntityUtils.getHealthWithAbsorption(target);
+      boolean lethalDamage = damage >= health;
+      boolean holdingTotem;
+      if (sample != null) {
+         holdingTotem = sample.holdingTotem();
+      } else {
+         holdingTotem = target.getOffhandItem().is(Items.TOTEM_OF_UNDYING)
+            || target.getMainHandItem().is(Items.TOTEM_OF_UNDYING);
+      }
 
       return lethalDamage ? (holdingTotem ? POP : KILL) : NONE;
    }

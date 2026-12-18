@@ -68,6 +68,19 @@ public final class AutoMineModule extends Module {
    public final AutoMineTargetSelector targetSelector;
    public final AutoMineMiningTracker miningTracker;
    private boolean miningActive;
+   // The providers re-score every tick from volatile inputs (entity positions,
+   // crystal placement, set iteration order), so the best block changes
+   // constantly. The commitment keeps the chosen block as the target while it
+   // is still mineable; every retarget aborts the break SpeedMine is working on.
+   private static final int TARGET_SWITCH_PRIORITY_MARGIN = 50;
+   private static final long TARGET_SWITCH_HOLD_MILLIS = 150L;
+   // Safety valve: a block the server refuses to break would otherwise be
+   // held forever. After this age the selection is re-evaluated from scratch.
+   private static final long TARGET_COMMIT_MAX_MILLIS = 15000L;
+   private final ElapsedTimer targetHoldTimer;
+   private BlockPos committedPrimary;
+   private BlockPos committedSecondary;
+   private int committedPriority;
 
    private float getBreakDelayValue() {
       Setting<Boolean> noDelaySetting = speedMine.noBreakDelaySetting;
@@ -102,6 +115,107 @@ public final class AutoMineModule extends Module {
       }
 
       return this.isMiningActive();
+   }
+
+   /**
+    * Keeps one block as the mining target while it can still be mined.
+    *
+    * <p>Candidate scores are recomputed from scratch every tick and depend on
+    * inputs that change constantly (target movement, crystal and entity
+    * positions, {@link java.util.HashSet} iteration order). Without a
+    * commitment the best candidate flips between equally scored blocks and
+    * every flip calls {@code startDestroyBlock} for another position, which
+    * makes SpeedMine reset the break it was making progress on.
+    *
+    * <p>The commitment is released as soon as the block disappears, leaves the
+    * mining range or can no longer be mined, and it is replaced only when
+    * another provider offers a clearly higher priority after a short hold.
+    *
+    * @param candidates The merged candidates of this tick; overridden with the
+    *     committed target when it is kept.
+    */
+   private void commitTarget(AutoMineCandidates candidates) {
+      if (candidates.isMiningCancellationRequested()) {
+         this.releaseCommittedTarget();
+         return;
+      }
+
+      BlockPos offeredPrimary = candidates.getPrimaryPosition();
+      BlockPos offeredSecondary = candidates.getSecondaryPosition();
+      int offeredPriority = candidates.getPriority();
+
+      if (this.committedPrimary != null && !this.isCommittedTargetMineable(this.committedPrimary)) {
+         this.releaseCommittedTarget();
+      }
+
+      if (this.committedPrimary != null && this.targetHoldTimer.hasElapsed(TARGET_COMMIT_MAX_MILLIS)) {
+         this.releaseCommittedTarget();
+      }
+
+      if (this.committedPrimary == null) {
+         if (offeredPrimary != null && this.isCommittedTargetMineable(offeredPrimary)) {
+            this.committedPrimary = offeredPrimary;
+            this.committedSecondary = offeredSecondary;
+            this.committedPriority = offeredPriority;
+            this.targetHoldTimer.reset();
+         }
+         return;
+      }
+
+      if (offeredPrimary != null && offeredPrimary.equals(this.committedPrimary)) {
+         // Same target: adopt the provider's refreshed helper block.
+         this.committedSecondary = offeredSecondary;
+      } else if (offeredPrimary != null
+         && offeredPriority >= this.committedPriority + TARGET_SWITCH_PRIORITY_MARGIN
+         && this.targetHoldTimer.hasElapsed(TARGET_SWITCH_HOLD_MILLIS)
+         && this.isCommittedTargetMineable(offeredPrimary)) {
+         this.committedPrimary = offeredPrimary;
+         this.committedSecondary = offeredSecondary;
+         this.committedPriority = offeredPriority;
+         this.targetHoldTimer.reset();
+      }
+
+      if (this.committedSecondary != null
+         && (this.committedSecondary.equals(this.committedPrimary)
+            || !this.isCommittedTargetMineable(this.committedSecondary))) {
+         this.committedSecondary = null;
+      }
+
+      candidates.setPriority(this.committedPriority);
+      candidates.setPrimaryPosition(this.committedPrimary);
+      candidates.setSecondaryPosition(this.committedSecondary);
+   }
+
+   private boolean isCommittedTargetMineable(BlockPos position) {
+      if (WorldUtils.isAir(position) || !WorldUtils.canMineBlock(position)) {
+         return false;
+      }
+      if (!speedMine.isInMiningRange(position) || !speedMine.isBlockAllowed(position)) {
+         return false;
+      }
+      if (position.equals(this.miningTracker.getRecentPosition())) {
+         return false;
+      }
+      // SpeedMine already sent the STOP for this block; starting it again while
+      // the block update is in flight just restarts a doomed break.
+      if (position.equals(ClientContext.worldStateManager.getUnconfirmedBreak())) {
+         return false;
+      }
+      return this.selectMiningDirection(position) != null;
+   }
+
+   private void releaseCommittedTarget() {
+      this.committedPrimary = null;
+      this.committedSecondary = null;
+      this.committedPriority = 0;
+      this.targetHoldTimer.clear();
+   }
+
+   @Override
+   public void onDisable() {
+      this.releaseCommittedTarget();
+      this.pendingBreaks.clear();
+      this.setMiningActive(false);
    }
 
 
@@ -206,6 +320,8 @@ public final class AutoMineModule extends Module {
             provider.collectCandidates(candidates);
          }
       }
+
+      this.commitTarget(candidates);
 
       if (this.updateMiningState()) {
          int priority = candidates.getPriority();
@@ -385,6 +501,7 @@ public final class AutoMineModule extends Module {
       );
       this.targetSelector = new AutoMineTargetSelector(this);
       this.miningTracker = new AutoMineMiningTracker();
+      this.targetHoldTimer = new ElapsedTimer();
    }
 
    record ScheduledMiningBreak(

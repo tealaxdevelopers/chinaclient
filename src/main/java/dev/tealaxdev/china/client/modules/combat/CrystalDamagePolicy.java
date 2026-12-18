@@ -27,11 +27,25 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
    }
 
    public double getMinimumDamage(LivingEntity target) {
+      return this.getMinimumDamage(target, null);
+   }
+
+   /**
+    * Minimum damage the policy accepts for a target.
+    *
+    * @param target Living entity evaluated
+    * @param snapshot Client-thread snapshot for the async scan, or {@code null}
+    *        to read live state
+    * @return Minimum accepted damage
+    */
+   public double getMinimumDamage(LivingEntity target, AutoCrystalScanSnapshot snapshot) {
       AutoCrystalModule ac = getAutoCrystal();
       if (ac == null) return 0.0;
+      AutoCrystalScanSnapshot.LivingSample sample = snapshot != null ? snapshot.sampleOf(target) : null;
       if (!ac.obsidianDropNearTarget && !ac.quiverThreatActive) {
-         if (ac.isFacePlaceEnabled()) {
-            float health = EntityUtils.getHealthWithAbsorption(target);
+         boolean facePlaceEnabled = snapshot != null ? snapshot.facePlaceEnabled() : ac.isFacePlaceEnabled();
+         if (facePlaceEnabled) {
+            float health = sample != null ? sample.health() : EntityUtils.getHealthWithAbsorption(target);
 
             Float healthLimit = ac.facePlaceHealthSetting.getValue();
             if (health <= healthLimit) {
@@ -39,7 +53,9 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
             }
 
             if (target instanceof Player player) {
-               float armor = InventoryUtils.getLowestArmorDurabilityPercent(player);
+               float armor = sample != null
+                  ? sample.lowestArmorDurabilityPercent()
+                  : InventoryUtils.getLowestArmorDurabilityPercent(player);
 
                Integer armorLimit = ac.facePlaceArmorThresholdSetting.getValue();
                if (armor <= armorLimit.intValue()) {
@@ -47,8 +63,9 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
                }
             }
 
-            if (target.isUsingItem()) {
-               ItemStack activeStack = target.getUseItem();
+            boolean usingItem = sample != null ? sample.usingItem() : target.isUsingItem();
+            if (usingItem) {
+               ItemStack activeStack = sample != null ? sample.useItem() : target.getUseItem();
                Item shield = Items.SHIELD;
                if (activeStack.is(shield)) {
                   if (ac.facePlaceShieldBreakerSetting.getValue()) {
@@ -58,10 +75,18 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
             }
          }
 
-         BlockState stateSnapshot = ClientAccess.mc().level.getBlockState(target.blockPosition());
-         Block portal = Blocks.NETHER_PORTAL;
-         if (stateSnapshot.is(portal)) {
-            return 0.6;
+         BlockState feetState;
+         if (sample != null) {
+            feetState = sample.feetBlockState();
+         } else {
+            var portalLevel = ClientAccess.mc().level;
+            feetState = portalLevel != null ? portalLevel.getBlockState(target.blockPosition()) : null;
+         }
+         if (feetState != null) {
+            Block portal = Blocks.NETHER_PORTAL;
+            if (feetState.is(portal)) {
+               return 0.6;
+            }
          }
 
          double placeMinimum = (ac.minPlaceDamageSetting.getValue()).floatValue();
@@ -69,10 +94,11 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
          double hitMinimum = (ac.minBreakDamageSetting.getValue()).floatValue();
 
          if (ac.minPlaceDamageSetting.shouldDisplayBoundaryLabel()) {
-            placeMinimum = EntityUtils.getHealthWithAbsorption(target);
+            placeMinimum = sample != null ? sample.health() : EntityUtils.getHealthWithAbsorption(target);
          }
 
-         if (ac.shouldIgnoreMiningBlock()) {
+         boolean miningIgnore = snapshot != null ? snapshot.miningIgnore() : ac.shouldIgnoreMiningBlock();
+         if (miningIgnore) {
             double miningMinimum = ac.alwaysIgnoreMiningSetting.getValue() ? 0.6 : 5.0;
 
             placeMinimum = Math.min(placeMinimum, miningMinimum);
@@ -80,16 +106,29 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
          }
 
          double selectedMinimum = this == HIT ? hitMinimum : placeMinimum;
-         double targetHealth = EntityUtils.getHealthWithAbsorption(target);
+         double targetHealth = sample != null ? sample.health() : EntityUtils.getHealthWithAbsorption(target);
          return Math.min(selectedMinimum, targetHealth);
       } else {
          return 0.1;
       }
    }
+
    public double getMaximumSelfDamage() {
+      return this.getMaximumSelfDamage(null);
+   }
+
+   /**
+    * Maximum self damage the policy accepts.
+    *
+    * @param snapshot Client-thread snapshot for the async scan, or {@code null}
+    *        to read live state
+    * @return Maximum accepted self damage
+    */
+   public double getMaximumSelfDamage(AutoCrystalScanSnapshot snapshot) {
       AutoCrystalModule ac = getAutoCrystal();
       if (ac == null) return 999.0;
-      if (ac.isSelfInvulnerable()) {
+      boolean selfInvulnerable = snapshot != null ? snapshot.selfInvulnerable() : ac.isSelfInvulnerable();
+      if (selfInvulnerable) {
          return 999.0;
       }
 
@@ -106,13 +145,34 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
    public boolean shouldRejectDamage(
       LivingEntity target, double selfDamage, double targetDamage, CrystalLethality lethality
    ) {
+      return this.shouldRejectDamage(target, selfDamage, targetDamage, lethality, null);
+   }
+
+   /**
+    * Damage policy check used by the async placement scan.
+    *
+    * @param target Living entity the placement damages
+    * @param selfDamage Damage the local player would take
+    * @param targetDamage Damage the target would take
+    * @param lethality Lethality classification of the target damage
+    * @param snapshot Client-thread snapshot, or {@code null} to read live state
+    * @return {@code true} when the placement must be rejected
+    */
+   public boolean shouldRejectDamage(
+      LivingEntity target, double selfDamage, double targetDamage, CrystalLethality lethality,
+      AutoCrystalScanSnapshot snapshot
+   ) {
       AutoCrystalModule ac = getAutoCrystal();
       if (ac == null) return false;
       Item totem = Items.TOTEM_OF_UNDYING;
 
-      boolean holdingTotem = ClientAccess.mc().player.isHolding(totem);
+      AutoCrystalScanSnapshot.LivingSample selfSample = snapshot != null ? snapshot.self() : null;
+      boolean holdingTotem = selfSample != null
+         ? selfSample.holdingTotem()
+         : ClientAccess.mc().player.isHolding(totem);
 
-      if (ac.isSelfInvulnerable()) {
+      boolean selfInvulnerable = snapshot != null ? snapshot.selfInvulnerable() : ac.isSelfInvulnerable();
+      if (selfInvulnerable) {
          selfDamage = 0.0;
       }
 
@@ -120,7 +180,8 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
          return false;
       }
 
-      if (selfDamage >= EntityUtils.getPlayerHealthWithAbsorption()) {
+      float selfHealth = selfSample != null ? selfSample.health() : EntityUtils.getPlayerHealthWithAbsorption();
+      if (selfDamage >= selfHealth) {
          if (ac.antiSuicideSetting.getValue()) {
             if (!lethality.isKill() || !holdingTotem) {
                return true;
@@ -147,12 +208,15 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
          }
       }
 
-      if (!(targetDamage >= EntityUtils.getHealthWithAbsorption(target))) {
-         if (!(targetDamage >= this.getMinimumDamage(target))) {
+      float targetHealth = snapshot != null && snapshot.sampleOf(target) != null
+         ? snapshot.sampleOf(target).health()
+         : EntityUtils.getHealthWithAbsorption(target);
+      if (!(targetDamage >= targetHealth)) {
+         if (!(targetDamage >= this.getMinimumDamage(target, snapshot))) {
             return true;
          }
 
-         if (!(selfDamage <= this.getMaximumSelfDamage())) {
+         if (!(selfDamage <= this.getMaximumSelfDamage(snapshot))) {
             return true;
          }
       }
@@ -165,4 +229,3 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
       return this.displayName;
    }
 }
-

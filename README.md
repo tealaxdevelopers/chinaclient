@@ -4,19 +4,19 @@
 
 Join our community! https://discord.gg/rS8XsYKway
 
-A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 1.21.11** and **Minecraft 1.21.8** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
+A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 26.1**, **Minecraft 26.2**, **Minecraft 1.21.11** and **Minecraft 1.21.8** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
 
 ![China Client preview](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 
 ## Supported versions
 
-| | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
-| --- | --- | --- | --- |
-| Client version | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
-| Java | 25 or newer | 21 or newer | 21 or newer |
-| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
-| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
-| Environment | Client only | Client only | Client only |
+| | Minecraft 26.1.2 | Minecraft 26.1 | Minecraft 26.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
+| --- | --- | --- | --- | --- | --- |
+| Client version | `2.4.5` | `2.4.5-26.1` | `2.4.5-26.2` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
+| Java | 25 or newer | 25 or newer | 25 or newer | 21 or newer | 21 or newer |
+| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** | **0.18.6** | **0.18.6** |
+| Fabric API | `0.155.3+26.1.2` | `0.155.3+26.1.2` | `0.161.2+26.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
+| Environment | Client only | Client only | Client only | Client only | Client only |
 
 > **Note:** Minecraft 1.21.11 support is still under active development. For the best experience, we recommend using **Minecraft 26.1.2**.
 >
@@ -37,8 +37,8 @@ The Click GUI is bound to **Right Shift** by default. Change it in the client's 
 
 ## Requirements
 
-1. **Minecraft Java Edition** — 26.1.2, 1.21.11 or 1.21.8.
-2. **Java** — 25+ for 26.1.2, 21+ for 1.21.11 and 1.21.8.
+1. **Minecraft Java Edition** — 26.1.2, 26.1, 26.2, 1.21.11 or 1.21.8.
+2. **Java** — 25+ for 26.1.2, 26.1 and 26.2, 21+ for 1.21.11 and 1.21.8.
 3. **Fabric Loader 0.18.6 or newer** — all versions use the same 0.18.x line.
 4. **Fabric API** — the matching version from the table above.
 
@@ -57,6 +57,8 @@ Optional integrations suggested by the mod: Baritone, Baritone-Meteor, ViaFabric
 | Minecraft | JAR |
 | --- | --- |
 | 26.1.2 | `cnclient-fabric-2.4.5.jar` |
+| 26.1 | `cnclient-fabric-2.4.5-26.1.jar` |
+| 26.2 | `cnclient-fabric-2.4.5-26.2.jar` |
 | 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
 | 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` |
 
@@ -126,7 +128,7 @@ When a module is added or fixed, the implementation is checked against open-sour
 
 ### Which Minecraft versions are supported?
 
-26.1.2 (primary), 1.21.11, 1.21.8 and 1.21.5 (early development port - see the note above).
+26.1.2 (primary), 26.1, 26.2, 1.21.11, 1.21.8 and 1.21.5 (early development port - see the note above).
 
 ### Where are my settings stored?
 

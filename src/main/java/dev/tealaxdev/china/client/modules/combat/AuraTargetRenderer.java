@@ -38,7 +38,11 @@ final class AuraTargetRenderer implements ClientAccess {
          FloatAnimation animation = this.fadeAnimation;
          animation.setTarget(0.0F, 250L);
       } else {
-         if (target instanceof LivingEntity livingTarget && livingTarget.hurtDuration == livingTarget.hurtTime) {
+         // hurtTime == hurtDuration on the first hurt tick - but also for an
+         // entity that was never hurt (both are 0), so require hurtTime > 0.
+         if (target instanceof LivingEntity livingTarget
+            && livingTarget.hurtTime > 0
+            && livingTarget.hurtTime == livingTarget.hurtDuration) {
             FloatAnimation animation = this.fadeAnimation;
             animation.setValue(1.0F);
          } else {

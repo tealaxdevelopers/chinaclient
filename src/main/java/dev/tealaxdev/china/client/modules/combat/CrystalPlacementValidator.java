@@ -23,6 +23,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 public final class CrystalPlacementValidator implements ClientAccess {
    private boolean requireUpperAir;
    private boolean checkEntityCollisions = true;
@@ -41,11 +42,27 @@ public final class CrystalPlacementValidator implements ClientAccess {
 //#endif
    private int predictionTicks;
    private float ignoredCrystalRangeSquared;
+   private AutoCrystalScanSnapshot snapshot;
    public CrystalPlacementValidator() {
       this.ignoredCrystalRangeSquared = 16.0F;
    }
 
+   /**
+    * Switches the validator to read snapshot data instead of the live level.
+    * Used by the async AutoCrystal scan.
+    *
+    * @param snapshot Client-thread snapshot, or {@code null} for live reads
+    * @return This validator
+    */
+   public CrystalPlacementValidator withSnapshot(AutoCrystalScanSnapshot snapshot) {
+      this.snapshot = snapshot;
+      return this;
+   }
+
    public boolean canPlace(BlockPos base) {
+      if (this.snapshot != null) {
+         return this.canPlaceWithSnapshot(base);
+      }
 //#if MC_1_21_11
       ClientLevel level = ClientAccess.mc().level;
       if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {
@@ -218,6 +235,173 @@ public final class CrystalPlacementValidator implements ClientAccess {
 
             if (entity instanceof ItemEntity && this.ignoreYoungItems) {
                int itemAge = entity.tickCount;
+               if (itemAge < 3) {
+                  continue;
+               }
+            }
+         }
+
+         if (entityBounds.intersects(collisionBox)) {
+            collisionCount++;
+            break;
+         }
+      }
+
+      return !(this.checkEntityCollisions && collisionCount != 0);
+   }
+
+   /**
+    * Snapshot variant of {@link #canPlace(BlockPos)}: every level, entity,
+    * world-state and movement-prediction read is served from the snapshot.
+    */
+   private boolean canPlaceWithSnapshot(BlockPos base) {
+      AutoCrystalScanSnapshot snapshot = this.snapshot;
+      if (!snapshot.isLoaded(base) || !snapshot.isLoaded(base.above())) {
+         return false;
+      }
+      if (!this.ignoreBaseBlock) {
+//#if MC_1_21_11
+         if (!snapshot.hasCrystalBase(base, false)) {
+//#else
+         if (!snapshot.hasCrystalBase(base, this.useServerBlocks)) {
+//#endif
+            return false;
+         }
+      }
+
+      BlockPos crystalSpace = base.offset(0, 1, 0);
+
+//#if MC_1_21_11
+      BlockState spaceState = snapshot.getBlockState(crystalSpace);
+//#else
+      BlockState spaceState = this.useServerBlocks
+         ? snapshot.getServerBlockState(crystalSpace)
+         : snapshot.getBlockState(crystalSpace);
+//#endif
+      Block spaceBlock = spaceState.getBlock();
+      boolean clearSpace;
+//#if MC_1_21_11
+      if (spaceBlock instanceof AirBlock) {
+         clearSpace = true;
+      } else {
+         clearSpace = crystalSpace.equals(snapshot.unconfirmedBreak());
+      }
+//#else
+      if (this.useServerBlocks) {
+         clearSpace = snapshot.isServerAir(crystalSpace)
+            || (crystalSpace.equals(snapshot.unconfirmedBreak())
+                && spaceBlock != Blocks.BEDROCK
+                && spaceBlock != Blocks.OBSIDIAN);
+      } else {
+         clearSpace = spaceBlock instanceof AirBlock;
+      }
+//#endif
+
+      FluidState fluid = spaceState.getFluidState();
+      if (!fluid.isEmpty()) {
+         clearSpace = false;
+      }
+
+      if (this.allowFire) {
+         if (!clearSpace && spaceBlock != Blocks.FIRE) {
+            return false;
+         }
+      } else if (!clearSpace) {
+         return false;
+      }
+
+      if (this.requireUpperAir) {
+         BlockPos upperSpace = base.offset(0, 2, 0);
+//#if MC_1_21_11
+         if (!(snapshot.getBlockState(upperSpace).getBlock() instanceof AirBlock)) {
+//#else
+         boolean upperClear = this.useServerBlocks
+            ? snapshot.isServerAir(upperSpace)
+            : snapshot.getBlockState(upperSpace).getBlock() instanceof AirBlock;
+         if (!upperClear) {
+//#endif
+            return false;
+         }
+      }
+
+      AABB spaceBounds = new AABB(crystalSpace);
+      int spaceY = crystalSpace.getY();
+      double hitboxHeight;
+//#if MC_1_21_11
+      if (this.lowerHitbox) {
+//#else
+      if (this.lowerHitbox || this.exactServerHitbox) {
+//#endif
+         hitboxHeight = 0.9D;
+      } else {
+         hitboxHeight = 2.0D;
+      }
+
+      double top = spaceY + hitboxHeight;
+      AABB collisionBox = spaceBounds.setMaxY(top);
+      int collisionCount = 0;
+      Vec3 eyePosition = snapshot.eyePosition();
+
+      for (AutoCrystalScanSnapshot.EntitySample entitySample : snapshot.entities()) {
+         if (entitySample.removed() || !entitySample.alive()) {
+            continue;
+         }
+
+         if (this.ignoreSelf && entitySample.localPlayer()) {
+            continue;
+         }
+
+         AABB entityBounds = entitySample.rawBounds();
+         boolean otherPlayer = entitySample.player() && !entitySample.localPlayer();
+//#if MC_1_21_11
+         if (otherPlayer) {
+//#else
+         if (this.ignorePlayers && otherPlayer) {
+            continue;
+         }
+         if (this.exactServerHitbox) {
+            if (entitySample.experienceOrb()) {
+               continue;
+            }
+            if (entitySample.endCrystal() && !this.blockNearbyCrystals) {
+               if (eyePosition.distanceToSqr(entitySample.position()) <= this.ignoredCrystalRangeSquared) {
+                  continue;
+               }
+            }
+            if (entitySample.itemEntity() && this.ignoreYoungItems && entitySample.tickCount() < 3) {
+               continue;
+            }
+         } else if (otherPlayer) {
+//#endif
+            entityBounds = entitySample.interpolationBounds();
+            if (this.expandMovingPlayers) {
+               if (!entitySample.nextToWall()) {
+                  entityBounds = entityBounds.inflate(0.01D, 0.0, 0.01D);
+               }
+            }
+
+            AABB[] predictedBounds = entitySample.predictedBounds();
+            for (int predictionTick = 1; predictionTick <= this.predictionTicks; predictionTick++) {
+               AABB predictedBox = predictedBounds.length == 0
+                  ? entitySample.rawBounds()
+                  : predictedBounds[Math.min(predictionTick, predictedBounds.length) - 1];
+               double currentTop = entityBounds.maxY;
+               AABB predictedTop = predictedBox.setMaxY(currentTop);
+               double currentBottom = entityBounds.minY;
+               AABB predictedBoundsBox = predictedTop.setMinY(currentBottom);
+               if (predictedBoundsBox.intersects(collisionBox)) {
+                  collisionCount++;
+               }
+            }
+         } else {
+            if (entitySample.endCrystal() && !this.blockNearbyCrystals) {
+               if (eyePosition.distanceToSqr(entitySample.position()) <= this.ignoredCrystalRangeSquared) {
+                  continue;
+               }
+            }
+
+            if (entitySample.itemEntity() && this.ignoreYoungItems) {
+               int itemAge = entitySample.tickCount();
                if (itemAge < 3) {
                   continue;
                }

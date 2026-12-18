@@ -6,7 +6,10 @@ import dev.tealaxdev.china.client.utils.inventory.AutoMineProviderBase;
 import dev.tealaxdev.china.client.utils.inventory.AutoMineCandidates;
 import dev.tealaxdev.china.client.settings.Setting;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.Iterator;
+import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -22,10 +25,19 @@ public final class AutoMineEnderChestProvider extends AutoMineProviderBase {
    public void collectCandidates(AutoMineCandidates candidates) {
       BlockPos selectedPosition = null;
 
-      Iterator<BlockEntity> blockEntities = ClientContext.worldStateManager.getBlockEntities().iterator();
+      // The block entity list is rebuilt from the level's chunk storage, whose
+      // iteration order changes as chunks load and unload. Sort a snapshot so
+      // the chosen chest does not flip between ticks with the same contents.
+      List<BlockEntity> blockEntities = new ArrayList<>(ClientContext.worldStateManager.getBlockEntities());
+      blockEntities.sort(Comparator
+         .comparingInt((BlockEntity blockEntity) -> blockEntity.getBlockPos().getX())
+         .thenComparingInt(blockEntity -> blockEntity.getBlockPos().getY())
+         .thenComparingInt(blockEntity -> blockEntity.getBlockPos().getZ()));
 
-      while (blockEntities.hasNext()) {
-         BlockEntity blockEntity = blockEntities.next();
+      Iterator<BlockEntity> blockEntityIterator = blockEntities.iterator();
+
+      while (blockEntityIterator.hasNext()) {
+         BlockEntity blockEntity = blockEntityIterator.next();
 
          Vec3 eyeSnapshot = ClientAccess.mc().player.getEyePosition();
 

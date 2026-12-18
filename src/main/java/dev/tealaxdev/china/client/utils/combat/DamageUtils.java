@@ -8,6 +8,7 @@ import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
+import dev.tealaxdev.china.client.modules.combat.AutoCrystalScanSnapshot;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -18,6 +19,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageSources;
@@ -30,10 +32,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlocksAttacks;
 import net.minecraft.world.item.enchantment.Enchantments;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 
 public final class DamageUtils implements ClientAccess {
    private static AutoCrystalModule autoCrystal;
@@ -92,6 +96,79 @@ public final class DamageUtils implements ClientAccess {
             return 0.0F;
          }
       }
+      if (!isWithinExplosionRange(bounds, explosionPosition, power)) {
+         return 0.0F;
+      }
+      float exposure = getExposure(explosionPosition, target, bounds, ignoredPositions, solidPosition, ignoreLowResistance);
+      return finishExplosionDamage(target, bounds, explosionPosition, power, exposure, null);
+   }
+
+   /**
+    * Snapshot variant of
+    * {@link #getExplosionDamage(Vec3, LivingEntity, AABB, double, boolean, Collection, BlockPos)}.
+    * Every level, entity and player read is served from the snapshot.
+    *
+    * @param blockView Snapshot block view used by the exposure ray
+    * @param damageSources Captured damage source registry
+    * @param difficulty Captured level difficulty
+    * @param sample Captured target data
+    * @param explosionPosition Center of the explosion
+    * @param power Explosion power
+    * @param ignoreLowResistance Whether low-resistance blocks are transparent
+    * @param ignoredPositions Blocks treated as transparent
+    * @param solidPosition Block treated as solid
+    * @return Damage the target would take
+    */
+   public static float getExplosionDamage(
+      BlockGetter blockView, DamageSources damageSources, Difficulty difficulty,
+      AutoCrystalScanSnapshot.LivingSample sample, Vec3 explosionPosition,
+      double power, boolean ignoreLowResistance, Collection ignoredPositions, BlockPos solidPosition
+   ) {
+      if (explosionPosition == null || sample == null || sample.bounds() == null) return 0.0F;
+      if (sample.localPlayer() && sample.creative()) {
+         return 0.0F;
+      }
+      AABB bounds = sample.bounds();
+      if (!isWithinExplosionRange(bounds, explosionPosition, power)) {
+         return 0.0F;
+      }
+      float exposure = getExposure(blockView, explosionPosition, bounds, ignoredPositions, solidPosition, ignoreLowResistance);
+      return finishExplosionDamage(sample.entity(), bounds, explosionPosition, power, exposure,
+         new SnapshotReduction(blockView, damageSources, difficulty, sample));
+   }
+
+   /**
+    * Distance gate shared by the live and snapshot damage paths.
+    *
+    * @param bounds Target bounding box
+    * @param explosionPosition Center of the explosion
+    * @param power Explosion power
+    * @return Whether the explosion can reach the target at all
+    */
+   private static boolean isWithinExplosionRange(AABB bounds, Vec3 explosionPosition, double power) {
+      Vec3 bottomCenter = new Vec3(
+         Mth.lerp(MathConstants.ONE_HALF, bounds.minX, bounds.maxX),
+         bounds.minY,
+         Mth.lerp(MathConstants.ONE_HALF, bounds.minZ, bounds.maxZ)
+      );
+      double diameter = power * 2.0D;
+      double normalizedDistance = bottomCenter.distanceTo(explosionPosition) / diameter;
+      return normalizedDistance <= 1.0D;
+   }
+
+   /** Captured reduction inputs for the snapshot damage path. */
+   private record SnapshotReduction(
+      BlockGetter blockView,
+      DamageSources damageSources,
+      Difficulty difficulty,
+      AutoCrystalScanSnapshot.LivingSample sample
+   ) {
+   }
+
+   private static float finishExplosionDamage(
+      LivingEntity target, AABB bounds, Vec3 explosionPosition, double power, float exposure,
+      SnapshotReduction reduction
+   ) {
       Vec3 bottomCenter = new Vec3(
          Mth.lerp(MathConstants.ONE_HALF, bounds.minX, bounds.maxX),
          bounds.minY,
@@ -102,8 +179,6 @@ public final class DamageUtils implements ClientAccess {
       if (normalizedDistance > 1.0D) {
          return 0.0F;
       }
-
-      float exposure = getExposure(explosionPosition, target, bounds, ignoredPositions, solidPosition, ignoreLowResistance);
       double impact = (1.0D - normalizedDistance) * exposure;
       double quadraticImpact = impact * impact + impact;
       double scaledImpact = quadraticImpact / 2.0D;
@@ -112,11 +187,17 @@ public final class DamageUtils implements ClientAccess {
       // (Explosion.hurtEntities); keeping the fraction shifted every threshold
       // comparison by up to one damage point.
       float damage = (float)(int)(rawDamage + 1.0D);
-      damage = scaleForDifficulty(damage);
-
-      damage = applyDamageReduction(target, damage);
-      damage = resolveBlockingDamage(target, explosionPosition, damage);
-      return Math.max(damage, 0.0F);
+      float reduced;
+      if (reduction != null) {
+         reduced = scaleForDifficulty(reduction.difficulty(), damage);
+         reduced = applyDamageReduction(reduction.sample(), reduced, reduction.damageSources());
+         reduced = resolveBlockingDamage(reduction.sample(), explosionPosition, reduced, reduction.damageSources());
+      } else {
+         reduced = scaleForDifficulty(damage);
+         reduced = applyDamageReduction(target, reduced);
+         reduced = resolveBlockingDamage(target, explosionPosition, reduced);
+      }
+      return Math.max(reduced, 0.0F);
    }
 
    public static float getExposure(
@@ -131,6 +212,37 @@ public final class DamageUtils implements ClientAccess {
    public static float getExposure(
       Vec3 explosionPosition, Entity target, AABB bounds, Collection ignoredPositions, BlockPos solidPosition, boolean ignoreLowResistance
    ) {
+      if (target == null) return 0.0F;
+      return getExposure(
+         ClientAccess.mc().level, explosionPosition, bounds, ignoredPositions, solidPosition,
+         ignoreLowResistance, CollisionContext.of(target)
+      );
+   }
+
+   /**
+    * Snapshot variant of
+    * {@link #getExposure(Vec3, Entity, AABB, Collection, BlockPos, boolean)}.
+    *
+    * @param blockView Snapshot block view
+    * @param explosionPosition Center of the explosion
+    * @param bounds Target bounding box
+    * @param ignoredPositions Blocks treated as transparent
+    * @param solidPosition Block treated as solid
+    * @param ignoreLowResistance Whether low-resistance blocks are transparent
+    * @return Fraction of visible sample points
+    */
+   public static float getExposure(
+      BlockGetter blockView, Vec3 explosionPosition, AABB bounds, Collection ignoredPositions, BlockPos solidPosition, boolean ignoreLowResistance
+   ) {
+      return getExposure(
+         blockView, explosionPosition, bounds, ignoredPositions, solidPosition,
+         ignoreLowResistance, CollisionContext.empty()
+      );
+   }
+
+   private static float getExposure(
+      BlockGetter blockView, Vec3 explosionPosition, AABB bounds, Collection ignoredPositions, BlockPos solidPosition, boolean ignoreLowResistance, CollisionContext collisionContext
+   ) {
       Vec3 samplePosition = new Vec3(0.0, 0.0, 0.0);
       double stepX = 1.0D / ((bounds.maxX - bounds.minX) * 2.0D + 1.0D);
       double stepY = 1.0D / ((bounds.maxY - bounds.minY) * 2.0D + 1.0D);
@@ -142,7 +254,7 @@ public final class DamageUtils implements ClientAccess {
       }
       BlockRaycastContext.Builder builder = new BlockRaycastContext.Builder(samplePosition, explosionPosition);
 
-      builder.withEntity(target);
+      builder.withCollisionContext(collisionContext);
       BlockRaycastClassifier[] classifierArray = new BlockRaycastClassifier[3];
       classifierArray[0] = BlockRaycastClassifier.ignorePositions(ignoredPositions);
 
@@ -170,7 +282,7 @@ public final class DamageUtils implements ClientAccess {
                double shiftedZ = sampleZ + offsetZ;
                Vec3Utils.setComponents(samplePosition, offsetSampleX, sampleY, shiftedZ);
 
-               if (RaycastUtils.raycast(context).getType() == Type.MISS) {
+               if (RaycastUtils.raycast(blockView, context).getType() == Type.MISS) {
                   visibleSamples++;
                }
                totalSamples++;
@@ -281,12 +393,83 @@ public final class DamageUtils implements ClientAccess {
    public static float scaleForDifficulty(float damage) {
       var level = ClientAccess.mc().level;
       if (level == null) return damage;
-      return switch (level.getDifficulty()) {
+      return scaleForDifficulty(level.getDifficulty(), damage);
+   }
+
+   private static float scaleForDifficulty(Difficulty difficulty, float damage) {
+      return switch (difficulty) {
          case PEACEFUL -> 0.0F;
          case EASY -> Math.min(damage / 2.0F + 1.0F, damage);
          case HARD -> damage * 1.5F;
          default -> damage;
       };
+   }
+
+   private static float applyDamageReduction(
+      AutoCrystalScanSnapshot.LivingSample sample, float damage, DamageSources damageSources
+   ) {
+      AutoCrystalModule crystalModule = getAutoCrystal();
+
+      boolean assumeBestArmor;
+      if (crystalModule != null && crystalModule.isToggled()) {
+         assumeBestArmor = crystalModule.assumeBestArmorSetting.getValue();
+      } else {
+         assumeBestArmor = false;
+      }
+
+      DamageSource damageSource = damageSources.explosion((Explosion)null);
+
+      damage = CombatRules.getDamageAfterAbsorb(
+         sample.entity(), damage, damageSource, sample.armorValue(), sample.armorToughness()
+      );
+      if (sample.hasResistance() || assumeBestArmor) {
+         float resistanceAmplifier = sample.resistanceAmplifier();
+         if (assumeBestArmor) {
+            resistanceAmplifier = Math.max(resistanceAmplifier, 1.0F);
+         }
+         float resistanceLevel = resistanceAmplifier + 1.0F;
+         float resistanceNumerator = damage * (25.0F - resistanceLevel * 5.0F);
+         damage = resistanceNumerator / 25.0F;
+      }
+
+      int protectionScore = sample.protectionScore();
+      if (assumeBestArmor) {
+         protectionScore = 20;
+      }
+      if (protectionScore > 20) {
+         protectionScore = 20;
+      }
+      float protectionAsFloat = protectionScore;
+      damage *= 1.0F - protectionAsFloat / 25.0F;
+      return damage < 0.0F ? 0.0F : damage;
+   }
+
+   private static float resolveBlockingDamage(
+      AutoCrystalScanSnapshot.LivingSample sample, Vec3 explosionPosition, float damage,
+      DamageSources damageSources
+   ) {
+      if (!sample.usingItem()) {
+         return damage;
+      }
+
+      ItemStack usedItem = sample.useItem();
+      var blockingType = DataComponents.BLOCKS_ATTACKS;
+
+      BlocksAttacks blocksAttacks = (BlocksAttacks)usedItem.get(blockingType);
+      if (blocksAttacks == null) {
+         return damage;
+      }
+
+      DamageSource damageSource = damageSources.explosion((Explosion)null);
+      Vec3 viewVector = sample.viewVector();
+
+      Vec3 attackDirection = explosionPosition.subtract(sample.position());
+      Vec3 horizontalDirection = new Vec3(attackDirection.x, 0.0, attackDirection.z);
+      attackDirection = horizontalDirection.normalize();
+      double dot = attackDirection.dot(viewVector);
+      double angle = Math.acos(Mth.clamp(dot, -1.0D, 1.0D));
+
+      return blocksAttacks.resolveBlockedDamage(damageSource, damage, angle);
    }
 
    public static int getDurabilityPercent(ItemStack stack) {

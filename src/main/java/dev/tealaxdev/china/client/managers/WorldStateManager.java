@@ -1139,6 +1139,68 @@ public final class WorldStateManager implements ClientAccess {
       }
    }
 
+   /**
+    * Immutable copy of the placement bookkeeping, for off-thread scans that
+    * must not observe these maps while the client thread mutates them.
+    */
+   public record PlacementView(
+      Set<BlockPos> activeGlassUpdates,
+      Set<BlockPos> rollbackPositions,
+      Set<BlockPos> currentTickPlacements,
+      BlockPos unconfirmedBreak
+   ) {
+   }
+
+//#if MC_1_21_11
+//#else
+   /**
+    * Immutable copy of the server-side block bookkeeping, for off-thread scans.
+    */
+   public record ServerBlockView(
+      Map<BlockPos, BlockState> ghostBlocks,
+      Map<BlockPos, PendingPlacement> pendingPlacements,
+      Map<BlockPos, Long> serverAirPositions
+   ) {
+   }
+//#endif
+
+   public PlacementView snapshotPlacementView() {
+      Set<BlockPos> activeGlassUpdates = new HashSet<>();
+      for (Entry<BlockPos, GlassUpdateWindow> entry : this.glassUpdateWindows.entrySet()) {
+         if (entry.getValue().isActive()) {
+            activeGlassUpdates.add(entry.getKey());
+         }
+      }
+      Set<BlockPos> rollbackPositions;
+      synchronized (this.rollbackBlocks) {
+         rollbackPositions = new HashSet<>(this.rollbackBlocks.keySet());
+      }
+      Set<BlockPos> currentTickPlacements;
+      synchronized (this.currentTickPlacements) {
+         currentTickPlacements = new HashSet<>(this.currentTickPlacements);
+      }
+      return new PlacementView(activeGlassUpdates, rollbackPositions, currentTickPlacements, this.unconfirmedBreak);
+   }
+
+//#if MC_1_21_11
+//#else
+   public ServerBlockView snapshotServerBlockView() {
+      Map<BlockPos, BlockState> ghostBlocks;
+      synchronized (this.ghostBlocks) {
+         ghostBlocks = new HashMap<>(this.ghostBlocks);
+      }
+      Map<BlockPos, PendingPlacement> pendingPlacements;
+      synchronized (this.pendingPlacements) {
+         pendingPlacements = new HashMap<>(this.pendingPlacements);
+      }
+      Map<BlockPos, Long> serverAirPositions;
+      synchronized (this.serverAirPositions) {
+         serverAirPositions = new HashMap<>(this.serverAirPositions);
+      }
+      return new ServerBlockView(ghostBlocks, pendingPlacements, serverAirPositions);
+   }
+//#endif
+
 //#if MC_1_21_11
 //#else
    private record GhostPlacement(long createdAtMillis, Block block) {

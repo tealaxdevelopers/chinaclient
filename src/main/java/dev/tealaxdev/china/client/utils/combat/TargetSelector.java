@@ -82,7 +82,7 @@ public final class TargetSelector implements ClientAccess {
     * @return true if the entity would be considered for selection
     */
    public boolean isEligible(Entity candidate) {
-      if (candidate == null || candidate instanceof ExperienceOrb) {
+      if (candidate == null || candidate.isRemoved() || candidate instanceof ExperienceOrb) {
          return false;
       }
 

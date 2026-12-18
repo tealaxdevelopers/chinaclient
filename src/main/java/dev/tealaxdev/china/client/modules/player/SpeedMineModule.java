@@ -401,13 +401,39 @@ public class SpeedMineModule extends Module {
       BlockPos miningPosition = this.miningPos;
       BlockState miningBlockState = ClientAccess.mc().level.getBlockState(miningPosition);
 
-      float tickRateScale = ClientContext.serverStateManager.getTickRateScale();
+      float progressScale = this.getProgressScale();
       Inventory inventory = ClientAccess.mc().player.getInventory();
 
       int toolSlot = this.getMiningToolSlot();
       ItemStack tool = inventory.getItem(toolSlot);
       boolean onGround = ClientAccess.mc().player.onGround();
-      return WorldUtils.getBreakProgress(tool, miningBlockState, onGround) * tickRateScale;
+      return WorldUtils.getBreakProgress(tool, miningBlockState, onGround) * progressScale;
+   }
+
+   /**
+    * Progress one client tick adds on top of the current estimate: the server
+    * tick rate (only when TPSSync is on) divided by the timer multiplier,
+    * because extra player ticks only simulate one server tick each. Shared by
+    * the mining accumulator and the per-tick estimate other modules predict
+    * with so both always agree.
+    *
+    * @return Positive scale factor for per-tick break progress
+    */
+   private float getProgressScale() {
+      float tickRateScale = 1.0F;
+      if (this.tpsSyncSetting.getValue()) {
+         tickRateScale = ClientContext.serverStateManager.getTickRateScale();
+         if (tickRateScale <= 0.0F) {
+            tickRateScale = 1.0F;
+         }
+      }
+
+      TickRateController tickRateController = ClientContext.tickRateController;
+      float timerMultiplier = tickRateController.getMultiplier();
+      if (timerMultiplier <= 0.0F) {
+         timerMultiplier = 1.0F;
+      }
+      return tickRateScale / timerMultiplier;
    }
 
    private boolean restartForRebreak() {
@@ -538,6 +564,11 @@ public class SpeedMineModule extends Module {
       reset(this);
       this.clearExtraBreakTarget();
       this.lastMiningPos = null;
+      // Swap bookkeeping belongs to one mining session: a stale previous slot
+      // would be "restored" after the next break even though the player has
+      // since changed the hotbar.
+      this.previousSelectedSlot = -1;
+      this.crystalAttackPending = false;
       swapPending.set(false);
       // The scheduled task that clears this flag is dropped on disconnect.
       restartPending.set(false);
@@ -554,6 +585,8 @@ public class SpeedMineModule extends Module {
       this.clearExtraBreakTarget();
       this.pendingBreakPositions.clear();
       this.renderQueue.clear();
+      this.previousSelectedSlot = -1;
+      this.crystalAttackPending = false;
       swapPending.set(false);
       restartPending.set(false);
       this.waitingForRebreak = false;
@@ -566,22 +599,7 @@ public class SpeedMineModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
-      Boolean tpsSyncEnabled = this.tpsSyncSetting.getValue();
-      float tickScale;
-      if (tpsSyncEnabled) {
-         tickScale = ClientContext.serverStateManager.getTickRateScale();
-         if (tickScale <= 0.0F) {
-            tickScale = 1.0F;
-         }
-      } else {
-         tickScale = 1.0F;
-      }
-
-      float progressScale = tickScale;
-
-      float multiplier = 1.0F;
-      TickRateController tickRateController = ClientContext.tickRateController;
-      progressScale *= multiplier / tickRateController.getMultiplier();
+      float progressScale = this.getProgressScale();
 
       this.getExtraBreakTracker().pruneExpired();
 
@@ -844,9 +862,15 @@ public class SpeedMineModule extends Module {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundRespawnPacket) {
-         reset(this);
-         this.lastMiningPos = null;
-         this.clearExtraBreakTarget();
+         // PacketEvent.Receive is posted on the Netty thread. reset() sends a
+         // packet and mutates MultiPlayerGameMode fields, the timers and the
+         // target state, all of which belong to the client thread; defer it
+         // like Blocker's block-update handling does.
+         ClientAccess.mc().execute(() -> {
+            reset(this);
+            this.lastMiningPos = null;
+            this.clearExtraBreakTarget();
+         });
       }
 
       this.rebreakTracker.handleBlockUpdates(event);
@@ -1172,7 +1196,9 @@ public class SpeedMineModule extends Module {
 
                if (instantBreak.canInstantBreak() && toolSlot != -1) {
                   if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT) {
-                     if (this.alternativeSetting.getValue()) {
+                     // Mirror the swap-in above: it only ran when the alternative
+                     // swap is allowed, so the swap-back must use the same test.
+                     if (this.isAlternativeAllowed()) {
                         InventoryUtils.swapIntoSelectedSlot(toolSlot);
                      } else if (selectedSlot != toolSlot) {
                         InventoryUtils.selectHotbarSlotForPlacement(selectedSlot);

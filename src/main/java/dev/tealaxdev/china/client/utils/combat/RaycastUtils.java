@@ -34,13 +34,24 @@ public final class RaycastUtils implements ClientAccess {
    }
 
    public static BlockHitResult raycast(BlockRaycastContext context) {
+      return raycast(ClientAccess.mc().level, context);
+   }
+
+   /**
+    * Raycasts against an explicit block view instead of the live level.
+    *
+    * @param blockView Block source, typically a copied snapshot
+    * @param context Ray parameters
+    * @return Hit result in the same shape the live raycast produces
+    */
+   public static BlockHitResult raycast(BlockGetter blockView, BlockRaycastContext context) {
       Vec3 start = context.getStart();
       Vec3 end = context.getEnd();
-      if (ClientAccess.mc().level == null) {
+      if (blockView == null) {
          return BlockHitResult.miss(start, Direction.UP, BlockPos.containing(end));
       }
       BiFunction<BlockRaycastContext, BlockPos, BlockHitResult> clipBlock = (blockContext, blockPos) -> {
-         BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
+         BlockState state = blockView.getBlockState(blockPos);
          BlockRaycastClassifier classifier = blockContext.getClassifier();
 
          BlockRaycastOverride override = classifier.test(blockPos, state);
@@ -54,12 +65,10 @@ public final class RaycastUtils implements ClientAccess {
             state = bedrock.defaultBlockState();
          }
 
-         ClientLevel shapeLevel = ClientAccess.mc().level;
-         VoxelShape shape = blockContext.getBlockShape(state, shapeLevel, blockPos);
-         ClientLevel interactionLevel = ClientAccess.mc().level;
+         VoxelShape shape = blockContext.getBlockShape(state, blockView, blockPos);
          Vec3 blockStart = blockContext.getStart();
          Vec3 blockEnd = blockContext.getEnd();
-         return interactionLevel.clipWithInteractionOverride(blockStart, blockEnd, blockPos, shape, state);
+         return blockView.clipWithInteractionOverride(blockStart, blockEnd, blockPos, shape, state);
       };
       Function<BlockRaycastContext, BlockHitResult> onMiss = missContext -> {
          Vec3 missStart = missContext.getStart();

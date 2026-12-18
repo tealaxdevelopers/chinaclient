@@ -100,7 +100,7 @@ jobs:
       - name: Record JDK 25 Path
         run: echo "JAVA_25_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
 
-      - name: Build All Versions (26.1.2, 1.21.11, 1.21.8 and 1.21.5)
+      - name: Build All Versions (26.1.2, 26.1, 26.2, 1.21.11, 1.21.8 and 1.21.5)
         id: build
         shell: bash
         run: |
@@ -124,6 +124,8 @@ jobs:
           }
 
           build_version 26.1.2
+          build_version 26.1
+          build_version 26.2
           build_version 1.21.11
           build_version 1.21.8
 
@@ -140,6 +142,10 @@ jobs:
           # The build script writes to release/; the release steps read gradlebot-output/.
           cp release/cnclient-fabric-2.4.5.jar gradlebot-output/
           cp release/cnclient-fabric-2.4.5-sources.jar gradlebot-output/
+          cp release/cnclient-fabric-2.4.5-26.1.jar gradlebot-output/
+          cp release/cnclient-fabric-2.4.5-26.1-sources.jar gradlebot-output/
+          cp release/cnclient-fabric-2.4.5-26.2.jar gradlebot-output/
+          cp release/cnclient-fabric-2.4.5-26.2-sources.jar gradlebot-output/
           cp release/cnclient-fabric-2.4.5-1.21.11.jar gradlebot-output/
           cp release/cnclient-fabric-2.4.5-1.21.11-sources.jar gradlebot-output/
           cp release/cnclient-fabric-2.4.5-1.21.8.jar gradlebot-output/
@@ -161,6 +167,10 @@ jobs:
           for f in \
             cnclient-fabric-2.4.5.jar \
             cnclient-fabric-2.4.5-sources.jar \
+            cnclient-fabric-2.4.5-26.1.jar \
+            cnclient-fabric-2.4.5-26.1-sources.jar \
+            cnclient-fabric-2.4.5-26.2.jar \
+            cnclient-fabric-2.4.5-26.2-sources.jar \
             cnclient-fabric-2.4.5-1.21.11.jar \
             cnclient-fabric-2.4.5-1.21.11-sources.jar \
             cnclient-fabric-2.4.5-1.21.8.jar \
@@ -187,9 +197,11 @@ jobs:
             echo "---"
             echo "- Commit: \`${GITHUB_SHA}\`"
             echo "- Branch: \`${GITHUB_REF_NAME}\`"
-            echo "- Multi Build: 26.1.2 (Java 25), 1.21.11, 1.21.8 and 1.21.5 (Java 21)"
+            echo "- Multi Build: 26.1.2, 26.1 and 26.2 (Java 25), 1.21.11, 1.21.8 and 1.21.5 (Java 21)"
             echo "- Artifacts:"
             echo "  - \`cnclient-fabric-2.4.5.jar\` / \`cnclient-fabric-2.4.5-sources.jar\` (Minecraft 26.1.2)"
+            echo "  - \`cnclient-fabric-2.4.5-26.1.jar\` / \`cnclient-fabric-2.4.5-26.1-sources.jar\` (Minecraft 26.1)"
+            echo "  - \`cnclient-fabric-2.4.5-26.2.jar\` / \`cnclient-fabric-2.4.5-26.2-sources.jar\` (Minecraft 26.2)"
             echo "  - \`cnclient-fabric-2.4.5-1.21.11.jar\` / \`cnclient-fabric-2.4.5-1.21.11-sources.jar\` (Minecraft 1.21.11)"
             echo "  - \`cnclient-fabric-2.4.5-1.21.8.jar\` / \`cnclient-fabric-2.4.5-1.21.8-sources.jar\` (Minecraft 1.21.8)"
             if [ -f gradlebot-output/cnclient-fabric-2.4.5-1.21.5.jar ]; then

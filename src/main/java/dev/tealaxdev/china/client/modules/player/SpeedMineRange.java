@@ -15,6 +15,9 @@ import net.minecraft.world.phys.Vec3;
 /** Range calculation for the normal and movement-synchronized mining modes. */
 final class SpeedMineRange {
    static boolean isInRange(BlockPos blockPos, float range) {
+      if (blockPos == null) {
+         return false;
+      }
       if (!RotationManager.isMovementSyncEnabled()) {
          Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
          Vec3 blockCenter = blockPos.getCenter();

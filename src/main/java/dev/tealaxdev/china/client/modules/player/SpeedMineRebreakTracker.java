@@ -85,22 +85,17 @@ public final class SpeedMineRebreakTracker implements ClientAccess {
       PacketEvent.Receive event) {
       if (event.getPacket() instanceof ClientboundBlockUpdatePacket blockUpdate) {
          if (blockUpdate.getBlockState().isAir()) {
-            if (blockUpdate.getPos().equals(this.pos)) {
-               Minecraft minecraft = ClientAccess.mc();
-               Runnable resetTask = this::reset;
-               minecraft.executeIfPossible(resetTask);
+            BlockPos updatedPosition = blockUpdate.getPos();
+            if (updatedPosition.equals(this.pos)) {
+               this.scheduleReset(updatedPosition);
             }
          }
       }
 
       if (event.getPacket() instanceof ClientboundSectionBlocksUpdatePacket sectionUpdate) {
          BiConsumer<BlockPos, BlockState> resetOnAirUpdate = (updatedPos, updatedState) -> {
-            if (updatedPos.equals(this.pos)) {
-               if (updatedState.isAir()) {
-                  Minecraft minecraft = ClientAccess.mc();
-                  Runnable resetTask = this::reset;
-                  minecraft.executeIfPossible(resetTask);
-               }
+            if (updatedState.isAir() && updatedPos.equals(this.pos)) {
+               this.scheduleReset(updatedPos);
             }
          };
          sectionUpdate.runUpdates(resetOnAirUpdate);
@@ -118,10 +113,26 @@ public final class SpeedMineRebreakTracker implements ClientAccess {
             return;
          }
 
-         Minecraft minecraft = ClientAccess.mc();
-         Runnable resetTask = this::reset;
-         minecraft.execute(resetTask);
+         this.scheduleReset(spawnCheckPosition);
       }
+   }
+
+   /**
+    * Queues a reset on the client thread, but only when the tracked position is
+    * still the one the packet matched: a new target may start tracking between
+    * the Netty-thread packet check and the client-thread task, and an
+    * unconditional reset would then drop the new target's tracking.
+    *
+    * @param matchedPosition Position the packet matched on the Netty thread
+    */
+   private void scheduleReset(BlockPos matchedPosition) {
+      Minecraft minecraft = ClientAccess.mc();
+      Runnable resetTask = () -> {
+         if (matchedPosition.equals(this.pos)) {
+            this.reset();
+         }
+      };
+      minecraft.executeIfPossible(resetTask);
    }
 
    public void startTracking(BlockPos blockPos) {

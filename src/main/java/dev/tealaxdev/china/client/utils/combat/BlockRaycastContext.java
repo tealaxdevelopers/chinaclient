@@ -22,12 +22,16 @@ public final class BlockRaycastContext {
    private final BlockRaycastClassifier classifier;
 
    public BlockRaycastContext(Vec3 rayStart, Vec3 rayEnd, Block blockSelectionMode, Fluid fluidSelectionMode, Entity collisionEntity, BlockRaycastClassifier overrideClassifier) {
+      this(rayStart, rayEnd, blockSelectionMode, fluidSelectionMode, CollisionContext.of(collisionEntity), overrideClassifier);
+   }
+
+   public BlockRaycastContext(Vec3 rayStart, Vec3 rayEnd, Block blockSelectionMode, Fluid fluidSelectionMode, CollisionContext collisionContext, BlockRaycastClassifier overrideClassifier) {
       this.start = rayStart;
       this.end = rayEnd;
       this.blockMode = blockSelectionMode;
       this.fluidMode = fluidSelectionMode;
 
-      this.collisionContext = CollisionContext.of(collisionEntity);
+      this.collisionContext = collisionContext;
       this.classifier = overrideClassifier;
    }
 
@@ -86,6 +90,7 @@ public final class BlockRaycastContext {
       private Block blockMode = Block.COLLIDER;
       private Fluid fluidMode = Fluid.NONE;
       private Entity entity;
+      private CollisionContext collisionContext;
       private BlockRaycastClassifier classifier;
 
       public Builder(Vec3 rayStart, Vec3 rayEnd) {
@@ -107,6 +112,20 @@ public final class BlockRaycastContext {
 
       public BlockRaycastContext.Builder withEntity(Entity collisionEntity) {
          this.entity = collisionEntity;
+         this.collisionContext = null;
+         return this;
+      }
+
+      /**
+       * Uses an explicit collision context instead of one derived from an
+       * entity. Off-thread scans pass an empty context so shape selection never
+       * touches live entity state.
+       *
+       * @param context Collision context for shape selection
+       * @return This builder
+       */
+      public BlockRaycastContext.Builder withCollisionContext(CollisionContext context) {
+         this.collisionContext = context;
          return this;
       }
 
@@ -125,6 +144,16 @@ public final class BlockRaycastContext {
       }
 
       public BlockRaycastContext build() {
+         if (this.collisionContext != null) {
+            return new BlockRaycastContext(
+               this.start,
+               this.end,
+               this.blockMode,
+               this.fluidMode,
+               this.collisionContext,
+               this.classifier
+            );
+         }
          return new BlockRaycastContext(
             this.start,
             this.end,

@@ -278,7 +278,12 @@ public final class AutoMineFeetProvider extends AutoMineProviderBase {
                }
 
                return -distanceScore;
-            }));
+            })
+            // Equal scores must not depend on the HashSet iteration order of
+            // the surround positions; block coordinates make the order total.
+            .thenComparingInt(position -> position.getX())
+            .thenComparingInt(position -> position.getY())
+            .thenComparingInt(position -> position.getZ()));
 
       Iterator<BlockPos> positions = footPositions.iterator();
 

@@ -45,7 +45,6 @@ import java.awt.Color;
 import java.util.function.Predicate;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerCommandPacket.Action;
@@ -146,7 +145,9 @@ public final class AuraModule extends Module {
    // thread, Receive on the Netty thread); volatile keeps both sides coherent.
    private volatile boolean lagBackPending;
    private volatile long lagBackSetbackAt;
-   private Entity target;
+   // Written on the game thread, read by the target renderer on the render
+   // thread; volatile keeps the box in sync with the actual target.
+   private volatile Entity target;
    private Entity crosshairTarget;
 
    private boolean isWithinFov(Entity candidate) {
@@ -159,10 +160,9 @@ public final class AuraModule extends Module {
       float playerYaw = ClientAccess.mc().player.getYRot();
       float yawDifference = Mth.degreesDifferenceAbs(targetYaw, playerYaw);
 
-      float pitchDelta = ClientAccess.mc().player.getXRot() - angles[1];
-      float pitchDifference = Math.abs(pitchDelta);
-      Float yawLimit = this.fovSetting.getValue();
-      return yawDifference <= yawLimit && pitchDifference <= this.fovSetting.getValue();
+      float pitchDifference = Mth.abs(ClientAccess.mc().player.getXRot() - angles[1]);
+      float fovLimit = this.fovSetting.getValue();
+      return yawDifference <= fovLimit && pitchDifference <= fovLimit;
    }
 
    private boolean isSwapWeaponMode() {
@@ -233,13 +233,11 @@ public final class AuraModule extends Module {
 
    @Override
    public String getInfo() {
-      if (this.target != null
-         && this.target instanceof Player) {
-         Component targetName = this.target.getName();
-         return targetName.getString();
-      } else {
-         return null;
+      Entity currentTarget = this.target;
+      if (currentTarget instanceof Player targetPlayer) {
+         return targetPlayer.getName().getString();
       }
+      return null;
    }
 
    @Override
@@ -251,11 +249,12 @@ public final class AuraModule extends Module {
 
    @Override
    public void onDisable() {
-      if (this.isWorldUnavailable()) {
-         this.restoreSlot = -1;
-      } else {
+      if (!this.isWorldUnavailable()) {
          this.restoreWeaponSlot();
       }
+      // A swap recorded in a previous session or under another swap mode must
+      // not be restored later behind the user's back.
+      this.restoreSlot = -1;
    }
 
    private void attackCurrentTarget() {
@@ -277,7 +276,7 @@ public final class AuraModule extends Module {
       int originalSlot = InventoryUtils.getSelectedSlot();
       InventoryUtils.SwapSlot weaponSlot = this.findWeaponSlot();
       boolean swapRequired = this.isSwapWeaponMode();
-      if (this.target instanceof EndCrystal) {
+      if (targetSnapshot instanceof EndCrystal) {
          LocalPlayer weaknessPlayer = ClientAccess.mc().player;
          Holder weaknessEffect = MobEffects.WEAKNESS;
          swapRequired = weaknessPlayer.hasEffect(weaknessEffect);
@@ -289,8 +288,7 @@ public final class AuraModule extends Module {
       }
 
       boolean silentSwap = this.swapSetting.getValue() == AuraSwapChoice.SILENT && swapRequired;
-      Entity capturedMaceTarget = this.target;
-      InventoryUtils.SwapSlot maceSlot = this.findMaceSlot(capturedMaceTarget);
+      InventoryUtils.SwapSlot maceSlot = this.findMaceSlot(targetSnapshot);
       if (maceSlot.isFound()) {
          weaponSlot = maceSlot;
          swapRequired = true;
@@ -298,11 +296,10 @@ public final class AuraModule extends Module {
       }
 
       AuraAttackReadiness capturedReadiness = this.attackReadiness;
-      Entity capturedReadinessTarget = this.target;
 
       float attackStrength = this.attackCooldown.getAttackStrength(weaponSlot.isFound()
          ? weaponSlot.getStack() : ClientAccess.mc().player.getMainHandItem());
-      if (!capturedReadiness.canAttack(capturedReadinessTarget, attackStrength)) {
+      if (!capturedReadiness.canAttack(targetSnapshot, attackStrength)) {
          return;
       }
       boolean inventorySwap = weaponSlot.isFound() && !weaponSlot.hotbar() && !weaponSlot.isInHand();
@@ -326,7 +323,11 @@ public final class AuraModule extends Module {
          }
 
          InventoryUtils.swapTo(weaponSlot);
-         if (originalSlot != weaponSlot.slot()) {
+         if (originalSlot != weaponSlot.slot()
+            && !silentSwap
+            && this.swapSetting.getValue() == AuraSwapChoice.SWAPBACK) {
+            // Only SwapBack keeps the weapon selected long enough to need a
+            // restore; Silent already swapped back in the finally block.
             this.restoreSlot = originalSlot;
          }
       }
@@ -338,8 +339,9 @@ public final class AuraModule extends Module {
          if (preEvent.isCancelled()) {
             return;
          }
-         Entity capturedAttackTarget = this.target;
-         this.sendAttack(capturedAttackTarget);
+         // The pre handler may toggle the module (which clears target); the
+         // snapshot validated at entry is the entity this attack was prepared for.
+         this.sendAttack(targetSnapshot);
 
          if (this.lagBackSetting.getValue()
             && maceSlot.isFound()
@@ -353,11 +355,11 @@ public final class AuraModule extends Module {
          }
 
          boolean useMagnet = this.magnetSetting.getValue()
-         && this.target.getType() != EntityType.CREEPER
-         && this.target.getType() != EntityType.END_CRYSTAL;
+         && targetSnapshot.getType() != EntityType.CREEPER
+         && targetSnapshot.getType() != EntityType.END_CRYSTAL;
 
          if (this.rotateSetting.getValue() && useMagnet) {
-            float[] rotations = RotationManager.getRotationsToEntity(this.target);
+            float[] rotations = RotationManager.getRotationsToEntity(targetSnapshot);
             float targetYaw = rotations[0];
 
             Integer offsetValue = this.offsetSetting.getValue();
@@ -654,7 +656,11 @@ public final class AuraModule extends Module {
    }
 
    private void sendAttack(Entity target) {
-      boolean wasSprinting = ClientAccess.mc().player.isSprinting();
+      if (target == null) {
+         return;
+      }
+      LocalPlayer player = ClientAccess.mc().player;
+      boolean wasSprinting = player.isSprinting();
       boolean desiredSprint = !(this.magnetSetting.getValue() && this.rotateSetting.getValue());
       boolean changeSprint = desiredSprint != wasSprinting;
       if (RotationManager.is2b2tMode() && RotationManager.isMovementSyncEnabled() && wasSprinting && changeSprint) {
@@ -672,11 +678,15 @@ public final class AuraModule extends Module {
          Action action = wasSprinting ? Action.START_SPRINTING : Action.STOP_SPRINTING;
          PacketSender.sendPlayerCommand(action);
       }
-      if (!PlayerStateUtils.isFallFlying()) {
-         ClientAccess.mc().player.attack(target);
+      // In movement-sync mode CrystalInteractionManager replays the client-side
+      // attack after the rotation packet; predicting it here as well applied the
+      // hit twice (double sound, particles, knockback and health prediction).
+      boolean deferredClientAttack = RotationManager.isMovementSyncEnabled() && !RotationManager.is2b2tMode();
+      if (!PlayerStateUtils.isFallFlying() && !deferredClientAttack) {
+         player.attack(target);
       }
 
-      ClientAccess.mc().player.resetAttackStrengthTicker();
+      player.resetAttackStrengthTicker();
    }
 
    public static void bindModuleRegistry(ModuleRegistry modules) {

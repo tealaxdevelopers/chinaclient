@@ -238,6 +238,7 @@ public class AutoCrystalModule extends Module {
    private final Setting<Boolean> pauseMiningSetting;
    private final Setting<Boolean> pauseEatingSetting;
    private final Setting<Boolean> pauseMendingSetting;
+   private final Setting<Float> pauseHealthSetting;
    private final Setting<Boolean> targetingSetting;
    final Setting<Boolean> bossesSetting;
    private final Setting<Float> targetRangeSetting;
@@ -278,6 +279,11 @@ public class AutoCrystalModule extends Module {
    private final Set ignoredBlocks;
    private final MutableBlockPos scanPosition;
    private CompletableFuture<CrystalPlacementResult> calculationFuture;
+   // The raw scan behind calculationFuture. The timeout wrapper completes early,
+   // so scheduling must key off this future instead or a slow scan piles up one
+   // queued task per tick on the small executor.
+   private CompletableFuture<CrystalPlacementResult> calculationTask;
+   private final ElapsedTimer calculationTaskTimer;
    protected volatile BlockPos lastPlacedBase;
    protected volatile BlockPos lastAttackedBase;
    protected volatile BlockPos lastForcedBase;
@@ -297,7 +303,8 @@ public class AutoCrystalModule extends Module {
    // packet-thread spawn handler; written on the client thread.
    public volatile LivingEntity target;
    public LivingEntity previousTarget;
-   private Vec3 eyePosition;
+   // Read by the async placement worker; written on the client thread.
+   private volatile Vec3 eyePosition;
    static {
       calculationExecutor = Executors.newFixedThreadPool(4, r -> {
          Thread thread = new Thread(r, "cnclient-autocrystal");
@@ -394,78 +401,54 @@ public class AutoCrystalModule extends Module {
          this.rotationTarget.set(point);
       }
    }
-   private CrystalPlacementResult calculatePlacement(List<LivingEntity> targets) {
+   private CrystalPlacementResult calculatePlacement(AutoCrystalScanSnapshot snapshot) {
+      // No candidate can produce a placement without a target; skip the whole
+      // cubic scan instead of paying for it every tick.
+      if (snapshot.targets().isEmpty()) {
+         return null;
+      }
       // Worker-thread snapshot: a single stable eye position and a private
       // scan position for the whole scan. Overlapping workers previously
       // shared the mutable field, corrupting reported base/damage.
-      final Vec3 scanEye = this.eyePosition;
+      final Vec3 scanEye = snapshot.eyePosition();
       if (scanEye == null) {
          return null;
       }
       final MutableBlockPos scanPosition = new MutableBlockPos();
       float selectedCrystalRange;
-      if (this.shouldIgnoreMiningBlock()) {
+      if (snapshot.miningIgnore()) {
          selectedCrystalRange = 999.0F;
       } else {
          selectedCrystalRange = this.breakRangeSetting.getValue();
       }
 
-      boolean ignoreMiningBlock = this.shouldIgnoreMiningBlock();
-//#if MC_1_21_11
-      Setting<SpeedMineRebreakChoice> rebreakSetting = speedMine == null ? null : speedMine.rebreakSetting;
-      if (rebreakSetting != null && rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
-         Setting<Boolean> asyncSetting = speedMine.asyncSetting;
-//#else
-      SpeedMineModule sm = getSpeedMine();
-      if (sm != null && sm.rebreakSetting != null && sm.rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
-         Setting<Boolean> asyncSetting = sm.asyncSetting;
-//#endif
-
-//#if MC_1_21_11
-         if (asyncSetting != null && !asyncSetting.getValue()) {
-//#else
-         if (asyncSetting != null && !asyncSetting.getValue()) {
-//#endif
-            ignoreMiningBlock = false;
-         }
-      }
+      boolean ignoreMiningBlock = snapshot.youngItemsIgnore();
 
       CrystalPlacementResult currentPlacement = (CrystalPlacementResult)this.placementData.get();
       CrystalTargetDamage currentTargetDamage = null;
       CrystalPlacementResult bestPlacement = null;
-//#if MC_1_21_11
-//#else
-      boolean crystalPvpCC = ServerAddressUtils.isCrystalPvpCC();
-//#endif
       CrystalPlacementValidator configuredValidator = new CrystalPlacementValidator()
+         .withSnapshot(snapshot)
          .requireUpperAir(this.requireUpperAirSetting.getValue())
 //#if MC_1_21_11
          .lowerHitbox(this.lowerHitBoxSetting.getValue())
 //#else
-         .lowerHitbox(this.lowerHitBoxSetting.getValue() || crystalPvpCC)
+         .lowerHitbox(this.lowerHitBoxSetting.getValue() || snapshot.crystalPvpCC())
 //#endif
-         .expandMovingPlayers(!RotationManager.isMovementSyncEnabled() && !this.shouldIgnoreMiningBlock())
+         .expandMovingPlayers(!snapshot.movementSyncEnabled() && !snapshot.miningIgnore())
          .ignoreSelf(this.forceSuicideSetting.getValue())
-         .ignoreBaseBlock(this.basePlaceSetting.getValue() && this.canRetryBasePlacement())
+         .ignoreBaseBlock(this.basePlaceSetting.getValue() && snapshot.retryBasePlacement())
 //#if MC_1_21_11
          .ignoreYoungItems(ignoreMiningBlock);
 //#else
          .ignoreYoungItems(ignoreMiningBlock)
-         .ignorePlayers(this.serverBlockPosSetting.getValue() && !crystalPvpCC)
-         .exactServerHitbox(crystalPvpCC)
+         .ignorePlayers(this.serverBlockPosSetting.getValue() && !snapshot.crystalPvpCC())
+         .exactServerHitbox(snapshot.crystalPvpCC())
          .useServerBlocks(this.serverBlockPosSetting.getValue());
 //#endif
 
-      Boolean extrapolate = this.predictionSetting.getValue();
-      int selectedPredictionTicks;
-      if (extrapolate) {
-         selectedPredictionTicks = this.predictionTicksSetting.getValue();
-      } else {
-         selectedPredictionTicks = 0;
-      }
-
       CrystalPlacementValidator placementValidator = configuredValidator
-         .predictionTicks(selectedPredictionTicks)
+         .predictionTicks(snapshot.predictionTicks())
          .ignoredCrystalRange(selectedCrystalRange);
       // Compare other bases against the previous placement’s rounded damage.
       if (currentPlacement != null) {
@@ -474,11 +457,11 @@ public class AutoCrystalModule extends Module {
             BlockPos damageBaseSnapshot = currentPlacement.base();
             BlockPos checkBaseSnapshot = currentPlacement.base();
 //#if MC_1_21_11
-            boolean currentHasBase = WorldUtils.isBedrockOrObsidian(checkBaseSnapshot);
+            boolean currentHasBase = snapshot.hasCrystalBase(checkBaseSnapshot, false);
 //#else
-            boolean currentHasBase = this.hasCrystalBase(checkBaseSnapshot);
+            boolean currentHasBase = snapshot.hasCrystalBase(checkBaseSnapshot, this.serverBlockPosSetting.getValue());
 //#endif
-            currentTargetDamage = CrystalTargetDamage.calculateForBase(this, damageBaseSnapshot, currentHasBase, targets);
+            currentTargetDamage = CrystalTargetDamage.calculateForBase(this, snapshot, damageBaseSnapshot, currentHasBase);
          }
       }
 
@@ -514,9 +497,9 @@ public class AutoCrystalModule extends Module {
 //#endif
 
 //#if MC_1_21_11
-               boolean hasCrystalBase = WorldUtils.isBedrockOrObsidian(scanPosition);
+               boolean hasCrystalBase = snapshot.hasCrystalBase(scanPosition, false);
 //#else
-               boolean hasCrystalBase = this.hasCrystalBase(scanPosition);
+               boolean hasCrystalBase = snapshot.hasCrystalBase(scanPosition, this.serverBlockPosSetting.getValue());
 //#endif
                if (bestPlacement != null) {
                   if (bestPlacement.kind()
@@ -539,8 +522,7 @@ public class AutoCrystalModule extends Module {
 //#endif
                double distance = distanceEyeSnapshot.distanceTo(center);
 
-               Float distanceLimit = this.placeRangeSetting.getValue();
-               if (distance > distanceLimit.floatValue() || distance > selectedCrystalRange) {
+               if (distance > scanRange || distance > selectedCrystalRange) {
                   continue;
                }
 
@@ -565,7 +547,7 @@ public class AutoCrystalModule extends Module {
                   List visibilitySamples = samplingMode.sampleBlock(scanPosition);
                   var visibilityEye = scanEye;
 //#endif
-                  visible = WorldUtils.canSeeAny(visibilityEye, visibilitySamples);
+                  visible = snapshot.canSeeAny(visibilityEye, visibilitySamples);
                }
 
                if (!visible) {
@@ -581,7 +563,7 @@ public class AutoCrystalModule extends Module {
 //#else
                   MutableBlockPos wallRangePosition = scanPosition;
 //#endif
-                  if (BlockInteractionUtils.getStrictDirections(wallRangePosition).isEmpty()) {
+                  if (snapshot.getStrictDirections(wallRangePosition).isEmpty()) {
                      continue;
                   }
                }
@@ -592,25 +574,13 @@ public class AutoCrystalModule extends Module {
                MutableBlockPos wallRangePosition = scanPosition;
 //#endif
                Vec3 explosionPosition = Vec3.upFromBottomCenterOf(wallRangePosition, 1.0D);
-               LocalPlayer selfDamagePlayer = ClientAccess.mc().player;
-               LocalPlayer selfBoundsPlayerSnapshot = ClientAccess.mc().player;
-               AABB selfBounds = this.getTargetBounds(
-                  selfBoundsPlayerSnapshot
-               );
-               var selfDamageIgnoredPositions = Collections.emptyList();
-//#if MC_1_21_11
-               var selfDamageScanPosition = scanPosition;
-//#else
-               var selfDamageScanPosition = scanPosition;
-//#endif
-               double selfDamage = DamageUtils.getExplosionDamage(
+               AutoCrystalScanSnapshot.LivingSample selfSample = snapshot.self();
+               Collection<BlockPos> selfDamageIgnoredPositions = Collections.emptyList();
+               double selfDamage = snapshot.getExplosionDamage(
                   explosionPosition,
-                  selfDamagePlayer,
-                  selfBounds,
-                  6.0D,
-                  true,
+                  selfSample,
                   selfDamageIgnoredPositions,
-                  selfDamageScanPosition
+                  scanPosition
                );
 //#if MC_1_21_11
                MutableBlockPos targetDamageBase = scanPosition;
@@ -618,7 +588,7 @@ public class AutoCrystalModule extends Module {
                MutableBlockPos targetDamageBase = scanPosition;
 //#endif
                CrystalTargetDamage candidateTargetDamage = CrystalTargetDamage.calculateForBase(this,
-                  targetDamageBase, hasCrystalBase, targets
+                  snapshot, targetDamageBase, hasCrystalBase
                );
                if (candidateTargetDamage == null) {
                   continue;
@@ -629,10 +599,10 @@ public class AutoCrystalModule extends Module {
                LivingEntity lethalityTargetSnapshot = candidateTargetDamage.target();
                double lethalityDamage = candidateTargetDamage.damage();
                CrystalLethality lethality = CrystalLethality.classifyLethality(
-                  lethalityTargetSnapshot, lethalityDamage
+                  lethalityTargetSnapshot, lethalityDamage, snapshot
                );
                if (placeDamagePolicy.shouldRejectDamage(
-                  policyTargetSnapshot, selfDamage, policyDamageSnapshot, lethality
+                  policyTargetSnapshot, selfDamage, policyDamageSnapshot, lethality, snapshot
                )) {
                   continue;
                }
@@ -661,13 +631,10 @@ public class AutoCrystalModule extends Module {
                }
 
                if (this.basePlaceSetting.getValue() && !hasCrystalBase) {
-                  LivingEntity predictedTargetSnapshot = candidateTargetDamage.target();
-                  AABB predictedBounds = this.getTargetBounds(
-                     predictedTargetSnapshot
-                  );
-                  LivingEntity currentBoundsTarget = candidateTargetDamage.target();
+                  AutoCrystalScanSnapshot.LivingSample predictedTargetSample = snapshot.sampleOf(candidateTargetDamage.target());
+                  AABB predictedBounds = predictedTargetSample.bounds();
 
-                  AABB targetBoundsUnion = predictedBounds.minmax(currentBoundsTarget.getBoundingBox());
+                  AABB targetBoundsUnion = predictedBounds.minmax(predictedTargetSample.rawBounds());
                   AABB baseBounds = new AABB(
 //#if MC_1_21_11
                      scanPosition
@@ -684,9 +651,7 @@ public class AutoCrystalModule extends Module {
 //#else
                   wallRangePosition = scanPosition;
 //#endif
-                  if (!BlockInteractionUtils.canPlaceAt(
-                     wallRangePosition, false
-                  )) {
+                  if (!snapshot.canPlaceAt(wallRangePosition)) {
                      continue;
                   }
 
@@ -696,8 +661,8 @@ public class AutoCrystalModule extends Module {
 //#else
                      wallRangePosition = scanPosition;
 //#endif
-                     boolean supportDirectionMode = BlockInteractionUtils.isStrictDirectionEnabled();
-                     if (BlockInteractionUtils.findSupportDirection(
+                     boolean supportDirectionMode = snapshot.strictDirectionEnabled();
+                     if (snapshot.findSupportDirection(
                            wallRangePosition, supportDirectionMode
                         )
                         == null) {
@@ -706,10 +671,6 @@ public class AutoCrystalModule extends Module {
                   }
 
                   placementKind = CrystalPlacementKind.OBSIDIAN;
-               }
-
-               if (!(this.target instanceof Player)) {
-                  placementKind = CrystalPlacementKind.NON_PLAYER;
                }
 
                CrystalPlacementResult newPlacement = new CrystalPlacementResult(
@@ -827,6 +788,22 @@ public class AutoCrystalModule extends Module {
          }
 
          if (targetDamage < minimumDamage) {
+            this.restoreSelectedSlot();
+            return;
+         }
+
+         // The async scan result can be up to its timeout old. Re-run the
+         // damage policy against the current self hitbox before committing:
+         // walking into the blast between scan and placement must not turn an
+         // accepted placement into self-damage the policy would have rejected.
+         LocalPlayer selfSnapshot = ClientAccess.mc().player;
+         AABB selfBounds = this.getTargetBounds(selfSnapshot);
+         var selfDamageIgnoredPositions = Collections.emptyList();
+         double selfDamage = DamageUtils.getExplosionDamage(
+            explosionPosition, selfSnapshot, selfBounds, 6.0D, true, selfDamageIgnoredPositions, base
+         );
+         CrystalLethality targetLethality = CrystalLethality.classifyLethality(this.target, targetDamage);
+         if (CrystalDamagePolicy.PLACE.shouldRejectDamage(this.target, selfDamage, targetDamage, targetLethality)) {
             this.restoreSelectedSlot();
             return;
          }
@@ -996,7 +973,14 @@ public class AutoCrystalModule extends Module {
          return false;
       }
 
-      float scaledPlayerAge = ClientAccess.mc().player.tickCount;
+      // Client thread only: the async scan reads the captured
+      // snapshot.selfInvulnerable() instead. The player can be gone during a
+      // disconnect race.
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return false;
+      }
+      float scaledPlayerAge = player.tickCount;
       scaledPlayerAge /= 20.0F;
       return scaledPlayerAge < this.getInvulnerabilityTimeout();
    }
@@ -1090,6 +1074,14 @@ public class AutoCrystalModule extends Module {
 
       if (miningFlag) {
          if (this.pauseMiningSetting.getValue()) {
+            return true;
+         }
+      }
+
+      if (!this.forceSuicideSetting.getValue() && this.pauseHealthSetting.getValue() > 0.0F) {
+         // Distinct from the face-place "Health" threshold: this one pauses the
+         // whole module while the local player is too low to survive a crystal.
+         if (EntityUtils.getPlayerHealthWithAbsorption() < this.pauseHealthSetting.getValue()) {
             return true;
          }
       }
@@ -1442,6 +1434,97 @@ public class AutoCrystalModule extends Module {
          this.target = null;
       }
    }
+
+   /**
+    * Captures everything the async placement scan reads, on the client thread.
+    * The worker then runs against immutable data instead of the live level.
+    *
+    * @param targets Snapshot of the current target list
+    * @return Immutable scan snapshot, or {@code null} when no level/player exists
+    */
+   private AutoCrystalScanSnapshot createScanSnapshot(List<LivingEntity> targets) {
+      ClientLevel level = ClientAccess.mc().level;
+      LocalPlayer player = ClientAccess.mc().player;
+      if (level == null || player == null) {
+         return null;
+      }
+      double range = Math.ceil(this.placeRangeSetting.getValue()) + 2.0D;
+      Vec3 eye = player.getEyePosition();
+      AABB scanBox = new AABB(
+         eye.x - range, eye.y - range, eye.z - range,
+         eye.x + range, eye.y + range, eye.z + range
+      );
+      AABB scanRegion = scanBox;
+      CrystalPlacementResult currentPlacement = (CrystalPlacementResult)this.placementData.get();
+      if (currentPlacement != null && currentPlacement.base() != null) {
+         // The previous result's base is re-validated by the next scan even
+         // after the player moved, so it must stay inside the copied region.
+         scanRegion = scanRegion.minmax(new AABB(currentPlacement.base()));
+      }
+      List<AABB> regions = new ArrayList<>();
+      regions.add(scanRegion.inflate(2.0D));
+      List<LivingEntity> hullTargets = new ArrayList<>(targets);
+      hullTargets.add(player);
+      for (LivingEntity hullTarget : hullTargets) {
+         AABB bounds = this.getTargetBounds(hullTarget);
+         if (bounds != null) {
+            // Every exposure ray runs between the scan cube and this box; the
+            // hull bounds all of them with one region.
+            regions.add(hull(scanRegion, bounds).inflate(2.0D));
+         }
+      }
+      return AutoCrystalScanSnapshot.capture(this, targets, regions);
+   }
+
+   private static AABB hull(AABB first, AABB second) {
+      return new AABB(
+         Math.min(first.minX, second.minX),
+         Math.min(first.minY, second.minY),
+         Math.min(first.minZ, second.minZ),
+         Math.max(first.maxX, second.maxX),
+         Math.max(first.maxY, second.maxY),
+         Math.max(first.maxZ, second.maxZ)
+      );
+   }
+
+   int scanPredictionTicks() {
+      return this.predictionSetting.getValue() ? this.predictionTicksSetting.getValue() : 0;
+   }
+
+   boolean scanCanRetryBasePlacement() {
+      return this.canRetryBasePlacement();
+   }
+
+   BlockPos scanMiningPosition() {
+//#if MC_1_21_11
+      SpeedMineModule sm = speedMine;
+//#else
+      SpeedMineModule sm = getSpeedMine();
+//#endif
+      return sm == null ? null : sm.getMiningOrNearlyBrokenPos();
+   }
+
+   Set<BlockPos> scanIgnoredBlocks() {
+      synchronized (this.ignoredBlocks) {
+         return Set.copyOf(this.ignoredBlocks);
+      }
+   }
+
+   boolean scanYoungItemsIgnore() {
+//#if MC_1_21_11
+      SpeedMineModule sm = speedMine;
+//#else
+      SpeedMineModule sm = getSpeedMine();
+//#endif
+      if (sm != null && sm.rebreakSetting != null && sm.rebreakSetting.getValue() == SpeedMineRebreakChoice.INSTANT) {
+         Setting<Boolean> asyncSetting = sm.asyncSetting;
+         if (asyncSetting != null && !asyncSetting.getValue()) {
+            return false;
+         }
+      }
+      return this.shouldIgnoreMiningBlock();
+   }
+
    private Direction selectPlacementDirection(BlockPos base) {
       List directions = BlockInteractionUtils.getStrictDirections(base);
       if (directions.isEmpty()) {
@@ -1661,13 +1744,11 @@ public class AutoCrystalModule extends Module {
    }
 
    private boolean isQuiverThreatPresent() {
-//#if MC_1_21_11
-      if (this.quiverThreatActive) {
-         return false;
-      }
-
-//#else
-//#endif
+      // Always re-scan: the result is consumed as continuous state (minimum
+      // damage, crystal range bypass). The old early return while the flag was
+      // set reported "no threat" on every other call, flipping decisions; it
+      // also only existed on the legacy 1.21.x targets, so identical setups
+      // behaved differently per version.
       if (this.antiQuiverSetting.getValue() && this.target instanceof Player) {
          if (!this.target.isAlive()) {
             return false;
@@ -1924,7 +2005,8 @@ public class AutoCrystalModule extends Module {
 
       CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
       int packetEntityId = packet.getId();
-      if (attackManagerSnapshot.attackEntity(packetEntityId, true)) {
+      boolean attacked = attackManagerSnapshot.attackEntity(packetEntityId, true);
+      if (attacked) {
          this.lastAttackedBase = crystalPosition;
          this.previousPlacement = crystalPosition;
          this.lastAttackedCrystalId = packet.getId();
@@ -1974,9 +2056,14 @@ public class AutoCrystalModule extends Module {
          }
       }
 
-      int factorIdSnapshot = packet.getId();
-
-      this.sendFactorAttacks(factorIdSnapshot);
+      // Factor attacks predict the ids of the crystals that spawn after our
+      // sequential placement. If the attack above was refused (for example
+      // movement sync already used this tick) nothing will explode, so those
+      // ids are not ours and must not be attacked: the next entity to get one
+      // of them could be anything.
+      if (attacked) {
+         this.sendFactorAttacks(packetEntityId);
+      }
    }
    private void placeCrystal(BlockPos base, boolean offhand, double damage) {
       if (base != null) {
@@ -2313,16 +2400,30 @@ public class AutoCrystalModule extends Module {
                }
             }
 
-            if (this.calculationFuture == null || this.calculationFuture.isDone() || this.calculationFuture.isCancelled()) {
+            boolean calculationAbandoned = this.calculationTask != null
+               && !this.calculationTask.isDone()
+               && this.calculationTaskTimer.hasElapsed(5000L);
+            if (this.calculationTask == null || this.calculationTask.isDone() || calculationAbandoned) {
                this.clearInvalidTarget();
                List<LivingEntity> targets = this.targeting.snapshot();
+               AutoCrystalScanSnapshot scanSnapshot = this.createScanSnapshot(targets);
+               if (scanSnapshot == null) {
+                  return;
+               }
                CompletableFuture<CrystalPlacementResult> scheduledCalculation = CompletableFuture.supplyAsync(
-                  () -> this.calculatePlacement(targets),
+                  () -> this.calculatePlacement(scanSnapshot),
                   calculationExecutor
                );
+               this.calculationTask = scheduledCalculation;
+               this.calculationTaskTimer.reset();
                TimeUnit timeoutUnit = TimeUnit.MILLISECONDS;
                CrystalPlacementResult timeoutResult = null;
-               this.calculationFuture = scheduledCalculation.completeOnTimeout(timeoutResult, 750L, timeoutUnit).exceptionally((Function<Throwable, CrystalPlacementResult>)failure -> null);
+               this.calculationFuture = scheduledCalculation.completeOnTimeout(timeoutResult, 750L, timeoutUnit).exceptionally((Function<Throwable, CrystalPlacementResult>)failure -> {
+                  if (!(failure instanceof CancellationException)) {
+                     ClientAccess.logger.error("AutoCrystal placement calculation failed", failure);
+                  }
+                  return null;
+               });
             }
 
             synchronized (this.predictedAttackIds) {
@@ -2639,6 +2740,7 @@ public class AutoCrystalModule extends Module {
       this.pauseMiningSetting = this.add(new BooleanSetting("Mining", false).dependsOn(this.pauseSetting));
       this.pauseEatingSetting = this.add(new BooleanSetting("Eating", false).dependsOn(this.pauseSetting));
       this.pauseMendingSetting = this.add(new BooleanSetting("Mending", false).dependsOn(this.pauseSetting));
+      this.pauseHealthSetting = this.add(new NumberSetting<>("Health", 4.0F, 0.0F, 36.0F).withUnit("hp").dependsOn(this.pauseSetting));
       this.targetingSetting = this.add(new BooleanSetting("Targeting", false).markAsGroup());
       this.targetRangeSetting = this.add(new NumberSetting<>("TargetRange", 12.0F, 1.0F, 16.0F).withUnit("m").dependsOn(this.targetingSetting));
       this.crystalRangeSetting = this.add(new NumberSetting<>("CrystalRange", 8.0F, 0.1F, 12.0F).withUnit("m").dependsOn(this.targetingSetting));
@@ -2674,6 +2776,7 @@ public class AutoCrystalModule extends Module {
       this.sequentialPlacementTimer = new ElapsedTimer();
       this.attackRetryTimer = new ElapsedTimer();
       this.basePlaceTimer = new ElapsedTimer();
+      this.calculationTaskTimer = new ElapsedTimer();
       this.placementTimes = new LinkedList<>();
       this.predictedAttackIds = Collections.synchronizedList(new ArrayList<>());
       this.ignoredBlocks = new HashSet();
@@ -2705,6 +2808,7 @@ public class AutoCrystalModule extends Module {
       this.predictionSetting.setConfigName("ExtraTicks");
       this.invincibilityTimeoutSetting.setConfigName("InvincTimeout");
       this.basePlaceDelaySetting.setConfigName("BaseDelay");
+      this.pauseHealthSetting.setConfigName("Pause Health");
       Setting<Integer> minimumAgeSetting = this.ticksExistedSetting;
       Predicate minimumAgePredicate = unused -> {
          return this.instantSetting.getValue() != AutoCrystalInstantChoice.ALWAYS;
