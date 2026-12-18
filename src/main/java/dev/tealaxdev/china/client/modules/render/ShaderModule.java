@@ -285,7 +285,11 @@ public class ShaderModule extends Module {
             RenderTarget mainRenderTarget = ClientAccess.mc().getMainRenderTarget();
             GpuTextureView mainColorTexture = mainRenderTarget != null ? mainRenderTarget.getColorTextureView() : null;
             if (mainColorTexture != null) {
-               nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+               //#if MC_26_2
+      nameTagTarget.blitAndBlendToTexture(mainColorTexture, ClientAccess.mc().gameRenderer.mainRenderTarget().getDepthTextureView());
+      //#else
+      nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+      //#endif
             }
          }
       }
@@ -1049,7 +1053,11 @@ public class ShaderModule extends Module {
             RenderTarget mainRenderTarget = ClientAccess.mc().getMainRenderTarget();
             GpuTextureView mainColorTexture = mainRenderTarget != null ? mainRenderTarget.getColorTextureView() : null;
             if (mainColorTexture != null) {
-               nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+               //#if MC_26_2
+      nameTagTarget.blitAndBlendToTexture(mainColorTexture, ClientAccess.mc().gameRenderer.mainRenderTarget().getDepthTextureView());
+      //#else
+      nameTagTarget.blitAndBlendToTexture(mainColorTexture);
+      //#endif
             }
          }
       }

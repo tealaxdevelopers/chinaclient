@@ -211,7 +211,13 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       if (freecam.shouldHideHands() && IrisShaderBridge.isHandRendererAvailable()) {
          this.savedHideGui = new AtomicBoolean();
          this.savedHideGui.setPlain(ClientAccess.mc().options.hideGui);
+         //#if MC_26_2
+         if (!ClientAccess.mc().gui.hud.isHidden()) {
+            ClientAccess.mc().gui.hud.toggle();
+         }
+         //#else
          ClientAccess.mc().options.hideGui = true;
+         //#endif
       }
    }
 
@@ -223,7 +229,13 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       // Restore whenever a value was captured at HEAD; the freecam toggle may
       // have changed mid-frame and must not strand hideGui = true.
       if (this.savedHideGui != null) {
+         //#if MC_26_2
+         if (ClientAccess.mc().gui.hud.isHidden() != this.savedHideGui.getPlain()) {
+            ClientAccess.mc().gui.hud.toggle();
+         }
+         //#else
          ClientAccess.mc().options.hideGui = this.savedHideGui.getPlain();
+         //#endif
          this.savedHideGui = null;
       }
    }
@@ -548,7 +560,13 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       if (freecam.shouldHideHands() && IrisShaderBridge.isHandRendererAvailable()) {
          this.savedHideGui = new AtomicBoolean();
          this.savedHideGui.setPlain(ClientAccess.mc().options.hideGui);
+         //#if MC_26_2
+         if (!ClientAccess.mc().gui.hud.isHidden()) {
+            ClientAccess.mc().gui.hud.toggle();
+         }
+         //#else
          ClientAccess.mc().options.hideGui = true;
+         //#endif
       }
    }
 
@@ -561,7 +579,13 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       // Restore whenever a value was captured at HEAD; the freecam toggle may
       // have changed mid-frame and must not strand hideGui = true.
       if (this.savedHideGui != null) {
+         //#if MC_26_2
+         if (ClientAccess.mc().gui.hud.isHidden() != this.savedHideGui.getPlain()) {
+            ClientAccess.mc().gui.hud.toggle();
+         }
+         //#else
          ClientAccess.mc().options.hideGui = this.savedHideGui.getPlain();
+         //#endif
          this.savedHideGui = null;
       }
    }
@@ -1275,7 +1299,13 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
          this.savedHideGui = new AtomicBoolean();
          this.savedHideGui
             .setPlain(ClientAccess.mc().options.hideGui);
+         //#if MC_26_2
+         if (!ClientAccess.mc().gui.hud.isHidden()) {
+            ClientAccess.mc().gui.hud.toggle();
+         }
+         //#else
          ClientAccess.mc().options.hideGui = true;
+         //#endif
       }
    }
 
@@ -1305,8 +1335,14 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       // Restore whenever a value was captured at HEAD; the freecam toggle may
       // have changed mid-frame and must not strand hideGui = true.
       if (this.savedHideGui != null) {
+         //#if MC_26_2
+         if (ClientAccess.mc().gui.hud.isHidden() != this.savedHideGui.getPlain()) {
+            ClientAccess.mc().gui.hud.toggle();
+         }
+         //#else
          ClientAccess.mc().options.hideGui = this.savedHideGui
             .getPlain();
+         //#endif
          this.savedHideGui = null;
       }
    }

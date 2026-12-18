@@ -159,6 +159,21 @@ public final class MultiversionTool {
       {"bufferCapture.slice(0, sliceLength)", "bufferCapture.slice(0, (int)sliceLength)"}
    };
 
+   // 26.2 rewrote the client render/format stack. The exact-string renames below
+   // are applied only to the 26.2 copy; the shared source keeps the 26.1.2
+   // spelling that every other target still compiles against.
+   private static final String[][] RENAMES_262 = {
+      // VertexFormat.Mode was promoted to PrimitiveTopology and IndexType moved
+      // to the blaze3d root (the VertexFormatElement buffer formats collapsed
+      // into GpuFormat).
+      {"com.mojang.blaze3d.vertex.VertexFormat.Mode", "com.mojang.blaze3d.PrimitiveTopology"},
+      {"com.mojang.blaze3d.vertex.VertexFormat.IndexType", "com.mojang.blaze3d.IndexType"},
+      {"com.mojang.blaze3d.textures.TextureFormat", "com.mojang.blaze3d.GpuFormat"},
+      {"TextureFormat.RGBA8", "GpuFormat.RGBA8_UNORM"},
+      // GpuBuffer.MappedView folded into GpuBufferSlice.
+      {"com.mojang.blaze3d.buffers.GpuBuffer.MappedView", "com.mojang.blaze3d.buffers.GpuBufferSlice.MappedView"}
+   };
+
    private MultiversionTool() {
    }
 
@@ -310,7 +325,13 @@ public final class MultiversionTool {
             text = text.replace("ARGB.color(", "dev.tealaxdev.china.client.render.ColorUtils.argb(");
          }
       }
+      if (version.equals("26.2")) {
+         text = apply262(text);
+      }
       if (!text.contains("//#")) {
+         if (version.equals("26.2")) {
+            text = apply262Imports(text);
+         }
          Files.writeString(file, text, StandardCharsets.UTF_8);
          return false;
       }
@@ -372,7 +393,12 @@ public final class MultiversionTool {
          fail(file, lines.length, stack.size() + " unclosed guard(s)");
       }
 
-      Files.writeString(file, String.join(nl, out), StandardCharsets.UTF_8);
+      if (version.equals("26.2")) {
+         text = apply262Imports(String.join(nl, out));
+      } else {
+         text = String.join(nl, out);
+      }
+      Files.writeString(file, text, StandardCharsets.UTF_8);
       return true;
    }
 
@@ -387,6 +413,165 @@ public final class MultiversionTool {
 
    private static void fail(Path file, int line, String message) {
       throw new IllegalStateException(file + ":" + line + ": " + message);
+   }
+
+   // ---------------------------------------------------------------- 26.2 pass
+
+   /**
+    * Rewrites the 26.1.2 API spellings that Minecraft 26.2 removed or renamed.
+    * Runs only for the 26.2 target, so every other version's preprocessed
+    * output stays byte-identical.
+    */
+   private static String apply262(String text) {
+      boolean vertexMode = text.contains("VertexFormat.Mode");
+      for (String[] rename : RENAMES_262) {
+         text = text.replace(rename[0], rename[1]);
+      }
+      if (vertexMode) {
+         // The file used the nested enum through its simple name; only touch
+         // enum constants and type declarations, never the "Mode" setting label.
+         text = text.replace("VertexFormat.Mode", "PrimitiveTopology");
+         text = regexReplace(
+            text,
+            "\\bMode\\.(QUADS|LINES|TRIANGLES|TRIANGLE_STRIP|TRIANGLE_FAN|POINTS|DEBUG_LINES|DEBUG_LINE_STRIP)\\b",
+            "PrimitiveTopology.$1"
+         );
+         text = regexReplace(text, "\\bMode(\\s+)([a-z][\\w]*)(\\s*[=;,)]|\\s*$)", "PrimitiveTopology$1$2$3");
+      }
+      // 26.2 moved the entity type constants from EntityType to EntityTypes.
+      text = regexReplace(text, "\\bEntityType\\.([A-Z][A-Z0-9_]*)\\b", "EntityTypes.$1");
+      // GameRenderer accessors became record-style.
+      text = text.replace(".getMainCamera()", ".mainCamera()")
+         .replace(".getGameRenderState()", ".gameRenderState()")
+         .replace(".getLighting()", ".lighting()")
+         .replace(".getMainRenderTarget()", ".gameRenderer.mainRenderTarget()")
+         .replace(".getFeatureRenderDispatcher()", ".featureRenderDispatcher()")
+         .replace(".getSubmitNodeStorage()", ".handAndScreenSubmitNodeStorage")
+         .replace(".getVertexFormat()", ".getVertexFormatBinding(0)")
+         .replace("ChatFormatting.GRAY.getColor()", "ChatUtils.formattingColor(ChatFormatting.GRAY)");
+      // Guarded source may already spell the 26.2 receiver; never prefix twice.
+      text = regexReplace(text, "(?<!\\.gameRenderer)\\.renderBuffers\\(\\)", ".gameRenderer.renderBuffers()");
+      // Minecraft's screen state moved onto Gui (Minecraft.screen -> Gui.screen()).
+      text = text.replace("ClientAccess.mc().screen", "ClientAccess.mc().gui.screen()");
+      text = regexReplace(
+         text,
+         "(?<![\\w$.])(this\\.minecraft|client|minecraft|Minecraft\\.getInstance\\(\\))\\.screen\\b(?!\\s*=(?!=))",
+         "$1.gui.screen()"
+      );
+      text = regexReplace(text, "(?<!this)\\.setScreen\\(", ".gui.setScreen(");
+      // The chat overlay and gui ticks moved from Gui to Hud.
+      text = text.replace(".getChat()", ".hud.getChat()").replace(".getGuiTicks()", ".hud.getGuiTicks()");
+      // ChatFormatting lost its colour/code accessors; the colour now lives in
+      // TextColor and the code char in toString() ("Â§c").
+      text = text.replace("format.getColor()", "ChatUtils.formattingColor(format)")
+         .replace("labelColor.getColor()", "ChatUtils.formattingColor(labelColor)")
+         .replace("rarityFormatting.getColor()", "ChatUtils.formattingColor(rarityFormatting)")
+         .replace("enabledColor.getColor()", "ChatUtils.formattingColor(enabledColor)")
+         .replace("disabledColor.getColor()", "ChatUtils.formattingColor(disabledColor)")
+         .replace("format.getChar()", "format.toString().charAt(1)");
+      // BlockPos.getCenter()/getBottomCenter() moved to Vec3; the overloaded
+      // MathUtils helpers keep AABB receivers working through the same rewrite.
+      // Receivers are identifier chains with at most one level of simple
+      // arguments (path.get(i), pos.relative(dir)); anything more complex is
+      // left for a targeted fix.
+      String receiver = "([A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*(?:\\([^()]*\\))?)*)";
+      text = regexReplace(text, receiver + "\\.getCenter\\(\\)", "MathUtils.center($1)");
+      text = regexReplace(text, receiver + "\\.getBottomCenter\\(\\)", "MathUtils.bottomCenter($1)");
+      // ((Cast)expression).getCenter() keeps the cast inside the helper argument.
+      text = regexReplace(text, "\\(\\(([A-Za-z_$][\\w$.]*)\\)([^()]*(?:\\([^()]*\\))?)\\)\\.getCenter\\(\\)", "MathUtils.center((($1)$2))");
+      // RenderSystem.getModelViewMatrix() returned the live stack; the copy
+      // accessor would silently break every in-place transform.
+      text = text.replace("RenderSystem.getModelViewMatrix()", "RenderSystem.getModelViewStack()");
+      // F1 state moved from Options.hideGui onto the Hud.
+      text = regexReplace(text, "\\.options\\.hideGui\\b(?!\\s*=)", ".gui.hud.isHidden()");
+      // 26.2 fixed the isInstantenous spelling.
+      text = text.replace("isInstantenous()", "isInstantaneous()");
+      // GlStateManager blend state is per color target now.
+      text = text.replace("GlStateManager._enableBlend()", "GlStateManager._enableBlend(0)")
+         .replace("GlStateManager._disableBlend()", "GlStateManager._disableBlend(0)");
+      // RenderPass draws carry instance parameters and clear colours became
+      // Vector4fc; the render pass clear colour is an Optional<Vector4fc>.
+      text = text.replace("pass.draw(0, 3)", "pass.draw(3, 1, 0, 0)")
+         .replace("renderPass.draw(0, 3)", "renderPass.draw(3, 1, 0, 0)")
+         .replace("OptionalInt.empty()", "java.util.Optional.empty()");
+      text = regexReplace(
+         text,
+         "(clearColorAndDepthTextures\\([^,\"']+,\\s*)([^,)\"']+)(,)",
+         "$1net.minecraft.util.ARGB.vector4fFromARGB32($2)$3"
+      );
+      text = regexReplace(
+         text,
+         "(clearColorTexture\\([^,\"']+,\\s*)([^)\"']+)(\\))",
+         "$1net.minecraft.util.ARGB.vector4fFromARGB32($2)$3"
+      );
+      // RenderPipeline.Builder got explicit vertex bindings and a topology.
+      text = regexReplace(text, "\\.withVertexFormat\\(\\s*DefaultVertexFormat\\.EMPTY\\s*,\\s*", ".withPrimitiveTopology(");
+      text = regexReplace(
+         text,
+         "\\.withVertexFormat\\(([^,()]+),\\s*([A-Za-z0-9_.]+)\\)",
+         ".withVertexBinding(0, $1).withPrimitiveTopology($2)"
+      );
+      // withSampler/withUniform moved onto an explicit BindGroupLayout; a run of
+      // consecutive calls formed one implicit layout and becomes one builder.
+      text = regexReplace(
+         text,
+         "((?:\\.with(?:Sampler|Uniform)\\([^()]*\\))+)",
+         ".withBindGroupLayout(BindGroupLayout.builder()$1.build())"
+      );
+      // 26.2 removed the projection/fog snippets; transforms are part of the
+      // pipeline's standard layout now.
+      text = regexReplace(text, "RenderPipelines\\.(?:MATRICES_PROJECTION|FOG)_SNIPPET,\\s*", "");
+      text = regexReplace(text, "\\s*RenderPipelines\\.(?:MATRICES_PROJECTION|FOG)_SNIPPET(?=\\s*\\))", "");
+      // ColorTargetState gained an explicit format; the default covers the
+      // previous (no blend, write all) instance.
+      text = text.replace("new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL)", "ColorTargetState.DEFAULT");
+      // 26.2 renamed the sodium vertex writer methods.
+      text = text.replace("public void push(MemoryStack", "public void sodium$push(MemoryStack")
+         .replace("public boolean canUseIntrinsics()", "public boolean sodium$canUseIntrinsics()");
+      // RenderBuffers.bufferSource() is gone; the project-side accessor keeps
+      // the shared call sites compiling with an inert buffer source.
+      text = regexReplace(text, "([A-Za-z_$][\\w$.()]*)\\s*\\.bufferSource\\(\\)", "BufferSourceUtils.getEntityBuffers()");
+      return text;
+   }
+
+   /**
+    * Adds the imports the 26.2 rewrites introduced. Runs after the guards are
+    * collapsed so an import never lands in a dropped branch (some files carry
+    * a second package declaration inside a legacy guard).
+    */
+   private static String apply262Imports(String text) {
+      text = insertImport(text, "PrimitiveTopology", "com.mojang.blaze3d.PrimitiveTopology");
+      text = insertImport(text, "EntityTypes", "net.minecraft.world.entity.EntityTypes");
+      text = insertImport(text, "ChatUtils", "dev.tealaxdev.china.client.utils.chat.ChatUtils");
+      text = insertImport(text, "MathUtils", "dev.tealaxdev.china.client.utils.math.MathUtils");
+      text = insertImport(text, "BindGroupLayout", "com.mojang.blaze3d.pipeline.BindGroupLayout");
+      text = insertImport(text, "ByteBufferBuilder", "com.mojang.blaze3d.vertex.ByteBufferBuilder");
+      text = insertImport(text, "BufferSourceUtils", "dev.tealaxdev.china.client.render.BufferSourceUtils");
+      return text;
+   }
+
+   /**
+    * Adds an import when the simple name is referenced and the import is
+    * missing. Imports from the file's own package are never added.
+    */
+   private static String insertImport(String text, String simpleName, String fullyQualified) {
+      if (!text.contains(simpleName) || text.contains("import " + fullyQualified + ";")) {
+         return text;
+      }
+      String ownPackage = fullyQualified.substring(0, fullyQualified.lastIndexOf('.'));
+      if (text.contains("package " + ownPackage + ";")) {
+         return text;
+      }
+      String nl = text.contains("\r\n") ? "\r\n" : "\n";
+      Matcher pkg = Pattern.compile("(?m)^package\\s+[^;]+;[ \\t]*\\r?\\n").matcher(text);
+      int end = -1;
+      while (pkg.find()) {
+         end = pkg.end();
+      }
+      if (end < 0) {
+         return text;
+      }
+      return text.substring(0, end) + "import " + fullyQualified + ";" + nl + text.substring(end);
    }
 
    private static String regexReplace(String text, String regex, String replacement) {

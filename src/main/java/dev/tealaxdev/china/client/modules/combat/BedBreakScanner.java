@@ -10,7 +10,10 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.BedBlock;
+//#if MC_26_2
+//#else
 import net.minecraft.world.level.block.entity.BedBlockEntity;
+//#endif
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BedPart;
@@ -48,7 +51,11 @@ public class BedBreakScanner implements ClientAccess {
 
       while (blockEntities.hasNext()) {
          BlockEntity candidate = (BlockEntity)blockEntities.next();
+         //#if MC_26_2
+         if (candidate.getBlockState().getBlock() instanceof BedBlock) {
+         //#else
          if (candidate instanceof BedBlockEntity) {
+         //#endif
             BlockState stateSnapshot = candidate.getBlockState();
             EnumProperty partProperty = BedBlock.PART;
 

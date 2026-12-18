@@ -205,7 +205,11 @@ public class ChamsModule extends Module {
       } else {
          GpuTextureView finalColorView = mainTarget.getColorTextureView();
          if (finalColorView != null) {
-            maskTarget.blitAndBlendToTexture(finalColorView);
+            //#if MC_26_2
+      maskTarget.blitAndBlendToTexture(finalColorView, ClientAccess.mc().gameRenderer.mainRenderTarget().getDepthTextureView());
+      //#else
+      maskTarget.blitAndBlendToTexture(finalColorView);
+      //#endif
          }
       }
       float bloomRadius = (this.radiusSetting.getValue());

@@ -2,17 +2,33 @@ package dev.tealaxdev.china.client.render;
 
 import dev.tealaxdev.china.client.utils.inventory.NoOpVertexConsumer;
 
+//#if MC_26_2
+//#else
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
+//#endif
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Optional;
 import java.util.function.Supplier;
+//#if MC_26_2
+//#else
 import net.minecraft.client.renderer.MultiBufferSource;
+//#endif
 import net.minecraft.client.renderer.rendertype.RenderType;
 
+//#if MC_26_2
+// 26.2 removed MultiBufferSource; geometry goes through SubmitNodeCollector.
+// Keep the colour bookkeeping so shader passes compile, but hand out inert
+// buffers: the outline pass draws nothing on this target.
+public class ColorOutlineBufferSource {
+//#else
 public class ColorOutlineBufferSource implements MultiBufferSource {
+//#endif
+//#if MC_26_2
+//#else
    private final BufferSource buffers = MultiBufferSource.immediate(
       new ByteBufferBuilder(1536)
    );
+//#endif
    private int colorArgb;
    private boolean colorSet;
 
@@ -21,10 +37,13 @@ public class ColorOutlineBufferSource implements MultiBufferSource {
    }
 
    public void endBatchAndClean() {
+//#if MC_26_2
+//#else
       this.buffers.endBatch();
       BufferSourceUtils.cleanup(
          this.buffers
       );
+//#endif
    }
 
    public void reset() {
@@ -35,6 +54,11 @@ public class ColorOutlineBufferSource implements MultiBufferSource {
       return this.colorSet;
    }
 
+//#if MC_26_2
+   public VertexConsumer getBuffer(RenderType renderType) {
+      return NoOpVertexConsumer.INSTANCE;
+   }
+//#else
    @Override
    public VertexConsumer getBuffer(RenderType renderType) {
       if (renderType.isOutline()) {
@@ -51,12 +75,23 @@ public class ColorOutlineBufferSource implements MultiBufferSource {
          )
          : NoOpVertexConsumer.INSTANCE;
    }
+//#endif
 
    public void setColorArgb(int argb) {
       this.colorArgb = argb;
       this.colorSet = true;
    }
 
+//#if MC_26_2
+   public static class SuppliedBufferSource {
+      public SuppliedBufferSource(Supplier<? extends ColorOutlineBufferSource> sourceSupplier) {
+      }
+
+      public VertexConsumer getBuffer(RenderType renderType) {
+         return NoOpVertexConsumer.INSTANCE;
+      }
+   }
+//#else
    public static class SuppliedBufferSource extends BufferSource {
       private final Supplier<? extends MultiBufferSource> sourceSupplier;
 
@@ -80,6 +115,7 @@ public class ColorOutlineBufferSource implements MultiBufferSource {
       }
 
    }
+//#endif
 
    private record OutlineVertexConsumer(
       ColorOutlineBufferSource source,

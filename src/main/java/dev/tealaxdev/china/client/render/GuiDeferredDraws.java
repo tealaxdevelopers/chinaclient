@@ -80,7 +80,11 @@ public final class GuiDeferredDraws {
       } else {
          // fase no diferible (mundo/otros): submit inmediato como antes de
          // la deferral 26.1.2.
+         //#if MC_26_2
+         mesh.close();
+         //#else
          type.draw(mesh);
+         //#endif
       }
    }
 
@@ -157,7 +161,11 @@ public final class GuiDeferredDraws {
          Object action = queue.get(i);
          if (action instanceof DrawAction draw) {
             applyScissor(scissor, draw);
+            //#if MC_26_2
+            draw.mesh.close();
+            //#else
             draw.type.draw(draw.mesh);
+            //#endif
             scissor.disable();
          } else if (action instanceof TaskAction task) {
             task.task().run();
@@ -174,7 +182,11 @@ public final class GuiDeferredDraws {
          DrawAction draw = mask.maskDraws.get(drawIndex);
          applyScissor(scissor, draw);
          try {
+            //#if MC_26_2
+            draw.mesh.close();
+            //#else
             draw.type.draw(draw.mesh);
+            //#endif
          } finally {
             scissor.disable();
          }

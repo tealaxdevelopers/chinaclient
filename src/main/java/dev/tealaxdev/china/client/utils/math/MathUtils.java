@@ -15,15 +15,59 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.core.Direction.AxisDirection;
+import net.minecraft.core.Vec3i;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class MathUtils implements ClientAccess {
    public static double distanceToBlockCenter(BlockPos blockPosition) {
       Vec3 blockCenter = blockPosition.getCenter();
       return distanceToCamera(blockCenter);
+   }
+
+   /**
+    * Centre of a block position. 26.2 moved BlockPos#getCenter to Vec3; the
+    * overloads keep BlockPos and AABB call sites source-compatible.
+    *
+    * @param position block position
+    * @return centre of the block
+    */
+   public static Vec3 center(Vec3i position) {
+      return new Vec3(position.getX() + 0.5D, position.getY() + 0.5D, position.getZ() + 0.5D);
+   }
+
+   /**
+    * Centre of a bounding box.
+    *
+    * @param box bounding box
+    * @return centre of the box
+    */
+   public static Vec3 center(AABB box) {
+      return box.getCenter();
+   }
+
+   /**
+    * Bottom centre of a block position.
+    *
+    * @param position block position
+    * @return bottom centre of the block
+    */
+   public static Vec3 bottomCenter(Vec3i position) {
+      return new Vec3(position.getX() + 0.5D, position.getY(), position.getZ() + 0.5D);
+   }
+
+   /**
+    * Bottom centre of a bounding box.
+    *
+    * @param box bounding box
+    * @return bottom centre of the box
+    */
+   public static Vec3 bottomCenter(AABB box) {
+      Vec3 center = box.getCenter();
+      return new Vec3(center.x, box.getCenter().y - box.getYsize() / 2.0D, center.z);
    }
 
    public static Vec3 getPositionDelta(Entity entity) {

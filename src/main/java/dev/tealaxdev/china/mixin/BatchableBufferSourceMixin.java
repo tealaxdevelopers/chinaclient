@@ -1,3 +1,10 @@
+//#if MC_26_2
+package dev.tealaxdev.china.mixin;
+
+// ImmediatelyFast 26.2 no longer exposes BatchableBufferSource; the cleanup mixin has no target.
+public class BatchableBufferSourceMixin {
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -54,3 +61,4 @@ public class BatchableBufferSourceMixin implements BufferSourceCleanup {
       }
    }
 }
+//#endif

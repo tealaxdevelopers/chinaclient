@@ -177,7 +177,11 @@ public final class PlayerMotionPredictor implements ClientAccess {
       ArrayList<VoxelShape> collisions = new ArrayList<>(
          ClientAccess.mc().level.getEntityCollisions(this.player, bounds.expandTowards(x, y, z))
       );
+      //#if MC_26_2
+      collisions.addAll(Entity.collectAllColliders(this.player, ClientAccess.mc().level, bounds.expandTowards(x, y, z)));
+      //#else
       collisions.addAll(Entity.collectColliders(this.player, ClientAccess.mc().level, collisions, bounds.expandTowards(x, y, z)));
+      //#endif
       return resolveMovement(bounds, collisions, x, y, z);
    }
 

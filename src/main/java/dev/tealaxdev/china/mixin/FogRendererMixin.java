@@ -245,6 +245,11 @@ public abstract class FogRendererMixin {
 //#endif
          Vector4f skyColor = new Vector4f(backgroundColor.getRed(), backgroundColor.getGreen(), backgroundColor.getBlue(), backgroundColor.getAlpha()).div(255.0F);
 
+         //#if MC_26_2
+         try (MappedView mappedBuffer = cnclient$FogRendererMixin$getSkyboxModule().getSkyFogBuffer()
+               .currentBuffer()
+               .map(false, true)) {
+         //#else
          try (MappedView mappedBuffer = RenderSystem.getDevice()
                .createCommandEncoder()
                .mapBuffer(
@@ -257,6 +262,7 @@ public abstract class FogRendererMixin {
                   false,
                   true
                )) {
+         //#endif
             this.updateBuffer(
                mappedBuffer.data(),
                0,

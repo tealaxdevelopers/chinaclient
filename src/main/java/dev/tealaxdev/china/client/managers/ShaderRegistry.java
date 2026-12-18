@@ -166,6 +166,15 @@ public final class ShaderRegistry implements ClientAccess {
 
    private static FeatureRenderDispatcher getFeatureDispatcher() {
       if (featureDispatcher == null) {
+         //#if MC_26_2
+         featureDispatcher = new FeatureRenderDispatcher(
+            ClientAccess.mc().gameRenderer.renderBuffers(),
+            readModelManager(),
+            readAtlasManager(),
+            ClientAccess.mc().font,
+            ClientAccess.mc().gameRenderer.gameRenderState()
+         );
+         //#else
          featureDispatcher = new FeatureRenderDispatcher(
             submitNodes,
 //#if MC_1_21_11
@@ -184,6 +193,7 @@ public final class ShaderRegistry implements ClientAccess {
             ClientAccess.mc().gameRenderer.getGameRenderState()
 //#endif
          );
+         //#endif
       }
 
       return featureDispatcher;
@@ -277,10 +287,18 @@ public final class ShaderRegistry implements ClientAccess {
    public static void finishFeatureRendering() {
 
       FeatureRenderDispatcher dispatcher = getFeatureDispatcher();
+      //#if MC_26_2
+      dispatcher.renderAllFeatures(getSubmitNodes());
+      //#else
       dispatcher.renderAllFeatures();
+      //#endif
 
       ColorSubmitNodeStorage nodes = getSubmitNodes();
+      //#if MC_26_2
+      nodes.getSubmitsPerOrder().clear();
+      //#else
       nodes.endFrame();
+      //#endif
    }
 
    public static void setRenderColor(int color) {

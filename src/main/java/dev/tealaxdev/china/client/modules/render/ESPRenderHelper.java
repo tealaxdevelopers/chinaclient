@@ -36,7 +36,10 @@ import net.minecraft.world.entity.projectile.ThrownEnderpearl;
 import net.minecraft.world.entity.projectile.ThrownExperienceBottle;
 import net.minecraft.world.level.block.entity.AbstractFurnaceBlockEntity;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
+//#if MC_26_2
+//#else
 import net.minecraft.world.level.block.entity.BedBlockEntity;
+//#endif
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.minecraft.world.level.block.entity.DecoratedPotBlockEntity;
@@ -157,7 +160,11 @@ public class ESPRenderHelper implements ClientAccess {
       }
       return blockEntity instanceof ChestBlockEntity && this.module.chestsSetting.getValue()
          || blockEntity instanceof BarrelBlockEntity && this.module.barrelsSetting.getValue()
+         //#if MC_26_2
+         || blockEntity.getBlockState().getBlock() instanceof net.minecraft.world.level.block.BedBlock && this.module.bedsSetting.getValue()
+         //#else
          || blockEntity instanceof BedBlockEntity && this.module.bedsSetting.getValue()
+         //#endif
          || blockEntity instanceof EnderChestBlockEntity && this.module.enderChestsSetting.getValue()
          || blockEntity instanceof ShulkerBoxBlockEntity && this.module.shulkersSetting.getValue()
          || blockEntity instanceof AbstractFurnaceBlockEntity && this.module.furnacesSetting.getValue()
@@ -252,10 +259,17 @@ public class ESPRenderHelper implements ClientAccess {
       if (blockEntity instanceof EnderChestBlockEntity) {
          return new Color(64, 0, 64);
       }
+      //#if MC_26_2
+      if (blockEntity.getBlockState().getBlock() instanceof net.minecraft.world.level.block.BedBlock bed) {
+         MapColor dyeMapColor = bed.getColor().getMapColor();
+         mapArgb = dyeMapColor.calculateARGBColor(Brightness.HIGH);
+      }
+      //#else
       if (blockEntity instanceof BedBlockEntity bed) {
          MapColor dyeMapColor = bed.getColor().getMapColor();
          mapArgb = dyeMapColor.calculateARGBColor(Brightness.HIGH);
       }
+      //#endif
       return new Color(mapArgb, false).brighter();
    }
 

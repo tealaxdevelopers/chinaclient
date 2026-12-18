@@ -115,7 +115,11 @@ public class SkyboxModule extends Module {
       buffer.addVertex(1.0F, -1.0F, 0.0F);
       RenderType renderTypeCapture = ClientRenderTypes.entityShader();
       MeshData mesh = buffer.buildOrThrow();
+      //#if MC_26_2
+      mesh.close();
+      //#else
       renderTypeCapture.draw(mesh);
+      //#endif
    }
 
    public boolean isCurrentDimensionEnabled() {

@@ -646,7 +646,11 @@ public class NameTagsModule extends Module {
          );
          MeshData overlayMeshData = this.overlayMesh
             .build();
+         //#if MC_26_2
+         overlayMeshData.close();
+         //#else
          overlayRenderTypeSnapshot.draw(overlayMeshData);
+         //#endif
       }
 //#if MC_1_21_5
       Lighting.setupForFlatItems();
@@ -1887,7 +1891,11 @@ public class NameTagsModule extends Module {
          );
          MeshData overlayMeshData = this.overlayMesh
             .build();
+         //#if MC_26_2
+         overlayMeshData.close();
+         //#else
          overlayRenderTypeSnapshot.draw(overlayMeshData);
+         //#endif
       }
       Lighting lightingSnapshot = ClientAccess.mc().gameRenderer.getLighting();
       com.mojang.blaze3d.platform.Lighting.Entry flatLightingEntry = com.mojang.blaze3d.platform.Lighting.Entry.ITEMS_FLAT;

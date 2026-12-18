@@ -32,6 +32,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
 
 public final class ChatUtils implements ClientAccess {
    private static final org.slf4j.Logger LOGGER = com.mojang.logging.LogUtils.getLogger();
@@ -41,6 +42,22 @@ public final class ChatUtils implements ClientAccess {
    private static final Pattern ARROW_WHISPER_PATTERN;
    public static final List<Pattern> INCOMING_WHISPER_PATTERNS;
    public static final List<Pattern> OUTGOING_WHISPER_PATTERNS;
+
+   /**
+    * Legacy RGB colour of a chat formatting code, or null for style-only codes.
+    * 26.2 removed ChatFormatting#getColor; the colour lives in TextColor there.
+    *
+    * @param formatting chat formatting code
+    * @return 24-bit RGB colour or null
+    */
+   public static Integer formattingColor(ChatFormatting formatting) {
+      //#if MC_26_2
+      TextColor color = TextColor.fromLegacyFormat(formatting);
+      return color == null ? null : color.getValue();
+      //#else
+      return formatting.getColor();
+      //#endif
+   }
 
    public static boolean isIncomingWhisper(String message) {
       if (message == null) {

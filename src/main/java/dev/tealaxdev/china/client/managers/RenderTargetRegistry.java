@@ -27,7 +27,11 @@ public final class RenderTargetRegistry implements ClientAccess {
       // window size is not the resolution being drawn at.
       int width = RenderTargetUtils.getRenderWidth();
       int height = RenderTargetUtils.getRenderHeight();
+      //#if MC_26_2
+      TextureTarget target = new TextureTarget(name, Math.max(1, width / scale), Math.max(1, height / scale), true, com.mojang.blaze3d.GpuFormat.RGBA8_UNORM);
+      //#else
       TextureTarget target = new TextureTarget(name, Math.max(1, width / scale), Math.max(1, height / scale), true);
+      //#endif
       renderTargets.add(new ScaledTarget(target, scale));
       return target;
    }

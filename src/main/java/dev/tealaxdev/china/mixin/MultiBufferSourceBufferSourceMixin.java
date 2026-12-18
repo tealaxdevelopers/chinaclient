@@ -1,3 +1,10 @@
+//#if MC_26_2
+package dev.tealaxdev.china.mixin;
+
+// 26.2 removed MultiBufferSource.BufferSource; the cleanup mixin has no target.
+public class MultiBufferSourceBufferSourceMixin {
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -51,3 +58,4 @@ public class MultiBufferSourceBufferSourceMixin implements BufferSourceCleanup {
       }
    }
 }
+//#endif

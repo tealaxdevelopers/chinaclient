@@ -368,7 +368,11 @@ public class ESPModule extends Module {
       MeshData lineMesh = lineBuffer.build();
       if (lineMesh != null) {
          RenderType meshRenderType = ClientRenderTypes.worldLinesDepth();
+         //#if MC_26_2
+         lineMesh.close();
+         //#else
          meshRenderType.draw(lineMesh);
+         //#endif
       }
    }
 
@@ -1192,7 +1196,11 @@ public class ESPModule extends Module {
       MeshData lineMesh = lineBuffer.build();
       if (lineMesh != null) {
          RenderType meshRenderType = ClientRenderTypes.worldLinesDepth();
+         //#if MC_26_2
+         lineMesh.close();
+         //#else
          meshRenderType.draw(lineMesh);
+         //#endif
       }
    }
 
@@ -1443,7 +1451,11 @@ public class ESPModule extends Module {
             renderTarget.setColorArgb(opaqueColor.hashCode());
             BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.mc().getBlockEntityRenderDispatcher();
             float partialTick = event.getPartialTick();
+            //#if MC_26_2
+            BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null, false);
+            //#else
             BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null);
+            //#endif
             if (blockRenderState != null) {
                BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.mc().getBlockEntityRenderDispatcher();
                if (rendererLookupDispatcherSnapshot.getRenderer(blockRenderState) != null) {
@@ -1471,7 +1483,11 @@ public class ESPModule extends Module {
                   renderTarget.setColorArgb(opaqueColor.hashCode());
                   BlockEntityRenderDispatcher extractDispatcherSnapshot = ClientAccess.mc().getBlockEntityRenderDispatcher();
                   float partialTick = event.getPartialTick();
+                  //#if MC_26_2
+                  BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null, false);
+                  //#else
                   BlockEntityRenderState blockRenderState = extractDispatcherSnapshot.tryExtractRenderState(blockEntity, partialTick, null);
+                  //#endif
                   if (blockRenderState != null) {
                      BlockEntityRenderDispatcher rendererLookupDispatcherSnapshot = ClientAccess.mc().getBlockEntityRenderDispatcher();
                      if (rendererLookupDispatcherSnapshot.getRenderer(blockRenderState) != null) {

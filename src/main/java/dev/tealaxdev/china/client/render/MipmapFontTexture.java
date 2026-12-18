@@ -56,7 +56,11 @@ public final class MipmapFontTexture extends AbstractTexture {
 //#if MC_1_21_5
          encoder.writeToTexture(this.texture, image, level, 0, 0, image.getWidth(), image.getHeight(), 0, 0);
 //#else
+//#if MC_26_2
+         encoder.writeToTexture(this.texture, image, level, 0, 0, 0);
+//#else
          encoder.writeToTexture(this.texture, image, level, 0, 0, 0, image.getWidth(), image.getHeight(), 0, 0);
+//#endif
 //#endif
       }
    }

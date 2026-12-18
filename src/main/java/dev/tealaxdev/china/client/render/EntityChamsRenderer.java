@@ -263,6 +263,15 @@ public final class EntityChamsRenderer implements ClientAccess {
    public static final MeshBuffer outlineMesh = MeshBuffer.create()
       .setFormat(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
    private static final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
+//#if MC_26_2
+   private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
+      ClientAccess.mc().gameRenderer.renderBuffers(),
+      ClientAccess.mc().getModelManager(),
+      ClientAccess.mc().getAtlasManager(),
+      ClientAccess.mc().font,
+      ClientAccess.mc().gameRenderer.gameRenderState()
+   );
+//#else
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
       submitNodes,
 //#if MC_1_21_11
@@ -281,6 +290,7 @@ public final class EntityChamsRenderer implements ClientAccess {
       ClientAccess.mc().gameRenderer.getGameRenderState()
 //#endif
    );
+//#endif
    static Color fillColor;
    static Color outlineColor;
    private static float lineWidth;
@@ -402,8 +412,13 @@ public final class EntityChamsRenderer implements ClientAccess {
          } finally {
             poses.popPose();
          }
+         //#if MC_26_2
+         featureDispatcher.renderAllFeatures(submitNodes);
+         submitNodes.getSubmitsPerOrder().clear();
+         //#else
          featureDispatcher.renderAllFeatures();
          submitNodes.endFrame();
+         //#endif
       } finally {
          // A renderer/feature failure must not keep hiding model parts for
          // every later entity in the session.

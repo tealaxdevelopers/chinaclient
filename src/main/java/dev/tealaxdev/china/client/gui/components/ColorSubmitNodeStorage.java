@@ -75,16 +75,26 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
 
    private class ColoredSubmitNodeCollection extends SubmitNodeCollection {
       public ColoredSubmitNodeCollection(SubmitNodeStorage storage) {
+         //#if MC_26_2
+         super();
+         //#else
          super(storage);
+         //#endif
       }
 
       @Override
       public void submitShadow(PoseStack poseStack, float shadowRadius, List shadowPieces) {
       }
 
+//#if MC_26_2
+      @Override
+      public void submitNameTag(PoseStack poseStack, Vec3 nameTagPosition, int y, Component nameTag, boolean notSneaking, int packedLight, CameraRenderState cameraState) {
+      }
+//#else
       @Override
       public void submitNameTag(PoseStack poseStack, Vec3 nameTagPosition, int y, Component nameTag, boolean notSneaking, int packedLight, double distanceToCameraSq, CameraRenderState cameraState) {
       }
+//#endif
 
       @Override
       public void submitText(PoseStack poseStack, float x, float y, FormattedCharSequence text, boolean dropShadow, DisplayMode displayMode, int packedLight, int color, int backgroundColor, int outlineColor) {
@@ -99,9 +109,15 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
       }
 
       @Override
+//#if MC_26_2
+      public <S> void submitModel(
+         Model<? super S> model, S state, PoseStack poseStack, RenderType renderType, int packedLight, int packedOverlay, int tintColor, TextureAtlasSprite sprite, int outlineColor, CrumblingOverlay crumblingOverlay
+      ) {
+//#else
       public void submitModel(
          Model model, Object state, PoseStack poseStack, RenderType renderType, int packedLight, int packedOverlay, int tintColor, TextureAtlasSprite sprite, int outlineColor, CrumblingOverlay crumblingOverlay
       ) {
+//#endif
          super.submitModel(
             model,
             state,
@@ -117,6 +133,31 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
       }
 
       @Override
+//#if MC_26_2
+      public void submitModelPart(
+         ModelPart part,
+         PoseStack poseStack,
+         RenderType renderType,
+         int packedLight,
+         int packedOverlay,
+         TextureAtlasSprite sprite,
+         int tintColor,
+         CrumblingOverlay crumblingOverlay,
+         int outlineColor
+      ) {
+         super.submitModelPart(
+            part,
+            poseStack,
+            renderType,
+            packedLight,
+            packedOverlay,
+            sprite,
+            ColorSubmitNodeStorage.this.colorArgb,
+            crumblingOverlay,
+            outlineColor
+         );
+      }
+//#else
       public void submitModelPart(
          ModelPart part,
          PoseStack poseStack,
@@ -144,6 +185,7 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
             outlineColor
          );
       }
+//#endif
 
       @Override
 //#if MC_1_21_11
@@ -153,8 +195,13 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
       @Override
 //#else
 //#endif
+//#if MC_26_2
+      public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockState, int outlineColor) {
+      }
+//#else
       public void submitMovingBlock(PoseStack poseStack, MovingBlockRenderState movingBlockState) {
       }
+//#endif
 
       @Override
 //#if MC_1_21_11
@@ -206,9 +253,15 @@ public class ColorSubmitNodeStorage extends SubmitNodeStorage {
       public void submitCustomGeometry(PoseStack poseStack, RenderType renderType, CustomGeometryRenderer renderer) {
       }
 
+//#if MC_26_2
+      @Override
+      public void submitQuadParticleGroup(net.minecraft.client.renderer.state.level.QuadParticleRenderState state) {
+      }
+//#else
       @Override
       public void submitParticleGroup(ParticleGroupRenderer renderer) {
       }
+//#endif
 
    }
 }

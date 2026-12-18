@@ -1,3 +1,11 @@
+//#if MC_26_2
+package dev.tealaxdev.china.mixin;
+
+// 26.2 replaced the model feature renderer's buffer-source pipeline with
+// SubmitNode-based feature renderers; this mixin has no equivalent target.
+public class ModelFeatureRendererMixin {
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 //#if MC_1_21_8
@@ -82,4 +90,5 @@ public class ModelFeatureRendererMixin {
       }
    }
 }
+//#endif
 //#endif

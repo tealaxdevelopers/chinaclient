@@ -4,7 +4,10 @@ import com.mojang.blaze3d.vertex.ByteBufferBuilder;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import dev.tealaxdev.china.client.ClientAccess;
 import it.unimi.dsi.fastutil.objects.Object2ObjectLinkedOpenHashMap;
+//#if MC_26_2
+//#else
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+//#endif
 //#if MC_1_21_8
 //#else
 import net.minecraft.client.renderer.SubmitNodeStorage;
@@ -28,6 +31,15 @@ public final class NameTagItemRenderer {
    }
 //#else
    private static final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
+//#if MC_26_2
+   private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
+      ClientAccess.mc().gameRenderer.renderBuffers(),
+      ClientAccess.mc().getModelManager(),
+      ClientAccess.mc().getAtlasManager(),
+      ClientAccess.mc().font,
+      ClientAccess.mc().gameRenderer.gameRenderState()
+   );
+//#else
    private static final NameTagBufferSource buffers = new NameTagBufferSource();
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
       submitNodes,
@@ -47,6 +59,7 @@ public final class NameTagItemRenderer {
       ClientAccess.mc().gameRenderer.getGameRenderState()
 //#endif
    );
+//#endif
 
    private NameTagItemRenderer() {
    }
@@ -56,12 +69,19 @@ public final class NameTagItemRenderer {
    }
 
    public static void flush() {
+//#if MC_26_2
+      featureDispatcher.renderAllFeatures(submitNodes);
+      submitNodes.getSubmitsPerOrder().clear();
+//#else
       featureDispatcher.renderAllFeatures();
       buffers.endBatch();
       submitNodes.endFrame();
+//#endif
    }
 //#endif
 
+//#if MC_26_2
+//#else
    private static final class NameTagBufferSource extends BufferSource {
       private NameTagBufferSource() {
          super(new ByteBufferBuilder(786432), new Object2ObjectLinkedOpenHashMap<>());
@@ -94,4 +114,5 @@ public final class NameTagItemRenderer {
       }
 //#endif
    }
+//#endif
 }

@@ -292,12 +292,23 @@ public final class RenderUtils implements ClientAccess {
          bottom = previousTop;
       }
 
+      //#if MC_26_2
+      ClientAccess.mc().gameRenderer.handAndScreenSubmitNodeStorage.submitCustomGeometry(
+         poses, ClientRenderTypes.gui(), (pose, vertices) -> {
+            vertices.addVertex(pose, left, bottom, z).setColor(color);
+            vertices.addVertex(pose, right, bottom, z).setColor(color);
+            vertices.addVertex(pose, right, top, z).setColor(color);
+            vertices.addVertex(pose, left, top, z).setColor(color);
+         }
+      );
+      //#else
       BufferBuilder vertices = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
       vertices.addVertex(poses.last().pose(), left, bottom, z).setColor(color);
       vertices.addVertex(poses.last().pose(), right, bottom, z).setColor(color);
       vertices.addVertex(poses.last().pose(), right, top, z).setColor(color);
       vertices.addVertex(poses.last().pose(), left, top, z).setColor(color);
       ClientRenderTypes.gui().draw(vertices.buildOrThrow());
+      //#endif
    }
 
    public void fillRect(
@@ -784,12 +795,23 @@ public final class RenderUtils implements ClientAccess {
          bottom = previousTop;
       }
 
+      //#if MC_26_2
+      ClientAccess.mc().gameRenderer.handAndScreenSubmitNodeStorage.submitCustomGeometry(
+         poses, ClientRenderTypes.gui(), (pose, vertices) -> {
+            vertices.addVertex(pose, left, bottom, z).setColor(color);
+            vertices.addVertex(pose, right, bottom, z).setColor(color);
+            vertices.addVertex(pose, right, top, z).setColor(color);
+            vertices.addVertex(pose, left, top, z).setColor(color);
+         }
+      );
+      //#else
       BufferBuilder vertices = Tesselator.getInstance().begin(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
       vertices.addVertex(poses.last().pose(), left, bottom, z).setColor(color);
       vertices.addVertex(poses.last().pose(), right, bottom, z).setColor(color);
       vertices.addVertex(poses.last().pose(), right, top, z).setColor(color);
       vertices.addVertex(poses.last().pose(), left, top, z).setColor(color);
       ClientRenderTypes.gui().draw(vertices.buildOrThrow());
+      //#endif
    }
 
    public void fillRect(
@@ -903,7 +925,11 @@ public final class RenderUtils implements ClientAccess {
 
    private void doFlushEntities() {
 //#endif
+      //#if MC_26_2
+      ClientAccess.mc().gameRenderer.featureRenderDispatcher().renderAllFeatures(ClientAccess.mc().gameRenderer.handAndScreenSubmitNodeStorage);
+      //#else
       ClientAccess.mc().gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
+      //#endif
       ClientAccess.mc().renderBuffers().bufferSource().endBatch();
    }
 

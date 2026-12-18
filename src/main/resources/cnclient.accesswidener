@@ -76,3 +76,8 @@ accessible method net/minecraft/client/renderer/rendertype/RenderSetup <init> (L
 accessible method net/minecraft/util/thread/ReentrantBlockableEventLoop doRunTask (Ljava/lang/Runnable;)V
 accessible class com/mojang/blaze3d/opengl/GlCommandEncoder
 accessible class com/mojang/blaze3d/opengl/GlRenderPass
+# 26.2 moved the per-frame submit storage behind a private GameRenderer field.
+//#if MC_26_2
+accessible field net/minecraft/client/renderer/GameRenderer handAndScreenSubmitNodeStorage Lnet/minecraft/client/renderer/SubmitNodeStorage;
+accessible method net/minecraft/client/renderer/rendertype/RenderSetup <init> (Lcom/mojang/blaze3d/pipeline/RenderPipeline;Ljava/util/Map;ZZLnet/minecraft/client/renderer/rendertype/LayeringTransform;Lnet/minecraft/client/renderer/rendertype/OutputTarget;Lnet/minecraft/client/renderer/rendertype/TextureTransform;Lnet/minecraft/client/renderer/rendertype/RenderSetup$OutlineProperty;ZZ)V
+//#endif

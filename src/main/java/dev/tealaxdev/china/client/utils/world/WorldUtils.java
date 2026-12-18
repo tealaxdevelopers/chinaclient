@@ -177,8 +177,13 @@ public final class WorldUtils implements ClientAccess {
          Blocks.CRACKED_DEEPSLATE_TILES, Blocks.DEEPSLATE, Blocks.CHISELED_DEEPSLATE, Blocks.SCULK
       );
       TRIAL_CHAMBER_FLOOR_BLOCKS = List.of(
+         //#if MC_26_2
+         Blocks.COPPER_BLOCK.waxed().oxidized(), Blocks.CUT_COPPER.waxed().oxidized(), Blocks.COPPER_BLOCK.waxed().unaffected(),
+         Blocks.COPPER_GRATE.waxed().oxidized(), Blocks.CHISELED_TUFF_BRICKS
+         //#else
          Blocks.WAXED_OXIDIZED_COPPER, Blocks.WAXED_OXIDIZED_CUT_COPPER, Blocks.WAXED_COPPER_BLOCK,
          Blocks.WAXED_OXIDIZED_COPPER_GRATE, Blocks.CHISELED_TUFF_BRICKS
+         //#endif
       );
    }
 
@@ -203,7 +208,16 @@ public final class WorldUtils implements ClientAccess {
 
    public static void reloadRenderer() {
       if (ClientAccess.mc().level != null) {
+         //#if MC_26_2
+         ClientAccess.mc().levelRenderer.invalidateCompiledGeometry(
+            ClientAccess.mc().level,
+            ClientAccess.mc().options,
+            ClientAccess.mc().gameRenderer.mainCamera(),
+            ClientAccess.mc().getBlockColors()
+         );
+         //#else
          ClientAccess.mc().levelRenderer.allChanged();
+         //#endif
       }
    }
 

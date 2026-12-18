@@ -45,7 +45,11 @@ public final class FontRenderer implements ClientAccess {
          type, ignored -> MeshBuffer.create(1024)
       );
       if (!buffer.isBuilding()) {
+         //#if MC_26_2
+         buffer.begin(type.primitiveTopology(), type.format());
+         //#else
          buffer.begin(type.mode(), type.format());
+         //#endif
       }
       return buffer;
    };
@@ -291,6 +295,30 @@ public final class FontRenderer implements ClientAccess {
       if (ARGB.alpha(argb) == 0 || ClientAccess.mc().font == null) {
          return;
       }
+      //#if MC_26_2
+      // 26.2 removed Font#drawInBatch: prepare the text and visit its glyphs.
+      ClientAccess.mc().font
+         .prepareText(
+            text.getVisualOrderText(),
+            x,
+            y,
+            argb,
+            shadow,
+            displayMode == DisplayMode.SEE_THROUGH,
+            0
+         )
+         .visit(new net.minecraft.client.gui.Font.GlyphVisitor() {
+            @Override
+            public void acceptRenderable(net.minecraft.client.gui.font.TextRenderable renderable) {
+               renderable.render(
+                  poses.last().pose(),
+                  VANILLA_TEXT_SOURCE.getBuffer(renderable.renderType(displayMode)),
+                  15728880,
+                  false
+               );
+            }
+         });
+      //#else
       ClientAccess.mc().font
          .drawInBatch(
             text,
@@ -304,6 +332,7 @@ public final class FontRenderer implements ClientAccess {
             0,
             15728880
          );
+      //#endif
       // GUI text must wait for the next GuiDrawUtils.flush so it lands after the
       // quads that share its batch. World text has no such flush point.
       if (!GuiDeferredDraws.deferEnabled) {

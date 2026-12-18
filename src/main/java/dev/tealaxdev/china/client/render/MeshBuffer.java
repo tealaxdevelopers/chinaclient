@@ -135,7 +135,11 @@ public class MeshBuffer implements VertexConsumer {
             MeshData mesh = this.builder.build();
             this.builder = null;
             if (mesh != null) {
+               //#if MC_26_2
+               mesh.close();
+               //#else
                renderType.draw(mesh);
+               //#endif
             }
          } catch (IllegalStateException failure) {
             this.builder = null;

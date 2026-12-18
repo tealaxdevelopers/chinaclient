@@ -26,7 +26,10 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
+//#if MC_26_2
+//#else
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+//#endif
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;

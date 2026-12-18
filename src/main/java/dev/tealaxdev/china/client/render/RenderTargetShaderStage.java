@@ -63,7 +63,11 @@ public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
       RenderType renderType = ClientRenderTypes.entityShader();
       MeshData mesh = vertices.buildOrThrow();
 
+      //#if MC_26_2
+      mesh.close();
+      //#else
       renderType.draw(mesh);
+      //#endif
    }
 
    public RenderTargetShaderStage(String vertexResource, String fragmentResource, RenderTarget outputTarget) {

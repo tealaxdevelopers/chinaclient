@@ -27,7 +27,11 @@ public class ConfirmGameCloseScreen extends ConfirmScreen {
 
          if (confirmed) {
             Minecraft client = ClientAccess.mc();
+            //#if MC_26_2
+            client.close();
+            //#else
             client.destroy();
+            //#endif
          } else {
             Minecraft client = ClientAccess.mc();
             long windowHandle = (client.getWindow()).handle();

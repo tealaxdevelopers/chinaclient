@@ -214,11 +214,19 @@ public final class ClientRenderTypes {
          }
          return RenderType.create(
             "cnclient_nametag_item",
+            //#if MC_26_2
+            new RenderSetup(
+               pipeline, state.textures, state.useLightmap, state.useOverlay,
+               state.layeringTransform, OutputTarget.MAIN_TARGET, state.textureTransform,
+               RenderSetup.OutlineProperty.NONE, false, state.sortOnUpload
+            )
+            //#else
             new RenderSetup(
                pipeline, state.textures, state.useLightmap, state.useOverlay,
                state.layeringTransform, OutputTarget.MAIN_TARGET, state.textureTransform,
                RenderSetup.OutlineProperty.NONE, false, state.sortOnUpload, state.bufferSize
             )
+            //#endif
          );
       }
    );

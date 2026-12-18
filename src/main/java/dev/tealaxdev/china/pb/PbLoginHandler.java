@@ -31,7 +31,11 @@ public final class PbLoginHandler implements ServerLoginPacketListener {
          packet.name()
       );
       this.session.setProfile(profile);
+      //#if MC_26_2
+      this.session.connection().send(new ClientboundLoginFinishedPacket(profile, profile.id()));
+      //#else
       this.session.connection().send(new ClientboundLoginFinishedPacket(profile));
+      //#endif
    }
 
    @Override

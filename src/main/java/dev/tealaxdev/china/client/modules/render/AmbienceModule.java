@@ -103,7 +103,16 @@ public class AmbienceModule extends Module {
          Setting<BrightnessChoice> brightnessOption = this.brightnessSetting;
          if (brightnessOption.getValue() == AmbienceModule.BrightnessChoice.SCREEN) {
             LevelRenderer levelRenderer = ClientAccess.mc().levelRenderer;
+            //#if MC_26_2
+            levelRenderer.invalidateCompiledGeometry(
+               ClientAccess.mc().level,
+               ClientAccess.mc().options,
+               ClientAccess.mc().gameRenderer.mainCamera(),
+               ClientAccess.mc().getBlockColors()
+            );
+            //#else
             levelRenderer.allChanged();
+            //#endif
          }
       }
    }

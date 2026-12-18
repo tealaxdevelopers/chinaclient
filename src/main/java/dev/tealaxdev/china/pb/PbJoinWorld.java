@@ -114,6 +114,9 @@ public final class PbJoinWorld {
          player.getDoLimitedCrafting(),
          spawnInfo,
          false
+         //#if MC_26_2
+         , false
+         //#endif
       ));
       session.send(new ClientboundRespawnPacket(spawnInfo, (byte) 0));
       session.send(new ClientboundChangeDifficultyPacket(levelData.getDifficulty(), levelData.isDifficultyLocked()));
