@@ -1528,6 +1528,11 @@ public abstract class GameRendererMixin {
       if (ClientContext.frameTiming != null) {
          ClientContext.frameTiming.recordFrame();
       }
+//#if MC_26_2
+      // The 26.2 staged vertex pools are fenced per frame; recycle the buffers
+      // of the previous frame once per rendered frame.
+      dev.tealaxdev.china.client.render.MeshDrawContext.endFrame();
+//#endif
    }
 
    @Unique

@@ -69,7 +69,16 @@ public final class MeshDrawContext {
       } finally {
          mesh.close();
          staged.endDraw();
-         staged.endFrame();
+      }
+   }
+
+   /**
+    * Releases the staging buffers used by the previous frame. Called once per
+    * rendered frame; a pool is only recycled after its GPU fence has signalled.
+    */
+   public static void endFrame() {
+      if (stagedBuffer != null) {
+         stagedBuffer.endFrame();
       }
    }
 
