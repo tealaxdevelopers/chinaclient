@@ -293,12 +293,18 @@ public final class RenderUtils implements ClientAccess {
       }
 
       //#if MC_26_2
+      // The swap above reassigns the parameters, so capture the normalised
+      // values before handing them to the submit lambda.
+      float finalLeft = left;
+      float finalTop = top;
+      float finalRight = right;
+      float finalBottom = bottom;
       ClientAccess.mc().gameRenderer.handAndScreenSubmitNodeStorage.submitCustomGeometry(
          poses, ClientRenderTypes.gui(), (pose, vertices) -> {
-            vertices.addVertex(pose, left, bottom, z).setColor(color);
-            vertices.addVertex(pose, right, bottom, z).setColor(color);
-            vertices.addVertex(pose, right, top, z).setColor(color);
-            vertices.addVertex(pose, left, top, z).setColor(color);
+            vertices.addVertex(pose, finalLeft, finalBottom, z).setColor(color);
+            vertices.addVertex(pose, finalRight, finalBottom, z).setColor(color);
+            vertices.addVertex(pose, finalRight, finalTop, z).setColor(color);
+            vertices.addVertex(pose, finalLeft, finalTop, z).setColor(color);
          }
       );
       //#else
@@ -796,12 +802,18 @@ public final class RenderUtils implements ClientAccess {
       }
 
       //#if MC_26_2
+      // The swap above reassigns the parameters, so capture the normalised
+      // values before handing them to the submit lambda.
+      float finalLeft = left;
+      float finalTop = top;
+      float finalRight = right;
+      float finalBottom = bottom;
       ClientAccess.mc().gameRenderer.handAndScreenSubmitNodeStorage.submitCustomGeometry(
          poses, ClientRenderTypes.gui(), (pose, vertices) -> {
-            vertices.addVertex(pose, left, bottom, z).setColor(color);
-            vertices.addVertex(pose, right, bottom, z).setColor(color);
-            vertices.addVertex(pose, right, top, z).setColor(color);
-            vertices.addVertex(pose, left, top, z).setColor(color);
+            vertices.addVertex(pose, finalLeft, finalBottom, z).setColor(color);
+            vertices.addVertex(pose, finalRight, finalBottom, z).setColor(color);
+            vertices.addVertex(pose, finalRight, finalTop, z).setColor(color);
+            vertices.addVertex(pose, finalLeft, finalTop, z).setColor(color);
          }
       );
       //#else
