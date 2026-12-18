@@ -1,9 +1,27 @@
 //#if MC_26_2
 package dev.tealaxdev.china.mixin;
 
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import dev.tealaxdev.china.client.render.ChamsBufferSource;
+import dev.tealaxdev.china.client.render.EntityChamsRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
 // 26.2 replaced the model feature renderer's buffer-source pipeline with
-// SubmitNode-based feature renderers; this mixin has no equivalent target.
+// SubmitNode-based feature renderers. The vertex consumer is now handed out by
+// RenderTypeFeatureRenderer.Group; capturing it there keeps the chams fill and
+// outline meshes fed while a chams model is being submitted.
+@Mixin(targets = "net.minecraft.client.renderer.feature.RenderTypeFeatureRenderer$Group")
 public class ModelFeatureRendererMixin {
+   @ModifyReturnValue(method = "getVertexBuilder", at = @At("RETURN"), require = 0)
+   private VertexConsumer cnclient$captureChamsGeometry(VertexConsumer original, RenderType renderType) {
+      if (EntityChamsRenderer.isRenderingEntity()) {
+         return ChamsBufferSource.INSTANCE.getBuffer(renderType);
+      }
+      return original;
+   }
 }
 //#else
 package dev.tealaxdev.china.mixin;
