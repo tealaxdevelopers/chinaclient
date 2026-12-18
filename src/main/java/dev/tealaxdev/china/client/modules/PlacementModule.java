@@ -91,10 +91,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-//#if MC_1_21_11
-//#else
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
-//#endif
 import net.minecraft.world.entity.PositionMoveRotation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -1340,13 +1337,32 @@ public abstract class PlacementModule extends Module {
       return slotUsable;
    }
 
-//#if MC_1_21_11
-//#else
    protected boolean shouldAttackCrystalAt(BlockPos position) {
       return true;
    }
 
-//#endif
+   /**
+    * Finds the end crystal whose bounding box intersects the given block
+    * position. Shared by both attack paths so a module can veto a position
+    * before any crystal there is attacked.
+    *
+    * @param position Block position to test
+    * @return The intersecting crystal, or null
+    */
+   protected EndCrystal findCrystalAtPosition(BlockPos position) {
+      var level = ClientAccess.mc().level;
+      if (level == null) {
+         return null;
+      }
+      AABB blockBounds = new AABB(position);
+      for (Entity entity : level.entitiesForRendering()) {
+         if (entity instanceof EndCrystal crystal && crystal.getBoundingBox().intersects(blockBounds)) {
+            return crystal;
+         }
+      }
+      return null;
+   }
+
    protected void attackCrystalsAtPositions(List positions) {
 //#if MC_1_21_11
       if (ClientAccess.mc().player == null) {
@@ -1401,6 +1417,16 @@ public abstract class PlacementModule extends Module {
 
 //#if MC_1_21_11
          int attackRange = ClientContext.crystalInteractionManager.getMinimumCrystalAge();
+         // Same veto the 26.x path applies after findCrystalAt: a crystal may
+         // only be attacked when the module allows that position. A vetoed
+         // position holding a crystal is dropped as well, so no block is
+         // placed into the crystal either. The crystal lookup is short
+         // circuited behind the veto so modules that allow everything keep
+         // the exact previous path.
+         if (!this.shouldAttackCrystalAt(blockPos) && this.findCrystalAtPosition(blockPos) != null) {
+            positionIterator.remove();
+            continue;
+         }
 //#else
          double distance = eyePosition.distanceToSqr(crystal.position());
          if (distance < nearestDistance) {

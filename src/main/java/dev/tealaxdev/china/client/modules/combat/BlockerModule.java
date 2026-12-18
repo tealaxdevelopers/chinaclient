@@ -7,10 +7,6 @@ import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.utils.world.BlockBreakEntry;
 import dev.tealaxdev.china.client.utils.world.BlockBreakTracker;
-//#if MC_1_21_11
-//#else
-import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
-//#endif
 import dev.tealaxdev.china.client.modules.PlacementModule;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
@@ -99,8 +95,6 @@ public class BlockerModule extends PlacementModule {
       return occupiedColumns == 1;
    }
 
-//#if MC_1_21_11
-//#else
    private List<BlockPos> getCevPositions() {
       ArrayList<BlockPos> positions = new ArrayList<>();
       if (ClientAccess.mc().player == null) {
@@ -121,7 +115,6 @@ public class BlockerModule extends PlacementModule {
       return positions;
    }
 
-//#endif
    private List<BlockPos> getTargetOffsets() {
       ArrayList<BlockPos> offsets = new ArrayList<>();
 //#if MC_1_21_11
@@ -239,8 +232,6 @@ public class BlockerModule extends PlacementModule {
 
       while (targetIterator.hasNext()) {
          BlockPos triggeredTarget = targetIterator.next();
-//#if MC_1_21_11
-//#else
 
          // In DESTROY mode the broken block is already gone; replacing it directly
          // takes highest priority.
@@ -250,7 +241,6 @@ public class BlockerModule extends PlacementModule {
             }
          }
 
-//#endif
          BlockerTargetOffsets surroundPattern = BlockerTargetOffsets.SURROUND;
 
          // Rounded feet Y - the same origin getOccupiedBlockPositions uses,
@@ -313,6 +303,7 @@ public class BlockerModule extends PlacementModule {
                if (!placements.contains(above)) {
                   placements.add(above);
                }
+//#endif
             }
          }
       }
@@ -324,9 +315,8 @@ public class BlockerModule extends PlacementModule {
       if (this.placementAttackSetting.getValue()) {
          for (BlockPos cevPosition : this.getCevPositions()) {
             if (!placements.contains(cevPosition)
-               && BlockInteractionUtils.findCrystalAt(cevPosition) != null) {
+               && this.findCrystalAtPosition(cevPosition) != null) {
                placements.add(cevPosition);
-//#endif
             }
          }
       }
@@ -368,14 +358,11 @@ public class BlockerModule extends PlacementModule {
       }
    }
 
-//#if MC_1_21_11
-//#else
    @Override
    protected boolean shouldAttackCrystalAt(BlockPos position) {
       return this.cevSetting.getValue() && this.getCevPositions().contains(position);
    }
 
-//#endif
    private boolean isTargetTriggered(BlockPos position) {
       if (position == null) {
          return false;
