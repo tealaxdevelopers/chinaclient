@@ -14,7 +14,6 @@ import dev.tealaxdev.china.client.utils.inventory.ArmorSlot;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.utils.movement.WallsVelocityHandler;
 import dev.tealaxdev.china.client.managers.InventoryStateManager;
-import dev.tealaxdev.china.client.utils.combat.DamageUtils;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
@@ -50,6 +49,7 @@ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -85,6 +85,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class AutoArmorModule extends Module {
+   private static final double SCORE_EPSILON = 1.0E-6D;
    private static ElytraFlyModule elytraFlyModule;
    private static NoSlowModule noSlowModule;
 
@@ -130,6 +131,8 @@ public class AutoArmorModule extends Module {
    private boolean previousSafetyPredicate;
    private boolean previousHeightPredicate;
    private boolean skipNextArmorUpdate;
+   private final ElapsedTimer elytraEquipTimer;
+   private boolean updatingArmor;
 //#if MC_1_21_11
 //#else
    private boolean followFlightActive;
@@ -277,6 +280,8 @@ public class AutoArmorModule extends Module {
       ClientLevel level = ClientAccess.mc().level;
       for (AbstractClientPlayer player : level.players()) {
          if (player != ClientAccess.mc().player) {
+            // Ölü/seyirci oyuncular PvP tehdidi sayılmaz.
+            if (!player.isAlive() || player.isSpectator()) continue;
             float distance = player.distanceTo(ClientAccess.mc().player);
             Float range = this.rangeSetting.getValue();
             if (distance <= range) {
@@ -326,74 +331,97 @@ public class AutoArmorModule extends Module {
       if (this.isWorldUnavailable()) {
          return;
       }
-      this.updateArmorSafetyState();
-      Screen currentScreen = ClientAccess.mc().screen;
-
-      if (!this.isArmorScreenAllowed(currentScreen)) return;
-      if (this.helmetSetting.getValue().isGold() || isGoldenBootsEnabled(this)) {
-         this.updateNearestAdultPiglinDistance();
-      }
-      ElapsedTimer delayTimer = this.swapDelayTimer;
-
-      long delayMillis = (this.delaySetting.getValue()).intValue();
-      if (!delayTimer.hasElapsed(delayMillis)) return;
-
-      if (this.inRangeSetting.getValue()) {
-         if (!this.hasRelevantPlayerInRange()) return;
-      }
-      List<ArmorSwapAction> armorChanges = this.collectArmorChanges();
-      if (armorChanges.isEmpty()) {
-         this.swapDelayTimer.reset();
+      if (this.updatingArmor) {
          return;
       }
-      int appliedChanges = 0;
-
-      NoSlowModule ns = getNoSlow();
-      if (ns != null) {
-         ns.prepareForInventoryAction();
+      LocalPlayer player = ClientAccess.mc().player;
+      if (!player.isAlive() || player.isSpectator()) {
+         return;
       }
-      for (ArmorSwapAction change : armorChanges) {
-         change.execute();
-         appliedChanges++;
+      this.updatingArmor = true;
+      try {
+         this.updateArmorSafetyState();
+         Screen currentScreen = ClientAccess.mc().screen;
 
-         Integer frequency = this.frequencySetting.getValue();
-         if (appliedChanges >= frequency) break;
+         if (!this.isArmorScreenAllowed(currentScreen)) return;
+         if (this.helmetSetting.getValue().isGold() || isGoldenBootsEnabled(this)) {
+            this.updateNearestAdultPiglinDistance();
+         }
+         ElapsedTimer delayTimer = this.swapDelayTimer;
+
+         long delayMillis = (this.delaySetting.getValue()).intValue();
+         if (!delayTimer.hasElapsed(delayMillis)) return;
+
+         if (this.inRangeSetting.getValue()) {
+            if (!this.hasRelevantPlayerInRange()) return;
+         }
+         List<ArmorSwapAction> armorChanges = this.collectArmorChanges();
+         if (armorChanges.isEmpty()) {
+            this.swapDelayTimer.reset();
+            return;
+         }
+
+         NoSlowModule ns = getNoSlow();
+         if (ns != null) {
+            ns.prepareForInventoryAction();
+         }
+
+         // Her tıklama istemci menüsünü anında günceller. Kalan değişiklikleri
+         // ilk anlık görüntüden değil, her seferinde yeniden hesaplayarak uygula:
+         // aksi hâlde bayat kaynak slotlara tıklanabiliyordu.
+         boolean hadElytra = PlayerStateUtils.isWearingElytra(player);
+         int budget = (this.frequencySetting.getValue()).intValue();
+         int appliedChanges = 0;
+         while (!armorChanges.isEmpty() && appliedChanges < budget) {
+            armorChanges.get(0).execute();
+            appliedChanges++;
+            armorChanges = appliedChanges < budget ? this.collectArmorChanges() : List.of();
+         }
+         if (!hadElytra && PlayerStateUtils.isWearingElytra(player)) {
+            this.elytraEquipTimer.reset();
+         }
+         this.swapDelayTimer.reset();
+      } finally {
+         this.updatingArmor = false;
       }
-      this.swapDelayTimer.reset();
    }
 
    private List<ArmorSwapAction> collectArmorChanges() {
       List<ArmorSwapAction> armorChanges = new ArrayList<>();
       for (ArmorSlot armorKind : ArmorSlot.values()) {
+         // Helmet=None + OnlySafe: kask güvenle çıkarılamıyorsa kaska hiç dokunma.
+         if (armorKind == ArmorSlot.HELMET
+            && (this.helmetSetting.getValue()).isNone()
+            && !this.shouldRemoveHelmet()) {
+            continue;
+         }
          Inventory equippedInventory = ClientAccess.mc().player.getInventory();
          int equippedSlot = armorKind.getInventoryIndex();
          ItemStack equippedStack = equippedInventory.getItem(equippedSlot);
          ResourceKey bindingCurse = Enchantments.BINDING_CURSE;
          if (EnchantmentUtils.hasEnchantment(bindingCurse, equippedStack)) continue;
          double bestScore = this.scoreArmor(equippedStack, armorKind);
-         int bestSlot = armorKind.getInventoryIndex();
-         int candidateSlot = 0;
-         while (true) {
-            if (candidateSlot >= 36) {
-               if (bestSlot != armorKind.getInventoryIndex()) {
-                  if (bestScore != -1.0D) {
-                     ArmorSwapAction change = new ArmorSwapAction(armorKind, bestSlot);
-
-                     boolean alternative = this.alternativeSetting.getValue();
-                     change.setAlternative(alternative);
-                     armorChanges.add(change);
-                  }
-               }
-               break;
-            }
-
+         float bestDurability = this.durabilityOf(equippedStack);
+         int bestSlot = equippedSlot;
+         for (int candidateSlot = 0; candidateSlot < 36; candidateSlot++) {
             ItemStack candidateStack = ClientAccess.mc().player.getInventory().getItem(candidateSlot);
             double candidateScore = this.scoreArmor(candidateStack, armorKind);
-            if (candidateScore > bestScore) {
+            float candidateDurability = this.durabilityOf(candidateStack);
+            // Eşit puanda daha sağlam olan tercih edilir; kesin > karşılaştırması
+            // iki eşya arasında gidip gelmeyi (flip-flop) engeller.
+            boolean higherScore = candidateScore > bestScore + SCORE_EPSILON;
+            boolean sameScoreButFresher = Math.abs(candidateScore - bestScore) <= SCORE_EPSILON
+               && candidateDurability > bestDurability;
+            if (higherScore || sameScoreButFresher) {
                bestScore = candidateScore;
+               bestDurability = candidateDurability;
                bestSlot = candidateSlot;
             }
-            candidateSlot++;
+         }
+         if (bestSlot != equippedSlot && bestScore != -1.0D) {
+            ArmorSwapAction change = new ArmorSwapAction(armorKind, bestSlot);
+            change.setAlternative(this.alternativeSetting.getValue());
+            armorChanges.add(change);
          }
       }
       if (this.shouldRemoveHelmet() && armorChanges.isEmpty()) {
@@ -435,9 +463,12 @@ public class AutoArmorModule extends Module {
 
    private double scoreArmor(ItemStack stack, ArmorSlot armorKind) {
       // hasarsız eşyalar damageable değildir; getDurabilityPercent bölerken 0/0 üretmesin
-      float durability = stack.isDamageableItem()
-         ? InventoryUtils.getDurabilityPercent(stack)
-         : 100.0F;
+      float durability = this.durabilityOf(stack);
+
+      // Tamamen bitmiş eşya hiçbir koşulda giyilmemeli (Safe kapalıyken de).
+      if (stack.isDamageableItem() && durability <= 0.0F) {
+         return -1.0D;
+      }
 
       if (this.safeSetting.getValue()) {
          Integer minimumDurability = this.safeAmountSetting.getValue();
@@ -467,7 +498,7 @@ public class AutoArmorModule extends Module {
 //#endif
             return -1.0D;
          }
-         if (DamageUtils.getDurabilityPercent(stack) <= 1) {
+         if (durability <= 1.0F) {
             return -1.0D;
          }
          double elytraScore = 1.0D;
@@ -481,6 +512,8 @@ public class AutoArmorModule extends Module {
             if (!this.shouldPreferElytraForCurrentFlight()) break elytraPreference;
          }
          elytraScore *= 9999.0D;
+         // Aynı elytradan birden fazla varsa daha sağlam olan seçilsin; mending ağırlığı hâlâ baskın.
+         elytraScore += durability * 0.01D;
          if (stack.isEnchanted()) {
             ResourceKey unbreaking = Enchantments.UNBREAKING;
             elytraScore += EnchantmentUtils.getLevel(unbreaking, stack);
@@ -510,6 +543,7 @@ public class AutoArmorModule extends Module {
                int equipmentIndex = equipmentSlot.getIndex();
                if (equipmentIndex == armorKind.getArmorIndex()) {
                   double armorScore = 0.0;
+                  boolean hasArmorAttribute = false;
                   if (this.shouldRemoveHelmet()) {
                      if (equippable.slot() == EquipmentSlot.HEAD) {
                         return -1.0D;
@@ -548,7 +582,12 @@ public class AutoArmorModule extends Module {
                         AttributeModifier modifier = entry.modifier();
                         double amount = modifier.amount();
                         armorScore += amount * 10.0D;
+                        hasArmorAttribute = true;
                      }
+                  }
+                  // Kask yerine balkabağı/kafa gibi zırh puanı olmayan equippable eşyalar giyilmesin.
+                  if (!hasArmorAttribute) {
+                     return -1.0D;
                   }
                   if (stack.isEnchanted()) {
                      ResourceKey preferredProtection = this.shouldUseBlastProtection(armorKind) ? Enchantments.BLAST_PROTECTION : Enchantments.PROTECTION;
@@ -557,28 +596,20 @@ public class AutoArmorModule extends Module {
                      while (enchantmentEntries.hasNext()) {
                         Entry entry = (Entry)enchantmentEntries.next();
                         int level = entry.getIntValue();
-                        Holder curseHolder = (Holder)entry.getKey();
+                        Holder enchantmentHolder = (Holder)entry.getKey();
                         TagKey curseTag = EnchantmentTags.CURSE;
-                        if (!curseHolder.is(curseTag)) {
-                           Holder thornsHolder = (Holder)entry.getKey();
-                           ResourceKey thornsEnchantment = Enchantments.THORNS;
-                           boolean thorns = thornsHolder.is(thornsEnchantment);
-
-                           if (((Holder)entry.getKey()).is(preferredProtection)) {
-                              armorScore += level * 3;
-                           } else if (thorns) {
-                              Boolean allowThorns = this.thornsSetting.getValue();
-                              double penalty;
-                              if (allowThorns) {
-                                 penalty = 0.0;
-                              } else {
-                                 penalty = 1.0D;
-                              }
-                              armorScore -= penalty;
-                           } else {
-                              double enchantmentLevel = level;
-                              armorScore += enchantmentLevel * 0.1D;
-                           }
+                        if (enchantmentHolder.is(curseTag)) continue;
+                        if (enchantmentHolder.is(preferredProtection)) {
+                           armorScore += level * 3;
+                        } else if (enchantmentHolder.is(Enchantments.THORNS)) {
+                           // Thorns açıkken küçük bir artı, kapalıyken ceza.
+                           armorScore += this.thornsSetting.getValue() ? level * 0.2D : -1.0D;
+                        } else if (enchantmentHolder.is(Enchantments.MENDING)) {
+                           armorScore += level * 0.5D;
+                        } else if (enchantmentHolder.is(Enchantments.UNBREAKING)) {
+                           armorScore += level * 0.2D;
+                        } else {
+                           armorScore += level * 0.1D;
                         }
                      }
                   }
@@ -590,6 +621,10 @@ public class AutoArmorModule extends Module {
       return -1.0D;
    }
 
+   private float durabilityOf(ItemStack stack) {
+      return stack.isDamageableItem() ? InventoryUtils.getDurabilityPercent(stack) : 100.0F;
+   }
+
    @EventHandler(priority = 100)
    private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
       this.performArmorUpdates();
@@ -597,7 +632,9 @@ public class AutoArmorModule extends Module {
       if (PlayerStateUtils.isWearingElytra(ClientAccess.mc().player)) {
          if (!ClientAccess.mc().player.isFallFlying()) {
             if (!EntityUtils.hasCollisionBelow(ClientAccess.mc().player)) {
-               if (!this.swapDelayTimer.hasElapsed(300L) && this.lastGlideTimer.hasElapsed(500L)) {
+               // Yalnızca AutoArmor'un az önce elytra giydirdiği durumda otomatik süzülme başlat;
+               // başka bir zırh değişimi (ör. bot) uçuşu zorla başlatmamalı.
+               if (!this.elytraEquipTimer.hasElapsed(300L) && this.lastGlideTimer.hasElapsed(500L)) {
                   PacketSender.sendStartFallFlying();
                   ClientAccess.mc().player.startFallFlying();
                   this.lastGlideTimer.reset();
@@ -698,6 +735,7 @@ public class AutoArmorModule extends Module {
       this.safetyPredicateChangeTimer = new ElapsedTimer();
       this.heightPredicateChangeTimer = new ElapsedTimer();
       this.jumpToggleTimer = new ElapsedTimer();
+      this.elytraEquipTimer = new ElapsedTimer();
       Setting<Float> piglinRange = this.piglinRangeSetting;
       SettingLabelCondition maximumBoundary = SettingLabelCondition.MAX;
       piglinRange.setBoundaryLabel("None", maximumBoundary);
