@@ -5,9 +5,9 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
+import dev.tealaxdev.china.client.utils.world.BlockBreakEntry;
 import dev.tealaxdev.china.client.utils.world.BlockBreakTracker;
 //#if MC_1_21_11
-import dev.tealaxdev.china.client.utils.world.BlockStateUtils;
 //#else
 import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
 //#endif
@@ -26,13 +26,15 @@ import dev.tealaxdev.china.client.settings.options.BlockerTargetOffsets;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Predicate;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Position;
 import net.minecraft.core.Vec3i;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.tags.BlockTags;
@@ -158,6 +160,22 @@ public class BlockerModule extends PlacementModule {
 //#endif
       }
 
+      // The surround/occupied sources are HashSets, so their iteration order
+      // is arbitrary and the first target placed under a BPT limit flipped
+      // between ticks. Distance order makes the closest threat win and the
+      // decision reproducible; the coordinate tie-breakers keep it stable
+      // even for equidistant positions.
+      BlockPos origin = PlayerStateUtils.getLocalRoundedBlockPosition();
+      double originX = origin.getX() + 0.5D;
+      double originY = origin.getY() + 0.5D;
+      double originZ = origin.getZ() + 0.5D;
+      offsets.sort(
+         Comparator.comparingDouble((BlockPos position) -> position.distToCenterSqr(originX, originY, originZ))
+            .thenComparingInt(BlockPos::getY)
+            .thenComparingInt(BlockPos::getX)
+            .thenComparingInt(BlockPos::getZ)
+      );
+
       return offsets;
    }
 
@@ -218,11 +236,6 @@ public class BlockerModule extends PlacementModule {
       }
 
       Iterator<BlockPos> targetIterator = triggeredTargets.iterator();
-      BlockPos localBlockPosition = BlockPos.containing((Position)ClientAccess.mc().player.position());
-//#if MC_1_21_11
-      double playerY = ClientAccess.mc().player.getY();
-//#else
-//#endif
 
       while (targetIterator.hasNext()) {
          BlockPos triggeredTarget = targetIterator.next();
@@ -240,11 +253,9 @@ public class BlockerModule extends PlacementModule {
 //#endif
          BlockerTargetOffsets surroundPattern = BlockerTargetOffsets.SURROUND;
 
-//#if MC_1_21_11
-         if (triggeredTarget.getY() == (int)playerY) {
-//#else
-         if (triggeredTarget.getY() == localBlockPosition.getY()) {
-//#endif
+         // Rounded feet Y - the same origin getOccupiedBlockPositions uses,
+         // so the comparison stays aligned while jumping or falling.
+         if (triggeredTarget.getY() == playerBlockPosition.getY()) {
             Iterator<Vec3i> surroundIterator = surroundPattern.getOffsets().iterator();
 
             while (surroundIterator.hasNext()) {
@@ -252,16 +263,16 @@ public class BlockerModule extends PlacementModule {
 
                if (this.cornersSetting.getValue()) {
 //#if MC_1_21_11
-                  if (!triggeredTarget.offset(surroundOffset).equals(localBlockPosition)) {
+                  if (!triggeredTarget.offset(surroundOffset).equals(playerBlockPosition)) {
                      placements.add(triggeredTarget.offset(surroundOffset));
 //#else
                   BlockPos cornerPos = triggeredTarget.offset(surroundOffset);
-                  if (!cornerPos.equals(localBlockPosition) && !placements.contains(cornerPos)) {
+                  if (!cornerPos.equals(playerBlockPosition) && !placements.contains(cornerPos)) {
                      placements.add(cornerPos);
 //#endif
                   }
                } else {
-                  if (triggeredTarget.subtract(localBlockPosition).equals(surroundOffset)) {
+                  if (triggeredTarget.subtract(playerBlockPosition).equals(surroundOffset)) {
 //#if MC_1_21_11
                      placements.add(triggeredTarget.offset(surroundOffset));
 //#else
@@ -279,15 +290,15 @@ public class BlockerModule extends PlacementModule {
          double targetY = triggeredTarget.getY();
 
 //#if MC_1_21_11
-         if (targetY == playerY + 3.0D) {
+         if (targetY == playerBlockPosition.getY() + 3.0D) {
             placements.add(triggeredTarget.below());
 //#else
-         if (targetY == localBlockPosition.getY() + 3.0D) {
+         if (targetY == playerBlockPosition.getY() + 3.0D) {
             BlockPos below = triggeredTarget.below();
             if (!placements.contains(below)) {
                placements.add(below);
             }
-         } else if (targetY == localBlockPosition.getY() + 2.0D) {
+         } else if (targetY == playerBlockPosition.getY() + 2.0D) {
             BlockPos above = triggeredTarget.above();
             if (!placements.contains(above)) {
                placements.add(above);
@@ -323,6 +334,40 @@ public class BlockerModule extends PlacementModule {
       return placements;
    }
 
+   /**
+    * Keeps the candidate order produced by {@link #getPlacementPositions()}.
+    * The base implementation dedupes through a HashSet, which reorders the
+    * list, so the first block placed under a batch limit changed every tick.
+    *
+    * @param positions Placement candidates to dedupe in place
+    */
+   @Override
+   protected void deduplicatePlacementPositions(List positions) {
+      if (positions == null || positions.size() <= 1) {
+         return;
+      }
+      LinkedHashSet uniquePositions = new LinkedHashSet(positions);
+      positions.clear();
+      positions.addAll(uniquePositions);
+   }
+
+   /**
+    * A successfully filled destroy target is no longer a target: dropping it
+    * from the expiry map stops it from being retried until the entry expires.
+    *
+    * @param blockPos Position the placement was attempted at
+    * @param placementFailed Whether the attempt failed
+    */
+   @Override
+   protected void onPlacementAttempt(BlockPos blockPos, boolean placementFailed) {
+      if (placementFailed) {
+         return;
+      }
+      synchronized (this.destroyedPositionExpiries) {
+         this.destroyedPositionExpiries.remove(blockPos);
+      }
+   }
+
 //#if MC_1_21_11
 //#else
    @Override
@@ -345,14 +390,10 @@ public class BlockerModule extends PlacementModule {
             Float minimumDamage = this.blockDamageSetting.getValue();
             return blockDamage >= minimumDamage;
          case INSTANT:
-//#if MC_1_21_11
-            return !BlockStateUtils.isBlastResistantUnbreakable(ClientAccess.mc().level.getBlockState(position));
-//#else
             if (ClientContext.blockBreakTracker == null) {
                return false;
             }
             return ClientContext.blockBreakTracker.isBreaking(position);
-//#endif
          case DESTROY:
             synchronized (this.destroyedPositionExpiries) {
                return this.destroyedPositionExpiries.containsKey(position);
@@ -370,72 +411,122 @@ public class BlockerModule extends PlacementModule {
    private void onInboundBlockUpdates(
       PacketEvent.Receive event
    ) {
+      // Only the Destroy mode reads the destroyed-position log; the other
+      // modes would pay for the tracking on every block update for nothing.
+      if (this.modeSetting.getValue() != BlockerModeChoice.DESTROY) {
+         return;
+      }
       Packet packet = event.getPacket();
 
-      if (BlockUpdateBatch.isSupportedPacket(packet)) {
-         BlockUpdateBatch blockUpdates = new BlockUpdateBatch(event.getPacket());
-         Iterator<BlockUpdateBatch.Update> updatesIterator = blockUpdates.iterator();
-         SpeedMineModule sm = getSpeedMineModule();
-         BlockPos miningPosition = sm == null ? null : sm.getMiningPos();
+      if (!BlockUpdateBatch.isSupportedPacket(packet)) {
+         return;
+      }
 
-         while (updatesIterator.hasNext()) {
-            BlockUpdateBatch.Update update = updatesIterator.next();
+      // PacketEvent.Receive is posted on the Netty thread, while the level,
+      // the break tracker and the SpeedMine state belong to the client
+      // thread. Only the immutable packet data is read here; the filtering
+      // runs on the client thread. Tasks queued from channelRead0 execute in
+      // order, so this task still sees the block state from before the
+      // packet is applied.
+      List<BlockUpdateBatch.Update> airUpdates = new ArrayList<>();
 
-            BlockState updatedStateSnapshot = update.state();
+      for (BlockUpdateBatch.Update update : new BlockUpdateBatch(packet)) {
+         BlockState updatedStateSnapshot = update.state();
 //#if MC_1_21_11
-            TagKey airTag = BlockTags.AIR;
-            if (!updatedStateSnapshot.is(airTag)) {
+         TagKey airTag = BlockTags.AIR;
+         if (updatedStateSnapshot.is(airTag)) {
 //#else
-            if (!updatedStateSnapshot.isAir()) {
+         if (updatedStateSnapshot.isAir()) {
 //#endif
+            airUpdates.add(update);
+         }
+      }
+
+      if (airUpdates.isEmpty()) {
+         return;
+      }
+      ClientAccess.mc().execute(() -> this.recordDestroyedPositions(airUpdates));
+   }
+
+   /**
+    * Records positions that really turned from a solid block into air. Runs
+    * on the client thread because the level, the break tracker and the
+    * SpeedMine module are only safe to read there.
+    *
+    * @param updates Air block updates captured from the packet handler
+    */
+   private void recordDestroyedPositions(List<BlockUpdateBatch.Update> updates) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
+      SpeedMineModule sm = getSpeedMineModule();
+      BlockPos miningPosition = sm == null ? null : sm.getMiningPos();
+
+      for (BlockUpdateBatch.Update update : updates) {
+         BlockPos updatedPosition = update.position();
+         if (updatedPosition.equals(miningPosition)) {
+            continue;
+         }
+         if (sm != null) {
+            if (updatedPosition.equals(sm.getRebreakPos())) {
                continue;
             }
-
-            BlockPos updatedPosition = update.position();
-            if (miningPosition != null) {
-               if (miningPosition.equals(updatedPosition)) {
-                  continue;
-               }
-            }
-
-            SpeedMineModule smSnapshot = getSpeedMineModule();
-            if (smSnapshot != null) {
-               if (updatedPosition.equals(smSnapshot.getRebreakPos())) {
-                  continue;
-               }
-               var extraBreak = smSnapshot.getExtraBreakTarget();
-               if (extraBreak != null && updatedPosition.equals(extraBreak.getPosition())) {
-                  continue;
-               }
-            }
-
-            // Our own break progress is not an enemy destroy.
-            if (ClientContext.blockBreakTracker != null
-               && ClientContext.blockBreakTracker.isBreaking(updatedPosition)) {
+            var extraBreak = sm.getExtraBreakTarget();
+            if (extraBreak != null && updatedPosition.equals(extraBreak.getPosition())) {
                continue;
             }
+         }
 
-            // Ignore updates for positions that were already empty or
-            // replaceable (liquids, fire, post-destroy confirmations). Only a
-            // solid block that just turned to air is a real destroy.
-            BlockState previousState = ClientAccess.mc().level.getBlockState(updatedPosition);
-            if (previousState.isAir() || previousState.canBeReplaced()) {
-               continue;
-            }
+         // Our own break progress is not an enemy destroy.
+         if (isBrokenByLocalPlayer(updatedPosition)) {
+            continue;
+         }
 
-            synchronized (this.destroyedPositionExpiries) {
-               Map<BlockPos, Long> expiryMap = this.destroyedPositionExpiries;
-               long now = System.currentTimeMillis();
+         // Ignore updates for positions that were already empty or
+         // replaceable (liquids, fire, post-destroy confirmations). Only a
+         // solid block that just turned to air is a real destroy.
+         BlockState previousState = ClientAccess.mc().level.getBlockState(updatedPosition);
+         if (previousState.isAir() || previousState.canBeReplaced()) {
+            continue;
+         }
+
+         synchronized (this.destroyedPositionExpiries) {
+            long now = System.currentTimeMillis();
 
 //#if MC_1_21_11
-               long expiry = now + 150L;
+            long expiry = now + 150L;
 //#else
-               long expiry = now + 350L;
+            long expiry = now + 350L;
 //#endif
-               expiryMap.put(updatedPosition, expiry);
+            this.destroyedPositionExpiries.put(updatedPosition, expiry);
+         }
+      }
+   }
+
+   /**
+    * True when the break tracker knows the local player as the breaker of
+    * this position. Entries outlive the block (they are only marked broken),
+    * so the breaker identity decides, not the entry activity.
+    *
+    * @param position Position of the block update
+    * @return True if the local player broke that block
+    */
+   private static boolean isBrokenByLocalPlayer(BlockPos position) {
+      BlockBreakTracker tracker = ClientContext.blockBreakTracker;
+      LocalPlayer player = ClientAccess.mc().player;
+      if (tracker == null || player == null) {
+         return false;
+      }
+      int localPlayerId = player.getId();
+      List<BlockBreakEntry> entries = tracker.getEntries();
+      synchronized (entries) {
+         for (BlockBreakEntry entry : entries) {
+            if (entry.getEntityId() == localPlayerId && entry.getPosition().equals(position)) {
+               return true;
             }
          }
       }
+      return false;
    }
 
    public static void bindReferencedModules(ModuleRegistry registry) {
