@@ -5,16 +5,18 @@ line-level guards (`//#if`, optional `//#else`, `//#endif`). Only the guarded
 lines differ; all other bytes of these files, and every unlisted file, are
 shared. Files marked "only" are active for a single target.
 
-Four targets are built from the same source: **26.1.2**, **1.21.11**,
-**1.21.8** and **1.21.5**. `MC_1_21_11` guards are active for 1.21.11, 1.21.8
-and 1.21.5; `MC_1_21_8` guards for 1.21.8 and 1.21.5; `MC_1_21_5` guards narrow
-a block down to 1.21.5 only (immediate-mode GUI, `FogParameters`, no
-`GpuBufferSlice` render stack). The preprocessor also
+Six targets are built from the same source: **26.1.2**, **26.1**, **26.2**,
+**1.21.11**, **1.21.8** and **1.21.5**. `MC_1_21_11` guards are active for
+1.21.11, 1.21.8 and 1.21.5; `MC_1_21_8` guards for 1.21.8 and 1.21.5;
+`MC_1_21_5` guards narrow a block down to 1.21.5 only (immediate-mode GUI,
+`FogParameters`, no `GpuBufferSlice` render stack). `MC_26_1_2` guards are the
+modern 26.x family and are active for 26.1, 26.1.2 and 26.2; `MC_26_1` narrows
+to 26.1 only and `MC_26_2` to 26.2 only. The preprocessor also
 rewrites fully-qualified Minecraft class names that were repackaged between
 1.21.8 and 1.21.11 (see `MultiversionTool.java`).
 
 Total guarded source files: **189**
-Only-26.1.2 files: **10**
+Only-26.x files: **10**
 Only-legacy (1.21.11 + 1.21.8) files: **5**
 
 | Area | Files | Purpose |
@@ -142,9 +144,9 @@ Only-legacy (1.21.11 + 1.21.8) files: **5**
 - `src/main/java/dev/tealaxdev/china/client/render/EntityChamsRenderer.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/render/FontActiveTextCollector.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/render/FontRenderer.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/client/render/GuiDeferredDraws.java` -> 26.1.2-only file
+- `src/main/java/dev/tealaxdev/china/client/render/GuiDeferredDraws.java` -> 26.x-only file
 - `src/main/java/dev/tealaxdev/china/client/render/GuiDrawUtils.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/client/render/GuiItemAtlasTexture.java` -> 26.1.2-only file
+- `src/main/java/dev/tealaxdev/china/client/render/GuiItemAtlasTexture.java` -> 26.x-only file
 - `src/main/java/dev/tealaxdev/china/client/render/GuiProjectionUtils.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/render/HudAnchorGroup.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/client/render/LoadingOverlayRenderer.java` -> guarded lines
@@ -178,10 +180,10 @@ Only-legacy (1.21.11 + 1.21.8) files: **5**
 - `src/main/java/dev/tealaxdev/china/mixin/ClientPacketListenerChatTimeMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/ClientPacketListenerMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/DisconnectedScreenMixin.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/mixin/DynamicAtlasAllocatorAccessor.java` -> 26.1.2-only file
+- `src/main/java/dev/tealaxdev/china/mixin/DynamicAtlasAllocatorAccessor.java` -> 26.x-only file
 - `src/main/java/dev/tealaxdev/china/mixin/EditBoxMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/EndCrystalRendererMixin.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/mixin/EntityFluidInteractionMixin.java` -> 26.1.2-only file
+- `src/main/java/dev/tealaxdev/china/mixin/EntityFluidInteractionMixin.java` -> 26.x-only file
 - `src/main/java/dev/tealaxdev/china/mixin/EntityRenderDispatcherMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/EntityRendererMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/FogRendererMixin.java` -> guarded lines
@@ -189,12 +191,12 @@ Only-legacy (1.21.11 + 1.21.8) files: **5**
 - `src/main/java/dev/tealaxdev/china/mixin/GameRendererMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/GuiGraphicsAccessor.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/GuiGraphicsMixin.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/mixin/GuiItemAtlasAccessor.java` -> 26.1.2-only file
+- `src/main/java/dev/tealaxdev/china/mixin/GuiItemAtlasAccessor.java` -> 26.x-only file
 - `src/main/java/dev/tealaxdev/china/mixin/GuiMessageLineMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/GuiMessageTagMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/GuiMixin.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/mixin/GuiRendererAccessor.java` -> 26.1.2-only file
-- `src/main/java/dev/tealaxdev/china/mixin/GuiRenderStateAccessor.java` -> 26.1.2-only file
+- `src/main/java/dev/tealaxdev/china/mixin/GuiRendererAccessor.java` -> 26.x-only file
+- `src/main/java/dev/tealaxdev/china/mixin/GuiRenderStateAccessor.java` -> 26.x-only file
 - `src/main/java/dev/tealaxdev/china/mixin/InventoryScreenMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/ItemBlockRenderTypesMixin.java` -> legacy-only file (1.21.11 + 1.21.8)
 - `src/main/java/dev/tealaxdev/china/mixin/LevelMixin.java` -> guarded lines
@@ -202,7 +204,7 @@ Only-legacy (1.21.11 + 1.21.8) files: **5**
 - `src/main/java/dev/tealaxdev/china/mixin/LightTextureMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/LivingEntityRendererMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/LoadingOverlayMixin.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/mixin/MaterialInfoMixin.java` -> 26.1.2-only file
+- `src/main/java/dev/tealaxdev/china/mixin/MaterialInfoMixin.java` -> 26.x-only file
 - `src/main/java/dev/tealaxdev/china/mixin/MaterialMixin.java` -> legacy-only file (1.21.11 + 1.21.8)
 - `src/main/java/dev/tealaxdev/china/mixin/MinecraftMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/ModelBlockRendererMixin.java` -> guarded lines
@@ -211,7 +213,7 @@ Only-legacy (1.21.11 + 1.21.8) files: **5**
 - `src/main/java/dev/tealaxdev/china/mixin/Options2Mixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/PauseScreenMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/PlayerTabOverlayMixin.java` -> guarded lines
-- `src/main/java/dev/tealaxdev/china/mixin/RegistryDataCollectorMixin.java` -> 26.1.2-only file
+- `src/main/java/dev/tealaxdev/china/mixin/RegistryDataCollectorMixin.java` -> 26.x-only file
 - `src/main/java/dev/tealaxdev/china/mixin/RegistryDataLoaderMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/ScreenMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/mixin/ScreenshotMixin.java` -> guarded lines
@@ -224,4 +226,4 @@ Only-legacy (1.21.11 + 1.21.8) files: **5**
 - `src/main/java/dev/tealaxdev/china/mixin/WorldBorderRendererMixin.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/pb/PbBootstrap.java` -> guarded lines
 - `src/main/java/dev/tealaxdev/china/pb/PbJoinWorld.java` -> guarded lines
-- `src/main/resources/assets/cnclient/shaders/core/item_nolight.vsh` -> 26.1.2-only file
+- `src/main/resources/assets/cnclient/shaders/core/item_nolight.vsh` -> 26.x-only file

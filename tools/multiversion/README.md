@@ -7,8 +7,10 @@ no module is duplicated per version.
 ## Usage
 
 ```bash
-./tools/multiversion/build.sh all        # all four versions
+./tools/multiversion/build.sh all        # all six versions
 ./tools/multiversion/build.sh 26.1.2
+./tools/multiversion/build.sh 26.1
+./tools/multiversion/build.sh 26.2
 ./tools/multiversion/build.sh 1.21.11
 ./tools/multiversion/build.sh 1.21.8
 ./tools/multiversion/build.sh 1.21.5   # needs libs, see config/1.21.5/libs/README.txt
@@ -46,12 +48,26 @@ legacy111Call();
 //#endif
 ```
 
+The 26.x family works the same way. `MC_26_1_2` is the family guard the shared
+source already uses: it covers 26.1, 26.1.2 and 26.2 (26.1.2 is a patch of
+26.1, and 26.2 has no locally verified API delta yet). `MC_26_1` narrows to
+26.1 only and `MC_26_2` to 26.2 only:
+
+```java
+//#if MC_26_2
+release262OnlyCall();
+//#else
+sharedBy261And262();
+//#endif
+```
+
 `MultiversionTool.java` materializes one variant into a temporary worktree. It never
 writes to the repository source. Unchanged files are compiled from the same
 bytes for both targets.
 
 Only files that cannot be expressed as source guards live in
-`config/1.21.11/`, `config/1.21.8/` and `config/1.21.5/`:
+`config/1.21.11/`, `config/1.21.8/`, `config/1.21.5/`, `config/26.1/` and
+`config/26.2/`:
 
 - `build.gradle`, `gradle.properties`, `settings.gradle`, wrapper properties —
   different Minecraft/Fabric API versions, mappings, Loom plugin and toolchain
@@ -62,7 +78,9 @@ Only files that cannot be expressed as source guards live in
   minimal metadata/resources that genuinely differ.
 
 `config/26.1.2/` is not needed: the repository root files are already the
-26.1.2 configuration.
+26.1.2 configuration. `config/26.1/` and `config/26.2/` only carry the files
+that genuinely differ from it (gradle metadata and `fabric.mod.json`); their
+preprocessed source is identical to 26.1.2's, so no resources are overlaid.
 
 ## Adding a change
 
@@ -81,6 +99,8 @@ error rather than producing a silently broken source copy.
 Both artifacts are written to `release/`:
 
 - `cnclient-fabric-2.4.5.jar` (26.1.2)
+- `cnclient-fabric-2.4.5-26.1.jar` (26.1)
+- `cnclient-fabric-2.4.5-26.2.jar` (26.2)
 - `cnclient-fabric-2.4.5-1.21.11.jar` (1.21.11)
 - `cnclient-fabric-2.4.5-1.21.8.jar` (1.21.8)
 - `cnclient-fabric-2.4.5-1.21.5.jar` (1.21.5)

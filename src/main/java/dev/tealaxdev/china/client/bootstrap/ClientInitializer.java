@@ -224,8 +224,18 @@ public final class ClientInitializer {
       if (!"1.21.11".equals(minecraft)) {
          throw new IllegalStateException("cnclient requires Minecraft 1.21.11; found " + minecraft);
 //#else
+//#if MC_26_2
+      if (!"26.2".equals(minecraft)) {
+         throw new IllegalStateException("cnclient requires Minecraft 26.2; found " + minecraft);
+//#else
+//#if MC_26_1
+      if (!"26.1".equals(minecraft)) {
+         throw new IllegalStateException("cnclient requires Minecraft 26.1; found " + minecraft);
+//#else
       if (!"26.1.2".equals(minecraft)) {
          throw new IllegalStateException("cnclient requires Minecraft 26.1.2; found " + minecraft);
+//#endif
+//#endif
 //#endif
 //#endif
       }

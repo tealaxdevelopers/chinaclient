@@ -29,10 +29,14 @@ import java.util.stream.Stream;
  * MC_1_21_11 -&gt; 1.21.11 + 1.21.8 + 1.21.5 (the legacy 1.21.x family)
  * MC_1_21_8  -&gt; 1.21.8 + 1.21.5 (everything up to 1.21.8's flat layout)
  * MC_1_21_5  -&gt; 1.21.5 only (pre-1.21.6 GUI/render stack)
- * MC_26_1_2  -&gt; 26.1.2 only
+ * MC_26_1_2  -&gt; 26.1 + 26.1.2 + 26.2 (the modern 26.x family; the name is
+ *               historical - the shared source already uses it to mean
+ *               "any 26.x target")
+ * MC_26_1    -&gt; 26.1 only (base release of the 26.1 line)
+ * MC_26_2    -&gt; 26.2 only
  */
 public final class MultiversionTool {
-   private static final List<String> ALL = List.of("26.1.2", "1.21.11", "1.21.8", "1.21.5");
+   private static final List<String> ALL = List.of("26.1.2", "26.1", "26.2", "1.21.11", "1.21.8", "1.21.5");
    // 1.21.8 and 1.21.5 share the flat pre-26 package layout and name table.
    private static final Set<String> OLD_API = Set.of("1.21.8", "1.21.5");
    private static final Map<String, Set<String>> GUARDS = new LinkedHashMap<>();
@@ -41,7 +45,14 @@ public final class MultiversionTool {
       GUARDS.put("MC_1_21_11", Set.of("1.21.11", "1.21.8", "1.21.5"));
       GUARDS.put("MC_1_21_8", Set.of("1.21.8", "1.21.5"));
       GUARDS.put("MC_1_21_5", Set.of("1.21.5"));
-      GUARDS.put("MC_26_1_2", Set.of("26.1.2"));
+      // The modern 26.x family. 26.1.2 is a patch of 26.1, and 26.2 has no
+      // locally verified API delta yet, so every 26.x target shares the
+      // 26.1.2 baseline branch. The name is kept because the shared source
+      // already uses it; MC_26_1 / MC_26_2 narrow it when a real jar proves
+      // a difference.
+      GUARDS.put("MC_26_1_2", Set.of("26.1", "26.1.2", "26.2"));
+      GUARDS.put("MC_26_1", Set.of("26.1"));
+      GUARDS.put("MC_26_2", Set.of("26.2"));
    }
 
    // 1.21.8 moved many MC classes into flatter packages. These are pure

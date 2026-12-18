@@ -49,6 +49,8 @@ export GRADLE_OPTS="${GRADLE_OPTS:-} -Djava.io.tmpdir=$WIN_TMP"
 JAR_LEGACY="cnclient-fabric-2.4.5-1.21.11.jar"
 JAR_LEGACY_1218="cnclient-fabric-2.4.5-1.21.8.jar"
 JAR_LEGACY_1215="cnclient-fabric-2.4.5-1.21.5.jar"
+JAR_261="cnclient-fabric-2.4.5-26.1.jar"
+JAR_262="cnclient-fabric-2.4.5-26.2.jar"
 JAR_PORT="cnclient-fabric-2.4.5.jar"
 WT=""
 
@@ -60,13 +62,13 @@ cleanup() {
 trap cleanup EXIT
 
 usage() {
-  echo "Usage: ./tools/multiversion/build.sh [all|26.1.2|1.21.11|1.21.8|1.21.5]"
+  echo "Usage: ./tools/multiversion/build.sh [all|26.1.2|26.1|26.2|1.21.11|1.21.8|1.21.5]"
   exit 1
 }
 
 TARGET="${1:-all}"
 case "$TARGET" in
-  all|26.1.2|1.21.11|1.21.8|1.21.5) ;;
+  all|26.1.2|26.1|26.2|1.21.11|1.21.8|1.21.5) ;;
   *) usage ;;
 esac
 
@@ -80,23 +82,40 @@ materialize() {
   # Collapse the version guards in a COPY. The repository source is never touched.
   "$JAVA_BIN" "$TOOLS/MultiversionTool.java" preprocess "$wt/src/main" "$version"
 
-  if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ] || [ "$version" = "1.21.5" ]; then
-    local cfg="$TOOLS/config/$version"
+  # 26.1.2 needs no overlay: the repository root is its configuration. Every
+  # other target has config/<version>/ with only the files that genuinely
+  # differ (26.1/26.2 currently differ only in gradle metadata and
+  # fabric.mod.json).
+  local cfg="$TOOLS/config/$version"
+  if [ -d "$cfg" ]; then
     for f in build.gradle gradle.properties settings.gradle; do
-      cp "$cfg/$f" "$wt/$f"
+      if [ -f "$cfg/$f" ]; then
+        cp "$cfg/$f" "$wt/$f"
+      fi
     done
-    cp "$cfg/gradle/wrapper/gradle-wrapper.properties" "$wt/gradle/wrapper/gradle-wrapper.properties"
-    mkdir -p "$wt/libs"
-    cp -R "$cfg/libs/." "$wt/libs/"
-    # Copy the three root resources explicitly - a stale repository copy would
-    # make Loom see the wrong access-widener namespace.
-    for f in cnclient.accesswidener cnclient.mixins.json fabric.mod.json; do
-      cp -f "$cfg/resources/src/main/resources/$f" "$wt/src/main/resources/$f"
-    done
-    cp -R "$cfg/resources/src/main/resources/assets/." "$wt/src/main/resources/assets/"
-    grep -q '^accessWidener ' "$wt/src/main/resources/cnclient.accesswidener" \
-      || { echo "RESOURCE OVERLAY FAILED: access widener missing" >&2; exit 1; }
+    if [ -f "$cfg/gradle/wrapper/gradle-wrapper.properties" ]; then
+      cp "$cfg/gradle/wrapper/gradle-wrapper.properties" "$wt/gradle/wrapper/gradle-wrapper.properties"
+    fi
+    if [ -d "$cfg/libs" ]; then
+      mkdir -p "$wt/libs"
+      cp -R "$cfg/libs/." "$wt/libs/"
+    fi
+    local res="$cfg/resources/src/main/resources"
+    if [ -d "$res" ]; then
+      # Copy the three root resources explicitly - a stale repository copy would
+      # make Loom see the wrong access-widener namespace.
+      for f in cnclient.accesswidener cnclient.mixins.json fabric.mod.json; do
+        if [ -f "$res/$f" ]; then
+          cp -f "$res/$f" "$wt/src/main/resources/$f"
+        fi
+      done
+      if [ -d "$res/assets" ]; then
+        cp -R "$res/assets/." "$wt/src/main/resources/assets/"
+      fi
+    fi
   fi
+  grep -q '^accessWidener ' "$wt/src/main/resources/cnclient.accesswidener" \
+    || { echo "RESOURCE OVERLAY FAILED: access widener missing" >&2; exit 1; }
 
   # A trailing comma or other JSON typo in an overlaid resource would only
   # surface at client launch; fail the build while the worktree still exists.
@@ -125,7 +144,7 @@ read_manifest() {
 # The access widener must ship in the runtime namespace of its Minecraft
 # version - Fabric Loader rejects any other namespace in production
 # ("Namespace (...) does not match current runtime namespace (...)").
-# 26.1.2 is unobfuscated (official namespace); the 1.21.x line runs intermediary.
+# 26.x is unobfuscated (official namespace); the 1.21.x line runs intermediary.
 read_aw_header() {
   local jarfile="$1" scratch header
   if command -v unzip >/dev/null 2>&1; then
@@ -149,31 +168,37 @@ build_version() {
 
   materialize "$wt" "$version"
 
-  if [ "$version" = "1.21.11" ] || [ "$version" = "1.21.8" ] || [ "$version" = "1.21.5" ]; then
-    if [ -n "${JAVA_21_HOME:-}" ]; then
-      export JAVA_HOME="$JAVA_21_HOME"
-      export PATH="$JAVA_HOME/bin:$PATH"
-    fi
-    if [ "$version" = "1.21.5" ]; then
-      jar="$JAR_LEGACY_1215"
-      expected_mc="1.21.5"
-    elif [ "$version" = "1.21.8" ]; then
-      jar="$JAR_LEGACY_1218"
-      expected_mc="1.21.8"
-    else
-      jar="$JAR_LEGACY"
-      expected_mc="1.21.11"
-    fi
-    expected_java=">=21"
-  else
-    if [ -n "${JAVA_25_HOME:-}" ]; then
-      export JAVA_HOME="$JAVA_25_HOME"
-      export PATH="$JAVA_HOME/bin:$PATH"
-    fi
-    jar="$JAR_PORT"
-    expected_mc="26.1.2"
-    expected_java=">=25"
-  fi
+  # The legacy 1.21.x line is obfuscated (intermediary namespace, Java 21
+  # bytecode); every 26.x target is unobfuscated (official namespace) and
+  # targets Java 25.
+  case "$version" in
+    1.21.*)
+      if [ -n "${JAVA_21_HOME:-}" ]; then
+        export JAVA_HOME="$JAVA_21_HOME"
+        export PATH="$JAVA_HOME/bin:$PATH"
+      fi
+      case "$version" in
+        1.21.5) jar="$JAR_LEGACY_1215" ;;
+        1.21.8) jar="$JAR_LEGACY_1218" ;;
+        *) jar="$JAR_LEGACY" ;;
+      esac
+      expected_mc="$version"
+      expected_java=">=21"
+      ;;
+    *)
+      if [ -n "${JAVA_25_HOME:-}" ]; then
+        export JAVA_HOME="$JAVA_25_HOME"
+        export PATH="$JAVA_HOME/bin:$PATH"
+      fi
+      case "$version" in
+        26.1.2) jar="$JAR_PORT" ;;
+        26.1) jar="$JAR_261" ;;
+        26.2) jar="$JAR_262" ;;
+      esac
+      expected_mc="$version"
+      expected_java=">=25"
+      ;;
+  esac
 
   (cd "$wt" && ./gradlew build -x test --no-daemon)
 
@@ -193,9 +218,9 @@ build_version() {
 
   aw_header="$(read_aw_header "$wt/build/libs/$jar")"
   expected_aw="intermediary"
-  if [ "$version" = "26.1.2" ]; then
-    expected_aw="official"
-  fi
+  case "$version" in
+    26.*) expected_aw="official" ;;
+  esac
   if ! printf '%s' "$aw_header" | grep -q "accessWidener[[:space:]]\+v2[[:space:]]\+$expected_aw"; then
     echo "ACCESS WIDENER CHECK FAILED: $jar does not ship the $expected_aw namespace" >&2
     echo "  header: ${aw_header:-<missing>}" >&2
@@ -223,6 +248,12 @@ build_version() {
 
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.1.2" ]; then
   build_version "26.1.2"
+fi
+if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.1" ]; then
+  build_version "26.1"
+fi
+if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.2" ]; then
+  build_version "26.2"
 fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.11" ]; then
   build_version "1.21.11"
