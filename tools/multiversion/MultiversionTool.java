@@ -616,6 +616,15 @@ public final class MultiversionTool {
 
    // ------------------------------------------------------------------ validate
 
+   // Fully-qualified @org.spongepowered.asm.mixin.Mixin(...) is legal too.
+   private static final Pattern MIXIN_ANNOTATION = Pattern.compile("@(?:[A-Za-z_$][\\w$]*\\.)*Mixin\\s*\\(");
+
+   /**
+    * Checks the materialized target's metadata against its preprocessed source:
+    * registered mixins and entrypoints must exist, and every registered mixin
+    * must still carry an @Mixin annotation (Mixin aborts the game during
+    * PREPARE when a registered class has none).
+    */
    private static void validate(Path javaRoot, Path resourcesRoot) {
       List<String> failures = new ArrayList<>();
       Path mixinConfigFile = resourcesRoot.resolve("cnclient.mixins.json");
@@ -646,6 +655,11 @@ public final class MultiversionTool {
                }
                if (!available.contains(name)) {
                   failures.add(mixinConfigFile + ": mixin '" + name + "' is listed but " + packageName + "." + name + " does not exist for this version");
+                  continue;
+               }
+               Path source = packageDir.resolve(name + ".java");
+               if (!hasMixinAnnotation(source)) {
+                  failures.add(mixinConfigFile + ": mixin '" + name + "' is registered but " + source + " has no @Mixin annotation for this version");
                }
             }
          }
@@ -693,6 +707,45 @@ public final class MultiversionTool {
    @SuppressWarnings("unchecked")
    private static Map<String, Object> asObject(Object value) {
       return value instanceof Map<?, ?> map ? (Map<String, Object>)map : null;
+   }
+
+   /**
+    * Whether the source declares an @Mixin annotation outside comments.
+    * A registered mixin class without one crashes the game at preLaunch, so
+    * the build must reject it first.
+    */
+   private static boolean hasMixinAnnotation(Path source) {
+      String text;
+      try {
+         text = Files.readString(source, StandardCharsets.UTF_8);
+      } catch (IOException failure) {
+         return false;
+      }
+      boolean inBlockComment = false;
+      for (String line : text.split("\\R", -1)) {
+         StringBuilder code = new StringBuilder();
+         for (int index = 0; index < line.length(); index++) {
+            char character = line.charAt(index);
+            char next = index + 1 < line.length() ? line.charAt(index + 1) : '\0';
+            if (inBlockComment) {
+               if (character == '*' && next == '/') {
+                  inBlockComment = false;
+                  index++;
+               }
+            } else if (character == '/' && next == '/') {
+               break;
+            } else if (character == '/' && next == '*') {
+               inBlockComment = true;
+               index++;
+            } else {
+               code.append(character);
+            }
+         }
+         if (MIXIN_ANNOTATION.matcher(code).find()) {
+            return true;
+         }
+      }
+      return false;
    }
 
    // ------------------------------------------------------------------ json
