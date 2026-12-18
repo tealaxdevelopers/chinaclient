@@ -59,8 +59,10 @@ public class ArmorSwapAction implements ClientAccess {
 
       int sourceContainerSlot = InventoryUtils.toMenuSlot(this.inventorySlot);
 
-      ClientContext.inventoryStateManager.setClickBatching(true);
-      try {
+      // Tıklama batching penceresi çağıran (AutoArmorModule) tarafından tüm
+      // swap dizisi için tek seferde yönetilir; burada pencere açıp kapatmak
+      // Frequency > 1 iken aksiyonlar arasında close() paketi gönderilmesine
+      // yol açıyordu.
       if (this.alternative && !firstModeBlocked) {
          boolean canPlaceCarriedStack = true;
          ItemStack carriedBeforePlacement = InventoryUtils.getCarriedStack();
@@ -79,9 +81,6 @@ public class ArmorSwapAction implements ClientAccess {
          ArmorSlot destinationArmorKind = this.armorKind;
          destinationContainerSlot -= destinationArmorKind.getArmorIndex();
          InventoryUtils.swapSlotsWithPickup(sourceContainerSlot, destinationContainerSlot);
-      }
-      } finally {
-         ClientContext.inventoryStateManager.setClickBatching(false);
       }
    }
 

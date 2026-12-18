@@ -366,19 +366,27 @@ public class AutoArmorModule extends Module {
             ns.prepareForInventoryAction();
          }
 
-         // Her tıklama istemci menüsünü anında günceller. Kalan değişiklikleri
-         // ilk anlık görüntüden değil, her seferinde yeniden hesaplayarak uygula:
-         // aksi hâlde bayat kaynak slotlara tıklanabiliyordu.
-         boolean hadElytra = PlayerStateUtils.isWearingElytra(player);
-         int budget = (this.frequencySetting.getValue()).intValue();
-         int appliedChanges = 0;
-         while (!armorChanges.isEmpty() && appliedChanges < budget) {
-            armorChanges.get(0).execute();
-            appliedChanges++;
-            armorChanges = appliedChanges < budget ? this.collectArmorChanges() : List.of();
-         }
-         if (!hadElytra && PlayerStateUtils.isWearingElytra(player)) {
-            this.elytraEquipTimer.reset();
+         // Tüm swap dizisi tek bir batching penceresinde çalışır: her aksiyonun
+         // kendi penceresini açıp kapatması Frequency > 1 + sessiz modda arada
+         // close() paketi gönderilmesine yol açıyordu.
+         ClientContext.inventoryStateManager.setClickBatching(true);
+         try {
+            // Her tıklama istemci menüsünü anında günceller. Kalan değişiklikleri
+            // ilk anlık görüntüden değil, her seferinde yeniden hesaplayarak uygula:
+            // aksi hâlde bayat kaynak slotlara tıklanabiliyordu.
+            boolean hadElytra = PlayerStateUtils.isWearingElytra(player);
+            int budget = (this.frequencySetting.getValue()).intValue();
+            int appliedChanges = 0;
+            while (!armorChanges.isEmpty() && appliedChanges < budget) {
+               armorChanges.get(0).execute();
+               appliedChanges++;
+               armorChanges = appliedChanges < budget ? this.collectArmorChanges() : List.of();
+            }
+            if (!hadElytra && PlayerStateUtils.isWearingElytra(player)) {
+               this.elytraEquipTimer.reset();
+            }
+         } finally {
+            ClientContext.inventoryStateManager.setClickBatching(false);
          }
          this.swapDelayTimer.reset();
       } finally {
