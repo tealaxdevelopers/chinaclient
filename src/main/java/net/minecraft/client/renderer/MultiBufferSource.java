@@ -57,6 +57,10 @@ public interface MultiBufferSource {
          }
       }
 
+      public boolean hasPending() {
+         return !this.builders.isEmpty();
+      }
+
       public void endBatch(RenderType renderType) {
          BufferBuilder builder = this.builders.remove(renderType);
          if (builder == null) {

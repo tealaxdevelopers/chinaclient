@@ -13,6 +13,10 @@ public final class BufferSourceUtils {
    public static MultiBufferSource.BufferSource getEntityBuffers() {
       return GAME_BUFFERS;
    }
+
+   public static boolean hasPending() {
+      return GAME_BUFFERS.hasPending();
+   }
 //#else
    public static void cleanup(MultiBufferSource source) {
       if (source instanceof BufferSourceCleanup cleanup) {

@@ -237,6 +237,9 @@ import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.monster.witch.WitchModel;
 import net.minecraft.client.model.npc.VillagerModel;
 import net.minecraft.client.renderer.SubmitNodeStorage;
+//#if MC_26_2
+import dev.tealaxdev.china.client.gui.components.ColorSubmitNodeStorage;
+//#endif
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
@@ -262,7 +265,13 @@ public final class EntityChamsRenderer implements ClientAccess {
       .setFormat(Mode.QUADS, DefaultVertexFormat.POSITION_COLOR);
    public static final MeshBuffer outlineMesh = MeshBuffer.create()
       .setFormat(Mode.LINES, DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH);
+//#if MC_26_2
+   // 26.2 has no buffer-source capture point inside the model feature renderer,
+   // so the chams tint is applied to the submitted model instead.
+   private static final ColorSubmitNodeStorage submitNodes = new ColorSubmitNodeStorage();
+//#else
    private static final SubmitNodeStorage submitNodes = new SubmitNodeStorage();
+//#endif
 //#if MC_26_2
    private static final FeatureRenderDispatcher featureDispatcher = new FeatureRenderDispatcher(
       ClientAccess.mc().gameRenderer.renderBuffers(),
@@ -413,6 +422,8 @@ public final class EntityChamsRenderer implements ClientAccess {
             poses.popPose();
          }
          //#if MC_26_2
+         Color tint = fillColor != null && fillColor.getAlpha() > 0 ? fillColor : outlineColor;
+         submitNodes.setColorArgb(tint == null ? 0xFFFFFFFF : tint.hashCode());
          featureDispatcher.renderAllFeatures(submitNodes);
          submitNodes.getSubmitsPerOrder().clear();
          //#else

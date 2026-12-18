@@ -1479,7 +1479,14 @@ public abstract class GameRendererMixin {
    ) {
       boolean anythingPending = GuiDeferredDraws.hasPending();
       boolean shouldManageProjection = this.minecraft.screen instanceof ClientScreen;
+//#if MC_26_2
+      // 26.2 has no shared vanilla buffer source; our submit-backed one must be
+      // flushed at the same anchor where GuiRenderer.endFrame used to flush it.
+      boolean pendingEntityBuffers = BufferSourceUtils.hasPending();
+      if (!anythingPending && !shouldManageProjection && !pendingEntityBuffers) {
+//#else
       if (!anythingPending && !shouldManageProjection) {
+//#endif
          return;
       }
       RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
@@ -1488,6 +1495,11 @@ public abstract class GameRendererMixin {
          GuiDeferredDraws.drawAll();
 //#endif
       }
+//#if MC_26_2
+      if (pendingEntityBuffers) {
+         BufferSourceUtils.getEntityBuffers().endBatch();
+      }
+//#endif
 //#if MC_1_21_11
 //#else
       GuiProjectionUtils.restoreProjection();
