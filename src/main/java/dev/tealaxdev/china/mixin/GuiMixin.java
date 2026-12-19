@@ -55,6 +55,8 @@ public class GuiMixin {
    private Minecraft minecraft;
 
 //#if MC_26_2
+   @Shadow
+   private Screen screen;
    @Unique
    private Screen previousScreen;
 
@@ -64,7 +66,7 @@ public class GuiMixin {
     */
    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
    private void postBeforeScreenChange(Screen newScreen, CallbackInfo callback) {
-      this.previousScreen = this.screen();
+      this.previousScreen = this.screen;
       ScreenChangeEvent.Before event = new ScreenChangeEvent.Before(
          this.previousScreen, newScreen
       );
