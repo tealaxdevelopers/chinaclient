@@ -373,6 +373,8 @@ public class TunnelsModule extends Module {
          });
          this.tunnels = snapshot;
       } catch (Exception ignoredFailure) {
+         // Keep the previously published list; the next merge pass retries.
+         ClientAccess.logger.debug("Tunnel merge pass failed", ignoredFailure);
       } finally {
          boolean idle = false;
          AtomicBoolean busyFlag = this.mergeInProgress;

@@ -75,7 +75,10 @@ public class KillEffectsModule extends Module {
    private final KillSayMessages killSayMessages;
    private final ConcurrentHashMap<UUID, Integer> trackedTargets;
    private final ObjectList<UUID> expiredTargets;
-   private int killStreak;
+   // Written from the Netty packet thread (ClientboundPlayerCombatKillPacket)
+   // and read/modified by the client tick: volatile keeps the hand-off visible
+   // in both directions.
+   private volatile int killStreak;
 
    private void spawnKillParticles(Vec3 position) {
       Setting<KillEffectsParticlesChoice> particleOption = this.particlesSetting;

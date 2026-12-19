@@ -17,7 +17,11 @@ public class InterpolatedFloat {
    }
 
    public void setTarget(float value) {
-      if (this.currentValue != value) {
+      // The guard used to look at currentValue only. Mid-animation currentValue
+      // can equal the new value while targetValue still holds an older target;
+      // the call was then dropped and the animation kept drifting to the stale
+      // target. Update whenever either differs.
+      if (this.currentValue != value || this.targetValue != value) {
          this.previousValue = this.currentValue;
          this.currentValue = value;
          this.targetValue = value;

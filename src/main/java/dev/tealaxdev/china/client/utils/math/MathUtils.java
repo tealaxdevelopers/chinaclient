@@ -67,7 +67,7 @@ public final class MathUtils implements ClientAccess {
     */
    public static Vec3 bottomCenter(AABB box) {
       Vec3 center = box.getCenter();
-      return new Vec3(center.x, box.getCenter().y - box.getYsize() / 2.0D, center.z);
+      return new Vec3(center.x, center.y - box.getYsize() / 2.0D, center.z);
    }
 
    public static Vec3 getPositionDelta(Entity entity) {

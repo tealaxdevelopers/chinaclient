@@ -104,8 +104,8 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
-    baritoneDistribution files('libs/baritone-api-fabric-1.18.0.jar')
-    viaDistribution files('libs/ViaFabricPlus-4.5.6.jar')
+    baritoneDistribution files('libs/baritone-api-fabric-1.19.0.jar')
+    viaDistribution files('libs/ViaFabricPlus-5.0.3.jar')
 
     compileOnly files(configurations.baritoneDistribution)
     compileOnly files(tasks.named('extractBaritoneNested'))
@@ -158,8 +158,8 @@ tasks.withType(JavaCompile).configureEach {
 tasks.named('jar') {
     // Bundle the integration mods inside the shipped jar. Fabric Loader picks
     // them up from the jars list in fabric.mod.json.
-    from('libs/baritone-api-fabric-1.18.0.jar') { into 'META-INF/jars' }
-    from('libs/ViaFabricPlus-4.5.6.jar') { into 'META-INF/jars' }
+    from('libs/baritone-api-fabric-1.19.0.jar') { into 'META-INF/jars' }
+    from('libs/ViaFabricPlus-5.0.3.jar') { into 'META-INF/jars' }
 }
 
 def processedJavaDir = layout.buildDirectory.dir('processed-src/java')
@@ -230,8 +230,8 @@ tasks.register('preparePrismRun') {
         }
         project.copy {
             from(file('libs')) {
-                include 'baritone-api-fabric-1.18.0.jar'
-                include 'ViaFabricPlus-4.5.6.jar'
+                include 'baritone-api-fabric-1.19.0.jar'
+                include 'ViaFabricPlus-5.0.3.jar'
             }
             into modsDir
         }

@@ -143,9 +143,9 @@ public class FastFallModule extends Module {
       double projectedAbsoluteX = Math.abs(xDirection);
       double originalAbsoluteZ = Math.abs(zDirection);
       zDirection = projectedAbsoluteX > originalAbsoluteZ ? 0.0 : Math.signum(zDirection);
-      double truncatedY = (int)ClientAccess.mc().player.getY();
-      double fractionY = ClientAccess.mc().player.getY() - truncatedY;
-      double scanY = truncatedY + Math.signum(fractionY);
+      // (int) truncates toward zero: for negative Y it scanned one block too
+      // low. ceil() is identical to the old expression for Y >= 0.
+      double scanY = Math.ceil(ClientAccess.mc().player.getY());
       ClientLevel levelSnapshot = ClientAccess.mc().level;
       double aheadXSnapshot = ClientAccess.mc().player.getX() + xDirection;
       double aheadYSnapshot = scanY - 1.0D;

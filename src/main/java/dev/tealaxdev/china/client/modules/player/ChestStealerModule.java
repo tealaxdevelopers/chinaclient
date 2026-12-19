@@ -254,7 +254,18 @@ public class ChestStealerModule extends Module {
 //#endif
                         InventoryUtils.clickSlot(sourceSlotIndex, hotbarButton, swapType);
                      } else {
-                        InventoryUtils.swapSlotsWithPickup(sourceSlotIndex, destinationSlotIndex);
+                        // InventoryUtils.swapSlotsWithPickup() bails out while the
+                        // chest menu is open; drive the pickup swap on the open menu.
+//#if MC_1_21_11
+                        ClickType pickupType = ClickType.PICKUP;
+//#else
+                        ContainerInput pickupType = ContainerInput.PICKUP;
+//#endif
+                        InventoryUtils.clickSlot(menu.containerId, sourceSlotIndex, 0, pickupType);
+                        InventoryUtils.clickSlot(menu.containerId, destinationSlotIndex, 0, pickupType);
+                        if (!menu.getCarried().isEmpty()) {
+                           InventoryUtils.clickSlot(menu.containerId, sourceSlotIndex, 0, pickupType);
+                        }
                      }
 
                      this.markSlotCoolingDown(sourceSlotIndex);
@@ -614,7 +625,9 @@ public class ChestStealerModule extends Module {
          slotCount = (9) * chestMenu.getRowCount();
       }
 
-      Map<StackGroupKey, List<SlotCapacity>> capacitiesByStack = this.collectDestinationCapacities(slotCount);
+      // Only REFILL and REKIT read destination capacities; collecting them for
+      // every mode allocated a map plus per-slot lists every tick.
+      Map<StackGroupKey, List<SlotCapacity>> capacitiesByStack = null;
       boolean missingRekitSlot = false;
       if (selectedModeValue == ChestStealerModeChoice.FILL) {
          startSlot = slotCount;
@@ -623,6 +636,9 @@ public class ChestStealerModule extends Module {
       } else if (selectedModeValue == ChestStealerModeChoice.REKIT) {
          missingRekitSlot = this.hasFreeRekitSlot(
             startSlot, slotCount);
+         capacitiesByStack = this.collectDestinationCapacities(slotCount);
+      } else if (selectedModeValue == ChestStealerModeChoice.REFILL) {
+         capacitiesByStack = this.collectDestinationCapacities(slotCount);
       }
 
       int transfers = 0;
@@ -631,7 +647,9 @@ public class ChestStealerModule extends Module {
          ItemStack stack = slotStack.stack();
          int slotIndex = slotStack.slotIndex();
          Item item = stack.getItem();
-         List<SlotCapacity> matchingCapacities = capacitiesByStack.get(new StackGroupKey(item, stack.getComponents()));
+         List<SlotCapacity> matchingCapacities = capacitiesByStack == null
+            ? null
+            : capacitiesByStack.get(new StackGroupKey(item, stack.getComponents()));
          switch (selectedModeValue) {
             case DROP:
                InventoryStateManager dropCoordinator = ClientContext.inventoryStateManager;

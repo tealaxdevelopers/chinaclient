@@ -344,6 +344,13 @@ public final class FakeplayerCommand extends Command {
    private void simulateExplosionDamage(
       PacketEvent.Receive event
    ) {
+      // PacketEvent.Receive is dispatched from the Netty channel thread. This
+      // handler reads and mutates the simulated player entity (attributes,
+      // health, hurt animation), which is only safe on the client thread.
+      if (!ClientAccess.mc().isSameThread()) {
+         ClientAccess.mc().execute((Runnable)() -> this.simulateExplosionDamage(event));
+         return;
+      }
       if (event.getPacket() instanceof ClientboundLoginPacket) {
          this.fakePlayer = null;
       }
@@ -505,7 +512,8 @@ public final class FakeplayerCommand extends Command {
          } else {
             AttributeInstance absorptionAttribute = this.getAttribute(Attributes.MAX_ABSORPTION);
             absorptionAttribute.setBaseValue(16.0D);
-            this.tickCount++;
+            // tickCount is incremented by the level before Entity.tick() runs;
+            // incrementing it here made the % 80 refresh fire every 40 ticks.
             int currentTick = this.tickCount;
             if (currentTick % (80) == 0) {
                Holder resistance = MobEffects.RESISTANCE;
@@ -1187,7 +1195,8 @@ public final class FakeplayerCommand extends Command {
          } else {
             AttributeInstance absorptionAttribute = this.getAttribute(Attributes.MAX_ABSORPTION);
             absorptionAttribute.setBaseValue(16.0D);
-            this.tickCount++;
+            // tickCount is incremented by the level before Entity.tick() runs;
+            // incrementing it here made the % 80 refresh fire every 40 ticks.
             int currentTick = this.tickCount;
             if (currentTick % (80) == 0) {
                Holder resistance = MobEffects.RESISTANCE;

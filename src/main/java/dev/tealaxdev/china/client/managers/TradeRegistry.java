@@ -31,7 +31,11 @@ public final class TradeRegistry extends Registry<TradeDefinition> implements Cl
 
    @Override
    public void fromJson(JsonElement json) {
-      JsonArray trades = json.getAsJsonObject().getAsJsonArray("trades");
+      // Validate before clearing: a missing/wrong-typed "trades" key must not
+      // wipe the in-memory list and then NPE, or the next save writes it empty.
+      if (!(json.getAsJsonObject().get("trades") instanceof JsonArray trades)) {
+         return;
+      }
       // Reload is authoritative: a trade removed from trades.json must not survive.
       this.entries.clear();
       Iterator<JsonElement> iterator = trades.iterator();

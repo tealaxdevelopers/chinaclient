@@ -148,6 +148,9 @@ public class ShulkerRefillController extends ChestStealerController {
       }
       int hotbarSlot = this.findSwordOrEmptySlot(menu) - 54;
       InventoryUtils.swapWithHotbarSlot(selection.slotIndex(), hotbarSlot);
+      // openPendingShulker() opens the MAIN-HAND item; without selecting the
+      // slot the shulker was just moved into, the open request is a no-op.
+      InventoryUtils.selectHotbarSlot(hotbarSlot);
       this.module.openController.requestOpen();
       this.savedSelectedSlot = hotbarSlot;
       if (this.module.shouldCloseAutomatically()) this.pendingClose = true;

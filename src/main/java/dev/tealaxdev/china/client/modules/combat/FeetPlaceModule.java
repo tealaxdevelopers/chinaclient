@@ -651,20 +651,26 @@ public class FeetPlaceModule extends PlacementModule {
          return;
       }
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket positionPacket) {
-         Vec3 playerPosition = ClientAccess.mc().player.position();
-
+         // Receive handlers run on the netty thread; the live player position
+         // must be read on the client thread (same pattern as the crystal
+         // spawn handler below).
          PositionMoveRotation packetChange = positionPacket.change();
          Vec3 packetPosition = packetChange.position();
-         double distanceSquared = playerPosition.distanceToSqr(packetPosition);
+         Minecraft client = ClientAccess.mc();
+         Runnable updateBaseline = () -> {
+            LocalPlayer localPlayer = ClientAccess.mc().player;
+            if (localPlayer == null) {
+               return;
+            }
+            if (localPlayer.position().distanceToSqr(packetPosition) > 9.0D) {
+               this.placementBaselineY = packetPosition.y;
 
-         if (distanceSquared > 9.0D) {
-            PositionMoveRotation freshPacketChange = positionPacket.change();
-            this.placementBaselineY = freshPacketChange.position().y;
+               ElapsedTimer correctionTimer = ClientContext.serverStateManager.getTeleportAckTimer();
 
-            ElapsedTimer correctionTimer = ClientContext.serverStateManager.getTeleportAckTimer();
-
-            correctionTimer.reset();
-         }
+               correctionTimer.reset();
+            }
+         };
+         client.execute(updateBaseline);
       }
       if (event.getPacket() instanceof ClientboundAddEntityPacket entityPacket) {
          if (entityPacket.getType() == EntityType.END_CRYSTAL) {

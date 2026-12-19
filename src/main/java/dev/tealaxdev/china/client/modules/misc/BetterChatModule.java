@@ -551,7 +551,12 @@ public class BetterChatModule extends Module {
       }
 
       public String format(Date date) {
-         return this.dateFormat.format(date);
+         // SimpleDateFormat is not thread-safe and this instance is shared by
+         // every chat line; serialize access instead of risking corrupted
+         // timestamps when formatting ever moves off one thread.
+         synchronized (this.dateFormat) {
+            return this.dateFormat.format(date);
+         }
       }
    }
 

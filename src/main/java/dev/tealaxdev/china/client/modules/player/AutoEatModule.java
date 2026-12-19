@@ -77,6 +77,9 @@ public class AutoEatModule extends Module {
    private boolean eating;
    private boolean continueUntilFull;
    private int swappedContainerSlot;
+   // Hotbar slot the container stack was swapped into; the restore must use
+   // this exact slot, not whatever happens to be selected later.
+   private int swappedHotbarSlot = -1;
    private boolean gapOverrideEating;
    private boolean ominousDrinking;
    private boolean wasUsingChorus;
@@ -90,6 +93,7 @@ public class AutoEatModule extends Module {
       this.continueUntilFull = false;
       this.previousSelectedSlot = -1;
       this.swappedContainerSlot = -1;
+      this.swappedHotbarSlot = -1;
       this.gapOverrideEating = false;
       this.ominousDrinking = false;
       this.wasUsingChorus = false;
@@ -107,7 +111,12 @@ public class AutoEatModule extends Module {
          InventoryUtils.selectHotbarSlotForPlacement(this.previousSelectedSlot);
       }
       if (this.swappedContainerSlot != -1 && ClientAccess.mc().screen == null) {
-         this.swapWithSelectedHotbarSlot(this.swappedContainerSlot);
+         if (this.swappedHotbarSlot != -1) {
+            this.swapContainerSlotWithHotbar(this.swappedContainerSlot, this.swappedHotbarSlot);
+            this.swappedHotbarSlot = -1;
+         } else {
+            this.swapWithSelectedHotbarSlot(this.swappedContainerSlot);
+         }
       }
    }
 
@@ -247,7 +256,12 @@ public class AutoEatModule extends Module {
 
                if (this.swappedContainerSlot != -1) {
                   int restoredContainerSlot = this.swappedContainerSlot;
-                  this.swapWithSelectedHotbarSlot(restoredContainerSlot);
+                  if (this.swappedHotbarSlot != -1) {
+                     this.swapContainerSlotWithHotbar(restoredContainerSlot, this.swappedHotbarSlot);
+                     this.swappedHotbarSlot = -1;
+                  } else {
+                     this.swapWithSelectedHotbarSlot(restoredContainerSlot);
+                  }
                   this.swappedContainerSlot = -1;
                }
 
@@ -281,6 +295,7 @@ public class AutoEatModule extends Module {
                if (chorusContainerSlot != -1) {
                   foodSlot = -1;
                   this.swappedContainerSlot = chorusContainerSlot;
+                  this.swappedHotbarSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
                   int escapeContainerSlot = this.swappedContainerSlot;
                   this.swapWithSelectedHotbarSlot(escapeContainerSlot);
                }

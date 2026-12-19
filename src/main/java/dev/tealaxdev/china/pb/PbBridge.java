@@ -46,7 +46,6 @@ public final class PbBridge {
    private static final Set<Connection> PROXY_CONNECTIONS = ConcurrentHashMap.newKeySet();
    private static final Map<Packet<?>, Boolean> FORWARDED =
       Collections.synchronizedMap(new IdentityHashMap<>());
-   private static final Map<Class<?>, Long> DEBUG_MOVE = new ConcurrentHashMap<>();
    private static volatile int lastCenterX = Integer.MIN_VALUE;
    private static volatile int lastCenterZ = Integer.MIN_VALUE;
    private static volatile long lastTeleportLog;

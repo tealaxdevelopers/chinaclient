@@ -210,7 +210,10 @@ public class ArrowsModule extends Module {
       });
       int bestScore = -1;
       int bestSlot = -1;
-      for (int slot = 0; slot < ClientAccess.mc().player.getInventory().getContainerSize(); slot++) {
+      // Only the 36 hotbar+inventory slots: equipment slots (36+) have no
+      // matching InventoryMenu slot (offhand 40 maps to menu slot 45), so a
+      // selected arrow there would make the swap click an unrelated slot.
+      for (int slot = 0; slot < 36; slot++) {
          ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
          Player effectTarget = target;
          int score = this.scoreArrow(stack, effectTarget);
@@ -227,6 +230,10 @@ public class ArrowsModule extends Module {
          this.selectedArrowPotion = PotionUtils.getPotion(
             selectedStackSnapshot
          );
+      } else {
+         // No usable arrow: drop the previous potion or prepareArrow() would
+         // record its effects as "recently applied" although nothing was shot.
+         this.selectedArrowPotion = null;
       }
    }
 
@@ -437,7 +444,7 @@ public class ArrowsModule extends Module {
       if (!timerSnapshot.hasElapsed(50L)) {
          return;
       }
-      for (int slot = 0; slot < ClientAccess.mc().player.getInventory().getContainerSize(); slot++) {
+      for (int slot = 0; slot < 36; slot++) {
          ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
          if (!(stack.getItem() instanceof ArrowItem)) {
             continue;

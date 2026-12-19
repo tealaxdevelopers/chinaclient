@@ -78,11 +78,18 @@ public abstract class Command extends NamedFeature implements ClientAccess {
       if (value == null || value.isEmpty()) {
          return "";
       }
-      if (value.chars().noneMatch(Character::isWhitespace)) {
+      char quote = value.indexOf('"') >= 0 && value.indexOf('\'') < 0 ? '\'' : '"';
+      if (value.chars().noneMatch(Character::isWhitespace)
+         && value.indexOf('"') < 0
+         && value.indexOf('\'') < 0
+         && value.indexOf('\\') < 0) {
          return value;
       }
-      char quote = value.indexOf('"') >= 0 && value.indexOf('\'') < 0 ? '\'' : '"';
-      return quote + value + quote;
+      // Brigadier's StringReader treats backslashes as escapes (inside and
+      // outside quotes) and starts a quoted segment on any quote character, so
+      // the backslash and the chosen quote must be escaped to round-trip.
+      String escaped = value.replace("\\", "\\\\").replace(String.valueOf(quote), "\\" + quote);
+      return quote + escaped + quote;
    }
 
 }

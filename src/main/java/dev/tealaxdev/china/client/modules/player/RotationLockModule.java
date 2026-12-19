@@ -155,7 +155,11 @@ public class RotationLockModule extends Module {
             float yawPartialTick = RenderUtils.getPartialTick();
             float currentYaw = yawSource.getYRot(yawPartialTick);
             float lockedYaw = rotation.getResolvedYaw();
-            float interpolatedYaw = Mth.lerp(yawInterpolation, currentYaw, lockedYaw);
+            // Interpolate along the shortest arc: 179 -> -179 must cross 180,
+            // not spin the camera the long way through 0.
+            float interpolatedYaw = Mth.lerp(
+               yawInterpolation, currentYaw, currentYaw + Mth.wrapDegrees(lockedYaw - currentYaw)
+            );
             yawDestination.setYRot(interpolatedYaw);
          }
          if (rotation.pitchLocked()) {

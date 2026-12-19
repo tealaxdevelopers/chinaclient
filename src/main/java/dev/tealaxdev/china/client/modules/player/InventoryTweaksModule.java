@@ -66,10 +66,13 @@ public class InventoryTweaksModule extends Module {
    }
 
    private int getClickSlotId(Slot slot) {
-      CreativeModeTab selectedTab = CreativeModeInventoryScreen.selectedTab;
-      boolean inventoryTab = Type.INVENTORY == selectedTab.getType();
-      if (ClientAccess.mc().screen instanceof CreativeModeInventoryScreen && inventoryTab) {
-         return slot.getContainerSlot();
+      if (ClientAccess.mc().screen instanceof CreativeModeInventoryScreen) {
+         // selectedTab is null until the creative screen has been constructed
+         // at least once; reading it in any other container screen NPE'd.
+         CreativeModeTab selectedTab = CreativeModeInventoryScreen.selectedTab;
+         if (selectedTab != null && Type.INVENTORY == selectedTab.getType()) {
+            return slot.getContainerSlot();
+         }
       }
       return slot.index;
    }

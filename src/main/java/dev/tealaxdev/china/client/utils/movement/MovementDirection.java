@@ -5,14 +5,18 @@ import dev.tealaxdev.china.client.ClientAccess;
 import net.minecraft.world.entity.player.Input;
 
 public enum MovementDirection {
+   // moveVector.x (and thus Input.left()) is POSITIVE for leftward strafe:
+   // KeyboardInput maps the left key to +1. Rightward directions therefore
+   // carry a negative sideways value so createInput() presses the right key
+   // and the movement vector points right.
    FORWARD(1.0F, 0.0F),
-   FORWARD_RIGHT(1.0F, 1.0F),
-   RIGHT(0.0F, 1.0F),
-   BACKWARD_RIGHT(-1.0F, 1.0F),
+   FORWARD_RIGHT(1.0F, -1.0F),
+   RIGHT(0.0F, -1.0F),
+   BACKWARD_RIGHT(-1.0F, -1.0F),
    BACKWARD(-1.0F, 0.0F),
-   BACKWARD_LEFT(-1.0F, -1.0F),
-   LEFT(0.0F, -1.0F),
-   FORWARD_LEFT(1.0F, -1.0F);
+   BACKWARD_LEFT(-1.0F, 1.0F),
+   LEFT(0.0F, 1.0F),
+   FORWARD_LEFT(1.0F, 1.0F);
 
    private final float forwardInput;
    private final float sidewaysInput;

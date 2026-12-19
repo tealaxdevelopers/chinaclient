@@ -841,7 +841,12 @@ public class AnchorAuraModule extends Module {
       Supplier<AnchorPlacementResult> calculation = () -> this.calculatePlacement(scanSnapshot);
       Executor calculationExecutor = ClientAccess.executorService;
       CompletableFuture<AnchorPlacementResult> future = CompletableFuture.supplyAsync(calculation, calculationExecutor);
-      Function<Throwable, AnchorPlacementResult> failureHandler = failure -> null;
+      Function<Throwable, AnchorPlacementResult> failureHandler = failure -> {
+         if (!(failure instanceof CancellationException)) {
+            ClientAccess.logger.error("AnchorAura placement calculation failed", failure);
+         }
+         return null;
+      };
       this.calculationFuture = future.exceptionally(failureHandler);
    }
 

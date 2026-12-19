@@ -495,9 +495,21 @@ public class AutoCraftModule extends Module {
                capturedCraftTimer.reset();
 
                byte paperTargetSlot = 1;
-               InventoryUtils.swapSlotsWithPickup(
-                  paperSlot, paperTargetSlot
-               );
+               // Menu-aware pickup swap: InventoryUtils.swapSlotsWithPickup()
+               // silently does nothing while a crafting table menu is open.
+//#if MC_1_21_11
+               InventoryUtils.clickSlot(craftingMenu.containerId, paperSlot, 0, ClickType.PICKUP);
+               InventoryUtils.clickSlot(craftingMenu.containerId, paperTargetSlot, 0, ClickType.PICKUP);
+               if (!craftingMenu.getCarried().isEmpty()) {
+                  InventoryUtils.clickSlot(craftingMenu.containerId, paperSlot, 0, ClickType.PICKUP);
+               }
+//#else
+               InventoryUtils.clickSlot(craftingMenu.containerId, paperSlot, 0, ContainerInput.PICKUP);
+               InventoryUtils.clickSlot(craftingMenu.containerId, paperTargetSlot, 0, ContainerInput.PICKUP);
+               if (!craftingMenu.getCarried().isEmpty()) {
+                  InventoryUtils.clickSlot(craftingMenu.containerId, paperSlot, 0, ContainerInput.PICKUP);
+               }
+//#endif
                return;
             }
          }
@@ -1187,9 +1199,21 @@ public class AutoCraftModule extends Module {
                capturedCraftTimer.reset();
 
                byte paperTargetSlot = 1;
-               InventoryUtils.swapSlotsWithPickup(
-                  paperSlot, paperTargetSlot
-               );
+               // Menu-aware pickup swap: InventoryUtils.swapSlotsWithPickup()
+               // silently does nothing while a crafting table menu is open.
+//#if MC_1_21_11
+               InventoryUtils.clickSlot(craftingMenu.containerId, paperSlot, 0, ClickType.PICKUP);
+               InventoryUtils.clickSlot(craftingMenu.containerId, paperTargetSlot, 0, ClickType.PICKUP);
+               if (!craftingMenu.getCarried().isEmpty()) {
+                  InventoryUtils.clickSlot(craftingMenu.containerId, paperSlot, 0, ClickType.PICKUP);
+               }
+//#else
+               InventoryUtils.clickSlot(craftingMenu.containerId, paperSlot, 0, ContainerInput.PICKUP);
+               InventoryUtils.clickSlot(craftingMenu.containerId, paperTargetSlot, 0, ContainerInput.PICKUP);
+               if (!craftingMenu.getCarried().isEmpty()) {
+                  InventoryUtils.clickSlot(craftingMenu.containerId, paperSlot, 0, ContainerInput.PICKUP);
+               }
+//#endif
                return;
             }
          }

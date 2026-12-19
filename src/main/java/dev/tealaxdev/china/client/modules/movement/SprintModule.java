@@ -606,7 +606,9 @@ public class SprintModule extends Module {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
-         this.explosionBoostSpeed = 0.0F;
+         // Receive handlers run on the netty thread; the field is read by the
+         // movement code on the client thread.
+         ClientAccess.mc().execute(() -> this.explosionBoostSpeed = 0.0F);
       }
    }
 

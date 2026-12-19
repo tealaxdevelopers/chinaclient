@@ -1019,7 +1019,7 @@ public final class WorldStateManager implements ClientAccess {
       ItemStack updated = hand == InteractionHand.MAIN_HAND ? this.mainHandSnapshot : this.offHandSnapshot;
       // Before the first snapshot both values are null; the use-item handler
       // dereferences the result, so never return null.
-      if (updated.isEmpty()) {
+      if (updated == null || updated.isEmpty()) {
          return previous == null ? ItemStack.EMPTY : previous;
       }
       return updated;

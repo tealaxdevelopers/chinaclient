@@ -527,17 +527,19 @@ public class SelfFillModule extends Module {
          return;
       }
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket packet) {
-         Vec3 playerPosition = ClientAccess.mc().player.position();
-
+         // Receive handlers run on the netty thread; read the live player
+         // position on the client thread.
          PositionMoveRotation packetChange = packet.change();
          Vec3 packetPosition = packetChange.position();
-         double distanceSquared = playerPosition.distanceToSqr(packetPosition);
-
-         if (distanceSquared > 9.0D) {
-            PositionMoveRotation baselineChange = packet.change();
-            Vec3 baselinePosition = baselineChange.position();
-            this.placementBaselineY = baselinePosition.y();
-         }
+         ClientAccess.mc().execute(() -> {
+            LocalPlayer localPlayer = ClientAccess.mc().player;
+            if (localPlayer == null) {
+               return;
+            }
+            if (localPlayer.position().distanceToSqr(packetPosition) > 9.0D) {
+               this.placementBaselineY = packetPosition.y;
+            }
+         });
       }
    }
 

@@ -4,19 +4,19 @@
 
 Topluluğumuza katıl! https://discord.gg/rS8XsYKway
 
-**Minecraft 26.1.2**, **Minecraft 26.1**, **Minecraft 26.2**, **Minecraft 1.21.11** ve **Minecraft 1.21.8** için istemci tarafı Fabric modu — yapılandırılabilir oyun modülleri, render sistemleri, HUD widget'ları ve tamamen özelleştirilebilir bir Click GUI.
+**Minecraft 26.1.2**, **Minecraft 1.21.11** ve **Minecraft 1.21.8** için istemci tarafı Fabric modu — yapılandırılabilir oyun modülleri, render sistemleri, HUD widget'ları ve tamamen özelleştirilebilir bir Click GUI.
 
 ![China Client önizleme](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 
 ## Desteklenen sürümler
 
-| | Minecraft 26.1.2 | Minecraft 26.1 | Minecraft 26.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
-| --- | --- | --- | --- | --- | --- |
-| İstemci sürümü | `2.4.5` | `2.4.5-26.1` | `2.4.5-26.2` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
-| Java | 25 veya üzeri | 25 veya üzeri | 25 veya üzeri | 21 veya üzeri | 21 veya üzeri |
-| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** | **0.18.6** | **0.18.6** |
-| Fabric API | `0.155.3+26.1.2` | `0.155.3+26.1.2` | `0.161.2+26.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
-| Ortam | Sadece istemci | Sadece istemci | Sadece istemci | Sadece istemci | Sadece istemci |
+| | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
+| --- | --- | --- | --- |
+| İstemci sürümü | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
+| Java | 25 veya üzeri | 21 veya üzeri | 21 veya üzeri |
+| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
+| Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
+| Ortam | Sadece istemci | Sadece istemci | Sadece istemci |
 
 > **Not:** Minecraft 1.21.11 desteği hâlâ aktif geliştirme aşamasındadır. En iyi deneyim için **Minecraft 26.1.2** kullanmanızı öneririz.
 >
@@ -35,8 +35,8 @@ Click GUI varsayılan olarak **Right Shift** tuşuna bağlıdır. İstemcinin tu
 
 ## Gereksinimler
 
-1. **Minecraft Java Edition** — 26.1.2, 26.1, 26.2, 1.21.11 veya 1.21.8.
-2. **Java** — 26.1.2, 26.1 ve 26.2 için 25+, 1.21.11 ve 1.21.8 için 21+.
+1. **Minecraft Java Edition** — 26.1.2, 1.21.11 veya 1.21.8.
+2. **Java** — 26.1.2 için 25+, 1.21.11 ve 1.21.8 için 21+.
 3. **Fabric Loader 0.18.6 veya üzeri** — tüm sürümler aynı 0.18.x hattını kullanır.
 4. **Fabric API** — tablodaki sürüme uygun olanı.
 
@@ -55,8 +55,6 @@ Modun önerdiği isteğe bağlı entegrasyonlar: Baritone, Baritone-Meteor, ViaF
 | Minecraft | JAR |
 | --- | --- |
 | 26.1.2 | `cnclient-fabric-2.4.5.jar` |
-| 26.1 | `cnclient-fabric-2.4.5-26.1.jar` |
-| 26.2 | `cnclient-fabric-2.4.5-26.2.jar` |
 | 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
 | 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` |
 
@@ -118,7 +116,7 @@ Tüm JAR'lar `release/` dizinine yazılır.
 
 ### Client güvenli mi?
 
-İstemci tarafı bir mod için olabileceği kadar: cnclient açık kaynaktır, her satırını okuyabilir ve JAR'ı kendin bu repodan derleyebilirsin. Varsayılan olarak gizli servis çalıştırmaz. Tek otomatik dışa gönderim çökme raporlarıdır (client çöktüğünde varsayılan olarak gönderilir; kapatmak için aşağıdaki SSS girdisine bak). Repo kökündeki `örnekler/` klasörü yalnızca geliştirme sırasında bakılan açık kaynak referans clientları barındırır - istemcinin parçası değildir ve çalışma anında hiç yüklenmez. Kod tarayıcıları ve antivirüs araçları bu klasörü bazen işaretler çünkü başka projelerin kaynak ve binary'leri orada durur; bu uyarılar referans koduyla ilgilidir, cnclient ile değil. Çökme raporları dışında tek dışa giden özellik **Webhook** bildirim modülüdür ve **varsayılan olarak kapalıdır** - kendi hedefini ayarlamadıkça hiçbir şey göndermez. Oyun içinde `;webhook set <url>` (veya `;webhook telegram <bot-token> <chat-id>`) ile ya da Click GUI'de **Misc → WebhookNotifs** altından ayarlayabilirsin; ayarları Minecraft klasöründeki `cnclient-fabric/webhook.json` dosyasında tutulur. Birçok sunucunun utility client'ları yasakladığını unutma - kullanımın hesap riski sana aittir.
+İstemci tarafı bir mod için olabileceği kadar: cnclient açık kaynaktır, her satırını okuyabilir ve JAR'ı kendin bu repodan derleyebilirsin. Varsayılan olarak gizli servis çalıştırmaz ve verilerini bir yere yüklemez. Repo kökündeki `örnekler/` klasörü yalnızca geliştirme sırasında bakılan açık kaynak referans clientları barındırır - istemcinin parçası değildir ve çalışma anında hiç yüklenmez. Kod tarayıcıları ve antivirüs araçları bu klasörü bazen işaretler çünkü başka projelerin kaynak ve binary'leri orada durur; bu uyarılar referans koduyla ilgilidir, cnclient ile değil. Tek dışa giden özellik **Webhook** bildirim modülüdür ve **varsayılan olarak kapalıdır** - kendi hedefini ayarlamadıkça hiçbir şey göndermez. Oyun içinde `;webhook set <url>` (veya `;webhook telegram <bot-token> <chat-id>`) ile ya da Click GUI'de **Misc → WebhookNotifs** altından ayarlayabilirsin; ayarları Minecraft klasöründeki `cnclient-fabric/webhook.json` dosyasında tutulur. Birçok sunucunun utility client'ları yasakladığını unutma - kullanımın hesap riski sana aittir.
 
 ### Modüller nereden geliyor?
 
@@ -126,7 +124,7 @@ Bir modül eklenirken veya düzeltilirken uygulama, bu reponun kökündeki `örn
 
 ### Hangi Minecraft sürümleri destekleniyor?
 
-26.1.2 (birincil), 26.1, 26.2, 1.21.11, 1.21.8 ve 1.21.5 (erken geliştirme portu - yukarıdaki nota bak).
+26.1.2 (birincil), 1.21.11, 1.21.8 ve 1.21.5 (erken geliştirme portu - yukarıdaki nota bak).
 
 ### Ayarlarım nerede saklanıyor?
 
@@ -139,20 +137,6 @@ Yukarıdaki derleme bölümüne bak. Gereken sadece Git ve JDK - Windows'ta mult
 ### Hatayı nereye bildireceğim?
 
 https://github.com/tealaxdevelopers/chinaclient/issues adresinde issue aç veya Discord'a katıl (https://discord.gg/rS8XsYKway).
-
-### Client çöktüğünde ne oluyor?
-
-cnclient çökme raporunu otomatik olarak China Client collector'ına gönderir. Minecraft'ın crash report'una ve JVM'in yakalanmamış exception handler'ına kanca atar, raporu triyaj için gereken satırlara indirger (exception başlığı, neden zinciri, stack frame'leri, çöken thread) - sohbet, oyuncu listesi, dünya ve oturum verileri filtrelenir - ve kısa ömürlü bir alt süreç gönderir; böylece kapanış sırasındaki bir çökme bile iletilebilir. Gönderilen veri: zaman damgası, client ve Minecraft sürümleri, kullanıcı adın, işletim sistemi, Java sürümü, filtrelenmiş stack trace ve varsayılan olarak yüklü modların listesi.
-
-Raporlama `cnclient-fabric/crash-reporter.properties` dosyasından ayarlanır:
-
-```
-server=https://your-collector.example/report   # boş = raporlama kapalı
-token=shared-secret                           # isteğe bağlı, collector ile eşleşmeli
-includeMods=true                              # mod listesini ekle
-```
-
-Dosya yoksa raporlar China Client collector'ına gider. `server=` değerini boş bırakmak raporlamayı tamamen kapatır; kendi collector'ına da yönlendirebilirsin. Oyun normal kapanırsa veya zorla kapatılırsa hiçbir şey gönderilmez - yalnızca gerçek bir çökme raporlanır.
 
 ## Lisans
 

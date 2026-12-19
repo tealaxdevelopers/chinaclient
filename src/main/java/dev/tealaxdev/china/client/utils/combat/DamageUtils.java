@@ -183,10 +183,10 @@ public final class DamageUtils implements ClientAccess {
       double quadraticImpact = impact * impact + impact;
       double scaledImpact = quadraticImpact / 2.0D;
       double rawDamage = scaledImpact * 7.0D * diameter;
-      // Vanilla casts the explosion damage to int before armor reduction
-      // (Explosion.hurtEntities); keeping the fraction shifted every threshold
-      // comparison by up to one damage point.
-      float damage = (float)(int)(rawDamage + 1.0D);
+      // 26.1.2 ExplosionDamageCalculator.getEntityDamageAmount returns the raw
+      // double as a float (d2f) with no int truncation; truncating here shifted
+      // every threshold comparison by up to one damage point.
+      float damage = (float)(rawDamage + 1.0D);
       float reduced;
       if (reduction != null) {
          reduced = scaleForDifficulty(reduction.difficulty(), damage);

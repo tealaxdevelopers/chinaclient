@@ -22,7 +22,11 @@ public class CNClientMixinPlugin implements IMixinConfigPlugin {
             "ClientVehicleStorageMixin",
             new OptionalTarget("viafabricplus", "com.viaversion.viaversion.protocols.v1_21to1_21_2.storage.ClientVehicleStorage"),
             "ProtocolTranslatorMixin",
+//#if MC_26_2
+            new OptionalTarget("viafabricplus", "com.viaversion.viafabricplus.protocoltranslator.ProtocolTranslationImpl"),
+//#else
             new OptionalTarget("viafabricplus", "com.viaversion.viafabricplus.protocoltranslator.ProtocolTranslator"),
+//#endif
             "ProtocolVersionMixin",
             new OptionalTarget("viafabricplus", "com.viaversion.viaversion.api.protocol.version.ProtocolVersion"));
 

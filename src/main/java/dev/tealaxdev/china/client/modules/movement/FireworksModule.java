@@ -202,7 +202,13 @@ public final class FireworksModule extends Module {
       }
       if (this.fastLaunchSetting.getValue() && this.autoPhaseSetting.getValue()) {
          double top = ClientAccess.mc().player.getBoundingBox().maxY;
-         if (Math.floor(top) == Math.floor(top + 0.01D) && !ClientAccess.mc().player.onGround()) {
+         // The old floor(top) == floor(top + 0.01) test was true for almost
+         // every value, so ceilingFlightTicks just counted airborne ticks.
+         // A ceiling contact clamps maxY onto a block boundary, so test that
+         // (both sides, collision math can leave a tiny epsilon either way).
+         double topFraction = top - Math.floor(top);
+         boolean atBlockBoundary = topFraction < 0.01D || topFraction > 0.99D;
+         if (atBlockBoundary && !ClientAccess.mc().player.onGround()) {
             this.ceilingFlightTicks++;
          } else {
             this.ceilingFlightTicks = 0;

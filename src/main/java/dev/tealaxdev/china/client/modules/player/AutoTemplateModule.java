@@ -126,9 +126,30 @@ public final class AutoTemplateModule extends Module {
 
    private boolean fillInput(AbstractContainerMenu menu, int target, int source) {
       if (source == -1 || !menu.getSlot(target).getItem().isEmpty()) return false;
-      InventoryUtils.swapSlotsWithPickup(source, target);
+      this.swapSlotsInMenu(source, target);
       this.actionTimer.reset();
       return true;
+   }
+
+   /**
+    * Pickup-swap inside the open container menu. InventoryUtils.swapSlotsWithPickup()
+    * bails out unless the player inventory menu is open, and this module only
+    * runs while the smithing screen is open.
+    *
+    * @param firstSlot Menu slot whose stack is picked up
+    * @param secondSlot Menu slot it is dropped into
+    */
+   private void swapSlotsInMenu(int firstSlot, int secondSlot) {
+//#if MC_1_21_11
+      ClickType pickupType = ClickType.PICKUP;
+//#else
+      ContainerInput pickupType = ContainerInput.PICKUP;
+//#endif
+      InventoryUtils.clickSlot(firstSlot, 0, pickupType);
+      InventoryUtils.clickSlot(secondSlot, 0, pickupType);
+      if (!InventoryUtils.getCarriedStack().isEmpty()) {
+         InventoryUtils.clickSlot(firstSlot, 0, pickupType);
+      }
    }
 
    private int findSourceSlot(AbstractContainerMenu menu, Predicate<ItemStack> predicate) {

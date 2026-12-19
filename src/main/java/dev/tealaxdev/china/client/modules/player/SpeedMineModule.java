@@ -855,6 +855,8 @@ public class SpeedMineModule extends Module {
       // TaskScheduler drops the queued restart task on disconnect, so the
       // pending flag would otherwise stay set and block mining next session.
       restartPending.set(false);
+      // Same for the delayed-break task that owns swapPending.
+      swapPending.set(false);
    }
 
    @EventHandler

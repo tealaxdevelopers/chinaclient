@@ -18,6 +18,11 @@ public final class PbServer {
    private EventLoopGroup bossGroup;
    private EventLoopGroup workerGroup;
    private volatile Channel channel;
+   // start() and stop() share the instance monitor: a stop() racing the startup
+   // (stopIfRunning clears the static field from another thread) must never
+   // leave non-daemon Netty pools behind. A stop that wins the race makes the
+   // later start a no-op instead of creating pools nobody shuts down.
+   private boolean stopped;
 
    private PbServer() {
    }
@@ -50,7 +55,10 @@ public final class PbServer {
       return instance;
    }
 
-   private void start() {
+   private synchronized void start() {
+      if (this.stopped) {
+         return;
+      }
       this.bossGroup = new NioEventLoopGroup(1, new DefaultThreadFactory("pb-boss"));
       this.workerGroup = new NioEventLoopGroup(0, new DefaultThreadFactory("pb-worker"));
       ServerBootstrap bootstrap = new ServerBootstrap();
@@ -85,7 +93,8 @@ public final class PbServer {
       }
    }
 
-   public void stop() {
+   public synchronized void stop() {
+      this.stopped = true;
       if (this.channel != null) {
          this.channel.close();
       }

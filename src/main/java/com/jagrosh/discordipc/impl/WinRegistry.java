@@ -72,41 +72,40 @@ public class WinRegistry {
    }
 
    public static void createKey(int hkey, String key) {
-      int[] result;
+      Preferences root;
       if (hkey == -2147483646) {
-         result = createKey(systemRoot, hkey, key);
-         invoke(systemRoot, regCloseKey, result[0]);
+         root = systemRoot;
+      } else if (hkey == -2147483647) {
+         root = userRoot;
       } else {
-         if (hkey != -2147483647) {
-            throw new IllegalArgumentException("hkey=" + hkey);
-         }
-
-         result = createKey(userRoot, hkey, key);
-         invoke(userRoot, regCloseKey, result[0]);
+         throw new IllegalArgumentException("hkey=" + hkey);
       }
 
+      int[] result = createKey(root, hkey, key);
       if (result[1] != 0) {
          throw new IllegalArgumentException("rc=" + result[1] + "  key=" + key);
       }
+
+      // Only a successfully created key owns a handle worth closing.
+      invoke(root, regCloseKey, result[0]);
    }
 
    public static void createKey(long hkey, String key) {
-      long[] result;
+      Preferences root;
       if (hkey == -2147483646L) {
-         result = createKey(systemRoot, hkey, key);
-         invoke(systemRoot, regCloseKey, result[0]);
+         root = systemRoot;
+      } else if (hkey == -2147483647L) {
+         root = userRoot;
       } else {
-         if (hkey != -2147483647L) {
-            throw new IllegalArgumentException("hkey=" + hkey);
-         }
-
-         result = createKey(userRoot, hkey, key);
-         invoke(userRoot, regCloseKey, result[0]);
+         throw new IllegalArgumentException("hkey=" + hkey);
       }
 
+      long[] result = createKey(root, hkey, key);
       if (result[1] != 0L) {
          throw new IllegalArgumentException("rc=" + result[1] + "  key=" + key);
       }
+
+      invoke(root, regCloseKey, result[0]);
    }
 
    public static void writeStringValue(int hkey, String key, String valueName, String value) {

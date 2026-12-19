@@ -29,7 +29,9 @@ public class ArmorSwapStrategy implements ActionSwapStrategy {
          }
       }
 
-      int sourceSlot = InventoryUtils.findInventorySlot(items);
+      // findInventorySlot returns a raw inventory index; the swap clicks menu
+      // slots (hotbar 0-8 lives at 36-44 in InventoryMenu).
+      int sourceSlot = InventoryUtils.toMenuSlot(InventoryUtils.findInventorySlot(items));
       return new SwapSlots(sourceSlot, targetSlot);
    }
 

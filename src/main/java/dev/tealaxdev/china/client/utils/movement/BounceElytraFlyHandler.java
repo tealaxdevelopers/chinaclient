@@ -253,13 +253,12 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
             if (diagonal) {
                float playerYaw = ClientAccess.mc().player.getYRot();
 
-               float yawSteps = (playerYaw + 1.0F) / FORTY_FIVE_DEGREES;
-
-               float diagonalYaw = Math.round(yawSteps) * FORTY_FIVE_DEGREES;
-
-               if (diagonalYaw % NINETY_DEGREES == 0.0F) {
-                  diagonalYaw += FORTY_FIVE_DEGREES;
-               }
+               // Snap to the NEAREST diagonal (45/135/225/315). The old
+               // round((yaw+1)/45)*45 "+45 if cardinal" chain jumped to the
+               // diagonal on the far side for the last ~23 degrees before
+               // every cardinal (67 degrees -> 135 instead of 45).
+               float diagonalYaw = Math.round((playerYaw - FORTY_FIVE_DEGREES) / NINETY_DEGREES)
+                  * NINETY_DEGREES + FORTY_FIVE_DEGREES;
 
                ClientAccess.mc().player.setYRot(diagonalYaw);
             }

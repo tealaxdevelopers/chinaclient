@@ -555,7 +555,12 @@ public class SearchModule extends Module {
             }
          }),
          (java.util.function.BiConsumer<ChunkPos, LevelChunk>)((unloadedChunkPosition, unloadedChunk) -> {
-            this.blocksByPosition.keySet().removeIf(position -> isPositionInChunk(position, unloadedChunkPosition));
+            // keySet().removeIf iterates under the key-set wrapper's own lock,
+            // not the map mutex used by put/forEach: hold the map lock so a
+            // concurrent put or render iteration cannot see the map mid-removal.
+            synchronized (this.blocksByPosition) {
+               this.blocksByPosition.keySet().removeIf(position -> isPositionInChunk(position, unloadedChunkPosition));
+            }
             this.knownBlockPositions.removeIf(position -> isPositionInChunk(position, unloadedChunkPosition));
          }),
          (java.util.function.BiConsumer<net.minecraft.core.BlockPos, net.minecraft.world.level.block.state.BlockState>)((updatedPosition, updatedState) -> {

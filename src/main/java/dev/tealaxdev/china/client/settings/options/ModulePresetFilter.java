@@ -39,7 +39,7 @@ public final class ModulePresetFilter {
                   while (settingEntries.hasNext()) {
                      Entry settingEntry = (Entry)settingEntries.next();
                      JsonElement settingValue = (JsonElement)settingEntry.getValue();
-                     if (settingValue.isJsonObject() && !isColorElement(settingValue)) {
+                     if (settingValue.isJsonObject() && !isColorElement(settingValue) && !isIdentifierElement(settingValue)) {
                         nestedSettingKeys.add((String)settingEntry.getKey());
                      }
                   }
@@ -55,6 +55,18 @@ public final class ModulePresetFilter {
             }
          }
       }
+   }
+
+   /**
+    * Identifier settings serialize as {"name", "category"}: a plain value, not a
+    * nested group, so a Modules preset must keep them or the save/load round
+    * trip silently drops every sound/path selection.
+    */
+   private static boolean isIdentifierElement(JsonElement settingValue) {
+      if (!(settingValue instanceof JsonObject object)) {
+         return false;
+      }
+      return object.has("name") && object.has("category");
    }
 
    public void retainModuleSettings(JsonObject modulesJson, Predicate includedModules) {

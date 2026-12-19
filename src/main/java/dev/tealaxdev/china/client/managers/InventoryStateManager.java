@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import net.minecraft.client.Minecraft;
@@ -44,7 +45,6 @@ import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClickPacket;
 import net.minecraft.network.protocol.game.ServerboundContainerClosePacket;
 import net.minecraft.network.protocol.game.ServerboundSetCarriedItemPacket;
-import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
@@ -63,6 +63,12 @@ public final class InventoryStateManager implements ClientAccess {
    // Written from Netty packet handlers, read from the client thread.
    private volatile boolean localEntityEventPending;
    private volatile int serverSelectedSlot = -1;
+   // Client-thread copies of the held stacks for the Netty-thread packet
+   // handler, which must not read the live inventory (see ServerStateManager's
+   // threading note). Refreshed once per tick in onLocalPlayerPreTick.
+   private volatile int selectedSlotSnapshot = -1;
+   private volatile ItemStack offhandSnapshot = ItemStack.EMPTY;
+   private volatile List<ItemStack> hotbarSnapshots = List.of();
 
    /** Hotbar slot the server believes is selected, or -1 when unknown. */
    public int getServerSelectedSlot() {
@@ -209,6 +215,23 @@ public final class InventoryStateManager implements ClientAccess {
       return false;
    }
 
+   /**
+    * Netty-thread variant of {@link #matchesOtherHeldStack}: reads the
+    * client-thread snapshots instead of the live inventory.
+    */
+   private boolean matchesOtherHeldStackSnapshot(ItemStack stack, int menuSlot) {
+      if (ItemStack.matches(this.offhandSnapshot, stack)) {
+         return true;
+      }
+      List<ItemStack> hotbar = this.hotbarSnapshots;
+      for (int hotbarSlot = 0; hotbarSlot < hotbar.size(); hotbarSlot++) {
+         if (menuSlot - (36) != hotbarSlot && ItemStack.matches(hotbar.get(hotbarSlot), stack)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
    @EventHandler(priority = -100, ignoreCancelled = true)
    private void onMultiPlayerGameModeHandleInventoryMouseClickEvent(
       MultiPlayerGameModeHandleInventoryMouseClickEvent event
@@ -269,6 +292,21 @@ public final class InventoryStateManager implements ClientAccess {
 
          return ageMillis >= CLICK_WINDOW_MILLIS;
       });
+      this.refreshHeldStackSnapshots();
+   }
+
+   private void refreshHeldStackSnapshots() {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return;
+      }
+      this.selectedSlotSnapshot = player.getInventory().getSelectedSlot();
+      this.offhandSnapshot = player.getOffhandItem().copy();
+      List<ItemStack> hotbar = new ArrayList<>(9);
+      for (int hotbarSlot = 0; hotbarSlot < 9; hotbarSlot++) {
+         hotbar.add(player.getInventory().getItem(hotbarSlot).copy());
+      }
+      this.hotbarSnapshots = hotbar;
    }
 
    @EventHandler(priority = -100, ignoreCancelled = true)
@@ -413,8 +451,7 @@ public final class InventoryStateManager implements ClientAccess {
                return;
             }
             int slotWord = slotPacket.getSlot();
-            Inventory inventory = player.getInventory();
-            if (slotWord == (36) + inventory.getSelectedSlot()) {
+            if (slotWord == (36) + this.selectedSlotSnapshot) {
                return;
             }
 
@@ -433,7 +470,7 @@ public final class InventoryStateManager implements ClientAccess {
             ItemStack capturedItem = slotPacket.getItem();
             int itemSlot = slotPacket.getSlot();
 
-            if (!this.matchesOtherHeldStack(capturedItem, itemSlot)) {
+            if (!this.matchesOtherHeldStackSnapshot(capturedItem, itemSlot)) {
                Map<Integer, DeferredSlotUpdate> removeMap = this.deferredSlotUpdates;
                int removeSlot = slotPacket.getSlot();
                removeMap.remove(removeSlot);
@@ -450,10 +487,15 @@ public final class InventoryStateManager implements ClientAccess {
 
       if (event.getPacket() instanceof ClientboundEntityEventPacket entityPacket) {
          if (entityPacket.getEventId() == 35) {
-            ClientLevel level = ClientAccess.mc().level;
-            if (entityPacket.getEntity(level) == ClientAccess.mc().player) {
-               this.localEntityEventPending = true;
-            }
+            // Resolving the entity walks the level's entity storage, which is
+            // owned by the client thread.
+            Minecraft minecraft = ClientAccess.mc();
+            minecraft.execute(() -> {
+               ClientLevel level = minecraft.level;
+               if (level != null && entityPacket.getEntity(level) == minecraft.player) {
+                  this.localEntityEventPending = true;
+               }
+            });
          }
       }
    }

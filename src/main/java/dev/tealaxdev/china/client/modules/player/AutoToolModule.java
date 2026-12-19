@@ -150,9 +150,10 @@ public class AutoToolModule extends Module {
             return;
          }
 
-         Inventory restoreInventory = ClientAccess.mc().player.getInventory();
-         int restoreSlot = this.swapBackSlot;
-         restoreInventory.setSelectedSlot(restoreSlot);
+         // selectHotbarSlot() also syncs the carried item to the server;
+         // a raw setSelectedSlot() left the server thinking the tool was
+         // still held until the next selection change.
+         InventoryUtils.selectHotbarSlot(this.swapBackSlot);
       } else if (!this.inventorySwapActive) {
          this.swapBackSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       }

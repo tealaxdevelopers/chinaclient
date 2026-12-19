@@ -48,7 +48,11 @@ public abstract class Pipe {
          }
 
          try {
-            File file = new File(location.replace("\\", "\\\\"));
+            // No backslash escaping here: the pipe location is already a valid
+            // Win32 path ("\\?\pipe\discord-ipc-N"). Doubling its separators
+            // produced a path File.exists() never resolves, so the Discord
+            // connection could never be found on Windows.
+            File file = new File(location);
             if (file.exists()) {
                if (client.isDebugMode()) {
                   client.getCurrentLogger(LOGGER).info(String.format("[DEBUG] Found valid file, attempting connection to IPC: \"%s\"", location));

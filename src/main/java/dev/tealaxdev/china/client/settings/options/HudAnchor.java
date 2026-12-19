@@ -47,7 +47,7 @@ public enum HudAnchor implements ClientAccess, NamedEntry {
       HudVerticalAlignment.TOP,
       HudHorizontalAlignment.CENTER,
       (screenWidth, screenHeight) -> FloatBounds.fromPositionAndSize(
-         screenWidth.intValue() / 2.0F - 10.0F, 0.0F, 10.0F, 10.0F
+         screenWidth.intValue() / 2.0F - 5.0F, 0.0F, 10.0F, 10.0F
       )
    ),
    NONE(

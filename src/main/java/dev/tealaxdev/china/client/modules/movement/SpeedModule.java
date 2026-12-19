@@ -172,7 +172,9 @@ public class SpeedModule extends Module {
    @EventHandler
    private void onPacketReceive(PacketEvent.Receive event) {
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket) {
-         this.reset();
+         // Receive handlers run on the netty thread; reset() mutates the
+         // handler state that onMove() reads on the client thread.
+         ClientAccess.mc().execute(this::reset);
       }
    }
 

@@ -4,7 +4,11 @@ import dev.tealaxdev.china.client.utils.network.PacketSender;
 
 import dev.tealaxdev.china.client.ClientAccess;
 
+//#if MC_26_2
+import com.viaversion.viafabricplus.ViaFabricPlus;
+//#else
 import com.viaversion.viafabricplus.protocoltranslator.ProtocolTranslator;
+//#endif
 import com.viaversion.viaversion.api.connection.UserConnection;
 import com.viaversion.viaversion.api.protocol.packet.PacketType;
 import com.viaversion.viaversion.api.protocol.packet.PacketWrapper;
@@ -66,7 +70,11 @@ public final class ProtocolCompatibility {
 
    private static final class LegacyPackets {
       private static void setSneaking(boolean sneaking) {
+//#if MC_26_2
+         UserConnection connection = ViaFabricPlus.api().userConnection();
+//#else
          UserConnection connection = ProtocolTranslator.getPlayNetworkUserConnection();
+//#endif
          LocalPlayer player = ClientAccess.mc().player;
          if (connection == null || player == null) {
             return;

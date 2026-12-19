@@ -85,10 +85,13 @@ public final class ObstaclePasserModule extends Module {
       float scanYaw = roundedYaw + MathConstants.NINETY_DEGREES;
       Vec3 direction = Vec3.directionFromRotation(0.0F, scanYaw);
       BlockPos playerPosition = ClientAccess.mc().player.blockPosition();
+      // scanYaw is always a cardinal direction, so one component is exactly 0
+      // (give or take 1e-16). ceil() turned that near-zero into +1 and made the
+      // scan diagonal; round() snaps it to the true axis.
       double directionX = direction.x;
-      double offsetX = Math.ceil(directionX);
+      double offsetX = Math.round(directionX);
       double directionZ = direction.z;
-      double offsetZ = Math.ceil(directionZ);
+      double offsetZ = Math.round(directionZ);
       BlockPos blockDirection = BlockPos.containing(offsetX, 0.0, offsetZ);
 
       int scanOffset = -6;
