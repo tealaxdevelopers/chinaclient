@@ -65,7 +65,12 @@ public abstract class ItemInHandRendererMixin {
    private float offHandHeight;
 
    @Inject(
+//#if MC_26_2
+      // 26.2 renamed the first-person hand pass to a submit-based API.
+      method = "submitArmWithItem",
+//#else
       method = "renderArmWithItem",
+//#endif
       at = @At(
          value = "INVOKE",
          //#if MC_1_21_8
@@ -226,13 +231,21 @@ public abstract class ItemInHandRendererMixin {
    }
 
    @ModifyArgs(
+//#if MC_26_2
+      method = "submitHandsWithItems",
+//#else
       method = "renderHandsWithItems",
+//#endif
       at = @At(
          value = "INVOKE",
          //#if MC_1_21_8
          target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V"
          //#else
+//#if MC_26_2
+         target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;submitArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
+//#else
          target = "Lnet/minecraft/client/renderer/ItemInHandRenderer;renderArmWithItem(Lnet/minecraft/client/player/AbstractClientPlayer;FFLnet/minecraft/world/InteractionHand;FLnet/minecraft/world/item/ItemStack;FLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;I)V"
+//#endif
          //#endif
       ),
       require = 0
@@ -248,7 +261,11 @@ public abstract class ItemInHandRendererMixin {
       );
    }
 
+//#if MC_26_2
+   @Inject(method = "submitArmWithItem", at = @At("HEAD"), cancellable = true)
+//#else
    @Inject(method = "renderArmWithItem", at = @At("HEAD"), cancellable = true)
+//#endif
    private void hideOffhandShieldForNoHitDelay(
       AbstractClientPlayer player,
       float partialTick,
@@ -273,7 +290,11 @@ public abstract class ItemInHandRendererMixin {
       }
    }
 
+//#if MC_26_2
+   @WrapWithCondition(method = "submitHandsWithItems", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V"))
+//#else
    @WrapWithCondition(method = "renderHandsWithItems", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V"))
+//#endif
    private boolean shouldApplyHandSway(PoseStack pose, Quaternionfc rotation) {
       return !cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
          || !cnclient$ItemInHandRendererMixin$getViewModel().noSwaySetting.getValue();
@@ -324,7 +345,11 @@ public abstract class ItemInHandRendererMixin {
       }
    }
 
+//#if MC_26_2
+   @ModifyExpressionValue(method = "submitArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;isAutoSpinAttack()Z"))
+//#else
    @ModifyExpressionValue(method = "renderArmWithItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/AbstractClientPlayer;isAutoSpinAttack()Z"))
+//#endif
    private boolean overrideTridentAnimation(boolean originalSpinAttack) {
       return cnclient$ItemInHandRendererMixin$getViewModel().isToggled()
             && cnclient$ItemInHandRendererMixin$getViewModel().noTridentAnimSetting.getValue()

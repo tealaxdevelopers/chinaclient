@@ -1248,10 +1248,15 @@ public abstract class GameRendererMixin {
     * private void applyCameraPicking(float partialTick, CallbackInfo callback) { ... }
     */
 
+//#if MC_26_2
+   // 26.2 moved GUI extraction from GameRenderer to
+   // Gui.extractRenderState(DeltaTracker, boolean, boolean).
+//#else
    @Inject(
       method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V",
       at = @At("HEAD")
    )
+//#endif
    private void beginClientGuiExtraction(
       DeltaTracker deltaTracker, boolean ignoredWindowFlag, boolean ignoredSecondWindowFlag, CallbackInfo callback
    ) {
@@ -1264,10 +1269,13 @@ public abstract class GameRendererMixin {
          callback.cancel();
       }
 //#else
+//#if MC_26_2
+//#else
    @Inject(
       method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V",
       at = @At("TAIL")
    )
+//#endif
    private void endClientGuiExtraction(
       DeltaTracker deltaTracker, boolean ignoredWindowFlag, boolean ignoredSecondWindowFlag, CallbackInfo callback
    ) {
@@ -1275,6 +1283,8 @@ public abstract class GameRendererMixin {
 //#endif
    }
 
+//#if MC_26_2
+//#else
    @Inject(
 //#if MC_1_21_11
       method = "render",
@@ -1284,6 +1294,7 @@ public abstract class GameRendererMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = Shift.BEFORE)
 //#endif
    )
+//#endif
    private void beforeScreenRendering(
 //#if MC_1_21_11
       DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback, @Local GuiGraphics graphics
@@ -1336,6 +1347,8 @@ public abstract class GameRendererMixin {
 //#endif
    }
 
+//#if MC_26_2
+//#else
    @Inject(
 //#if MC_1_21_11
       method = "render",
@@ -1345,6 +1358,7 @@ public abstract class GameRendererMixin {
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = Shift.AFTER)
 //#endif
    )
+//#endif
    private void afterScreenRendering(
 //#if MC_1_21_11
       DeltaTracker deltaTracker, boolean renderLevel, CallbackInfo callback
@@ -1358,6 +1372,8 @@ public abstract class GameRendererMixin {
       }
    }
 
+//#if MC_26_2
+//#else
    @ModifyExpressionValue(
 //#if MC_1_21_11
       method = "render",
@@ -1366,6 +1382,7 @@ public abstract class GameRendererMixin {
 //#endif
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getOverlay()Lnet/minecraft/client/gui/screens/Overlay;", ordinal = 0)
    )
+//#endif
    private Overlay captureHudGraphics(
 //#if MC_1_21_11
       Overlay overlay, @Local GuiGraphics graphics
@@ -1403,10 +1420,14 @@ public abstract class GameRendererMixin {
    // Draw BEFORE GuiRenderer.render instead, same stage as vanilla GUI submission.
    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = Shift.BEFORE))
 //#else
+//#if MC_26_2
+   // 26.2 moved GUI extraction to Gui.extractRenderState.
+//#else
    // MC 26.1.2: el ancla incrementFrameNumber en GameRenderer.render ya no
    // existe; renderHudWithoutScreen se re-ancla al TAIL de extractGui donde el
    // estado de gui completo (cnclient$GameRendererMixin$getHud() + overlay + screen) ya fue extraido.
    @Inject(method = "extractGui(Lnet/minecraft/client/DeltaTracker;ZZ)V", at = @At("TAIL"))
+//#endif
 //#endif
    private void renderHudWithoutScreen(
 //#if MC_1_21_11

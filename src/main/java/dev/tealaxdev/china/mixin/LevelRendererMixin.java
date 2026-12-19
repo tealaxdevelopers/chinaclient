@@ -810,7 +810,11 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
             != AmbienceModule.WeatherChoice.CLEAR;
    }
 
+//#if MC_26_2
+   @Inject(method = "render", at = @At("RETURN"))
+//#else
    @Inject(method = "renderLevel", at = @At("RETURN"))
+//#endif
    private void renderWorldEvents(
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
@@ -829,7 +833,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       boolean renderFlag2,
 //#if MC_1_21_11
 //#else
+//#if MC_26_2
+//#else
       ChunkSectionsToRender chunkSections,
+//#endif
 //#endif
       CallbackInfo callback
    ) {
@@ -877,6 +884,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#else
    // The world render pass executor is the lambda body registered on addMainPass.
 //#endif
+//#if MC_26_2
+   // 26.2 restructured the main-pass lambda and removed RenderBuffers.bufferSource().
+//#else
    @Inject(
 //#if MC_1_21_11
       method = "method_62214(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;ZLcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;)V",
@@ -885,6 +895,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#endif
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderBuffers;bufferSource()Lnet/minecraft/client/renderer/MultiBufferSource$BufferSource;", shift = Shift.BEFORE)
    )
+//#endif
    private void postBeforeBufferSourceEvent(
       GpuBufferSlice inputBuffer,
       LevelRenderState renderState,
@@ -892,7 +903,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#if MC_1_21_11
       Matrix4f inputMatrix,
 //#else
+//#if MC_26_2
+//#else
       ChunkSectionsToRender chunkSections,
+//#endif
 //#endif
       ResourceHandle firstTarget,
       ResourceHandle secondTarget,
@@ -919,6 +933,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       );
    }
 
+//#if MC_26_2
+   // 26.2 changed the addMainPass signature this hook anchors on.
+//#else
    @Inject(
       method = "renderLevel",
       at = @At(
@@ -931,6 +948,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
          shift = Shift.BEFORE
       )
    )
+//#endif
    private void addSkyShaderPass(
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
@@ -949,7 +967,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       boolean renderFlag2,
 //#if MC_1_21_11
 //#else
+//#if MC_26_2
+//#else
       ChunkSectionsToRender chunkSections,
+//#endif
 //#endif
       CallbackInfo callback,
       @Local FrameGraphBuilder frameGraph
@@ -992,6 +1013,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#else
    // The world render pass executor is the lambda body registered on addMainPass.
 //#endif
+//#if MC_26_2
+   // 26.2 removed LevelRenderer.renderBlockOutline.
+//#else
    @WrapWithCondition(
 //#if MC_1_21_11
       method = "method_62214(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lorg/joml/Matrix4f;Lcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;ZLcom/mojang/blaze3d/resource/ResourceHandle;Lcom/mojang/blaze3d/resource/ResourceHandle;)V",
@@ -1007,6 +1031,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#endif
       )
    )
+//#endif
    private boolean shouldRenderBlockOutline(
       LevelRenderer renderer, BufferSource bufferSource, PoseStack poseStack, boolean translucent, LevelRenderState renderState
    ) {
@@ -1045,7 +1070,11 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#else
    // 26.1.2: la instruccion LocalPlayer.isSpectator()Z ya no ocurre en renderLevel;
    // el cuerpo migro a update(Camera) que decide el culling de terreno.
+//#if MC_26_2
+   // 26.2 removed LevelRenderer.update; the spectator check moved out of the renderer.
+//#else
    @ModifyExpressionValue(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z"))
+//#endif
 //#endif
    private boolean applyCameraSpectatorOverride(boolean originalSpectator) {
 //#if MC_1_21_11
@@ -1064,7 +1093,11 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#endif
    }
 
+//#if MC_26_2
+   @Inject(method = "render", at = @At("HEAD"))
+//#else
    @Inject(method = "renderLevel", at = @At("HEAD"))
+//#endif
    private void captureWorldRenderState(
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
@@ -1083,7 +1116,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       boolean renderFlag2,
 //#if MC_1_21_11
 //#else
+//#if MC_26_2
+//#else
       ChunkSectionsToRender chunkSections,
+//#endif
 //#endif
       CallbackInfo callback
    ) {
@@ -1096,7 +1132,11 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    @ModifyExpressionValue(method = "method_62218(Lorg/joml/Vector4f;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;colorFromFloat(FFFF)I"))
 //#else
    // The clear background render pass executor is the lambda body registered in renderLevel.
+//#if MC_26_2
+   // 26.2 renamed the render lambda; its body no longer calls ARGB.colorFromFloat.
+//#else
    @ModifyExpressionValue(method = "lambda$renderLevel$0(Lorg/joml/Vector4f;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/ARGB;colorFromFloat(FFFF)I"))
+//#endif
 //#endif
    private int applySkyboxBackgroundColor(int originalColor) {
 //#if MC_1_21_11
@@ -1126,6 +1166,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#else
    // The sky render pass executor is the lambda body registered on addSkyPass.
 //#endif
+//#if MC_26_2
+   // 26.2 changed the sky pass lambda signature.
+//#else
    @ModifyArgs(
 //#if MC_1_21_11
       method = "method_62215(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/SkyRenderState;Lnet/minecraft/client/renderer/SkyRenderer;)V",
@@ -1134,6 +1177,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#endif
       at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFog(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V")
    )
+//#endif
    private static void applySkyFogSlice(Args arguments) {
 //#if MC_1_21_11
       if (skyboxModule.isToggled()
@@ -1196,7 +1240,11 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       RenderTargetRegistry.resizeRenderTargets(width, height);
    }
 
+//#if MC_26_2
+   // 26.2 renamed extractVisibleEntities (entities are submitted from render).
+//#else
    @ModifyExpressionValue(method = "extractVisibleEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;isDetached()Z"))
+//#endif
    private boolean applyFreecamDetachedCamera(boolean originalDetached) {
 //#if MC_1_21_11
       return freecam.isToggled() || originalDetached;
@@ -1225,6 +1273,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    // 26.1.2: las lecturas de EnvironmentAttributeProbe.getValue migraron de renderLevel
    // a extractLevel (CLOUD_COLOR ordinal 0, CLOUD_HEIGHT ordinal 1).
 //#endif
+//#if MC_26_2
+   // 26.2 removed LevelRenderer.extractLevel.
+//#else
    @ModifyExpressionValue(
 //#if MC_1_21_11
       method = "renderLevel",
@@ -1233,6 +1284,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#endif
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;F)Ljava/lang/Object;", ordinal = 1)
    )
+//#endif
    private Object applyCloudHeight(Object originalHeight) {
 //#if MC_1_21_11
       return skyboxModule.getCloudHeight((Float)originalHeight);
@@ -1242,6 +1294,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#endif
    }
 
+//#if MC_26_2
+   // 26.2 removed LevelRenderer.extractLevel.
+//#else
    @ModifyExpressionValue(
 //#if MC_1_21_11
       method = "renderLevel",
@@ -1250,6 +1305,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
 //#endif
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/attribute/EnvironmentAttributeProbe;getValue(Lnet/minecraft/world/attribute/EnvironmentAttribute;F)Ljava/lang/Object;", ordinal = 0)
    )
+//#endif
    private Object applyCloudColor(Object originalColor) {
 //#if MC_1_21_11
       return skyboxModule.isToggled()
@@ -1268,7 +1324,11 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
          : originalColor;
    }
 
+//#if MC_26_2
+   @Inject(method = "render", at = @At("HEAD"))
+//#else
    @Inject(method = "renderLevel", at = @At("HEAD"))
+//#endif
    private void hideGuiForFreecamHands(
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
@@ -1287,7 +1347,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       boolean renderFlag2,
 //#if MC_1_21_11
 //#else
+//#if MC_26_2
+//#else
       ChunkSectionsToRender chunkSections,
+//#endif
 //#endif
       CallbackInfo callback
    ) {
@@ -1312,7 +1375,11 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       }
    }
 
+//#if MC_26_2
+   @Inject(method = "render", at = @At("RETURN"))
+//#else
    @Inject(method = "renderLevel", at = @At("RETURN"))
+//#endif
    private void restoreGuiAfterFreecamHands(
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
@@ -1331,7 +1398,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       boolean renderFlag2,
 //#if MC_1_21_11
 //#else
+//#if MC_26_2
+//#else
       ChunkSectionsToRender chunkSections,
+//#endif
 //#endif
       CallbackInfo callback
    ) {
@@ -1350,6 +1420,9 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       }
    }
 
+//#if MC_26_2
+   @Inject(method = "render", at = @At("HEAD"))
+//#else
    @Inject(
       method = "renderLevel",
 //#if MC_1_21_11
@@ -1361,6 +1434,7 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       at = @At("HEAD")
 //#endif
    )
+//#endif
    private void captureCullFrustum(
       GraphicsResourceAllocator allocator,
       DeltaTracker deltaTracker,
@@ -1381,7 +1455,10 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       CallbackInfo callback,
       @Local Frustum frustum
 //#else
+//#if MC_26_2
+//#else
       ChunkSectionsToRender chunkSections,
+//#endif
       CallbackInfo callback
 //#endif
    ) {
