@@ -141,6 +141,24 @@ read_manifest() {
   printf '%s' "$manifest"
 }
 
+# Locate the named Minecraft jar Loom resolved for this version: @Shadow and
+# injector targets are verified against it after compilation.
+find_loom_jar() {
+  local version="$1" candidate
+  candidate="$GRADLE_USER_HOME/caches/fabric-loom/$version/minecraft-merged.jar"
+  if [ -f "$candidate" ]; then
+    printf '%s' "$candidate"
+    return 0
+  fi
+  for candidate in "$GRADLE_USER_HOME"/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/"$version"-*/minecraft-merged-*.jar; do
+    if [ -f "$candidate" ]; then
+      printf '%s' "$candidate"
+      return 0
+    fi
+  done
+  return 1
+}
+
 # The access widener must ship in the runtime namespace of its Minecraft
 # version - Fabric Loader rejects any other namespace in production
 # ("Namespace (...) does not match current runtime namespace (...)").
@@ -201,6 +219,17 @@ build_version() {
   esac
 
   (cd "$wt" && ./gradlew build -x test --no-daemon)
+
+  # A @Shadow/@Accessor member that no longer exists in this version's
+  # Minecraft compiles fine and crashes the client at mixin load time; check
+  # every registered mixin against the real jar. The jar exists after Loom ran.
+  loom_jar="$(find_loom_jar "$version" || true)"
+  if [ -n "$loom_jar" ]; then
+    "$JAVA_BIN" "$TOOLS/MultiversionTool.java" verify-mixins \
+      "$wt/src/main/java" "$loom_jar" "$wt/src/main/resources/cnclient.mixins.json"
+  else
+    echo "WARNING: no named Minecraft jar in the Loom cache; skipping mixin member verification" >&2
+  fi
 
   # A stale fabric.mod.json would produce an unusable jar.
   manifest="$(read_manifest "$wt/build/libs/$jar")"

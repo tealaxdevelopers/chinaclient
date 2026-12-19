@@ -18,6 +18,15 @@ no module is duplicated per version.
 
 On Windows use Git Bash (installed with Git for Windows): `bash tools/multiversion/build.sh all`. No Linux, WSL or second machine is needed.
 
+Every build verifies the compiled mixins against the real Minecraft jar for
+that version (`MultiversionTool.java verify-mixins`): each
+`@Shadow`/`@Accessor`/`@Invoker` member and each injector `method = "..."`
+reference must exist in the class the mixin is applied to. Both are silent at
+compile time - a missing shadow crashes the client at mixin load, a missing
+injector target just disables the hook (`defaultRequire` is 0) - so they are
+checked at build time; missing shadows fail the build, missing injector
+targets are printed as warnings.
+
 Requires Git with worktree support and a JDK 25 toolchain (Gradle 9 and Loom run on it; the multiversion tool itself is plain Java, so Node.js is not needed). `unzip`
 (to inspect the produced jars), and a JDK 25 toolchain (Gradle 9 and Loom run on
 it). JDK 21 is used to launch the 1.21.11 build; its bytecode targets Java 21.

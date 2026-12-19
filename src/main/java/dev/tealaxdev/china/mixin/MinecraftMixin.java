@@ -86,8 +86,11 @@ public class MinecraftMixin {
       MinecraftAccessor.cnclient$setInstance((Minecraft) (Object) this);
    }
 
+//#if MC_26_2
+//#else
    @Unique
    private Screen previousScreen;
+//#endif
 //#if MC_1_21_11
 //#else
 
@@ -115,9 +118,14 @@ public class MinecraftMixin {
    @Shadow
 //#endif
    public int missTime;
+//#if MC_26_2
+   // 26.2 moved the screen state onto Gui (Minecraft.gui.screen()); the
+   // setScreen hooks live in GuiMixin for this version.
+//#else
    @Shadow
    @Nullable
    public Screen screen;
+//#endif
    @Unique
    private static boolean shutdownSaveStarted = false;
 
@@ -137,7 +145,13 @@ public class MinecraftMixin {
       //#endif
    }
 
+//#if MC_26_2
+   // 26.2 folded destroy() into close(): close() is the teardown that stops
+   // the level and releases the render stack.
+   @Inject(method = "close", at = @At("HEAD"))
+//#else
    @Inject(method = "destroy", at = @At("HEAD"))
+//#endif
    public void saveConfigurationOnDestroy(CallbackInfo callback) {
       if (shutdownSaveStarted || ClientContext.configurationManager == null) {
          return;
@@ -195,6 +209,10 @@ public class MinecraftMixin {
       return multiTaskModule.isToggled() ? false : originalDestroying;
    }
 
+//#if MC_26_2
+   // 26.2: Minecraft.setScreen moved to Gui.setScreen; both hooks are in
+   // GuiMixin for this version.
+//#else
    @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
    private void postBeforeScreenChange(Screen newScreen, CallbackInfo callback) {
       this.previousScreen = this.screen;
@@ -223,6 +241,7 @@ public class MinecraftMixin {
          callback.cancel();
       }
    }
+//#endif
 
    @Inject(method = "tick", at = @At("HEAD"))
    private void postMinecraftTick(CallbackInfo callback) {

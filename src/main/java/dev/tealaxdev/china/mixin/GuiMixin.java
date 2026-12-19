@@ -18,7 +18,10 @@ import net.minecraft.client.gui.GuiGraphics;
 //#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
+//#if MC_26_2
+//#else
 import net.minecraft.client.gui.components.PlayerTabOverlay;
+//#endif
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.Scoreboard;
@@ -31,15 +34,63 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+//#if MC_26_2
+import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.events.ScreenChangeEvent;
+import net.minecraft.client.gui.screens.Screen;
+import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At.Shift;
+//#endif
 
 @Mixin(Gui.class)
 public class GuiMixin {
+//#if MC_26_2
+//#else
    @Shadow
    @Final
    private PlayerTabOverlay tabList;
+//#endif
    @Shadow
    @Final
    private Minecraft minecraft;
+
+//#if MC_26_2
+   @Unique
+   private Screen previousScreen;
+
+   /**
+    * MC 26.2: Minecraft.setScreen moved to Gui.setScreen (Minecraft.screen ->
+    * Gui.screen()). These two hooks used to live in MinecraftMixin.
+    */
+   @Inject(method = "setScreen", at = @At("HEAD"), cancellable = true)
+   private void postBeforeScreenChange(Screen newScreen, CallbackInfo callback) {
+      this.previousScreen = this.screen();
+      ScreenChangeEvent.Before event = new ScreenChangeEvent.Before(
+         this.previousScreen, newScreen
+      );
+      ClientAccess.eventBus
+         .post(event);
+      if (event.isCancelled()) {
+         callback.cancel();
+      }
+   }
+
+   @Inject(
+      method = "setScreen",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;init(II)V", shift = Shift.AFTER),
+      cancellable = true
+   )
+   private void postAfterScreenInit(Screen newScreen, CallbackInfo callback) {
+      ScreenChangeEvent.AfterInit event = new ScreenChangeEvent.AfterInit(
+         this.previousScreen, newScreen
+      );
+      ClientAccess.eventBus
+         .post(event);
+      if (event.isCancelled()) {
+         callback.cancel();
+      }
+   }
+//#endif
 
 //#if MC_1_21_11
    @Inject(method = "render", at = @At("HEAD"))
@@ -56,6 +107,9 @@ public class GuiMixin {
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
    }
 
+//#if MC_26_2
+   // 26.2: HUD extraction moved from Gui to Hud; these hooks live in HudMixin.
+//#else
 //#if MC_1_21_11
    @Inject(method = "renderSelectedItemName", at = @At("HEAD"), cancellable = true)
    private void suppressHeldItemTooltip(GuiGraphics graphics, CallbackInfo callback) {
@@ -261,7 +315,11 @@ public class GuiMixin {
          callback.cancel();
       }
    }
+//#endif
 
+//#if MC_26_2
+   // 26.2: the tab list moved from Gui to Hud; the hook lives in HudMixin.
+//#else
 //#if MC_1_21_11
    @Inject(method = "renderTabList", at = @At("HEAD"), cancellable = true)
 //#else
@@ -302,6 +360,7 @@ public class GuiMixin {
          }
       }
    }
+//#endif
 
 //#if MC_1_21_11
    @ModifyArgs(

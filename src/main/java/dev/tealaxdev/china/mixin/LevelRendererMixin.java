@@ -750,9 +750,12 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    private PoseStack worldPoseStack;
    @Unique
    private AtomicBoolean savedHideGui;
+//#if MC_26_2
+//#else
    @Shadow
    @Nullable
    private ClientLevel level;
+//#endif
    @Shadow
    @Nullable
    private RenderTarget entityOutlineTarget;

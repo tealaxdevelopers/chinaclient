@@ -1,10 +1,16 @@
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -14,15 +20,18 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 /**
  * Single-source multi-version build tool. Replaces the former Node scripts so
  * only a JDK is required.
  *
  * <pre>
- * java MultiversionTool.java preprocess &lt;src-root&gt; &lt;version&gt;
- * java MultiversionTool.java validate   &lt;java-root&gt; &lt;resources-root&gt;
- * java MultiversionTool.java check-json &lt;file&gt;...
+ * java MultiversionTool.java preprocess    &lt;src-root&gt; &lt;version&gt;
+ * java MultiversionTool.java validate      &lt;java-root&gt; &lt;resources-root&gt;
+ * java MultiversionTool.java verify-mixins &lt;java-root&gt; &lt;minecraft-jar&gt; [mixin-config.json]
+ * java MultiversionTool.java check-json    &lt;file&gt;...
  * </pre>
  *
  * Guards are sets of versions, not two fixed branches:
@@ -184,13 +193,18 @@ public final class MultiversionTool {
       switch (args[0]) {
          case "preprocess" -> preprocess(Path.of(args[1]), args[2]);
          case "validate" -> validate(Path.of(args[1]), Path.of(args[2]));
+         case "verify-mixins" -> verifyMixins(
+            Path.of(args[1]),
+            Path.of(args[2]),
+            args.length > 3 ? Path.of(args[3]) : null
+         );
          case "check-json" -> checkJson(args);
          default -> usage();
       }
    }
 
    private static void usage() {
-      System.err.println("usage: java MultiversionTool.java <preprocess <src-root> <version> | validate <java-root> <resources-root> | check-json <file>...>");
+      System.err.println("usage: java MultiversionTool.java <preprocess <src-root> <version> | validate <java-root> <resources-root> | verify-mixins <java-root> <minecraft-jar> [mixin-config] | check-json <file>...>");
       System.exit(2);
    }
 
@@ -721,31 +735,891 @@ public final class MultiversionTool {
       } catch (IOException failure) {
          return false;
       }
-      boolean inBlockComment = false;
-      for (String line : text.split("\\R", -1)) {
-         StringBuilder code = new StringBuilder();
-         for (int index = 0; index < line.length(); index++) {
-            char character = line.charAt(index);
-            char next = index + 1 < line.length() ? line.charAt(index + 1) : '\0';
-            if (inBlockComment) {
-               if (character == '*' && next == '/') {
-                  inBlockComment = false;
-                  index++;
+      return MIXIN_ANNOTATION.matcher(stripComments(text)).find();
+   }
+
+   // ------------------------------------------------------------ verify-mixins
+
+   private static final Pattern IMPORT_PATTERN = Pattern.compile("(?m)^\\s*import\\s+(static\\s+)?([\\w.$]+)\\s*;");
+   private static final Pattern PACKAGE_PATTERN = Pattern.compile("(?m)^\\s*package\\s+([\\w.]+)\\s*;");
+   private static final Pattern TARGETS_ATTRIBUTE = Pattern.compile("\\btargets\\s*=\\s*(\\{[^}]*}|\"[^\"]*\")");
+   private static final Pattern CLASS_LITERAL = Pattern.compile("([A-Za-z_$][\\w$]*(?:\\.[A-Za-z_$][\\w$]*)*)\\.class");
+   private static final Pattern MEMBER_ANNOTATION = Pattern.compile("@(?:[A-Za-z_$][\\w$]*\\.)*(Shadow|Accessor|Invoker)\\b");
+   private static final Pattern INJECTOR_ANNOTATION = Pattern.compile(
+      "@(?:[A-Za-z_$][\\w$]*\\.)*(Inject|ModifyExpressionValue|ModifyArgs|ModifyArg|ModifyVariable"
+         + "|ModifyConstant|WrapWithCondition|WrapOperation|WrapMethod|Redirect|ModifyReceiver)\\b"
+   );
+   private static final Pattern STRING_LITERAL = Pattern.compile("\"((?:\\\\.|[^\"\\\\])*)\"");
+   private static final Pattern METHOD_ATTRIBUTE = Pattern.compile("\\bmethod\\s*=\\s*");
+   // Legacy targets may name intermediary members directly (they only run on the
+   // 1.21.x line, where the runtime namespace is intermediary).
+   private static final Pattern INTERMEDIARY_MEMBER = Pattern.compile("^(?:method|field)_\\d+.*$");
+   private static final Set<String> OBJECT_METHODS = Set.of(
+      "equals", "hashCode", "toString", "clone", "finalize", "getClass", "notify", "notifyAll", "wait"
+   );
+
+   /**
+    * Verifies every @Shadow/@Accessor/@Invoker member and every injector
+    * {@code method = "..."} reference of the registered mixins against the real
+    * Minecraft jar for this version. A member that moved to another class still
+    * compiles, then crashes when the client loads the mixin ("@Shadow field
+    * screen was not located in the target class ..."), so the check runs at
+    * build time instead.
+    *
+    * <pre>java MultiversionTool.java verify-mixins &lt;java-root&gt; &lt;minecraft-jar&gt; [mixin-config.json]</pre>
+    */
+   private static void verifyMixins(Path javaRoot, Path jarFile, Path mixinConfig) {
+      List<String> failures = new ArrayList<>();
+      // Injector target misses do not crash (the config sets defaultRequire 0),
+      // they silently disable a hook, so they are reported without failing the
+      // build. @Shadow misses always abort the client and are fatal.
+      List<String> injectorWarnings = new ArrayList<>();
+      Set<String> registered = null;
+      if (mixinConfig != null && Files.exists(mixinConfig)) {
+         Map<String, Object> config = asObject(readJson(mixinConfig, failures));
+         if (config != null && config.get("package") instanceof String packageName) {
+            registered = new LinkedHashSet<>();
+            for (String key : List.of("mixins", "client", "server")) {
+               if (config.get(key) instanceof List<?> list) {
+                  for (Object entry : list) {
+                     registered.add(packageName + "." + entry);
+                  }
                }
-            } else if (character == '/' && next == '/') {
-               break;
-            } else if (character == '/' && next == '*') {
-               inBlockComment = true;
-               index++;
-            } else {
-               code.append(character);
             }
          }
-         if (MIXIN_ANNOTATION.matcher(code).find()) {
-            return true;
+      }
+      int groups = 0;
+      int members = 0;
+      int injectors = 0;
+      Set<String> unresolved = new LinkedHashSet<>();
+      try (MinecraftJar jar = new MinecraftJar(jarFile)) {
+         List<Path> files = new ArrayList<>();
+         try (Stream<Path> walk = Files.walk(javaRoot)) {
+            walk.filter(Files::isRegularFile)
+               .filter(file -> file.getFileName().toString().endsWith(".java"))
+               .forEach(files::add);
+         }
+         files.sort(null);
+         for (Path file : files) {
+            String relative = javaRoot.relativize(file).toString().replace('\\', '/');
+            relative = relative.substring(0, relative.length() - ".java".length()).replace('/', '.');
+            if (registered != null && !registered.contains(relative)) {
+               continue;
+            }
+            String text;
+            try {
+               text = stripComments(Files.readString(file, StandardCharsets.UTF_8));
+            } catch (IOException failure) {
+               failures.add(file + ": " + failure.getMessage());
+               continue;
+            }
+            List<MixinGroup> mixinGroups = findMixinGroups(text, jar);
+            if (mixinGroups.isEmpty()) {
+               continue;
+            }
+            groups += mixinGroups.size();
+            for (MixinShadow shadow : findShadows(text)) {
+               MixinGroup group = groupAt(mixinGroups, shadow.offset());
+               if (group == null) {
+                  continue;
+               }
+               if (group.classNames().isEmpty()) {
+                  continue;
+               }
+               members++;
+               String failure = checkShadow(jar, group, shadow);
+               if (failure != null) {
+                  failures.add(file + ":" + lineOf(text, shadow.offset()) + ": " + failure);
+               }
+            }
+            for (InjectorTarget injector : findInjectorTargets(text)) {
+               MixinGroup group = groupAt(mixinGroups, injector.offset());
+               if (group == null || group.classNames().isEmpty()) {
+                  continue;
+               }
+               if (OBJECT_METHODS.contains(injector.name())
+                  || INTERMEDIARY_MEMBER.matcher(injector.name()).matches()) {
+                  continue;
+               }
+               injectors++;
+               String failure = checkInjector(jar, group, injector);
+               if (failure != null) {
+                  injectorWarnings.add(file + ":" + lineOf(text, injector.offset()) + ": " + failure);
+               }
+            }
+            for (MixinGroup group : mixinGroups) {
+               if (group.classNames().isEmpty() && group.requested() != null) {
+                  unresolved.add(group.requested());
+               }
+            }
+         }
+      } catch (IOException failure) {
+         failures.add(jarFile + ": " + failure.getMessage());
+      }
+      if (!failures.isEmpty()) {
+         System.err.println("mixin member verification failed:");
+         for (String failure : failures) {
+            System.err.println("  - " + failure);
+         }
+         System.exit(1);
+      }
+      System.out.println(
+         "mixin members OK: " + groups + " mixin groups, " + members + " shadow/accessor members, "
+            + injectors + " injector targets"
+      );
+      if (!injectorWarnings.isEmpty()) {
+         System.err.println(
+            "WARNING: " + injectorWarnings.size()
+               + " injector method target(s) do not exist in this version (require=0: the hook silently no-ops):"
+         );
+         for (String warning : injectorWarnings) {
+            System.err.println("  - " + warning);
          }
       }
-      return false;
+      if (!unresolved.isEmpty()) {
+         System.out.println(
+            "  targets not in the jar (libraries/external mods) were skipped: " + String.join(", ", unresolved)
+         );
+      }
+   }
+
+   private enum MemberKind {
+      SHADOW_FIELD, SHADOW_METHOD, ACCESSOR, INVOKER
+   }
+
+   private record MixinGroup(int offset, List<String> classNames, String requested) {
+   }
+
+   private record MixinShadow(MemberKind kind, String name, String explicit, int arity, int offset) {
+   }
+
+   private record InjectorTarget(String name, int arity, int offset) {
+   }
+
+   /** The @Mixin annotation whose arguments precede an annotation at {@code offset}. */
+   private static MixinGroup groupAt(List<MixinGroup> groups, int offset) {
+      MixinGroup found = null;
+      for (MixinGroup group : groups) {
+         if (group.offset() < offset) {
+            found = group;
+         }
+      }
+      return found;
+   }
+
+   private static int lineOf(String text, int offset) {
+      int line = 1;
+      for (int index = 0; index < offset && index < text.length(); index++) {
+         if (text.charAt(index) == '\n') {
+            line++;
+         }
+      }
+      return line;
+   }
+
+   private static List<MixinGroup> findMixinGroups(String text, MinecraftJar jar) {
+      Map<String, String> imports = new LinkedHashMap<>();
+      Matcher importMatcher = IMPORT_PATTERN.matcher(text);
+      while (importMatcher.find()) {
+         String imported = importMatcher.group(2);
+         String simple = imported.substring(imported.lastIndexOf('.') + 1);
+         if (importMatcher.group(1) != null) {
+            // import static a.b.C.D -> D names the nested class a.b.C$D
+            imported = imported.substring(0, imported.lastIndexOf('.')) + "$" + simple;
+         }
+         imports.putIfAbsent(simple, imported);
+      }
+      String packageName = "";
+      Matcher packageMatcher = PACKAGE_PATTERN.matcher(text);
+      if (packageMatcher.find()) {
+         packageName = packageMatcher.group(1);
+      }
+      List<MixinGroup> groups = new ArrayList<>();
+      Matcher matcher = MIXIN_ANNOTATION.matcher(text);
+      while (matcher.find()) {
+         int open = matcher.end() - 1;
+         int close = matchingParen(text, open);
+         if (close < 0) {
+            continue;
+         }
+         String args = text.substring(open + 1, close);
+         List<String> names = new ArrayList<>();
+         String requested = null;
+         Matcher targetsAttribute = TARGETS_ATTRIBUTE.matcher(args);
+         if (targetsAttribute.find()) {
+            Matcher literal = STRING_LITERAL.matcher(targetsAttribute.group(1));
+            while (literal.find()) {
+               String internal = literal.group(1).contains("/")
+                  ? literal.group(1)
+                  : resolveNested(literal.group(1), jar);
+               if (internal == null) {
+                  if (requested == null) {
+                     requested = literal.group(1);
+                  }
+               } else {
+                  names.add(internal);
+               }
+            }
+         } else {
+            Matcher classLiteral = CLASS_LITERAL.matcher(args);
+            while (classLiteral.find()) {
+               String internal = resolveClassLiteral(classLiteral.group(1), imports, packageName, jar);
+               if (internal == null) {
+                  if (requested == null) {
+                     requested = classLiteral.group(1);
+                  }
+               } else {
+                  names.add(internal);
+               }
+            }
+         }
+         groups.add(new MixinGroup(matcher.start(), names, requested));
+      }
+      return groups;
+   }
+
+   private static String resolveClassLiteral(
+      String literal, Map<String, String> imports, String packageName, MinecraftJar jar
+   ) {
+      String[] parts = literal.split("\\.");
+      String base = imports.get(parts[0]);
+      int next = 1;
+      if (base == null) {
+         if (parts.length > 1 && Character.isLowerCase(parts[0].charAt(0))) {
+            return resolveNested(literal, jar);
+         }
+         String samePackage = packageName.isEmpty() ? parts[0] : packageName + "." + parts[0];
+         if (jar.contains(samePackage.replace('.', '/'))) {
+            base = samePackage;
+         } else {
+            String unique = jar.uniqueSimpleName(parts[0]);
+            if (unique == null) {
+               return null;
+            }
+            base = unique.replace('/', '.');
+         }
+      }
+      StringBuilder candidate = new StringBuilder(base);
+      for (int index = next; index < parts.length; index++) {
+         candidate.append('$').append(parts[index]);
+      }
+      return resolveNested(candidate.toString(), jar);
+   }
+
+   /**
+    * Resolves a dotted name to a jar entry. Source writes nested classes with
+    * dots too ({@code net.minecraft.Foo.Bar}), so the class part is guessed from
+    * the right until the jar knows the name.
+    */
+   private static String resolveNested(String dotted, MinecraftJar jar) {
+      String candidate = dotted;
+      while (true) {
+         String internal = candidate.replace('.', '/');
+         if (jar.contains(internal)) {
+            return internal;
+         }
+         int dot = candidate.lastIndexOf('.');
+         if (dot < 0) {
+            return null;
+         }
+         candidate = candidate.substring(0, dot) + '$' + candidate.substring(dot + 1);
+      }
+   }
+
+   private static List<MixinShadow> findShadows(String text) {
+      List<MixinShadow> shadows = new ArrayList<>();
+      Matcher matcher = MEMBER_ANNOTATION.matcher(text);
+      while (matcher.find()) {
+         String annotation = matcher.group(1);
+         int position = matcher.end();
+         int open = skipWhitespace(text, position);
+         String explicit = null;
+         if (open < text.length() && text.charAt(open) == '(') {
+            int close = matchingParen(text, open);
+            if (close < 0) {
+               continue;
+            }
+            explicit = firstStringLiteral(text.substring(open + 1, close));
+            position = close + 1;
+         }
+         int declarationStart = skipAnnotations(text, position);
+         int declarationEnd = declarationEnd(text, declarationStart);
+         if (declarationEnd < 0) {
+            continue;
+         }
+         String declaration = text.substring(declarationStart, declarationEnd);
+         MixinShadow shadow = parseShadow(annotation, explicit, declaration, matcher.start());
+         if (shadow != null) {
+            shadows.add(shadow);
+         }
+      }
+      return shadows;
+   }
+
+   private static MixinShadow parseShadow(String annotation, String explicit, String declaration, int offset) {
+      int open = declaration.indexOf('(');
+      if (open >= 0) {
+         int end = open - 1;
+         while (end >= 0 && Character.isWhitespace(declaration.charAt(end))) {
+            end--;
+         }
+         int start = end;
+         while (start >= 0 && isIdentifierPart(declaration.charAt(start))) {
+            start--;
+         }
+         if (end < 0) {
+            return null;
+         }
+         String name = declaration.substring(start + 1, end + 1);
+         int close = matchingParen(declaration, open);
+         String params = close < 0 ? "" : declaration.substring(open + 1, close);
+         MemberKind kind = switch (annotation) {
+            case "Shadow" -> MemberKind.SHADOW_METHOD;
+            case "Accessor" -> MemberKind.ACCESSOR;
+            default -> MemberKind.INVOKER;
+         };
+         return new MixinShadow(kind, name, explicit, countParameters(params), offset);
+      }
+      Matcher last = Pattern.compile("([A-Za-z_$][\\w$]*)\\s*$").matcher(declaration);
+      if (!last.find()) {
+         return null;
+      }
+      MemberKind kind = "Shadow".equals(annotation) ? MemberKind.SHADOW_FIELD : MemberKind.ACCESSOR;
+      return new MixinShadow(kind, last.group(1), explicit, -1, offset);
+   }
+
+   private static String checkShadow(MinecraftJar jar, MixinGroup group, MixinShadow shadow) {
+      boolean resolved = false;
+      boolean all = true;
+      List<String> present = new ArrayList<>();
+      for (String internal : group.classNames()) {
+         if (!jar.contains(internal)) {
+            continue;
+         }
+         resolved = true;
+         present.add(readableName(internal));
+         boolean ok = switch (shadow.kind()) {
+            case SHADOW_FIELD -> jar.hasField(internal, shadow.name());
+            case SHADOW_METHOD -> jar.hasMethod(internal, shadow.name(), shadow.arity());
+            case ACCESSOR -> shadow.explicit() != null
+               ? jar.hasField(internal, shadow.explicit())
+               : jar.hasField(internal, shadow.name())
+                  || jar.hasField(internal, stripAccessorPrefix(shadow.name()));
+            case INVOKER -> jar.hasMethod(
+               internal,
+               shadow.explicit() != null ? shadow.explicit() : shadow.name(),
+               shadow.arity()
+            );
+         };
+         all &= ok;
+      }
+      if (!resolved || all) {
+         return null;
+      }
+      String description = switch (shadow.kind()) {
+         case SHADOW_FIELD -> "@Shadow field '" + shadow.name() + "'";
+         case SHADOW_METHOD -> "@Shadow method '" + shadow.name() + "' (" + shadow.arity() + " params)";
+         case ACCESSOR -> "@Accessor field '" + (shadow.explicit() != null ? shadow.explicit() : shadow.name()) + "'";
+         case INVOKER -> "@Invoker method '" + (shadow.explicit() != null ? shadow.explicit() : shadow.name()) + "'";
+      };
+      return description + " not found in " + String.join(", ", present);
+   }
+
+   private static List<InjectorTarget> findInjectorTargets(String text) {
+      List<InjectorTarget> targets = new ArrayList<>();
+      Matcher matcher = INJECTOR_ANNOTATION.matcher(text);
+      while (matcher.find()) {
+         int open = skipWhitespace(text, matcher.end());
+         if (open >= text.length() || text.charAt(open) != '(') {
+            continue;
+         }
+         int close = matchingParen(text, open);
+         if (close < 0) {
+            continue;
+         }
+         String args = text.substring(open + 1, close);
+         Matcher attribute = METHOD_ATTRIBUTE.matcher(args);
+         while (attribute.find()) {
+            int index = skipWhitespace(args, attribute.end());
+            List<String> literals = new ArrayList<>();
+            if (index < args.length() && args.charAt(index) == '{') {
+               int end = args.indexOf('}', index);
+               Matcher literal = STRING_LITERAL.matcher(
+                  end < 0 ? args.substring(index) : args.substring(index, end)
+               );
+               while (literal.find()) {
+                  literals.add(literal.group(1));
+               }
+            } else {
+               Matcher literal = STRING_LITERAL.matcher(args);
+               if (literal.find(index)) {
+                  literals.add(literal.group(1));
+               }
+            }
+            for (String literal : literals) {
+               for (String part : splitMemberReferences(literal)) {
+                  addInjectorTarget(targets, part.trim(), matcher.start());
+               }
+            }
+         }
+      }
+      return targets;
+   }
+
+   /**
+    * Splits a method attribute on top-level ';' (multiple targets), leaving the
+    * ';' inside descriptors - {@code foo(Lnet/minecraft/Foo;)V} - untouched.
+    */
+   private static List<String> splitMemberReferences(String literal) {
+      List<String> parts = new ArrayList<>();
+      int depth = 0;
+      int start = 0;
+      for (int index = 0; index < literal.length(); index++) {
+         char character = literal.charAt(index);
+         if (character == '(') {
+            depth++;
+         } else if (character == ')') {
+            depth--;
+         } else if (character == ';' && depth == 0) {
+            parts.add(literal.substring(start, index));
+            start = index + 1;
+         }
+      }
+      parts.add(literal.substring(start));
+      return parts;
+   }
+
+   private static void addInjectorTarget(List<InjectorTarget> targets, String reference, int offset) {
+      if (reference.isEmpty()) {
+         return;
+      }
+      String member = reference;
+      // Fully qualified member reference: Lowner;name(desc)ret
+      if (member.startsWith("L") && member.contains(";")) {
+         member = member.substring(member.indexOf(';') + 1);
+      }
+      int paren = member.indexOf('(');
+      String name;
+      int arity;
+      if (paren >= 0) {
+         name = member.substring(0, paren).trim();
+         arity = descriptorArity(member.substring(paren));
+      } else {
+         name = member.trim();
+         arity = -1;
+      }
+      if (name.isEmpty() || name.contains("*")) {
+         return;
+      }
+      targets.add(new InjectorTarget(name, arity, offset));
+   }
+
+   private static String checkInjector(MinecraftJar jar, MixinGroup group, InjectorTarget injector) {
+      boolean resolved = false;
+      boolean all = true;
+      List<String> present = new ArrayList<>();
+      for (String internal : group.classNames()) {
+         if (!jar.contains(internal)) {
+            continue;
+         }
+         resolved = true;
+         present.add(readableName(internal));
+         all &= jar.hasMethod(internal, injector.name(), injector.arity());
+      }
+      if (!resolved || all) {
+         return null;
+      }
+      String parameters = injector.arity() < 0 ? "" : " (" + injector.arity() + " params)";
+      return "injector method target '" + injector.name() + "'" + parameters
+         + " not found in " + String.join(", ", present);
+   }
+
+   /** Param count of a JVM or source descriptor, e.g. (Ljava/lang/String;I)V. */
+   private static int descriptorArity(String descriptor) {
+      int count = 0;
+      int index = descriptor.indexOf('(') + 1;
+      while (index > 0 && index < descriptor.length() && descriptor.charAt(index) != ')') {
+         char character = descriptor.charAt(index);
+         if (character == '[') {
+            index++;
+            continue;
+         }
+         if (character == 'L') {
+            int end = descriptor.indexOf(';', index);
+            if (end < 0) {
+               break;
+            }
+            index = end + 1;
+         } else {
+            index++;
+         }
+         count++;
+      }
+      return count;
+   }
+
+   private static int countParameters(String parameters) {
+      if (parameters.isBlank()) {
+         return 0;
+      }
+      int count = 0;
+      int depth = 0;
+      for (int index = 0; index < parameters.length(); index++) {
+         char character = parameters.charAt(index);
+         if (character == '<' || character == '(' || character == '[') {
+            depth++;
+         } else if (character == '>' || character == ')' || character == ']') {
+            depth--;
+         } else if (character == ',' && depth == 0) {
+            count++;
+         }
+      }
+      return count + 1;
+   }
+
+   private static String stripAccessorPrefix(String name) {
+      for (String prefix : List.of("get", "set", "is")) {
+         if (name.startsWith(prefix) && name.length() > prefix.length()) {
+            String rest = name.substring(prefix.length());
+            return Character.toLowerCase(rest.charAt(0)) + rest.substring(1);
+         }
+      }
+      return name;
+   }
+
+   private static String readableName(String internal) {
+      return internal.replace('/', '.');
+   }
+
+   private static String firstStringLiteral(String text) {
+      Matcher matcher = STRING_LITERAL.matcher(text);
+      return matcher.find() ? matcher.group(1) : null;
+   }
+
+   private static int skipWhitespace(String text, int position) {
+      int index = position;
+      while (index < text.length() && Character.isWhitespace(text.charAt(index))) {
+         index++;
+      }
+      return index;
+   }
+
+   /** Skips stacked annotations ({@code @Nullable}, {@code @Final}, ...) after the one already consumed. */
+   private static int skipAnnotations(String text, int position) {
+      while (true) {
+         int index = skipWhitespace(text, position);
+         if (index >= text.length() || text.charAt(index) != '@') {
+            return index;
+         }
+         int nameEnd = index + 1;
+         while (nameEnd < text.length()
+            && (Character.isLetterOrDigit(text.charAt(nameEnd))
+               || text.charAt(nameEnd) == '_'
+               || text.charAt(nameEnd) == '$'
+               || text.charAt(nameEnd) == '.')) {
+            nameEnd++;
+         }
+         int after = skipWhitespace(text, nameEnd);
+         if (after < text.length() && text.charAt(after) == '(') {
+            int close = matchingParen(text, after);
+            if (close < 0) {
+               return index;
+            }
+            position = close + 1;
+         } else {
+            position = nameEnd;
+         }
+      }
+   }
+
+   /** End of a field or method declaration: the first ';' or '{' outside (), [], &lt;&gt;. */
+   private static int declarationEnd(String text, int position) {
+      int depth = 0;
+      for (int index = position; index < text.length(); index++) {
+         char character = text.charAt(index);
+         if (character == '(' || character == '[' || character == '<') {
+            depth++;
+         } else if (character == '>' && depth > 0) {
+            depth--;
+         } else if (character == ')' || character == ']') {
+            depth--;
+         } else if (depth == 0 && (character == ';' || character == '{' || character == '=')) {
+            return index;
+         }
+      }
+      return -1;
+   }
+
+   private static int matchingParen(String text, int open) {
+      int depth = 0;
+      for (int index = open; index < text.length(); index++) {
+         char character = text.charAt(index);
+         if (character == '"' || character == '\'') {
+            index = skipLiteral(text, index);
+         } else if (character == '(') {
+            depth++;
+         } else if (character == ')') {
+            depth--;
+            if (depth == 0) {
+               return index;
+            }
+         }
+      }
+      return -1;
+   }
+
+   private static int skipLiteral(String text, int start) {
+      char quote = text.charAt(start);
+      for (int index = start + 1; index < text.length(); index++) {
+         char character = text.charAt(index);
+         if (character == '\\') {
+            index++;
+         } else if (character == quote) {
+            return index;
+         }
+      }
+      return text.length() - 1;
+   }
+
+   private static boolean isIdentifierPart(char character) {
+      return Character.isLetterOrDigit(character) || character == '_' || character == '$';
+   }
+
+   /** Removes comments while keeping string literals, line count and offsets intact. */
+   private static String stripComments(String text) {
+      StringBuilder out = new StringBuilder(text.length());
+      boolean lineComment = false;
+      boolean blockComment = false;
+      for (int index = 0; index < text.length(); index++) {
+         char character = text.charAt(index);
+         char next = index + 1 < text.length() ? text.charAt(index + 1) : '\0';
+         if (lineComment) {
+            if (character == '\n') {
+               lineComment = false;
+               out.append(character);
+            } else {
+               out.append(' ');
+            }
+            continue;
+         }
+         if (blockComment) {
+            if (character == '*' && next == '/') {
+               blockComment = false;
+               out.append("  ");
+               index++;
+            } else {
+               out.append(character == '\n' ? character : ' ');
+            }
+            continue;
+         }
+         if (character == '"' || character == '\'') {
+            int end = skipLiteral(text, index);
+            out.append(text, index, end + 1);
+            index = end;
+            continue;
+         }
+         if (character == '/' && next == '/') {
+            lineComment = true;
+            out.append(' ');
+            index++;
+            continue;
+         }
+         if (character == '/' && next == '*') {
+            blockComment = true;
+            out.append(' ');
+            index++;
+            continue;
+         }
+         out.append(character);
+      }
+      return out.toString();
+   }
+
+   // ---------------------------------------------------------- class file data
+
+   private static final class MinecraftJar implements AutoCloseable {
+      private final ZipFile zip;
+      private final Map<String, ClassInfo> classes = new HashMap<>();
+      private final Map<String, List<String>> simpleNames = new HashMap<>();
+
+      private MinecraftJar(Path jarFile) throws IOException {
+         this.zip = new ZipFile(jarFile.toFile());
+         Enumeration<? extends ZipEntry> entries = this.zip.entries();
+         while (entries.hasMoreElements()) {
+            String name = entries.nextElement().getName();
+            if (!name.endsWith(".class")) {
+               continue;
+            }
+            String internal = name.substring(0, name.length() - ".class".length());
+            String simple = internal.substring(internal.lastIndexOf('/') + 1);
+            int dollar = simple.indexOf('$');
+            String top = dollar < 0 ? simple : simple.substring(0, dollar);
+            this.simpleNames.computeIfAbsent(top, key -> new ArrayList<>()).add(internal);
+         }
+      }
+
+      private boolean contains(String internal) {
+         return this.zip.getEntry(internal + ".class") != null;
+      }
+
+      private ClassInfo get(String internal) {
+         if (internal == null) {
+            return null;
+         }
+         if (this.classes.containsKey(internal)) {
+            return this.classes.get(internal);
+         }
+         ClassInfo info = null;
+         ZipEntry entry = this.zip.getEntry(internal + ".class");
+         if (entry != null) {
+            try (InputStream stream = this.zip.getInputStream(entry)) {
+               info = parseClass(stream.readAllBytes());
+            } catch (IOException | RuntimeException ignored) {
+               info = null;
+            }
+         }
+         this.classes.put(internal, info);
+         return info;
+      }
+
+      private boolean hasField(String internal, String name) {
+         Set<String> seen = new HashSet<>();
+         String current = internal;
+         while (current != null && seen.add(current)) {
+            ClassInfo info = this.get(current);
+            if (info == null) {
+               return false;
+            }
+            if (info.fields.contains(name)) {
+               return true;
+            }
+            current = info.superName;
+         }
+         return false;
+      }
+
+      private boolean hasMethod(String internal, String name, int arity) {
+         return this.hasMethod(internal, name, arity, new HashSet<>());
+      }
+
+      private boolean hasMethod(String internal, String name, int arity, Set<String> seen) {
+         if (internal == null || !seen.add(internal)) {
+            return false;
+         }
+         ClassInfo info = this.get(internal);
+         if (info == null) {
+            return false;
+         }
+         for (String[] method : info.methods) {
+            if (method[0].equals(name) && (arity < 0 || descriptorArity(method[1]) == arity)) {
+               return true;
+            }
+         }
+         if (this.hasMethod(info.superName, name, arity, seen)) {
+            return true;
+         }
+         for (String iface : info.interfaces) {
+            if (this.hasMethod(iface, name, arity, seen)) {
+               return true;
+            }
+         }
+         return false;
+      }
+
+      /** A simple name that maps to exactly one class, preferring net/minecraft when ambiguous. */
+      private String uniqueSimpleName(String simple) {
+         List<String> candidates = this.simpleNames.get(simple);
+         if (candidates == null) {
+            return null;
+         }
+         if (candidates.size() == 1) {
+            return candidates.get(0);
+         }
+         String minecraft = null;
+         for (String candidate : candidates) {
+            if (candidate.startsWith("net/minecraft/")) {
+               if (minecraft != null) {
+                  return null;
+               }
+               minecraft = candidate;
+            }
+         }
+         return minecraft;
+      }
+
+      @Override
+      public void close() throws IOException {
+         this.zip.close();
+      }
+   }
+
+   private static final class ClassInfo {
+      private String superName;
+      private final List<String> interfaces = new ArrayList<>();
+      private final Set<String> fields = new LinkedHashSet<>();
+      private final List<String[]> methods = new ArrayList<>();
+   }
+
+   /** Minimal class file reader: constant pool, super type, interfaces, fields and methods. */
+   private static ClassInfo parseClass(byte[] bytes) throws IOException {
+      DataInputStream in = new DataInputStream(new ByteArrayInputStream(bytes));
+      if (in.readInt() != 0xCAFEBABE) {
+         throw new IOException("not a class file");
+      }
+      in.readUnsignedShort();
+      in.readUnsignedShort();
+      int constantCount = in.readUnsignedShort();
+      String[] utf8 = new String[constantCount];
+      int[] classNameIndexes = new int[constantCount];
+      for (int index = 1; index < constantCount; index++) {
+         int tag = in.readUnsignedByte();
+         switch (tag) {
+            case 1 -> utf8[index] = in.readUTF();
+            case 7 -> classNameIndexes[index] = in.readUnsignedShort();
+            case 8, 16, 19, 20 -> in.skipBytes(2);
+            case 15 -> in.skipBytes(3);
+            case 3, 4, 9, 10, 11, 12, 17, 18 -> in.skipBytes(4);
+            case 5, 6 -> {
+               in.skipBytes(8);
+               index++;
+            }
+            default -> throw new IOException("bad constant pool tag " + tag);
+         }
+      }
+      in.readUnsignedShort();
+      int thisClass = in.readUnsignedShort();
+      int superClass = in.readUnsignedShort();
+      ClassInfo info = new ClassInfo();
+      info.superName = superClass == 0 ? null : utf8[classNameIndexes[superClass]];
+      int interfaceCount = in.readUnsignedShort();
+      for (int index = 0; index < interfaceCount; index++) {
+         info.interfaces.add(utf8[classNameIndexes[in.readUnsignedShort()]]);
+      }
+      int fieldCount = in.readUnsignedShort();
+      for (int index = 0; index < fieldCount; index++) {
+         in.readUnsignedShort();
+         int nameIndex = in.readUnsignedShort();
+         in.readUnsignedShort();
+         skipAttributes(in);
+         info.fields.add(utf8[nameIndex]);
+      }
+      int methodCount = in.readUnsignedShort();
+      for (int index = 0; index < methodCount; index++) {
+         in.readUnsignedShort();
+         int nameIndex = in.readUnsignedShort();
+         int descriptorIndex = in.readUnsignedShort();
+         skipAttributes(in);
+         info.methods.add(new String[]{utf8[nameIndex], utf8[descriptorIndex]});
+      }
+      return info;
+   }
+
+   private static void skipAttributes(DataInputStream in) throws IOException {
+      int count = in.readUnsignedShort();
+      for (int index = 0; index < count; index++) {
+         in.readUnsignedShort();
+         in.skipBytes(in.readInt());
+      }
    }
 
    // ------------------------------------------------------------------ json

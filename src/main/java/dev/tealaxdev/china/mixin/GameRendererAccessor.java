@@ -63,6 +63,15 @@ public interface GameRendererAccessor {
    @Accessor("guiRenderer")
    net.minecraft.client.gui.render.GuiRenderer getGuiRenderer();
 
+//#if MC_26_2
+   // 26.2 moved Minecraft.mainRenderTarget onto GameRenderer.
+   @org.spongepowered.asm.mixin.Mutable
+   @Accessor("mainRenderTarget")
+   void cnclient$setMainRenderTarget(com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget);
+
+   @Accessor("mainRenderTarget")
+   com.mojang.blaze3d.pipeline.RenderTarget cnclient$getMainRenderTarget();
+//#endif
 //#endif
    @Invoker("bobView")
 //#if MC_1_21_11

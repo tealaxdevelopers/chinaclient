@@ -68,6 +68,9 @@
                    "FireworkRocketEntityAccessor",
                    "GameRendererAccessor",
                    "GuiRendererAccessor",
+//#if MC_26_2
+                   "GuiAccessor",
+//#endif
                    "GuiItemAtlasAccessor",
                    "GuiRenderStateAccessor",
                    "DynamicAtlasAllocatorAccessor",
@@ -145,6 +148,9 @@
 //#endif
                    "FramerateLimitTrackerMixin",
                    "GuiMixin",
+//#if MC_26_2
+                   "HudMixin",
+//#endif
                    "ScreenEffectRendererMixin",
                    "WorldOpenFlowsMixin",
                    "InventoryScreenMixin",
