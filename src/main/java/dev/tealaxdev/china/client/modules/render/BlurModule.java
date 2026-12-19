@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
@@ -23,56 +22,26 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 
 public class BlurModule extends Module {
-   private static final Component CLICK_SCREEN_TITLE;
+   private static final Component CLICK_SCREEN_TITLE = Component.literal("CLICK");
    private final Setting<Integer> radiusSetting;
    private final FloatAnimation openingAnimation;
 
    public int getRadius() {
-      return (this.radiusSetting.getValue());
+      return this.radiusSetting.getValue();
    }
 
    public BlurModule() {
       super("Blur", "Blurs the background in GUI's.", ModuleCategory.RENDER, new String[0]);
-      String radiusKey = new String("Radius");
-      this.radiusSetting = this.add(new NumberSetting<>(radiusKey, 6, 1, 16));
+      this.radiusSetting = this.add(new NumberSetting<>("Radius", 6, 1, 16));
       this.openingAnimation = new FloatAnimation();
       this.setToggled(true);
    }
-
-   static {
-
-      String clickTitle = "CLICK";
-      CLICK_SCREEN_TITLE = Component.literal(clickTitle);
-   }
-
 
    private static boolean isBlurExcluded(Screen screen) {
       if (screen == null || screen instanceof ClientScreen || screen instanceof ChatScreen) {
          return true;
       }
-      return screen.getTitle().equals(CLICK_SCREEN_TITLE);
-   }
-
-   @EventHandler
-   private void onScreenChange(
-      ScreenChangeEvent.Before event
-   ) {
-      if (event.isCancelled()) {
-         return;
-      }
-      if (event.getNewScreen() == null) {
-         FloatAnimation animation = this.openingAnimation;
-         resetOpeningAnimation(animation);
-         return;
-      }
-      if (event.getPreviousScreen() != null) {
-         return;
-      }
-      this.openingAnimation.setTarget(1.0F, 75L);
-   }
-
-   private static void resetOpeningAnimation(FloatAnimation animation) {
-      animation.setValue(0.0F);
+      return CLICK_SCREEN_TITLE.equals(screen.getTitle());
    }
 
    @EventHandler(priority = -200)
@@ -94,6 +63,19 @@ public class BlurModule extends Module {
 //#endif
       Screen currentScreen = ClientAccess.mc().screen;
       if (isBlurExcluded(currentScreen)) {
+         // No blur target this frame: drop any in-flight fade so the next
+         // eligible screen starts from zero. Also covers a screen that was
+         // already open when the module got enabled (no open event replayed).
+         this.openingAnimation.setValue(0.0F);
+         return;
+      }
+      // Idempotent while the fade is already running (setTarget no-ops once the
+      // target matches); restarts it only when it never ran or was reset.
+      this.openingAnimation.setTarget(1.0F, 75L);
+      float radius = this.getRadius() * this.openingAnimation.getValue();
+      if (radius <= 0.0F) {
+         // A zero kernel is a plain copy: skip the two fullscreen passes (and
+         // the linear-filtered resample of the main target they would do).
          return;
       }
       (RenderUtils.getEntityBuffers()).endBatch();
@@ -125,9 +107,6 @@ public class BlurModule extends Module {
 //#endif
       };
 
-      float radius = this.getRadius();
-      FloatAnimation animationCapture = this.openingAnimation;
-
 //#if MC_1_21_11
       MaskShaderRenderer.renderBlur(
 //#else
@@ -135,7 +114,7 @@ public class BlurModule extends Module {
       GuiDrawUtils.flush();
       MaskShaderRenderer.renderBackgroundBlur(
 //#endif
-         drawFullscreenMask, radius * animationCapture.getValue()
+         drawFullscreenMask, radius
       );
    }
 

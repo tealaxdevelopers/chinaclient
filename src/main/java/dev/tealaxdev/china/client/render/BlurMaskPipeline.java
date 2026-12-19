@@ -29,20 +29,13 @@ public class BlurMaskPipeline extends ShaderPipeline {
       @Override
       public void updateUniforms() {
          super.updateUniforms();
-         ShaderUniforms maskUniforms = this.uniforms;
-         RenderTarget maskTarget = MaskShaderRenderer.MASK_TARGET;
-         maskUniforms.set("u_Mask", 16, maskTarget);
-         ShaderUniforms widthUniforms = this.uniforms;
+         this.uniforms.set("u_Mask", 16, MaskShaderRenderer.MASK_TARGET);
          float blurWidth = MaskShaderRenderer.getBlurWidth();
-         widthUniforms.set("u_Width", blurWidth);
-         ShaderUniforms sigmaUniforms = this.uniforms;
-         float widthForSigma = MaskShaderRenderer.getBlurWidth();
-         float sigma = 1.0F + widthForSigma / 1.5F;
-         sigmaUniforms.set("u_Sigma", sigma);
-         ShaderUniforms directionUniforms = this.uniforms;
-         float xDirection = this.directionX;
-         float yDirection = this.directionY;
-         directionUniforms.set("u_Direction", xDirection, yDirection);
+         this.uniforms.set("u_Width", blurWidth);
+         // Wider kernels get a wider gaussian so the weights do not collapse
+         // into a two-sample box at the largest radius.
+         this.uniforms.set("u_Sigma", 1.0F + blurWidth / 1.5F);
+         this.uniforms.set("u_Direction", (float)this.directionX, (float)this.directionY);
       }
 
       public DirectionalStage(CompiledShaderProgram program, boolean horizontal, RenderTarget outputTarget) {

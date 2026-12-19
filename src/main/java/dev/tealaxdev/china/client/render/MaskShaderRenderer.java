@@ -67,6 +67,11 @@ public final class MaskShaderRenderer implements ClientAccess {
 
    private static void renderBlur(Runnable drawMask, float width, boolean beforeGui) {
 //#endif
+      // A zero kernel only copies the input: skip the mask capture and the
+      // two fullscreen passes it would queue.
+      if (width <= 0.0F) {
+         return;
+      }
       blurWidth = width;
 //#if MC_1_21_11
 //#else
