@@ -49,6 +49,9 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+//#if MC_26_2
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+//#endif
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(value = RenderType.class, priority = 1500)
@@ -68,11 +71,13 @@ public class RenderTypeMixin {
 //#if MC_26_2
    // 26.2 replaced RenderType.draw() with prepare(), which resolves the textures
    // via RenderSetup.prepareTextures(...) and writes the transform uniforms.
+   // prepare() returns PreparedRenderType, so the callback carries a return value.
    @Inject(method = "prepare", at = @At("HEAD"))
+   private void captureGlintTextureOverride(CallbackInfoReturnable<PreparedRenderType> callback) {
 //#else
    @Inject(method = "draw", at = @At("HEAD"))
-//#endif
    private void captureGlintTextureOverride(CallbackInfo callback) {
+//#endif
       if (this.glintPipeline) {
          RenderTypeDrawEvent event = new RenderTypeDrawEvent(EventStage.Pre);
          ClientAccess.eventBus
@@ -116,10 +121,11 @@ public class RenderTypeMixin {
 
 //#if MC_26_2
    @Inject(method = "prepare", at = @At("TAIL"))
+   private void postGlintDrawPostEvent(CallbackInfoReturnable<PreparedRenderType> callback) {
 //#else
    @Inject(method = "draw", at = @At("TAIL"))
-//#endif
    private void postGlintDrawPostEvent(CallbackInfo callback) {
+//#endif
       if (this.glintPipeline) {
          ClientAccess.eventBus
             .post(new RenderTypeDrawEvent(EventStage.Post));
