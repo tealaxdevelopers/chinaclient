@@ -1,7 +1,11 @@
 package dev.tealaxdev.china.client.gui.screens;
 
 import dev.tealaxdev.china.client.ClientAccess;
+//#if MC_26_2
+import dev.tealaxdev.china.mixin.GuiAccessor;
+//#else
 import dev.tealaxdev.china.mixin.MinecraftAccessor;
+//#endif
 import it.unimi.dsi.fastutil.booleans.BooleanConsumer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConfirmScreen;
@@ -20,7 +24,12 @@ public class ConfirmGameCloseScreen extends ConfirmScreen {
    private static final class CloseConfirmationHandler implements BooleanConsumer, ClientAccess {
       @Override
       public void accept(boolean confirmed) {
+         // 26.2 moved clientLevelTeardownInProgress from Minecraft onto Gui.
+//#if MC_26_2
+         if (!((GuiAccessor)ClientAccess.mc().gui).cnclient$isClientLevelTeardownInProgress()) {
+//#else
          if (!((MinecraftAccessor)ClientAccess.mc()).cnclient$isDisconnecting()) {
+//#endif
             Minecraft client = ClientAccess.mc();
             client.setScreen(null);
          }

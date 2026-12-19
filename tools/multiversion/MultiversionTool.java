@@ -818,6 +818,30 @@ public final class MultiversionTool {
                continue;
             }
             groups += mixinGroups.size();
+            if (isInterfaceMixin(text, mixinGroups.get(0).offset())) {
+               boolean classTarget = false;
+               for (MixinGroup group : mixinGroups) {
+                  for (String internal : group.classNames()) {
+                     ClassInfo info = jar.get(internal);
+                     if (info != null && !info.isInterface) {
+                        classTarget = true;
+                        break;
+                     }
+                  }
+                  if (classTarget) {
+                     break;
+                  }
+               }
+               if (classTarget) {
+                  for (InterfaceMember member : nonAccessorInterfaceMembers(text, mixinGroups.get(0).offset())) {
+                     failures.add(
+                        file + ":" + lineOf(text, member.offset()) + ": interface mixin on a class target "
+                           + "declares " + member.kind() + " '" + member.name() + "'; Mixin requires every method "
+                           + "of such a mixin to be an @Accessor/@Invoker"
+                     );
+                  }
+               }
+            }
             for (MixinShadow shadow : findShadows(text)) {
                MixinGroup group = groupAt(mixinGroups, shadow.offset());
                if (group == null) {
@@ -894,6 +918,108 @@ public final class MultiversionTool {
    }
 
    private record InjectorTarget(String name, int arity, int offset) {
+   }
+
+   private record InterfaceMember(String kind, String name, int offset) {
+   }
+
+   private static boolean isInterfaceMixin(String text, int offset) {
+      Matcher matcher = Pattern.compile("\\b(class|interface)\\s+[A-Za-z_$][\\w$]*").matcher(text);
+      return matcher.find(offset) && "interface".equals(matcher.group(1));
+   }
+
+   /**
+    * Methods declared by an interface mixin. Mixin only allows such a mixin on
+    * a class target when every method is an @Accessor/@Invoker; anything else
+    * (helper, default or @Shadow method) aborts the client during PREPARE with
+    * "target type mismatch: ... is not an interface".
+    */
+   private static List<InterfaceMember> nonAccessorInterfaceMembers(String text, int mixinOffset) {
+      List<InterfaceMember> offenders = new ArrayList<>();
+      Matcher declaration = Pattern.compile("\\b(?:class|interface)\\s+[A-Za-z_$][\\w$]*").matcher(text);
+      if (!declaration.find(mixinOffset)) {
+         return offenders;
+      }
+      int open = text.indexOf('{', declaration.end());
+      int close = open < 0 ? -1 : matchingBrace(text, open);
+      if (close < 0) {
+         return offenders;
+      }
+      int position = open + 1;
+      while (position < close) {
+         position = skipWhitespace(text, position);
+         if (position >= close) {
+            break;
+         }
+         int annotationsStart = position;
+         position = skipAnnotations(text, position);
+         Set<String> annotations = annotationNames(text.substring(annotationsStart, position));
+         int end = declarationEnd(text, position);
+         if (end < 0 || end > close) {
+            break;
+         }
+         String member = text.substring(position, end);
+         int paren = member.indexOf('(');
+         if (paren >= 0) {
+            int nameEnd = paren - 1;
+            while (nameEnd >= 0 && Character.isWhitespace(member.charAt(nameEnd))) {
+               nameEnd--;
+            }
+            int nameStart = nameEnd;
+            while (nameStart >= 0 && isIdentifierPart(member.charAt(nameStart))) {
+               nameStart--;
+            }
+            if (!annotations.contains("Accessor") && !annotations.contains("Invoker")) {
+               String name = member.substring(nameStart + 1, nameEnd + 1);
+               offenders.add(new InterfaceMember(
+                  annotations.contains("Shadow") ? "@Shadow method" : "method", name, position
+               ));
+            }
+         }
+         char terminator = text.charAt(end);
+         if (terminator == '{') {
+            int bodyClose = matchingBrace(text, end);
+            if (bodyClose < 0) {
+               break;
+            }
+            position = bodyClose + 1;
+         } else if (terminator == '=') {
+            position = skipFieldInitializer(text, end + 1, close);
+         } else {
+            position = end + 1;
+         }
+      }
+      return offenders;
+   }
+
+   private static Set<String> annotationNames(String annotations) {
+      Set<String> names = new LinkedHashSet<>();
+      Matcher matcher = Pattern.compile("@([A-Za-z_$][\\w$.]*)").matcher(annotations);
+      while (matcher.find()) {
+         String name = matcher.group(1);
+         names.add(name.substring(name.lastIndexOf('.') + 1));
+      }
+      return names;
+   }
+
+   private static int skipFieldInitializer(String text, int position, int limit) {
+      int depth = 0;
+      for (int index = position; index < limit; index++) {
+         char character = text.charAt(index);
+         if (character == '"' || character == '\'') {
+            index = skipLiteral(text, index);
+         } else if (character == '(' || character == '[' || character == '{') {
+            depth++;
+         } else if (character == ')' || character == ']' || character == '}') {
+            if (depth == 0) {
+               return index;
+            }
+            depth--;
+         } else if (character == ';' && depth == 0) {
+            return index + 1;
+         }
+      }
+      return limit;
    }
 
    /** The @Mixin annotation whose arguments precede an annotation at {@code offset}. */
@@ -1368,6 +1494,24 @@ public final class MultiversionTool {
       return -1;
    }
 
+   private static int matchingBrace(String text, int open) {
+      int depth = 0;
+      for (int index = open; index < text.length(); index++) {
+         char character = text.charAt(index);
+         if (character == '"' || character == '\'') {
+            index = skipLiteral(text, index);
+         } else if (character == '{') {
+            depth++;
+         } else if (character == '}') {
+            depth--;
+            if (depth == 0) {
+               return index;
+            }
+         }
+      }
+      return -1;
+   }
+
    private static int skipLiteral(String text, int start) {
       char quote = text.charAt(start);
       for (int index = start + 1; index < text.length(); index++) {
@@ -1555,6 +1699,7 @@ public final class MultiversionTool {
 
    private static final class ClassInfo {
       private String superName;
+      private boolean isInterface;
       private final List<String> interfaces = new ArrayList<>();
       private final Set<String> fields = new LinkedHashSet<>();
       private final List<String[]> methods = new ArrayList<>();
@@ -1586,10 +1731,11 @@ public final class MultiversionTool {
             default -> throw new IOException("bad constant pool tag " + tag);
          }
       }
-      in.readUnsignedShort();
+      int access = in.readUnsignedShort();
       int thisClass = in.readUnsignedShort();
       int superClass = in.readUnsignedShort();
       ClassInfo info = new ClassInfo();
+      info.isInterface = (access & 0x0200) != 0;
       info.superName = superClass == 0 ? null : utf8[classNameIndexes[superClass]];
       int interfaceCount = in.readUnsignedShort();
       for (int index = 0; index < interfaceCount; index++) {

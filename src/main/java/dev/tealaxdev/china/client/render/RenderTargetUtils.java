@@ -5,7 +5,11 @@ import dev.tealaxdev.china.client.ClientAccess;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.GpuTextureView;
+//#if MC_26_2
+import dev.tealaxdev.china.mixin.GameRendererAccessor;
+//#else
 import dev.tealaxdev.china.mixin.MinecraftAccessor;
+//#endif
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -71,7 +75,12 @@ public final class RenderTargetUtils implements ClientAccess {
    private record TargetState(RenderTarget mainTarget, GpuTextureView colorOverride, GpuTextureView depthOverride) {}
 
    public static void setMainRenderTarget(RenderTarget target) {
+      // 26.2 moved Minecraft.mainRenderTarget onto GameRenderer.
+//#if MC_26_2
+      ((GameRendererAccessor)ClientAccess.mc().gameRenderer).cnclient$setMainRenderTarget(target);
+//#else
       ((MinecraftAccessor)ClientAccess.mc()).cnclient$setFramebuffer(target);
+//#endif
    }
 
    /**
