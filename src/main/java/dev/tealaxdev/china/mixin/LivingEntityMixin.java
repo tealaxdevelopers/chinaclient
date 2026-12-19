@@ -25,7 +25,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffectUtil;
 import net.minecraft.world.effect.MobEffects;
@@ -364,12 +363,13 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
          && velocityModule != null
          && velocityModule.isAntiClimbPhaseEnabled()
          && this.cnclient$isStandingOnClimbableBlock()) {
-         // Vanilla-equivalent climb movement, derived from the real block state
-         // instead of the suppressed onClimbable() result.
+         // Phase restores only the ladder grip that keeps climbing usable:
+         // fall-distance safety, the downward-speed floor and the sneak hold.
+         // The horizontal ±0.15 clamp is the exact vanilla limiter AntiClimb
+         // exists to remove (it eats knockback and explosion velocity), so it
+         // is deliberately NOT re-applied here.
          LivingEntity entity = (LivingEntity)(Object)this;
          entity.resetFallDistance();
-         double climbX = Mth.clamp(movement.x, -0.15D, 0.15D);
-         double climbZ = Mth.clamp(movement.z, -0.15D, 0.15D);
          double climbY = Math.max(movement.y, -0.15D);
          if (climbY < 0.0D
             && !entity.getInBlockState().is(Blocks.SCAFFOLDING)
@@ -377,7 +377,7 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
             && entity instanceof Player) {
             climbY = 0.0D;
          }
-         callback.setReturnValue(new Vec3(climbX, climbY, climbZ));
+         callback.setReturnValue(new Vec3(movement.x, climbY, movement.z));
          return;
       }
 

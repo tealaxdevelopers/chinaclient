@@ -77,10 +77,11 @@ public class VelocityModule extends Module {
    /**
     * True when Velocity is enabled and climbable physics (ladders, vines,
     * scaffolding, climbable trapdoors) must be bypassed for the local player.
-    * {@code LivingEntityMixin} forces {@code onClimbable()} to return false,
-    * disabling vanilla climbable velocity clamping, horizontal-collision climb
-    * boost, sneak slide-lock, fall-distance reset, and push immunity while
-    * keeping Velocity packet/explosion handling active.
+    * {@code LivingEntityMixin} forces {@code onClimbable()} to return false, so
+    * climbable blocks cannot clamp knockback or explosion velocity and cannot
+    * grant push immunity, while Velocity packet/explosion handling stays
+    * active. The Phase layer re-applies the ladder grip that keeps climbing
+    * usable (see {@link #isAntiClimbPhaseEnabled()}).
     */
    public boolean isAntiClimbEnabled() {
       return this.isToggled() && this.antiClimbSetting.getValue();
@@ -89,12 +90,12 @@ public class VelocityModule extends Module {
    /**
     * True when the Phase layer on top of AntiClimb is active.
     *
-    * <p>AntiClimb logic stays fully in force: {@code onClimbable()} keeps
-    * returning false, so climbable blocks cannot clamp knockback, reset fall
-    * distance or grant push immunity. Phase then ignores that suppression at
-    * the physics layer by re-applying vanilla climb movement from the real
-    * block state — the player still climbs while the server-side anti-climb
-    * view is unchanged.
+    * <p>AntiClimb stays in force for velocity: {@code onClimbable()} keeps
+    * returning false, so climbable blocks cannot clamp the player's knockback
+    * or explosion velocity and cannot grant push immunity. Phase only
+    * restores the ladder grip that keeps climbing usable, derived from the
+    * real block state (fall-distance safety, downward-speed floor, sneak hold
+    * and the 0.2 climb boost) - never the horizontal ±0.15 velocity clamp.
     *
     * <p>The separate Phase option was removed; the layer is always active
     * whenever AntiClimb is enabled.
