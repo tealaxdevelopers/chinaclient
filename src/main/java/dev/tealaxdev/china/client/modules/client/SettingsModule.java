@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.gui.screens.PresetScreen;
 import dev.tealaxdev.china.client.audio.BuiltinSound;
 import dev.tealaxdev.china.client.utils.collections.NamedIdentifier;
 import dev.tealaxdev.china.client.managers.CommandRegistry;
+import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.PermanentModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
@@ -39,8 +40,12 @@ public class SettingsModule extends PermanentModule {
       });
       this.presetsSetting.setChangeCallback(() -> {
          if (!this.presetsSetting.getValue()) {
-            (new PresetScreen()).open();
             this.presetsSetting.setValue(true);
+            // Config load runs inside the Minecraft constructor: no screen
+            // can be opened before the client is fully initialized.
+            if (Module.isClientReady()) {
+               (new PresetScreen()).open();
+            }
          }
       });
       this.prefixSetting.setExcludedFromConfig(true);

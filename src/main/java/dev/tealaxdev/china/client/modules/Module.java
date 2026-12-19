@@ -33,6 +33,12 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
    private boolean drawn;
    private boolean workInProgress;
    private boolean ignoreEnabledState;
+   // Config load runs inside the Minecraft constructor: options, renderer and
+   // world fields are still unassigned there, so enable() only records the
+   // module as enabled and the side effects (event subscription, onToggle,
+   // onEnable) run from the first client tick.
+   private static volatile boolean clientReady;
+   private boolean activationPending;
 
    public Module(String name, String description, ModuleCategory category, String... aliases) {
       super(name);
@@ -73,6 +79,45 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
          return;
       }
       this.enabled = true;
+      if (!clientReady) {
+         this.activationPending = true;
+         return;
+      }
+      this.applyActivation();
+   }
+
+   /**
+    * Whether the client finished constructing and reached its first tick.
+    *
+    * <p>Modules restored from config are enabled while {@code Minecraft} is
+    * still inside its constructor; enabling side effects must wait until the
+    * client fields they touch exist.</p>
+    */
+   public static boolean isClientReady() {
+      return clientReady;
+   }
+
+   /**
+    * Opens the activation gate. Called once from the first client tick.
+    */
+   public static void markClientReady() {
+      clientReady = true;
+   }
+
+   /**
+    * Runs the deferred enable side effects after the client became ready.
+    *
+    * <p>No-op for modules that were not enabled while the gate was closed,
+    * were disabled again in the meantime, or already activated.</p>
+    */
+   public void applyPendingActivation() {
+      if (this.activationPending && this.enabled) {
+         this.applyActivation();
+      }
+   }
+
+   private void applyActivation() {
+      this.activationPending = false;
       ClientAccess.eventBus.subscribe(this);
       EventBus eventBus = ClientAccess.eventBus;
       ModuleToggleEvent toggleEvent = new ModuleToggleEvent(this);
@@ -297,6 +342,13 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
    @Override
    public void disable() {
       if (!this.isToggled()) {
+         return;
+      }
+      if (this.activationPending) {
+         // Never activated: drop the queued activation without firing the
+         // enable/disable lifecycle the module never observed.
+         this.activationPending = false;
+         this.enabled = false;
          return;
       }
       ClientAccess.eventBus.unsubscribe(this);

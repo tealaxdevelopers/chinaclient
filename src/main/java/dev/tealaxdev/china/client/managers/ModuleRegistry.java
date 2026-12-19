@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.NamedFeature;
 import dev.tealaxdev.china.client.events.InputPressEvent;
+import dev.tealaxdev.china.client.events.MinecraftTickEvent;
 import dev.tealaxdev.china.client.events.WorldRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.utils.ExperimentalFeatures;
@@ -452,6 +453,31 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
          if (keybindForModeCheck.mode()
             == Keybind.Mode.TOGGLE) {
             module.toggle();
+         }
+      }
+   }
+
+   /**
+    * Applies the module enables that were queued while Minecraft was still
+    * constructing (config load happens inside the constructor, before
+    * options/world/renderer fields exist). Runs once: the gate is opened on
+    * the first tick and later enables apply immediately.
+    */
+   @EventHandler(priority = 1000)
+   private void onMinecraftTick(MinecraftTickEvent event) {
+      if (Module.isClientReady()) {
+         return;
+      }
+      Module.markClientReady();
+      List<Module> registeredModules = (List<Module>)this.entries;
+      for (Module module : registeredModules) {
+         try {
+            module.applyPendingActivation();
+         } catch (VirtualMachineError | ThreadDeath fatal) {
+            throw fatal;
+         } catch (Throwable activationFailure) {
+            // One broken module must not keep the rest queued forever.
+            ClientAccess.logger.warn("Could not restore module {} from config", module.getConfigName(), activationFailure);
          }
       }
    }

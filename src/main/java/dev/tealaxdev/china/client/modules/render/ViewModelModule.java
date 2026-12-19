@@ -138,9 +138,14 @@ public class ViewModelModule extends Module {
       Runnable callback = () -> {
          Boolean openAdjust = this.adjustSetting.getValue();
          if (openAdjust) {
-            Minecraft minecraft = ClientAccess.mc();
-            ViewModelEditorScreen screen = new ViewModelEditorScreen(this);
-            minecraft.setScreen(screen);
+            // Config load runs inside the Minecraft constructor: the screen
+            // and input handlers do not exist yet, so opening the editor
+            // there would NPE. Runtime toggles always pass this gate.
+            if (Module.isClientReady()) {
+               Minecraft minecraft = ClientAccess.mc();
+               ViewModelEditorScreen screen = new ViewModelEditorScreen(this);
+               minecraft.setScreen(screen);
+            }
             this.adjustSetting.setValue(false);
          }
       };
