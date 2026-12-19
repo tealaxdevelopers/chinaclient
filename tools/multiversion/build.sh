@@ -176,7 +176,7 @@ read_aw_header() {
 }
 
 build_version() {
-  local version="$1" wt jar sources_jar expected_mc expected_java manifest aw_header
+  local version="$1" wt jar sources_jar expected_mc expected_java manifest aw_header loom_jar
   wt="$(mktemp -d "$WORK_DIR/worktrees/tmp.XXXXXX")"
   WT="$wt"
 
