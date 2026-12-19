@@ -163,13 +163,6 @@ public class AutoCrystalModule extends Module {
       return anchorAura;
    }
 
-   private static AuraModule getAura() {
-      if (aura == null) {
-         aura = ClientContext.getModule(AuraModule.class);
-      }
-      return aura;
-   }
-
    private static AutoExpModule getAutoExp() {
       if (autoExp == null) {
          autoExp = ClientContext.getModule(AutoExpModule.class);

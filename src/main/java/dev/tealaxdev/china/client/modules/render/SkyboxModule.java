@@ -36,6 +36,10 @@ import net.minecraft.client.renderer.MappableRingBuffer;
 //#endif
 import net.minecraft.network.protocol.game.ClientboundLoginPacket;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
+//#if MC_1_21_8
+//#else
+import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+//#endif
 //#if MC_1_21_5
 //#else
 import net.minecraft.client.renderer.fog.FogRenderer;
@@ -82,7 +86,19 @@ public class SkyboxModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+//#if MC_1_21_8
       // EnvironmentAttributeSystem does not exist in 1.21.8.
+//#else
+      if (!this.environmentRefreshPending) {
+         return;
+      }
+
+      ClientLevelAccessor level = (ClientLevelAccessor)ClientAccess.mc().level;
+      level.cnclient$setEnvironmentAttributes(
+         level.cnclient$addEnvironmentAttributeLayers(EnvironmentAttributeSystem.builder().addDefaultLayers(ClientAccess.mc().level)).build()
+      );
+      this.environmentRefreshPending = false;
+//#endif
    }
 
    private void requestEnvironmentRefresh() {

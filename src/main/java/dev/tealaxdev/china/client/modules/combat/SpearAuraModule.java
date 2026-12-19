@@ -20,6 +20,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
+//#if MC_1_21_8
+//#else
+import net.minecraft.world.item.component.AttackRange;
+import net.minecraft.world.item.component.PiercingWeapon;
+//#endif
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -72,8 +77,40 @@ public class SpearAuraModule extends Module {
      */
     @EventHandler
     private void onLocalPlayerTick(LocalPlayerTickEvent event) {
+//#if MC_1_21_8
        // PiercingWeapon and DataComponents.PIERCING_WEAPON arrived after
        // 1.21.8, so there is nothing to charge or stab on this version.
+//#else
+       if (this.isWorldUnavailable() || ClientAccess.mc().gameMode == null) {
+          return;
+       }
+       LocalPlayer player = ClientAccess.mc().player;
+       ItemStack mainHand = player.getMainHandItem();
+       if (!mainHand.has(DataComponents.PIERCING_WEAPON)) {
+          this.stopSpearCharge(player);
+          return;
+       }
+       if (player.isUsingItem() && !player.getUseItem().has(DataComponents.PIERCING_WEAPON)) {
+          return;
+       }
+       if (!this.attackTimer.hasElapsed(this.delaySetting.getValue())) {
+          return;
+       }
+
+       Entity selected = this.selectTarget();
+       if (selected == null) {
+          this.stopSpearCharge(player);
+          return;
+       }
+       this.target = selected;
+       Vec3 aimPoint = this.spearAimPoint(selected);
+       if (this.rotateSetting.getValue()) {
+          ClientContext.rotationManager.requestRotation(
+             RotationManager.getRotationsToPosition(aimPoint), 70
+          );
+       }
+       this.updateSpearAttack(player, mainHand, selected, aimPoint);
+//#endif
     }
 
     /**
@@ -116,6 +153,74 @@ public class SpearAuraModule extends Module {
        return new Vec3(clamped.x, bounds.minY + LOW_SLICE_HEIGHT * 0.5D, clamped.z);
     }
 
+//#if MC_1_21_8
+//#else
+    /**
+     * Stabs when the target is in reach, then starts or releases the charge.
+     *
+     * @param player local player
+     * @param mainHand spear stack in the main hand
+     * @param target entity being attacked
+     * @param aimPoint resolved ray endpoint
+     */
+    private void updateSpearAttack(
+       LocalPlayer player, ItemStack mainHand, Entity target, Vec3 aimPoint
+    ) {
+       PiercingWeapon piercing = mainHand.get(DataComponents.PIERCING_WEAPON);
+       double distance = WorldUtils.distanceToBounds(player.getEyePosition(), target.getBoundingBox());
+       boolean visible = WorldUtils.canSee(player.getEyePosition(), aimPoint);
+       if (this.spearCharging && !player.isUsingItem()) {
+          this.spearCharging = false;
+       }
+       if (this.canStab(player, mainHand, piercing, distance, visible)) {
+          this.stab(player, piercing, aimPoint);
+       }
+       this.updateCharge(player, visible, distance);
+    }
+
+    /**
+     * Checks cooldown, reach, visibility and attack-strength gates.
+     *
+     * @return whether a piercing stab may be sent this tick
+     */
+    private boolean canStab(
+       LocalPlayer player, ItemStack mainHand, PiercingWeapon piercing,
+       double distance, boolean visible
+    ) {
+       return piercing != null
+          && visible
+          && distance <= this.maxReach(mainHand, player)
+          && player.getAttackStrengthScale(1.0F) >= 1.0F
+          && !player.cannotAttackWithItem(mainHand, 5)
+          && this.attackTimer.hasElapsed(this.delaySetting.getValue());
+    }
+
+    /**
+     * Sends the silent look packet first: the STAB packet carries no rotation,
+     * so the server would otherwise raycast with the previous look vector.
+     */
+    private void stab(LocalPlayer player, PiercingWeapon piercing, Vec3 aimPoint) {
+       float[] rotations = RotationManager.getRotationsToPosition(aimPoint);
+       PacketSender.sendRotation(rotations[0], rotations[1], player.onGround());
+       ClientAccess.mc().gameMode.piercingAttack(piercing);
+       player.swing(InteractionHand.MAIN_HAND);
+       player.resetOnlyAttackStrengthTicker();
+       this.attackTimer.reset();
+    }
+
+    /**
+     * Resolves the vanilla attack range without version-specific accessors.
+     * effectiveMaxRange(Entity) is available on every target that has the
+     * piercing weapon component.
+     */
+    private double maxReach(ItemStack mainHand, LocalPlayer player) {
+       AttackRange attackRange = mainHand.get(DataComponents.ATTACK_RANGE);
+       if (attackRange == null) {
+          attackRange = AttackRange.defaultFor(player);
+       }
+       return attackRange.effectiveMaxRange(player);
+    }
+//#endif
 
     /**
      * Holds the spear charge while a visible target is close, releases it
@@ -142,7 +247,16 @@ public class SpearAuraModule extends Module {
           return;
        }
        this.spearCharging = false;
+//#if MC_1_21_8
        // No piercing weapon component exists here; just clear the flag.
+//#else
+       if (player != null
+          && ClientAccess.mc().gameMode != null
+          && player.isUsingItem()
+          && player.getUseItem().has(DataComponents.PIERCING_WEAPON)) {
+          ClientAccess.mc().gameMode.releaseUsingItem(player);
+       }
+//#endif
     }
 
     @Override

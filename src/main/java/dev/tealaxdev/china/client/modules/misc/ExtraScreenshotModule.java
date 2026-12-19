@@ -32,7 +32,6 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
-import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.HttpRequest.BodyPublishers;
@@ -57,8 +56,6 @@ public class ExtraScreenshotModule extends Module {
    private final Setting<Float> volumeSetting;
    private final ElapsedTimer uploadTimer;
    private int cooldownMessageIndex;
-
-   private static final HttpClient uploadClient = HttpClient.newHttpClient();
 
    private void playScreenshotSound() {
       Setting<Boolean> soundOption = this.soundSetting;

@@ -147,10 +147,6 @@ public class WebAuraModule extends PlacementModule {
    }
 
    @Override
-//#if MC_1_21_11
-
-//#else
-//#endif
    protected void onPlacementAttempt(BlockPos position, boolean ignoredResult) {
       SpeedMineModule sm = getSpeedMine();
       if (sm != null && position != null && position.equals(sm.getRebreakPos())) {
@@ -225,10 +221,6 @@ public class WebAuraModule extends PlacementModule {
    }
 
    @Override
-//#if MC_1_21_11
-
-//#else
-//#endif
    public List getPlacementPositions() {
 //#if MC_1_21_11
       if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {

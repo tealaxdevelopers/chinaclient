@@ -45,12 +45,6 @@ public class HUDModule extends Module {
 
    private static NoRenderModule noRenderModule;
 
-   private static NoRenderModule resolveNoRenderModule() {
-      if (noRenderModule == null) {
-         noRenderModule = ClientContext.getModule(NoRenderModule.class);
-      }
-      return noRenderModule;
-   }
    private final Predicate hudEditorVisible = ignored -> {
       if (ClientAccess.mc().screen instanceof ClientScreen screen) {
 

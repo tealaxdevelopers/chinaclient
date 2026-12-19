@@ -454,8 +454,3 @@ public class CriticalsModule extends Module {
       }
    }
 }
-
-//#if MC_1_21_11
-
-//#else
-//#endif
