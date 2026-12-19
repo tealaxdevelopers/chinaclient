@@ -29,9 +29,16 @@ public class ScreenshotMixin {
    // rescheduling a second IO task that could race the vanilla writeToFile call.
    @Inject(method = "method_22691(Lcom/mojang/blaze3d/platform/NativeImage;Ljava/io/File;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
 //#else
+//#if MC_26_2
+   // 26.2 renumbers the lambdas: the save lambda (NativeImage, File, Consumer)
+   // is lambda$grab$3; it runs on the IO pool and closes the NativeImage when
+   // it returns, so encode before that.
+   @Inject(method = "lambda$grab$3(Lcom/mojang/blaze3d/platform/NativeImage;Ljava/io/File;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
+//#else
    // 26.1.2 names the screenshot save lambda lambda$grab$1; it runs on the IO
    // pool and closes the NativeImage when it returns, so encode before that.
    @Inject(method = "lambda$grab$1(Lcom/mojang/blaze3d/platform/NativeImage;Ljava/io/File;Ljava/util/function/Consumer;)V", at = @At("HEAD"), cancellable = true)
+//#endif
 //#endif
    private static void processExtraScreenshot(
       NativeImage image, File directory, Consumer messageConsumer, CallbackInfo callback
