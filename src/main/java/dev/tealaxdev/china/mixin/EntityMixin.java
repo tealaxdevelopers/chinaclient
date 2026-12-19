@@ -37,6 +37,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.storage.ValueOutput;
 //#endif
+//#if MC_26_2
+import net.minecraft.world.level.block.SlimeBlock;
+import net.minecraft.world.level.block.state.BlockState;
+//#endif
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector2f;
 import org.spongepowered.asm.mixin.Mixin;
@@ -137,6 +141,28 @@ public abstract class EntityMixin implements EntityMotionAccess {
       Vector2f cameraRotation = freelook.getCameraRotation();
       return this.calculateViewVector(cameraRotation.y(), cameraRotation.x());
    }
+
+//#if MC_26_2
+   /**
+    * 26.2 folded SlimeBlock.bounceUp into Entity.restituteMovementAfterCollisions.
+    * Zero the bounciness instead of forcing isSuppressingBounce(), which also
+    * gates fall damage on slime blocks.
+    */
+   @ModifyExpressionValue(
+      method = "restituteMovementAfterCollisions",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;getEntityBounciness()D")
+   )
+   private double suppressSlimeBounce(double originalBounciness, @Local(argsOnly = true) BlockState blockState) {
+      if (blockState.getBlock() instanceof SlimeBlock
+         && ClientAccess.isLocalPlayer(this)
+         && noSlowModule.isToggled()
+         && noSlowModule.slimeSetting.getValue()
+         && noSlowModule.noSlimeBounceSetting.getValue()) {
+         return 0.0D;
+      }
+      return originalBounciness;
+   }
+//#endif
 
    @Inject(method = "turn", at = @At("HEAD"), cancellable = true)
    public void updateFreelookRotation(double horizontalInput, double verticalInput, CallbackInfo callback) {

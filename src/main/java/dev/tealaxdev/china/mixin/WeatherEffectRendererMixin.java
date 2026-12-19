@@ -70,8 +70,15 @@ public class WeatherEffectRendererMixin {
    }
 
    @ModifyExpressionValue(
+//#if MC_26_2
+      // 26.2 moved the precipitation lookup out of WeatherEffectRenderer:
+      // extractRenderState now asks ClientLevel (Level.precipitationAt).
+      method = "extractRenderState",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getPrecipitationAt(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/biome/Biome$Precipitation;")
+//#else
       method = "getPrecipitationAt",
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/biome/Biome;getPrecipitationAt(Lnet/minecraft/core/BlockPos;I)Lnet/minecraft/world/level/biome/Biome$Precipitation;")
+//#endif
    )
    private Precipitation cnclient$overridePrecipitation(Precipitation originalPrecipitation) {
 //#if MC_1_21_11

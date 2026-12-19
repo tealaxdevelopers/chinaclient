@@ -32,11 +32,16 @@ public class SlimeBlockMixin {
       }
    }
 
+//#if MC_26_2
+   // 26.2 removed SlimeBlock.bounceUp; the equivalent suppression lives in
+   // EntityMixin (Entity.restituteMovementAfterCollisions).
+//#else
    @Inject(method = "bounceUp", at = @At("HEAD"), cancellable = true)
    private void suppressSlimeBounce(Entity entity, CallbackInfo callback) {
       if (entity == Minecraft.getInstance().player && noslow.isToggled() && noslow.slimeSetting.getValue() && noslow.noSlimeBounceSetting.getValue()) {
          callback.cancel();
       }
    }
+//#endif
 
 }

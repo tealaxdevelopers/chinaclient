@@ -38,6 +38,11 @@ public class RenderTypeColorMixin {
    @Final
    public RenderSetup state;
 
+//#if MC_26_2
+   // 26.2's RenderType.prepare() writes the transform through
+   // DynamicUniforms.writeTransform(Matrix4f, Matrix4f) - the colour argument
+   // this hook modifies no longer exists on the render type path.
+//#else
    @ModifyArg(
       method = "draw",
       at = @At(
@@ -80,6 +85,7 @@ public class RenderTypeColorMixin {
 
       return mutableColor;
    }
+//#endif
 
 }
 //#endif

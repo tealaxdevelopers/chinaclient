@@ -37,8 +37,14 @@ public abstract class PauseScreenMixin extends Screen {
    // Mojang leaves the disconnect lambda unnamed.
    @Inject(method = "method_72129()V", at = @At("HEAD"), cancellable = true)
 //#else
+//#if MC_26_2
+   // 26.2 renumbers the lambdas: the disconnect callback is
+   // lambda$createPauseMenu$12 (it calls Minecraft.disconnectFromWorld).
+   @Inject(method = "lambda$createPauseMenu$12()V", at = @At("HEAD"), cancellable = true)
+//#else
    // 26.1.2 names the disconnect callback lambda$createPauseMenu$7.
    @Inject(method = "lambda$createPauseMenu$7()V", at = @At("HEAD"), cancellable = true)
+//#endif
 //#endif
    private void confirmOrInterceptDisconnect(CallbackInfo callback) {
       Minecraft client = Minecraft.getInstance();
