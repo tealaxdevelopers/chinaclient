@@ -33,6 +33,13 @@ public class ShaderStageRenderState implements RenderState {
 
    @Override
    public void apply(boolean entering) {
+      // A Vulkan backend has no GL program/texture state to save or restore;
+      // the blaze3d draw paths set uniforms by name instead. Touching raw GL
+      // here would break the pipeline (and glUseProgram with the negative
+      // bridge ids is invalid even on a GL backend).
+      if (RenderUtils.isVulkan()) {
+         return;
+      }
       if (entering) {
          CompiledShaderProgram capturedProgram = this.stage == null ? null : this.stage.getProgram();
          if (capturedProgram == null) {

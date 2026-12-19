@@ -49,7 +49,13 @@ public class BaseShaderPass implements ShaderPass {
       }
 
       int programId = capturedProgram.programId();
-      GL20.glUseProgram(programId);
+      // Negative ids are blaze3d shader-bridge programs (Vulkan): there is no
+      // GL program object to bind, and the draw sets up its own pipeline.
+      // Calling glUseProgram with a negative id on a Vulkan backend is at best
+      // a GL error and at worst a crash.
+      if (programId >= 0) {
+         GL20.glUseProgram(programId);
+      }
       draw.run();
    }
 

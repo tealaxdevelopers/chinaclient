@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -51,24 +52,93 @@ public final class RenderUtils implements ClientAccess {
       return ClientAccess.mc().renderBuffers().bufferSource();
    }
 
-   private static Boolean vulkanActive = null;
+   private static GraphicsBackend graphicsBackend;
 
-   public static boolean isVulkan() {
-      if (vulkanActive == null) {
-         // Mod listesi bu noktada henüz tamamlanmamış olabiliyor; class varlığı
-         // kesin bir ikinci sinyal.
-         if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")) {
-            vulkanActive = Boolean.TRUE;
-         } else {
-            try {
-               Class.forName("net.vulkanmod.Initializer", false, RenderUtils.class.getClassLoader());
-               vulkanActive = Boolean.TRUE;
-            } catch (Throwable ignored) {
-               vulkanActive = Boolean.FALSE;
-            }
+   /**
+    * Graphics backend of the running game.
+    *
+    * <p>1.21.x has no vanilla Vulkan backend, but VulkanMod is not the only
+    * possible Vulkan engine: any mod may replace the blaze3d device. The
+    * device class is therefore the authoritative signal once it exists,
+    * VulkanMod presence stays the early hint. An inconclusive early answer
+    * (no device yet) is not cached.
+    *
+    * @return the detected backend, never null
+    */
+   public static GraphicsBackend graphicsBackend() {
+      GraphicsBackend cached = graphicsBackend;
+      if (cached != null) {
+         return cached;
+      }
+      GraphicsBackend detected = detectGraphicsBackend();
+      if (detected != null) {
+         graphicsBackend = detected;
+         return detected;
+      }
+      // No GPU device yet; answer for this call only.
+      return GraphicsBackend.OPENGL;
+   }
+
+   private static GraphicsBackend detectGraphicsBackend() {
+      if (isVulkanModLoaded()) {
+         return GraphicsBackend.VULKAN_VULKANMOD;
+      }
+      GpuDevice device = RenderSystem.tryGetDevice();
+      if (device == null) {
+         return null;
+      }
+      return isGlDevice(device) ? GraphicsBackend.OPENGL : GraphicsBackend.UNKNOWN_NON_OPENGL;
+   }
+
+   /**
+    * Whether the device is Minecraft's OpenGL implementation (or a subclass
+    * of it). Any other {@link GpuDevice} means raw GL calls are not safe.
+    */
+   private static boolean isGlDevice(GpuDevice device) {
+      for (Class<?> type = device.getClass(); type != null; type = type.getSuperclass()) {
+         if (type.getName().equals("com.mojang.blaze3d.opengl.GlDevice")) {
+            return true;
          }
       }
-      return vulkanActive;
+      return false;
+   }
+
+   private static boolean isVulkanModLoaded() {
+      // The mod list may not be complete this early; class presence is a
+      // reliable second signal.
+      return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")
+         || isClassPresent("net.vulkanmod.Initializer");
+   }
+
+   private static boolean isClassPresent(String name) {
+      try {
+         Class.forName(name, false, RenderUtils.class.getClassLoader());
+         return true;
+      } catch (Throwable ignored) {
+         return false;
+      }
+   }
+
+   /**
+    * Whether raw OpenGL calls must be avoided.
+    *
+    * <p>True for every non-OpenGL backend, including one that could not be
+    * identified by name: calling GL without a GL context is far worse than
+    * taking the blaze3d path.
+    *
+    * @return true when the backend is not OpenGL
+    */
+   public static boolean isVulkan() {
+      return !graphicsBackend().isOpenGl();
+   }
+
+   /**
+    * Whether VulkanMod-specific workarounds apply.
+    *
+    * @return true only on the VulkanMod backend
+    */
+   public static boolean isVulkanMod() {
+      return graphicsBackend().isVulkanMod();
    }
 
    public static void setLineSmoothing(boolean enabled) {
@@ -135,12 +205,11 @@ public final class RenderUtils implements ClientAccess {
       }
       int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
       var encoder = RenderSystem.getDevice().createCommandEncoder();
-      // VulkanMod keeps one shared framebuffer per encoder and clearColorTexture only
-      // re-attaches the colour image. Whatever depth image was attached last stays
-      // there; after a window resize that is the freed depth of the old target and
-      // beginRendering then hands a null VkImage to vkCmdPipelineBarrier (native
-      // crash). Clearing colour and depth together re-attaches both.
-      com.mojang.blaze3d.textures.GpuTexture depthTexture = isVulkan() ? target.getDepthTexture() : null;
+      // Only VulkanMod needs this: its encoder keeps one shared framebuffer
+      // per encoder and clearColorTexture only re-attaches the colour image,
+      // so the depth image of a previous target can survive a resize and crash
+      // beginRendering. The vanilla Vulkan backend attaches both correctly.
+      com.mojang.blaze3d.textures.GpuTexture depthTexture = isVulkanMod() ? target.getDepthTexture() : null;
       if (depthTexture != null) {
          encoder.clearColorAndDepthTextures(target.getColorTexture(), clearColor, depthTexture, 1.0D);
       } else {
@@ -467,6 +536,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.GpuDevice;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.textures.FilterMode;
@@ -529,46 +599,152 @@ public final class RenderUtils implements ClientAccess {
       return ClientAccess.mc().renderBuffers().bufferSource();
    }
 
-//#if MC_1_21_11
-//#else
-   private static Boolean vulkanActive = null;
+   private static GraphicsBackend graphicsBackend;
 
-//#endif
-   public static boolean isVulkan() {
-//#if MC_1_21_11
-      // Mod listesi bu noktada henüz tamamlanmamış olabiliyor; class varlığı
-      // kesin bir ikinci sinyal.
-      if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")) {
-         return true;
-//#else
-      if (vulkanActive == null) {
-         // The mod list may not be complete this early; class presence is a
-         // reliable second signal.
-         vulkanActive = net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")
-            || isClassPresent("net.vulkanmod.Initializer");
-//#endif
+   /**
+    * Graphics backend of the running game.
+    *
+    * <p>On 26.x the GPU device (or, before it exists, the window it was
+    * created for) reports the active backend, so Minecraft 26.2's Vulkan and
+    * OpenGL backends are both recognised. On 1.21.x there is no vanilla
+    * Vulkan backend, but VulkanMod or another engine mod may replace the
+    * blaze3d device, so the device implementation is classified instead of
+    * trusting a single mod name. An inconclusive early answer is not cached.
+    *
+    * @return the detected backend, never null
+    */
+   public static GraphicsBackend graphicsBackend() {
+      GraphicsBackend cached = graphicsBackend;
+      if (cached != null) {
+         return cached;
       }
-//#if MC_1_21_11
+      GraphicsBackend detected = detectGraphicsBackend();
+      if (detected != null) {
+         graphicsBackend = detected;
+         return detected;
+      }
+      // The window/device does not exist yet; answer for this call but do not
+      // cache, the real backend is picked up as soon as it can be queried.
+      return isVulkanModLoaded() ? GraphicsBackend.VULKAN_VULKANMOD : GraphicsBackend.OPENGL;
+   }
+
+   private static GraphicsBackend detectGraphicsBackend() {
+//#if MC_26_1_2
+//#if MC_26_2
+      // 26.2 can run on either backend; the device knows which one created it.
+      var device = RenderSystem.tryGetDevice();
+      if (device != null) {
+         GraphicsBackend fromDevice = classifyBackendName(device.getDeviceInfo().backendName());
+         if (fromDevice != null) {
+            return fromDevice;
+         }
+      }
+//#endif
+      // Before the device exists the window already knows which backend it
+      // was created with (the same GpuBackend later creates the device).
+      var client = ClientAccess.mc();
+      if (client != null && client.getWindow() != null) {
+         try {
+            GraphicsBackend fromWindow = classifyBackendName(client.getWindow().backend().getName());
+            if (fromWindow != null) {
+               return fromWindow;
+            }
+         } catch (Throwable ignored) {
+            // Fall back to the VulkanMod hint below.
+         }
+      }
+      return isVulkanModLoaded() ? GraphicsBackend.VULKAN_VULKANMOD : null;
 //#else
-      return vulkanActive;
+      if (isVulkanModLoaded()) {
+         return GraphicsBackend.VULKAN_VULKANMOD;
+      }
+      return classifyDevice();
+//#endif
+   }
+
+   private static GraphicsBackend classifyBackendName(String name) {
+      if (name == null || name.isBlank()) {
+         return null;
+      }
+      // Match on substrings: engine mods decorate the vanilla names
+      // ("Vulkan (VulkanMod)", "OpenGL 4.6 core") and the exact spelling is
+      // not an API contract. Vulkan is checked first on purpose: when a name
+      // mentions both, avoiding raw GL is the safe choice.
+      String normalized = name.toLowerCase(java.util.Locale.ROOT);
+      if (normalized.contains("vulkan")) {
+         return isVulkanModLoaded() ? GraphicsBackend.VULKAN_VULKANMOD : GraphicsBackend.VULKAN_VANILLA;
+      }
+      if (normalized.contains("opengl") || normalized.equals("gl")) {
+         return GraphicsBackend.OPENGL;
+      }
+      return GraphicsBackend.UNKNOWN_NON_OPENGL;
+   }
+
+//#if MC_1_21_11
+   /**
+    * Classifies the current {@link GpuDevice} implementation.
+    *
+    * @return OPENGL for {@code GlDevice} (or a subclass), a Vulkan flavour
+    *         when VulkanMod is loaded, {@code UNKNOWN_NON_OPENGL} for any
+    *         other device, or null when no device exists yet
+    */
+   private static GraphicsBackend classifyDevice() {
+      GpuDevice device = RenderSystem.tryGetDevice();
+      if (device == null) {
+         return null;
+      }
+      if (isGlDevice(device)) {
+         return GraphicsBackend.OPENGL;
+      }
+      return isVulkanModLoaded() ? GraphicsBackend.VULKAN_VULKANMOD : GraphicsBackend.UNKNOWN_NON_OPENGL;
+   }
+
+   private static boolean isGlDevice(GpuDevice device) {
+      for (Class<?> type = device.getClass(); type != null; type = type.getSuperclass()) {
+         if (type.getName().equals("com.mojang.blaze3d.opengl.GlDevice")) {
+            return true;
+         }
+      }
+      return false;
+   }
+//#endif
+
+   private static boolean isVulkanModLoaded() {
+      // The mod list may not be complete this early; class presence is a
+      // reliable second signal.
+      return net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("vulkanmod")
+         || isClassPresent("net.vulkanmod.Initializer");
    }
 
    private static boolean isClassPresent(String name) {
-//#endif
       try {
-//#if MC_1_21_11
-         Class.forName("net.vulkanmod.Initializer", false, RenderUtils.class.getClassLoader());
-//#else
          Class.forName(name, false, RenderUtils.class.getClassLoader());
-//#endif
          return true;
-//#if MC_1_21_11
       } catch (Throwable ignored) {
-//#else
-      } catch (ClassNotFoundException | LinkageError ignored) {
-//#endif
          return false;
       }
+   }
+
+   /**
+    * Whether raw OpenGL calls must be avoided.
+    *
+    * <p>True for every non-OpenGL backend, including one that could not be
+    * identified by name: calling GL without a GL context is far worse than
+    * taking the blaze3d path.
+    *
+    * @return true when the backend is not OpenGL
+    */
+   public static boolean isVulkan() {
+      return !graphicsBackend().isOpenGl();
+   }
+
+   /**
+    * Whether VulkanMod-specific workarounds apply.
+    *
+    * @return true only on the VulkanMod backend
+    */
+   public static boolean isVulkanMod() {
+      return graphicsBackend().isVulkanMod();
    }
 
    public static void setLineSmoothing(boolean enabled) {
@@ -640,12 +816,11 @@ public final class RenderUtils implements ClientAccess {
       }
       int clearColor = ARGB.color(0, color.getRed(), color.getGreen(), color.getBlue());
       var encoder = RenderSystem.getDevice().createCommandEncoder();
-      // VulkanMod keeps one shared framebuffer per encoder and clearColorTexture only
-      // re-attaches the colour image. Whatever depth image was attached last stays
-      // there; after a window resize that is the freed depth of the old target and
-      // beginRendering then hands a null VkImage to vkCmdPipelineBarrier (native
-      // crash). Clearing colour and depth together re-attaches both.
-      com.mojang.blaze3d.textures.GpuTexture depthTexture = isVulkan() ? target.getDepthTexture() : null;
+      // Only VulkanMod needs this: its encoder keeps one shared framebuffer
+      // per encoder and clearColorTexture only re-attaches the colour image,
+      // so the depth image of a previous target can survive a resize and crash
+      // beginRendering. The vanilla Vulkan backend attaches both correctly.
+      com.mojang.blaze3d.textures.GpuTexture depthTexture = isVulkanMod() ? target.getDepthTexture() : null;
       if (depthTexture != null) {
          encoder.clearColorAndDepthTextures(target.getColorTexture(), clearColor, depthTexture, 1.0D);
       } else {

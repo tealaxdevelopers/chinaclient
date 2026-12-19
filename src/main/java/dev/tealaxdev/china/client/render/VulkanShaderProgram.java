@@ -85,6 +85,14 @@ public final class VulkanShaderProgram {
    private boolean failed;
    private int id;
 
+   /**
+    * Whether the blaze3d shader bridge is the active shader path.
+    *
+    * <p>True on every backend without a usable raw GL context - VulkanMod on
+    * 1.21.x and Minecraft's own Vulkan backend on 26.2+ - and also for a
+    * backend that could not be identified. False only on a positively
+    * identified OpenGL backend, where the original GL programs are used.
+    */
    public static boolean supported() {
       return RenderUtils.isVulkan();
    }
@@ -623,15 +631,18 @@ import org.joml.Matrix4f;
 import org.lwjgl.system.MemoryStack;
 
 /**
- * Vulkan (VulkanMod, 1.21.11) backend for the cnclient shader system.
+ * Blaze3d shader bridge for non-OpenGL backends on 1.21.11 and the 26.x
+ * family - VulkanMod on 1.21.11 and Minecraft's built-in Vulkan backend on
+ * 26.2+.
  *
- * <p>The shader passes were written against raw OpenGL programs. VulkanMod
- * replaces the GL device with a Vulkan {@code GpuDevice}, so none of that can
- * run there. This class keeps the OpenGL path untouched and adds a second
- * backend that reuses the very same {@code .frag} sources: every GLSL file is
- * rewritten at runtime into the vanilla shader format (all loose uniforms
- * folded into one std140 block, the {@code screenquad} vertex shader, the
- * {@code texCoord} varying) and drawn through a normal {@link RenderPipeline}.
+ * <p>The shader passes were written against raw OpenGL programs. Any Vulkan
+ * engine replaces the GL device with a Vulkan {@code GpuDevice}, so none of
+ * that can run there. This class keeps the OpenGL path untouched and adds a
+ * second backend that reuses the very same {@code .frag} sources: every GLSL
+ * file is rewritten at runtime into the vanilla shader format (all loose
+ * uniforms folded into one std140 block, the {@code screenquad} vertex shader,
+ * the {@code texCoord} varying) and drawn through a normal
+ * {@link RenderPipeline}.
  *
  * <p>A program is exposed to the rest of the client as a
  * {@link CompiledShaderProgram} with a negative id, so passes, stages and
@@ -660,6 +671,14 @@ public final class VulkanShaderProgram {
    private boolean failed;
    private int id;
 
+   /**
+    * Whether the blaze3d shader bridge is the active shader path.
+    *
+    * <p>True on every backend without a usable raw GL context - VulkanMod on
+    * 1.21.x and Minecraft's own Vulkan backend on 26.2+ - and also for a
+    * backend that could not be identified. False only on a positively
+    * identified OpenGL backend, where the original GL programs are used.
+    */
    public static boolean supported() {
       return RenderUtils.isVulkan();
    }
@@ -1035,7 +1054,7 @@ public final class VulkanShaderProgram {
 
    /** Vanilla blit pipelines (screenquad + blit_screen) drawn onto the main target. */
    public static void blit(RenderTarget input, RenderPipeline pipeline, FilterMode filter) {
-      if (pipeline == null || input == null) {
+      if (pipeline == null || input == null || input.getColorTextureView() == null) {
          return;
       }
       GpuDevice device = RenderSystem.getDevice();

@@ -33,12 +33,12 @@ public class ShaderPassRenderState implements RenderState {
 
    @Override
    public void apply(boolean entering) {
-//#if MC_1_21_11
+      // A Vulkan backend has no GL program/texture state to save or restore;
+      // its draw paths set uniforms through the shader bridge instead. Touch
+      // raw GL here and the whole pipeline breaks.
       if (RenderUtils.isVulkan()) {
          return;
       }
-//#else
-//#endif
       if (entering) {
          // The pass may not have compiled yet (or the shader may be disabled).
          // Guard for every MC version: the 1.21.11 branch used to dereference a
