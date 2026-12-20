@@ -433,16 +433,16 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
    // read (the comparison), so the slice pins the search to that region.
    @ModifyExpressionValue(
       method = "continueDestroyBlock",
+      slice = @Slice(
+         from = @At(
+            value = "FIELD",
+            target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;destroyProgress:F",
+            ordinal = 1
+         )
+      ),
       at = @At(
          value = "CONSTANT",
-         args = "floatValue=1.0",
-         slice = @Slice(
-            from = @At(
-               value = "FIELD",
-               target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;destroyProgress:F",
-               ordinal = 1
-            )
-         )
+         args = "floatValue=1.0"
       ),
       require = 0
    )

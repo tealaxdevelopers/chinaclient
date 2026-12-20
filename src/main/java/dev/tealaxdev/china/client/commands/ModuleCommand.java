@@ -507,7 +507,7 @@ public final class ModuleCommand extends Command {
       String commandRoot = moduleName.toLowerCase(Locale.ROOT);
       CommandRegistry registry = ClientContext.commandRegistry;
       if (registry != null) {
-         Command matchingCommand = registry.findFirst(
+         Command matchingCommand = (Command) registry.findFirst(
             (Predicate<Command>)candidate -> candidate.getName().equalsIgnoreCase(moduleName)
          ).orElse(null);
          if (matchingCommand != null) {

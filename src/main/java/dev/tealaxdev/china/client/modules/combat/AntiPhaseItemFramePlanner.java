@@ -63,12 +63,12 @@ public class AntiPhaseItemFramePlanner extends AntiPhaseFullBlockPlanner {
       // (vanilla ItemFrame#createBoundingBox moves the plate to the opposite of
       // the frame's facing, and the frame faces away from its support).
       itemFrameShapes = List.of(
-         new AntiPhasePlacementShape(Direction.EAST, Block.box(15.0, 2.0D, 2.0D, 16.0D, 14.0D, 14.0D)),
-         new AntiPhasePlacementShape(Direction.WEST, Block.box(0.0, 2.0D, 2.0D, 1.0D, 14.0D, 14.0D)),
-         new AntiPhasePlacementShape(Direction.NORTH, Block.box(2.0D, 2.0D, 0.0, 14.0D, 14.0D, 1.0D)),
-         new AntiPhasePlacementShape(Direction.SOUTH, Block.box(2.0D, 2.0D, 15.0D, 14.0D, 14.0D, 16.0D)),
-         new AntiPhasePlacementShape(Direction.DOWN, Block.box(2.0D, 0.0, 2.0D, 14.0D, 1.0D, 14.0D)),
-         new AntiPhasePlacementShape(Direction.UP, Block.box(2.0D, 15.0D, 2.0D, 14.0D, 16.0D, 14.0D))
+         new AntiPhasePlacementShape(Direction.EAST, Block.box(15.0, 2.0D, 2.0D, 16.0D, 14.0D, 14.0D).bounds()),
+         new AntiPhasePlacementShape(Direction.WEST, Block.box(0.0, 2.0D, 2.0D, 1.0D, 14.0D, 14.0D).bounds()),
+         new AntiPhasePlacementShape(Direction.NORTH, Block.box(2.0D, 2.0D, 0.0, 14.0D, 14.0D, 1.0D).bounds()),
+         new AntiPhasePlacementShape(Direction.SOUTH, Block.box(2.0D, 2.0D, 15.0D, 14.0D, 14.0D, 16.0D).bounds()),
+         new AntiPhasePlacementShape(Direction.DOWN, Block.box(2.0D, 0.0, 2.0D, 14.0D, 1.0D, 14.0D).bounds()),
+         new AntiPhasePlacementShape(Direction.UP, Block.box(2.0D, 15.0D, 2.0D, 14.0D, 16.0D, 14.0D).bounds())
       );
    }
 }
