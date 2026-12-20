@@ -97,7 +97,10 @@ public class MapModule extends HudWidgetModule {
       if (camera == null) {
          return false;
       }
-      ChunkPos referenceChunk = ChunkPos.containing(BlockPos.containing(camera.position()));
+      // ChunkPos.containing(BlockPos) only exists on 26.x; the int constructor is
+      // available on every target, so derive the chunk coordinates directly.
+      BlockPos cameraBlock = BlockPos.containing(camera.position());
+      ChunkPos referenceChunk = new ChunkPos(cameraBlock.getX() >> 4, cameraBlock.getZ() >> 4);
       return chunk.distanceSquared(referenceChunk) <= chunkRadius * chunkRadius;
    }
 

@@ -333,10 +333,9 @@ public abstract class CameraMixin {
       this.eyeHeightOld = this.eyeHeight;
 //#if MC_1_21_11
       // EnvironmentAttributeProbe.tick dereferences the level (Level.getBiomeManager);
-      // it is null before the first world is setup. Vanilla Camera.tick skips this
-      // work when level is null, but still ticks the FOV - keep that part.
+      // it is null before the first world is setup. 1.21.11's Camera has no
+      // tickFov method, so nothing else is owed here.
       if (this.level == null) {
-         this.tickFov();
          return;
       }
 //#else
