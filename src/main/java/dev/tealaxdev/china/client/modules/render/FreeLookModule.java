@@ -145,6 +145,15 @@ public class FreeLookModule extends Module {
       if (freecam != null && freecam.isToggled()) {
          return;
       }
+      LocalPlayer rotationPlayer = ClientAccess.mc().player;
+      if (rotationPlayer instanceof EntityMotionAccess rotationAccess) {
+         // The live camera rotation is stored on the entity while freelooking;
+         // cameraRotation is read by the pick override and restored on disable,
+         // so it must follow the camera instead of staying at its enable-time
+         // value.
+         Vector2f rotation = this.cameraRotation;
+         rotation.set(rotationAccess.getCameraYaw(), rotationAccess.getCameraPitch());
+      }
       Options options = ClientAccess.mc().options;
       CameraType selectedCameraType = this.cameraType;
       options.setCameraType(selectedCameraType);

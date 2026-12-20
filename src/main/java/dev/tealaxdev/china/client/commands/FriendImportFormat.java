@@ -41,6 +41,11 @@ public enum FriendImportFormat {
          Gson parser = ClientAccess.gson;
          String json = new String(bytes, StandardCharsets.UTF_8);
          JsonArray entries = parser.fromJson(json, JsonArray.class);
+         if (entries == null) {
+            // A file holding only whitespace or the literal "null" parses to
+            // null; treat it as an empty friend list instead of throwing.
+            return Collections.emptyList();
+         }
          for (int index = 0; index < entries.size(); index++) {
             JsonObject entry = entries.get(index).getAsJsonObject();
             if (entry.has("friend-label")) {
@@ -68,6 +73,11 @@ public enum FriendImportFormat {
          Gson parser = ClientAccess.gson;
          String json = new String(bytes, StandardCharsets.UTF_8);
          JsonArray entries = parser.fromJson(json, JsonArray.class);
+         if (entries == null) {
+            // A file holding only whitespace or the literal "null" parses to
+            // null; treat it as an empty friend list instead of throwing.
+            return Collections.emptyList();
+         }
          for (int index = 0; index < entries.size(); index++) {
             JsonObject entry = entries.get(index).getAsJsonObject();
             if (entry.has("username") && entry.has("state")) {
@@ -91,6 +101,9 @@ public enum FriendImportFormat {
          List<String> names = new ArrayList<>();
          Path path = file.toPath();
          CompoundTag root = NbtIo.read(path);
+         if (root == null) {
+            return Collections.emptyList();
+         }
          Optional<ListTag> storedTags = root.getList("friends");
          Consumer<ListTag> visitor = tags -> {
             for (Tag tag : tags) {

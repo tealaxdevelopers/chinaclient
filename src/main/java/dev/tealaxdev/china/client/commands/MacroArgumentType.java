@@ -14,13 +14,12 @@ import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import java.util.Iterator;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
 import java.util.stream.Stream;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
 
 public class MacroArgumentType implements ArgumentType {
-   private static final String unknownMacroFormat = "Macro %s doesn't exists";
+   private static final String unknownMacroFormat = "Macro %s doesn't exist";
 
    @Override
    public Macro parse(StringReader reader) throws CommandSyntaxException {
@@ -50,7 +49,11 @@ public class MacroArgumentType implements ArgumentType {
    @Override
    public CompletableFuture listSuggestions(CommandContext unusedContext, SuggestionsBuilder suggestions) {
       MacroRegistry macroRegistry = ClientContext.macroRegistry;
-      Stream names = ((List)macroRegistry.getRegistry()).stream().map((Function<Macro, String>)NamedFeature::getName);
+      // Macro names are free-form (FancyStringArgument), so quote names with
+      // whitespace or the inserted suggestion would parse as several tokens.
+      Stream<String> names = ((List<Macro>)macroRegistry.getRegistry()).stream()
+         .map(NamedFeature::getName)
+         .map(Command::quoteArgument);
       return SharedSuggestionProvider.suggest(names, suggestions);
    }
 

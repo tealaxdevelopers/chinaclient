@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.InputPressEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
+import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.KeyUtils;
 import dev.tealaxdev.china.client.modules.Module;
@@ -99,6 +100,14 @@ public class InventoryTweaksModule extends Module {
          return targetBundleStack.is(targetBundleTag);
       }
       return false;
+   }
+
+   @EventHandler
+   private void onScreenChange(ScreenChangeEvent.AfterInit event) {
+      // Slot ids are relative to the open menu: without this reset, a slot
+      // quick-moved in one container stayed blocked in the next one until a
+      // different slot was hovered.
+      this.lastQuickMovedSlotId = -1;
    }
 
    @EventHandler

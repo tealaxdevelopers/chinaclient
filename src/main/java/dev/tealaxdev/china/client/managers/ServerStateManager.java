@@ -405,11 +405,12 @@ public final class ServerStateManager implements ClientAccess {
          for (Packet<?> subpacket : bundlePacket.subPackets()) {
             EventBus eventBus = ClientAccess.eventBus;
             PacketEvent.Receive subpacketEvent = new PacketEvent.Receive(subpacket);
+            // The post is synchronous and this manager listens to its own
+            // event, so onPacketReceive already runs handleReceivedPacket for
+            // the subpacket. Calling it again here would process every bundled
+            // packet twice; a SetTime twice in a row even fabricates a ~0 ms
+            // delta and a bogus 20 tps sample.
             eventBus.post(subpacketEvent);
-            // The bus only lets modules observe the subpacket; the bundle
-            // contents themselves are applied by vanilla. Keep the manager's
-            // own state in sync with what vanilla is about to apply.
-            this.handleReceivedPacket(subpacket);
          }
       }
 

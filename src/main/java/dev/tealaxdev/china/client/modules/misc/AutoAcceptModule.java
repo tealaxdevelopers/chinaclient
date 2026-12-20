@@ -35,11 +35,34 @@ public class AutoAcceptModule extends Module {
    private static boolean mentionsEntry(String text, Collection<SocialEntry> entries) {
       for (SocialEntry entry : entries) {
          String name = entry.name();
-         if (name != null && !name.isEmpty() && text.contains(name)) {
+         if (name != null && !name.isEmpty() && containsNameToken(text, name)) {
             return true;
          }
       }
       return false;
+   }
+
+   /**
+    * True when {@code name} appears in {@code text} as a whole name token. A plain
+    * substring check accepted a teleport request from "bobby" when the friend list
+    * only contained "bob".
+    */
+   private static boolean containsNameToken(String text, String name) {
+      int index = 0;
+      while ((index = text.indexOf(name, index)) >= 0) {
+         int end = index + name.length();
+         boolean startsToken = index == 0 || !isNameCharacter(text.charAt(index - 1));
+         boolean endsToken = end >= text.length() || !isNameCharacter(text.charAt(end));
+         if (startsToken && endsToken) {
+            return true;
+         }
+         index = end;
+      }
+      return false;
+   }
+
+   private static boolean isNameCharacter(char character) {
+      return Character.isLetterOrDigit(character) || character == '_';
    }
 
    @EventHandler(priority = 100)

@@ -149,6 +149,16 @@ public final class SourceFillModule extends Module {
       InteractionHand hand = slot.hand();
 
       ItemStack placementStack = slot.getStack();
+      boolean airPlaceFlag = this.airPlaceSetting.getValue();
+      // The result used to be ignored: a blocked placement still consumed the
+      // per-tick budget, claimed a sponge radius and drew a target box.
+      boolean placed = BlockInteractionUtils.placeBlockIgnoringCrystals(
+         position, supportDirection, airPlaceFlag, hand
+      );
+      if (!placed) {
+         return false;
+      }
+
       Item sponge = Items.SPONGE;
       if (placementStack.is(sponge)) {
          Map<BlockPos, Long> spongeExpiries = this.spongeExpiryByPosition;
@@ -156,10 +166,6 @@ public final class SourceFillModule extends Module {
          spongeExpiries.put(position, expiresAt);
       }
 
-      boolean airPlaceFlag = this.airPlaceSetting.getValue();
-      BlockInteractionUtils.placeBlockIgnoringCrystals(
-         position, supportDirection, airPlaceFlag, hand
-      );
       if (this.rotateSetting.getValue()) {
          Vec3 rotationCenter = position.getCenter();
          float[] rotations = RotationManager.getRotationsToFace(rotationCenter, supportDirection);

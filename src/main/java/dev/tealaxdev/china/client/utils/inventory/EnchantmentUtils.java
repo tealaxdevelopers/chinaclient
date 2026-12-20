@@ -123,7 +123,10 @@ public final class EnchantmentUtils implements ClientAccess {
 
    public static ResourceKey getKey(String name) {
       ResourceKey registryKey = Registries.ENCHANTMENT;
-      Identifier identifier = Identifier.withDefaultNamespace(name);
-      return ResourceKey.create(registryKey, identifier);
+      // withDefaultNamespace() does not parse a namespace (it validates the
+      // whole input as a path and throws on "namespace:path" or invalid
+      // characters); hand-edited config values may be fully qualified.
+      Identifier identifier = Identifier.tryParse(name == null ? "" : name);
+      return identifier == null ? null : ResourceKey.create(registryKey, identifier);
    }
 }

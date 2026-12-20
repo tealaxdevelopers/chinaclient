@@ -42,6 +42,11 @@ public final class AngleCommand extends Command {
             return 0;
          }
          float[] rotations = RotationManager.getRotationsToPosition(position);
+         // The value setting only drives the lock while Yaw and Custom are
+         // enabled (calculateYaw() otherwise snaps the current yaw), so a
+         // bare setValue() left "yawlock" silently doing nothing.
+         lock.yawSetting.setValue(true);
+         lock.customYawSetting.setValue(true);
          lock.yawValueSetting.setValue(rotations[0]);
          return 1;
       };

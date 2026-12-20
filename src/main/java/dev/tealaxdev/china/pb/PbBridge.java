@@ -3,13 +3,13 @@ package dev.tealaxdev.china.pb;
 import com.mojang.authlib.GameProfile;
 import dev.tealaxdev.china.client.CNClient;
 import io.netty.buffer.ByteBuf;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Function;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
@@ -41,8 +41,15 @@ import net.minecraft.network.protocol.configuration.ConfigurationProtocols;
  * connection that keeps the real server session alive.
  */
 public final class PbBridge {
-   private static final List<Packet<?>> CONFIGURATION_PACKETS = new CopyOnWriteArrayList<>();
+   // Guards CONFIGURATION_PACKETS: the bot connection captures on its netty
+   // thread while a proxy session replays the list from another one. A
+   // CopyOnWriteArrayList alone is not enough because its iterator keeps the
+   // array it was created with, so a clear() during iteration would still
+   // replay the previous server's packets.
+   private static final Object CONFIGURATION_LOCK = new Object();
+   private static final List<Packet<?>> CONFIGURATION_PACKETS = new ArrayList<>();
    private static volatile Connection configurationOwner;
+   private static volatile boolean configurationPhaseActive;
    private static final Set<Connection> PROXY_CONNECTIONS = ConcurrentHashMap.newKeySet();
    private static final Map<Packet<?>, Boolean> FORWARDED =
       Collections.synchronizedMap(new IdentityHashMap<>());
@@ -52,6 +59,12 @@ public final class PbBridge {
    private static volatile long lastPingLog;
    private static volatile ClientboundPlayerPositionPacket lastServerTeleport;
    private static volatile Connection lastServerTeleportConnection;
+   // Last teleport accept swallowed while a proxy session was playing. If that
+   // session dies before its client answers, the server keeps waiting and
+   // ignores every later movement packet, so it is re-sent once no session is
+   // left (a duplicate accept for an already answered id is ignored).
+   private static volatile int suppressedAcceptId = Integer.MIN_VALUE;
+   private static volatile Connection suppressedAcceptConnection;
 
    private PbBridge() {
    }
@@ -121,6 +134,11 @@ public final class PbBridge {
       if (connection == null || !connection.isConnected()) {
          return;
       }
+      if (session != null && !session.isOpen()) {
+         // The proxy client is gone; its last packets must not reach the live
+         // server session.
+         return;
+      }
       // size/clear/put must be atomic together: another proxy thread clearing
       // in between would drop a packet we just marked as forwarded.
       synchronized (FORWARDED) {
@@ -148,15 +166,29 @@ public final class PbBridge {
          }
       }
       if (connection.getPacketListener() instanceof ClientConfigurationPacketListener) {
-         // A fresh headless connection means a fresh configuration phase.
-         // Without this reset, packets captured for the previous session are
-         // replayed to bots that connect after a reconnect.
-         if (configurationOwner != connection) {
-            CONFIGURATION_PACKETS.clear();
-            configurationOwner = connection;
+         // Every configuration phase starts a fresh replay list: a new
+         // connection after a reconnect, and also the same connection
+         // re-entering configuration after a server-driven reconfigure.
+         // Appending to the previous phase's list would replay stale
+         // registry data to the next proxy client.
+         synchronized (CONFIGURATION_LOCK) {
+            if (configurationOwner != connection || !configurationPhaseActive) {
+               CONFIGURATION_PACKETS.clear();
+               configurationOwner = connection;
+               configurationPhaseActive = true;
+            }
+            CONFIGURATION_PACKETS.add(packet);
          }
-         CONFIGURATION_PACKETS.add(packet);
          return;
+      }
+      if (configurationPhaseActive && configurationOwner == connection) {
+         // Left configuration: the next configuration packet on this
+         // connection starts a new phase and must clear the list again.
+         synchronized (CONFIGURATION_LOCK) {
+            if (configurationOwner == connection) {
+               configurationPhaseActive = false;
+            }
+         }
       }
       ClientPacketListener target = target();
       if (target == null || target.getConnection() != connection) {
@@ -206,6 +238,30 @@ public final class PbBridge {
       return false;
    }
 
+   /**
+    * Called when a proxy session closed: if no session is left, re-sends the
+    * last teleport accept that was suppressed on behalf of a proxy client.
+    * Otherwise the server would keep waiting for it and ignore the bot's
+    * movement forever.
+    */
+   public static void onSessionClosed() {
+      if (hasPlayingSession()) {
+         return;
+      }
+      int id = suppressedAcceptId;
+      Connection connection = suppressedAcceptConnection;
+      suppressedAcceptId = Integer.MIN_VALUE;
+      suppressedAcceptConnection = null;
+      if (id == Integer.MIN_VALUE || connection == null) {
+         return;
+      }
+      if (connection != targetConnection() || !connection.isConnected()) {
+         return;
+      }
+      CNClient.LOGGER.info("PB re-sending suppressed teleport accept id={}", id);
+      connection.send(new net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket(id));
+   }
+
    public static Vec3 lastServerPosition() {
       ClientboundPlayerPositionPacket teleport = lastServerTeleport;
       if (teleport == null || lastServerTeleportConnection != targetConnection()) {
@@ -235,6 +291,7 @@ public final class PbBridge {
       if (consumeForwarded(packet)) {
          return false;
       }
+      boolean playing = hasPlayingSession();
       if (packet instanceof net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket accept) {
          ClientboundPlayerPositionPacket teleport = lastServerTeleport;
          if (teleport != null && teleport.id() == accept.getId()) {
@@ -243,8 +300,11 @@ public final class PbBridge {
             lastServerTeleport = null;
             lastServerTeleportConnection = null;
          }
+         if (playing) {
+            suppressedAcceptId = accept.getId();
+            suppressedAcceptConnection = connection;
+         }
       }
-      boolean playing = hasPlayingSession();
       if (packet instanceof ServerboundMovePlayerPacket) {
          return true;
       }
@@ -281,7 +341,11 @@ public final class PbBridge {
    }
 
    public static List<Packet<?>> configurationPackets() {
-      return CONFIGURATION_PACKETS;
+      // Snapshot: the caller replays the list while the bot connection may be
+      // capturing the next configuration phase.
+      synchronized (CONFIGURATION_LOCK) {
+         return List.copyOf(CONFIGURATION_PACKETS);
+      }
    }
 
    public static void enterPlay(PbSession session) {
@@ -290,12 +354,15 @@ public final class PbBridge {
          session.disconnect(Component.literal("PingBypass: no server connection"));
          return;
       }
+      // Buffer live packets before installing the protocols: anything arriving
+      // between the client's configuration finish and this point would
+      // otherwise be dropped instead of replayed after the synthetic join.
+      session.beginJoin();
       Function<ByteBuf, RegistryFriendlyByteBuf> decorator = RegistryFriendlyByteBuf.decorator(registries);
       var inbound = GameProtocols.SERVERBOUND_TEMPLATE.bind(decorator, () -> true);
       var outbound = GameProtocols.CLIENTBOUND_TEMPLATE.bind(decorator);
       session.connection().setupInboundProtocol(inbound, PbPlayHandler.create(session));
       session.connection().setupOutboundProtocol(outbound);
-      session.beginJoin();
       Minecraft.getInstance().execute(() -> {
          try {
             PbJoinWorld.join(session);

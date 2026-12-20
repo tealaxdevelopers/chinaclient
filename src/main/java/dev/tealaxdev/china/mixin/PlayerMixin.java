@@ -117,7 +117,10 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
 
    @Inject(method = "isStayingOnGroundSurface", at = @At("HEAD"), cancellable = true)
    private void onIsStayingOnGroundSurface(CallbackInfoReturnable<Boolean> callback) {
-      if (ClientAccess.mc().player != null) {
+      // Entity.move() runs this for every player entity. Without the local
+      // player guard a SafeWalk/Scaffold cancellation would also rewrite the
+      // client-side edge simulation of other players and desync them.
+      if (ClientAccess.isLocalPlayer(this)) {
          PlayerIsStayingOnGroundSurfaceEvent event = new PlayerIsStayingOnGroundSurfaceEvent();
          ClientAccess.eventBus
             .post(event);

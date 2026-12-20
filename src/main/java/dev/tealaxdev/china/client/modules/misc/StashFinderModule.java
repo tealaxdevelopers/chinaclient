@@ -25,6 +25,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
@@ -72,8 +73,9 @@ public class StashFinderModule extends Module {
    private final Setting<Integer> minimumSetting;
    private final ElapsedTimer soundTimer;
 
-   private boolean isNaturalStorage(BlockPos position) {
-      ChunkAccess chunkSnapshot = ClientAccess.mc().level.getChunk(position);
+   private boolean isNaturalStorage(ChunkAccess chunk, BlockPos position) {
+      // Event chunk: ordering-independent and always the chunk being scanned.
+      ChunkAccess chunkSnapshot = chunk;
       Setting<Boolean> fortressOption = this.fortressSetting;
       boolean fortressSnapshot = fortressOption.getValue();
       Setting<Boolean> bastionOption = this.bastionSetting;
@@ -115,6 +117,7 @@ public class StashFinderModule extends Module {
       LevelChunk chunk = event.getChunk();
       ChunkPos chunkPosition = chunk.getPos();
       int chestCount = 0;
+      boolean chestAlertAttempted = false;
       Iterator blockEntities = chunk.getBlockEntities().values().iterator();
 
       while (blockEntities.hasNext()) {
@@ -123,7 +126,7 @@ public class StashFinderModule extends Module {
          Boolean ignoreNatural = ignoreNaturalOption.getValue();
          if (ignoreNatural) {
             BlockPos naturalPositionSnapshot = blockEntity.getBlockPos();
-            if (this.isNaturalStorage(naturalPositionSnapshot)) {
+            if (this.isNaturalStorage(chunk, naturalPositionSnapshot)) {
                continue;
             }
          }
@@ -135,14 +138,16 @@ public class StashFinderModule extends Module {
             if (!chestTrackerSnapshot.hasKnownPlacement(chestPositionSnapshot)) {
                chestCount++;
             }
-         }
 
-         Setting<Boolean> chestsOption = this.chestsSetting;
-         Boolean findChests = chestsOption.getValue();
-         if (findChests) {
+            // Eşik kontrolü yalnız sandık dallarında ve chunk başına bir kez:
+            // eskiden her block entity'de çalışıyor, stash zaten kayıtlıysa
+            // shulker dalını atlıyordu.
+            Setting<Boolean> chestsOption = this.chestsSetting;
             Setting<Integer> chestCountOption = this.chestCountSetting;
-            Integer requiredChestCount = chestCountOption.getValue();
-            if (chestCount >= requiredChestCount) {
+            if (chestsOption.getValue()
+               && !chestAlertAttempted
+               && chestCount >= chestCountOption.getValue()) {
+               chestAlertAttempted = true;
 
                String chestDescription = (chestCount) + " chests";
 
@@ -151,7 +156,6 @@ public class StashFinderModule extends Module {
                if (this.registerStash(chestStash, chestDescription)) {
                   break;
                }
-               continue;
             }
          }
 
@@ -176,39 +180,39 @@ public class StashFinderModule extends Module {
          }
       }
 
-      Setting<Boolean> stackedCartsOption = this.stackedCartsSetting;
-      Boolean findStackedCarts = stackedCartsOption.getValue();
-      if (findStackedCarts) {
+      // ChestEntities taraması StackedCarts'tan bağımsızdır: eskiden görev
+      // yalnız StackedCarts açıkken planlanıyordu ve ChestEntities tek başına
+      // açıldığında hiç çalışmıyordu.
+      if (this.stackedCartsSetting.getValue() || this.chestEntitiesSetting.getValue()) {
          TaskScheduler deferredExecutor = ClientContext.taskScheduler;
          Runnable scanEntities = () -> {
             if (this.isWorldUnavailable()) {
                return;
             }
-            int stackedMinecartCount = this.countStackedMinecarts(chunkPosition);
-            Setting<Integer> minimumOption = this.minimumSetting;
-            Integer requiredMinecarts = minimumOption.getValue();
-            if (stackedMinecartCount >= requiredMinecarts) {
+            if (this.stackedCartsSetting.getValue()) {
+               int stackedMinecartCount = this.countStackedMinecarts(chunkPosition);
+               Setting<Integer> minimumOption = this.minimumSetting;
+               Integer requiredMinecarts = minimumOption.getValue();
+               if (stackedMinecartCount >= requiredMinecarts) {
 
-               String minecartTimestamp = this.appendTimestamp(("Stacked minecarts"));
-               StashEntry minecartStash = this.createStash(
-                  minecartTimestamp, chunkPosition
-               );
-
-               this.registerStash(minecartStash, ("Stacked minecarts"));
-            }
-
-            Setting<Boolean> chestEntitiesOption = this.chestEntitiesSetting;
-            Boolean findChestEntities = chestEntitiesOption.getValue();
-            if (findChestEntities) {
-               if (this.hasChestEntity(chunkPosition)) {
-
-                  String entityTimestamp = this.appendTimestamp(("Entity with chest"));
-                  StashEntry entityStash = this.createStash(
-                     entityTimestamp, chunkPosition
+                  String minecartTimestamp = this.appendTimestamp(("Stacked minecarts"));
+                  StashEntry minecartStash = this.createStash(
+                     minecartTimestamp, chunkPosition
                   );
 
-                  this.registerStash(entityStash, ("Entity with chest"));
+                  this.registerStash(minecartStash, ("Stacked minecarts"));
                }
+            }
+
+            if (this.chestEntitiesSetting.getValue()
+               && this.hasChestEntity(chunkPosition)) {
+
+               String entityTimestamp = this.appendTimestamp(("Entity with chest"));
+               StashEntry entityStash = this.createStash(
+                  entityTimestamp, chunkPosition
+               );
+
+               this.registerStash(entityStash, ("Entity with chest"));
             }
          };
 
@@ -344,29 +348,37 @@ public class StashFinderModule extends Module {
    }
 
    private int countStackedMinecarts(ChunkPos chunk) {
-      int overlappingCount = 0;
-      ArrayList<MinecartChest> seenMinecarts = new ArrayList<>();
+      // En büyük kesişen yığının boyutu döner. Eskiden her kesişen cart için
+      // sayaç bir artırılıyordu; N cart'lık yığın N-1 verdiğinden Minimum=2
+      // varsayılanı ancak 3 cart'ta tetikleniyordu.
       ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         return 0;
+      }
+      List<AABB> clusterBounds = new ArrayList<>();
+      List<Integer> clusterCounts = new ArrayList<>();
+      int largestCluster = 0;
       Iterator entities = level.entitiesForRendering().iterator();
 
       while (entities.hasNext()) {
          Entity entity = (Entity)entities.next();
-         if (entity instanceof MinecartChest minecart && minecart.chunkPosition().equals(chunk)) {
-            Iterator<MinecartChest> previousMinecarts = seenMinecarts.iterator();
-            while (previousMinecarts.hasNext()) {
-               MinecartChest previousMinecart = previousMinecarts.next();
-               AABB boundsSnapshot = minecart.getBoundingBox();
-               AABB previousBounds = previousMinecart.getBoundingBox();
-               if (boundsSnapshot.intersects(previousBounds)) {
-                  overlappingCount++;
-                  break;
-               }
-            }
-            seenMinecarts.add(minecart);
+         if (!(entity instanceof MinecartChest minecart) || !minecart.chunkPosition().equals(chunk)) {
+            continue;
          }
+         AABB bounds = minecart.getBoundingBox();
+         int mergedCount = 1;
+         for (int clusterIndex = clusterBounds.size() - 1; clusterIndex >= 0; clusterIndex--) {
+            if (bounds.intersects(clusterBounds.get(clusterIndex))) {
+               mergedCount += clusterCounts.remove(clusterIndex);
+               clusterBounds.remove(clusterIndex);
+            }
+         }
+         clusterBounds.add(bounds);
+         clusterCounts.add(mergedCount);
+         largestCluster = Math.max(largestCluster, mergedCount);
       }
 
-      return overlappingCount;
+      return largestCluster;
    }
 
    public StashFinderModule() {

@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.modules.player;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 
@@ -14,7 +15,11 @@ import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity.AnimationSta
 import net.minecraft.world.phys.Vec3;
 
 public class ShulkerCleanupController extends ChestStealerController {
+   private static final long BREAK_TIMEOUT_MILLIS = 5000L;
+   private final ElapsedTimer breakTimer = new ElapsedTimer();
    private boolean wasShulkerScreenOpen;
+   private BlockPos breakingPosition;
+   private Direction breakingDirection;
 
    public ShulkerCleanupController(ChestStealerModule module) {
       super(module);
@@ -53,16 +58,52 @@ public class ShulkerCleanupController extends ChestStealerController {
             Direction fallbackDirection = Direction.UP;
             Direction direction = (Direction)BlockInteractionUtils.getStrictDirectionsOrFallback(position, fallbackDirection).getFirst();
             MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
-            gameMode.startDestroyBlock(position, direction);
+            if (gameMode != null) {
+               gameMode.startDestroyBlock(position, direction);
+               this.breakingPosition = position;
+               this.breakingDirection = direction;
+               this.breakTimer.reset();
+            }
          }
       }
 
       this.wasShulkerScreenOpen = shulkerScreenOpen;
+      this.continueBreaking();
+   }
+
+   /**
+    * startDestroyBlock only starts the break. Without continued attack input
+    * (which a module-driven break never has) the shulker never broke outside
+    * creative, so keep calling continueDestroyBlock until the block is gone
+    * or the break times out.
+    */
+   private void continueBreaking() {
+      BlockPos position = this.breakingPosition;
+      if (position == null) {
+         return;
+      }
+      MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      if (gameMode == null || ClientAccess.mc().player == null || ClientAccess.mc().level == null) {
+         this.breakingPosition = null;
+         this.breakingDirection = null;
+         return;
+      }
+      if (!ClientAccess.mc().level.getBlockState(position).isAir()) {
+         if (!this.breakTimer.hasElapsed(BREAK_TIMEOUT_MILLIS)) {
+            gameMode.continueDestroyBlock(position, this.breakingDirection);
+            return;
+         }
+         gameMode.stopDestroyBlock();
+      }
+      this.breakingPosition = null;
+      this.breakingDirection = null;
    }
 
    /** Clears the screen-edge state so re-enable cannot break a nearby shulker. */
    public void reset() {
       this.wasShulkerScreenOpen = false;
+      this.breakingPosition = null;
+      this.breakingDirection = null;
    }
 
 }

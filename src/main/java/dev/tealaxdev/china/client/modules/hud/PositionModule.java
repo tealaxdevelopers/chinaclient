@@ -80,6 +80,11 @@ public class PositionModule extends HudWidgetModule {
             PositionMoveRotation positionChange = packet.change();
             Vec3 packetPosition = positionChange.position();
             LocalPlayer player = ClientAccess.mc().player;
+            // Receive events run on the Netty thread: the player can still be
+            // null here while a world is being (re)loaded.
+            if (player == null) {
+               return;
+            }
             Vec3 playerPosition = player.position();
             double distanceSquared = packetPosition.distanceToSqr(playerPosition);
 

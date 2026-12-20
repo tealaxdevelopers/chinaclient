@@ -59,7 +59,9 @@ public class AmbienceModule extends Module {
    public final Setting<Float> strengthSetting;
    private RenderTarget depthRenderTarget;
    private AmbienceModule.BrightnessChoice previousBrightness;
-   private double savedGamma;
+   // Safe default: a disable that runs before the first capture must never
+   // restore 0.0 (a pitch-black world) over the player's real gamma.
+   private double savedGamma = 0.5D;
    private boolean weatherOverrideSuppressed;
    private float weatherOpacityMultiplier = 1.0F;
    private ServerTimeSnapshot serverTimeSnapshot;
@@ -183,7 +185,14 @@ public class AmbienceModule extends Module {
    }
 
    public void applyGammaOverride() {
+      // This runs from the per-frame render hook for the whole session, so the
+      // module toggle must be part of the gate. Without it the default GAMMA
+      // strategy forced the fullbright value on even with Ambience disabled;
+      // on 26.1.2 the lightmap shader uses the gamma value as an unbounded mix
+      // factor, so the stale out-of-range value saturated the entire world to
+      // white (HUD unaffected, it never samples the lightmap).
       if (this.isWorldUnavailable()
+         || !this.isToggled()
          || !this.usesGammaOverride()) {
          return;
       }

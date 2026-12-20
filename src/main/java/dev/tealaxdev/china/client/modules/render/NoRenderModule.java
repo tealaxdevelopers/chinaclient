@@ -128,6 +128,8 @@ public class NoRenderModule extends Module {
    private boolean worldRenderPassActive;
    private float lastEntityAlpha;
    private BlockPos pendingCrystalFirePosition;
+   private final dev.tealaxdev.china.client.utils.ElapsedTimer pendingCrystalFireTimer =
+      new dev.tealaxdev.china.client.utils.ElapsedTimer();
 
    static {
       var typesByBlock = new Object2ObjectOpenHashMap<Block, BlockEntityType<?>>();
@@ -468,6 +470,9 @@ public class NoRenderModule extends Module {
       }
       if (!(this.fireSetting.getValue())) return;
       if (WorldUtils.getDimension() != DimensionType.THE_END) return;
+      if (this.pendingCrystalFirePosition != null && this.pendingCrystalFireTimer.hasElapsed(1500L)) {
+         this.pendingCrystalFirePosition = null;
+      }
       if (event.getPacket() instanceof ClientboundBlockUpdatePacket update && this.pendingCrystalFirePosition != null) {
          if (!update.getPos().equals(this.pendingCrystalFirePosition)) return;
          BlockState state = update.getBlockState();
@@ -482,6 +487,9 @@ public class NoRenderModule extends Module {
             double y = spawn.getY();
             double z = spawn.getZ();
             this.pendingCrystalFirePosition = BlockPos.containing(x, y, z);
+            // Expire the match target: a crystal whose fire never arrives must
+            // not cancel an unrelated fire update at the same position later.
+            this.pendingCrystalFireTimer.reset();
          }
       }
    }

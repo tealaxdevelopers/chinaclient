@@ -149,7 +149,12 @@ public final class AuraAttackReadiness implements ClientAccess {
       AABB descendingBounds = collisionBounds;
       if (!descendingLevel.noBlockCollision(descendingPlayer, descendingBounds)
          && verticalMovement < 0.0F) {
-         return true;
+         // Falling with a block inside the last movement: this is the last
+         // tick where the server may still see us airborne with fall
+         // distance, i.e. the last window for a critical hit. Waiting for the
+         // landing throws that crit away, so only wait while there is no
+         // fall distance to crit with yet.
+         return PlayerStateUtils.getTrackedFallDistance() <= 0.0F;
       }
 
       CollisionGetter ascendingLevel = ClientAccess.mc().level;

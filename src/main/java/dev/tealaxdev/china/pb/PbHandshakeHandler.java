@@ -18,7 +18,9 @@ public final class PbHandshakeHandler implements ServerHandshakePacketListener {
    @Override
    public void handleIntention(ClientIntentionPacket packet) {
       this.session.setProtocolVersion(packet.protocolVersion());
-      if (packet.intention() == ClientIntent.LOGIN) {
+      // TRANSFER opens a login phase too; the proxy is offline and ignores the
+      // transfer cookie, so it is handled exactly like LOGIN.
+      if (packet.intention() == ClientIntent.LOGIN || packet.intention() == ClientIntent.TRANSFER) {
          this.session.connection().setupInboundProtocol(
             LoginProtocols.SERVERBOUND,
             new PbLoginHandler(this.session)

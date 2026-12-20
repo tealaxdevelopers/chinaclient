@@ -671,12 +671,13 @@ public class AnchorAuraModule extends Module {
       // worker running, so overlapping scans must not share one MutableBlockPos.
       MutableBlockPos scanPosition = new MutableBlockPos();
       AnchorPlacementResult bestPlacement = null;
-      for (double offsetX = -Math.floor((this.rangeSetting.getValue()).floatValue());
-         offsetX < Math.ceil((this.rangeSetting.getValue()).floatValue()); offsetX += 1.0D) {
-         for (double offsetY = -Math.floor((this.rangeSetting.getValue()).floatValue());
-            offsetY < Math.ceil((this.rangeSetting.getValue()).floatValue()); offsetY += 1.0D) {
-            for (double offsetZ = -Math.floor((this.rangeSetting.getValue()).floatValue());
-               offsetZ < Math.ceil((this.rangeSetting.getValue()).floatValue()); offsetZ += 1.0D) {
+      // Symmetric inclusive bounds: the positive boundary is reachable when the
+      // eye sits near the far edge of its own block, so an exclusive upper bound
+      // skipped valid anchor positions on the +X/+Y/+Z side only.
+      double scanExtent = Math.ceil((this.rangeSetting.getValue()).floatValue());
+      for (double offsetX = -scanExtent; offsetX <= scanExtent; offsetX += 1.0D) {
+         for (double offsetY = -scanExtent; offsetY <= scanExtent; offsetY += 1.0D) {
+            for (double offsetZ = -scanExtent; offsetZ <= scanExtent; offsetZ += 1.0D) {
                MutableBlockPos scanPositionSnapshot = scanPosition;
 
                double scanXSnapshot = snapshot.playerX() + offsetX;

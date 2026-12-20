@@ -13,6 +13,12 @@ public record PbPayload(PbPayload.Kind kind, String value) implements CustomPack
    public static final StreamCodec<FriendlyByteBuf, PbPayload> CODEC =
       CustomPacketPayload.codec(PbPayload::write, PbPayload::new);
 
+   public PbPayload {
+      // The codec writes the value unconditionally; a null from a caller must
+      // not turn into an NPE on the netty thread.
+      value = value == null ? "" : value;
+   }
+
    public PbPayload(Kind kind) {
       this(kind, "");
    }

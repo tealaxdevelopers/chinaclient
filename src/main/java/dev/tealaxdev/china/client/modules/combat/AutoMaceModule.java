@@ -580,6 +580,10 @@ public final class AutoMaceModule extends Module {
       this.strikePlanner.reset();
       this.elytraSwapPending = false;
       this.elytraSwapTimer.clear();
+      // The chest swap bookkeeping refers to the old world's inventory menu;
+      // restoring it after reconnecting would click a repurposed slot.
+      this.savedChestplateSlot = -1;
+      this.pendingChestSwapSlot = -1;
 
       this.targetRenderer.reset();
    }
@@ -693,7 +697,10 @@ public final class AutoMaceModule extends Module {
 
    private float getStrikeRange() {
       Object auraRangeValue = aura.rangeSetting.getValue();
-      boolean visibleTarget = !Objects.equals(auraRangeValue, aura.wallRangeSetting.getValue())
+      // Pick the wall range whenever the target is not actually visible. The
+      // two ranges being equal makes the choice irrelevant, so skip the
+      // raycast in that case instead of forcing the visible range.
+      boolean visibleTarget = Objects.equals(auraRangeValue, aura.wallRangeSetting.getValue())
          || RaycastUtils.hasVisibleEntitySample(this.target);
       return aura.getEffectiveRange(visibleTarget ? aura.rangeSetting : aura.wallRangeSetting);
    }

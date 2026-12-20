@@ -34,7 +34,7 @@ public class PlaytimeCommand extends TwoB2tApiCommand {
             BiConsumer<JsonObject, Throwable> completion = (playtimeData, requestFailure) -> {
                   Object errorDetail = null;
                   if (requestFailure != null) {
-                     errorDetail = requestFailure.getMessage();
+                     errorDetail = describeFailure(requestFailure);
                   } else {
                      try {
 
@@ -62,15 +62,12 @@ public class PlaytimeCommand extends TwoB2tApiCommand {
 
                         errorDetail = "Response data doesn't have a required field: playtimeSeconds.";
                      } catch (Exception responseFailure) {
-                        errorDetail = responseFailure.getMessage();
+                        errorDetail = describeFailure(responseFailure);
                      }
                   }
 
                   if (errorDetail != null) {
-                     ChatFormatting errorColor = ChatFormatting.RED;
-                     String errorColorText = String.valueOf(errorColor);
-                     String errorText = errorColorText + errorDetail;
-                     Component errorMessage = Component.nullToEmpty(errorText);
+                     Component errorMessage = Component.literal(String.valueOf(errorDetail)).withStyle(ChatFormatting.RED);
                      MessageSignature errorSignature = ChatUtils.objectSignature(this);
                      ChatUtils.MessagePriority errorPriority = ChatUtils.MessagePriority.MID;
                      ChatUtils.printChat(errorMessage, errorSignature, errorPriority);

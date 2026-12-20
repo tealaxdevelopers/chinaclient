@@ -80,13 +80,19 @@ public class InventorySorterModule extends Module {
          ItemStack sourceStack = InventorySortStrategy.getInventoryStack(sourceSlot);
          int targetSlot = targetSlots[pairIndex];
          ItemStack targetStack = InventorySortStrategy.getInventoryStack(targetSlot);
-         if ((sourceSlots[pairIndex]) != targetSlots[pairIndex] && !ItemStack.isSameItem(sourceStack, targetStack)) {
+         // isSameItem only compared the item id: two stacks of the same item
+         // but different components (potion contents, damage) never swapped,
+         // which defeated the Kit potion ordering and the damage/count
+         // tie-breakers of the Type/Name comparators. Identical components
+         // still skip, so a pickup swap never merges two stacks.
+         if ((sourceSlots[pairIndex]) != targetSlots[pairIndex] && !ItemStack.isSameItemSameComponents(sourceStack, targetStack)) {
             int targetInventorySlot = targetSlots[pairIndex];
             int targetMenuSlot = InventoryUtils.toMenuSlot(targetInventorySlot);
             int sourceInventorySlot = (sourceSlots[pairIndex]);
             int sourceMenuSlot = InventoryUtils.toMenuSlot(sourceInventorySlot);
-            executeSlotSwap(targetMenuSlot, sourceMenuSlot);
-            attemptedSwaps++;
+            if (executeSlotSwap(targetMenuSlot, sourceMenuSlot)) {
+               attemptedSwaps++;
+            }
          }
 
          Integer frequency = this.frequencySetting.getValue();
@@ -102,10 +108,10 @@ public class InventorySorterModule extends Module {
       }
    }
 
-   private void executeSlotSwap(int firstSlot, int secondSlot) {
+   private boolean executeSlotSwap(int firstSlot, int secondSlot) {
       InventoryStateManager initialManager = ClientContext.inventoryStateManager;
       if (InventoryStateManager.wouldReachClickLimit(initialManager, (byte)1)) {
-         return;
+         return false;
       }
       this.sortTimer.reset();
 
@@ -113,7 +119,7 @@ public class InventorySorterModule extends Module {
          if (secondSlot >= (36)) {
             int hotbarButton = secondSlot - (36);
             InventoryUtils.swapWithHotbarSlot(firstSlot, hotbarButton);
-            return;
+            return true;
          }
       }
 
@@ -128,9 +134,12 @@ public class InventorySorterModule extends Module {
             InventoryStateManager fallbackManager = ClientContext.inventoryStateManager;
             if (!InventoryStateManager.wouldReachClickLimit(fallbackManager, 3)) {
                InventoryUtils.swapSlotsWithPickup(firstSlot, secondSlot);
+            } else {
+               return false;
             }
          }
       }
+      return true;
    }
 
    private boolean shouldSkipSorting() {

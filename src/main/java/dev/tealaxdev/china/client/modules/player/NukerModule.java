@@ -326,8 +326,12 @@ public class NukerModule extends Module {
       this.blocksMinedThisTick++;
       if (speedMineModule.isToggled()) {
          SpeedMineModule.automatedMiningStart = true;
-         ClientAccess.mc().gameMode.startDestroyBlock(blockPos, miningDirection);
-         SpeedMineModule.automatedMiningStart = false;
+         try {
+            ClientAccess.mc().gameMode.startDestroyBlock(blockPos, miningDirection);
+         } finally {
+            // A throw inside the break must not leave the hook disabled.
+            SpeedMineModule.automatedMiningStart = false;
+         }
          this.lastMinedPos = blockPos;
 
          return;

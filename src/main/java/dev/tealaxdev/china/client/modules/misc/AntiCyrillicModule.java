@@ -40,7 +40,7 @@ public class AntiCyrillicModule extends Module {
     private void onCommandPacket(PacketEvent.Send event) {
         if (event.getPacket() instanceof ServerboundChatCommandPacket packet
                 && modeSetting.getValue() != ModeChoice.CHAT) {
-            ((ServerboundChatCommandPacketAccessor) (Object) packet).setCommand(normalizeMessage(packet.command()));
+            ((ServerboundChatCommandPacketAccessor) (Object) packet).setCommand(normalizeCommand(packet.command()));
         }
     }
 
@@ -50,6 +50,29 @@ public class AntiCyrillicModule extends Module {
             String message = event.getMessage();
             event.setMessage(normalizeMessage(message));
         }
+    }
+
+    private String normalizeCommand(String command) {
+        // Command packets carry no leading slash, so normalizeMessage() treated the
+        // command name as an argument and transliterated it too. Keep the command
+        // name intact and only rewrite the arguments.
+        int separator = command.indexOf(' ');
+        String normalized = separator < 0
+                ? command
+                : command.substring(0, separator + 1) + transliterate(command.substring(separator + 1));
+        return limitLength(normalized);
+    }
+
+    private static String limitLength(String message) {
+        if (message.length() <= MESSAGE_LENGTH_LIMIT) {
+            return message;
+        }
+        int end = MESSAGE_LENGTH_LIMIT;
+        // Never cut between the two halves of a surrogate pair (emoji etc.).
+        if (Character.isHighSurrogate(message.charAt(end - 1))) {
+            end--;
+        }
+        return message.substring(0, end);
     }
 
     private String normalizeMessage(String message) {
@@ -70,7 +93,7 @@ public class AntiCyrillicModule extends Module {
                 normalized = command.toString();
             }
         }
-        return normalized.length() > MESSAGE_LENGTH_LIMIT ? normalized.substring(0, MESSAGE_LENGTH_LIMIT) : normalized;
+        return limitLength(normalized);
     }
 
     private String transliterate(String message) {

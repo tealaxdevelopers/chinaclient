@@ -186,10 +186,24 @@ public final class MapDataCache implements ClientAccess {
       if (stack.getItem() == Items.FILLED_MAP && stack.has(DataComponents.CUSTOM_NAME)) {
          String name = stack.getHoverName().getString();
          MapId mapId = (MapId)stack.getOrDefault(DataComponents.MAP_ID, MISSING_MAP_ID);
-         this.mapDataByName.compute(name, (ignoredName, previousData) -> {
+         // load() rejects a cache file with more than MAX_MAP_ENTRIES entries
+         // wholesale, so the in-memory map must never grow past that limit:
+         // one extra entry would make the next load discard every stored map.
+         synchronized (this.mapDataByName) {
+            if (!this.mapDataByName.containsKey(name) && this.mapDataByName.size() >= MAX_MAP_ENTRIES) {
+               return;
+            }
             ClientLevel level = ClientAccess.mc().level;
-            return level == null ? previousData : MapItem.getSavedData(mapId, level);
-         });
+            if (level == null) {
+               return;
+            }
+            MapItemSavedData data = MapItem.getSavedData(mapId, level);
+            if (data == null) {
+               this.mapDataByName.remove(name);
+            } else {
+               this.mapDataByName.put(name, data);
+            }
+         }
       }
    }
 

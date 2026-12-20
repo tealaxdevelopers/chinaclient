@@ -13,8 +13,8 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.suggestion.Suggestion;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.tree.CommandNode;
-import java.util.HashSet;
 import java.util.List;
+import java.util.TreeSet;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.chat.Component;
@@ -38,6 +38,10 @@ public final class PluginsCommand extends Command {
    @Override
    public void exec(LiteralArgumentBuilder root) {
       com.mojang.brigadier.Command<Object> fetchAction = context -> {
+         // Arm the listener before sending: the response is handled on the
+         // Netty thread and could otherwise arrive while queryPending is false.
+         this.stopwatch.reset();
+         this.queryPending = true;
          PacketSender.send(new ServerboundCommandSuggestionPacket(0, "/"));
 
          MutableComponent fetchingMessage = Component.literal("Fetching plugins...");
@@ -45,15 +49,13 @@ public final class PluginsCommand extends Command {
          ChatUtils.printChat(
             fetchingMessage, ChatUtils.createSignature(-3)
          );
-         this.stopwatch.reset();
-         this.queryPending = true;
          return 1;
       };
       root.executes(fetchAction);
    }
 
    private Component formatPlugins(Iterable<String> commandNames) {
-      HashSet<String> namespaces = new HashSet<>();
+      TreeSet<String> namespaces = new TreeSet<>();
       for (String commandName : commandNames) {
          String[] parts = commandName.split(":");
          if (parts.length > 1 && !parts[0].isEmpty()) {
@@ -100,7 +102,7 @@ public final class PluginsCommand extends Command {
       ClientPacketListener connection = ClientAccess.mc().player == null
          ? null
          : ClientAccess.mc().player.connection;
-      List<String> commandNames = connection == null
+      List<String> commandNames = connection == null || connection.getCommands() == null
          ? List.of()
          : connection.getCommands().getRoot().getChildren().stream()
             .map(CommandNode::getName)

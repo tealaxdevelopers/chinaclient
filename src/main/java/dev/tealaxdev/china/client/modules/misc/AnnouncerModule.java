@@ -87,6 +87,7 @@ public class AnnouncerModule extends Module {
    public void onEnable() {
       this.foodConsumed = 0;
       this.blocksBroken = 0;
+      this.distanceTravelled = 0.0;
       this.announcementTimer.reset();
    }
 

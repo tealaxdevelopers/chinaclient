@@ -12,6 +12,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
+import java.util.Locale;
 
 public class DirectionModule extends HudWidgetModule {
    private final Setting<Boolean> preciseSetting;
@@ -26,8 +27,9 @@ public class DirectionModule extends HudWidgetModule {
       Setting<Boolean> preciseOption = this.preciseSetting;
       Boolean precise = preciseOption.getValue();
       if (precise) {
-
-         return "%.1f, %.1f".formatted(wrappedYaw, pitch);
+         // Locale.ROOT: with a comma decimal separator (tr_TR) the two values
+         // became indistinguishable ("123,4, 56,7").
+         return String.format(Locale.ROOT, "%.1f, %.1f", wrappedYaw, pitch);
       } else {
          int integerYaw = (int)wrappedYaw;
          return String.valueOf(integerYaw);

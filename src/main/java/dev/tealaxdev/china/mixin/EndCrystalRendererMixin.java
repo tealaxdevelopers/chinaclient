@@ -98,6 +98,10 @@ public class EndCrystalRendererMixin {
                   .getValue())
                .isEnabled()
             && ((EndCrystalState)renderedCrystal).isClientAttacked()) {
+            // Drop the crystal reference before skipping the render so it (and
+            // through it the whole ClientLevel) is not kept reachable when the
+            // render is cancelled.
+            renderedCrystal = null;
             callback.cancel();
          }
       }
@@ -319,6 +323,10 @@ public class EndCrystalRendererMixin {
                   .getValue())
                .isEnabled()
             && ((EndCrystalState)renderedCrystal).isClientAttacked()) {
+            // Drop the crystal reference before skipping the render so it (and
+            // through it the whole ClientLevel) is not kept reachable when the
+            // submit is cancelled.
+            renderedCrystal = null;
             callback.cancel();
          }
       }
@@ -377,10 +385,9 @@ public class EndCrystalRendererMixin {
 //#endif
                   .getValue())
                .isEnabled()
-//#if MC_1_21_11
-//#else
+            // getY is also called from EnderDragonRenderer for crystal beams,
+            // where no crystal was bound to a render state yet.
             && renderedCrystal != null
-//#endif
             && ((EndCrystalState)renderedCrystal).isClientAttacked()) {
             floatFactor *= ((EndCrystalState)renderedCrystal).getSpawnTime() % 2L
                   == 0L

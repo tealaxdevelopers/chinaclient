@@ -75,9 +75,6 @@ public final class PanicCommand extends Command {
          }
          return false;
       });
-      Gui remainingChatGui = ClientAccess.mc().gui;
-      ChatComponent remainingChat = remainingChatGui.getChat();
-      remainingChat.getRecentChat().removeIf((Predicate<String>)message -> message.startsWith(previousPrefix));
    }
 
    @Override

@@ -20,7 +20,7 @@ public final class TradeDefinition implements NamedEntry {
    @SerializedName("maxPrice")
    private final int maxPrice;
    @SerializedName("enchants")
-   private final List enchants;
+   private final List<TradeEnchantmentEntry> enchants;
 
    public TradeDefinition(
       String name,
@@ -53,7 +53,9 @@ public final class TradeDefinition implements NamedEntry {
    }
 
    public List getEnchants() {
-      return this.enchants;
+      // Gson leaves the field null when a hand-edited/legacy entry has no
+      // "enchants" key; callers iterate it unconditionally.
+      return this.enchants == null ? List.of() : this.enchants;
    }
 
    @Override
@@ -77,7 +79,7 @@ public final class TradeDefinition implements NamedEntry {
                return false;
             }
 
-            Iterator enchantmentsIterator = this.enchants.iterator();
+            Iterator enchantmentsIterator = this.getEnchants().iterator();
 
             while (enchantmentsIterator.hasNext()) {
                TradeEnchantmentEntry enchantment = (TradeEnchantmentEntry)enchantmentsIterator.next();
@@ -156,7 +158,7 @@ public final class TradeDefinition implements NamedEntry {
 
    @SerializedName("enchants")
    public List enchants() {
-      return this.enchants;
+      return this.getEnchants();
    }
 
 }

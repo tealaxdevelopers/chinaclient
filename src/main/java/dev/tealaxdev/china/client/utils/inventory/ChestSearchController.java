@@ -175,7 +175,9 @@ public class ChestSearchController {
    private static boolean matchesEnchantment(BiPredicate<String, String> predicate, String query, Entry<Holder<Enchantment>> entry) {
       if (entry == null) return false;
       MutableComponent name = (MutableComponent)Enchantment.getFullname(entry.getKey(), entry.getIntValue());
-      String searchableName = name.toString().toLowerCase(Locale.ROOT).replaceAll("enchantment", "");
+      // toString() is the debug form ("translatable{key=...}[style=...]"); the
+      // localized display name is what the user searches for.
+      String searchableName = name.getString().toLowerCase(Locale.ROOT).replaceAll("enchantment", "");
       return predicate.test(searchableName, query);
    }
 

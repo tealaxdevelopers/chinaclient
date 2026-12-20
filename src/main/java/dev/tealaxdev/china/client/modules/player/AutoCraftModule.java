@@ -211,6 +211,9 @@ public class AutoCraftModule extends Module {
    public void onEnable() {
       this.cachedRecipes.clear();
       this.recipesCached = false;
+      // A disable while disconnected skips restoreRecipeBook(), so a stale
+      // captured state would make the next session skip capturing the real one.
+      this.recipeBookWasOpen = null;
    }
 
    @Override
@@ -916,6 +919,9 @@ public class AutoCraftModule extends Module {
    public void onEnable() {
       this.cachedRecipes.clear();
       this.recipesCached = false;
+      // A disable while disconnected skips restoreRecipeBook(), so a stale
+      // captured state would make the next session skip capturing the real one.
+      this.recipeBookWasOpen = null;
    }
 
    @Override

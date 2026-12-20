@@ -18,7 +18,7 @@ import net.minecraft.network.chat.Component;
 
 public class RegistryArgumentType implements ArgumentType<NamedEntry> {
    private final Registry<?> registry;
-   private static final String INVALID_ENTRY_TEMPLATE = "Item %s doesn't exists";
+   private static final String INVALID_ENTRY_TEMPLATE = "Entry %s doesn't exist";
 
    public RegistryArgumentType(Registry<?> registry) {
       this.registry = registry;

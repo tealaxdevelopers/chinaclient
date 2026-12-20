@@ -20,7 +20,9 @@ public final class WebhookCommand extends Command {
       }));
       builder.then(literal("set").then(argument("url", StringArgumentType.greedyString()).executes(context -> {
          String url = ((String)context.getArgument("url", String.class)).trim();
-         if (!url.startsWith("http://") && !url.startsWith("https://")) url = "https://" + url;
+         // URI schemes are case-insensitive; only prepend one when absent.
+         String lowerUrl = url.toLowerCase(java.util.Locale.ROOT);
+         if (!lowerUrl.startsWith("http://") && !lowerUrl.startsWith("https://")) url = "https://" + url;
          try {
             WebhookManager manager = ClientContext.webhookManager;
             manager.setUrl(url);

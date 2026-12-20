@@ -461,11 +461,15 @@ public class AutoCrystalModule extends Module {
       // Read the range once: the scan is cubic, so re-reading the setting for
       // every loop bound was thousands of redundant calls per calculation.
       float scanRange = this.placeRangeSetting.getValue();
+      // A block whose center is up to range away can sit at +ceil(range) from
+      // the eye when the eye is near the far edge of its own block, so the
+      // positive boundary has to be scanned too. The old exclusive upper bound
+      // covered -range..+range-1 and silently missed every +boundary block.
       double scanExtent = Math.ceil(scanRange);
-      double scanStart = -Math.floor(scanRange);
-      for (double offsetX = scanStart; offsetX < scanExtent; offsetX += 1.0D) {
-         for (double offsetY = scanStart; offsetY < scanExtent; offsetY += 1.0D) {
-            for (double offsetZ = scanStart; offsetZ < scanExtent; offsetZ += 1.0D) {
+      double scanStart = -scanExtent;
+      for (double offsetX = scanStart; offsetX <= scanExtent; offsetX += 1.0D) {
+         for (double offsetY = scanStart; offsetY <= scanExtent; offsetY += 1.0D) {
+            for (double offsetZ = scanStart; offsetZ <= scanExtent; offsetZ += 1.0D) {
 //#if MC_1_21_11
                if (scanEye == null) {
 //#else

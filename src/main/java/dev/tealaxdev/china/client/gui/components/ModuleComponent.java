@@ -548,8 +548,13 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          this.toggleOpen();
       }
 
-      this.children
-         .forEach(child -> child.mouseClicked(mouseX, mouseY, button));
+      // During the closing height animation the rows are still drawn, but
+      // once requestedOpen is false they must not keep receiving clicks at
+      // their stale offsets (they could overlap rows of the next module).
+      if (this.requestedOpen) {
+         this.children
+            .forEach(child -> child.mouseClicked(mouseX, mouseY, button));
+      }
    }
 
    @Override

@@ -18,7 +18,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
 public class WatermarkModule extends HudWidgetModule {
-   private static boolean aprilFoolsDay;
+   private static LocalDate cachedDay;
+   private static boolean cachedAprilFoolsDay;
    public final Setting<WatermarkMode> modeSetting;
    public final Setting<Boolean> versionColorSetting;
    public final Setting<String> textSetting;
@@ -38,10 +39,14 @@ public class WatermarkModule extends HudWidgetModule {
       return " v" + this.getDisplayedVersion();
    }
 
-   static {
-      aprilFoolsDay = false;
+   private static boolean isAprilFoolsDay() {
       LocalDate today = LocalDate.now();
-      aprilFoolsDay = today.getMonth() == Month.APRIL && today.getDayOfMonth() == 1;
+      // Recompute on day change: the client can stay open across midnight.
+      if (!today.equals(cachedDay)) {
+         cachedDay = today;
+         cachedAprilFoolsDay = today.getMonth() == Month.APRIL && today.getDayOfMonth() == 1;
+      }
+      return cachedAprilFoolsDay;
    }
 
    public String getVersionText() {
@@ -63,7 +68,7 @@ public class WatermarkModule extends HudWidgetModule {
    }
 
    private Component buildWatermarkText() {
-      if (aprilFoolsDay) {
+      if (isAprilFoolsDay()) {
          String aprilFoolsText = CNClient.NAME + " v" + CNClient.VERSION;
          return Component.literal(aprilFoolsText);
       }

@@ -43,6 +43,17 @@ public class TwoB2tApiCommand extends Command {
       return count == 1 ? "" : "s";
    }
 
+   /**
+    * One-line description of a failed request for chat output.
+    *
+    * @param failure failure to describe
+    * @return the exception message, or the simple class name when it is null or blank
+    */
+   static String describeFailure(Throwable failure) {
+      String message = failure.getMessage();
+      return message != null && !message.isBlank() ? message : failure.getClass().getSimpleName();
+   }
+
    public TwoB2tApiCommand(String commandName) {
       super(commandName);
    }
@@ -85,7 +96,15 @@ public class TwoB2tApiCommand extends Command {
                continue;
             }
             return switch (response.statusCode()) {
-               case 200 -> dev.tealaxdev.china.client.ClientAccess.gson.fromJson(response.body(), JsonObject.class);
+               case 200 -> {
+                  JsonObject body = dev.tealaxdev.china.client.ClientAccess.gson.fromJson(response.body(), JsonObject.class);
+                  if (body == null) {
+                     // A 200 with an empty/"null" body would otherwise NPE in
+                     // the caller, where the null message hides the failure.
+                     throw new IllegalStateException("Empty response from server.");
+                  }
+                  yield body;
+               }
                case 204 -> throw new IllegalStateException("No data" + (playerName == null || playerName.isEmpty() ? "" : " for player " + playerName) + ".");
                case 429 -> throw new IllegalStateException("You are being rate limited, please try again later.");
                default -> throw new IllegalStateException("Invalid server response code: " + response.statusCode() + ".");

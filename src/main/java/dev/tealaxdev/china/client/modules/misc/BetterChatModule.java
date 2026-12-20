@@ -373,11 +373,20 @@ public class BetterChatModule extends Module {
          .replaceFirst("\u0001", Matcher.quoteReplacement(String.valueOf(prefix)))
          .replaceFirst("\u0001", Matcher.quoteReplacement(String.valueOf(message)))
          .replaceFirst("\u0001", Matcher.quoteReplacement(String.valueOf(suffix)));
-      int messageLength = message.length();
-      if (messageLength >= (256)) {
-         message = message.substring(0, 256);
-      }
+      message = truncateSafely(message, 256);
       event.setMessage(message);
+   }
+
+   private static String truncateSafely(String message, int maximumLength) {
+      if (message.length() <= maximumLength) {
+         return message;
+      }
+      int end = maximumLength;
+      // Never cut between the two halves of a surrogate pair (emoji etc.).
+      if (Character.isHighSurrogate(message.charAt(end - 1))) {
+         end--;
+      }
+      return message.substring(0, end);
    }
 
    private void prependTimestamp(ChatMessageEvent event) {

@@ -74,6 +74,12 @@ public class FastPlaceModule extends Module {
 
    @EventHandler
    private void onAutoPlaceTick(LocalPlayerPreTickEvent event) {
+      // startUseItem has no screen guard of its own: without this check
+      // auto-place keeps interacting with the world while a container or the
+      // chat screen is open.
+      if (ClientAccess.mc().screen != null) {
+         return;
+      }
       MinecraftAccessor accessor = (MinecraftAccessor)ClientAccess.mc();
       LocalPlayer player = ClientAccess.mc().player;
       ItemStack foodStack = player.getMainHandItem();
@@ -216,11 +222,16 @@ public class FastPlaceModule extends Module {
             }
 
             this.redirectingEnderChestUse = true;
-            MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
-            LocalPlayer playerForUse = ClientAccess.mc().player;
-            gameMode.useItemOn(playerForUse, hand, redirectedHit);
+            try {
+               MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+               LocalPlayer playerForUse = ClientAccess.mc().player;
+               gameMode.useItemOn(playerForUse, hand, redirectedHit);
+            } finally {
+               // useItemOn can throw (packet serialization, mod hooks); a stuck
+               // flag would swallow every later ender chest interaction.
+               this.redirectingEnderChestUse = false;
+            }
             event.cancel();
-            this.redirectingEnderChestUse = false;
             return;
          }
       }
@@ -328,16 +339,20 @@ public class FastPlaceModule extends Module {
             if (supportDirection != null && enderChestSlot != -1) {
                int slotToSelect = enderChestSlot;
                InventoryUtils.selectHotbarSlotForPlacement(slotToSelect);
-               InteractionHand mainHand = InteractionHand.MAIN_HAND;
+               try {
+                  InteractionHand mainHand = InteractionHand.MAIN_HAND;
 
-               BlockInteractionUtils.sendPlacement(miningPosition, null, supportDirection, false, mainHand);
-               SwingAction swingAction = SwingAction.INTERACT;
-               InteractionHand swingHand = InteractionHand.MAIN_HAND;
-               SwingInteractionManager swingManager = ClientContext.swingManager;
-               swingManager.swingPacket(swingHand, swingAction);
-
-               int slotToRestore = previousSlot;
-               InventoryUtils.selectHotbarSlotForPlacement(slotToRestore);
+                  BlockInteractionUtils.sendPlacement(miningPosition, null, supportDirection, false, mainHand);
+                  SwingAction swingAction = SwingAction.INTERACT;
+                  InteractionHand swingHand = InteractionHand.MAIN_HAND;
+                  SwingInteractionManager swingManager = ClientContext.swingManager;
+                  swingManager.swingPacket(swingHand, swingAction);
+               } finally {
+                  // A throw while placing must not leave the ender chest in
+                  // hand: every later placement would use the wrong item.
+                  int slotToRestore = previousSlot;
+                  InventoryUtils.selectHotbarSlotForPlacement(slotToRestore);
+               }
                RotationManager managerForRequest = ClientContext.rotationManager;
                Vec3 miningCenter = miningPosition.getCenter();
 

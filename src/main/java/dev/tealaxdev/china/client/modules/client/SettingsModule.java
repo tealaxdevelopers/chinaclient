@@ -19,9 +19,15 @@ public class SettingsModule extends PermanentModule {
    private final Setting<Boolean> presetsSetting;
 
    private static void updateCommandPrefix(SettingsModule owner, String prefixValue) {
+      if (prefixValue == null || prefixValue.isBlank()) {
+         // CommandRegistry ignores a blank prefix and keeps the old one, so the
+         // setting would silently diverge from the live prefix (and an empty
+         // prefix makes every chat input look like a command). Restore it.
+         owner.prefixSetting.setValue(CommandRegistry.getPrefix());
+         return;
+      }
       if (!prefixValue.equals(CommandRegistry.getPrefix())) {
-         String updatedPrefix = owner.prefixSetting.getValue();
-         CommandRegistry.setPrefix(updatedPrefix);
+         CommandRegistry.setPrefix(prefixValue);
       }
    }
 

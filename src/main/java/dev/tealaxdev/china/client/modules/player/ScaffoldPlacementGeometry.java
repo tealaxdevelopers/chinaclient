@@ -46,6 +46,31 @@ public record ScaffoldPlacementGeometry(
       return new Vec3(closestX(position), position.getY(), closestZ(position));
    }
 
+   /**
+    * Y offset from the support block's base to the point aimed at on the
+    * clicked face. The clicked face is opposite the support direction, so a
+    * DOWN support is clicked on its top face and an UP support on its bottom
+    * face.
+    *
+    * @param playerFraction Fractional player height above the block base
+    * @return Offset from {@code aimPosition}'s base Y
+    */
+   public double aimOffsetY(double playerFraction) {
+      boolean emptyShape = this.supportShape.isEmpty();
+      double minimumY = emptyShape ? 0.0D : this.supportShape.bounds().minY;
+      double maximumY = emptyShape ? 1.0D : this.supportShape.bounds().maxY;
+      if (this.supportDirection == null) {
+         return 0.5D;
+      }
+      return switch (this.supportDirection) {
+         case DOWN -> maximumY;
+         case UP -> Math.min(minimumY + 0.01D, maximumY);
+         default -> emptyShape
+            ? 0.5D
+            : Mth.clamp(Math.max(maximumY, playerFraction) - 0.05D, minimumY, maximumY);
+      };
+   }
+
    private static double closestX(BlockPos position) {
       double playerX = ClientAccess.mc().player.getX();
       double minimumX = position.getX();

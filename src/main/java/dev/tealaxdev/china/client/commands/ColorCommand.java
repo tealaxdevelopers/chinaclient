@@ -104,7 +104,13 @@ public final class ColorCommand extends Command {
    private static String getBlockName(Block block) {
       DefaultedRegistry registry = BuiltInRegistries.BLOCK;
       Identifier identifier = registry.getKey(block);
-      return identifier.toShortLanguageKey();
+      // Drop the namespace for vanilla ("stone") but keep "mymod:copper_ore"
+      // for modded blocks; toShortLanguageKey() rendered the latter as
+      // "mymod.copper_ore", which is not a real block id.
+      String namespace = identifier.getNamespace();
+      return Identifier.DEFAULT_NAMESPACE.equals(namespace)
+         ? identifier.getPath()
+         : identifier.toString();
    }
 
    private int listBlockColors(CommandContext context) {

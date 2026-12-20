@@ -193,28 +193,15 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
       Goal goal = BaritoneAPI.getProvider().getPrimaryBaritone().getPathingBehavior().getGoal();
       if (goal instanceof IGoalRenderPos renderGoal) {
          return renderGoal.getGoalPos();
-      } else if (goal instanceof GoalXZ horizontalGoal) {
-//#if MC_1_21_11
-//#else
-         LocalPlayer player = ClientAccess.mc().player;
-         if (player == null) {
-            return null;
-         }
-//#endif
-         double x = horizontalGoal.getX();
-//#if MC_1_21_11
-         LocalPlayer player = ClientAccess.mc().player;
-         if (player == null) {
-            return null;
-         }
-//#else
-//#endif
-         double y = player.getY();
-         double z = horizontalGoal.getZ();
-         return BlockPos.containing(x, y, z);
-      } else {
+      }
+      if (!(goal instanceof GoalXZ horizontalGoal)) {
          return null;
       }
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return null;
+      }
+      return BlockPos.containing(horizontalGoal.getX(), player.getY(), horizontalGoal.getZ());
    }
 
    @Override
@@ -278,17 +265,12 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
 
    @Override
    public void pathForward() {
-//#if MC_1_21_11
-      Vec3 playerPosition = ClientAccess.mc().player.position();
-      float playerYaw = ClientAccess.mc().player.getYRot();
-//#else
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
       Vec3 playerPosition = player.position();
       float playerYaw = player.getYRot();
-//#endif
       GoalXZ goal = GoalXZ.fromDirection(playerPosition, playerYaw, 5.0D);
       BaritoneAPI.getProvider().getPrimaryBaritone().getCustomGoalProcess().setGoalAndPath(goal);
    }

@@ -55,10 +55,18 @@ public class TunnelsModule extends Module {
    private final Queue<Tunnel> pendingTunnels;
    private volatile List<Tunnel> tunnels;
    private final AtomicBoolean mergeInProgress;
+   private volatile boolean scanActive;
+   private volatile int scanGeneration;
    private final ChunkScanner chunkScanner;
 
    private boolean isNonSolid(BlockPos position) {
       ClientLevel level = ClientAccess.mc().level;
+      // Scans run on the chunk-scanner worker; a disconnect can null the
+      // level mid-scan. Treat an unknown world as solid so no phantom
+      // tunnels are produced instead of throwing in the worker.
+      if (level == null) {
+         return false;
+      }
       BlockState state = level.getBlockState(position);
       return !state.isSolid();
    }
@@ -92,6 +100,12 @@ public class TunnelsModule extends Module {
 
    @Override
    public void onEnable() {
+      // A fresh session: drop tunnels and queued scan results from the
+      // previous world so they are not merged into the new one.
+      this.tunnels = Collections.emptyList();
+      this.pendingTunnels.clear();
+      this.scanActive = true;
+      this.scanGeneration++;
       ChunkScanner capturedScanner = this.chunkScanner;
 
       capturedScanner.start();
@@ -104,7 +118,11 @@ public class TunnelsModule extends Module {
 
    @Override
    public void onDisable() {
-      this.tunnels.clear();
+      this.scanActive = false;
+      // `tunnels` can be the immutable empty list and is swapped by the
+      // merge worker, so replace it instead of mutating it.
+      this.tunnels = Collections.emptyList();
+      this.pendingTunnels.clear();
       ChunkScanner scanner = this.chunkScanner;
 
       scanner.stop();
@@ -115,13 +133,16 @@ public class TunnelsModule extends Module {
       if (!scanVerticals) {
          return false;
       }
+      ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         return false;
+      }
 
       Plane horizontalPlane = Plane.HORIZONTAL;
       Iterator<Direction> directions = horizontalPlane.iterator();
       while (directions.hasNext()) {
          Direction horizontalDirection = directions.next();
          BlockPos sidePosition = position.relative(horizontalDirection);
-         ClientLevel level = ClientAccess.mc().level;
          BlockState sideState = level.getBlockState(sidePosition);
          if (!sideState.isSolid()) {
             return false;
@@ -195,8 +216,9 @@ public class TunnelsModule extends Module {
                   snapshot.add(tunnel.copy());
                }
                Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
+               int generation = this.scanGeneration;
                ClientAccess.executorService.submit(
-                  (Runnable)() -> this.mergePendingTunnels(snapshot, eyePosition)
+                  (Runnable)() -> this.mergePendingTunnels(snapshot, eyePosition, generation)
                );
             }
          }
@@ -221,7 +243,8 @@ public class TunnelsModule extends Module {
                   renderHeight = (float)bounds.getYsize();
                }
 
-               double renderTop = bounds.minY + renderHeight;
+               // Height can be negative; keep the box well-formed.
+               double renderTop = bounds.minY + Math.max(renderHeight, 0.05F);
                AABB renderBounds = bounds.setMaxY(renderTop);
 
                if (RotationManager.isVisible(renderBounds)) {
@@ -242,6 +265,9 @@ public class TunnelsModule extends Module {
 
    private void scanChunk(ChunkPos chunkPosition, LevelChunk unusedChunk) {
       ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         return;
+      }
       // Local to this scan: ChunkScanner.restartExecutor() can leave the
       // previous worker running, so a shared position would be raced.
       MutableBlockPos scanPosition = new MutableBlockPos();
@@ -335,7 +361,7 @@ public class TunnelsModule extends Module {
       return merged;
    }
 
-   private void mergePendingTunnels(List<Tunnel> snapshot, Vec3 eyePosition) {
+   private void mergePendingTunnels(List<Tunnel> snapshot, Vec3 eyePosition, int generation) {
       try {
          boolean changed = false;
 
@@ -371,7 +397,11 @@ public class TunnelsModule extends Module {
 
             return distanceSquared > 65536.0D;
          });
-         this.tunnels = snapshot;
+         // A merge pass that finishes after the module was disabled (or
+         // re-enabled into a new world) must not resurrect the cleared list.
+         if (this.scanActive && generation == this.scanGeneration) {
+            this.tunnels = snapshot;
+         }
       } catch (Exception ignoredFailure) {
          // Keep the previously published list; the next merge pass retries.
          ClientAccess.logger.debug("Tunnel merge pass failed", ignoredFailure);
@@ -401,11 +431,21 @@ public class TunnelsModule extends Module {
          (java.util.function.BiConsumer<net.minecraft.world.level.ChunkPos, net.minecraft.world.level.chunk.LevelChunk>)this::scanChunk,
          (java.util.function.BiConsumer<net.minecraft.world.level.ChunkPos, net.minecraft.world.level.chunk.LevelChunk>)((unloadedChunkPosition, unusedChunk) -> {
             BlockableEventLoop<?> client = ClientAccess.mc();
-            Runnable removeUnloadedTunnels = () -> this.tunnels.removeIf(
-               (Predicate<TunnelsModule.Tunnel>)tunnel -> {
-                  return this.isTunnelCenterInChunk(tunnel, unloadedChunkPosition);
+            // Copy-on-write: the published list can be the immutable empty
+            // list, and the merge worker swaps it concurrently - mutating it
+            // in place either threw or lost the removal.
+            Runnable removeUnloadedTunnels = () -> {
+               List<Tunnel> currentTunnels = this.tunnels;
+               List<Tunnel> keptTunnels = new ArrayList<>(currentTunnels.size());
+               for (Tunnel tunnel : currentTunnels) {
+                  if (!this.isTunnelCenterInChunk(tunnel, unloadedChunkPosition)) {
+                     keptTunnels.add(tunnel);
+                  }
                }
-            );
+               if (keptTunnels.size() != currentTunnels.size()) {
+                  this.tunnels = keptTunnels;
+               }
+            };
             client.executeIfPossible(removeUnloadedTunnels);
          }),
          null

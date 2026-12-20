@@ -19,7 +19,9 @@ public class NoPacketKickModule extends Module {
       if (this.messageSetting.getValue()) {
          try {
             Logger logger = dev.tealaxdev.china.client.ClientAccess.logger;
-            String message = exception.getLocalizedMessage();
+            // getLocalizedMessage() birçok netty hatasında null; toString()
+            // her zaman sınıf adını da taşır.
+            String message = exception.toString();
             logger.warn("Intercepted exception: {}", message);
          } catch (Throwable ignored) {
          }

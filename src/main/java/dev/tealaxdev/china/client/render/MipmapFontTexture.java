@@ -76,6 +76,9 @@ public final class MipmapFontTexture extends AbstractTexture {
          }
       }
       this.mipImages = new NativeImage[]{image};
+      // Replace the base level on the GPU as well; otherwise the new pixels
+      // never reach the texture and the caller silently keeps the old glyphs.
+      this.upload();
    }
 
    @Override

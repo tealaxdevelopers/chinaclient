@@ -282,17 +282,24 @@ public class NoFallModule extends Module {
                         return;
                      }
                      LocalPlayer pitchPlayer = ClientAccess.mc().player;
-                     float pitch = MathConstants.NINETY_DEGREES;
-                     pitchPlayer.setXRot(pitch);
-                     InventoryUtils.swapTo(bucket);
-                     MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
-                     LocalPlayer usePlayer = ClientAccess.mc().player;
-                     InteractionHand hand = bucket.hand();
-                     gameMode.useItem(usePlayer, hand);
-                     LocalPlayer swingPlayer = ClientAccess.mc().player;
-                     InteractionHand swingHand = bucket.hand();
-                     swingPlayer.swing(swingHand);
-                     InventoryUtils.swapBack(selectedSlot, bucket);
+                     float previousPitch = pitchPlayer.getXRot();
+                     // The downward pitch only feeds the placement raycast;
+                     // keeping it afterwards locks the camera to the ground.
+                     pitchPlayer.setXRot(MathConstants.NINETY_DEGREES);
+                     try {
+                        InventoryUtils.swapTo(bucket);
+                        MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+                        LocalPlayer usePlayer = ClientAccess.mc().player;
+                        InteractionHand hand = bucket.hand();
+                        gameMode.useItem(usePlayer, hand);
+                        LocalPlayer swingPlayer = ClientAccess.mc().player;
+                        InteractionHand swingHand = bucket.hand();
+                        swingPlayer.swing(swingHand);
+                     } finally {
+                        // A failed placement must not leave the hotbar swapped.
+                        InventoryUtils.swapBack(selectedSlot, bucket);
+                        pitchPlayer.setXRot(previousPitch);
+                      }
                      this.skipNextMlgTick = true;
                      return;
                   }

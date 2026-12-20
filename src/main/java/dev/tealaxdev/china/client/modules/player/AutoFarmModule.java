@@ -80,7 +80,6 @@ public class AutoFarmModule extends Module {
    private final Setting<Boolean> treesSetting;
    private final Setting<Boolean> mossSetting;
    private final ElapsedTimer harvestTimer;
-   private InventoryUtils.SwapSlot plantingItem;
    private int actionsThisTick;
 
    private boolean isEnabledPlantingItem(Item item) {
@@ -133,7 +132,7 @@ public class AutoFarmModule extends Module {
       return block == Blocks.PUMPKIN_STEM || block == Blocks.ATTACHED_PUMPKIN_STEM;
    }
 
-   private void processFarmPosition(BlockPos position, Direction harvestFace) {
+   private void processFarmPosition(BlockPos position, Direction harvestFace, int originalSlot) {
       ClientLevel level = ClientAccess.mc().level;
       BlockState state = level.getBlockState(position);
       Block sugarCaneBlock = Blocks.SUGAR_CANE;
@@ -147,19 +146,17 @@ public class AutoFarmModule extends Module {
          Item plantingItemType = stack.getItem();
          return this.canPlantAt(position, state, plantingItemType);
       };
-      this.plantingItem = InventoryUtils.findSwapSlot(plantingPredicate, false);
-      boolean hasPlantingItem = this.plantingItem.isFound();
+      InventoryUtils.SwapSlot plantingItem = InventoryUtils.findSwapSlot(plantingPredicate, false);
+      boolean hasPlantingItem = plantingItem.isFound();
       if (this.swapSetting.getValue() == AutoFarmModule.SwapChoice.NONE) {
-         InventoryUtils.SwapSlot heldItem = this.plantingItem;
-         if (!heldItem.isInHand()) {
+         if (!plantingItem.isInHand()) {
             hasPlantingItem = false;
-            this.plantingItem = null;
+            plantingItem = null;
          }
       }
 
       if ((this.placeSetting.getValue()) && hasPlantingItem) {
-         InventoryUtils.SwapSlot itemToPlant = this.plantingItem;
-         this.plantAt(position, itemToPlant);
+         this.plantAt(position, plantingItem, originalSlot);
          return;
       }
       Item itemType = state.getBlock().asItem();
@@ -357,7 +354,7 @@ public class AutoFarmModule extends Module {
    }
 
    private void plantAt(
-      BlockPos position, InventoryUtils.SwapSlot plantingItem
+      BlockPos position, InventoryUtils.SwapSlot plantingItem, int originalSlot
    ) {
       InventoryUtils.swapTo(plantingItem);
       BlockHitResult hitResult = new BlockHitResult(position.getCenter(), Direction.UP, position, false);
@@ -368,6 +365,12 @@ public class AutoFarmModule extends Module {
       LocalPlayer swingPlayer = ClientAccess.mc().player;
       InteractionHand swingHand = plantingItem.hand();
       swingPlayer.swing(swingHand);
+      // Silent swaps must be undone per planting action: several positions can
+      // plant in one tick, and a swap left for the end of the tick would restore
+      // only the last one (or an unrelated later position's swap).
+      if (this.swapSetting.getValue() == AutoFarmModule.SwapChoice.SILENT) {
+         InventoryUtils.swapBack(originalSlot, plantingItem);
+      }
 
       this.actionsThisTick++;
       if (this.rotateSetting.getValue()) {
@@ -401,8 +404,6 @@ public class AutoFarmModule extends Module {
 
    @EventHandler
    private void updateFarm(RotationRequestEvent event) {
-      this.plantingItem = null;
-
       this.runFarmTick();
    }
 
@@ -418,16 +419,10 @@ public class AutoFarmModule extends Module {
 
          Direction harvestFace = this.findHarvestFace(position);
 
-         this.processFarmPosition(position, harvestFace);
+         this.processFarmPosition(position, harvestFace, originalSlot);
       }
 
       this.actionsThisTick = 0;
-      if (this.plantingItem != null) {
-         if (this.swapSetting.getValue() == AutoFarmModule.SwapChoice.SILENT) {
-            InventoryUtils.SwapSlot selectedPlantingItem = this.plantingItem;
-            InventoryUtils.swapBack(originalSlot, selectedPlantingItem);
-         }
-      }
    }
 
    private void harvestAt(

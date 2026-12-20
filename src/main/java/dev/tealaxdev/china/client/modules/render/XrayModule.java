@@ -26,12 +26,15 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class XrayModule extends Module {
+   private static final long SHADER_PACK_CACHE_MILLIS = 500L;
    private static XrayModule instance;
    private final Setting<Set<Block>> blocksSetting;
    private final Setting<ListFilterMode> selectionSetting;
    public final Setting<Integer> alphaSetting;
    private final Setting<Boolean> bypassSetting;
    private double previousGamma;
+   private boolean shaderPackPresent;
+   private long shaderPackCheckedAtMillis;
 
    @Override
    public void onEnable() {
@@ -110,12 +113,25 @@ public class XrayModule extends Module {
    public boolean shouldHideUnselectedBlocks() {
       Setting<Integer> alpha = this.alphaSetting;
       if (!alpha.isAtMaximum()) {
-         if (IrisShaderBridge.isHandRendererAvailable() && IrisShaderBridge.isShaderPackPresent()) {
+         // Runs per block face during chunk meshing; isShaderPackPresent()
+         // crosses a method handle into Iris, so cache it briefly instead of
+         // paying that cost for every face.
+         if (this.isShaderPackActive()) {
             return true;
          }
       }
 
       return (this.alphaSetting.getValue()) == 0;
+   }
+
+   private boolean isShaderPackActive() {
+      long now = System.currentTimeMillis();
+      if (now - this.shaderPackCheckedAtMillis >= SHADER_PACK_CACHE_MILLIS) {
+         this.shaderPackCheckedAtMillis = now;
+         this.shaderPackPresent = IrisShaderBridge.isHandRendererAvailable()
+            && IrisShaderBridge.isShaderPackPresent();
+      }
+      return this.shaderPackPresent;
    }
 
    public static XrayModule getInstance() {

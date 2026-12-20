@@ -64,7 +64,7 @@ public class LoadingOverlayRenderer {
             / 2.0F
       );
       int backgroundArgb = ColorUtils.toArgb(
-         new Color(1644825,
+         new Color(BACKGROUND_RGB,
             false
          ),
          backgroundOpacity * opacity

@@ -46,7 +46,7 @@ public class BedPlacementScanner implements ClientAccess {
       BedPlacementCandidate bestPlacement = null;
       float offsetX = -2.0F;
 
-      while (offsetX < 2.0F) {
+      while (offsetX <= 2.0F) {
          float offsetY = -2.0F;
 
          while (true) {
@@ -57,7 +57,7 @@ public class BedPlacementScanner implements ClientAccess {
 
             float offsetZ = -2.0F;
 
-            while (offsetZ < 2.0F) {
+            while (offsetZ <= 2.0F) {
                this.hitPoint = null;
                MutableBlockPos mutablePosition = scanPosition;
                double scanXSnapshot = targetPosition.x + offsetX;

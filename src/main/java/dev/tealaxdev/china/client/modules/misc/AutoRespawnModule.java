@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.modules.Module;
@@ -52,6 +53,13 @@ public class AutoRespawnModule extends Module {
       if (this.saySetting.getValue()) {
          ChatUtils.sendChatOrCommand(this.messageSetting.getValue());
       }
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      // Armed by the respawn packet: if the session ends before the next tick
+      // consumes it, the first tick on the next server would send the message.
+      this.sayPending = false;
    }
 
    @EventHandler

@@ -22,6 +22,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.PotionContents;
+import net.minecraft.world.level.block.Block;
 
 class RegistryEntryComponent<E> extends ButtonComponent {
    public final ClampedInterpolatedFloat visibilityAnimation = new ClampedInterpolatedFloat(
@@ -252,6 +253,15 @@ class RegistryEntryComponent<E> extends ButtonComponent {
 //#endif
          if (spawnEgg != null) {
             return spawnEgg.getDefaultInstance();
+         }
+      }
+
+      if (entry instanceof Block block) {
+         // Several blocks have no item with the same id (wall torches,
+         // potted plants, ...): the item lookup below would render nothing.
+         Item blockItem = block.asItem();
+         if (blockItem != Items.AIR) {
+            return blockItem.getDefaultInstance();
          }
       }
 

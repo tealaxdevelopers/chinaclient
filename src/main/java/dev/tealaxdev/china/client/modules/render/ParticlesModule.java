@@ -96,14 +96,14 @@ public class ParticlesModule extends Module {
 
       if (this.damageSetting.getValue()
          && event.getParticle() instanceof CritParticle damageParticle) {
-         this.setParticleColor(damageParticle, (this.damageColorSetting.getValue()).getRGB());
+         this.setParticleColor(damageParticle, this.getParticleColor(this.damageColorSetting));
          damageParticle.scale(this.damageScaleSetting.getValue());
          damageParticle.setPower(this.damageVelocitySetting.getValue());
       }
 
       if (this.portalSetting.getValue()
          && event.getParticle() instanceof PortalParticle portalParticle) {
-         this.setParticleColor(portalParticle, (this.portalColorSetting.getValue()).getRGB());
+         this.setParticleColor(portalParticle, this.getParticleColor(this.portalColorSetting));
          portalParticle.scale(this.portalScaleSetting.getValue());
       }
 

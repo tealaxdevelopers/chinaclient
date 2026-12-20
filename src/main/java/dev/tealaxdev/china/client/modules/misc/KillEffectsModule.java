@@ -178,35 +178,9 @@ public class KillEffectsModule extends Module {
          this.killStreak = 0;
          Setting<Boolean> selfOption = this.selfSetting;
          Boolean selfEnabled = selfOption.getValue();
-         if (!selfEnabled) {
-            return;
+         if (selfEnabled) {
+            this.playSelfKillEffects();
          }
-
-         Setting<Boolean> selfKillSoundOption = this.killSoundSetting;
-         Boolean selfKillSoundEnabled = selfKillSoundOption.getValue();
-         if (selfKillSoundEnabled) {
-            Setting<Float> selfVolumeCheckOption = this.killSoundVolumeSetting;
-            Float selfVolumeCheck = selfVolumeCheckOption.getValue();
-            if (selfVolumeCheck > 0.0F) {
-               SoundManager selfSoundManagerSnapshot = ClientContext.soundManager;
-               Setting<NamedIdentifier> selfSoundOption = this.selfSoundSetting;
-               NamedIdentifier selfSoundId = selfSoundOption.getValue();
-               SoundClip selfSound = selfSoundManagerSnapshot.getSound(selfSoundId);
-               if (selfSound != null) {
-                  Setting<Float> selfVolumeReadOption = this.killSoundVolumeSetting;
-                  float selfPlaybackVolume = selfVolumeReadOption.getValue();
-                  selfSound.play(selfPlaybackVolume);
-               }
-            }
-         }
-
-         LocalPlayer lightningLocalPlayer = ClientAccess.mc().player;
-         Vec3 selfPositionSnapshot = lightningLocalPlayer.position();
-
-         this.spawnKillLightning(selfPositionSnapshot);
-         LocalPlayer particlesLocalPlayer = ClientAccess.mc().player;
-         selfPositionSnapshot = particlesLocalPlayer.position();
-         this.spawnKillParticles(selfPositionSnapshot);
       }
 
       this.expiredTargets.clear();
@@ -301,6 +275,34 @@ public class KillEffectsModule extends Module {
          } catch (Exception removalFailure) {
          }
       }
+   }
+
+   private void playSelfKillEffects() {
+      Setting<Boolean> selfKillSoundOption = this.killSoundSetting;
+      Boolean selfKillSoundEnabled = selfKillSoundOption.getValue();
+      if (selfKillSoundEnabled) {
+         Setting<Float> selfVolumeCheckOption = this.killSoundVolumeSetting;
+         Float selfVolumeCheck = selfVolumeCheckOption.getValue();
+         if (selfVolumeCheck > 0.0F) {
+            SoundManager selfSoundManagerSnapshot = ClientContext.soundManager;
+            Setting<NamedIdentifier> selfSoundOption = this.selfSoundSetting;
+            NamedIdentifier selfSoundId = selfSoundOption.getValue();
+            SoundClip selfSound = selfSoundManagerSnapshot.getSound(selfSoundId);
+            if (selfSound != null) {
+               Setting<Float> selfVolumeReadOption = this.killSoundVolumeSetting;
+               float selfPlaybackVolume = selfVolumeReadOption.getValue();
+               selfSound.play(selfPlaybackVolume);
+            }
+         }
+      }
+
+      LocalPlayer lightningLocalPlayer = ClientAccess.mc().player;
+      Vec3 selfPositionSnapshot = lightningLocalPlayer.position();
+
+      this.spawnKillLightning(selfPositionSnapshot);
+      LocalPlayer particlesLocalPlayer = ClientAccess.mc().player;
+      selfPositionSnapshot = particlesLocalPlayer.position();
+      this.spawnKillParticles(selfPositionSnapshot);
    }
 
    @EventHandler

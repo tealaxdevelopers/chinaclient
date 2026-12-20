@@ -55,7 +55,7 @@ public interface BlockRaycastClassifier {
 
    private static boolean containsPosition(Iterable<?> positions, BlockPos blockPos) {
       for (Object value : positions) {
-         if (blockPos.equals((BlockPos)value)) {
+         if (blockPos.equals(value)) {
             return true;
          }
       }

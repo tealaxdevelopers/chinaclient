@@ -86,8 +86,7 @@ public class PositionArgument implements ArgumentType {
 
       String remaining = builder.getRemaining();
       if (!remaining.isEmpty()) {
-         byte firstCharacterIndex = 0;
-         char prefix = remaining.charAt(firstCharacterIndex);
+         char prefix = remaining.charAt(0);
 
          if (prefix == '^') {
             TextCoordinates localCoordinates = TextCoordinates.DEFAULT_LOCAL;

@@ -221,12 +221,11 @@ public class PlayerModelModule extends HudWidgetModule {
          } finally {
             poses.popPose();
          }
-         GameRenderer rendererForItemLighting = ClientAccess.mc().gameRenderer;
-         lighting = rendererForItemLighting.getLighting();
-         Entry itemLightingEntry = Entry.ITEMS_FLAT;
-         lighting.setupFor(itemLightingEntry);
       } finally {
          RenderTargetUtils.restoreRenderTargets();
+         // Restore flat item lighting even when the preview bailed out early:
+         // ENTITY_IN_UI left active shades the rest of the HUD.
+         ClientAccess.mc().gameRenderer.getLighting().setupFor(Entry.ITEMS_FLAT);
       }
       RenderUtils.clearDepth(
          PostProcessShaderPass.POST_TARGET

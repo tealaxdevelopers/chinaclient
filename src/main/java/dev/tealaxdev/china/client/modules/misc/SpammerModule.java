@@ -71,7 +71,21 @@ public class SpammerModule extends Module {
          List<String> destinationMessages = this.messages;
          File readFile = filePath.toFile();
          Charset charset = StandardCharsets.UTF_8;
-         destinationMessages.addAll(FileUtils.readLines(readFile, charset));
+         List<String> loadedLines = FileUtils.readLines(readFile, charset);
+         for (int index = 0; index < loadedLines.size(); index++) {
+            String line = loadedLines.get(index);
+            // UTF-8 BOM ilk satıra yapışır ve mesajın başında görünmez
+            // karakter olarak sunucuya gider.
+            if (index == 0 && !line.isEmpty() && line.charAt(0) == '\uFEFF') {
+               line = line.substring(1);
+            }
+            // Boş satır boş chat mesajı olarak gönderilirse sunucu bağlantıyı
+            // kapatabilir; dosya yüklenirken ele.
+            if (line.isBlank()) {
+               continue;
+            }
+            destinationMessages.add(line);
+         }
       } catch (Exception exception) {
          if (!this.isWorldUnavailable()) {
             Setting<String> failedPathSnapshot = this.pathSetting;

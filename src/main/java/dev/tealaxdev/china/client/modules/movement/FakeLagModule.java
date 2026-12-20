@@ -22,8 +22,8 @@ import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import java.awt.Color;
-import java.util.ArrayDeque;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
 import net.minecraft.network.protocol.Packet;
@@ -43,7 +43,10 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class FakeLagModule extends Module {
-   private final Queue<Packet<?>> bufferedPackets = new ArrayDeque<>();
+   // PacketEvent.Send is also posted from Netty threads (keepalive/pong
+   // replies) while the client thread drains the queue on release, so the
+   // queue must be concurrent.
+   private final Queue<Packet<?>> bufferedPackets = new ConcurrentLinkedQueue<>();
    final Setting<ModeChoice> modeSetting;
    private final Setting<Boolean> cancelSetting;
    private final Setting<Integer> timeoutSetting;
@@ -68,7 +71,9 @@ public class FakeLagModule extends Module {
    private final ElapsedTimer lastReleaseTimer;
    private final ElapsedTimer enabledDurationTimer;
    private final ElapsedTimer pulseTimer;
-   SidePlayer bufferedPlayerSnapshot;
+   // Written from the packet-send thread when the first packet is buffered,
+   // read by the render thread: volatile keeps the snapshot visible.
+   volatile SidePlayer bufferedPlayerSnapshot;
    private AABB bufferedPositionBounds;
 
    private void releaseBufferedPackets() {
@@ -145,7 +150,10 @@ public class FakeLagModule extends Module {
       }
       // Only snapshot when a packet is really going to be buffered; doing it
       // for every unrelated outgoing packet allocated a SidePlayer each time.
-      if (this.bufferedPackets.isEmpty()) {
+      // The snapshot constructs an entity and reads the local player, so it
+      // must stay on the client thread: keepalive/pong packets are sent from
+      // Netty and simply buffer without a render snapshot.
+      if (this.bufferedPackets.isEmpty() && ClientAccess.mc().isSameThread()) {
          this.bufferedPlayerSnapshot = new SidePlayer(
             ClientAccess.mc().player
          );

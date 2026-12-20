@@ -13,7 +13,6 @@ import dev.tealaxdev.china.client.modules.client.AntiCheatModule;
 import dev.tealaxdev.china.client.modules.movement.SpeedModeHandler;
 import dev.tealaxdev.china.client.modules.movement.SpeedModule;
 
-import net.minecraft.core.Direction.Axis;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.vehicle.boat.Boat;
 import net.minecraft.world.level.block.Blocks;
@@ -79,9 +78,12 @@ public class GrimSpeedHandler extends SpeedModeHandler {
          }
       }
       if (collisionWeight != 0) {
-
-         Vec3 horizontalDirection = event.getVelocity().normalize().with(Axis.Y, 0.0D);
          Vec3 velocity = event.getVelocity();
+         // Normalize only the horizontal component. Normalizing the full
+         // vector first divided the horizontal direction by its share of the
+         // vertical speed, so a falling or jumping player received only a
+         // fraction of the configured collision boost.
+         Vec3 horizontalDirection = new Vec3(velocity.x, 0.0D, velocity.z).normalize();
          float boost = collisionBoost * collisionWeight;
          event.setVelocity(velocity.add(horizontalDirection.scale(boost)));
       }

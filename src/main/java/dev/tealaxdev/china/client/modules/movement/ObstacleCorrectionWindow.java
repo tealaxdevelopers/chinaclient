@@ -14,7 +14,12 @@ public final class ObstacleCorrectionWindow {
    }
 
    public void pruneExpired() {
-      this.corrections.removeIf(timestamp -> System.currentTimeMillis() > timestamp + this.windowMillis);
+      // recordCorrection() runs from the Netty packet thread while this runs
+      // on the client thread; iterating the synchronized list without holding
+      // its lock can throw ConcurrentModificationException.
+      synchronized (this.corrections) {
+         this.corrections.removeIf(timestamp -> System.currentTimeMillis() > timestamp + this.windowMillis);
+      }
    }
 
    public ObstacleCorrectionWindow(int maximumCorrections) {

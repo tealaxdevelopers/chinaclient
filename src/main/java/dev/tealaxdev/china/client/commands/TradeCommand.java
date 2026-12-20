@@ -45,14 +45,16 @@ public final class TradeCommand extends Command {
 
       TradeDefinition trade = (TradeDefinition)context.getArgument("trade", TradeDefinition.class);
       dev.tealaxdev.china.client.managers.Registry registry = ClientContext.tradeRegistry;
-      registry.unregisterEntry(trade);
+      boolean deleted = registry.unregisterEntry(trade);
 
-      String message = "Trade %s has been deleted".formatted(trade.getName());
+      String message = deleted
+         ? "Trade %s has been deleted".formatted(trade.getName())
+         : "Trade %s could not be deleted".formatted(trade.getName());
       MutableComponent component = Component.literal(message);
 
       MessageSignature signature = ChatUtils.createSignature(-1);
       ChatUtils.printChat(component, signature);
-      return 1;
+      return deleted ? 1 : 0;
    }
 
    private int clearEnchantments(CommandContext context) {
@@ -183,15 +185,18 @@ public final class TradeCommand extends Command {
 
       TradeDefinition createdTrade = new TradeDefinition(name, fromItem, toItem, maxPrice, new ArrayList<>());
       TradeRegistry registry = ClientContext.tradeRegistry;
-      registry.registerTrade(createdTrade);
+      // registerTrade rejects duplicate names and pairs without an emerald
+      // side; reporting success unconditionally would lie to the user.
+      boolean registered = registry.registerTrade(createdTrade);
 
-      Object[] messageArguments = new Object[]{name};
-      String message = ("Trade %s has been created").formatted(messageArguments);
+      String message = registered
+         ? "Trade %s has been created".formatted(name)
+         : "Trade %s could not be created (duplicate name or no emerald side)".formatted(name);
       MutableComponent component = Component.literal(message);
 
       MessageSignature signature = ChatUtils.createSignature(-1);
       ChatUtils.printChat(component, signature);
-      return 1;
+      return registered ? 1 : 0;
    }
 
    private int editTrade(CommandContext context) {

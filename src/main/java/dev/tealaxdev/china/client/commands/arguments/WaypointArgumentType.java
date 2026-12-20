@@ -22,7 +22,7 @@ public class WaypointArgumentType implements ArgumentType<Waypoint> {
    private static final String unknownWaypointFormat;
 
    static {
-      unknownWaypointFormat = "Waypoint %s doesn't exists";
+      unknownWaypointFormat = "Waypoint %s doesn't exist";
    }
 
    @Override

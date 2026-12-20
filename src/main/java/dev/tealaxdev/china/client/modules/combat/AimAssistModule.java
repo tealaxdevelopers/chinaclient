@@ -112,9 +112,12 @@ public class AimAssistModule extends Module {
          return;
       }
 
-      float partialTick = RenderUtils.getPartialTick();
-      float viewYaw = player.getViewYRot(partialTick);
-      float viewPitch = player.getViewXRot(partialTick);
+      // Smooth from the real rotation, not the interpolated view: setYRot /
+      // setXRot below write the raw values, and the partial-tick view can lag a
+      // frame behind them - stepping from the lagging view pulled the camera
+      // backwards while the player was turning.
+      float viewYaw = player.getYRot();
+      float viewPitch = player.getXRot();
       double yawDifference = Mth.degreesDifference(viewYaw, targetYaw);
       double pitchDifference = Mth.degreesDifference(viewPitch, targetPitch);
       if (Math.abs(yawDifference) < 0.5D && Math.abs(pitchDifference) < 0.5D) {

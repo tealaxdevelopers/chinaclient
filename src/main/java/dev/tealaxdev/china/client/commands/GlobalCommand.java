@@ -57,13 +57,14 @@ public final class GlobalCommand extends Command {
          Float argument = context.getArgument("value", Float.class);
          float lineWidth = argument;
          BiConsumer<Module, Setting<?>> setLineWidth = (module, setting) -> {
-            if (setting.getValue() instanceof Float) {
-               String name = setting.getName();
-               if (name.equalsIgnoreCase("LineWidth")) {
-                  NumberSetting<?> number = (NumberSetting<?>)setting;
-                  Float value = lineWidth;
-                  number.setNumber(value);
-               }
+            // Match the NumberSetting type too: a Float-valued setting that is
+            // not a NumberSetting made the old cast throw and aborted the
+            // update for every remaining module.
+            if (setting instanceof NumberSetting<?> number
+               && number.getValue() instanceof Float
+               && setting.getName().equalsIgnoreCase("LineWidth")) {
+               Float value = lineWidth;
+               number.setNumber(value);
             }
          };
          forEachSetting(setLineWidth);

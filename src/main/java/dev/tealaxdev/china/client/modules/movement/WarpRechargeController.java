@@ -5,13 +5,16 @@ import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.settings.options.WarpRechargeChoice;
-import java.util.LinkedList;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 
 public class WarpRechargeController implements ClientAccess {
-   protected final Queue<ServerboundPongPacket> pendingPongs = new LinkedList<>();
+   // Pongs are queued from the Netty thread (packet send) while the client
+   // thread polls, drains and sizes the queue (WarpModule boost + HUD info);
+   // a plain LinkedList corrupts under that access pattern.
+   protected final Queue<ServerboundPongPacket> pendingPongs = new ConcurrentLinkedQueue<>();
    private final WarpModule warp;
    private boolean releasing;
 

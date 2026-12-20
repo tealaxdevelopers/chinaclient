@@ -92,6 +92,14 @@ public class PresetArgumentType implements ArgumentType {
       String presetName = (String)context.getArgument(presetArgumentName, String.class);
       ConfigurationManager configurationManager = ClientContext.configurationManager;
       PresetRegistry registryForLookup = configurationManager.getPresetRegistry(category);
+      if (registryForLookup == null) {
+         // Defensive: a category without a registry must produce a command
+         // error, not an NPE in the synchronized block below.
+         DynamicCommandExceptionType unknownCategory = new DynamicCommandExceptionType(
+            missingCategory -> Component.nullToEmpty("Preset category not available " + String.valueOf(missingCategory))
+         );
+         throw unknownCategory.create(category.getName());
+      }
       Predicate<PresetData> presetFilter = candidate -> {
          return candidate.getName().equalsIgnoreCase(presetName);
       };

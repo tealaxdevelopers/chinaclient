@@ -99,6 +99,10 @@ public final class WaypointsCommand extends Command {
             String dimensionDisplayName = currentDimension.getDisplayName();
             String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
             LocalPlayer playerForPosition = ClientAccess.mc().player;
+            if (playerForPosition == null) {
+               ChatUtils.printChat(Component.literal("Cannot add a waypoint without a player."), -1);
+               return 0;
+            }
             Vec3 playerPosition = playerForPosition.position();
 
             return registerWaypoint(name, playerPosition, dimensionKey);
@@ -123,18 +127,22 @@ public final class WaypointsCommand extends Command {
 
             String server = (String)context.getArgument("server", String.class);
             WaypointRegistry waypointRegistry = ClientContext.waypointRegistry;
-            boolean removed = ((List)waypointRegistry.getRegistry()).removeIf((Predicate<Waypoint>)candidate -> {
+            boolean removed;
+            // Async suggestion threads snapshot this list under the same lock.
+            synchronized (waypointRegistry.getRegistry()) {
+               removed = ((List)waypointRegistry.getRegistry()).removeIf((Predicate<Waypoint>)candidate -> {
 
-               String candidateServer = candidate.getServer();
-               if (server.equalsIgnoreCase(candidateServer)) {
-                  String candidateName = candidate.getName();
-                  if (name.equalsIgnoreCase(candidateName)) {
-                     return true;
+                  String candidateServer = candidate.getServer();
+                  if (server.equalsIgnoreCase(candidateServer)) {
+                     String candidateName = candidate.getName();
+                     if (name.equalsIgnoreCase(candidateName)) {
+                        return true;
+                     }
                   }
-               }
 
-               return false;
-            });
+                  return false;
+               });
+            }
 
             MutableComponent message = Component.literal("Waypoint ").append(name);
             ChatUtils.printChat(message.append(removed ? " has been removed" : " was not found"), -1);
@@ -191,18 +199,20 @@ public final class WaypointsCommand extends Command {
                   ChatUtils.printChat(Component.nullToEmpty("Waypoint " + targetName + " already exists"), -1);
                   return 1;
                }
-               ((List)registryForRemoval.getRegistry()).removeIf(matchesWaypoint);
+               synchronized (registryForRemoval.getRegistry()) {
+                  ((List)registryForRemoval.getRegistry()).removeIf(matchesWaypoint);
 
-               Vec3 waypointPosition = waypoint.getPosition();
+                  Vec3 waypointPosition = waypoint.getPosition();
 
-               String waypointDimension = waypoint.getDimension();
+                  String waypointDimension = waypoint.getDimension();
 
-               replacementRegistry.add(new Waypoint(
-                     targetName,
-                     waypointPosition,
-                     waypointDimension,
-                     waypoint.getServer()
-                  ));
+                  replacementRegistry.add(new Waypoint(
+                        targetName,
+                        waypointPosition,
+                        waypointDimension,
+                        waypoint.getServer()
+                     ));
+               }
 
                String messagePrefix = "Waypoint ";
                MutableComponent renameMessage = Component.literal(messagePrefix);

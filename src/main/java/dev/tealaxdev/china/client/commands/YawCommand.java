@@ -30,8 +30,11 @@ public final class YawCommand extends Command {
          if (argument.relative()) {
             yaw += player.getYRot();
          }
-         if (Float.isNaN(yaw)) {
-            yaw = player.getYRot();
+         // Infinity would survive the modulo below as NaN and be written to
+         // the player rotation; reject anything that is not finite instead.
+         if (!Float.isFinite(yaw)) {
+            ChatUtils.printChat(Component.literal("Yaw must be a finite number."), -1);
+            return 0;
          }
          float yawMagnitude = Math.abs(yaw);
          if (yawMagnitude > 7.2e+03F) {

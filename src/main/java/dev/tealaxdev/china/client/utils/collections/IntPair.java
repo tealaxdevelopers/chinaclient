@@ -5,10 +5,11 @@ public record IntPair(
    int second
 ) {
    public double squaredDistanceTo(IntPair other) {
-      double firstDifference = this.first - other.first;
-      double firstSquared = Math.pow(firstDifference, 2.0D);
-      double secondDifference = this.second - other.second;
-      return firstSquared + Math.pow(secondDifference, 2.0D);
+      // Widen before subtracting: int subtraction wraps for extreme
+      // coordinates, and a plain multiply is both exact and cheaper than pow.
+      double firstDifference = (double)this.first - other.first;
+      double secondDifference = (double)this.second - other.second;
+      return firstDifference * firstDifference + secondDifference * secondDifference;
    }
 
    public double distanceTo(IntPair other) {

@@ -108,12 +108,17 @@ public class FontsModule extends Module {
    }
 
    private void flushQueuedDraws(PoseStack poseStack) {
-      if (!this.queuedDraws.isEmpty()) {
-         GuiDrawUtils.flush(true);
+      if (this.queuedDraws.isEmpty()) {
+         return;
+      }
+      GuiDrawUtils.flush(true);
+      try {
          for (QueuedDraw draw : this.queuedDraws) {
             draw.render(poseStack);
          }
-
+      } finally {
+         // A failing draw must not stay queued: it would be retried (and fail)
+         // every frame and block every draw behind it forever.
          this.queuedDraws.clear();
          GuiDrawUtils.flush(true);
       }

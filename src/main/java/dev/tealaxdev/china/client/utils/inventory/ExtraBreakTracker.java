@@ -24,7 +24,7 @@ public final class ExtraBreakTracker implements ClientAccess {
       this.expiredPositions.clear();
    }
 
-   public Block getLastBlock() {
+   public synchronized Block getLastBlock() {
       return this.lastBlock;
    }
 

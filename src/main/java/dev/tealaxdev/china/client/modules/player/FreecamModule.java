@@ -241,6 +241,9 @@ public class FreecamModule extends Module {
       Options options = ClientAccess.mc().options;
       CameraType cameraType = CameraType.FIRST_PERSON;
       options.setCameraType(cameraType);
+      // Sample the keys before moving: ticking the input afterwards made the
+      // camera react to the previous tick's key state.
+      this.freecamInput.tick();
       this.previousCameraPosition = this.cameraPosition;
       float capturedYaw = this.cameraYaw;
       FreecamInput capturedInput = this.freecamInput;
@@ -250,20 +253,19 @@ public class FreecamModule extends Module {
       double capturedDeltaX = movement[0];
       double deltaZ = movement[1];
       this.cameraPosition = position.add(capturedDeltaX, 0.0, deltaZ);
-      if (ClientAccess.mc().options.keyJump.isDown()) {
+      if (this.freecamInput.isKeyDown(ClientAccess.mc().options.keyJump)) {
          Vec3 positionBeforeJump = this.cameraPosition;
          double capturedUpSpeed = this.verticalSpeedAnimation.getValue();
          this.cameraPosition = positionBeforeJump.add(0.0, capturedUpSpeed, 0.0);
       }
 
-      if (ClientAccess.mc().options.keyShift.isDown()) {
+      if (this.freecamInput.isKeyDown(ClientAccess.mc().options.keyShift)) {
          Vec3 positionBeforeSneak = this.cameraPosition;
          double capturedDownSpeed = this.verticalSpeedAnimation.getValue();
          this.cameraPosition = positionBeforeSneak.subtract(0.0, capturedDownSpeed, 0.0);
       }
 
       this.clampCameraY();
-      this.freecamInput.tick();
    }
 
    @EventHandler
@@ -379,7 +381,11 @@ public class FreecamModule extends Module {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundDisconnectPacket) {
-         this.disable();
+         // PacketEvent.Receive is posted on the Netty thread. disable() mutates
+         // Options, the camera override registry and the player, all of which
+         // belong to the client thread; defer it like the respawn handling in
+         // SpeedMine does.
+         ClientAccess.mc().execute(this::disable);
       }
    }
 

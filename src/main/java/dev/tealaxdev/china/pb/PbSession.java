@@ -5,27 +5,36 @@ import io.netty.channel.Channel;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.network.protocol.common.ClientboundKeepAlivePacket;
 
 /**
  * One client connected to the local PingBypass proxy.
  */
 public final class PbSession {
    private static final int MAX_PENDING = 4096;
+   private static final long KEEP_ALIVE_INTERVAL_SECONDS = 10L;
 
    private final Channel channel;
    private final Connection connection;
    private final List<Packet<?>> pending = new ArrayList<>();
-   private GameProfile profile = new GameProfile(UUID.randomUUID(), "Player");
+   // Negative ids never collide with the vanilla server's keep-alive
+   // challenges (Util.getMillis() based).
+   private final AtomicLong keepAliveIds = new AtomicLong(Long.MIN_VALUE);
+   private volatile GameProfile profile = new GameProfile(UUID.randomUUID(), "Player");
    private int protocolVersion;
    private volatile boolean passwordAccepted;
    private volatile boolean joining;
    private volatile boolean playing;
    private volatile int joinTeleportId = Integer.MIN_VALUE;
    private boolean joinOverflowReported;
+   private ScheduledFuture<?> keepAliveTask;
    private final long connectedAt = System.currentTimeMillis();
 
    public PbSession(Channel channel) {
@@ -86,6 +95,9 @@ public final class PbSession {
       this.joining = true;
       this.joinOverflowReported = false;
       this.pending.clear();
+      // The client is in the play phase from here on, so keep-alives are legal
+      // even while the join snapshot is still being built on the main thread.
+      this.startKeepAlive();
    }
 
    /** Queues one live server packet for this session. */
@@ -123,6 +135,48 @@ public final class PbSession {
    public synchronized void rejectJoin() {
       this.joining = false;
       this.pending.clear();
+   }
+
+   /**
+    * Starts sending proxy keep-alives to this client.
+    *
+    * <p>The vanilla client pipeline drops a connection that reads nothing for
+    * 30 seconds. Real server keep-alives are answered on the bot connection
+    * (see {@link PbBridge#answerCommonPacket}) and never reach this client, so
+    * on a quiet server the proxy connection would time out even though it is
+    * healthy. The client's responses are swallowed in
+    * {@link PbPlayHandler}.</p>
+    */
+   public synchronized void startKeepAlive() {
+      if (this.keepAliveTask != null || !this.channel.isActive()) {
+         // A closed channel already fired its close listener, so a task
+         // scheduled now would never be cancelled.
+         return;
+      }
+      this.keepAliveTask = this.channel.eventLoop().scheduleAtFixedRate(
+         this::sendKeepAlive,
+         KEEP_ALIVE_INTERVAL_SECONDS,
+         KEEP_ALIVE_INTERVAL_SECONDS,
+         TimeUnit.SECONDS
+      );
+   }
+
+   public synchronized void stopKeepAlive() {
+      if (this.keepAliveTask != null) {
+         this.keepAliveTask.cancel(false);
+         this.keepAliveTask = null;
+      }
+   }
+
+   private void sendKeepAlive() {
+      if (!this.channel.isActive()) {
+         this.stopKeepAlive();
+         return;
+      }
+      if (!this.connection.isConnected()) {
+         return;
+      }
+      this.send(new ClientboundKeepAlivePacket(this.keepAliveIds.getAndIncrement()));
    }
 
    public long connectedAt() {

@@ -164,8 +164,11 @@ public final class AutoTemplateModule extends Module {
       int best = -1;
       for (int slot = 4; slot < 40; slot++) {
          ItemStack stack = menu.getSlot(slot).getItem();
+         // MATERIAL_ORDER ranks netherite ingot highest; keep the highest-ranked
+         // stack so clearInvalidInput()'s "<= best" predicate accepts every valid
+         // material instead of quick-moving the best one out of the slot.
          if (!stack.isEmpty() && predicate.test(stack)
-            && (best == -1 || MATERIAL_ORDER.compare(stack, menu.getSlot(best).getItem()) < 0)) best = slot;
+            && (best == -1 || MATERIAL_ORDER.compare(stack, menu.getSlot(best).getItem()) > 0)) best = slot;
       }
       return best;
    }

@@ -12,6 +12,7 @@ import net.minecraft.client.gui.screens.inventory.ShulkerBoxScreen;
 //#if MC_1_21_8
 //#else
 import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 //#endif
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -44,16 +45,33 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
       }
    }
 
+   /**
+    * The preview menu wraps a local copy of the shulker contents but shares the
+    * real player inventory, so a click would move actual items client-side with
+    * no server confirmation. The preview is read-only by design.
+    */
    public boolean rejectMouseClick(double mouseX, double mouseY, int button) {
-      return false;
+      return true;
    }
+
+   @Override
+   //#if MC_1_21_8
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      return this.rejectMouseClick(mouseX, mouseY, button)
+         || super.mouseClicked(mouseX, mouseY, button);
+   }
+   //#else
+   public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+      return this.rejectMouseClick(event.x(), event.y(), event.button())
+         || super.mouseClicked(event, doubleClick);
+   }
+   //#endif
 
    @Override
    //#if MC_1_21_8
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
       if (keyCode == 256) {
-         Screen capturedParent = this.parentScreen;
-         ClientAccess.mc().setScreen(capturedParent);
+         this.onClose();
          return true;
       } else {
          return super.keyPressed(keyCode, scanCode, modifiers);
@@ -61,16 +79,28 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
    }
    //#else
    public boolean keyPressed(KeyEvent event) {
-      int keyCode = event.key();
-      if (keyCode == 256) {
-         Screen capturedParent = this.parentScreen;
-         ClientAccess.mc().setScreen(capturedParent);
+      if (event.key() == 256) {
+         this.onClose();
          return true;
       } else {
          return super.keyPressed(event);
       }
    }
    //#endif
+
+   @Override
+   public void onClose() {
+      Screen capturedParent = this.parentScreen;
+      if (capturedParent == null) {
+         super.onClose();
+         return;
+      }
+      // The preview menu is only a local copy: the vanilla close path
+      // (AbstractContainerScreen#onClose) would close the player's real
+      // container menu - still the open one - and send a close packet for it,
+      // leaving the server and the restored parent screen out of sync.
+      ClientAccess.mc().setScreen(capturedParent);
+   }
 
    public static boolean isRenderingPreview() {
       return renderingPreview;

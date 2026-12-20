@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.WorldRenderEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.bus.EventBus;
 import dev.tealaxdev.china.client.render.WorldBoxRenderer;
@@ -97,6 +98,20 @@ public final class HighlightCommand extends Command {
       };
       ArgumentBuilder highlightBranch = highlightBuilder.executes(highlightCallback);
       root.then(highlightBranch);
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      // The tracked position is world-scoped: keeping it (and this listener)
+      // across a disconnect rendered a stale column at old coordinates in the
+      // next world. Unsubscribing inside dispatch is safe (listener list is
+      // copy-on-write).
+      boolean tracking = this.trackedPosition != null;
+      this.trackedPosition = null;
+      EventBus eventBus = ClientAccess.eventBus;
+      if (tracking) {
+         eventBus.unsubscribe(this);
+      }
    }
 
    @EventHandler

@@ -31,12 +31,14 @@ public class ZoomModule extends Module {
    protected int calculateFov() {
       float baseline = this.baselineFov;
       Integer divisor = this.amountSetting.getValue();
-      int fovDifference = 75 / divisor - this.baselineFov;
+      // Amount is a divisor of the user's FOV: the old hardcoded 75 ignored
+      // the configured FOV and always zoomed toward 75/divisor.
+      int fovDifference = this.baselineFov / divisor - this.baselineFov;
       float distance = Math.abs(fovDifference);
       int fov = (int)(baseline - distance * this.getZoomBlend());
       Boolean scrollEnabled = this.scrollSetting.getValue();
       if (!scrollEnabled) {
-         return fov;
+         return (int)Mth.clamp(fov, 1e+01F, 1.5e+02F);
       }
       float adjustedFov = fov;
       FloatAnimation animation = this.scrollAnimation;
@@ -98,7 +100,7 @@ public class ZoomModule extends Module {
       }
       float baseline = this.baselineFov;
       Integer divisor = this.amountSetting.getValue();
-      int fovDifference = 75 / divisor - this.baselineFov;
+      int fovDifference = this.baselineFov / divisor - this.baselineFov;
       float distance = Math.abs(fovDifference);
       int fov = (int)(baseline - distance * this.getZoomBlend());
       double currentValue = this.scrollAnimation.getValue();

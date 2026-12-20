@@ -355,6 +355,10 @@ public class AutoEatModule extends Module {
       if (this.ominousDrinking) {
          this.ominousDrinking = false;
          this.eating = false;
+         // The 1s re-drink guard must start when the use ENDS: a potion-style
+         // drink lasts ~1.6s, so a timer reset at the start is already elapsed
+         // before the Bad Omen effect arrives and a second bottle gets drunk.
+         this.ominousTimer.reset();
       }
       if (player.hasEffect(MobEffects.BAD_OMEN) || player.hasEffect(MobEffects.RAID_OMEN)) {
          return false;

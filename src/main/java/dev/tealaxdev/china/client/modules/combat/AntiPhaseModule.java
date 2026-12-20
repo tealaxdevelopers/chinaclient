@@ -247,6 +247,18 @@ public class AntiPhaseModule extends Module {
       boolean brokeAny = false;
 
       for (BlockPos position : occupiedPositions) {
+         AABB positionBounds = new AABB(position);
+
+         for (Entity entity : ClientAccess.mc().level.entitiesForRendering()) {
+            // Item frames are entities, not blocks: a block-destroy packet on
+            // their position does nothing. Attack the frame itself.
+            if (entity instanceof ItemFrame frame
+               && frame.getBoundingBox().intersects(positionBounds)) {
+               PacketSender.sendAttack(frame.getId());
+               brokeAny = true;
+            }
+         }
+
          net.minecraft.world.level.block.Block block = WorldUtils.getBlock(position);
          if (block == null || block instanceof net.minecraft.world.level.block.AirBlock) {
             continue;
@@ -254,21 +266,24 @@ public class AntiPhaseModule extends Module {
 
          boolean isEnemyAntiPhaseBlock = block instanceof net.minecraft.world.level.block.LadderBlock
             || block instanceof net.minecraft.world.level.block.ScaffoldingBlock
-            || this.hasItemFrame(position);
+            || block instanceof net.minecraft.world.level.block.VineBlock;
 
          if (!isEnemyAntiPhaseBlock) {
             continue;
          }
 
+         // The face has to be the one the player can actually see, otherwise
+         // the server rejects the action as "too far" / invalid face.
+         Direction face = this.getBreakDirection(position);
          PacketSender.sendPlayerAction(
             net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
             position,
-            Direction.UP
+            face
          );
          PacketSender.sendPlayerAction(
             net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.STOP_DESTROY_BLOCK,
             position,
-            Direction.UP
+            face
          );
          brokeAny = true;
       }
@@ -278,6 +293,30 @@ public class AntiPhaseModule extends Module {
             InteractionHand.MAIN_HAND, SwingAction.MINING
          );
       }
+   }
+
+   /**
+    * Picks the block face closest to the player's line of sight.
+    *
+    * @param position Block being broken
+    * @return Dominant-axis face from the block towards the player's eyes
+    */
+   private Direction getBreakDirection(BlockPos position) {
+      Vec3 eye = ClientAccess.mc().player.getEyePosition();
+      Vec3 center = position.getCenter();
+      double deltaX = eye.x - center.x;
+      double deltaY = eye.y - center.y;
+      double deltaZ = eye.z - center.z;
+      double absoluteX = Math.abs(deltaX);
+      double absoluteY = Math.abs(deltaY);
+      double absoluteZ = Math.abs(deltaZ);
+      if (absoluteX >= absoluteY && absoluteX >= absoluteZ) {
+         return deltaX > 0.0D ? Direction.EAST : Direction.WEST;
+      }
+      if (absoluteY >= absoluteX && absoluteY >= absoluteZ) {
+         return deltaY > 0.0D ? Direction.UP : Direction.DOWN;
+      }
+      return deltaZ > 0.0D ? Direction.SOUTH : Direction.NORTH;
    }
 
    protected boolean hasItemFrame(BlockPos position) {
@@ -322,60 +361,64 @@ public class AntiPhaseModule extends Module {
 
       long delayMillisSnapshot = (this.delaySetting.getValue()).intValue();
 
-      if (placementTimerSnapshot.hasElapsedAndReset(delayMillisSnapshot)) {
-         MultiTaskModule multiTaskSnapshot = getMultiTask();
-         if (multiTaskSnapshot == null || !multiTaskSnapshot.shouldPauseModule(this)) {
-            int placedCount = 0;
+      if (!placementTimerSnapshot.hasElapsedAndReset(delayMillisSnapshot)) {
+         return;
+      }
+      MultiTaskModule multiTaskSnapshot = getMultiTask();
+      if (multiTaskSnapshot != null && multiTaskSnapshot.shouldPauseModule(this)) {
+         return;
+      }
+      try {
+         int placedCount = 0;
 
-            List<AbstractClientPlayer> levelPlayers = ClientAccess.mc().level.players();
-            for (AbstractClientPlayer target : levelPlayers) {
-               this.useBanner = this.shouldUseBanner(
-                  target
-               );
+         List<AbstractClientPlayer> levelPlayers = ClientAccess.mc().level.players();
+         for (AbstractClientPlayer target : levelPlayers) {
+            this.useBanner = this.shouldUseBanner(
+               target
+            );
 
-               if (this.isValidTarget(target)) {
-                  // Blocker: defeat the target's own anti-phase protection first.
-                  this.breakEnemyAntiPhaseBlocks(target);
+            if (this.isValidTarget(target)) {
+               // Blocker: defeat the target's own anti-phase protection first.
+               this.breakEnemyAntiPhaseBlocks(target);
 
-                  AntiPhasePlacement placement = this.selectPlacementPlanner().findPlacement(target);
-                  if (placement != null) {
-                     if (this.placeMaterial(placement)) {
-                        if (this.rotateSetting.getValue()) {
-                           float[] rotations = RotationManager.getRotationsToPosition(
-                              placement.getHitPosition()
-                           );
+               AntiPhasePlacement placement = this.selectPlacementPlanner().findPlacement(target);
+               if (placement != null) {
+                  if (this.placeMaterial(placement)) {
+                     if (this.rotateSetting.getValue()) {
+                        float[] rotations = RotationManager.getRotationsToPosition(
+                           placement.getHitPosition()
+                        );
 
-                           ClientContext.rotationManager.requestRotation(rotations, 25);
-                        }
-
-                        if (this.renderSetting.getValue()) {
-                           FeatureBoxRenderer rendererSnapshot = ClientContext.featureBoxRenderer;
-
-                           AABB renderBounds = placement.bounds();
-                           rendererSnapshot.addBox(this, renderBounds);
-                        }
-
-                        placedCount++;
+                        ClientContext.rotationManager.requestRotation(rotations, 25);
                      }
 
-                     Integer placementLimit = this.blocksPerTickSetting.getValue();
-                     if (placedCount >= placementLimit) {
-                        break;
+                     if (this.renderSetting.getValue()) {
+                        FeatureBoxRenderer rendererSnapshot = ClientContext.featureBoxRenderer;
+
+                        AABB renderBounds = placement.bounds();
+                        rendererSnapshot.addBox(this, renderBounds);
                      }
+
+                     placedCount++;
+                  }
+
+                  Integer placementLimit = this.blocksPerTickSetting.getValue();
+                  if (placedCount >= placementLimit) {
+                     break;
                   }
                }
             }
-
-            AntiPhaseModule.PendingSwap pendingSwap;
-            while ((pendingSwap = this.pendingSwaps.pollLast()) != null) {
-               if (pendingSwap.inventorySwap) {
-                  InventoryUtils.swapIntoSelectedSlot(pendingSwap.slot);
-               } else {
-                  InventoryUtils.selectHotbarSlotForPlacement(pendingSwap.slot);
-               }
+         }
+      } finally {
+         // A throwing placement must not leave the player on the material slot:
+         // undo every swap this cycle made, in reverse order.
+         AntiPhaseModule.PendingSwap pendingSwap;
+         while ((pendingSwap = this.pendingSwaps.pollLast()) != null) {
+            if (pendingSwap.inventorySwap) {
+               InventoryUtils.swapIntoSelectedSlot(pendingSwap.slot);
+            } else {
+               InventoryUtils.selectHotbarSlotForPlacement(pendingSwap.slot);
             }
-
-            return;
          }
       }
    }

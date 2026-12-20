@@ -270,7 +270,7 @@ public class VisualRangeModule extends Module {
                   ChatFormatting textColor = ChatFormatting.WHITE;
                   return style.applyFormat(textColor);
                };
-               notification.withStyle(colorStyle);
+               notification = notification.withStyle(colorStyle);
                BlockPos signPosition = sign.getBlockPos();
                Vec3 position = signPosition.getCenter();
                notification = this.addPositionInteractions(notification, position);

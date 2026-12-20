@@ -33,7 +33,6 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CopyOnWriteArrayList;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.Direction.Axis;
 import net.minecraft.util.Mth;
@@ -87,20 +86,17 @@ public class WaypointsModule extends Module {
       }
 
       this.visibleWaypoints.clear();
-      Minecraft minecraft = ClientAccess.mc();
-      String currentServer = minecraft.getCurrentServer() == null
-         ? null
-         : minecraft.getCurrentServer().ip;
+      // Use the same key that waypoint creation stores (host without port,
+      // 'singleplayer' fallback): ServerData.ip can carry a port and then no
+      // waypoint ever matched.
+      String currentServer = dev.tealaxdev.china.client.utils.ServerAddressUtils.getCurrentServerAddress();
       for (Waypoint waypoint : registeredWaypoints) {
          if (waypoint == null || !waypoint.isToggled()) {
             continue;
          }
 
          String waypointServer = waypoint.getServer();
-         boolean serverMatches = currentServer == null
-            ? waypointServer.equalsIgnoreCase("singleplayer")
-            : waypointServer.equalsIgnoreCase(currentServer);
-         if (serverMatches) {
+         if (waypointServer != null && waypointServer.equalsIgnoreCase(currentServer)) {
             this.visibleWaypoints.add(waypoint);
          }
       }
@@ -114,6 +110,9 @@ public class WaypointsModule extends Module {
       Vec3 position = waypoint.getPosition();
       String currentDimension = WorldUtils.getDimension().getDisplayName().toLowerCase(Locale.ROOT);
       String waypointDimension = waypoint.getDimension();
+      if (waypointDimension == null) {
+         return null;
+      }
 
       if (waypointDimension.equals("overworld") && currentDimension.equals("nether")) {
          return position.multiply(0.125D, 1.0D, 0.125D);

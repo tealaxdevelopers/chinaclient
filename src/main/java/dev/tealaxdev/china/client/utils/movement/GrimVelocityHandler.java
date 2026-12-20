@@ -27,7 +27,9 @@ public class GrimVelocityHandler extends VelocityModeHandler {
    private boolean hasSentRotation;
    private float lastSentYaw;
    private float lastSentPitch;
-   private long lastPositionPacketAt;
+   // Written from the Netty thread (PacketEvent.Receive), read on the client
+   // thread by the motion handler.
+   private volatile long lastPositionPacketAt;
 
    private float getPlayerIntersectionSize(BlockPos blockPos) {
       AABB blockBounds = new AABB(blockPos);

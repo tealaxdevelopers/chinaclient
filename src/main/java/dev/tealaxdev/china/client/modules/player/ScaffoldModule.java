@@ -11,7 +11,6 @@ import dev.tealaxdev.china.client.events.LocalPlayerMoveEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.events.PlayerIsStayingOnGroundSurfaceEvent;
 import dev.tealaxdev.china.client.utils.movement.MovementPhysics;
-import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.managers.CrystalInteractionManager;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
@@ -275,28 +274,13 @@ public class ScaffoldModule extends Module {
 
       Vec3 aimPosition = geometry.aimPosition();
       double playerY = ClientAccess.mc().player.getY();
-      double fractionPlayerY = ClientAccess.mc().player.getY();
-      float supportHeight = (float)(playerY - Math.floor(fractionPlayerY));
+      float playerFraction = (float)(playerY - Math.floor(playerY));
 
-      if (geometry.supportDirection()
-         == Direction.DOWN) {
-         Axis verticalAxis = Axis.Y;
-
-         double targetY = target.position().getY();
-         aimPosition = aimPosition.with(verticalAxis, targetY);
-      } else {
-         VoxelShape supportShape = geometry.supportShape();
-         if (!(supportShape.isEmpty())) {
-            VoxelShape heightShape = geometry.supportShape();
-            double playerFraction = supportHeight;
-            double shapeTop = heightShape.bounds().maxY;
-
-            double aimOffsetY = Math.max(shapeTop, playerFraction) - 0.05D;
-            aimPosition = aimPosition.add(0.0, aimOffsetY, 0.0);
-         } else {
-            double emptyShapeOffsetY = MathConstants.HALF;
-            aimPosition = aimPosition.add(0.0, emptyShapeOffsetY, 0.0);
-         }
+      Direction supportDirection = geometry.supportDirection();
+      if (supportDirection != null) {
+         BlockPos supportPosition = target.position().relative(supportDirection);
+         double aimOffsetY = geometry.aimOffsetY(playerFraction);
+         aimPosition = aimPosition.with(Axis.Y, supportPosition.getY() + aimOffsetY);
       }
 
       if (placementTargetSnapshot.airPlace()) {
@@ -310,7 +294,6 @@ public class ScaffoldModule extends Module {
 
       BlockPos blockPosition = placementTargetSnapshot.position();
 
-      Direction supportDirection = geometry.supportDirection();
       Boolean airPlaceEnabled = this.airPlaceSetting.getValue();
       BlockInteractionUtils.placeBlock(
          blockPosition, aimPosition, supportDirection, airPlaceEnabled, hand
@@ -419,14 +402,9 @@ public class ScaffoldModule extends Module {
       }
 
       Vec3 aimBasePosition = geometry.aimPosition();
-
-      VoxelShape shape = geometry.supportShape();
-      double aimHeight;
-      if (shape.isEmpty()) {
-         aimHeight = MathConstants.HALF;
-      } else {
-         aimHeight = (geometry.supportShape().bounds().maxY) - 0.01D;
-      }
+      float playerY = (float)ClientAccess.mc().player.getY();
+      float playerFraction = playerY - Mth.floor(playerY);
+      double aimHeight = geometry.aimOffsetY(playerFraction);
 
       Vec3 aimPosition = aimBasePosition.add(0.0, aimHeight, 0.0);
 
@@ -471,13 +449,9 @@ public class ScaffoldModule extends Module {
    }
 
    private float[] computePostPlacementRotations(ScaffoldPlacementGeometry geometry, Vec3 postAimPosition) {
-      VoxelShape postShape = geometry.supportShape();
-      double postAimHeight;
-      if (postShape.isEmpty()) {
-         postAimHeight = MathConstants.HALF;
-      } else {
-         postAimHeight = (geometry.supportShape().bounds().maxY) - 0.01D;
-      }
+      float playerY = (float)ClientAccess.mc().player.getY();
+      float playerFraction = playerY - Mth.floor(playerY);
+      double postAimHeight = geometry.aimOffsetY(playerFraction);
 
       postAimPosition = postAimPosition.add(0.0, postAimHeight, 0.0);
 

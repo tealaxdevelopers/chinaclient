@@ -129,11 +129,11 @@ public class PhaseESPModule extends Module {
 
    private void refreshPosition(BlockPos position) {
       Map<BlockPos, BlockAnimation> animations = this.blockAnimations;
-      PhaseESPModule.BlockAnimation animation = animations.getOrDefault(
-         position, PhaseESPModule.BlockAnimation.create()
-      );
-      animations = this.blockAnimations;
-      animations.put(position, animation.refresh());
+      BlockAnimation animation = animations.get(position);
+      // Only build a fresh animation when the position is new: create() reads
+      // the clock and allocates, and this runs for every phase block every
+      // frame.
+      animations.put(position, animation == null ? BlockAnimation.create() : animation.refresh());
    }
 
    private AABB getBlockBounds(BlockPos position) {

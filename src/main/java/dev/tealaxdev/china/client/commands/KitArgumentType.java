@@ -48,7 +48,11 @@ public class KitArgumentType implements ArgumentType {
    @Override
    public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
       KitRegistry kitRegistry = ClientContext.kitRegistry;
-      Stream<String> kitNames = ((List<Kit>)kitRegistry.getRegistry()).stream().map(Kit::getName);
+      // Kit names are free-form (FancyStringArgument), so quote names with
+      // whitespace or the inserted suggestion would parse as several tokens.
+      Stream<String> kitNames = ((List<Kit>)kitRegistry.getRegistry()).stream()
+         .map(Kit::getName)
+         .map(Command::quoteArgument);
       return SharedSuggestionProvider.suggest(kitNames, builder);
    }
 

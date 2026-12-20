@@ -32,24 +32,42 @@ public final class ItemAttributeUtils {
    }
 
    public static double applyModifiers(Holder attribute, double baseValue, List modifiers) {
-      double value = baseValue;
+      // Vanilla (AttributeInstance#calculateValue) groups modifiers by
+      // operation: ADD_VALUE sums onto the base, ADD_MULTIPLIED_BASE scales the
+      // post-ADD_VALUE base and ADD_MULTIPLIED_TOTAL multiplies the running
+      // total. Applying them in list order diverged as soon as one item mixed
+      // operations.
+      double addedValue = baseValue;
       for (Object candidate : modifiers) {
-         Entry entry = (Entry)candidate;
-         if (entry.attribute() == attribute) {
-            AttributeModifier modifier = entry.modifier();
-            value = applyModifier(baseValue, value, modifier);
+         AttributeModifier modifier = matchingModifier(candidate, attribute, Operation.ADD_VALUE);
+         if (modifier != null) {
+            addedValue += modifier.amount();
+         }
+      }
+      double value = addedValue;
+      for (Object candidate : modifiers) {
+         AttributeModifier modifier = matchingModifier(candidate, attribute, Operation.ADD_MULTIPLIED_BASE);
+         if (modifier != null) {
+            value += modifier.amount() * addedValue;
+         }
+      }
+      for (Object candidate : modifiers) {
+         AttributeModifier modifier = matchingModifier(candidate, attribute, Operation.ADD_MULTIPLIED_TOTAL);
+         if (modifier != null) {
+            value *= 1.0 + modifier.amount();
          }
       }
       return value;
    }
 
-   private static double applyModifier(double baseValue, double value, AttributeModifier modifier) {
-      Operation operation = modifier.operation();
-      double amount = switch (operation) {
-         case ADD_VALUE -> modifier.amount();
-         case ADD_MULTIPLIED_BASE -> modifier.amount() * baseValue;
-         case ADD_MULTIPLIED_TOTAL -> modifier.amount() * value;
-      };
-      return value + amount;
+   private static AttributeModifier matchingModifier(
+      Object candidate, Holder attribute, Operation operation
+   ) {
+      Entry entry = (Entry)candidate;
+      if (entry.attribute() != attribute) {
+         return null;
+      }
+      AttributeModifier modifier = entry.modifier();
+      return modifier.operation() == operation ? modifier : null;
    }
 }

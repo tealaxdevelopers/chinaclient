@@ -27,6 +27,7 @@ import java.time.Duration;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 
@@ -36,9 +37,11 @@ public class CryptoModule extends HudWidgetModule {
    private final HttpClient httpClient;
    private final ElapsedTimer updateTimer;
    private final FloatAnimation priceChangeAnimation;
+   private final AtomicBoolean refreshInFlight = new AtomicBoolean();
    private boolean priceIncreased;
    private String formattedPrice;
-   private String coinSlug;
+   // Written on the client thread, read from the price-refresh worker.
+   private volatile String coinSlug;
 
    private void runOnClientThread(Runnable action) {
       if (ClientAccess.mc().isSameThread()) {
@@ -109,7 +112,13 @@ public class CryptoModule extends HudWidgetModule {
       try {
 
          String conversionUrl = "https://api.alternative.me/v2/ticker/%s/?convert=%s";
-         URI uri = new URI(conversionUrl.formatted(cachedCoinSlug, fiatSymbol));
+         // Re-read the field: the slug may be published by the client thread
+         // while this task runs, and the local snapshot above is still null.
+         String resolvedCoinSlug = this.coinSlug;
+         if (resolvedCoinSlug == null) {
+            return;
+         }
+         URI uri = new URI(conversionUrl.formatted(resolvedCoinSlug, fiatSymbol));
          JsonObject prices = this.requestPrices(uri);
          if (prices == null || prices.isEmpty()) {
             return;
@@ -178,7 +187,9 @@ public class CryptoModule extends HudWidgetModule {
    }
 
    private void updateQuotedPrice(float quotedPrice) {
-      String priceText = "%.2f".formatted(quotedPrice);
+      // Locale.ROOT: the text is parsed back below, and a comma decimal
+      // separator (e.g. tr_TR) made Float.parseFloat throw, freezing the price.
+      String priceText = String.format(Locale.ROOT, "%.2f", quotedPrice);
       float roundedPrice = Float.parseFloat(priceText);
       // The animation and formattedPrice are read by the render thread, so the
       // whole state transition is published atomically on the client thread.
@@ -193,7 +204,11 @@ public class CryptoModule extends HudWidgetModule {
 
    private boolean isCoinSymbolValid() {
       String coinSymbol = this.coinSetting.getValue();
-      return !coinSymbol.isEmpty() && coinSymbol.matches("[a-zA-Z]+");
+      // "UNKNOWN" is the invalid-input sentinel this module writes itself;
+      // treating it as a symbol made every refresh re-hit the price API.
+      return !coinSymbol.isEmpty()
+         && !"UNKNOWN".equalsIgnoreCase(coinSymbol)
+         && coinSymbol.matches("[a-zA-Z]+");
    }
 
    private Component getDisplayText() {
@@ -235,10 +250,17 @@ public class CryptoModule extends HudWidgetModule {
       ElapsedTimer timer = this.updateTimer;
 
       TimeUnit intervalUnit = TimeUnit.SECONDS;
-      if (timer.hasElapsed(5.0D, intervalUnit)) {
+      // One request at a time: a slow API used to stack overlapping tasks
+      // that published prices out of order.
+      if (timer.hasElapsed(5.0D, intervalUnit) && this.refreshInFlight.compareAndSet(false, true)) {
          ExecutorService executor = ClientAccess.executorService;
-         Runnable refreshTask = this::refreshPrice;
-         executor.submit(refreshTask);
+         executor.submit(() -> {
+            try {
+               this.refreshPrice();
+            } finally {
+               this.refreshInFlight.set(false);
+            }
+         });
          timer = this.updateTimer;
 
          timer.reset();

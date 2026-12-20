@@ -71,15 +71,32 @@ public interface ChamsColorProvider extends ClientAccess {
          }
       }
 
-      if (entity instanceof Player animatedPlayer) {
-         if (module.usesStaticPlayerAnimation()) {
-            animatedPlayer.walkAnimation.speedOld = 0.0F;
-            animatedPlayer.walkAnimation.speed = 0.0F;
-            animatedPlayer.walkAnimation.position = 0.0F;
-         }
+      Player animatedPlayer = entity instanceof Player player ? player : null;
+      boolean staticAnimation = animatedPlayer != null && module.usesStaticPlayerAnimation();
+      float savedSpeedOld = 0.0F;
+      float savedSpeed = 0.0F;
+      float savedPosition = 0.0F;
+      if (staticAnimation) {
+         savedSpeedOld = animatedPlayer.walkAnimation.speedOld;
+         savedSpeed = animatedPlayer.walkAnimation.speed;
+         savedPosition = animatedPlayer.walkAnimation.position;
+         animatedPlayer.walkAnimation.speedOld = 0.0F;
+         animatedPlayer.walkAnimation.speed = 0.0F;
+         animatedPlayer.walkAnimation.position = 0.0F;
       }
 
-      EntityChamsRenderer.renderEntity(matrices, entity);
+      try {
+         EntityChamsRenderer.renderEntity(matrices, entity);
+      } finally {
+         // The walk animation belongs to the real player entity: leaving it
+         // zeroed freezes the entity's normal animation for the rest of the
+         // frame (or longer when nothing re-updates it).
+         if (staticAnimation) {
+            animatedPlayer.walkAnimation.speedOld = savedSpeedOld;
+            animatedPlayer.walkAnimation.speed = savedSpeed;
+            animatedPlayer.walkAnimation.position = savedPosition;
+         }
+      }
    }
 
    default Color[] getColors(ChamsModule module) {

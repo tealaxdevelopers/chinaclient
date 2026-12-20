@@ -26,6 +26,12 @@ public final class PrefixCommand extends Command {
       com.mojang.brigadier.Command<Object> setPrefix = context -> {
          Class<String> prefixClass = String.class;
          String prefix = context.getArgument("prefix", prefixClass);
+         if (prefix.isBlank()) {
+            // setPrefix() silently ignores an empty prefix; say so instead of
+            // printing the unchanged prefix as if it had been set.
+            ChatUtils.printChat(Component.literal("Prefix cannot be empty."), -1);
+            return 0;
+         }
          CommandRegistry.setPrefix(prefix);
          String messagePrefix = "Prefix set to ";
          MutableComponent message = Component.literal(messagePrefix);

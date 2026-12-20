@@ -72,7 +72,10 @@ public final class ReloadCommand extends Command {
 
                (BiConsumer<Void, Throwable>)(ignoredResult, ignoredFailure) -> {
 
-                  MutableComponent completionMessage = Component.literal(ignoredFailure == null ? "Reload complete!" : "Reload failed: " + ignoredFailure.getMessage()).withStyle((java.util.function.UnaryOperator<Style>)(style -> {
+                  String failureDetail = ignoredFailure == null
+                     ? null
+                     : ignoredFailure.getMessage() != null ? ignoredFailure.getMessage() : ignoredFailure.getClass().getSimpleName();
+                  MutableComponent completionMessage = Component.literal(failureDetail == null ? "Reload complete!" : "Reload failed: " + failureDetail).withStyle((java.util.function.UnaryOperator<Style>)(style -> {
                      ChatFormatting format = ignoredFailure == null ? ChatFormatting.GREEN : ChatFormatting.RED;
                      return style.applyFormat(format);
                   }));
@@ -104,15 +107,21 @@ public final class ReloadCommand extends Command {
       // thread first, then validate files here.
       CompletableFuture<HashSet<Identifier>> mountedSnapshot = new CompletableFuture<>();
       textureClient.execute((Runnable)() -> {
-         HashSet<Identifier> mounted = new HashSet<>();
-         for (Object textureKey : ((TextureManagerAccessor)textureClient.getTextureManager()).getAllTextures().keySet()) {
-            Identifier texture = (Identifier)textureKey;
-            String textureNamespace = texture.getNamespace();
-            if (textureNamespace.equals("cnclient-mount")) {
-               mounted.add(texture);
+         try {
+            HashSet<Identifier> mounted = new HashSet<>();
+            for (Object textureKey : ((TextureManagerAccessor)textureClient.getTextureManager()).getAllTextures().keySet()) {
+               Identifier texture = (Identifier)textureKey;
+               String textureNamespace = texture.getNamespace();
+               if (textureNamespace.equals("cnclient-mount")) {
+                  mounted.add(texture);
+               }
             }
+            mountedSnapshot.complete(mounted);
+         } catch (Throwable snapshotFailure) {
+            // A failed snapshot must still complete the future: join() below
+            // would otherwise block forever and /reload would never re-arm.
+            mountedSnapshot.completeExceptionally(snapshotFailure);
          }
-         mountedSnapshot.complete(mounted);
       });
       mountedTextures.addAll(mountedSnapshot.join());
       Iterator textures = mountedTextures.iterator();

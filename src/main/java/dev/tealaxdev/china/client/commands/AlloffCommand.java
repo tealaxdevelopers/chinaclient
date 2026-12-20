@@ -16,6 +16,9 @@ import java.util.Set;
 
 public final class AlloffCommand extends Command {
    private final Set previouslyEnabledModules = new HashSet();
+   // Restore must only undo a real alloff: with an empty snapshot it would
+   // silently disable every module on the first run.
+   private boolean hasSnapshot;
 
    public AlloffCommand() {
       super("alloff");
@@ -25,6 +28,7 @@ public final class AlloffCommand extends Command {
    public void exec(LiteralArgumentBuilder commandBuilder) {
       com.mojang.brigadier.Command<Object> disableCommand = context -> {
          this.previouslyEnabledModules.clear();
+         this.hasSnapshot = true;
          ModuleRegistry registry = ClientContext.moduleRegistry;
          Iterator modules = ((List)registry.getRegistry()).iterator();
 
@@ -47,6 +51,13 @@ public final class AlloffCommand extends Command {
       String[] aliasArray = {"restore", "backup"};
       ArgumentBuilder restoreBuilder = Command.aliasedLiteral(aliasArray);
       com.mojang.brigadier.Command<Object> restoreCommand = context -> {
+         if (!this.hasSnapshot) {
+            this.scheduleRotationTask(() -> ChatUtils.printChat(
+               Component.literal("Nothing to restore: alloff has not run yet."),
+               ChatUtils.DEFAULT_SIGNATURE
+            ));
+            return 1;
+         }
          ModuleRegistry registry = ClientContext.moduleRegistry;
          Iterator modules = ((List)registry.getRegistry()).iterator();
 

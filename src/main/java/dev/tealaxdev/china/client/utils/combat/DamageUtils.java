@@ -92,7 +92,7 @@ public final class DamageUtils implements ClientAccess {
    ) {
       if (explosionPosition == null || target == null || bounds == null) return 0.0F;
       if (ClientAccess.mc().player == target) {
-         if (ClientAccess.mc().player.isCreative()) {
+         if (ClientAccess.mc().player.isCreative() || ClientAccess.mc().player.isSpectator()) {
             return 0.0F;
          }
       }
@@ -125,7 +125,7 @@ public final class DamageUtils implements ClientAccess {
       double power, boolean ignoreLowResistance, Collection ignoredPositions, BlockPos solidPosition
    ) {
       if (explosionPosition == null || sample == null || sample.bounds() == null) return 0.0F;
-      if (sample.localPlayer() && sample.creative()) {
+      if (sample.localPlayer() && (sample.creative() || sample.spectator())) {
          return 0.0F;
       }
       AABB bounds = sample.bounds();
@@ -187,15 +187,20 @@ public final class DamageUtils implements ClientAccess {
       // double as a float (d2f) with no int truncation; truncating here shifted
       // every threshold comparison by up to one damage point.
       float damage = (float)(rawDamage + 1.0D);
+      // Vanilla order (26.1.2): Player.hurtServer applies the difficulty scale
+      // first, LivingEntity.hurtServer then subtracts the blocked amount, and
+      // actuallyHurt finally applies armor, resistance and protection.
       float reduced;
       if (reduction != null) {
-         reduced = scaleForDifficulty(reduction.difficulty(), damage);
-         reduced = applyDamageReduction(reduction.sample(), reduced, reduction.damageSources());
+         reduced = reduction.sample().player()
+            ? scaleForDifficulty(reduction.difficulty(), damage)
+            : damage;
          reduced = resolveBlockingDamage(reduction.sample(), explosionPosition, reduced, reduction.damageSources());
+         reduced = applyDamageReduction(reduction.sample(), reduced, reduction.damageSources());
       } else {
-         reduced = scaleForDifficulty(damage);
-         reduced = applyDamageReduction(target, reduced);
+         reduced = target instanceof Player ? scaleForDifficulty(damage) : damage;
          reduced = resolveBlockingDamage(target, explosionPosition, reduced);
+         reduced = applyDamageReduction(target, reduced);
       }
       return Math.max(reduced, 0.0F);
    }
@@ -322,7 +327,9 @@ public final class DamageUtils implements ClientAccess {
          }
          float resistanceLevel = resistanceAmplifier + 1.0F;
          float resistanceNumerator = damage * (25.0F - resistanceLevel * 5.0F);
-         damage = resistanceNumerator / 25.0F;
+         // Vanilla clamps at zero here; a level 5+ Resistance would otherwise
+         // go negative and poison every later reduction.
+         damage = Math.max(resistanceNumerator / 25.0F, 0.0F);
       }
       int protectionScore = 0;
       if (target instanceof Player player) {
@@ -362,15 +369,18 @@ public final class DamageUtils implements ClientAccess {
    private static float resolveBlockingDamage(
       LivingEntity target, Vec3 explosionPosition, float damage
    ) {
-      if (!target.isUsingItem()) {
+      if (damage <= 0.0F || !target.isUsingItem()) {
          return damage;
       }
 
       ItemStack usedItem = target.getUseItem();
-      var blockingType = DataComponents.BLOCKS_ATTACKS;
-
-      BlocksAttacks blocksAttacks = (BlocksAttacks)usedItem.get(blockingType);
+      BlocksAttacks blocksAttacks = usedItem.get(DataComponents.BLOCKS_ATTACKS);
       if (blocksAttacks == null) {
+         return damage;
+      }
+      // getItemBlockingWith(): the item only starts blocking after its delay.
+      int ticksUsing = usedItem.getItem().getUseDuration(usedItem, target) - target.getUseItemRemainingTicks();
+      if (ticksUsing < blocksAttacks.blockDelayTicks()) {
          return damage;
       }
 
@@ -387,7 +397,10 @@ public final class DamageUtils implements ClientAccess {
       double dot = attackDirection.dot(viewVector);
       double angle = Math.acos(Mth.clamp(dot, -1.0D, 1.0D));
 
-      return blocksAttacks.resolveBlockedDamage(damageSource, damage, angle);
+      // resolveBlockedDamage returns the amount blocked, not the remaining
+      // damage: vanilla hurtServer does damage -= blocked.
+      float blocked = blocksAttacks.resolveBlockedDamage(damageSource, damage, angle);
+      return Math.max(damage - blocked, 0.0F);
    }
 
    public static float scaleForDifficulty(float damage) {
@@ -429,7 +442,9 @@ public final class DamageUtils implements ClientAccess {
          }
          float resistanceLevel = resistanceAmplifier + 1.0F;
          float resistanceNumerator = damage * (25.0F - resistanceLevel * 5.0F);
-         damage = resistanceNumerator / 25.0F;
+         // Vanilla clamps at zero here; a level 5+ Resistance would otherwise
+         // go negative and poison every later reduction.
+         damage = Math.max(resistanceNumerator / 25.0F, 0.0F);
       }
 
       int protectionScore = sample.protectionScore();
@@ -448,14 +463,12 @@ public final class DamageUtils implements ClientAccess {
       AutoCrystalScanSnapshot.LivingSample sample, Vec3 explosionPosition, float damage,
       DamageSources damageSources
    ) {
-      if (!sample.usingItem()) {
+      if (damage <= 0.0F || !sample.usingItem()) {
          return damage;
       }
 
       ItemStack usedItem = sample.useItem();
-      var blockingType = DataComponents.BLOCKS_ATTACKS;
-
-      BlocksAttacks blocksAttacks = (BlocksAttacks)usedItem.get(blockingType);
+      BlocksAttacks blocksAttacks = usedItem.get(DataComponents.BLOCKS_ATTACKS);
       if (blocksAttacks == null) {
          return damage;
       }
@@ -469,7 +482,10 @@ public final class DamageUtils implements ClientAccess {
       double dot = attackDirection.dot(viewVector);
       double angle = Math.acos(Mth.clamp(dot, -1.0D, 1.0D));
 
-      return blocksAttacks.resolveBlockedDamage(damageSource, damage, angle);
+      // resolveBlockedDamage returns the amount blocked, not the remaining
+      // damage: vanilla hurtServer does damage -= blocked.
+      float blocked = blocksAttacks.resolveBlockedDamage(damageSource, damage, angle);
+      return Math.max(damage - blocked, 0.0F);
    }
 
    public static int getDurabilityPercent(ItemStack stack) {

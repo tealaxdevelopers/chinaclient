@@ -123,6 +123,10 @@ public class MeshBuffer implements VertexConsumer {
    }
 
    public BufferBuilder begin(Mode mode, VertexFormat format) {
+      // Starting a new mesh abandons the previous builder; release the bytes
+      // it reserved in the shared ByteBufferBuilder first, otherwise every
+      // unfinished frame leaks a chunk of the buffer.
+      this.abort();
       this.builder = new BufferBuilder(
          this.byteBuffer, mode, format
       );

@@ -35,7 +35,9 @@ public class LagOMeterModule extends HudWidgetModule {
          : ServerStateManager.PacketActivity.ANY;
       long nowMillis = System.currentTimeMillis();
       ServerStateManager packetTracker = ClientContext.serverStateManager;
-      float elapsedMillis = (float)(nowMillis - packetTracker.getLastPacketTime(packetKind));
+      float elapsedMillis = Math.max(
+         (float)(nowMillis - packetTracker.getLastPacketTime(packetKind)), 0.0F
+      );
       float elapsedSeconds = elapsedMillis / 1000.0F;
       if (elapsedSeconds >= 3600.0F) {
          return "more than an hour.";
@@ -49,7 +51,7 @@ public class LagOMeterModule extends HudWidgetModule {
       String warningText = this.getWarningText();
       if (warningText != null) {
          WelcomerModule welcomer = this.getWelcomerModule();
-         if (!welcomer.shouldHideWidget(this)) {
+         if (welcomer == null || !welcomer.shouldHideWidget(this)) {
             float[] dimensions = new float[2];
             dimensions[0] = FontRenderer.INSTANCE
                .getWidth(warningText);
@@ -73,7 +75,7 @@ public class LagOMeterModule extends HudWidgetModule {
       animationReceiver.setTarget(visible);
       if (warningText != null) {
          WelcomerModule welcomer = this.getWelcomerModule();
-         if (!welcomer.shouldHideWidget(this)) {
+         if (welcomer == null || !welcomer.shouldHideWidget(this)) {
             float visibility = this.visibilityAnimation.updateAndGet();
             FontRenderer font = FontRenderer.INSTANCE;
             float slideOffsetY = (1.0F - visibility)

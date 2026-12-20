@@ -5,7 +5,6 @@ import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemOnEvent;
 import java.awt.Color;
-import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
@@ -67,7 +66,9 @@ public class LootedStorageTracker implements ClientAccess {
    }
 
    public LootedStorageTracker() {
-      this.lootedPositions = new HashSet<>(100);
+      // Block updates arrive on the packet thread while the ESP render thread
+      // reads isLooted(): a plain HashSet raced and could corrupt on resize.
+      this.lootedPositions = java.util.concurrent.ConcurrentHashMap.newKeySet(100);
    }
 
    static {

@@ -1,7 +1,7 @@
 package dev.tealaxdev.china.client.integrations.xaero;
 
 import java.util.ArrayList;
-import java.util.Iterator;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import xaero.common.minimap.waypoints.Waypoint;
 import xaero.hud.minimap.BuiltInHudModules;
@@ -21,7 +21,7 @@ public final class XaeroWaypointAdapter implements WaypointAdapter {
       WaypointSet waypointSet = getCurrentWaypointSet();
       if (waypointSet != null) {
          Waypoint waypoint = new Waypoint(
-            waypointX(position), position.getY(), position.getZ(), name, getWaypointSymbol(name), WaypointColor.getRandom()
+            position.getX(), position.getY(), position.getZ(), name, getWaypointSymbol(name), WaypointColor.getRandom()
          );
          waypointSet.add(waypoint);
       }
@@ -31,19 +31,16 @@ public final class XaeroWaypointAdapter implements WaypointAdapter {
    public void removeWaypoints(String name) {
 
       WaypointSet waypointSet = getCurrentWaypointSet();
-      if (waypointSet != null) {
-         ArrayList matchingWaypoints = new ArrayList();
-         Iterator iterator = waypointSet.getWaypoints().iterator();
-
-         while (iterator.hasNext()) {
-            Waypoint waypoint = (Waypoint)iterator.next();
-            if (waypoint.getName().equals(name)) {
-               matchingWaypoints.add(waypoint);
-            }
-         }
-
-         waypointSet.removeAll(matchingWaypoints);
+      if (waypointSet == null) {
+         return;
       }
+      List<Waypoint> matchingWaypoints = new ArrayList<>();
+      for (Waypoint waypoint : waypointSet.getWaypoints()) {
+         if (waypoint.getName().equals(name)) {
+            matchingWaypoints.add(waypoint);
+         }
+      }
+      waypointSet.removeAll(matchingWaypoints);
    }
 
    @Override
@@ -51,16 +48,8 @@ public final class XaeroWaypointAdapter implements WaypointAdapter {
       return true;
    }
 
-   private static int waypointX(BlockPos position) {
-      return position.getX();
-   }
-
    private static String getWaypointSymbol(String name) {
-      int nameLength = name.length();
-      byte maximumLength = 1;
-      int symbolLength = Math.min(maximumLength, nameLength);
-      byte startIndex = 0;
-      return name.substring(startIndex, symbolLength);
+      return name.isEmpty() ? "" : name.substring(0, 1);
    }
 
    private static WaypointSet getCurrentWaypointSet() {

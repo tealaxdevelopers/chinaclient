@@ -317,34 +317,38 @@ public final class BlockInteractionUtils implements ClientAccess {
          crystalPosition.getX() + 1, (double)crystalPosition.getY() + (shortHeight ? 0.9D : 2.0D), crystalPosition.getZ() + 1
       );
       boolean blocked = false;
-      ClientLevel entityLevel = ClientAccess.mc().level;
-      for (Entity entity : entityLevel.entitiesForRendering()) {
-         if (entity.isRemoved()) {
-            continue;
-         }
-         if (!entity.isAlive()) {
-            continue;
-         }
+      // The entity sweep is the expensive part (it walks every rendered entity)
+      // and its result is ignored unless the caller asked for it.
+      if (checkEntities) {
+         ClientLevel entityLevel = ClientAccess.mc().level;
+         for (Entity entity : entityLevel.entitiesForRendering()) {
+            if (entity.isRemoved()) {
+               continue;
+            }
+            if (!entity.isAlive()) {
+               continue;
+            }
 //#if MC_1_21_11
 //#else
-         if (ignorePlayers
-            && entity instanceof Player
-            && entity != ClientAccess.mc().player) {
-            continue;
-         }
+            if (ignorePlayers
+               && entity instanceof Player
+               && entity != ClientAccess.mc().player) {
+               continue;
+            }
 //#endif
-         AABB entityBounds = entity.getBoundingBox();
-         if (entity instanceof Player
-            && entity != ClientAccess.mc().player
-            && expandPlayers) {
-            entityBounds = entityBounds.inflate(0.01D);
-         } else if (entity instanceof EndCrystal && !checkCrystals) {
-            continue;
-         }
+            AABB entityBounds = entity.getBoundingBox();
+            if (entity instanceof Player
+               && entity != ClientAccess.mc().player
+               && expandPlayers) {
+               entityBounds = entityBounds.inflate(0.01D);
+            } else if (entity instanceof EndCrystal && !checkCrystals) {
+               continue;
+            }
 
-         if (entityBounds.intersects(boundsSnapshot)) {
-            blocked = true;
-            break;
+            if (entityBounds.intersects(boundsSnapshot)) {
+               blocked = true;
+               break;
+            }
          }
       }
 
@@ -930,7 +934,9 @@ public final class BlockInteractionUtils implements ClientAccess {
          }
       }
 
-      if ((position.getY() + 1) > WorldUtils.getTopY()) {
+      // getTopY() is the exclusive build ceiling (minimumY + height): the top
+      // face of a block at ceiling-1 has no block above it to click against.
+      if ((position.getY() + 1) >= WorldUtils.getTopY()) {
          directions.remove(Direction.UP);
       }
 

@@ -98,7 +98,11 @@ public class NoRotateModule extends Module {
    private void onPacketSend(
       PacketEvent.Send event
    ) {
+      // Pos/StatusOnly paketleri rotasyon alanlarını tel üzerinde taşımaz;
+      // spoof'u böyle bir pakette tüketmek değerlerin sunucuya hiç ulaşmamasına
+      // yol açar. Rotasyon taşıyan ilk pakete kadar beklet.
       if (event.getPacket() instanceof ServerboundMovePlayerPacket movementPacket
+         && movementPacket.hasRotation()
          && this.spoofPending) {
          ServerboundMovePlayerPacketAccessor packetAccessor = (ServerboundMovePlayerPacketAccessor)movementPacket;
          packetAccessor.setYaw(this.spoofYaw);

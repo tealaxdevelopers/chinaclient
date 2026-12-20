@@ -57,11 +57,11 @@ public final class InputUtils {
         setRight(input, false);
     }
 
-   public static ClientInput createInput() {
-      ClientInput input = new ClientInput();
-      input.moveVector = new Vec2(0.0F, 1.0F);
-      return input;
-   }
+    public static ClientInput createInput() {
+        ClientInput input = new ClientInput();
+        input.moveVector = new Vec2(0.0F, 1.0F);
+        return input;
+    }
 
     private static InputAccessor getInputAccessor(ClientInput input) {
         return (InputAccessor)(Object)input.keyPresses;

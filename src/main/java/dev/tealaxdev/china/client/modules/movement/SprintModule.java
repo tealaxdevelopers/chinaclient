@@ -90,7 +90,7 @@ public class SprintModule extends Module {
 
    @Override
    public String getInfo() {
-      return FontRenderer.capitalize(this.modeSetting.getValue());
+      return FontRenderer.capitalize(this.modeSetting.getValue().getName());
    }
 
    private void updateDirectionSpoof(CancellableEvent event) {
@@ -361,13 +361,6 @@ public class SprintModule extends Module {
    }
 
    /**
-    * Grim (GrimAnticheat/Grim#2849) resets its attack cooldown when the held item changes, while the
-    * server only compares the held item once per tick. Switching away and straight back right before
-    * the hit therefore clears Grim's cooldown without touching the real one, so the sprint kept after
-    * the attack is not punished. The packets go straight to the channel so no other module sees a
-    * slot change, and the server ends on the same slot it started on.
-    */
-   /**
     * Runs before the attack packet is written. A main-hand swing resets the
     * server's idea of the attack cooldown, so the post-hit slowdown is not
     * part of the movement prediction. The client's own cooldown and the
@@ -383,6 +376,13 @@ public class SprintModule extends Module {
       PacketSender.sendDirect(new ServerboundSwingPacket(InteractionHand.MAIN_HAND));
    }
 
+   /**
+    * Grim (GrimAnticheat/Grim#2849) resets its attack cooldown when the held item changes, while the
+    * server only compares the held item once per tick. Switching away and straight back right before
+    * the hit therefore clears Grim's cooldown without touching the real one, so the sprint kept after
+    * the attack is not punished. The packets go straight to the channel so no other module sees a
+    * slot change, and the server ends on the same slot it started on.
+    */
    private void sendGrimCooldownReset() {
       // From 1.21.2 the client announces the end of its tick, and Grim only
       // refreshes its held-item cooldown at that packet: a switch away and

@@ -173,8 +173,12 @@ public class AutoTradeModule extends Module {
       MerchantOffers menuOffers = menu.getOffers();
 
       for (MerchantOffer menuOffer : menuOffers) {
-         TradeItemKey offerKey = TradeItemKey.fromOffer(menuOffer);
-         offerIndices.put(offerKey, offerIndex);
+         // Out-of-stock offers cannot be traded; indexing them would keep
+         // selecting a dead trade and never collect anything.
+         if (!menuOffer.isOutOfStock()) {
+            TradeItemKey offerKey = TradeItemKey.fromOffer(menuOffer);
+            offerIndices.put(offerKey, offerIndex);
+         }
          offerIndex++;
       }
 

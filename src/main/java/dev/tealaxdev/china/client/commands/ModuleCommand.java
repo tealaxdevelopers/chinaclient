@@ -461,14 +461,10 @@ public final class ModuleCommand extends Command {
                   settingLine.append(overviewOtherValue);
             }
 
-            String commandPrefix = CommandRegistry.getPrefix();
-            String moduleName = this.module.getName();
-            String lowercaseModuleName = moduleName.toLowerCase(Locale.ROOT);
-
             // The setting argument type resolves settings by config name, not by
             // display name ("Swing Main Hand" -> "SwingMainHand"); suggesting the
             // display name produced a click command that could not be parsed.
-            String settingCommand = String.valueOf(commandPrefix) + String.valueOf(lowercaseModuleName) + " " + String.valueOf(setting.getConfigName()) + " ";
+            String settingCommand = settingCommandPrefix() + setting.getConfigName() + " ";
             UnaryOperator<Style> overviewSuggestionStyle = suggestionStyle -> {
                ClickEvent settingClick = new SuggestCommand(settingCommand);
                return suggestionStyle.withClickEvent(settingClick);
@@ -498,6 +494,27 @@ public final class ModuleCommand extends Command {
       };
       ArgumentBuilder resetModuleBranch = resetModuleActionBuilder.executes(resetModuleAction);
       builder.then(resetModuleBranch);
+   }
+
+   /**
+    * Root of every clickable setting command. Settings of a module that
+    * shares its name with a registered command live under
+    * {@code <command> module ...} (CommandRegistry attaches them there);
+    * otherwise they hang directly off the module-name alias.
+    */
+   private String settingCommandPrefix() {
+      String moduleName = this.module.getName();
+      String commandRoot = moduleName.toLowerCase(Locale.ROOT);
+      CommandRegistry registry = ClientContext.commandRegistry;
+      if (registry != null) {
+         Command matchingCommand = registry.findFirst(
+            (Predicate<Command>)candidate -> candidate.getName().equalsIgnoreCase(moduleName)
+         ).orElse(null);
+         if (matchingCommand != null) {
+            commandRoot = matchingCommand.getName() + " module";
+         }
+      }
+      return CommandRegistry.getPrefix() + commandRoot + " ";
    }
 
    private CompletableFuture suggestClearOperation(

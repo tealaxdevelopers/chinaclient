@@ -40,6 +40,7 @@ import net.minecraft.network.protocol.game.ClientboundSetHealthPacket;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
 import net.minecraft.network.protocol.game.ClientboundSetObjectivePacket;
 import net.minecraft.network.protocol.game.ClientboundSetDisplayObjectivePacket;
+import net.minecraft.network.protocol.game.ClientboundSetPassengersPacket;
 import net.minecraft.network.protocol.game.ClientboundSetPlayerTeamPacket;
 import net.minecraft.network.protocol.game.ClientboundSetScorePacket;
 import net.minecraft.network.protocol.game.ClientboundSetTimePacket;
@@ -76,6 +77,12 @@ public final class PbJoinWorld {
    }
 
    public static void join(PbSession session) {
+      if (!session.isOpen()) {
+         // The proxy client disconnected while the join was queued: do not
+         // build hundreds of chunk packets for a dead connection.
+         session.rejectJoin();
+         return;
+      }
       Minecraft minecraft = Minecraft.getInstance();
       LocalPlayer player = minecraft.player;
       ClientLevel level = minecraft.level;
@@ -143,6 +150,7 @@ public final class PbJoinWorld {
          player.inventoryMenu.getItems(),
          player.inventoryMenu.getCarried()
       ));
+      sendLocalPlayerAttributes(session, player);
 
       int playerInfoEntries = sendPlayerInfo(session, connection, gameMode, level);
       sendScoreboard(session, level);
@@ -155,7 +163,7 @@ public final class PbJoinWorld {
          joinPosition,
          player.position()
       );
-      int chunkCount = sendChunks(session, level, player, chunkRadius, joinPosition);
+      int chunkCount = sendChunks(session, level, chunkRadius, joinPosition);
       session.send(new ClientboundGameEventPacket(ClientboundGameEventPacket.LEVEL_CHUNKS_LOAD_START, 0.0F));
       int teleportId = -Math.abs(RANDOM.nextInt());
       if (teleportId == 0 || teleportId == Integer.MIN_VALUE) {
@@ -233,7 +241,7 @@ public final class PbJoinWorld {
       );
    }
 
-   private static int sendChunks(PbSession session, ClientLevel level, LocalPlayer player, int radius, Vec3 joinPosition) {
+   private static int sendChunks(PbSession session, ClientLevel level, int radius, Vec3 joinPosition) {
       ClientChunkCache cache = level.getChunkSource();
       int centerX = (int) Math.floor(joinPosition.x) >> 4;
       int centerZ = (int) Math.floor(joinPosition.z) >> 4;
@@ -308,9 +316,15 @@ public final class PbJoinWorld {
       }
 
       int sent = 0;
+      List<Entity> vehicles = new ArrayList<>();
       for (Entity entity : getter.getAll()) {
          if (entity == player || entity.isRemoved()) {
             continue;
+         }
+         if (!entity.getPassengers().isEmpty()) {
+            // Sent after every entity exists on the client; a passenger packet
+            // for an unknown entity id is dropped with a warning.
+            vehicles.add(entity);
          }
          session.send(new ClientboundAddEntityPacket(
             entity.getId(),
@@ -348,7 +362,22 @@ public final class PbJoinWorld {
          }
          sent++;
       }
+      for (Entity vehicle : vehicles) {
+         session.send(new ClientboundSetPassengersPacket(vehicle));
+      }
       return sent;
+   }
+
+   /**
+    * Sends the local player's synced attributes (movement speed, reach, max
+    * health, ...). The client predicts movement and interactions with them, so
+    * a join without this packet runs on defaults until the server resends them.
+    */
+   private static void sendLocalPlayerAttributes(PbSession session, LocalPlayer player) {
+      var attributes = player.getAttributes().getSyncableAttributes();
+      if (attributes != null && !attributes.isEmpty()) {
+         session.send(new ClientboundUpdateAttributesPacket(player.getId(), attributes));
+      }
    }
 
    private static void sendScoreboard(PbSession session, ClientLevel level) {

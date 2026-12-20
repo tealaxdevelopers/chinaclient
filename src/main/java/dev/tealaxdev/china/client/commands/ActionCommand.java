@@ -180,6 +180,11 @@ public class ActionCommand extends Command {
       Equippable equippable = stackForComponent.get(equippableType);
       if (equippable != null) {
          LocalPlayer playerForType = ClientAccess.mc().player;
+         // Suggestions can run off the client thread while the world is being
+         // left, when the local player is already detached.
+         if (playerForType == null) {
+            return false;
+         }
          EntityType playerType = playerForType.getType();
 //#if MC_1_21_11
          if (equippable.canBeEquippedBy(playerType)) {

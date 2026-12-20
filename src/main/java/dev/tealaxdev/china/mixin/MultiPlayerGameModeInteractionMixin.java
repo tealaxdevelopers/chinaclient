@@ -62,6 +62,7 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.At.Shift;
+import org.spongepowered.asm.mixin.injection.Slice;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
@@ -425,7 +426,26 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
       return event.isCancelled() ? event.getPacket() : packet;
    }
 
-   @ModifyExpressionValue(method = "continueDestroyBlock", at = @At(value = "CONSTANT", args = "floatValue=1.0"), require = 0)
+   // continueDestroyBlock holds five 1.0 float constants (tutorial progress,
+   // hit-sound volume, the destroyTicks increment, the clamp bound and the
+   // destroyProgress comparison). A bare CONSTANT selector rewrote all five;
+   // the damage threshold is the one right after the second destroyProgress
+   // read (the comparison), so the slice pins the search to that region.
+   @ModifyExpressionValue(
+      method = "continueDestroyBlock",
+      at = @At(
+         value = "CONSTANT",
+         args = "floatValue=1.0",
+         slice = @Slice(
+            from = @At(
+               value = "FIELD",
+               target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;destroyProgress:F",
+               ordinal = 1
+            )
+         )
+      ),
+      require = 0
+   )
    private float modifyContinueDestroyBlockDamageThreshold(float originalThreshold) {
 //#if MC_1_21_11
       return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()

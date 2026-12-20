@@ -30,7 +30,9 @@ public class MinesweeperGameComponent extends GridGameComponent {
       - 1][this.gridColumns];
    private boolean boardGenerated = false;
    private boolean won = false;
-   private long resetAtMillis = 0L;
+   // -1 means "no reset scheduled". Starting at 0 made isResetPending() true
+   // for the first second, which swallowed every click until the first tick.
+   private long resetAtMillis = -1L;
    private int score = 0;
    private int flagCount = 0;
 
@@ -42,6 +44,9 @@ public class MinesweeperGameComponent extends GridGameComponent {
          difficulty.getRows()
       );
       this.difficulty = difficulty;
+      // Fill the board right away: renderBoard() draws every cell and the
+      // array is all nulls until the first reset/generation.
+      this.resetBoard();
    }
 
    @Override
@@ -261,8 +266,11 @@ public class MinesweeperGameComponent extends GridGameComponent {
    }
 
    private void renderWinOverlay(PoseStack poseStack) {
-      int textY = this.getHeight()
-         / 2;
+      // The component sits below the panel header: without yOffset the win
+      // text was drawn on top of the header instead of over the board.
+      int textY = this.yOffset
+         + this.getHeight()
+            / 2;
       String[] lines = new String[2];
       lines[0] = "You done it!";
       int displayedScore = this.score;

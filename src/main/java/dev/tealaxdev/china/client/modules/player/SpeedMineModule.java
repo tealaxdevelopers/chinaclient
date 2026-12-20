@@ -917,15 +917,19 @@ public class SpeedMineModule extends Module {
 
                if (WorldUtils.canMineBlock(targetPosition)) {
                   automatedMiningStart = true;
+                  try {
+                     reset(this);
 
-                  reset(this);
-
-                  MultiPlayerGameModeStartDestroyBlockEvent startEvent = new MultiPlayerGameModeStartDestroyBlockEvent(
-                     targetPosition,
-                     selectDestroyFace(targetPosition)
-                  );
-                  this.onMultiPlayerGameModeStartDestroyBlockEvent(startEvent);
-                  automatedMiningStart = false;
+                     MultiPlayerGameModeStartDestroyBlockEvent startEvent = new MultiPlayerGameModeStartDestroyBlockEvent(
+                        targetPosition,
+                        selectDestroyFace(targetPosition)
+                     );
+                     this.onMultiPlayerGameModeStartDestroyBlockEvent(startEvent);
+                  } finally {
+                     // A throw inside the handler must not leave the flag set:
+                     // it bypasses the start-destroy retry guard forever.
+                     automatedMiningStart = false;
+                  }
                } else {
                   if ((this.rebreakSetting.getValue()).isFast()) {
                      Action startAction = Action.START_DESTROY_BLOCK;

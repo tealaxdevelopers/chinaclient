@@ -79,8 +79,10 @@ public final class PbServer {
                connection.setListenerForServerboundHandshake(new PbHandshakeHandler(session));
 
                socketChannel.closeFuture().addListener(future -> {
+                  session.stopKeepAlive();
                   PbSessionManager.remove(session);
                   PbBridge.unregister(connection);
+                  PbBridge.onSessionClosed();
                });
             }
          });

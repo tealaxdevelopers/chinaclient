@@ -48,6 +48,16 @@ public class HeavenModule extends Module {
       }
    }
 
+   @Override
+   public void onEnable() {
+      // Enabled while the death screen is already open: without a fresh
+      // timestamp the camera would use a stale (often zero) death time and snap
+      // straight to the maximum rise.
+      if (ClientAccess.mc().screen instanceof DeathScreen) {
+         this.deathTimeMillis = System.currentTimeMillis();
+      }
+   }
+
    public HeavenModule() {
       super("Heaven", "Brings you to heaven after you die.", ModuleCategory.RENDER, new String[0]);
    }

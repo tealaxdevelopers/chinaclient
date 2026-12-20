@@ -43,7 +43,9 @@ public class ChatFilterArgumentType implements ArgumentType<ChatFilterEntry> {
    @Override
    public CompletableFuture<Suggestions> listSuggestions(CommandContext context, SuggestionsBuilder builder) {
       ChatFilterRegistry filterRegistry = ClientContext.chatFilterRegistry;
-      Stream<String> filterIds = filterRegistry.streamIds();
+      // Filter ids are free-form (FancyStringArgument), so quote ids with
+      // whitespace or the inserted suggestion would parse as several tokens.
+      Stream<String> filterIds = filterRegistry.streamIds().map(Command::quoteArgument);
       return SharedSuggestionProvider.suggest(filterIds, builder);
    }
 

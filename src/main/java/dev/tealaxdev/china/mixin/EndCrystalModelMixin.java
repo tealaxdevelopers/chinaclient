@@ -61,11 +61,14 @@ public class EndCrystalModelMixin {
       if (cnclient$EndCrystalModelMixin$getAnimationsModule().isToggled()
          && cnclient$EndCrystalModelMixin$getAnimationsModule().crystalsSetting.getValue()) {
          speedMultiplier *= cnclient$EndCrystalModelMixin$getAnimationsModule().rotationSpeedSetting.getValue();
-         this.base.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(0);
-         this.outerGlass.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(1);
-         this.innerGlass.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(2);
-         this.cube.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(3);
       }
+      // Always write the visibility flags: writing them only while the feature
+      // was on left every crystal part hidden after the setting was disabled
+      // (shouldHideCrystalPart returns false when the module is off).
+      this.base.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(0);
+      this.outerGlass.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(1);
+      this.innerGlass.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(2);
+      this.cube.skipDraw = cnclient$EndCrystalModelMixin$getAnimationsModule().shouldHideCrystalPart(3);
       return speedMultiplier;
    }
    @Unique

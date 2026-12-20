@@ -30,7 +30,20 @@ public final class MediaSessionBridge {
     }
 
     public static String getDisplayText() {
-        return artist + " - " + title;
+        // Streams often report only one of the two fields; joining blindly
+        // produced leading/trailing " - " separators. Read each volatile field
+        // once so a concurrent update cannot swap it between checks.
+        String rawArtist = artist;
+        String rawTitle = title;
+        String currentArtist = rawArtist == null ? "" : rawArtist.trim();
+        String currentTitle = rawTitle == null ? "" : rawTitle.trim();
+        if (currentArtist.isEmpty()) {
+            return currentTitle;
+        }
+        if (currentTitle.isEmpty()) {
+            return currentArtist;
+        }
+        return currentArtist + " - " + currentTitle;
     }
 
     public static void stopMediaUpdates() {

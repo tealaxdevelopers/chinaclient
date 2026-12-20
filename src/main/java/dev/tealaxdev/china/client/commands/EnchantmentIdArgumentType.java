@@ -84,7 +84,15 @@ public class EnchantmentIdArgumentType implements ArgumentType, ClientAccess {
       ResourceKey enchantmentKey = Registries.ENCHANTMENT;
       Registry enchantments = registryAccess.lookupOrThrow(enchantmentKey);
       Set<Identifier> keys = enchantments.keySet();
-      Stream<String> names = keys.stream().map(Identifier::toShortLanguageKey);
+      // toShortLanguageKey() joins a non-minecraft namespace with a dot
+      // ("mymod.foo"), which Identifier.parse() would read as a path inside
+      // minecraft; keeping "mymod:foo" makes every suggestion round-trip.
+      Stream<String> names = keys.stream().map(identifier -> {
+         String namespace = identifier.getNamespace();
+         return Identifier.DEFAULT_NAMESPACE.equals(namespace)
+            ? identifier.getPath()
+            : identifier.toString();
+      });
       return SharedSuggestionProvider.suggest(names, builder);
    }
 

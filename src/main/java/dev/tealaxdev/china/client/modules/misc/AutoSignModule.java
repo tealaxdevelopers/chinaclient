@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.modules.misc;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ClientPacketListenerHandleOpenSignEditorEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
@@ -202,6 +203,15 @@ public class AutoSignModule extends Module {
 
    @Override
    public void onDisable() {
+      synchronized (this.pendingSigns) {
+         this.pendingSigns.clear();
+      }
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      // Queued signs belong to the old server; sending them after a reconnect
+      // would edit whatever sign happens to sit at those coordinates now.
       synchronized (this.pendingSigns) {
          this.pendingSigns.clear();
       }

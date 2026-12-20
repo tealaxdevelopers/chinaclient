@@ -32,7 +32,11 @@ public class NoBobModule extends Module {
             player.walkDist = 0.0F;
             player.walkDistO = 0.0F;
 //#else
+            // ClientAvatarState.tick() copies walkDist into walkDistO, and the
+            // camera bob reads (walkDist - walkDistO): zeroing only walkDist
+            // left walkDistO to leak back in as a one-frame offset.
             player.avatarState().walkDist = 0.0F;
+            player.avatarState().walkDistO = 0.0F;
 //#endif
         }
     }

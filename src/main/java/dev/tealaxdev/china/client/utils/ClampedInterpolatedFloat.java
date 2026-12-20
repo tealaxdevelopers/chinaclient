@@ -73,6 +73,7 @@ public class ClampedInterpolatedFloat extends InterpolatedFloat {
 
       if (timingSample <= 15) {
          this.currentValue = this.targetValue;
+         this.previousValue = this.targetValue;
       }
       return this.getValue();
    }

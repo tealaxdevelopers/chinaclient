@@ -11,7 +11,10 @@ public class SodiumMeshBuffer extends MeshBuffer implements VertexBufferWriter {
 
    @Override
    public void push(MemoryStack stack, long vertices, int vertexCount, VertexFormat format) {
-
+      // canUseIntrinsics() is false, so Sodium's VertexBufferWriter factories
+      // never hand vertices to this writer. Fail loudly if a caller does
+      // anyway instead of silently dropping the geometry.
+      throw new UnsupportedOperationException("SodiumMeshBuffer does not accept intrinsic vertex pushes");
    }
 
    @Override

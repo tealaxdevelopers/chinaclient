@@ -520,8 +520,13 @@ public class LogoutSpotsModule extends Module {
       RenderStateManager.addStates(
          RenderStateManager.POLYGON_OFFSET_THROUGH_WALLS
       );
-      GuiDrawUtils.flush();
-      RenderStateManager.reset();
+      try {
+         GuiDrawUtils.flush();
+      } finally {
+         // A throwing flush must not leave the through-walls polygon offset
+         // armed for every later draw in the frame.
+         RenderStateManager.reset();
+      }
    }
 
    private static void removeFirstUnlistedSpot(LogoutSpotsModule owner) {

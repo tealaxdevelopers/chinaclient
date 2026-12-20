@@ -25,6 +25,8 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.state.properties.ChestType;
 import net.minecraft.world.level.block.entity.BarrelBlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
@@ -233,24 +235,29 @@ public class MetricsModule extends HudWidgetModule {
    }
 
    private static void countContainers(MetricsModule owner, WorldStateManager worldTracker) {
-      for (BlockEntity blockEntity : worldTracker.getBlockEntities()) {
-         if (blockEntity instanceof ChestBlockEntity || blockEntity instanceof BarrelBlockEntity) {
-            owner.chestAndBarrelCount++;
-         }
-
-         if (blockEntity instanceof ShulkerBoxBlockEntity) {
-            owner.shulkerCount++;
-         }
-      }
-
       Setting<Boolean> doubleChestOption = owner.doubleChestSetting;
-      Boolean combineChestPairs = doubleChestOption.getValue();
-      if (combineChestPairs) {
-         int combinedContainerCount = owner.chestAndBarrelCount;
-
-         owner.chestAndBarrelCount = combinedContainerCount
-            / 2;
+      boolean combineChestPairs = doubleChestOption.getValue();
+      int chestAndBarrelCount = 0;
+      int shulkerCount = 0;
+      for (BlockEntity blockEntity : worldTracker.getBlockEntities()) {
+         if (blockEntity instanceof ChestBlockEntity) {
+            // A double chest is two block entities. Count its RIGHT half as
+            // part of the LEFT one instead of halving every chest and barrel
+            // afterwards, which also undercounted single chests and barrels.
+            ChestType chestType = blockEntity.getBlockState().hasProperty(ChestBlock.TYPE)
+               ? blockEntity.getBlockState().getValue(ChestBlock.TYPE)
+               : ChestType.SINGLE;
+            if (!combineChestPairs || chestType != ChestType.RIGHT) {
+               chestAndBarrelCount++;
+            }
+         } else if (blockEntity instanceof BarrelBlockEntity) {
+            chestAndBarrelCount++;
+         } else if (blockEntity instanceof ShulkerBoxBlockEntity) {
+            shulkerCount++;
+         }
       }
+      owner.chestAndBarrelCount = chestAndBarrelCount;
+      owner.shulkerCount = shulkerCount;
    }
 
    private static String[] createAliases() {

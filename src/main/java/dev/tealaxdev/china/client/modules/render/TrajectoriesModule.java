@@ -118,11 +118,18 @@ public class TrajectoriesModule extends Module {
    }
 
    private InteractionHand getLaunchHand(Player player) {
-      if (player.isUsingItem() && this.simulator.isEnabledProjectileItem(player.getUseItem().getItem())) {
+      // The item actually in use decides the hand: an enabled projectile in
+      // the other hand must not override a bow/trident that is being drawn.
+      if (player.isUsingItem()) {
          return player.getUsedItemHand();
       }
-      return this.simulator.isEnabledProjectileItem(player.getMainHandItem().getItem())
-         ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+      if (this.simulator.isEnabledProjectileItem(player.getMainHandItem().getItem())) {
+         return InteractionHand.MAIN_HAND;
+      }
+      if (this.simulator.isEnabledProjectileItem(player.getOffhandItem().getItem())) {
+         return InteractionHand.OFF_HAND;
+      }
+      return null;
    }
 
    @EventHandler
@@ -138,7 +145,9 @@ public class TrajectoriesModule extends Module {
          if (entity instanceof Projectile projectile) {
             if (!this.simulator.initializeFromProjectile(projectile, event.getPartialTick())) continue;
          } else if (entity instanceof Player player) {
-            ItemStack stack = player.getItemInHand(this.getLaunchHand(player));
+            InteractionHand launchHand = this.getLaunchHand(player);
+            if (launchHand == null) continue;
+            ItemStack stack = player.getItemInHand(launchHand);
             if (!this.simulator.initializeFromItem(player, stack, 0.0D, true, event.getPartialTick())) continue;
          }
          TrajectoryPath path = new TrajectoryPath(entity, predicted);

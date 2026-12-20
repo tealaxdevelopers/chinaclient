@@ -34,6 +34,11 @@ public final class PitchCommand extends Command {
          if (argument.relative()) {
             pitch += player.getXRot();
          }
+         // Mth.clamp propagates NaN; never write a non-finite rotation.
+         if (!Float.isFinite(pitch)) {
+            ChatUtils.printChat(Component.literal("Pitch must be a finite number."), -1);
+            return 0;
+         }
          pitch = Mth.clamp(
             pitch,
             -MathConstants.NINETY_DEGREES,

@@ -22,6 +22,7 @@ import dev.tealaxdev.china.client.settings.StringSetSetting;
 
 import java.util.Locale;
 import java.util.Set;
+import java.util.HashSet;
 import java.util.UUID;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.network.protocol.game.ClientboundPlayerChatPacket;
@@ -61,6 +62,9 @@ public class IgnoreModule extends Module {
         if (ignored == null || ignored.isEmpty()) {
             return;
         }
+        // Packet handlers run on the Netty thread while the ClickGUI edits the
+        // live setting set: iterate over a snapshot instead.
+        Set<String> ignoredSnapshot = new HashSet<>(ignored);
         UUID senderUuid = packet.sender();
         String senderName = null;
         ClientPacketListener connection = ClientAccess.mc().getConnection();
@@ -78,7 +82,7 @@ public class IgnoreModule extends Module {
         // too, otherwise a name saved as "Tealax" never matches the packet's
         // lowercase sender name.
         String lowerSender = senderName.toLowerCase(Locale.ROOT);
-        for (String ignoredName : ignored) {
+        for (String ignoredName : ignoredSnapshot) {
             if (ignoredName != null
                 && ignoredName.toLowerCase(Locale.ROOT).trim().equals(lowerSender)) {
                 event.cancel();

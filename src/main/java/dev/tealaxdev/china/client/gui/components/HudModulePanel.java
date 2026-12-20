@@ -8,7 +8,11 @@ public class HudModulePanel extends ModuleCategoryPanel {
 
    @Override
    protected int getHeightLimit() {
-      int height = 0;
+      // Panel.updateLayout computes contentHeight starting below the header
+      // (headerHeight + 1 + children), then clamps it to this limit. Returning
+      // only the children height made the panel shorter than its content by
+      // one header, so the last module row was always clipped.
+      int height = this.getHeaderHeight() + 1;
 
       for (Object childElement : this.children) {
          GuiElement child = (GuiElement)childElement;

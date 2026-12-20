@@ -85,8 +85,11 @@ public final class TooltipComponentCapture {
       for (Object line : text) {
          components.add(ClientTooltipComponent.create(((Component)line).getVisualOrderText()));
       }
+      // Vanilla inserts the item image right after the first text line
+      // (setTooltipForNextFrameInternal: list.add(1, ...)); appending it drew
+      // the image below every line instead.
       tooltipComponent.ifPresent(
-         component -> components.add(ClientTooltipComponent.create((TooltipComponent)component))
+         component -> components.add(components.isEmpty() ? 0 : 1, ClientTooltipComponent.create((TooltipComponent)component))
       );
       return components;
 //#endif

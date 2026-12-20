@@ -78,13 +78,19 @@ public class InterpolatedFloat {
       int frameLimit = ClientContext.frameTiming.getFramesPerSecond();
 
       if (frameLimit <= 15) {
+         // Snap both ends of the lerp: leaving previousValue stale makes the
+         // first normal frame afterwards animate backwards from the old value.
          this.currentValue = this.targetValue;
+         this.previousValue = this.targetValue;
       }
       return this.currentValue;
    }
 
    public void setValue(float value) {
-      if (this.currentValue != value) {
+      // Same guard as setTarget(): currentValue can already equal the new
+      // value while targetValue still points at an older target, and the
+      // animation would keep drifting there after the snap.
+      if (this.currentValue != value || this.targetValue != value) {
          this.previousValue = value;
          this.currentValue = value;
          this.targetValue = value;

@@ -28,6 +28,14 @@ public final class PbPlayHandler {
          (proxy, method, args) -> {
             Class<?> type = method.getReturnType();
             if (type == void.class && args != null && args.length == 1 && args[0] instanceof Packet<?> packet) {
+               if (packet instanceof net.minecraft.network.protocol.common.ServerboundKeepAlivePacket) {
+                  // The only keep-alives this listener can answer are the proxy's
+                  // own (PbSession.startKeepAlive): real server keep-alives are
+                  // answered on the bot connection and never forwarded. Echoing
+                  // one to the server would be an unsolicited keep-alive
+                  // response, which vanilla kicks for.
+                  return null;
+               }
                if (packet instanceof net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket accept) {
                   long now = System.currentTimeMillis();
                   if (now - lastAcceptLog > 1000L) {
@@ -40,6 +48,10 @@ public final class PbPlayHandler {
                      );
                   }
                   if (accept.getId() == session.joinTeleportId()) {
+                     // The synthetic join teleport never existed on the real
+                     // server. Clear the id so a later server teleport can
+                     // never be mistaken for it.
+                     session.setJoinTeleportId(Integer.MIN_VALUE);
                      return null;
                   }
                   PbBridge.toServer(session, accept);

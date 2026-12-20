@@ -53,7 +53,12 @@ public class ElytraCommand extends Command {
          ICustomGoalProcess customGoalProcess = baritone.getCustomGoalProcess();
          customGoalProcess.setGoal(goal);
          IElytraProcess elytraProcess = baritone.getElytraProcess();
-         elytraProcess.pathTo(goal);
+         // Baritone builds without the elytra integration return null here
+         // (ElytraTargetModule guards the same call); the custom goal above
+         // still starts pathing.
+         if (elytraProcess != null) {
+            elytraProcess.pathTo(goal);
+         }
          ChatUtils.printChat(Component.literal("Flying to waypoint ").append(this.formatText((String)context.getArgument("name", String.class))), ChatUtils.DEFAULT_SIGNATURE);
          LocalPlayer playerForFlyingCheck = ClientAccess.mc().player;
          if (playerForFlyingCheck.isFallFlying()) {

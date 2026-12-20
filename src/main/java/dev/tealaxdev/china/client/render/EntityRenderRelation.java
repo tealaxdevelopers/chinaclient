@@ -16,7 +16,7 @@ public enum EntityRenderRelation {
       return this.meshBuffer;
    }
 
-   public static void forEachMesh(BiConsumer consumer) {
+   public static void forEachMesh(BiConsumer<EntityRenderRelation, MeshBuffer> consumer) {
       for (EntityRenderRelation relation : values()) {
          consumer.accept(relation, relation.getMeshBuffer());
       }

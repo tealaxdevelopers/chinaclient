@@ -11,7 +11,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -57,7 +56,7 @@ public final class BoundingBoxUtils implements ClientAccess {
          && bounds.getXsize() == 1.0D;
    }
 
-   public static List getCornersByDistance(AABB bounds, double y) {
+   public static List<Vec3> getCornersByDistance(AABB bounds, double y) {
       List<Vec3> corners = new ArrayList<>(List.of(
          new Vec3(bounds.minX, y, bounds.minZ),
          new Vec3(bounds.maxX, y, bounds.minZ),
@@ -152,7 +151,7 @@ public final class BoundingBoxUtils implements ClientAccess {
       double height = intersection.getYsize();
       double depth = intersection.getZsize();
       double minimumHeightDepth = Math.min(height, depth);
-      double minimumDimension = (float)Math.min(width, minimumHeightDepth);
+      double minimumDimension = Math.min(width, minimumHeightDepth);
       return minimumDimension > 1e-07D;
    }
 
@@ -193,18 +192,13 @@ public final class BoundingBoxUtils implements ClientAccess {
       }
 
       AABB bounds = entity.getBoundingBox();
-
-      InterpolationHandler interpolation = entity.getInterpolation();
-      Vec3 position = interpolation.interpolationData.position;
-      if (position.lengthSqr() == 0.0) {
-         return entity.getBoundingBox();
-      }
-      double width = bounds.getXsize();
-      double halfX = width / 2.0D;
+      // position() falls back to the entity position when no interpolation is
+      // active; interpolationData.position keeps the last interpolated value
+      // after it finishes, so reading the field directly returned stale boxes.
+      Vec3 position = entity.getInterpolation().position();
+      double halfX = bounds.getXsize() / 2.0D;
       double halfZ = bounds.getZsize() / 2.0D;
-      double minX = -halfX;
-      double minZ = -halfZ;
-      AABB centeredBounds = new AABB(minX, 0.0, minZ, halfX, bounds.getYsize(), halfZ);
+      AABB centeredBounds = new AABB(-halfX, 0.0, -halfZ, halfX, bounds.getYsize(), halfZ);
       return centeredBounds.move(position);
    }
 }

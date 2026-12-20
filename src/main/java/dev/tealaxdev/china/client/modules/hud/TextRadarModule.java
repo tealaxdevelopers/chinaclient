@@ -154,8 +154,9 @@ public class TextRadarModule extends HudWidgetModule {
 
       Setting<Boolean> distanceOption = this.distanceSetting;
       Boolean showDistance = distanceOption.getValue();
-      if (showDistance) {
-         float distance = ClientAccess.mc().player.distanceTo(player);
+      LocalPlayer localPlayer = ClientAccess.mc().player;
+      if (showDistance && localPlayer != null) {
+         float distance = localPlayer.distanceTo(player);
          int distanceMeters = Math.round(distance);
          String distanceString = " " + distanceMeters + "m";
          MutableComponent distanceText = Component.literal(distanceString);
@@ -460,7 +461,12 @@ public class TextRadarModule extends HudWidgetModule {
          .getHeight();
 
       float headSize = fontHeight + 0.5F;
-      ClientPacketListener connection = ClientAccess.mc().player.connection;
+      LocalPlayer localPlayer = ClientAccess.mc().player;
+      // The HUD can still render one frame after the world is left.
+      if (localPlayer == null || localPlayer.connection == null) {
+         return;
+      }
+      ClientPacketListener connection = localPlayer.connection;
       UUID playerId = player.getUUID();
       PlayerInfo playerInfo = connection.getPlayerInfo(playerId);
       if (playerInfo != null) {

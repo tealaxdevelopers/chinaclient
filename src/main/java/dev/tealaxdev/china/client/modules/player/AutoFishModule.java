@@ -70,6 +70,9 @@ public class AutoFishModule extends Module {
       InteractionHand rodHand = capturedOffhand.is(offhandRod) ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
       Item rod = Items.FISHING_ROD;
       if (!holdingPlayer.isHolding(rod)) {
+         // A bite detected with the rod in hand must not fire when the player
+         // comes back to the rod later (possibly in another spot).
+         this.nearbySplashDetected = false;
          return;
       }
       if (this.nearbySplashDetected) {

@@ -144,13 +144,21 @@ public class FontActiveTextCollector implements Consumer<Style>, ActiveTextColle
       if (relativeY < 0.0F || relativeY >= height) {
          return;
       }
+      // A per-glyph width taken from getWidth(singleCodepoint) carries the
+      // renderer's rounding padding (+1px) on every glyph, so the running
+      // advance drifts one pixel per character and the tail of a long line
+      // becomes unhoverable. Measure prefixes instead: the padding appears in
+      // both ends of the subtraction and cancels out, leaving no drift.
+      StringBuilder measured = new StringBuilder();
       float[] advance = new float[]{0.0F};
+      float[] previousWidth = new float[]{0.0F};
       text.accept(
          (index, style, codePoint) -> {
-            float glyphWidth = FontRenderer.INSTANCE
-               .getWidth(
-                  FormattedCharSequence.codepoint(codePoint, Style.EMPTY)
-               );
+            measured.appendCodePoint(codePoint);
+            float totalWidth = FontRenderer.INSTANCE
+               .getWidth(measured.toString());
+            float glyphWidth = Math.max(totalWidth - previousWidth[0], 0.0F);
+            previousWidth[0] = totalWidth;
             if (relativeX >= advance[0] && relativeX < advance[0] + glyphWidth) {
                styleConsumer.accept(style);
                return false;

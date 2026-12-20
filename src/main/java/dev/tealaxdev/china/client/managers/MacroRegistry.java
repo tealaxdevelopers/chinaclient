@@ -17,6 +17,7 @@ import dev.tealaxdev.china.client.settings.options.MacroType;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
@@ -135,9 +136,10 @@ public final class MacroRegistry extends Registry<Macro> implements ClientAccess
    @EventHandler
    private void onInputPress(InputPressEvent event) {
       if (ClientAccess.mc().screen == null && !this.isWorldUnavailable()) {
-         Iterator<Macro> macroIterator = this.entries.iterator();
-         while (macroIterator.hasNext()) {
-            Macro macro = macroIterator.next();
+         // Snapshot: macro.run() executes commands, and a command such as
+         // ";macro ..." can unregister or register macros, which would throw a
+         // ConcurrentModificationException on the live list.
+         for (Macro macro : new ArrayList<>(this.entries)) {
             if (macro.isToggled()) {
                Keybind keybind = macro.getKeybind();
                boolean mouse = keybind.mouse();
@@ -157,9 +159,9 @@ public final class MacroRegistry extends Registry<Macro> implements ClientAccess
    @EventHandler
    private void onTick(WorldRenderEvent.Main event) {
       if (ClientAccess.mc().screen == null && !this.isWorldUnavailable()) {
-         Iterator<Macro> macroIterator = this.entries.iterator();
-         while (macroIterator.hasNext()) {
-            Macro macro = macroIterator.next();
+         // Snapshot: a hold macro runs commands on press/release, and those
+         // commands can mutate this registry while it is being walked.
+         for (Macro macro : new ArrayList<>(this.entries)) {
             if (macro instanceof HoldMacro holdMacro) {
                if (holdMacro.isToggled()) {
                   Keybind keybind = holdMacro.getKeybind();

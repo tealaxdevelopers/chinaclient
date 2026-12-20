@@ -62,7 +62,12 @@ public final class FontSupport {
    }
 
    public static List<String> getCompatibleFonts(boolean chinese, boolean japanese) {
-      return chinese ? (japanese ? bothFonts : chineseFonts) : japaneseFonts;
+      if (chinese) {
+         return japanese ? bothFonts : chineseFonts;
+      }
+      // No CJK language selected: the previous expression fell through to the
+      // Japanese-only list, which is not "compatible with nothing".
+      return japanese ? japaneseFonts : List.of();
    }
 
    public static boolean supports(String font, boolean chinese, boolean japanese) {

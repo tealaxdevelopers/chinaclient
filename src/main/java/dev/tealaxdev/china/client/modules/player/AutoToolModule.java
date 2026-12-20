@@ -119,8 +119,10 @@ public class AutoToolModule extends Module {
       if (breakingPos != null && ClientAccess.mc().options.keyAttack.isDown()) {
          this.swapBackPending = true;
          Boolean inventorySearch = this.inventorySetting.getValue();
-         boolean hotbarOnly = !inventorySearch;
-         int bestToolSlot = InventoryUtils.findBestToolSlot(breakingPos, hotbarOnly);
+         // findBestToolSlot's flag is includeInventory: with Inventory off the
+         // search must stay on the hotbar, otherwise an inventory tool can win
+         // and selectHotbarSlot() silently ignores the out-of-range slot.
+         int bestToolSlot = InventoryUtils.findBestToolSlot(breakingPos, inventorySearch);
          if (this.inventorySetting.getValue()) {
             if (bestToolSlot >= 9 && !this.inventorySwapActive) {
                this.swapBackSlot = bestToolSlot;

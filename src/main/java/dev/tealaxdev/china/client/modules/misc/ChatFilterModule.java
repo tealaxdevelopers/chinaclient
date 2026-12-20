@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ClientPacketListenerSendChatEvent;
 import dev.tealaxdev.china.client.events.ChatMessageEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.managers.CommandRegistry;
@@ -20,9 +21,11 @@ import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.Component;
 
 public class ChatFilterModule extends Module {
+    private static final long SELF_MESSAGE_WINDOW_MILLIS = 5000L;
     public final Setting<Boolean> caseSensitiveSetting;
     private final Setting<Boolean> ignoreSelfSetting;
     private final Setting<Boolean> ignorePrivateMessagesSetting;
+    private final ElapsedTimer lastSentTimer = new ElapsedTimer();
     private String lastSentMessage;
 
     public ChatFilterModule() {
@@ -61,9 +64,15 @@ public class ChatFilterModule extends Module {
         if (text == null) {
             return;
         }
-        if (ignoreSelfSetting.getValue() && lastSentMessage != null && text.contains(lastSentMessage)) {
-            lastSentMessage = null;
-            return;
+        if (ignoreSelfSetting.getValue() && lastSentMessage != null) {
+            if (lastSentTimer.hasElapsed(SELF_MESSAGE_WINDOW_MILLIS)) {
+                // The echo never arrived: do not keep suppressing unrelated
+                // messages that happen to contain the stale text.
+                lastSentMessage = null;
+            } else if (text.contains(lastSentMessage)) {
+                lastSentMessage = null;
+                return;
+            }
         }
         if (ignorePrivateMessagesSetting.getValue() && ChatUtils.isIncomingWhisper(text)) {
             return;
@@ -80,6 +89,7 @@ public class ChatFilterModule extends Module {
                 && event.getMessage() != null
                 && ignoreSelfSetting.getValue()) {
             lastSentMessage = event.getMessage();
+            lastSentTimer.reset();
         }
     }
 

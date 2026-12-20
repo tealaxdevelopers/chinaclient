@@ -81,8 +81,13 @@ public class IndicatorModule extends HudWidgetModule {
          && (settings.has("Display") || settings.get("Indicators") instanceof JsonArray)) {
          JsonObject migrated = module.deepCopy();
          JsonArray selected = new JsonArray();
-         if (settings.get("Indicators") instanceof JsonArray array) selected = array;
-         else selected.add(settings.get("Display"));
+         if (settings.get("Indicators") instanceof JsonArray array) {
+            selected = array;
+         } else if (settings.get("Display") instanceof com.google.gson.JsonPrimitive displayPrimitive) {
+            // JSON null / objects used to be added here and crashed the whole
+            // module load at entry.getAsString() below.
+            selected.add(displayPrimitive);
+         }
          JsonObject migratedSettings = migrated.getAsJsonObject("settings");
          migratedSettings.remove("Indicators");
          // Keep the migration idempotent: leaving the legacy key makes every
@@ -92,6 +97,7 @@ public class IndicatorModule extends HudWidgetModule {
             migratedSettings.addProperty(mode.getName(), false);
          }
          for (JsonElement entry : selected) {
+            if (!entry.isJsonPrimitive()) continue;
             DisplayMode matched = null;
             for (DisplayMode mode : DisplayMode.values()) {
                if (mode.getName().equalsIgnoreCase(entry.getAsString())) matched = mode;

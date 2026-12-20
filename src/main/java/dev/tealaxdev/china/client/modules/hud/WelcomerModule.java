@@ -51,7 +51,10 @@ public class WelcomerModule extends HudWidgetModule {
       if (minecraft.isLocalServer()) {
          return false;
       }
-      ClientPacketListener connection = ClientAccess.mc().player.connection;
+      if (minecraft.player == null || minecraft.player.connection == null) {
+         return false;
+      }
+      ClientPacketListener connection = minecraft.player.connection;
       ServerData server = connection.getServerData();
       if (server == null) {
          return false;
@@ -101,8 +104,8 @@ public class WelcomerModule extends HudWidgetModule {
 
          if (idleMillis > 1000L) {
             Minecraft minecraft = ClientAccess.mc();
-            if (!minecraft.isLocalServer()) {
-               int playerTicks = ClientAccess.mc().player.tickCount;
+            if (!minecraft.isLocalServer() && minecraft.player != null) {
+               int playerTicks = minecraft.player.tickCount;
 
                if (playerTicks >= 40) {
                   ElapsedTimer timer = this.connectionScreenTimer;
@@ -183,7 +186,7 @@ public class WelcomerModule extends HudWidgetModule {
    }
 
    private boolean overlapsWidget(HudWidgetModule widget) {
-      if (!widget.isToggled() || this.isInHudEditor()) {
+      if (widget == null || !widget.isToggled() || this.isInHudEditor()) {
          return false;
       }
       if (this.getAnchor() != HudAnchor.NONE) {
@@ -240,21 +243,12 @@ public class WelcomerModule extends HudWidgetModule {
    public void renderContent(PoseStack poses) {
 
       this.updateSmartNotifications();
-      this.notifications.removeIf(
-         notification -> {
-            long nowMillis = System.currentTimeMillis();
-
-            if (nowMillis < notification.getEndTimeMillis()) {
-               Setting<Boolean> smartOption = this.smartSetting;
-               Boolean smartEnabled = smartOption.getValue();
-               if (smartEnabled || notification instanceof GreetingNotification) {
-                  return false;
-               }
-            }
-
-            return true;
-         }
-      );
+      // Expired notifications must leave the list even with Smart enabled:
+      // updateSmartNotifications() stops at the first retained Music/Lag
+      // notification, so a stale one stalled lag detection forever and the
+      // list grew with every song.
+      long nowMillis = System.currentTimeMillis();
+      this.notifications.removeIf(notification -> nowMillis >= notification.getEndTimeMillis());
       float[] dimensions = this.calculateDimensions();
       float hudScale = hud.getTextScale();
       float accumulatedProgress = 0.0F;
@@ -300,7 +294,10 @@ public class WelcomerModule extends HudWidgetModule {
             FontRenderer textRenderer = FontRenderer.INSTANCE;
 
             String text = notification.getText();
-            float textX = horizontalOffset / hudScale;
+            // drawWithShadow(..., scale, ...) scales the pose and divides the
+            // position by the same scale, so the final x is exactly textX:
+            // pass the pixel offset, not a pre-divided one.
+            float textX = horizontalOffset;
             textRenderer.drawWithShadow(
                poses,
                text,
@@ -357,7 +354,7 @@ public class WelcomerModule extends HudWidgetModule {
       Class<MusicModule> musicWidgetType = MusicModule.class;
       ModuleRegistry moduleRegistry = ClientContext.moduleRegistry;
       MusicModule musicWidget = (MusicModule)moduleRegistry.getModule(musicWidgetType);
-      if (!this.isInHudEditor()) {
+      if (musicWidget != null && !this.isInHudEditor()) {
          int statusOrTextLength = MediaSessionBridge.playbackStatus;
 
          if (statusOrTextLength == 4) {

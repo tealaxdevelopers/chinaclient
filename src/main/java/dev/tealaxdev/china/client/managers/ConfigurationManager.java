@@ -37,7 +37,6 @@ public final class ConfigurationManager implements ClientAccess {
    public static final Path SOUNDS_DIRECTORY;
    public static final Path SHADERS_DIRECTORY;
    public static final Path USER_HOME_MARKER_PATH;
-   private static final List<Path> directories;
    private final ModulePresetCodec modulePresetCodec = new ModulePresetCodec();
    private final Map<PresetCategory, PresetRegistry> presetRegistries = new HashMap<>();
    private final BundledResourceInstaller bundledResources = new BundledResourceInstaller();
@@ -52,12 +51,15 @@ public final class ConfigurationManager implements ClientAccess {
       return this.presetUndoState;
    }
 
-   public void load() {
-      directories.clear();
-      directories.addAll(List.of(ROOT_DIRECTORY, PRESETS_DIRECTORY, SPAMMER_DIRECTORY, KILLSAY_DIRECTORY,
-         TEXTURES_DIRECTORY, MAPS_DIRECTORY, SOUNDS_DIRECTORY, SHADERS_DIRECTORY, CHUNKS_DIRECTORY));
-      for (PresetCategory category : PresetCategory.values()) directories.add(category.getDirectory());
-
+   /**
+    * Applies every configurable's stored config and reloads the preset files.
+    *
+    * <p>Synchronized: the reload also runs from the game-registry worker
+    * ({@code ClientInitializer.reloadDeferredConfiguration}) and from the
+    * reload command on the client thread. Both mutate the same registry
+    * entries through {@code fromJson}, so they must not interleave.</p>
+    */
+   public synchronized void load() {
       this.prepareDirectories();
 
       try {
@@ -129,6 +131,16 @@ public final class ConfigurationManager implements ClientAccess {
          }
       }
 
+      // Built locally instead of in a shared static list: prepareDirectories()
+      // is also reachable from the reload command while a concurrent load()
+      // iterates, and mutating one static list from both threads could throw.
+      List<Path> directories = new ArrayList<>(List.of(
+         ROOT_DIRECTORY, PRESETS_DIRECTORY, SPAMMER_DIRECTORY, KILLSAY_DIRECTORY,
+         TEXTURES_DIRECTORY, MAPS_DIRECTORY, SOUNDS_DIRECTORY, SHADERS_DIRECTORY, CHUNKS_DIRECTORY
+      ));
+      for (PresetCategory category : PresetCategory.values()) {
+         directories.add(category.getDirectory());
+      }
       for (Path path : directories) {
          try {
             Files.createDirectories(path);
@@ -171,14 +183,20 @@ public final class ConfigurationManager implements ClientAccess {
 
       String userHome = System.getProperty("user.home");
       USER_HOME_MARKER_PATH = Path.of(userHome, "_____a");
-      directories = new ArrayList<>();
    }
 
    public PresetRegistry getPresetRegistry(PresetCategory category) {
       return this.presetRegistries.get(category);
    }
 
-   public void save() {
+   /**
+    * Serializes every configurable to disk.
+    *
+    * <p>Synchronized on the same monitor as {@link #load()}: a save running on
+    * the client thread while a deferred load serializes the same registries
+    * would otherwise walk them while they are being rebuilt.</p>
+    */
+   public synchronized void save() {
       if (!PanicCommand.unloaded) {
          Iterator<?> configurableIterator = this.configurables.iterator();
 

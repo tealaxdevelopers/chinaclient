@@ -486,14 +486,19 @@ public final class AuraModule extends Module {
       }
 
       Entity capturedTarget = this.target;
+      if (capturedTarget == null) {
+         // attackCurrentTarget() may clear the target (dead/removed entity or a
+         // handler that disabled the module); there is nothing left to aim at.
+         return;
+      }
 
       boolean capturedExtraRangeFlag = this.extraRangeSetting.getValue();
       WorldUtils.EntityRange rangeResult = WorldUtils.getEntityRange(capturedTarget, capturedExtraRangeFlag);
       Vec3 rawAimOrigin = rangeResult.origin();
       Vec3 aimOrigin = this.adjustAimOrigin(rawAimOrigin);
 
-      AABB targetBounds = this.target.getBoundingBox();
-      if (this.target instanceof Player flyingTarget && flyingTarget.isFallFlying()) {
+      AABB targetBounds = capturedTarget.getBoundingBox();
+      if (capturedTarget instanceof Player flyingTarget && flyingTarget.isFallFlying()) {
          targetBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(flyingTarget, 1);
       }
       Vec3 aimPoint = BoundingBoxUtils.clampToBounds(

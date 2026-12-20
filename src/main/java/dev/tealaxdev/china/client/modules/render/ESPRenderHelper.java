@@ -53,11 +53,16 @@ import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.MapColor.Brightness;
 import net.minecraft.world.phys.Vec3;
 public class ESPRenderHelper implements ClientAccess {
+   private static final long OWNER_NAME_RETRY_INTERVAL_MILLIS = 30000L;
    private final ESPModule module;
    // Read on the render thread, written by the HTTP lookup worker. A plain
    // HashMap races here (torn table / stale entries); compound check-then-act
    // below is synchronized on the same map instance.
    protected final Map<UUID, String> ownerNames = Collections.synchronizedMap(new HashMap<>());
+   // Last dispatch time per UUID. A null entry in ownerNames marks "lookup in
+   // flight"; without a timestamp a failed lookup would be cached forever and
+   // the owner label would never appear again. Guarded by ownerNames' monitor.
+   private final Map<UUID, Long> ownerNameLookupTimes = new HashMap<>();
 
    public boolean hasStorageTargets() {
       return this.module.chestsSetting.getValue()
@@ -100,10 +105,18 @@ public class ESPRenderHelper implements ClientAccess {
          }
          synchronized (this.ownerNames) {
             if (this.ownerNames.containsKey(ownerUuid)) {
-               return this.ownerNames.get(ownerUuid);
+               String cachedOwnerName = this.ownerNames.get(ownerUuid);
+               if (cachedOwnerName != null) {
+                  return cachedOwnerName;
+               }
+               Long lastLookup = this.ownerNameLookupTimes.get(ownerUuid);
+               if (lastLookup != null && System.currentTimeMillis() - lastLookup < OWNER_NAME_RETRY_INTERVAL_MILLIS) {
+                  return null;
+               }
             }
             // null is the "lookup requested" marker, same as the reference.
             this.ownerNames.put(ownerUuid, null);
+            this.ownerNameLookupTimes.put(ownerUuid, System.currentTimeMillis());
          }
          UUID requestedUuid = ownerUuid;
          ClientAccess.executorService.submit(() -> this.fetchOwnerName(requestedUuid));
@@ -148,9 +161,11 @@ public class ESPRenderHelper implements ClientAccess {
          if (profileJson.has("name")) {
             synchronized (this.ownerNames) {
                this.ownerNames.put(ownerUuid, profileJson.get("name").getAsString());
+               this.ownerNameLookupTimes.remove(ownerUuid);
             }
          }
       } catch (Exception ignoredLookupFailure) {
+         // The null marker stays: getOwnerName retries once the interval lapses.
       }
    }
 

@@ -191,17 +191,31 @@ public class RotationLockModule extends Module {
    }
 
    private Vec3 findTargetEyePosition() {
-      if (this.targetName == null) {
+      ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
          return null;
       }
-      ClientLevel level = ClientAccess.mc().level;
-      Optional<Vec3> targetPosition = level.players().stream()
+      Optional<Vec3> targetPosition = this.findNamedTargetPosition(level);
+      if (targetPosition.isEmpty()) {
+         // Nobody to lock onto: the target left the world, or none was in
+         // range when the module was enabled. Without re-selecting, Target
+         // mode could stay dead forever.
+         this.selectTarget();
+         targetPosition = this.findNamedTargetPosition(level);
+      }
+      return targetPosition.orElse(null);
+   }
+
+   private Optional<Vec3> findNamedTargetPosition(ClientLevel level) {
+      if (this.targetName == null) {
+         return Optional.empty();
+      }
+      return level.players().stream()
          .filter(candidate -> {
             return candidate.getGameProfile().name().equals(this.targetName);
          })
          .findFirst()
          .map(this::getInterpolatedEyePosition);
-      return targetPosition.orElse(null);
    }
 
    public RotationLockModule() {

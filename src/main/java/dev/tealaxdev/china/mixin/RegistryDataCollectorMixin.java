@@ -29,8 +29,19 @@ public class RegistryDataCollectorMixin {
       try {
          HolderLookup.Provider safeProvider = ItemComponentsBootstrapper.createSafeLookupProvider(access);
          BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(safeProvider).forEach(pending -> {
-            if (memoryConnection || RegistrySynchronization.isNetworkable(pending.key())) {
+            if (!memoryConnection && !RegistrySynchronization.isNetworkable(pending.key())) {
+               return;
+            }
+            // Isolate every initializer: one missing tag must not abort the
+            // binding of all the initializers queued after it.
+            try {
                pending.apply();
+            } catch (Throwable failure) {
+               CNClient.LOGGER.warn(
+                  "Skipping data component initializer for {}: {}",
+                  pending.key(),
+                  failure.getMessage()
+               );
             }
          });
       } catch (Throwable t) {

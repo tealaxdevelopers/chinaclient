@@ -71,9 +71,17 @@ public class BaritoneModule extends PermanentModule {
       targetSetting = settings.backfill;
       Setting<Boolean> backFillSetting = this.backFillSetting;
       targetSetting.value = backFillSetting.getValue();
-      targetSetting = settings.freeLook;
       Setting<Boolean> freeLookSetting = this.freeLookSetting;
-      targetSetting.value = freeLookSetting.getValue();
+      Boolean freeLookEnabled = freeLookSetting.getValue();
+      targetSetting = settings.freeLook;
+      targetSetting.value = freeLookEnabled;
+      // FreeLook is meant to cover every camera context; leaving block and
+      // elytra free look at their defaults made the setting look half-broken
+      // while mining or flying.
+      targetSetting = settings.blockFreeLook;
+      targetSetting.value = freeLookEnabled;
+      targetSetting = settings.elytraFreeLook;
+      targetSetting.value = freeLookEnabled;
       targetSetting = settings.censorCoordinates;
       targetSetting.value = this.censorCoordsSetting.getValue();
       targetSetting = settings.censorRanCommands;

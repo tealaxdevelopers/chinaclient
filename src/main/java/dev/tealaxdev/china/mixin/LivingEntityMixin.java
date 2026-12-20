@@ -95,17 +95,19 @@ public abstract class LivingEntityMixin extends Entity implements ServerSideDeat
          callback.cancel();
          boolean legacySwing = swing.typeSetting.getValue() == SwingModule.TypeChoice.ONE_EIGHT;
          int baseDuration = (int)((legacySwing ? 7 : 6) / swing.speedSetting.getValue());
+         int duration;
          if (MobEffectUtil.hasDigSpeed(entity)) {
-            callback.setReturnValue(baseDuration - (1 + MobEffectUtil.getDigSpeedAmplification(entity)));
+            duration = baseDuration - (1 + MobEffectUtil.getDigSpeedAmplification(entity));
          } else {
-            callback.setReturnValue(
-               entity.hasEffect(MobEffects.MINING_FATIGUE)
-                  ? baseDuration
-                     + (1 + entity.getEffect(MobEffects.MINING_FATIGUE).getAmplifier())
-                        * 2
-                  : baseDuration
-            );
+            duration = entity.hasEffect(MobEffects.MINING_FATIGUE)
+               ? baseDuration
+                  + (1 + entity.getEffect(MobEffects.MINING_FATIGUE).getAmplifier())
+                     * 2
+               : baseDuration;
          }
+         // updateSwingTime divides by this value to build attackAnim; a zero or
+         // negative duration (max Speed + haste) yields NaN transforms.
+         callback.setReturnValue(Math.max(1, duration));
       }
    }
 

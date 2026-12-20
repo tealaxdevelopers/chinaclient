@@ -22,7 +22,9 @@ public final class BlockRaycastContext {
    private final BlockRaycastClassifier classifier;
 
    public BlockRaycastContext(Vec3 rayStart, Vec3 rayEnd, Block blockSelectionMode, Fluid fluidSelectionMode, Entity collisionEntity, BlockRaycastClassifier overrideClassifier) {
-      this(rayStart, rayEnd, blockSelectionMode, fluidSelectionMode, CollisionContext.of(collisionEntity), overrideClassifier);
+      // The builder defaults to the local player, which is null outside a world;
+      // CollisionContext.of(null) throws.
+      this(rayStart, rayEnd, blockSelectionMode, fluidSelectionMode, collisionEntity == null ? CollisionContext.empty() : CollisionContext.of(collisionEntity), overrideClassifier);
    }
 
    public BlockRaycastContext(Vec3 rayStart, Vec3 rayEnd, Block blockSelectionMode, Fluid fluidSelectionMode, CollisionContext collisionContext, BlockRaycastClassifier overrideClassifier) {

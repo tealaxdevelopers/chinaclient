@@ -446,6 +446,10 @@ public class NotificationsModule extends Module {
                lambdaChatMessage = lambdaChatMessage.replace("{totems}", Integer.toString(popCount));
 
                ChatUtils.sendChatOrCommand(lambdaChatMessage);
+            } catch (InterruptedException interrupted) {
+               // Do not swallow the interrupt: the worker pool thread must
+               // keep its interrupt status for the next task.
+               Thread.currentThread().interrupt();
             } catch (Exception lambdaIgnored) {
             }
          });

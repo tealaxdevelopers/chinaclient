@@ -119,7 +119,13 @@ public class ShulkerReturnController extends ChestStealerController {
 //#else
                if (event.getContainerInput() == ContainerInput.PICKUP) {
 //#endif
-                  this.pendingShulkers.poll();
+                  // Only cancel the entry that matches the clicked stack; the
+                  // old code always dropped the queue head, even for an
+                  // unrelated shulker.
+                  TrackedShulker pendingShulker = this.pendingShulkers.peek();
+                  if (pendingShulker != null && pendingShulker.matchesItemAndName(clickedStack)) {
+                     this.pendingShulkers.poll();
+                  }
                }
 
                return;
@@ -133,13 +139,16 @@ public class ShulkerReturnController extends ChestStealerController {
    }
 
    private int findTrackedShulkerSlot(ShulkerReturnController.TrackedShulker trackedShulker) {
+      AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
       int slotIndex = 27;
       while (true) {
-         if (slotIndex > (62)) {
+         // Custom menus can be shorter than a real ender chest; reading past
+         // the slot list used to throw IndexOutOfBounds.
+         if (slotIndex > (62) || slotIndex >= menu.slots.size()) {
             return -1;
          }
 
-         ItemStack stack = ClientAccess.mc().player.containerMenu.getSlot(slotIndex).getItem();
+         ItemStack stack = menu.getSlot(slotIndex).getItem();
          if (trackedShulker.matchesItemAndName(stack)) {
             return slotIndex;
          }
@@ -250,33 +259,40 @@ public class ShulkerReturnController extends ChestStealerController {
          }
          if (ClientAccess.mc().player.containerMenu instanceof ChestMenu menu) {
             if (menu.getRowCount() == (3)) {
-               InventoryStateManager inventoryCoordinator = ClientContext.inventoryStateManager;
-
-               if (!InventoryStateManager.wouldReachClickLimit(inventoryCoordinator, (byte)1)) {
-                  this.handlingReturnClick = true;
+               this.handlingReturnClick = true;
+               try {
                   Iterator<TrackedShulker> trackedIterator = this.trackedShulkers.iterator();
                   while (trackedIterator.hasNext()) {
                      TrackedShulker selectedShulker = trackedIterator.next();
                      int matchingSlot = this.findTrackedShulkerSlot(selectedShulker);
-                     if (matchingSlot != -1) {
-                        if (matchingSlot >= (54)
-                           && matchingSlot <= (62)) {
-                           int originalSlot = selectedShulker.slotIndex();
-                           int hotbarSlot = matchingSlot - (54);
-                           InventoryUtils.swapWithHotbarSlot(originalSlot, hotbarSlot);
-                        } else {
-                           int originalSlot = selectedShulker.slotIndex();
-                           this.swapSlotsInContainerMenu(matchingSlot, originalSlot);
-                        }
-
-                        this.returnedThisTick = true;
-                        this.leftEnderChest = false;
-                        // Only drop shulkers that were actually returned; the
-                        // rest must be retried on the next ender chest open.
-                        trackedIterator.remove();
+                     if (matchingSlot == -1) {
+                        continue;
                      }
-                  }
+                     boolean hotbarReturn = matchingSlot >= (54)
+                        && matchingSlot <= (62);
+                     // Each return costs one swap click or three pickup
+                     // clicks; checking once before the loop could overshoot
+                     // the click limit.
+                     InventoryStateManager clickCoordinator = ClientContext.inventoryStateManager;
+                     int requiredClicks = hotbarReturn ? 1 : 3;
+                     if (InventoryStateManager.wouldReachClickLimit(clickCoordinator, requiredClicks)) {
+                        break;
+                     }
+                     int originalSlot = selectedShulker.slotIndex();
+                     if (hotbarReturn) {
+                        int hotbarSlot = matchingSlot - (54);
+                        InventoryUtils.swapWithHotbarSlot(originalSlot, hotbarSlot);
+                     } else {
+                        this.swapSlotsInContainerMenu(matchingSlot, originalSlot);
+                     }
 
+                     this.returnedThisTick = true;
+                     this.leftEnderChest = false;
+                     // Only drop shulkers that were actually returned; the
+                     // rest must be retried on the next ender chest open.
+                     trackedIterator.remove();
+                  }
+               } finally {
                   this.handlingReturnClick = false;
                }
             }

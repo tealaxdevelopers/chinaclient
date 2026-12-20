@@ -25,7 +25,9 @@ public final class SlotCapacity {
 
    public void setCount(int count) {
       int capacity = this.getCapacity();
-      this.count = Math.min(count, capacity);
+      // A pickup distribution can drive the tracked count below zero when
+      // its model and the server disagree; never store a negative count.
+      this.count = Math.max(0, Math.min(count, capacity));
    }
 
 }

@@ -6,7 +6,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.lang.reflect.Field;
-import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import net.fabricmc.loader.api.FabricLoader;
@@ -28,8 +27,6 @@ public class ExperimentalFeatures {
    }
 
    static {
-      experimentalFeaturesAllowed = false;
-
       FabricLoader loader = FabricLoader.getInstance();
 
       for (String launchArgument : loader.getLaunchArguments(true)) {
@@ -39,14 +36,10 @@ public class ExperimentalFeatures {
          }
       }
 
-      Properties propertiesForPresenceCheck = System.getProperties();
-      if (propertiesForPresenceCheck.get("cnclient.allowExperimental") != null) {
-         String expectedPropertyValue = "true";
-         Properties propertiesForValueCheck = System.getProperties();
-         String propertyValue = (String)propertiesForValueCheck.get("cnclient.allowExperimental");
-         if (expectedPropertyValue.equalsIgnoreCase(propertyValue)) {
-            experimentalFeaturesAllowed = true;
-         }
+      // getProperty() returns null for a missing value, so the old
+      // presence-then-value check collapses into one comparison.
+      if ("true".equalsIgnoreCase(System.getProperty("cnclient.allowExperimental"))) {
+         experimentalFeaturesAllowed = true;
       }
    }
 

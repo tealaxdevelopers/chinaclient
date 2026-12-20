@@ -204,7 +204,12 @@ public final class PresetCommand extends Command {
          ClientContext.configurationManager.getPresetUndoState().push(undoAction);
          saved = true;
       } catch (IOException saveFailure) {
-         saveFailure.printStackTrace();
+         ClientAccess.logger.warn("Could not save preset {}", presetName, saveFailure);
+         ChatUtils.printChat(
+            Component.literal("Preset " + presetName + " could not be saved."),
+            ChatUtils.createSignature(-1),
+            ChatUtils.MessagePriority.MID
+         );
       }
 
       if (saved) {
@@ -231,8 +236,14 @@ public final class PresetCommand extends Command {
          MutableComponent deletedMessageComponent = Component.literal(deletedMessage);
 
          ChatUtils.printChat(deletedMessageComponent, ChatUtils.createSignature(-1));
+         return 1;
       }
-      return 1;
+      ChatUtils.printChat(
+         Component.literal("Preset " + String.valueOf(preset.getName()) + " could not be deleted."),
+         ChatUtils.createSignature(-1),
+         ChatUtils.MessagePriority.MID
+      );
+      return 0;
    }
 
    private static int renamePreset(CommandContext context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
@@ -303,14 +314,18 @@ public final class PresetCommand extends Command {
 
       presetManager.loadPresets();
       PresetUndoAction undoAction = PresetUndoAction.beforeLoad(preset.getName());
-      owner.loadMatchingModules(preset, (Predicate<Module>)candidate -> {
+      int appliedModules = owner.loadMatchingModules(preset, (Predicate<Module>)candidate -> {
          return candidate.getCategory() == moduleCategory;
       });
-      configurationManager.getPresetUndoState().push(undoAction);
+      if (appliedModules > 0) {
+         configurationManager.getPresetUndoState().push(undoAction);
+      }
 
       String presetName = preset.getName();
 
-      String loadedMessage = "Preset " + String.valueOf(presetName) + " for " + String.valueOf(moduleCategory.getName()) + " has been loaded.";
+      String loadedMessage = appliedModules > 0
+         ? "Preset " + String.valueOf(presetName) + " for " + String.valueOf(moduleCategory.getName()) + " has been loaded."
+         : "Preset " + String.valueOf(presetName) + " has no settings for " + String.valueOf(moduleCategory.getName()) + ".";
       MutableComponent loadedMessageComponent = Component.literal(loadedMessage);
 
       ChatUtils.printChat(loadedMessageComponent, ChatUtils.createSignature(-1));
@@ -329,12 +344,17 @@ public final class PresetCommand extends Command {
       presetManager.loadPresets();
       Predicate matchesSelectedModule = candidate -> moduleClasses.contains(candidate.getClass());
       PresetUndoAction undoAction = PresetUndoAction.beforeLoad(preset.getName());
-      owner.loadMatchingModules(preset, matchesSelectedModule);
-      configurationManager.getPresetUndoState().push(undoAction);
+      int appliedModules = owner.loadMatchingModules(preset, matchesSelectedModule);
+      if (appliedModules > 0) {
+         configurationManager.getPresetUndoState().push(undoAction);
+      }
 
       String presetName = preset.getName();
+      String selectedNames = String.valueOf(owner.joinSelectedModuleNames(matchesSelectedModule));
 
-      String loadedMessage = "Preset " + String.valueOf(presetName) + " for " + String.valueOf(owner.joinSelectedModuleNames(matchesSelectedModule)) + " has been loaded.";
+      String loadedMessage = appliedModules > 0
+         ? "Preset " + String.valueOf(presetName) + " for " + selectedNames + " has been loaded."
+         : "Preset " + String.valueOf(presetName) + " has no settings for " + selectedNames + ".";
       MutableComponent loadedMessageComponent = Component.literal(loadedMessage);
 
       ChatUtils.printChat(loadedMessageComponent, ChatUtils.createSignature(-1));
@@ -344,12 +364,16 @@ public final class PresetCommand extends Command {
    private static int listPresets(CommandContext context) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
       PresetRegistry presetManager = PresetCategoryArgument.getManager(context, "category");
 
+      // Preset registries are mutated by preset loads and scanned from async
+      // suggestion threads; read the names under the same lock they use.
+      List<String> presetNames;
+      synchronized (presetManager.getRegistry()) {
+         presetNames = ((List<PresetData>)presetManager.getRegistry()).stream()
+            .map(PresetData::getName)
+            .toList();
+      }
       MutableComponent listMessage = Component.literal("Preset list: ");
-      listMessage = listMessage.append(ComponentUtils.formatList(presetManager.getRegistry(), (Function<PresetData, Component>)preset -> {
-
-         String presetName = preset.getName();
-         return Component.literal(presetName);
-      }));
+      listMessage = listMessage.append(ComponentUtils.formatList(presetNames, presetName -> Component.literal(presetName)));
       listMessage = listMessage.append(".");
 
       ChatUtils.printChat(listMessage, ChatUtils.createSignature(-1));
@@ -449,9 +473,10 @@ public final class PresetCommand extends Command {
       return (String)moduleNames.collect(Collectors.joining(", "));
    }
 
-   private void loadMatchingModules(PresetData preset, Predicate matchesModule) {
+   private int loadMatchingModules(PresetData preset, Predicate matchesModule) {
       ModuleRegistry moduleRegistry = ClientContext.moduleRegistry;
       Iterator modules = ((List)moduleRegistry.getRegistry()).iterator();
+      int appliedModules = 0;
 
       while (modules.hasNext()) {
          Module module = (Module)modules.next();
@@ -462,7 +487,12 @@ public final class PresetCommand extends Command {
                JsonObject contentsObject = presetContents.getAsJsonObject();
                String moduleConfigName = module.getConfigName();
                JsonElement moduleConfig = LegacyBranding.findModuleConfig(contentsObject, moduleConfigName);
+               if (moduleConfig == null) {
+                  // The preset simply has no entry for this module.
+                  continue;
+               }
                module.fromJson(moduleConfig);
+               appliedModules++;
             } catch (Exception moduleLoadFailure) {
                // One broken module entry must not abort the others, but it must
                // not disappear silently either.
@@ -470,6 +500,7 @@ public final class PresetCommand extends Command {
             }
          }
       }
+      return appliedModules;
    }
 
    private CompletableFuture suggestPresetNames(

@@ -69,14 +69,16 @@ public class BoostElytraFlyHandler extends ElytraFlyModeHandler {
       double blocksPerSecond = horizontalSpeed * 20.0D;
       if (!(blocksPerSecond * 3.6D <= limit)) {
          Vec3 limitedVelocity = event.getVelocity();
-         Vec3 direction = limitedVelocity.normalize();
+         // The limit is a horizontal km/h cap, so normalize the horizontal
+         // part only. Normalizing the full vector first divided the horizontal
+         // speed by its share of the vertical speed, and while falling the cap
+         // was barely applied.
+         Vec3 horizontalDirection = new Vec3(limitedVelocity.x, 0.0D, limitedVelocity.z).normalize();
          double limitAsDouble = limit;
          double metersPerSecond = limitAsDouble / 3.6D;
          double blocksPerTick = metersPerSecond / 20.0D;
-         direction = direction.scale(blocksPerTick);
-         double limitedX = direction.x();
-         double limitedZ = direction.z();
-         event.setHorizontalVelocity(limitedX, limitedZ);
+         Vec3 cappedVelocity = horizontalDirection.scale(blocksPerTick);
+         event.setHorizontalVelocity(cappedVelocity.x(), cappedVelocity.z());
       }
    }
 

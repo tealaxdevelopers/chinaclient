@@ -24,7 +24,6 @@ import java.awt.Color;
 import java.util.Iterator;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
-import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 //#if MC_26_2
 //#else
@@ -92,12 +91,14 @@ public class MapModule extends HudWidgetModule {
 
       double radius = radiusOperand / 16.0D;
       int chunkRadius = (int)Math.ceil(radius);
-      LocalPlayer player = ClientAccess.mc().player;
-      if (player == null) {
+      // renderChunk() places chunks relative to the camera; filtering around
+      // the player instead dropped every marker in freecam.
+      Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
+      if (camera == null) {
          return false;
       }
-      ChunkPos playerChunk = player.chunkPosition();
-      return chunk.distanceSquared(playerChunk) <= chunkRadius * chunkRadius;
+      ChunkPos referenceChunk = ChunkPos.containing(BlockPos.containing(camera.position()));
+      return chunk.distanceSquared(referenceChunk) <= chunkRadius * chunkRadius;
    }
 
    @Override

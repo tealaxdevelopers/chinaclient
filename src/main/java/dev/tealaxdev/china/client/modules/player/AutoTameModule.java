@@ -160,7 +160,10 @@ public class AutoTameModule extends Module {
       TAME("Tame") {
          @Override
          Vec3 interact(TamableAnimal animal) {
-            if (animal.getOwner() != null) {
+            // isTame() also covers animals whose owner reference cannot be
+            // resolved client-side (owner offline / not loaded), which
+            // getOwner() != null missed - the module kept feeding them.
+            if (animal.isTame()) {
                return null;
             }
 

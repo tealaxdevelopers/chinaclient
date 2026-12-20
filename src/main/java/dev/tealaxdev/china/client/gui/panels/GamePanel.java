@@ -72,6 +72,10 @@ public class GamePanel extends Panel {
          }
 
          this.gameReplacementPending = false;
+         // Lay the replacement out in the same frame instead of the next one:
+         // otherwise it renders one frame at the stale yOffset (over the
+         // header).
+         this.updateLayout();
       }
    }
 

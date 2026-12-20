@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.RegistrySetSetting;
 import dev.tealaxdev.china.client.settings.Setting;
+import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -22,10 +23,12 @@ public class SoundBlockerModule extends Module {
 
    @EventHandler
    private void onSoundEnginePlayEvent(SoundEnginePlayEvent event) {
-      for (SoundEvent sound : this.soundsSetting.getValue()) {
+      // Runs on the sound thread while the ClickGUI can edit the live set.
+      Set<SoundEvent> blockedSounds = new HashSet<>(this.soundsSetting.getValue());
+      for (SoundEvent sound : blockedSounds) {
          Identifier blockedIdentifier = sound.location();
          SoundInstance playingSound = event.getSoundInstance();
-         if (blockedIdentifier.equals(playingSound.getIdentifier())) {
+         if (playingSound != null && blockedIdentifier.equals(playingSound.getIdentifier())) {
             event.cancel();
             break;
          }

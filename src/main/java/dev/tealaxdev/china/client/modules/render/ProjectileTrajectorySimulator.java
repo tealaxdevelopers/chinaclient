@@ -148,9 +148,12 @@ public class ProjectileTrajectorySimulator implements ClientAccess {
       double directionZ;
       if (spreadAngle == 0.0) {
          double yawRadians = yaw * MathConstants.RADIANS_PER_DEGREE;
-         double pitchRadians = pitch * MathConstants.RADIANS_PER_DEGREE;
+         // The pitch offset (e.g. -20 for potions) belongs to the same
+         // rotation as the pitch: applying it only to Y while the horizontal
+         // magnitude still used cos(pitch) skewed the normalized direction.
+         double pitchRadians = (pitch + pitchOffset) * MathConstants.RADIANS_PER_DEGREE;
          directionX = -Math.sin(yawRadians) * Math.cos(pitchRadians);
-         directionY = -Math.sin((pitch + pitchOffset) * MathConstants.RADIANS_PER_DEGREE);
+         directionY = -Math.sin(pitchRadians);
          directionZ = Math.cos(yawRadians) * Math.cos(pitchRadians);
       } else {
          Vec3 upVector = entity.getUpVector(1.0F);

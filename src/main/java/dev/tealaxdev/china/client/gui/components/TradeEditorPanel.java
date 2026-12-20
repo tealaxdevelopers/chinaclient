@@ -78,10 +78,11 @@ public class TradeEditorPanel extends Panel implements ClientAccess {
          (int)(
             (
                   ClientAccess.mc().getWindow().getGuiScaledWidth()
-                     / (
-                        GuiScaleUtils.isAdvancedUiScaleLoaded()
-                           ? 1.0D
-                           : UIModule.INSTANCE.scaleSetting.getValue()
+                     // Same divisor the mouse pipeline uses: panel space is
+                     // the gui-scaled width divided by this multiplier, not
+                     // by the raw scale setting.
+                     / GuiScaleUtils.calculateScaleMultiplier(
+                        UIModule.INSTANCE.scaleSetting.getValue()
                      )
                   - this.getWidth()
                )

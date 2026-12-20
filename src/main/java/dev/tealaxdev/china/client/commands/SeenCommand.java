@@ -9,6 +9,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
 import java.time.Duration;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
@@ -46,7 +47,7 @@ public class SeenCommand extends TwoB2tApiCommand {
             Object errorDetail = null;
             if (requestFailure != null) {
                Throwable failedRequest = requestFailure;
-               errorDetail = failedRequest.getMessage();
+               errorDetail = describeFailure(failedRequest);
             } else {
                try {
 
@@ -71,18 +72,21 @@ public class SeenCommand extends TwoB2tApiCommand {
                      OffsetDateTime currentTime = OffsetDateTime.now(utc);
                      Duration timeSinceLastSeen = Duration.between(lastSeenTime, currentTime);
                      StringBuilder seenSummary = new StringBuilder(playerName);
-                     int elapsedSeconds = (int)(timeSinceLastSeen).toSeconds();
+                     // Clock skew can make the difference negative; clamp so
+                     // "was seen 0 seconds ago" is shown instead of weird math.
+                     int elapsedSeconds = Math.max(0, (int)(timeSinceLastSeen).toSeconds());
                      if (elapsedSeconds == 0) {
 
                         seenSummary.append((" is online right now."));
                      } else {
 
                         seenSummary.append((" was seen "));
-                        int durationSeconds = (int)(timeSinceLastSeen).toSeconds();
-                        String durationText = TwoB2tApiCommand.formatDuration((durationSeconds));
+                        String durationText = TwoB2tApiCommand.formatDuration((elapsedSeconds));
                         seenSummary.append(durationText);
                         seenSummary.append((" ago ("));
-                        String formattedLastSeen = this.lastSeenFormatter.format(lastSeenTime);
+                        // The API timestamp carries its own offset; show it in
+                        // the player's local time zone instead of the API one.
+                        String formattedLastSeen = this.lastSeenFormatter.format(lastSeenTime.atZoneSameInstant(ZoneId.systemDefault()));
                         seenSummary.append(formattedLastSeen);
                         seenSummary.append((")."));
                      }
@@ -97,15 +101,12 @@ public class SeenCommand extends TwoB2tApiCommand {
 
                   errorDetail = "Response data doesn't have a required field: lastSeen.";
                } catch (Exception responseFailure) {
-                  errorDetail = responseFailure.getMessage();
+                  errorDetail = describeFailure(responseFailure);
                }
             }
 
             if (errorDetail != null) {
-               ChatFormatting errorColor = ChatFormatting.RED;
-               String errorColorText = String.valueOf(errorColor);
-               String errorText = errorColorText + errorDetail;
-               Component errorMessage = Component.nullToEmpty(errorText);
+               Component errorMessage = Component.literal(String.valueOf(errorDetail)).withStyle(ChatFormatting.RED);
                SeenCommand failedCommand = this;
                MessageSignature errorSignature = ChatUtils.objectSignature(failedCommand);
                ChatUtils.MessagePriority errorPriority = ChatUtils.MessagePriority.MID;

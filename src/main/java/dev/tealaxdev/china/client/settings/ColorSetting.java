@@ -80,6 +80,16 @@ public final class ColorSetting extends Setting<Color> {
    }
 
    @Override
+   public void reset() {
+      // Rainbow and sync are part of the setting's state, not of the colour
+      // value: resetting only the colour would leave /defaults with a
+      // rainbow or theme-synced colour still active.
+      this.setRainbow(false);
+      this.setSynced(false);
+      super.reset();
+   }
+
+   @Override
    public void fromJson(JsonElement json) {
       if (json == null || json.isJsonNull()) {
          return;

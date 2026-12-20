@@ -281,14 +281,14 @@ public class ChestStealerModule extends Module {
       return false;
    }
 
-   private void refillStack(int sourceSlotIndex, List<SlotCapacity> capacities, boolean allowPartial) {
+   private boolean refillStack(int sourceSlotIndex, List<SlotCapacity> capacities, boolean allowPartial) {
       List<SlotCapacity> availableCapacities = capacities.stream().filter(capacityEntry -> capacityEntry.getCount() < capacityEntry.getCapacity()).toList();
       if (availableCapacities.isEmpty()) {
-         return;
+         return false;
       }
       ItemStack stack = ClientAccess.mc().player.containerMenu.getSlot(sourceSlotIndex).getItem();
       if (!stack.isStackable() || stack.isEmpty()) {
-         return;
+         return false;
       }
       int stackCount = stack.getCount();
 
@@ -296,22 +296,20 @@ public class ChestStealerModule extends Module {
          || allowPartial
          || this.hasEnoughCapacity(availableCapacities, stackCount);
       InventoryStateManager inventoryCoordinator = ClientContext.inventoryStateManager;
-      int clickCount;
-      if (canQuickMove) {
-         clickCount = 1;
-      } else {
-         clickCount = 3;
-      }
+      // A pickup distribution clicks once per destination slot plus the
+      // initial pickup and the possible return, so check the real budget.
+      int clickCount = canQuickMove ? 1 : availableCapacities.size() + 2;
 
       if (InventoryStateManager.wouldReachClickLimit(inventoryCoordinator, clickCount)) {
-         return;
+         return false;
       }
 
       if (canQuickMove) {
          this.quickMoveAndRecordCounts(sourceSlotIndex, availableCapacities, stackCount);
       } else {
-         this.distributeStackWithPickup(sourceSlotIndex, availableCapacities, stackCount);
+         this.distributeStackWithPickup(sourceSlotIndex, availableCapacities);
       }
+      return true;
    }
 
    @EventHandler(priority = 200)
@@ -380,15 +378,19 @@ public class ChestStealerModule extends Module {
    public void recordTransferAnimation(
       Slot sourceSlot, Slot destinationSlot, ItemStack stack
    ) {
-      AbstractContainerScreenAccessor screenAccessor = (AbstractContainerScreenAccessor)ClientAccess.mc().screen;
       this.transferredThisTick = this.hasTransferred = true;
-      if (this.animateSetting.getValue()) {
-         this.transferAnimations.add(new InventoryTransferAnimation(
-               stack,
-               new IntPair(screenAccessor.getX() + sourceSlot.x, screenAccessor.getY() + sourceSlot.y),
-               new IntPair(screenAccessor.getX() + destinationSlot.x, screenAccessor.getY() + destinationSlot.y)
-            ));
+      // The accessor cast used to run even with animations disabled, so a
+      // click recorded while no container screen was open could throw a
+      // ClassCastException (or NPE on a null screen) for no reason.
+      if (!this.animateSetting.getValue()
+         || !(ClientAccess.mc().screen instanceof AbstractContainerScreenAccessor screenAccessor)) {
+         return;
       }
+      this.transferAnimations.add(new InventoryTransferAnimation(
+            stack,
+            new IntPair(screenAccessor.getX() + sourceSlot.x, screenAccessor.getY() + sourceSlot.y),
+            new IntPair(screenAccessor.getX() + destinationSlot.x, screenAccessor.getY() + destinationSlot.y)
+         ));
    }
 
    private List<SlotStack> collectTransferStacks(
@@ -452,64 +454,61 @@ public class ChestStealerModule extends Module {
       return capacities.stream().mapToInt(capacityEntry -> capacityEntry.getCapacity() - capacityEntry.getCount()).sum() >= requiredCount;
    }
 
-   private void distributeStackWithPickup(int sourceSlotIndex, List<SlotCapacity> capacities, int remainingCount) {
+   private void distributeStackWithPickup(int sourceSlotIndex, List<SlotCapacity> capacities) {
 //#if MC_1_21_11
       ClickType pickupClickType = ClickType.PICKUP;
 //#else
       ContainerInput pickupContainerInput = ContainerInput.PICKUP;
 //#endif
-      byte pickupType = 0;
+      byte pickupButton = 0;
 //#if MC_1_21_11
-      InventoryUtils.clickSlot(sourceSlotIndex, pickupType, pickupClickType);
+      InventoryUtils.clickSlot(sourceSlotIndex, pickupButton, pickupClickType);
 //#else
-      InventoryUtils.clickSlot(sourceSlotIndex, pickupType, pickupContainerInput);
+      InventoryUtils.clickSlot(sourceSlotIndex, pickupButton, pickupContainerInput);
 //#endif
       for (SlotCapacity capacityEntry : capacities) {
+         ItemStack carriedStack = InventoryUtils.getCarriedStack();
+         if (carriedStack.isEmpty()) {
+            break;
+         }
+
+         int freeSpace = capacityEntry.getCapacity() - capacityEntry.getCount();
+         if (freeSpace <= 0) {
+            continue;
+         }
+
          AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
-
-         int destinationSlotIndex = capacityEntry.getSlotIndex();
-         Slot destinationSlot = menu.getSlot(destinationSlotIndex);
-
-         int clickSlotIndex = capacityEntry.getSlotIndex();
+         Slot sourceSlot = menu.getSlot(sourceSlotIndex);
+         Slot destinationSlot = menu.getSlot(capacityEntry.getSlotIndex());
+         // The click only moves what fits: using the whole remaining count
+         // over-filled the tracked capacity whenever the carried stack was
+         // smaller than the free space.
+         ItemStack animationStack = carriedStack.copyWithCount(Math.min(freeSpace, carriedStack.getCount()));
 //#if MC_1_21_11
          ClickType destinationClickType = ClickType.PICKUP;
 //#else
          ContainerInput destinationContainerInput = ContainerInput.PICKUP;
 //#endif
-         byte clickButton = 0;
 //#if MC_1_21_11
-         InventoryUtils.clickSlot(clickSlotIndex, clickButton, destinationClickType);
+         InventoryUtils.clickSlot(capacityEntry.getSlotIndex(), pickupButton, destinationClickType);
 //#else
-         InventoryUtils.clickSlot(clickSlotIndex, clickButton, destinationContainerInput);
+         InventoryUtils.clickSlot(capacityEntry.getSlotIndex(), pickupButton, destinationContainerInput);
 //#endif
 
-         int movedCount = capacityEntry.getCapacity() - capacityEntry.getCount();
-
-         int updatedCount = capacityEntry.getCount() + remainingCount;
-
-         capacityEntry.setCount(updatedCount);
-         remainingCount -= movedCount;
-         Slot sourceSlot = ClientAccess.mc().player.containerMenu.getSlot(sourceSlotIndex);
-         ItemStack animationStack = destinationSlot.getItem().copyWithCount(movedCount);
+         capacityEntry.setCount(capacityEntry.getCount() + animationStack.getCount());
          this.recordTransferAnimation(sourceSlot, destinationSlot, animationStack);
-
-         if (InventoryUtils.getCarriedStack().isEmpty()) {
-            break;
-         }
       }
 
-      ItemStack carriedStack = InventoryUtils.getCarriedStack();
-      if (!carriedStack.isEmpty()) {
+      if (!InventoryUtils.getCarriedStack().isEmpty()) {
 //#if MC_1_21_11
          ClickType returnClickType = ClickType.PICKUP;
 //#else
          ContainerInput returnContainerInput = ContainerInput.PICKUP;
 //#endif
-         byte returnButton = 0;
 //#if MC_1_21_11
-         InventoryUtils.clickSlot(sourceSlotIndex, returnButton, returnClickType);
+         InventoryUtils.clickSlot(sourceSlotIndex, pickupButton, returnClickType);
 //#else
-         InventoryUtils.clickSlot(sourceSlotIndex, returnButton, returnContainerInput);
+         InventoryUtils.clickSlot(sourceSlotIndex, pickupButton, returnContainerInput);
 //#endif
       }
    }
@@ -719,15 +718,21 @@ public class ChestStealerModule extends Module {
                }
                break;
             case REFILL:
-               if (matchingCapacities == null) {
+               if (matchingCapacities == null
+                  || !this.refillStack(slotIndex, matchingCapacities, false)) {
                   continue;
                }
-
-               this.refillStack(slotIndex, matchingCapacities, false);
+               // Refill clicks never reach recordTransferAnimation, so the
+               // transfer is marked here; otherwise idle Close/Return never
+               // fired after a refill.
+               this.transferredThisTick = this.hasTransferred = true;
                break;
             case REKIT:
                if (matchingCapacities != null && !missingRekitSlot) {
-                  this.refillStack(slotIndex, matchingCapacities, false);
+                  if (!this.refillStack(slotIndex, matchingCapacities, false)) {
+                     continue;
+                  }
+                  this.transferredThisTick = this.hasTransferred = true;
                } else {
                   if (!this.moveRekitStack(
                      stack, slotIndex, slotCount

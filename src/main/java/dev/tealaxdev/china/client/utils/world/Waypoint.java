@@ -175,19 +175,26 @@ public class Waypoint implements NamedEntry {
    }
 
    /**
-    * Wraps a value in quotes when it contains whitespace so it survives as a
-    * single Brigadier token in the click command. Mirrors
-    * {@code dev.tealaxdev.china.client.commands.Command#quoteArgument}.
+    * Wraps a value in quotes when it needs it to survive as a single Brigadier
+    * token in the click command, escaping backslashes and the chosen quote.
+    * Mirrors {@code dev.tealaxdev.china.client.commands.Command#quoteArgument}.
     */
    private static String quoteArgument(String value) {
       if (value == null || value.isEmpty()) {
          return "";
       }
-      if (value.chars().noneMatch(Character::isWhitespace)) {
+      char quote = value.indexOf('"') >= 0 && value.indexOf('\'') < 0 ? '\'' : '"';
+      if (value.chars().noneMatch(Character::isWhitespace)
+         && value.indexOf('"') < 0
+         && value.indexOf('\'') < 0
+         && value.indexOf('\\') < 0) {
          return value;
       }
-      char quote = value.indexOf('"') >= 0 && value.indexOf('\'') < 0 ? '\'' : '"';
-      return quote + value + quote;
+      // Brigadier's StringReader treats backslashes as escapes (inside and
+      // outside quotes) and starts a quoted segment on any quote character, so
+      // the backslash and the chosen quote must be escaped to round-trip.
+      String escaped = value.replace("\\", "\\\\").replace(String.valueOf(quote), "\\" + quote);
+      return quote + escaped + quote;
    }
 
 }

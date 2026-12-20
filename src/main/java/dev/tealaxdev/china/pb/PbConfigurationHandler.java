@@ -25,12 +25,17 @@ import net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket;
 
 public final class PbConfigurationHandler implements ServerConfigurationPacketListener {
    private final PbSession session;
+   private boolean enteredPlay;
 
    public PbConfigurationHandler(PbSession session) {
       this.session = session;
    }
 
    public void start() {
+      // Keep-alives are valid in configuration too, and this phase can sit idle
+      // for a long time (resource pack download) while the client's 30 second
+      // read timeout runs.
+      this.session.startKeepAlive();
       for (Packet<?> packet : PbBridge.configurationPackets()) {
          if (packet instanceof ClientboundFinishConfigurationPacket) {
             continue;
@@ -61,6 +66,12 @@ public final class PbConfigurationHandler implements ServerConfigurationPacketLi
          this.session.disconnect(Component.literal("PingBypass: password required"));
          return;
       }
+      if (this.enteredPlay) {
+         // A duplicated finish packet must not rebuild the join and reset the
+         // session state a second time.
+         return;
+      }
+      this.enteredPlay = true;
       PbBridge.enterPlay(this.session);
    }
 

@@ -1,8 +1,5 @@
 package dev.tealaxdev.china.client.utils;
 
-import dev.tealaxdev.china.client.render.text.ReverseStringFormatter;
-
-import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -14,12 +11,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 
 public final class FileUtils {
-   private static final String suffixPathPattern;
-
-   static {
-      suffixPathPattern = "\u0001\u0001";
-   }
-
    public static byte[] readBytes(Path path) throws IOException {
       FileInputStream input = null;
 
@@ -40,20 +31,15 @@ public final class FileUtils {
    }
 
    public static Path findExistingWithSuffixes(Path path, String... suffixes) {
-      File baseFile = path.toFile();
-      if (baseFile.exists()) {
+      if (path.toFile().exists()) {
          return path;
       }
 
+      // Suffixes are appended to the whole path text: "config/spam" + ".txt".
+      String pathText = String.valueOf(path);
       for (String suffix : suffixes) {
-         String pathText = String.valueOf(path);
-         String candidatePathText = new ReverseStringFormatter()
-            .prepend(suffix)
-            .prepend(pathText)
-            .format(suffixPathPattern);
-         Path candidatePath = Path.of(candidatePathText, new String[0]);
-         File candidateFile = candidatePath.toFile();
-         if (candidateFile.exists()) {
+         Path candidatePath = Path.of(pathText + suffix);
+         if (candidatePath.toFile().exists()) {
             return candidatePath;
          }
       }

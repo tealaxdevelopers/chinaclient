@@ -651,6 +651,7 @@ import org.lwjgl.system.MemoryStack;
 public final class VulkanShaderProgram {
    private static final Int2ObjectMap<VulkanShaderProgram> PROGRAMS = new Int2ObjectOpenHashMap<>();
    private static final Set<RenderPipeline> VANILLA_COMPILED = new HashSet<>();
+   private static Object vanillaCompiledDevice;
    private static final String BLOCK_NAME = "CnParams";
    private static final String ONE_TEXEL = "CnOneTexel";
    private static final Identifier OVERLAY_TEXTURE = Identifier.fromNamespaceAndPath("cnclient-mount", "textures/overlay.png");
@@ -1059,6 +1060,12 @@ public final class VulkanShaderProgram {
       }
       GpuDevice device = RenderSystem.getDevice();
       synchronized (VANILLA_COMPILED) {
+         if (vanillaCompiledDevice != device) {
+            // Pipelines belong to the device that compiled them; after a
+            // device change every pipeline has to be precompiled again.
+            VANILLA_COMPILED.clear();
+            vanillaCompiledDevice = device;
+         }
          if (VANILLA_COMPILED.add(pipeline)) {
             try {
                device.precompilePipeline(pipeline);

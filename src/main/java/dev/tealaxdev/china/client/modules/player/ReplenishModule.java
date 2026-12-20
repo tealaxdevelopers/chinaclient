@@ -184,7 +184,8 @@ public class ReplenishModule extends Module {
       LocalPlayer player = ClientAccess.mc().player;
       if (!player.containerMenu.getCarried().isEmpty()) return;
       if (MovementPhysics.isLocalPlayerMoving() && this.motionSetting.getValue()) return;
-      if (player.getDeltaMovement().y() > 0.0D && this.fallingSetting.getValue()) return;
+      // Falling means downward motion; y > 0 is rising (jump / elytra boost).
+      if (player.getDeltaMovement().y() < 0.0D && this.fallingSetting.getValue()) return;
       MultiTaskModule mt = getMultiTaskModule();
       if (mt != null && mt.isItemUseRestricted()) return;
       boolean containerOpen = ClientAccess.mc().screen instanceof AbstractContainerScreen;

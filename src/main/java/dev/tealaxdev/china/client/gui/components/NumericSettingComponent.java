@@ -5,7 +5,9 @@ import dev.tealaxdev.china.client.gui.CloseState;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
+import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.utils.KeyUtils;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.settings.NumberSetting;
@@ -60,6 +62,19 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
          case 257:
          case 335:
             this.commitEditedValue();
+            break;
+         case 86:
+            // Ctrl + V: a value copied from chat or a config had to be
+            // retyped because the field only handled typed characters.
+            if (KeyUtils.isControlDown()) {
+               String clipboard = ClientAccess.mc().keyboardHandler.getClipboard();
+               if (clipboard != null) {
+                  for (int index = 0; index < clipboard.length(); index++) {
+                     char pastedCharacter = clipboard.charAt(index);
+                     this.appendNumericCharacter(pastedCharacter == ',' ? '.' : pastedCharacter);
+                  }
+               }
+            }
             break;
          case 259:
             if (!this.inputText.isEmpty()) {
@@ -403,35 +418,35 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
 
    @Override
    public void charTyped(char character) {
-      int characterCode = character;
-      if (this.isUnavailable()) {
+      if (this.isUnavailable()
+         || !this.editing
+         || !this.parentCloseState.isOpen()) {
          return;
       }
 
-      String allowedCharacters = "1234567890.,-";
-      if (characterCode
-         == 44) {
-         characterCode = 46;
-      }
+      this.appendNumericCharacter(
+         character == ',' ? '.' : character
+      );
+   }
 
-      if (!this.editing
-         || !this.parentCloseState.isOpen()
-         || !FontRenderer.containsCharacter(allowedCharacters, characterCode)) {
+   /**
+    * Appends one character when it keeps the text parseable: digits always, a
+    * single decimal point, and a minus sign only at the start.
+    *
+    * @param character character to append
+    */
+   private void appendNumericCharacter(char character) {
+      if (!FontRenderer.containsCharacter("1234567890.-", character)) {
+         return;
+      }
+      if (character == '.' && this.inputText.indexOf('.') >= 0) {
+         return;
+      }
+      if (character == '-' && !this.inputText.isEmpty()) {
          return;
       }
 
-      if (characterCode
-            == 46
-         && FontRenderer.containsCharacter(
-            this.inputText, characterCode
-         )) {
-         return;
-      }
-
-      String previousInputText = this.inputText;
-
-      this.inputText = (String.valueOf(previousInputText) + "\u0001")
-         .replaceFirst("\u0001", String.valueOf((char)characterCode));
+      this.inputText = this.inputText + character;
    }
 
 }

@@ -143,9 +143,9 @@ public class TrailsModule extends Module {
          TrailPoint previous = points.get(pointIndex - 1);
          TrailPoint point = points.get(pointIndex);
          LineMeshRenderer.addVertex(previous.position.x, previous.position.y, previous.position.z,
-            this.getPointColor(baseHsb, previous).hashCode(), true, false);
+            this.getPointColor(baseHsb, previous).getRGB(), true, false);
          LineMeshRenderer.addVertex(point.position.x, point.position.y, point.position.z,
-            this.getPointColor(baseHsb, point).hashCode(), true, false);
+            this.getPointColor(baseHsb, point).getRGB(), true, false);
       }
       LineMeshRenderer.draw();
    }
@@ -165,15 +165,6 @@ public class TrailsModule extends Module {
       long nowMillis = System.currentTimeMillis();
       long pointAgeMillis = nowMillis - point.createdAtMillis;
 
-      float ageAfterFadeDelay = (float)(pointAgeMillis - this.getFadeDelayMillis());
-
-      float fadeFraction = 1.0F - ageAfterFadeDelay / (float)this.getFadeDurationMillis();
-      Color alphaColor = this.colorSetting.getValue();
-      float rawAlpha = fadeFraction * alphaColor.getAlpha();
-
-      float clampedAlpha = Mth.clamp(rawAlpha, 0.0F, 255.0F);
-
-      float alphaMultiplier = clampedAlpha / 255.0F;
       ColorSetting colorSettingForMode = (ColorSetting)this.colorSetting;
 
       Color selectedColor;
@@ -181,24 +172,29 @@ public class TrailsModule extends Module {
          float baseSaturation = baseHsb[1];
 
          float brightness = baseHsb[2];
-         selectedColor = Color.getHSBColor(hue, baseSaturation, brightness);
+         // Keep the configured alpha on the rainbow color; getHSBColor always
+         // returns an opaque color.
+         selectedColor = ColorUtils.withAlpha(
+            Color.getHSBColor(hue, baseSaturation, brightness),
+            this.colorSetting.getValue().getAlpha()
+         );
       } else {
          selectedColor = this.colorSetting.getValue();
       }
 
       Color color = selectedColor;
       Boolean fadeEnabled = this.fadeSetting.getValue();
-      if (fadeEnabled) {
-         long nowForFadeStart = System.currentTimeMillis();
-         long pointAgeAtFadeStart = nowForFadeStart - point.createdAtMillis;
-
-         if (pointAgeAtFadeStart >= this.getFadeDelayMillis()) {
-            return ColorUtils.multiplyAlpha(color, alphaMultiplier);
-         }
+      if (fadeEnabled && pointAgeMillis >= this.getFadeDelayMillis()) {
+         float ageAfterFadeDelay = (float)(pointAgeMillis - this.getFadeDelayMillis());
+         float fadeDuration = (float)this.getFadeDurationMillis();
+         // The stored alpha is already part of `color`: scaling by the fade
+         // fraction gives alpha * fade. Scaling by the alpha-weighted value
+         // again applied the transparency twice.
+         float fadeFraction = Mth.clamp(1.0F - ageAfterFadeDelay / fadeDuration, 0.0F, 1.0F);
+         return ColorUtils.multiplyAlpha(color, fadeFraction);
       }
 
-      alphaMultiplier = 1.0F;
-      return ColorUtils.multiplyAlpha(color, 1.0F);
+      return color;
    }
 
    @EventHandler

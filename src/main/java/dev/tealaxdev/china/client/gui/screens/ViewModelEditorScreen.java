@@ -132,13 +132,19 @@ public final class ViewModelEditorScreen extends ClientScreen {
             }
          } else if (this.getEditMode()
             == ViewModelEditMode.SCALE) {
-            if (KeyUtils.isShiftDown()) {
-               float lockedMagnitude = Math.abs(Math.max(horizontalDelta, verticalDelta));
-               horizontalDelta = lockedMagnitude * Math.signum(horizontalDelta);
-               verticalDelta = lockedMagnitude * Math.signum(verticalDelta);
-            }
-
+            // Negate before locking: X is applied inverted, and locking the
+            // raw deltas gave X and Y opposite signs (one scale grew while
+            // the other shrank) for half of the drag directions.
             horizontalDelta = -horizontalDelta;
+            if (KeyUtils.isShiftDown()) {
+               float dominantDelta = Math.abs(horizontalDelta) >= Math.abs(verticalDelta)
+                  ? horizontalDelta
+                  : verticalDelta;
+               float lockedMagnitude = Math.abs(dominantDelta);
+               float lockedSign = Math.signum(dominantDelta);
+               horizontalDelta = lockedMagnitude * lockedSign;
+               verticalDelta = lockedMagnitude * lockedSign;
+            }
             if (KeyUtils.isControlDown()) {
                if (this.editingOffhand) {
                   this.viewmodel
@@ -350,27 +356,13 @@ public final class ViewModelEditorScreen extends ClientScreen {
    //#if MC_1_21_8
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
       if (KeyUtils.isControlDown()
-         && keyCode == 90
-         && !this.undoHistory.isEmpty()) {
-         this.undoHistory.getLast()
-            .apply(this.viewmodel);
-         if (this.undoHistory.size() != 1) {
-            this.undoHistory.removeLast();
-         }
+         && keyCode == 90) {
+         this.undoLastEdit();
       }
 
       if (keyCode
          == 261) {
-         // Snapshot the state being replaced, not the defaults that are applied:
-         // pushing the defaults made the first Ctrl + Z a no-op.
-         this.dragStartSnapshot = ViewModelSnapshot.capture(
-            this.viewmodel
-         );
-         this.undoHistory
-            .add(this.dragStartSnapshot);
-         ViewModelSnapshot defaultsSnapshot = ViewModelSnapshot.createDefaults();
-         defaultsSnapshot
-            .apply(this.viewmodel);
+         this.resetViewToDefaults();
       }
 
       return super.keyPressed(keyCode, scanCode, modifiers);
@@ -378,32 +370,52 @@ public final class ViewModelEditorScreen extends ClientScreen {
    //#else
    public boolean keyPressed(KeyEvent event) {
       if (KeyUtils.isControlDown()
-         && event.key() == 90
-         && !this.undoHistory.isEmpty()) {
-         this.undoHistory.getLast()
-            .apply(this.viewmodel);
-         if (this.undoHistory.size() != 1) {
-            this.undoHistory.removeLast();
-         }
+         && event.key() == 90) {
+         this.undoLastEdit();
       }
 
       if (event.key()
          == 261) {
-         // Snapshot the state being replaced, not the defaults that are applied:
-         // pushing the defaults made the first Ctrl + Z a no-op.
-         this.dragStartSnapshot = ViewModelSnapshot.capture(
-            this.viewmodel
-         );
-         this.undoHistory
-            .add(this.dragStartSnapshot);
-         ViewModelSnapshot defaultsSnapshot = ViewModelSnapshot.createDefaults();
-         defaultsSnapshot
-            .apply(this.viewmodel);
+         this.resetViewToDefaults();
       }
 
       return super.keyPressed(event);
    }
    //#endif
+
+   private void undoLastEdit() {
+      if (this.undoHistory.isEmpty()) {
+         return;
+      }
+      this.undoHistory.getLast()
+         .apply(this.viewmodel);
+      if (this.undoHistory.size() != 1) {
+         this.undoHistory.removeLast();
+      }
+      // An active drag re-applies its deltas from dragStartSnapshot every
+      // frame; re-capturing the restored state keeps the undo visible.
+      this.refreshDragStartIfEditing();
+   }
+
+   private void resetViewToDefaults() {
+      // Snapshot the state being replaced, not the defaults that are applied:
+      // pushing the defaults made the first Ctrl + Z a no-op.
+      this.undoHistory
+         .add(ViewModelSnapshot.capture(
+            this.viewmodel
+         ));
+      ViewModelSnapshot.createDefaults()
+         .apply(this.viewmodel);
+      this.refreshDragStartIfEditing();
+   }
+
+   private void refreshDragStartIfEditing() {
+      if (this.getEditMode() != ViewModelEditMode.NONE) {
+         this.dragStartSnapshot = ViewModelSnapshot.capture(
+            this.viewmodel
+         );
+      }
+   }
 
    @Override
    public void renderBackgroundOverlay(PoseStack poseStack) {

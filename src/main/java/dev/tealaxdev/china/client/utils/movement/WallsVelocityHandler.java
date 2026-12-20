@@ -208,7 +208,12 @@ public class WallsVelocityHandler extends VelocityModeHandler {
       this.groundCollisionPresent = hasUsableGroundCollision();
       this.insideBlock = BlockPos.betweenClosedStream(ClientAccess.mc().player.getBoundingBox())
          .anyMatch(position -> !ClientAccess.mc().level.isEmptyBlock(position));
-      this.recentPositionCorrections.removeIf(receivedAt -> System.currentTimeMillis() > receivedAt + 500L);
+      // Packet.Receive handlers run on the Netty thread and append to this
+      // list; a synchronizedList does not lock around the default removeIf
+      // iteration, so prune under the same monitor.
+      synchronized (this.recentPositionCorrections) {
+         this.recentPositionCorrections.removeIf(receivedAt -> System.currentTimeMillis() > receivedAt + 500L);
+      }
       if (this.recentPositionCorrections.size() > 2) {
          this.correctionCooldown.reset();
       }

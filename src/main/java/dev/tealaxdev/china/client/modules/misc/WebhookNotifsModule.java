@@ -93,7 +93,12 @@ public class WebhookNotifsModule extends Module {
       // survives into the next session the first unrelated batch gets an
       // @everyone mention it never earned.
       this.pingPending = false;
-      String disconnectedServerAddress = this.lastServer == null ? null : this.lastServer.ip;
+      String disconnectedServerAddress = null;
+      if (this.lastServer != null) {
+         // Direct connect can leave ip null; the server name is the only
+         // human-readable fallback then.
+         disconnectedServerAddress = this.lastServer.ip != null ? this.lastServer.ip : this.lastServer.name;
+      }
       // Always drop the old server. If the notification setting is off at
       // disconnect time, keeping it would let a later enable report the stale
       // address on the next disconnect.
@@ -139,9 +144,13 @@ public class WebhookNotifsModule extends Module {
       String message = this.formatMessage(event);
       String[] lines = message.split(("\n"));
 
-      boolean incomingDirectMessage = ChatUtils.isIncomingWhisper(message);
+      // Renk modu ANSI kaçışları eklediği için "From X:" gibi baştan çapalı
+      // whisper kalıpları renkli metinde eşleşmez; tespit her zaman düz metin
+      // üzerinden yapılır.
+      String plainText = event.getOriginalText();
+      boolean incomingDirectMessage = ChatUtils.isIncomingWhisper(plainText);
 
-      boolean outgoingDirectMessage = ChatUtils.isOutgoingWhisper(message);
+      boolean outgoingDirectMessage = ChatUtils.isOutgoingWhisper(plainText);
       boolean stashMessage = this.isStashMessage(event);
       boolean visualRangeMessage = this.isVisualRangeMessage(event);
       if (incomingDirectMessage || outgoingDirectMessage) {

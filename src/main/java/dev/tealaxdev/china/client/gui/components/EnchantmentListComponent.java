@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.utils.inventory.EnchantmentUtils;
 
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.regex.Matcher;
 import net.minecraft.core.Registry;
@@ -46,6 +47,13 @@ public class EnchantmentListComponent extends AbstractItemListComponent<Enchantm
          }
       }
 
+      // registryKeySet() has no meaningful order; sort so the 100+ entries
+      // stay browsable.
+      this.entries
+         .sort(
+            Comparator.comparing(EnchantmentListEntry::name)
+               .thenComparingInt(EnchantmentListEntry::level)
+         );
       this.entries
          .removeIf(this.filter.negate());
    }

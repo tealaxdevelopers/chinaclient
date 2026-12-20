@@ -72,8 +72,13 @@ public class InventoryCleanerModule extends Module {
       AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
       int menuSlotCount = menu.slots.size();
       int offhandMenuSlot = -1;
+      // The offhand lives at container slot 40 of the player inventory
+      // (InventoryMenu slot 45). Matching 45 against the *container* slot
+      // never found it, which also shifted the hotbar range by one.
       for (int candidateIndex = Math.max(0, menuSlotCount - 10); candidateIndex < menuSlotCount; candidateIndex++) {
-         if (menu.getSlot(candidateIndex).getContainerSlot() == 45) {
+         Slot candidateSlot = menu.getSlot(candidateIndex);
+         if (candidateSlot.container == ClientAccess.mc().player.getInventory()
+            && candidateSlot.getContainerSlot() == 40) {
             offhandMenuSlot = candidateIndex;
             break;
          }
@@ -95,6 +100,11 @@ public class InventoryCleanerModule extends Module {
          }
 
          if (stack.isEmpty()) {
+            continue;
+         }
+         // A container screen is open: never throw items out of the storage
+         // the player is looking into, only out of their own inventory.
+         if (!playerInventoryMenu && slot.container != ClientAccess.mc().player.getInventory()) {
             continue;
          }
          ListFilterMode selectedPolicy = this.selectionSetting.getValue();

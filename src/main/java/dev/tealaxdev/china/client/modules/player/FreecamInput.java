@@ -40,6 +40,17 @@ public class FreecamInput extends ClientInput implements ClientAccess {
       return positiveDown == negativeDown ? 0.0F : positiveDown ? 1.0F : -1.0F;
    }
 
+   /**
+    * Whether a key counts as pressed for freecam movement.
+    *
+    * @param mapping Key to test
+    * @return {@code true} while pressed, or physically held when the GUI-move
+    *    option keeps keys active in a screen
+    */
+   public boolean isKeyDown(KeyMapping mapping) {
+      return this.isMovementKeyDown(mapping);
+   }
+
    public static void bindModules(ModuleRegistry registry) {
       noSlow = (NoSlowModule)registry.getModule(NoSlowModule.class);
    }

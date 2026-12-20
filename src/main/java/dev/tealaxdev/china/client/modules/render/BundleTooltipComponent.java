@@ -189,7 +189,10 @@ public record BundleTooltipComponent(List entries, BundleContents bundleContents
 //#if MC_1_21_11
       Fraction weight = this.bundleContents.weight();
 //#else
-      Fraction weight = this.bundleContents.weight().getOrThrow();
+      // Vanilla checks the DataResult for an error before unwrapping; a
+      // malformed bundle (command/NBT edited) would make getOrThrow() abort
+      // the whole tooltip render. Fall back to an empty bar instead.
+      Fraction weight = this.bundleContents.weight().result().orElse(Fraction.ZERO);
 //#endif
       int filledWidth = Mth.mulAndTruncate(weight, barWidth);
       weightWidthAnimation.setTarget(filledWidth, 150L);

@@ -268,17 +268,16 @@ public final class UIModule extends Module {
             return;
          }
 
-         if (!screen.isGamePanelUnlocked()) {
-            screen = ClientContext.clickGui;
-
-            ArrayList gamePanels = screen.getPanels();
+         if (screen.isGamePanelUnlocked()) {
+            ArrayList<Panel> gamePanels = screen.getPanels();
             Predicate<Panel> gamePanelPredicate = panel -> panel.getName().equals("Game");
             gamePanels.removeIf(gamePanelPredicate);
             Setting<Boolean> games = this.gamesSetting;
             if (games.getValue()) {
-               screen = ClientContext.clickGui;
-
                screen.addGamePanel();
+            } else {
+               // Removing the panel leaves a gap where it used to sit.
+               screen.resetPanelPositions();
             }
          }
       };

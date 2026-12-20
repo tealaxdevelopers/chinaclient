@@ -213,6 +213,11 @@ public class SnakeGameComponent extends GridGameComponent {
    }
 
    private void resetGame() {
+      // A restart must not keep the previous direction (or a queued turn),
+      // otherwise the new snake immediately moves the old way and the
+      // reversal guard blocks the first input.
+      this.direction = SnakeDirection.UP;
+      this.pendingDirection = null;
       this.segments.clear();
       this.segments
          .add(

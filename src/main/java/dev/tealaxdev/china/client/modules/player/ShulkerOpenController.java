@@ -106,6 +106,10 @@ public class ShulkerOpenController extends ChestStealerController {
                rotationManager.requestRotation(rotations, 1000);
                this.pendingOpen = false;
             }
+         } else {
+            // The shulker left the main hand before it could be opened; drop
+            // the stale request instead of opening a later main-hand item.
+            this.pendingOpen = false;
          }
       }
    }

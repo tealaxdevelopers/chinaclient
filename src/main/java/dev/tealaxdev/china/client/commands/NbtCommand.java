@@ -5,6 +5,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import java.util.List;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.commands.arguments.NbtPathArgument.NbtPath;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -24,7 +25,11 @@ public final class NbtCommand extends Command {
    @Override
    public void exec(LiteralArgumentBuilder builder) {
       com.mojang.brigadier.Command<Object> action = context -> {
-         DataAccessor accessor = new EntityDataAccessor(ClientAccess.mc().player);
+         LocalPlayer player = ClientAccess.mc().player;
+         if (player == null) {
+            return 0;
+         }
+         DataAccessor accessor = new EntityDataAccessor(player);
          NbtPath path = NbtPath.of("SelectedItem");
          MutableComponent message = Component.empty();
          message = message.append("Nbt: ");
@@ -32,10 +37,21 @@ public final class NbtCommand extends Command {
          try {
             CompoundTag data = accessor.getData();
             List<Tag> values = path.get(data);
+            if (values.isEmpty()) {
+               // 1.20.5+ stores the held item in the Inventory list next to
+               // SelectedItemSlot instead of a top-level SelectedItem compound.
+               int selectedSlot = data.getIntOr("SelectedItemSlot", -1);
+               if (selectedSlot >= 0) {
+                  NbtPath inventoryPath = NbtPath.of("Inventory[{Slot:" + selectedSlot + "b}]");
+                  values = inventoryPath.get(data);
+               }
+            }
             if (!values.isEmpty()) {
                Tag first = (Tag) values.getFirst();
                Component formatted = NbtUtils.toPrettyComponent(first);
                message.append(formatted);
+            } else {
+               message.append("{}");
             }
          } catch (CommandSyntaxException exception) {
             message.append("{}");

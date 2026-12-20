@@ -41,6 +41,11 @@ public class MovementPhysics implements ClientAccess {
          return yaw;
       }
       double[] motion = getHorizontalMotion(yaw, player.input, 1.0D);
+      if (Math.abs(motion[0]) < 1.0E-6D && Math.abs(motion[1]) < 1.0E-6D) {
+         // atan2(0, 0) is 0, which would report -90 degrees instead of the
+         // passed yaw while there is no movement input.
+         return yaw;
+      }
       return (float)(Math.toDegrees(Math.atan2(motion[1], motion[0])) - MathConstants.NINETY_DEGREES);
    }
 
@@ -65,14 +70,20 @@ public class MovementPhysics implements ClientAccess {
       if (player == null) {
          return baseSpeed;
       }
-      double speed = baseSpeed;
+      // Vanilla applies both effects as ADD_MULTIPLIED_TOTAL modifiers on the
+      // movement speed attribute: Speed adds 20% per level, Slowness subtracts
+      // 15% per level, and the amounts are summed into a single multiplier.
+      // The old code divided by (1 + 0.2 * level) for Slowness, which used the
+      // wrong per-level amount and compounded the effects instead of adding
+      // them (Speed I + Slowness I came out as 1.0x instead of 1.05x).
+      double multiplier = 1.0D;
       if (player.hasEffect(MobEffects.SPEED)) {
-         speed *= 1.0D + 0.2D * (player.getEffect(MobEffects.SPEED).getAmplifier() + 1);
+         multiplier += 0.2D * (player.getEffect(MobEffects.SPEED).getAmplifier() + 1);
       }
       if (includeSlowness && player.hasEffect(MobEffects.SLOWNESS)) {
-         speed /= 1.0D + 0.2D * (player.getEffect(MobEffects.SLOWNESS).getAmplifier() + 1);
+         multiplier -= 0.15D * (player.getEffect(MobEffects.SLOWNESS).getAmplifier() + 1);
       }
-      return speed;
+      return baseSpeed * Math.max(0.0D, multiplier);
    }
 
    public static double[] getHorizontalMotion(float yaw, ClientInput input, double speed) {

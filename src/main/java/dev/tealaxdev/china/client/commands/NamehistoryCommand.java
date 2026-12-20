@@ -16,12 +16,13 @@ import com.mojang.brigadier.builder.ArgumentBuilder;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import java.net.URI;
 import java.net.http.HttpRequest;
-import java.text.SimpleDateFormat;
-import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.time.ZoneId;
-import java.util.Date;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 import java.util.stream.Collectors;
@@ -221,7 +222,7 @@ public final class NamehistoryCommand extends Command {
 
          ChatUtils.printChat(message, ChatUtils.createSignature(-3));
       } catch (Exception formatFailure) {
-         formatFailure.printStackTrace();
+         ClientAccess.logger.warn("Could not format name history", formatFailure);
       }
    }
 
@@ -243,24 +244,28 @@ public final class NamehistoryCommand extends Command {
          this.hidden = hidden;
       }
 
-      private static final SimpleDateFormat CHANGE_DATE_FORMAT;
+      // DateTimeFormatter is immutable and thread-safe; SimpleDateFormat was
+      // neither, and the timestamp was reinterpreted in the local zone.
+      private static final DateTimeFormatter CHANGE_DATE_FORMAT =
+         DateTimeFormatter.ofPattern("d MMM yyyy HH:mm:ss", Locale.ENGLISH);
 
       public String formatChangeDate() {
          if (this.changedAt == null) {
             return "first name";
          }
 
-         String localTimestamp = this.changedAt.split("\\+")[0];
-
          try {
-            LocalDateTime parsedTime = LocalDateTime.parse(localTimestamp);
-            SimpleDateFormat dateFormat = CHANGE_DATE_FORMAT;
-            ZoneId localZone = ZoneId.systemDefault();
-            Instant instant = parsedTime.atZone(localZone).toInstant();
-            Date date = Date.from(instant);
-            return dateFormat.format(date);
-         } catch (Exception parseFailure) {
-            return localTimestamp;
+            OffsetDateTime parsedTime = OffsetDateTime.parse(this.changedAt);
+            return CHANGE_DATE_FORMAT.format(parsedTime.atZoneSameInstant(ZoneId.systemDefault()));
+         } catch (DateTimeParseException offsetFailure) {
+            // Some entries omit the offset or use a compact "+0000" form;
+            // drop a trailing offset and interpret the rest in the local zone.
+            String withoutOffset = this.changedAt.replaceFirst("([+-]\\d{2}:?\\d{2}|Z)$", "");
+            try {
+               return CHANGE_DATE_FORMAT.format(LocalDateTime.parse(withoutOffset));
+            } catch (DateTimeParseException parseFailure) {
+               return this.changedAt;
+            }
          }
       }
 
@@ -290,10 +295,6 @@ public final class NamehistoryCommand extends Command {
             && this.hidden == entry.hidden
             && Objects.equals(this.changedAt, entry.changedAt)
             && Objects.equals(this.username, entry.username);
-      }
-
-      static {
-         CHANGE_DATE_FORMAT = new SimpleDateFormat("d MMM yyyy HH:mm:ss");
       }
 
    }

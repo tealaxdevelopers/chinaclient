@@ -46,14 +46,17 @@ public class BatchableBufferSourceMixin implements BufferSourceCleanup {
             for (Object activeBuilder : builders) {
                BufferBuilder builder = (BufferBuilder)activeBuilder;
                MeshData mesh = builder.build();
+               if (mesh != null) {
+                  mesh.close();
+               }
+               // Same order as ImmediatelyFast's own BatchableBufferSource.close():
+               // the mesh still owns the buffer until it is closed, so the
+               // builder may only go back to the pool afterwards.
                //#if MC_1_21_8
                BufferAllocatorPool.returnBufferAllocatorSafe(builder.buffer);
                //#else
                ByteBufferBuilderPool.returnBufferBuilderSafe(builder.buffer);
                //#endif
-               if (mesh != null) {
-                  mesh.close();
-               }
             }
 
             builders.clear();

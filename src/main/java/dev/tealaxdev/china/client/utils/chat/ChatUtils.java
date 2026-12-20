@@ -199,9 +199,9 @@ public final class ChatUtils implements ClientAccess {
 
    public static void printChat(Component message, MessageSignature signature, MessagePriority priority) {
       MutableComponent decorated = Component.empty()
-         .append(Component.literal("[").withStyle((UnaryOperator<Style>)style -> style.withColor(priority.getColor().darker().hashCode())))
-         .append(Component.literal("!").withStyle((UnaryOperator<Style>)style -> style.withColor(priority.getColor().hashCode())))
-         .append(Component.literal("] ").withStyle((UnaryOperator<Style>)style -> style.withColor(priority.getColor().darker().hashCode())));
+         .append(Component.literal("[").withStyle((UnaryOperator<Style>)style -> style.withColor(priority.getColor().darker().getRGB())))
+         .append(Component.literal("!").withStyle((UnaryOperator<Style>)style -> style.withColor(priority.getColor().getRGB())))
+         .append(Component.literal("] ").withStyle((UnaryOperator<Style>)style -> style.withColor(priority.getColor().darker().getRGB())));
       printChat(decorated.append(message), signature);
    }
 

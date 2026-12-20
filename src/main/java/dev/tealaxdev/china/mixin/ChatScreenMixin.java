@@ -214,7 +214,10 @@ public abstract class ChatScreenMixin extends Screen {
       }
 
       if (suggestionsWindow != null && !suggestions.getList().isEmpty()) {
-         String completedInput = suggestions.getList().get(suggestionsWindow.getSelection()).apply(suggestionsWindow.getTypedText());
+         // The window keeps its own suggestion list; pendingSuggestions may
+         // already hold a newer, shorter one, so clamp the selection index.
+         int selection = Math.min(suggestionsWindow.getSelection(), suggestions.getList().size() - 1);
+         String completedInput = suggestions.getList().get(selection).apply(suggestionsWindow.getTypedText());
          suggestionText = suggestionText + (completedInput.startsWith(this.input.getValue()) ? completedInput.substring(this.input.getValue().length()) : "");
       }
 

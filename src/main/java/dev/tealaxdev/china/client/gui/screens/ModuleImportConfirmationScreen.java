@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.screens;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.CNClient;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.gui.components.ActionButtonComponent;
 import dev.tealaxdev.china.client.gui.components.ButtonComponent;
@@ -41,7 +42,13 @@ public class ModuleImportConfirmationScreen extends ClientScreen {
    }
 
    private void importModule() {
-      this.module.fromJson(this.moduleJson);
+      try {
+         this.module.fromJson(this.moduleJson);
+      } catch (RuntimeException invalidPreset) {
+         // Malformed preset data must not crash the client from a click or
+         // Enter: Module.fromJson does not guard the top-level fields.
+         CNClient.LOGGER.warn("Failed to import module preset", invalidPreset);
+      }
       this.closeWithTransition();
    }
 

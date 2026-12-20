@@ -725,8 +725,6 @@ public final class GuiDrawUtils implements ClientAccess {
       }
 
       Matrix4f matrix = poseStack.last().pose();
-      float originX = matrix.m00() * x + matrix.m10() * y + matrix.m30();
-      float originY = matrix.m01() * x + matrix.m11() * y + matrix.m31();
       GuiRenderState guiState = ClientAccess.mc().gameRenderer.getGameRenderState().guiRenderState;
       TrackingItemStackRenderState itemState = new TrackingItemStackRenderState();
       ClientAccess.mc().getItemModelResolver()
@@ -774,12 +772,17 @@ public final class GuiDrawUtils implements ClientAccess {
          }
       }
 
+      // Fold the widget transform into the 2D pose instead of pre-transforming
+      // only the origin: a scaled or rotated HUD widget pose used to be dropped
+      // (identity pose + rounded origin), so items rendered at the wrong size
+      // and place. This mirrors vanilla's GuiGraphicsExtractor.item, which
+      // hands the current pose plus integer coordinates to GuiItemRenderState.
       guiState.addItem(
          new GuiItemRenderState(
-            new Matrix3x2f(),
+            new Matrix3x2f(matrix.m00(), matrix.m01(), matrix.m10(), matrix.m11(), matrix.m30(), matrix.m31()),
             itemState,
-            Math.round(originX),
-            Math.round(originY),
+            0,
+            0,
             scissorArea
          )
       );

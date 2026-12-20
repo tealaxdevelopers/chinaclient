@@ -50,6 +50,9 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
 
    @Override
    public void setYOffset(int yOffset) {
+      // Keep the inherited offset in sync too: Panel.render culls children by
+      // getYOffset(), and leaving it at 0 disabled that culling entirely.
+      this.yOffset = yOffset;
       this.componentYOffset = yOffset;
    }
 
@@ -278,7 +281,7 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
          && mouseY
             < this.clampYToPanel(
                this.cachedY
-                  + 11
+                  + this.getBaseHeight()
             );
    }
 

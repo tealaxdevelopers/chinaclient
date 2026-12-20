@@ -1934,6 +1934,14 @@ public class NameTagsModule extends Module {
       } finally {
          // Restore the fog override even when the item flush above throws.
          RenderSystem.setShaderFog(fogSliceSnapshot);
+         // The level lighting is switched back before the tag flush on the
+         // normal path; a throwing flush skipped that, leaving ITEMS_FLAT
+         // lighting active for everything drawn later in the frame.
+//#if MC_1_21_5
+         Lighting.setupLevel();
+//#else
+         ClientAccess.mc().gameRenderer.getLighting().setupFor(com.mojang.blaze3d.platform.Lighting.Entry.LEVEL);
+//#endif
       }
 //#endif
       } finally {

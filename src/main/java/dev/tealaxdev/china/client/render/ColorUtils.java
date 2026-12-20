@@ -206,10 +206,14 @@ public final class ColorUtils {
    public static int packArgb(
       float red, float green, float blue, float alpha
    ) {
-      return ((int)(alpha * 255.0F) & 255) << 24
-         | ((int)(red * 255.0F) & 255) << 16
-         | ((int)(green * 255.0F) & 255) << 8
-         | (int)(blue * 255.0F) & 255;
+      // Truncate then clamp: an event handler handing back 1.2F for a channel
+      // used to wrap through & 255 (a bright glow became a dark, wrong hue).
+      // Clamping keeps the exact old result for every in-range value.
+      int packedAlpha = Mth.clamp((int)(alpha * 255.0F), 0, 255);
+      int packedRed = Mth.clamp((int)(red * 255.0F), 0, 255);
+      int packedGreen = Mth.clamp((int)(green * 255.0F), 0, 255);
+      int packedBlue = Mth.clamp((int)(blue * 255.0F), 0, 255);
+      return packedAlpha << 24 | packedRed << 16 | packedGreen << 8 | packedBlue;
    }
 
    public static Color brighten(Color color, float factor) {

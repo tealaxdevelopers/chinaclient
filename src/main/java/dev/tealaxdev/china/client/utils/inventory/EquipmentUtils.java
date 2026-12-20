@@ -7,7 +7,6 @@ import java.util.Optional;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -85,21 +84,23 @@ public final class EquipmentUtils {
    public static boolean isRepairMaterial(ItemStack stack, Item material) {
       DataComponentType<Repairable> repairableType = DataComponents.REPAIRABLE;
       Repairable repairable = stack.get(repairableType);
-      if (repairable == null) {
+      if (repairable == null || material == null) {
          return false;
       }
 
       HolderSet<Item> repairItems = repairable.items();
       Optional<TagKey<Item>> tagKey = repairItems.unwrapKey();
-      TagKey<Item> repairTag = tagKey.orElse(null);
-      if (repairTag == null) {
-         return false;
+      if (tagKey.isPresent()) {
+         Item repairMaterial = REPAIR_MATERIALS_BY_TAG.get(tagKey.get().location().toString());
+         if (repairMaterial != null) {
+            return repairMaterial == material;
+         }
       }
 
-      Map<String, Item> materialsByTag = REPAIR_MATERIALS_BY_TAG;
-      Identifier tagLocation = repairTag.location();
-      Item repairMaterial = materialsByTag.get(tagLocation.toString());
-      return repairMaterial != null && repairMaterial == material;
+      // Direct holder sets (and modded tags the table does not know) still
+      // answer correctly through membership; resolving only the tag table
+      // reported every such material as not repairable.
+      return repairItems.contains(material.builtInRegistryHolder());
    }
 
    static {

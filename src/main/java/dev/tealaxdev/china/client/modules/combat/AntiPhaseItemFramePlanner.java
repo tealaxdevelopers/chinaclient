@@ -11,7 +11,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class AntiPhaseItemFramePlanner extends AntiPhaseFullBlockPlanner {
    private static final List<AntiPhasePlacementShape> itemFrameShapes;
@@ -28,7 +27,9 @@ public class AntiPhaseItemFramePlanner extends AntiPhaseFullBlockPlanner {
    protected AABB getPlacementBounds(BlockPos position, Direction supportDirection) {
       for (AntiPhasePlacementShape shape : itemFrameShapes) {
          Direction shapeDirection = shape.direction();
-         if (shapeDirection == supportDirection.getOpposite()) {
+         // Shapes are keyed by the direction of the support block (the side the
+         // frame's plate rests against), so match the support direction itself.
+         if (shapeDirection == supportDirection) {
             AABB shapeBounds = shape.bounds();
             return shapeBounds.move(position);
          }
@@ -57,24 +58,17 @@ public class AntiPhaseItemFramePlanner extends AntiPhaseFullBlockPlanner {
    }
 
    static {
-      Direction east = Direction.EAST;
-      VoxelShape eastBounds = Block.box(0.0, 2.0D, 2.0D, 1.0D, 14.0D, 14.0D);
-      AntiPhasePlacementShape eastShape = AntiPhasePlacementShape.fromShape(east, eastBounds);
-      Direction west = Direction.WEST;
-      VoxelShape westBounds = Block.box(15.0D, 2.0D, 2.0D, 16.0D, 14.0D, 14.0D);
-      AntiPhasePlacementShape westShape = AntiPhasePlacementShape.fromShape(west, westBounds);
-      Direction north = Direction.NORTH;
-      VoxelShape northBounds = Block.box(2.0D, 2.0D, 0.0, 14.0D, 14.0D, 1.0D);
-      AntiPhasePlacementShape northShape = AntiPhasePlacementShape.fromShape(north, northBounds);
-      Direction south = Direction.SOUTH;
-      VoxelShape southBounds = Block.box(2.0D, 2.0D, 15.0D, 14.0D, 14.0D, 16.0D);
-      AntiPhasePlacementShape southShape = AntiPhasePlacementShape.fromShape(south, southBounds);
-      Direction down = Direction.DOWN;
-      VoxelShape downBounds = Block.box(2.0D, 0.0, 2.0D, 14.0D, 1.0D, 14.0D);
-      AntiPhasePlacementShape downShape = AntiPhasePlacementShape.fromShape(down, downBounds);
-      Direction up = Direction.UP;
-      VoxelShape upBounds = Block.box(2.0D, 15.0D, 2.0D, 14.0D, 16.0D, 14.0D);
-      AntiPhasePlacementShape upShape = AntiPhasePlacementShape.fromShape(up, upBounds);
-      itemFrameShapes = List.of(eastShape, westShape, northShape, southShape, downShape, upShape);
+      // Pair every direction with the item frame plate on that side: a frame
+      // attached to the block at support direction S has its plate against S
+      // (vanilla ItemFrame#createBoundingBox moves the plate to the opposite of
+      // the frame's facing, and the frame faces away from its support).
+      itemFrameShapes = List.of(
+         new AntiPhasePlacementShape(Direction.EAST, Block.box(15.0, 2.0D, 2.0D, 16.0D, 14.0D, 14.0D)),
+         new AntiPhasePlacementShape(Direction.WEST, Block.box(0.0, 2.0D, 2.0D, 1.0D, 14.0D, 14.0D)),
+         new AntiPhasePlacementShape(Direction.NORTH, Block.box(2.0D, 2.0D, 0.0, 14.0D, 14.0D, 1.0D)),
+         new AntiPhasePlacementShape(Direction.SOUTH, Block.box(2.0D, 2.0D, 15.0D, 14.0D, 14.0D, 16.0D)),
+         new AntiPhasePlacementShape(Direction.DOWN, Block.box(2.0D, 0.0, 2.0D, 14.0D, 1.0D, 14.0D)),
+         new AntiPhasePlacementShape(Direction.UP, Block.box(2.0D, 15.0D, 2.0D, 14.0D, 16.0D, 14.0D))
+      );
    }
 }

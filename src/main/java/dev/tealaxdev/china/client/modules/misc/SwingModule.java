@@ -21,8 +21,10 @@ public class SwingModule extends Module {
    public final Setting<TypeChoice> typeSetting;
    public final Setting<Boolean> shakeSetting;
    public final Setting<Double> speedSetting;
-   private long nextShakeTimeMillis;
-   private int shakeTicksRemaining;
+   // Paket gönderimi netty iş parçacığından, tüketim render iş parçacığından
+   // yapılır; görünürlük için volatile.
+   private volatile long nextShakeTimeMillis;
+   private volatile int shakeTicksRemaining;
 
    @Override
    public void onToggle() {

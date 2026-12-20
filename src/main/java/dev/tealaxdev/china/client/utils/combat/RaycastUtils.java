@@ -19,7 +19,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.ClipContext.Fluid;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -56,25 +55,29 @@ public final class RaycastUtils implements ClientAccess {
 
          BlockRaycastOverride override = classifier.test(blockPos, state);
          if (override == BlockRaycastOverride.IGNORE) {
-            Block air = Blocks.AIR;
-
-            state = air.defaultBlockState();
+            state = Blocks.AIR.defaultBlockState();
          } else if (override == BlockRaycastOverride.SOLID) {
-            Block bedrock = Blocks.BEDROCK;
-
-            state = bedrock.defaultBlockState();
+            state = Blocks.BEDROCK.defaultBlockState();
          }
 
-         VoxelShape shape = blockContext.getBlockShape(state, blockView, blockPos);
          Vec3 blockStart = blockContext.getStart();
          Vec3 blockEnd = blockContext.getEnd();
-         return blockView.clipWithInteractionOverride(blockStart, blockEnd, blockPos, shape, state);
+         VoxelShape shape = blockContext.getBlockShape(state, blockView, blockPos);
+         BlockHitResult blockHit = blockView.clipWithInteractionOverride(blockStart, blockEnd, blockPos, shape, state);
+         // Vanilla ClipContext also clips the fluid shape and keeps the closer
+         // hit; without this the fluid mode configured on the context was dead.
+         VoxelShape fluidShape = blockContext.getFluidShape(blockView.getFluidState(blockPos), blockView, blockPos);
+         BlockHitResult fluidHit = fluidShape.clip(blockStart, blockEnd, blockPos);
+         double blockDistance = blockHit == null ? Double.MAX_VALUE : blockStart.distanceToSqr(blockHit.getLocation());
+         double fluidDistance = fluidHit == null ? Double.MAX_VALUE : blockStart.distanceToSqr(fluidHit.getLocation());
+         return blockDistance <= fluidDistance ? blockHit : fluidHit;
       };
       Function<BlockRaycastContext, BlockHitResult> onMiss = missContext -> {
          Vec3 missStart = missContext.getStart();
          Vec3 missEnd = missContext.getEnd();
          Vec3 difference = missStart.subtract(missEnd);
-         Vec3 missLocation = missContext.getStart();
+         // Vanilla ClipContext reports a miss at the ray end, not the start.
+         Vec3 missLocation = missContext.getEnd();
          double directionZ = difference.z;
          double directionY = difference.y;
          double directionX = difference.x;
@@ -189,10 +192,10 @@ public final class RaycastUtils implements ClientAccess {
          }
 
          double sampleY = bounds.minY + (bounds.maxY - bounds.minY) * heightFraction;
-         List samplePoints = BoundingBoxUtils.getCornersByDistance(bounds, sampleY);
+         List<Vec3> samplePoints = BoundingBoxUtils.getCornersByDistance(bounds, sampleY);
          for (int pointIndex = 0; pointIndex < samplePoints.size(); pointIndex++) {
             Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
-            Vec3 endPoint = (Vec3)samplePoints.get(pointIndex);
+            Vec3 endPoint = samplePoints.get(pointIndex);
             if (isLineVisible(eyePosition, endPoint)) {
                return true;
             }

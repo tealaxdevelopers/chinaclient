@@ -59,7 +59,6 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.HitResult.Type;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class WorldUtils implements ClientAccess {
@@ -625,7 +624,7 @@ public final class WorldUtils implements ClientAccess {
          Block lavaBlock = Blocks.LAVA;
          if (!state.is(lavaBlock)) {
             ClientLevel shapeLevel = ClientAccess.mc().level;
-            return state.getShape(shapeLevel, position) != Shapes.empty();
+            return !state.getShape(shapeLevel, position).isEmpty();
          }
       }
       return false;

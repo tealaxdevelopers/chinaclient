@@ -15,13 +15,22 @@ public class OffhandSwapStrategy implements ActionSwapStrategy {
 
    @Override
    public SwapSlots findSlots(Item[] items) {
-
-      return new SwapSlots(InventoryUtils.toMenuSlot(InventoryUtils.findInventorySlot(items)), 40);
+      int inventorySlot = InventoryUtils.findInventorySlot(items);
+      if (inventorySlot < 0) {
+         return SwapSlots.INVALID;
+      }
+      return new SwapSlots(InventoryUtils.toMenuSlot(inventorySlot), 40);
    }
 
    @Override
    public void apply(SwapSlots slots) {
+      if (slots == null || slots.isInvalid()) {
+         return;
+      }
       MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      if (gameMode == null || ClientAccess.mc().player == null) {
+         return;
+      }
       int containerId = ClientAccess.mc().player.containerMenu.containerId;
 //#if MC_1_21_11
       gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.mc().player);
@@ -32,7 +41,13 @@ public class OffhandSwapStrategy implements ActionSwapStrategy {
 
    @Override
    public void undo(SwapSlots slots) {
+      if (slots == null || slots.isInvalid()) {
+         return;
+      }
       MultiPlayerGameMode gameMode = ClientAccess.mc().gameMode;
+      if (gameMode == null || ClientAccess.mc().player == null) {
+         return;
+      }
       int containerId = ClientAccess.mc().player.containerMenu.containerId;
 //#if MC_1_21_11
       gameMode.handleInventoryMouseClick(containerId, slots.sourceSlot(), 40, ClickType.SWAP, ClientAccess.mc().player);

@@ -204,9 +204,15 @@ public abstract class EntityMixin implements EntityMotionAccess {
          EntityUtils.setStepHeight(entity, requestedHeight);
       }
 
-      Vec3 collision = this.collide(movement);
-      if (modified) {
-         EntityUtils.setStepHeight(entity, previousHeight);
+      Vec3 collision = null;
+      try {
+         collision = this.collide(movement);
+      } finally {
+         // Restore the step height even if collide throws, otherwise the
+         // temporary value would stick for the rest of the session.
+         if (modified) {
+            EntityUtils.setStepHeight(entity, previousHeight);
+         }
       }
 
       if (collision != null) {

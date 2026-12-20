@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.settings;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -47,7 +48,10 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
 
    @Override
    public Collection<E> getAvailableEntries() {
-      return this.registry.stream().toList();
+      Registry<E> entryRegistry = this.registry;
+      // A null registry is tolerated everywhere else (parseEntry, fromJson);
+      // the entry picker must not crash on it either.
+      return entryRegistry == null ? List.of() : entryRegistry.stream().toList();
    }
 
    @Override
@@ -119,8 +123,10 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
 
    @Override
    public void reset() {
-      super.reset();
+      // Clear first: super.reset() fires the change callback, and a listener
+      // that serialises the setting must not see the stale unresolved ids.
       this.unresolvedEntries.clear();
+      super.reset();
    }
 
    @Override

@@ -263,6 +263,7 @@ public class SearchModule extends Module {
       this.blocksByPosition.clear();
       this.chunkScanner.stop();
       this.knownBlockPositions.clear();
+      this.alertPending = false;
    }
 
    private void renderBlocks(WorldRenderEvent event) {
@@ -317,11 +318,14 @@ public class SearchModule extends Module {
       this.maximumBuildHeight = getMaximumBuildHeight();
       Boolean soundEnabled = this.soundSetting.getValue();
       if (soundEnabled && this.alertPending) {
-         this.alertPending = false;
          ElapsedTimer timer = this.soundTimer;
 
          long soundInterval = 100L;
+         // Only consume the alert when it is actually played: clearing it
+         // before the throttle check silently dropped alerts that arrived
+         // within the same 100 ms window.
          if (timer.hasElapsedAndReset(soundInterval)) {
+            this.alertPending = false;
             SoundManager soundManager = ClientContext.soundManager;
             NamedIdentifier soundIdentifier = this.soundTypeSetting.getValue();
             SoundClip sound = soundManager.getSound(soundIdentifier);
@@ -396,6 +400,14 @@ public class SearchModule extends Module {
       LineMeshRenderer.begin(
          event.getPoseStack(), 1.0F
       );
+      // Render is the master switch of the fill/outline/tracer group; the
+      // individual settings keep their UI defaults (outline 100, tracers 50)
+      // while the group is collapsed, so without this check the module drew
+      // boxes even though Render showed as disabled.
+      if (!this.renderSetting.getValue()) {
+         LineMeshRenderer.draw();
+         return;
+      }
       Boolean searchEntities = this.entitiesSetting.getValue();
       if (searchEntities) {
 
@@ -427,7 +439,15 @@ public class SearchModule extends Module {
 
    private boolean isOutsideRange(BlockPos position, float squaredRange) {
       LocalPlayer player = ClientAccess.mc().player;
-      Vec3 eyePosition = player.getEyePosition();
+      // Runs from the chunk-scanner worker as well: during a disconnect the
+      // player is already gone and dereferencing it threw inside the scan.
+      if (player == null) {
+         return false;
+      }
+      return isOutsideRange(player.getEyePosition(), position, squaredRange);
+   }
+
+   private static boolean isOutsideRange(Vec3 eyePosition, BlockPos position, float squaredRange) {
       double x = position.getX();
       double y = position.getY();
       double z = position.getZ();
@@ -508,6 +528,15 @@ public class SearchModule extends Module {
             if (this.blocksByPosition.size() > MAX_CACHED_BLOCKS) {
                return;
             }
+            // Runs on the chunk-scanner worker: the level can vanish mid-scan
+            // during a disconnect, and SearchResult reads shapes/colors from it.
+            if (ClientAccess.mc().level == null) {
+               return;
+            }
+            LocalPlayer scanPlayer = ClientAccess.mc().player;
+            Vec3 scanEyePosition = scanPlayer != null ? scanPlayer.getEyePosition() : null;
+            float scanRange = this.rangeSetting.getValue();
+            boolean scanLimitRange = !this.rangeSetting.isAtMaximum();
 
             // Local to this scan: a restart can leave the previous worker
             // running for a while, and a shared mutable position would be
@@ -540,14 +569,18 @@ public class SearchModule extends Module {
                      }
 
                      BlockPos position = scanPosition.immutable();
-                     this.knownBlockPositions.add(position);
+                     // The known set survives rescans (setting changes clear
+                     // only the render map), so a block that was already
+                     // found must not raise the alert again.
+                     boolean newlyKnown = this.knownBlockPositions.add(position);
                      this.blocksByPosition.put(position, SearchResult.create(position, state));
 
-                     if (!this.rangeSetting.isAtMaximum()) {
-                        float range = this.rangeSetting.getValue();
-                        if (this.isOutsideRange(position, range * range)) {
-                           continue;
-                        }
+                     if (!newlyKnown) {
+                        continue;
+                     }
+                     if (scanLimitRange && scanEyePosition != null
+                        && isOutsideRange(scanEyePosition, position, scanRange * scanRange)) {
+                        continue;
                      }
                      this.alertPending = true;
                   }
@@ -675,7 +708,9 @@ public class SearchModule extends Module {
          Setting<ColorsSchemeChoice> schemeOption = SearchModule.colorsModule.schemeSetting;
          ColorsSchemeChoice configuredScheme = schemeOption.getValue();
          color = configuredScheme.transform(color);
-         return new SearchModule.SearchResult(getBlockCenter(position), worldBounds, color.hashCode());
+         // getRGB(), not hashCode(): Color.hashCode() happens to return the
+         // packed ARGB today, but that is an implementation detail.
+         return new SearchModule.SearchResult(getBlockCenter(position), worldBounds, color.getRGB());
       }
 
       private static Vec3 getBlockCenter(BlockPos position) {

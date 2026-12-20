@@ -94,8 +94,8 @@ public class SkinFlickerModule extends Module {
       if (timerSnapshot.hasElapsed(delaySeconds, delayUnit)) {
          Setting<ModeChoice> modeSettingSnapshot = this.modeSetting;
          SkinFlickerModule.ModeChoice mode = modeSettingSnapshot.getValue();
-         switch (mode.ordinal()) {
-            case 0:
+         switch (mode) {
+            case FULL:
 
                for (PlayerModelPart part : PlayerModelPart.values()) {
                   if (this.shouldTogglePart(part)) {
@@ -103,23 +103,23 @@ public class SkinFlickerModule extends Module {
                   }
                }
                break;
-            case 1:
-            case 2:
+            case VERTICAL:
+            case HORIZONTAL:
                Setting<ModeChoice> sequenceModeSnapshot = this.modeSetting;
                PlayerModelPart[] partOrder = sequenceModeSnapshot.getValue() == SkinFlickerModule.ModeChoice.HORIZONTAL
                   ? HORIZONTAL_PART_ORDER
                   : VERTICAL_PART_ORDER;
                int indexSnapshot = this.sequenceIndex;
 
-               PlayerModelPart sequencePart = partOrder[indexSnapshot % (6)];
+               PlayerModelPart sequencePart = partOrder[indexSnapshot % partOrder.length];
                if (this.shouldTogglePart(sequencePart)) {
                   this.togglePart(sequencePart);
                   int nextIndex = this.sequenceIndex + 1;
 
-                  this.sequenceIndex = nextIndex % (6);
+                  this.sequenceIndex = nextIndex % partOrder.length;
                }
                break;
-            case 3:
+            case RANDOM:
                PlayerModelPart[] allParts = PlayerModelPart.values();
                ThreadLocalRandom randomSnapshot = ThreadLocalRandom.current();
                int randomBound = this.modelPartCount;
