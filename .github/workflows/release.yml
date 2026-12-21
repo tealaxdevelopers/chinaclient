@@ -155,6 +155,9 @@ jobs:
           # shared runners; retry this version with backoff before failing.
           for attempt in 1 2 3; do
             if ./tools/multiversion/build.sh "${{ matrix.version }}" 2>&1 | tee -a "gradlebot-output/build-${{ matrix.version }}.log"; then
+              # Collect everything under one root so the artifact keeps flat
+              # paths and the release job's gradlebot-output/*.jar glob matches.
+              cp release/cnclient-fabric-*.jar gradlebot-output/
               exit 0
             fi
             echo "::warning::Build of ${{ matrix.version }} failed (attempt $attempt/3); retrying after backoff"
@@ -168,9 +171,7 @@ jobs:
         with:
           name: cnclient-${{ matrix.version }}
           if-no-files-found: warn
-          path: |
-            release/cnclient-fabric-*.jar
-            gradlebot-output/build-${{ matrix.version }}.log
+          path: gradlebot-output/
 
   release:
     needs: [notify, build-matrix]
