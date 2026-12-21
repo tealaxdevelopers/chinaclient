@@ -80,16 +80,26 @@ public class RegistryEntryArgument implements ArgumentType, ClientAccess {
       return new RegistryEntryArgument(registry, (ignoredContext, ignoredEntry) -> true);
    }
 
+   /**
+    * Short id with the minecraft namespace elided, in the shape the command
+    * parser accepts back. ResourceLocation#toShortString only exists on newer
+    * targets, so the namespace/path join is done by hand.
+    */
+   private static String shortId(Identifier id) {
+      String namespace = id.getNamespace();
+      return "minecraft".equals(namespace) ? id.getPath() : namespace + ":" + id.getPath();
+   }
+
    @Override
    public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
       Registry registrySnapshot = this.registry;
       Set<Identifier> ids = registrySnapshot.keySet();
       Stream<String> suggestions = ids.stream()
          .filter(id -> this.suggestionFilter.test(context, this.registry.getValue(id)))
-         // toShortString(), not toShortLanguageKey(): the latter joins a
+         // shortId(), not toShortLanguageKey(): the latter joins a
          // non-minecraft namespace with a dot ("mymod.foo"), which
          // Identifier.parse() would read as a path inside minecraft.
-         .map(Identifier::toShortString);
+         .map(RegistryEntryArgument::shortId);
       return SharedSuggestionProvider.suggest(suggestions, builder);
    }
 
@@ -177,7 +187,7 @@ public class RegistryEntryArgument implements ArgumentType, ClientAccess {
             .filter(id -> this.suggestionFilter.test(context, this.registry.getValue(id)))
             // Same round-trip rule as the flat registry argument: keep the
             // namespace separator so modded ids parse back.
-            .map(Identifier::toShortString);
+            .map(RegistryEntryArgument::shortId);
          Stream<String> suggestions = Stream.concat(groupSuggestions, entrySuggestions);
          return SharedSuggestionProvider.suggest(suggestions, builder);
       }
