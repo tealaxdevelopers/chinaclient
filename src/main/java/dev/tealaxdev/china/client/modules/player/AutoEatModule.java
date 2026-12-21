@@ -28,8 +28,6 @@ import dev.tealaxdev.china.client.settings.RegistrySetSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.ListFilterMode;
 
-import java.util.Collection;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;

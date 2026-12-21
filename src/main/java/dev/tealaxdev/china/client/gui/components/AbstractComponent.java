@@ -5,7 +5,6 @@ import dev.tealaxdev.china.client.gui.components.ComponentFlag;
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.utils.FloatAnimation;
 import dev.tealaxdev.china.client.audio.SoundClip;
-import dev.tealaxdev.china.client.utils.collections.NamedIdentifier;
 import dev.tealaxdev.china.client.gui.components.ModuleComponent;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;

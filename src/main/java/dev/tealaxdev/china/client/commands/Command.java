@@ -74,7 +74,7 @@ public abstract class Command extends NamedFeature implements ClientAccess {
     * back as a single Brigadier token. Used for suggestions and click commands
     * built from user-chosen names (macros, waypoints, trades, ...).
     */
-   protected static String quoteArgument(String value) {
+   public static String quoteArgument(String value) {
       if (value == null || value.isEmpty()) {
          return "";
       }

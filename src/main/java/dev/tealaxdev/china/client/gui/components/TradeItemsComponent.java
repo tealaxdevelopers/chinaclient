@@ -1,7 +1,5 @@
 package dev.tealaxdev.china.client.gui.components;
 
-import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.gui.screens.TradeEditorScreen;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.math.FloatBounds;

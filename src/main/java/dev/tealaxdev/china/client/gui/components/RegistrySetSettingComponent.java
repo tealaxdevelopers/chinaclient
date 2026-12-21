@@ -9,10 +9,8 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.gui.registry.RegistrySetScreen;
 import dev.tealaxdev.china.client.settings.RegistrySetSetting;
-import dev.tealaxdev.china.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 import java.util.Set;
 
 public class RegistrySetSettingComponent<E> extends SettingComponent<java.util.Set<E>> {

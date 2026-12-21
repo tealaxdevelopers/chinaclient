@@ -18,7 +18,6 @@ import dev.tealaxdev.china.client.gui.components.AbstractComponent;
 import dev.tealaxdev.china.client.gui.ScissorStack;
 import dev.tealaxdev.china.client.gui.components.NumericSettingComponent;
 import dev.tealaxdev.china.client.gui.components.StringSettingComponent;
-import dev.tealaxdev.china.client.utils.collections.NamedIdentifier;
 import dev.tealaxdev.china.client.utils.KeyUtils;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;

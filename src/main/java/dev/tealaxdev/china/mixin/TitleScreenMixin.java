@@ -4,7 +4,6 @@ package dev.tealaxdev.china.mixin;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
-import dev.tealaxdev.china.client.modules.client.HudColorMode;
 import dev.tealaxdev.china.client.modules.client.HUDModule;
 import dev.tealaxdev.china.client.commands.PanicCommand;
 import dev.tealaxdev.china.client.modules.client.UIModule;
@@ -68,7 +67,6 @@ import org.spongepowered.asm.mixin.Unique;
 //#endif
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
-import dev.tealaxdev.china.client.modules.client.HudColorMode;
 import dev.tealaxdev.china.client.modules.client.HUDModule;
 import dev.tealaxdev.china.client.commands.PanicCommand;
 import dev.tealaxdev.china.client.modules.client.UIModule;

@@ -43,11 +43,7 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
-//#if MC_1_21_11
 import dev.tealaxdev.china.client.settings.options.NoSlowModeChoice;
-//#else
-import dev.tealaxdev.china.client.settings.options.NoSlowModeChoice;
-//#endif
 import dev.tealaxdev.china.client.settings.Setting;
 
 import dev.tealaxdev.china.mixin.MinecraftAccessor;

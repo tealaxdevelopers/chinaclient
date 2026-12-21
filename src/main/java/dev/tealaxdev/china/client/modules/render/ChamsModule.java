@@ -140,10 +140,7 @@ public class ChamsModule extends Module {
    private boolean renderingBaseModel;
 
    static {
-//#if MC_1_21_11
 
-//#else
-//#endif
       SHINE_TEXTURE = Identifier.fromNamespaceAndPath("cnclient-mount", "textures/shine.png");
       GLINT_COLOR_VECTOR = new Vector3f(1.0F, 1.0F, 1.0F);
 //#if MC_1_21_11
@@ -223,15 +220,9 @@ public class ChamsModule extends Module {
 
    @EventHandler(priority = -1000)
    private void onWorldRenderFinished(WorldRenderEvent.Main event) {
-//#if MC_1_21_11
       if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
          return;
       }
-//#else
-      if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
-         return;
-      }
-//#endif
       Boolean bloomValue = this.bloomSetting.getValue();
       if (bloomValue || this.blendSetting.getValue()) {
          EntityChamsRenderer.flush();
@@ -509,17 +500,10 @@ public class ChamsModule extends Module {
          return 1.0F;
       } else {
          relativeDistance -= fadeStart;
-//#if MC_1_21_11
          double fadeSpan = 1.0D - fadeStart;
          double unclampedFade = fadeSpan <= 0.0D
             ? (relativeDistance > 0.0D ? 1.0D : 0.0D)
             : relativeDistance / fadeSpan;
-//#else
-         double fadeSpan = 1.0D - fadeStart;
-         double unclampedFade = fadeSpan <= 0.0D
-            ? (relativeDistance > 0.0D ? 1.0D : 0.0D)
-            : relativeDistance / fadeSpan;
-//#endif
          double fadeFraction = unclampedFade;
          return (float)(1.0D - Mth.clamp(fadeFraction, 0.0D, 1.0D));
       }

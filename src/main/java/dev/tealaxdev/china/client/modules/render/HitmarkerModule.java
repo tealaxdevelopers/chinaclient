@@ -199,17 +199,10 @@ public class HitmarkerModule extends Module {
       VertexConsumer buffer = GuiDrawUtils.getLineVertices();
       PoseStack poseStackForPush = event.getPoseStack();
       poseStackForPush.pushPose();
-//#if MC_1_21_11
       try {
          CrosshairModule crosshairForTranslation = crosshairForOffset;
          if (crosshairForTranslation != null && crosshairForTranslation.isToggled()) {
             PoseStack translationStackCapture = event.getPoseStack();
-//#else
-      try {
-         CrosshairModule crosshairForTranslation = crosshairForOffset;
-         if (crosshairForTranslation != null && crosshairForTranslation.isToggled()) {
-            PoseStack translationStackCapture = event.getPoseStack();
-//#endif
 
 //#if MC_1_21_11
          translationStackCapture.translate(-0.6D, 0.0D, 0.0D);

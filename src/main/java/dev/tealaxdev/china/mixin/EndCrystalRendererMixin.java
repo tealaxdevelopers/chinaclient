@@ -5,7 +5,6 @@ package dev.tealaxdev.china.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tealaxdev.china.client.modules.render.AnimationsModule;
-import dev.tealaxdev.china.client.settings.options.AutoCrystalInstantChoice;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
 import dev.tealaxdev.china.client.modules.render.ChamsModule;
 import dev.tealaxdev.china.client.ClientContext;
@@ -159,7 +158,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 //#endif
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tealaxdev.china.client.modules.render.AnimationsModule;
-import dev.tealaxdev.china.client.settings.options.AutoCrystalInstantChoice;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
 import dev.tealaxdev.china.client.modules.render.ChamsModule;
 import dev.tealaxdev.china.client.ClientContext;

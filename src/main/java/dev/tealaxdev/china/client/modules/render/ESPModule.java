@@ -40,7 +40,6 @@ import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.RegistrySetSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.DimensionType;
-import dev.tealaxdev.china.client.settings.options.ColorsSchemeChoice;
 import dev.tealaxdev.china.client.settings.options.ESPModeChoice;
 import dev.tealaxdev.china.client.settings.options.ListFilterMode;
 import dev.tealaxdev.china.client.utils.math.MathUtils;
@@ -50,13 +49,11 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -95,8 +92,6 @@ import net.minecraft.world.level.lighting.LayerLightEventListener;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 public class ESPModule extends Module {
 
    private static ColorsModule colorsModule = (ColorsModule)ClientContext.getModule(ColorsModule.class);
@@ -822,7 +817,6 @@ import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.RegistrySetSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.DimensionType;
-import dev.tealaxdev.china.client.settings.options.ColorsSchemeChoice;
 import dev.tealaxdev.china.client.settings.options.ESPModeChoice;
 import dev.tealaxdev.china.client.settings.options.ListFilterMode;
 import dev.tealaxdev.china.client.utils.math.MathUtils;
@@ -832,13 +826,11 @@ import com.mojang.blaze3d.vertex.MeshData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.Tesselator;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.awt.Color;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -889,8 +881,6 @@ import net.minecraft.world.level.lighting.LayerLightEventListener;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Matrix4f;
-import org.joml.Matrix4fc;
 public class ESPModule extends Module {
 
 //#if MC_1_21_11
@@ -1037,15 +1027,9 @@ public class ESPModule extends Module {
 
    @EventHandler
    private void expireChorusPositions(LocalPlayerTickEvent event) {
-//#if MC_1_21_11
       synchronized (this.chorusPositions) {
          this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
       }
-//#else
-      synchronized (this.chorusPositions) {
-         this.chorusPositions.entrySet().removeIf(chorusEntry -> System.currentTimeMillis() - chorusEntry.getValue() > 3500L);
-      }
-//#endif
    }
 
    private void renderGroupedItemLabels(WorldRenderEvent event, List<ESPItemGroup> groups) {
@@ -1162,7 +1146,6 @@ public class ESPModule extends Module {
                      );
                   }
                   poses.pushPose();
-//#if MC_1_21_11
                   try {
                      double relativeX = position.getX() - cameraPosition.x;
                      double relativeY = position.getY() - cameraPosition.y;
@@ -1175,20 +1158,6 @@ public class ESPModule extends Module {
                   } finally {
                      poses.popPose();
                   }
-//#else
-                  try {
-                     double relativeX = position.getX() - cameraPosition.x;
-                     double relativeY = position.getY() - cameraPosition.y;
-                     relativeY += 1.02D;
-                     double translateZ = position.getZ() - cameraPosition.z;
-                     poses.translate(relativeX, relativeY, translateZ);
-                     Pose markerPose = poses.last();
-                     VertexGeometry.appendLine(lineBuffer, markerPose, 0.25F, 0.0F, 0.25F, 0.75F, 0.0F, 0.75F, 1.0F, markerRgba);
-                     VertexGeometry.appendLine(lineBuffer, markerPose, 0.75F, 0.0F, 0.25F, 0.25F, 0.0F, 0.75F, 1.0F, markerRgba);
-                  } finally {
-                     poses.popPose();
-                  }
-//#endif
                }
             }
          }
@@ -1564,21 +1533,12 @@ public class ESPModule extends Module {
          && this.entitiesSetting.isExpanded() && this.itemsSetting.isExpanded();
    }
 
-//#if MC_1_21_11
    @Override
    public void onDisable() {
       this.renderEntities.clear();
       this.visibleBlockEntities.clear();
    }
 
-//#else
-   @Override
-   public void onDisable() {
-      this.renderEntities.clear();
-      this.visibleBlockEntities.clear();
-   }
-
-//#endif
    public ESPModule() {
       super("ESP", "Highlights entities through walls.", ModuleCategory.RENDER, new String[0]);
       this.entitiesSetting = this.add(new BooleanSetting("Entities", true).markAsGroup().markVisibilityDependency());

@@ -1,6 +1,5 @@
 package dev.tealaxdev.china.client.modules.client;
 
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.PermanentModule;

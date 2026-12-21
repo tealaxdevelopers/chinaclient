@@ -11,7 +11,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 //#else
 //#endif
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.settings.options.FontsStyleChoice;
 import it.unimi.dsi.fastutil.chars.Char2ObjectOpenHashMap;
@@ -32,7 +31,6 @@ import net.minecraft.util.FormattedCharSequence;
 public final class AtlasTextRenderer {
    private static final float ATLAS_SCALE = 0.25F;
    private static final Map<Character, ChatFormatting> FORMATTING_CODES = new Char2ObjectOpenHashMap<>();
-   private static final FontsModule FONTS = (FontsModule)ClientContext.getModule(FontsModule.class);
    protected static final MeshBuffer glyphMesh = MeshBuffer.create();
 //#if MC_1_21_11
    private static final ByteBufferBuilder byteBuffer = new ByteBufferBuilder(2048);

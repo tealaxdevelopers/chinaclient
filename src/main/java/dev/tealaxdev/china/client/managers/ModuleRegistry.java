@@ -338,15 +338,9 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
                JsonObject configObject = config.getAsJsonObject();
                String moduleConfigName = module.getConfigName();
                JsonElement moduleConfig = dev.tealaxdev.china.client.config.LegacyBranding.findModuleConfig(configObject, moduleConfigName);
-//#if MC_1_21_11
                if (moduleConfig == null || moduleConfig.isJsonNull()) {
                   continue;
                }
-//#else
-               if (moduleConfig == null || moduleConfig.isJsonNull()) {
-                  continue;
-               }
-//#endif
                module.fromJson(moduleConfig);
             } catch (Exception loadFailure) {
                ClientAccess.logger.warn("Could not load config of module {}", module.getConfigName(), loadFailure);
@@ -461,6 +455,9 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
     * options/world/renderer fields exist). Runs once: the gate is opened on
     * the first tick and later enables apply immediately.
     */
+   // ThreadDeath is deprecated for removal, but a thread being killed must
+   // still propagate instead of being logged like a broken module.
+   @SuppressWarnings("removal")
    @EventHandler(priority = 1000)
    private void onMinecraftTick(MinecraftTickEvent event) {
       if (Module.isClientReady()) {

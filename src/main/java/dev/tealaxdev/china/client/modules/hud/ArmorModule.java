@@ -8,10 +8,6 @@ import dev.tealaxdev.china.client.events.HudRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
-//#if MC_1_21_11
-//#else
-import dev.tealaxdev.china.client.render.GuiDeferredDraws;
-//#endif
 import dev.tealaxdev.china.client.utils.combat.DamageUtils;
 import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
@@ -27,18 +23,6 @@ import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.ColorsSchemeChoice;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-//#if MC_1_21_11
-//#else
-import com.mojang.blaze3d.platform.Lighting.Entry;
-import com.mojang.blaze3d.platform.Lighting;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.CrashReport;
-import net.minecraft.ReportedException;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
-//#endif
 import java.awt.Color;
 import java.util.List;
 //#if MC_1_21_11

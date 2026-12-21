@@ -1,8 +1,5 @@
 package dev.tealaxdev.china.mixin;
 
-import dev.tealaxdev.china.client.ClientContext;
-import dev.tealaxdev.china.client.managers.ModuleRegistry;
-import dev.tealaxdev.china.client.modules.movement.NoSlowModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
@@ -10,7 +7,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.SlimeBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;

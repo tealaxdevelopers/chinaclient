@@ -576,72 +576,37 @@ public final class BlockInteractionUtils implements ClientAccess {
    }
 
    public static void attackEntity(Entity entity) {
-//#if MC_1_21_11
       if (entity == null) {
          return;
       }
-//#else
-      if (entity == null) {
-         return;
-      }
-//#endif
       CrystalInteractionManager attackManagerSnapshot = ClientContext.crystalInteractionManager;
-//#if MC_1_21_11
       if (attackManagerSnapshot == null) {
          return;
       }
-//#else
-      if (attackManagerSnapshot == null) {
-         return;
-      }
-//#endif
       int entityId = entity.getId();
 
       if (attackManagerSnapshot.attackEntity(entityId)) {
          KillEffectsModule killEffectsModule = getKillEffects();
-//#if MC_1_21_11
          if (killEffectsModule != null && killEffectsModule.isToggled() && entity instanceof Player targetPlayer) {
             killEffectsModule.trackTarget(targetPlayer);
-//#else
-         if (killEffectsModule != null && killEffectsModule.isToggled() && entity instanceof Player targetPlayer) {
-            killEffectsModule.trackTarget(targetPlayer);
-//#endif
          }
 
          LocalPlayer player = ClientAccess.mc().player;
-//#if MC_1_21_11
          if (player != null) {
             player.resetOnlyAttackStrengthTicker();
          }
-//#else
-         if (player != null) {
-            player.resetOnlyAttackStrengthTicker();
-         }
-//#endif
       }
    }
 
    public static void interactWithEntity(Entity entity, InteractionHand hand) {
-//#if MC_1_21_11
       if (entity == null) {
          return;
       }
-//#else
-      if (entity == null) {
-         return;
-      }
-//#endif
       MultiPlayerGameMode gameModeSnapshot = ClientAccess.mc().gameMode;
       LocalPlayer playerSnapshot = ClientAccess.mc().player;
-//#if MC_1_21_11
       if (gameModeSnapshot == null || playerSnapshot == null) {
          return;
       }
-//#else
-      if (gameModeSnapshot == null || playerSnapshot == null) {
-         return;
-      }
-//#endif
       EntityHitResult hitResultSnapshot = new EntityHitResult(entity);
 //#if MC_1_21_11
       gameModeSnapshot.interactAt(playerSnapshot, entity, hitResultSnapshot, hand);

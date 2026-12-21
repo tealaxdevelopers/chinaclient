@@ -3,7 +3,6 @@ package dev.tealaxdev.china.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.sugar.Local;
 import dev.tealaxdev.china.client.modules.render.AnimationsModule;
-import dev.tealaxdev.china.client.settings.options.AutoCrystalInstantChoice;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.utils.combat.EndCrystalState;

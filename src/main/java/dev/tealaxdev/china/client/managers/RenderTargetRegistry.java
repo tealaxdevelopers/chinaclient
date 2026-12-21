@@ -4,7 +4,6 @@ import dev.tealaxdev.china.client.ClientAccess;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
-import com.mojang.blaze3d.platform.Window;
 import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.util.function.Supplier;

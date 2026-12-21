@@ -2,7 +2,6 @@ package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import dev.tealaxdev.china.client.modules.render.AmbienceModule;
-import dev.tealaxdev.china.client.ClientAccess;
 //#if MC_1_21_11
 import dev.tealaxdev.china.client.ClientContext;
 //#else

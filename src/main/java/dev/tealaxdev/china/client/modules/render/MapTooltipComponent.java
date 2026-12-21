@@ -1,6 +1,5 @@
 package dev.tealaxdev.china.client.modules.render;
 
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import dev.tealaxdev.china.client.ClientAccess;
 import net.minecraft.client.gui.Font;
 //#if MC_1_21_11

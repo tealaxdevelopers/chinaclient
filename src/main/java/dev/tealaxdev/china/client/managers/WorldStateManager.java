@@ -160,7 +160,6 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    public int nextPredictionSequence() {
-//#if MC_1_21_11
       ClientLevel level = ClientAccess.mc().level;
       if (level == null) {
          return 0;
@@ -169,16 +168,6 @@ public final class WorldStateManager implements ClientAccess {
       if (handler == null) {
          return 0;
       }
-//#else
-      ClientLevel level = ClientAccess.mc().level;
-      if (level == null) {
-         return 0;
-      }
-      BlockStatePredictionHandler handler = ((ClientLevelAccessor)level).getPendingUpdateManager();
-      if (handler == null) {
-         return 0;
-      }
-//#endif
       BlockStatePredictionHandler prediction = handler.startPredicting();
       prediction.close();
       return prediction.currentSequence();
@@ -205,21 +194,12 @@ public final class WorldStateManager implements ClientAccess {
    }
 
    private void refreshHandSnapshots() {
-//#if MC_1_21_11
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
       this.mainHandSnapshot = player.getMainHandItem().copy();
       this.offHandSnapshot = player.getOffhandItem().copy();
-//#else
-      LocalPlayer player = ClientAccess.mc().player;
-      if (player == null) {
-         return;
-      }
-      this.mainHandSnapshot = player.getMainHandItem().copy();
-      this.offHandSnapshot = player.getOffhandItem().copy();
-//#endif
    }
 
    public boolean hasActiveGlassUpdate(BlockPos position) {
@@ -371,15 +351,9 @@ public final class WorldStateManager implements ClientAccess {
          return false;
       }
       ClientLevel level = ClientAccess.mc().level;
-//#if MC_1_21_11
       if (level == null) {
          return false;
       }
-//#else
-      if (level == null) {
-         return false;
-      }
-//#endif
       BlockState state = level.getBlockState(position);
       return !state.canBeReplaced()
          || this.currentTickPlacements.contains(position);
@@ -850,15 +824,9 @@ public final class WorldStateManager implements ClientAccess {
             return;
          }
          ClientLevel entityLevel = ClientAccess.mc().level;
-//#if MC_1_21_11
          if (entityLevel == null) {
             return;
          }
-//#else
-         if (entityLevel == null) {
-            return;
-         }
-//#endif
          Class<Entity> entityClass = Entity.class;
          Predicate<Entity> collisionEntityFilter = entity -> !(entity instanceof ThrownExperienceBottle)
             && !(entity instanceof ItemEntity)

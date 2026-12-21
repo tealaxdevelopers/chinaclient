@@ -12,7 +12,6 @@ import dev.tealaxdev.china.client.gui.components.EnumSettingComponent;
 import dev.tealaxdev.china.client.gui.components.ButtonComponent;
 import dev.tealaxdev.china.client.gui.components.StringSettingComponent;
 import dev.tealaxdev.china.client.settings.EnumSetting;
-import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.StringSetting;
 import dev.tealaxdev.china.client.settings.options.PresetCategory;
 

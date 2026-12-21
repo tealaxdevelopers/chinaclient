@@ -12,7 +12,6 @@ import dev.tealaxdev.china.client.gui.screens.SoundSelectionScreen;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 
 public class SoundSettingComponent extends SettingComponent<NamedIdentifier> {
 

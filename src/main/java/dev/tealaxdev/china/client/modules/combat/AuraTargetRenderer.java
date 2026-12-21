@@ -18,7 +18,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.PoseStack.Pose;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
-import java.awt.Color;
 import net.minecraft.client.Camera;
 import net.minecraft.util.ARGB;
 import net.minecraft.world.entity.Entity;

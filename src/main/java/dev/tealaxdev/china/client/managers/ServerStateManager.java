@@ -445,6 +445,7 @@ public final class ServerStateManager implements ClientAccess {
                latencyText = latencyText.substring(0, suffixEnd).trim();
                this.footerLatencyMillis = Integer.parseInt(latencyText);
             } catch (Throwable parseFailure) {
+               // Non-numeric footer text keeps the previous latency value.
             }
          }
       }

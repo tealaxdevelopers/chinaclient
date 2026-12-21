@@ -29,25 +29,23 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
+/**
+ * The Nether-only native pathfinder boundary. Every native call is wrapped in
+ * a catch that swallows Throwable on purpose: the JNI bridge can fail on a
+ * stale pointer or an unsupported system and must never take the client down.
+ * A swallowed failure degrades to "no path" / "not supported".
+ */
 final class EntityControlPathContext {
    final ClientLevel level;
    final int height;
    private final int minY;
    private final long pointer;
    private long lastCullMillis = System.currentTimeMillis();
-//#if MC_1_21_11
    private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
          Thread thread = new Thread(task, "cnclient entity pathfinder");
          thread.setDaemon(true);
          return thread;
       });
-//#else
-   private final ExecutorService executor = Executors.newSingleThreadExecutor(task -> {
-         Thread thread = new Thread(task, "cnclient entity pathfinder");
-         thread.setDaemon(true);
-         return thread;
-      });
-//#endif
 
    // shortcut: the bundled Baritone uses the Nether-only native API, adapt this boundary when its distribution changes.
    static boolean isSupported() {

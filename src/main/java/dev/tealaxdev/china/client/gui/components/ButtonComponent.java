@@ -3,7 +3,6 @@ package dev.tealaxdev.china.client.gui.components;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.ColorUtils;
-import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.gui.components.AbstractComponent;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 

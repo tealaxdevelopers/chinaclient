@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.client.modules.player;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.movement.NoSlowModule;
 

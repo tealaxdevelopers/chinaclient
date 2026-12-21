@@ -13,10 +13,7 @@ public class RenderTypeColorMixin {
 //#else
 
 import dev.tealaxdev.china.client.modules.render.ChamsModule;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.RenderUtils;
-import dev.tealaxdev.china.client.modules.render.GlintModule;
-import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.render.ClientRenderPipelines;
 import net.minecraft.client.renderer.rendertype.RenderSetup;
 import net.minecraft.client.renderer.rendertype.RenderType;
@@ -26,7 +23,6 @@ import org.joml.Vector4fc;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArg;
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.glintModule;

@@ -336,15 +336,9 @@ public class MapModule extends HudWidgetModule {
 
       float offsetZ = scaledOffsetZ - 8.0F;
       poses.pushPose();
-//#if MC_1_21_11
       try {
          float markerDepth = 0.0F;
          poses.translate(offsetX, offsetZ, markerDepth);
-//#else
-      try {
-         float markerDepth = 0.0F;
-         poses.translate(offsetX, offsetZ, markerDepth);
-//#endif
 
 //#if MC_1_21_11
       float markerWidth = 8.0F;
@@ -352,40 +346,22 @@ public class MapModule extends HudWidgetModule {
          float markerWidth = 8.0F;
 //#endif
 
-//#if MC_1_21_11
          GuiDrawUtils.fillRect(
             poses, 0.0F, 0.0F, markerWidth, 8.0F, color
          );
       } finally {
          poses.popPose();
       }
-//#else
-         GuiDrawUtils.fillRect(
-            poses, 0.0F, 0.0F, markerWidth, 8.0F, color
-         );
-      } finally {
-         poses.popPose();
-      }
-//#endif
    }
 
    private void renderPointer(PoseStack poses, float centerX, float centerY) {
       poses.pushPose();
-//#if MC_1_21_11
       try {
          float pointerDepth = 0.0F;
          poses.translate(centerX, centerY, pointerDepth);
          Setting<PointerMode> dotModeOption = this.pointerModeSetting;
          if (dotModeOption.getValue() == MapModule.PointerMode.DOT) {
             RenderUtils dotRenderer = RenderUtils.INSTANCE;
-//#else
-      try {
-         float pointerDepth = 0.0F;
-         poses.translate(centerX, centerY, pointerDepth);
-         Setting<PointerMode> dotModeOption = this.pointerModeSetting;
-         if (dotModeOption.getValue() == MapModule.PointerMode.DOT) {
-            RenderUtils dotRenderer = RenderUtils.INSTANCE;
-//#endif
 
 //#if MC_1_21_11
          float dotX = -1.0F;

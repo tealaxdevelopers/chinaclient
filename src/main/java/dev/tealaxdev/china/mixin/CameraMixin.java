@@ -511,34 +511,22 @@ public abstract class CameraMixin {
    private static ViewClipModule cnclient$CameraMixin$getViewClip() {
       return ClientContext.getModule(ViewClipModule.class);
    }
-//#if MC_1_21_11
 
-//#else
-//#endif
    @Unique
    private static NoRenderModule cnclient$CameraMixin$getNoRenderModule() {
       return ClientContext.getModule(NoRenderModule.class);
    }
-//#if MC_1_21_11
 
-//#else
-//#endif
    @Unique
    private static ElytraFlyModule cnclient$CameraMixin$getElytrafly() {
       return ClientContext.getModule(ElytraFlyModule.class);
    }
-//#if MC_1_21_11
 
-//#else
-//#endif
    @Unique
    private static FreecamModule cnclient$CameraMixin$getFreecam() {
       return ClientContext.getModule(FreecamModule.class);
    }
-//#if MC_1_21_11
 
-//#else
-//#endif
    @Unique
    private static FreeLookModule cnclient$CameraMixin$getFreelook() {
       return ClientContext.getModule(FreeLookModule.class);

@@ -6,7 +6,6 @@ import dev.tealaxdev.china.client.gui.components.AbstractComponent;
 import dev.tealaxdev.china.client.gui.components.ColorSettingComponent;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 
 public abstract class ColorActionButton extends AbstractComponent {
    protected final ColorSettingComponent editor;

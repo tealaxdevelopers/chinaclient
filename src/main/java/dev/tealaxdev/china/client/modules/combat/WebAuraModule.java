@@ -36,7 +36,6 @@ import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -222,15 +221,9 @@ public class WebAuraModule extends PlacementModule {
 
    @Override
    public List getPlacementPositions() {
-//#if MC_1_21_11
       if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return Collections.emptyList();
       }
-//#else
-      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
-         return Collections.emptyList();
-      }
-//#endif
       this.target = this.findNearestTarget();
       if (this.target != null) {
 //#if MC_1_21_11

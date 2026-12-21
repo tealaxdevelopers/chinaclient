@@ -260,6 +260,7 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
             try {
                setting.fromJson(settingJson);
             } catch (Exception invalidSetting) {
+               // One malformed setting must not abort loading the rest of the module.
             }
          }
       }

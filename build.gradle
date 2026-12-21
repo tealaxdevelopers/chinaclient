@@ -14,6 +14,58 @@ abstract class CnExecOps {
 }
 def cnExecOps = project.objects.newInstance(CnExecOps).ops
 
+// Loom parses the access widener while configuring the project, before any
+// preprocess task can run, so the //#if guards are collapsed for the current
+// Minecraft version right here. The repository copy keeps its guards for the
+// other multiversion targets (tools/multiversion collapses them in a worktree);
+// guard semantics mirror tools/multiversion/MultiversionTool.java.
+def awVersions = ['26.1.2', '26.1', '26.2', '1.21.11', '1.21.8', '1.21.5']
+def awGuards = [
+    'MC_1_21_11': ['1.21.11', '1.21.8', '1.21.5'],
+    'MC_1_21_8' : ['1.21.8', '1.21.5'],
+    'MC_1_21_5' : ['1.21.5'],
+    'MC_26_1_2' : ['26.1', '26.1.2', '26.2'],
+    'MC_26_1'   : ['26.1'],
+    'MC_26_2'   : ['26.2'],
+]
+def collapseAwGuards = { String text ->
+    if (!text.contains('//#')) {
+        return text
+    }
+    def newline = text.contains('\r\n') ? '\r\n' : '\n'
+    def kept = []
+    Deque<Set<String>> stack = new ArrayDeque<>()
+    text.split('\\r?\\n', -1).each { String line ->
+        def trimmed = line.trim()
+        if (trimmed.startsWith('//#if MC_')) {
+            def guard = awGuards[trimmed.substring('//#if '.length())]
+            if (guard == null) {
+                throw new GradleException("Unknown access widener guard: ${trimmed}")
+            }
+            stack.push(guard as Set<String>)
+        } else if (trimmed == '//#else') {
+            if (stack.isEmpty()) {
+                throw new GradleException('//#else without //#if')
+            }
+            stack.push((awVersions - stack.pop()) as Set<String>)
+        } else if (trimmed == '//#endif') {
+            if (stack.isEmpty()) {
+                throw new GradleException('//#endif without //#if')
+            }
+            stack.pop()
+        } else if (stack.every { Set<String> active -> active.contains(minecraft_version) }) {
+            kept.add(line)
+        }
+    }
+    if (!stack.isEmpty()) {
+        throw new GradleException('Unclosed access widener guard')
+    }
+    return kept.join(newline)
+}
+def processedAwFile = layout.buildDirectory.file('generated/accesswidener/cnclient.accesswidener').get().asFile
+processedAwFile.parentFile.mkdirs()
+processedAwFile.setText(collapseAwGuards(file('src/main/resources/cnclient.accesswidener').getText('UTF-8')), 'UTF-8')
+
 base { archivesName = 'cnclient-fabric' }
 
 repositories {
@@ -119,7 +171,7 @@ dependencies {
 }
 
 loom {
-    accessWidenerPath = file('src/main/resources/cnclient.accesswidener')
+    accessWidenerPath = processedAwFile
     runs {
         client {
             client()
@@ -136,8 +188,22 @@ loom {
 }
 
 processResources {
+    dependsOn 'preprocessJava'
     inputs.property 'version', project.version
     filesMatching('fabric.mod.json') { expand version: project.version }
+    // The raw resources carry //#if guards; after the normal copy, replace the
+    // text resources with the preprocessed copies (the same set the
+    // multiversion build ships). fabric.mod.json keeps its expanded form.
+    doLast {
+        project.copy {
+            from(layout.buildDirectory.dir('processed-src/resources')) {
+                include '**/*.json', '**/*.accesswidener', '**/*.ini',
+                        '**/*.frag', '**/*.vert', '**/*.vsh', '**/*.fsh', '**/*.glsl'
+                exclude 'fabric.mod.json'
+            }
+            into destinationDir
+        }
+    }
 }
 
 java {
@@ -161,10 +227,13 @@ tasks.named('jar') {
 }
 
 def processedJavaDir = layout.buildDirectory.dir('processed-src/java')
+def processedResourcesDir = layout.buildDirectory.dir('processed-src/resources')
 
 def preprocessJava = tasks.register('preprocessJava') {
     inputs.dir(file('src/main/java'))
+    inputs.dir(file('src/main/resources'))
     outputs.dir(processedJavaDir)
+    outputs.dir(processedResourcesDir)
     doLast {
         def outDir = processedJavaDir.get().asFile
         outDir.mkdirs()
@@ -172,21 +241,26 @@ def preprocessJava = tasks.register('preprocessJava') {
             from(file('src/main/java'))
             into outDir
         }
+        def resourcesOut = processedResourcesDir.get().asFile
+        resourcesOut.mkdirs()
+        project.copy {
+            from(file('src/main/resources'))
+            into resourcesOut
+        }
+        def javaBin = javaToolchains.launcherFor {
+            languageVersion = JavaLanguageVersion.of(25)
+        }.get().executablePath.toString()
+        def tool = file("$rootDir/tools/multiversion/MultiversionTool.java")
         cnExecOps.exec {
-            commandLine javaToolchains.launcherFor {
-                languageVersion = JavaLanguageVersion.of(25)
-            }.get().executablePath.toString(),
-               file("$rootDir/tools/multiversion/MultiversionTool.java"),
-               'preprocess', outDir.absolutePath, '26.1.2'
+            commandLine javaBin, tool, 'preprocess', outDir.absolutePath, minecraft_version
+        }
+        cnExecOps.exec {
+            commandLine javaBin, tool, 'preprocess', resourcesOut.absolutePath, minecraft_version
         }
         // Metadata must match the preprocessed source: a listed mixin or
         // entrypoint that no longer exists aborts the client at startup.
         cnExecOps.exec {
-            commandLine javaToolchains.launcherFor {
-                languageVersion = JavaLanguageVersion.of(25)
-            }.get().executablePath.toString(),
-               file("$rootDir/tools/multiversion/MultiversionTool.java"),
-               'validate', outDir.absolutePath, file('src/main/resources').absolutePath
+            commandLine javaBin, tool, 'validate', outDir.absolutePath, resourcesOut.absolutePath
         }
     }
 }

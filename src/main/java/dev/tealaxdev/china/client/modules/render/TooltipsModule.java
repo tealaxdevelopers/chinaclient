@@ -434,25 +434,13 @@ public class TooltipsModule extends Module {
 
    private void readLegacyContainerItems(ItemStack stack, List<ItemStack> slots) {
       LocalPlayer player = ClientAccess.mc().player;
-//#if MC_1_21_11
       if (player == null) {
          return;
       }
-//#else
-      if (player == null) {
-         return;
-      }
-//#endif
       Provider registries = player.registryAccess();
-//#if MC_1_21_11
       if (registries == null) {
          return;
       }
-//#else
-      if (registries == null) {
-         return;
-      }
-//#endif
       RegistryOps registryOps = registries.createSerializationContext(NbtOps.INSTANCE);
       CustomData customData = stack.get(DataComponents.CUSTOM_DATA);
       if (customData == null) {

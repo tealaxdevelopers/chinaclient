@@ -159,17 +159,10 @@ public class AutoExpModule extends Module {
    }
 
    private static void performMending(AutoExpModule owner) {
-//#if MC_1_21_11
       LocalPlayer mendPlayer = ClientAccess.mc().player;
       if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {
          return;
       }
-//#else
-      LocalPlayer mendPlayer = ClientAccess.mc().player;
-      if (mendPlayer == null || mendPlayer.containerMenu != mendPlayer.inventoryMenu) {
-         return;
-      }
-//#endif
       if (!owner.shouldPauseMending()) {
          float[] targetRotation = owner.calculateThrowRotations();
          Item bottleToFind = Items.EXPERIENCE_BOTTLE;

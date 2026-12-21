@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.client.managers;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.bus.EventBus;
 import dev.tealaxdev.china.client.managers.Registry;
 import dev.tealaxdev.china.client.modules.misc.StashEntry;

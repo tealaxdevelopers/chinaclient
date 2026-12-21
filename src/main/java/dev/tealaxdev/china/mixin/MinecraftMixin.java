@@ -3,33 +3,20 @@ package dev.tealaxdev.china.mixin;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
 import com.llamalad7.mixinextras.sugar.Local;
-import dev.tealaxdev.china.client.modules.misc.AntiQuitModule;
-import dev.tealaxdev.china.client.modules.combat.ArrowsModule;
-import dev.tealaxdev.china.client.modules.combat.AutoClickerModule;
-import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
-import dev.tealaxdev.china.client.modules.player.AutoEatModule;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.screens.ConfirmGameCloseScreen;
 import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.events.MinecraftTickEvent;
-import dev.tealaxdev.china.client.modules.client.DiscordModule;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
-import dev.tealaxdev.china.client.managers.ModuleRegistry;
-import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
 //#if MC_26_1_2
 import dev.tealaxdev.china.client.render.GuiDeferredDraws;
 //#endif
-import dev.tealaxdev.china.client.modules.combat.NoHitDelayModule;
-import dev.tealaxdev.china.client.modules.render.NoRenderModule;
-import dev.tealaxdev.china.client.modules.client.UIModule;
 //#if MC_1_21_11
 //#else
 import dev.tealaxdev.china.client.utils.LockUtils;
 import dev.tealaxdev.china.client.utils.math.Vec3Utils;
-import dev.tealaxdev.china.client.modules.player.FreecamModule;
-import dev.tealaxdev.china.client.modules.render.FreeLookModule;
 //#endif
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;

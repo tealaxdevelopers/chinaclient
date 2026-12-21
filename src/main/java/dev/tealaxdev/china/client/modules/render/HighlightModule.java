@@ -2,14 +2,12 @@ package dev.tealaxdev.china.client.modules.render;
 
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.WorldRenderEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.BlockOutlineRenderEvent;
 import dev.tealaxdev.china.client.render.WorldBoxRenderer;
 import dev.tealaxdev.china.client.render.VertexGeometry;
 import dev.tealaxdev.china.client.render.MeshBuffer;
-import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.render.ClientRenderTypes;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;

@@ -4,8 +4,6 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.tealaxdev.china.client.modules.render.AmbienceModule;
-import dev.tealaxdev.china.client.ClientContext;
-import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import java.util.function.Consumer;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;

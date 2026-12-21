@@ -1,14 +1,11 @@
 package dev.tealaxdev.china.client.commands;
 
-import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.misc.IgnoreModule;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import com.mojang.brigadier.builder.RequiredArgumentBuilder;
-import com.mojang.brigadier.context.CommandContext;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MessageSignature;
 
 import java.util.Locale;
 

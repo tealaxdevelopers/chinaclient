@@ -331,11 +331,7 @@ public class AutoCrystalModule extends Module {
    public void onEnable() {
       this.updateEyePosition();
       this.lastAttackedCrystalId = -1;
-//#if MC_1_21_11
       this.previousPlacement = null;
-//#else
-      this.previousPlacement = null;
-//#endif
       this.previousTarget = this.target;
       this.target = null;
       this.lastPlacedBase = null;
@@ -470,28 +466,14 @@ public class AutoCrystalModule extends Module {
       for (double offsetX = scanStart; offsetX <= scanExtent; offsetX += 1.0D) {
          for (double offsetY = scanStart; offsetY <= scanExtent; offsetY += 1.0D) {
             for (double offsetZ = scanStart; offsetZ <= scanExtent; offsetZ += 1.0D) {
-//#if MC_1_21_11
                if (scanEye == null) {
-//#else
-               if (scanEye == null) {
-//#endif
                   continue;
                }
-//#if MC_1_21_11
                double scanXSnapshot = scanEye.x + offsetX;
                double scanYSnapshot = scanEye.y + offsetY;
                double scanZ = scanEye.z + offsetZ;
-//#else
-               double scanXSnapshot = scanEye.x + offsetX;
-               double scanYSnapshot = scanEye.y + offsetY;
-               double scanZ = scanEye.z + offsetZ;
-//#endif
 
-//#if MC_1_21_11
                scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
-//#else
-               scanPosition.set(scanXSnapshot, scanYSnapshot, scanZ);
-//#endif
 
 //#if MC_1_21_11
                boolean hasCrystalBase = snapshot.hasCrystalBase(scanPosition, false);
@@ -506,28 +488,16 @@ public class AutoCrystalModule extends Module {
                   }
                }
 
-//#if MC_1_21_11
                Vec3 distanceEyeSnapshot = scanEye;
-//#else
-               Vec3 distanceEyeSnapshot = scanEye;
-//#endif
 
-//#if MC_1_21_11
                Vec3 center = scanPosition.getCenter();
-//#else
-               Vec3 center = scanPosition.getCenter();
-//#endif
                double distance = distanceEyeSnapshot.distanceTo(center);
 
                if (distance > scanRange || distance > selectedCrystalRange) {
                   continue;
                }
 
-//#if MC_1_21_11
                if (!placementValidator.canPlace(scanPosition)) {
-//#else
-               if (!placementValidator.canPlace(scanPosition)) {
-//#endif
                   continue;
                }
                boolean visible = true;
@@ -537,13 +507,8 @@ public class AutoCrystalModule extends Module {
                if (!Objects.equals(wallRangeValue, visibleRangeProbeSetting.getValue())) {
                   BlockSampleMode samplingMode = this.multipointSetting.getValue() ? BlockSampleMode.X8 : BlockSampleMode.FAST;
 
-//#if MC_1_21_11
                   List visibilitySamples = samplingMode.sampleBlock(scanPosition);
                   var visibilityEye = scanEye;
-//#else
-                  List visibilitySamples = samplingMode.sampleBlock(scanPosition);
-                  var visibilityEye = scanEye;
-//#endif
                   visible = snapshot.canSeeAny(visibilityEye, visibilitySamples);
                }
 
@@ -555,21 +520,13 @@ public class AutoCrystalModule extends Module {
                }
 
                if (this.strictDirectionSetting.getValue()) {
-//#if MC_1_21_11
                   MutableBlockPos wallRangePosition = scanPosition;
-//#else
-                  MutableBlockPos wallRangePosition = scanPosition;
-//#endif
                   if (snapshot.getStrictDirections(wallRangePosition).isEmpty()) {
                      continue;
                   }
                }
 
-//#if MC_1_21_11
                MutableBlockPos wallRangePosition = scanPosition;
-//#else
-               MutableBlockPos wallRangePosition = scanPosition;
-//#endif
                Vec3 explosionPosition = Vec3.upFromBottomCenterOf(wallRangePosition, 1.0D);
                AutoCrystalScanSnapshot.LivingSample selfSample = snapshot.self();
                Collection<BlockPos> selfDamageIgnoredPositions = Collections.emptyList();
@@ -579,11 +536,7 @@ public class AutoCrystalModule extends Module {
                   selfDamageIgnoredPositions,
                   scanPosition
                );
-//#if MC_1_21_11
                MutableBlockPos targetDamageBase = scanPosition;
-//#else
-               MutableBlockPos targetDamageBase = scanPosition;
-//#endif
                CrystalTargetDamage candidateTargetDamage = CrystalTargetDamage.calculateForBase(this,
                   snapshot, targetDamageBase, hasCrystalBase
                );
@@ -606,11 +559,7 @@ public class AutoCrystalModule extends Module {
                CrystalPlacementKind placementKind = CrystalPlacementKind.NONE;
                if (currentTargetDamage != null) {
                   if (!currentPlacement.base()
-//#if MC_1_21_11
                      .equals(scanPosition)) {
-//#else
-                     .equals(scanPosition)) {
-//#endif
                      double previousDamage = currentTargetDamage.damage();
                      double roundedPreviousDamage = Math.round(previousDamage);
                      if (roundedPreviousDamage
@@ -633,31 +582,19 @@ public class AutoCrystalModule extends Module {
 
                   AABB targetBoundsUnion = predictedBounds.minmax(predictedTargetSample.rawBounds());
                   AABB baseBounds = new AABB(
-//#if MC_1_21_11
                      scanPosition
-//#else
-                     scanPosition
-//#endif
                   );
                   if (targetBoundsUnion.intersects(baseBounds)) {
                      continue;
                   }
 
-//#if MC_1_21_11
                   wallRangePosition = scanPosition;
-//#else
-                  wallRangePosition = scanPosition;
-//#endif
                   if (!snapshot.canPlaceAt(wallRangePosition)) {
                      continue;
                   }
 
                   if (!this.basePlaceAirSetting.getValue()) {
-//#if MC_1_21_11
                      wallRangePosition = scanPosition;
-//#else
-                     wallRangePosition = scanPosition;
-//#endif
                      boolean supportDirectionMode = snapshot.strictDirectionEnabled();
                      if (snapshot.findSupportDirection(
                            wallRangePosition, supportDirectionMode
@@ -671,11 +608,7 @@ public class AutoCrystalModule extends Module {
                }
 
                CrystalPlacementResult newPlacement = new CrystalPlacementResult(
-//#if MC_1_21_11
                   scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
-//#else
-                  scanPosition.immutable(), candidateTargetDamage.target(), candidateTargetDamage.damage(), placementKind
-//#endif
                );
 
                bestPlacement = newPlacement.selectBetterPlacement(bestPlacement);
@@ -1986,11 +1919,7 @@ public class AutoCrystalModule extends Module {
       BlockPos crystalPosition = BlockPos.containing(spawnPosition);
 
       if (this.instantSetting.getValue() == AutoCrystalInstantChoice.STRICT
-//#if MC_1_21_11
          && crystalPosition.equals(this.previousPlacement)) {
-//#else
-         && crystalPosition.equals(this.previousPlacement)) {
-//#endif
          return;
       }
 

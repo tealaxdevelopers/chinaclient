@@ -16,7 +16,6 @@ import dev.tealaxdev.china.client.settings.StringSetting;
 import dev.tealaxdev.china.client.utils.KeyUtils;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 import java.util.regex.Matcher;
 import net.minecraft.util.Mth;
 

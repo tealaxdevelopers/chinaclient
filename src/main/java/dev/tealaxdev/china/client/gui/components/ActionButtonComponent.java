@@ -4,7 +4,6 @@ import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 import java.util.function.Supplier;
 
 public class ActionButtonComponent extends ButtonComponent {

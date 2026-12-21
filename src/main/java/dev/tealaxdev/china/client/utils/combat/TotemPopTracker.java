@@ -83,7 +83,7 @@ public final class TotemPopTracker implements ClientAccess {
       if (event.getPacket() instanceof ClientboundEntityEventPacket entityEventPacket) {
          if (entityEventPacket.getEventId() == 35
             && entityEventPacket.getEntity(ClientAccess.mc().level) instanceof Player player) {
-            String playerName = player.getGameProfile().getName();
+            String playerName = player.getGameProfile().name();
             int count = this.popCounts.merge(playerName, 1, Integer::sum);
             ClientAccess.eventBus.post(new PlayerTotemEvent(player, count, PlayerTotemEvent.Kind.TOTEM_POP));
          }
@@ -91,7 +91,7 @@ public final class TotemPopTracker implements ClientAccess {
 
       if (event.getPacket() instanceof ClientboundPlayerInfoUpdatePacket playerInfoUpdatePacket) {
          for (ClientboundPlayerInfoUpdatePacket.Entry joinedEntry : playerInfoUpdatePacket.newEntries()) {
-            this.disconnectTimes.remove(joinedEntry.profile().getName());
+            this.disconnectTimes.remove(joinedEntry.profile().name());
          }
       }
 

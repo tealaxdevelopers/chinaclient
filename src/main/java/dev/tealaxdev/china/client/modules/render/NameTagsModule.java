@@ -1148,10 +1148,6 @@ import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.math.Vec3Utils;
 import dev.tealaxdev.china.client.utils.combat.TotemPopTracker;
 import dev.tealaxdev.china.client.utils.movement.WallsVelocityHandler;
-//#if MC_1_21_11
-//#else
-import dev.tealaxdev.china.client.utils.math.MathConstants;
-//#endif
 import dev.tealaxdev.china.client.managers.HoleManager;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.render.MeshBuffer;
@@ -1371,10 +1367,6 @@ public class NameTagsModule extends Module {
          return 0.6F;
       }
    }
-//#if MC_1_21_11
-//#else
-
-//#endif
    static {
       NAME_TAG_RENDER_TARGET = RenderTargetRegistry.createLazyRenderTarget("nametags_temp");
       ICON_TEXTURE = Identifier.fromNamespaceAndPath("cnclient", "textures/cnclient.png");
@@ -1388,10 +1380,6 @@ public class NameTagsModule extends Module {
       textScratch = new StringBuilder();
 //#endif
    }
-//#if MC_1_21_11
-//#else
-
-//#endif
    private Component buildTagText(LivingEntity entity) {
       MutableComponent label = Component.empty();
       String entityName = entity.getName().getString();
@@ -1527,7 +1515,6 @@ public class NameTagsModule extends Module {
          ItemDisplayContext itemDisplayContext = blockItem ? ItemDisplayContext.FIXED : ItemDisplayContext.GUI;
          this.hasEquipmentItem = true;
          poses.pushPose();
-//#if MC_1_21_11
          try {
             float itemPoseX = x * scale;
             float itemPoseY = y * scale;
@@ -1541,21 +1528,6 @@ public class NameTagsModule extends Module {
          } finally {
             poses.popPose();
          }
-//#else
-         try {
-            float itemPoseX = x * scale;
-            float itemPoseY = y * scale;
-            poses.translate(itemPoseX, itemPoseY, 0.0F);
-            float itemPoseScaleY = -scale;
-            poses.scale(itemPoseScaleX, itemPoseScaleY, itemPoseScaleZ);
-            ItemStackRenderState itemRenderState = new ItemStackRenderState();
-            SubmitNodeStorage itemBuffers = NameTagItemRenderer.getSubmitNodes();
-            ClientAccess.mc().getItemModelResolver().updateForTopItem(itemRenderState, stack, itemDisplayContext, ClientAccess.mc().level, null, 0);
-            itemRenderState.submit(poses, itemBuffers, 15728880, OverlayTexture.NO_OVERLAY, 0);
-         } finally {
-            poses.popPose();
-         }
-//#endif
       }
       Setting<Boolean> amountOption = this.amountSetting;
       if (amountOption.getValue()) {
@@ -1715,10 +1687,7 @@ public class NameTagsModule extends Module {
          }
       }
    }
-//#if MC_1_21_11
 
-//#else
-//#endif
    private void renderEquipment(PoseStack poses, Player player) {
       int maximumEnchantRows = -3;
       for (ItemStack stack : this.equipmentItems) {
@@ -1852,7 +1821,6 @@ public class NameTagsModule extends Module {
 //#endif
          Vec3 renderOffset = entityRenderer.getRenderOffset(renderState);
          (event.getPoseStack()).pushPose();
-//#if MC_1_21_11
          try {
             PoseStack translatePosesSnapshot = event.getPoseStack();
             double translatedXSnapshot = relativeX + renderOffset.x();
@@ -1865,20 +1833,6 @@ public class NameTagsModule extends Module {
          } finally {
             (event.getPoseStack()).popPose();
          }
-//#else
-         try {
-            PoseStack translatePosesSnapshot = event.getPoseStack();
-            double translatedXSnapshot = relativeX + renderOffset.x();
-            double translatedYSnapshot = relativeY + renderOffset.y();
-            double translatedZ = relativeZ + renderOffset.z();
-            translatePosesSnapshot.translate(translatedXSnapshot, translatedYSnapshot, translatedZ);
-            PoseStack tagPosesSnapshot = event.getPoseStack();
-            LivingEntity tagEntity = (LivingEntity)entity;
-            this.renderTag(tagPosesSnapshot, tagEntity);
-         } finally {
-            (event.getPoseStack()).popPose();
-         }
-//#endif
       }
       OptionInstance glintOptionSnapshot = ClientAccess.mc().options.glintStrength();
       double originalGlint = (Double)glintOptionSnapshot.get();
@@ -2044,13 +1998,8 @@ public class NameTagsModule extends Module {
       PoseStack poses, String text, float x, float y, double scale, Color color, boolean vanillaFont, NameTagsModule.TextAlignment alignment
    ) {
       poses.pushPose();
-//#if MC_1_21_11
       try {
          poses.translate(x, y, 0.0F);
-//#else
-      try {
-         poses.translate(x, y, 0.0F);
-//#endif
 
 //#if MC_1_21_11
       float textScaleX = 0.025F * (float)scale;
@@ -2382,21 +2331,12 @@ public class NameTagsModule extends Module {
          ColorsModule.class
       );
    }
-//#if MC_1_21_11
    @Override
    public void onDisable() {
       this.visibleEntities.clear();
       this.equipmentItems.clear();
    }
 
-//#else
-   @Override
-   public void onDisable() {
-      this.visibleEntities.clear();
-      this.equipmentItems.clear();
-   }
-
-//#endif
    public NameTagsModule() {
       super("NameTags", "Draws advanced nametags for living entities.", ModuleCategory.RENDER, new String[0]);
       this.rangeSetting = this.add(new NumberSetting<>("Range", 60, 1, 300).withUnit("m"));

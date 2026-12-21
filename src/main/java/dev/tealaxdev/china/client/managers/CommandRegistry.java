@@ -149,6 +149,7 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
          ParseResults parsed = commandDispatcher.parse(input, source);
          executionDispatcher.execute(parsed);
       } catch (CommandSyntaxException ignoredFailure) {
+         // The dispatcher already reported the syntax error to the player.
       } catch (RuntimeException commandFailure) {
          // Brigadier only reports syntax errors; an executor failure must not
          // escape into the chat-screen/macro caller and take the game down.
@@ -430,6 +431,7 @@ this.registerCommand(new dev.tealaxdev.china.client.commands.IgnoresCommand());
          ParseResults parsed = commandDispatcher.parse(input, source);
          executionDispatcher.execute(parsed);
       } catch (CommandSyntaxException ignoredFailure) {
+         // The dispatcher already reported the syntax error to the player.
       } catch (RuntimeException commandFailure) {
          // Brigadier only reports syntax errors; an executor failure must not
          // escape into the chat-screen/macro caller and take the game down.

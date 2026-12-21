@@ -9,7 +9,6 @@ import com.mojang.blaze3d.platform.DepthTestFunction;
 import com.mojang.blaze3d.pipeline.ColorTargetState;
 import com.mojang.blaze3d.pipeline.DepthStencilState;
 import com.mojang.blaze3d.platform.CompareOp;
-import java.util.Optional;
 //#endif
 import com.mojang.blaze3d.shaders.UniformType;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -27,8 +26,6 @@ public final class ClientRenderPipelines {
       new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true);
    private static final DepthStencilState NO_DEPTH_STENCIL =
       new DepthStencilState(CompareOp.ALWAYS_PASS, false);
-   private static final DepthStencilState EQUAL_DEPTH_STENCIL =
-      new DepthStencilState(CompareOp.EQUAL, true);
    private static final DepthStencilState LEQUAL_NO_WRITE_DEPTH_STENCIL =
       new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, false);
    private static final DepthStencilState NO_DEPTH_WRITE_STENCIL =
@@ -37,8 +34,6 @@ public final class ClientRenderPipelines {
       new DepthStencilState(CompareOp.EQUAL, false);
    private static final ColorTargetState TRANSLUCENT_COLOR_TARGET =
       new ColorTargetState(BlendFunction.TRANSLUCENT);
-   private static final ColorTargetState TRANSPARENT_COLOR_TARGET =
-      new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_ALL);
    // vanilla removed withBlend/withoutBlend/withDepthBias: those knobs moved into
    // ColorTargetState / DepthStencilState (26.1.2 render pipeline refactor)
    private static final ColorTargetState LIGHTNING_COLOR_TARGET =
@@ -47,10 +42,6 @@ public final class ClientRenderPipelines {
       new ColorTargetState(BlendFunction.GLINT);
    private static final ColorTargetState PREMULTIPLIED_ALPHA_COLOR_TARGET =
       new ColorTargetState(BlendFunction.TRANSLUCENT_PREMULTIPLIED_ALPHA);
-   private static final DepthStencilState DEPTH_WRITE_BIAS_STENCIL =
-      new DepthStencilState(CompareOp.LESS_THAN_OR_EQUAL, true, 1.0F, -500000.0F);
-   private static final DepthStencilState EQUAL_NO_WRITE_BIAS_STENCIL =
-      new DepthStencilState(CompareOp.EQUAL, false, 1.0F, -500000.0F);
 //#endif
    public static final Snippet POSITION_TEX_COLOR_SNIPPET = RenderPipeline.builder(
          RenderPipelines.GUI_TEXTURED_SNIPPET

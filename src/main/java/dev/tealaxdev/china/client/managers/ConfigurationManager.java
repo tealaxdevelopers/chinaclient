@@ -66,6 +66,7 @@ public final class ConfigurationManager implements ClientAccess {
 
          LegacySocialMigration.migrate();
       } catch (Throwable ignoredBootstrapFailure) {
+         // The legacy migration is best effort: a failure must not abort config loading.
       }
 
       Iterator<?> configurableIterator = this.configurables.iterator();
@@ -108,6 +109,7 @@ public final class ConfigurationManager implements ClientAccess {
                java.nio.file.StandardCopyOption.REPLACE_EXISTING);
          }
       } catch (Throwable ignoredBackupFailure) {
+         // The backup is best effort; the original load failure was already logged.
       }
    }
 

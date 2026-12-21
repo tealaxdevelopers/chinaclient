@@ -63,17 +63,10 @@ public final class CrystalPlacementValidator implements ClientAccess {
       if (this.snapshot != null) {
          return this.canPlaceWithSnapshot(base);
       }
-//#if MC_1_21_11
       ClientLevel level = ClientAccess.mc().level;
       if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {
          return false;
       }
-//#else
-      ClientLevel level = ClientAccess.mc().level;
-      if (level == null || !level.isLoaded(base) || !level.isLoaded(base.above())) {
-         return false;
-      }
-//#endif
       if (!this.ignoreBaseBlock) {
 //#if MC_1_21_11
          if (!WorldUtils.isBedrockOrObsidian(base)) {

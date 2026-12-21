@@ -271,15 +271,9 @@ public class AutoTradeModule extends Module {
       if (this.closeQuietTimer.hasElapsed(closeDelayMillis)) {
          if (this.closeSetting.getValue()) {
             Screen screen = ClientAccess.mc().screen;
-//#if MC_1_21_11
             if (screen != null) {
                screen.onClose();
             }
-//#else
-            if (screen != null) {
-               screen.onClose();
-            }
-//#endif
          }
       }
    }

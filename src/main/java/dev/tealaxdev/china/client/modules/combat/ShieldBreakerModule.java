@@ -11,13 +11,13 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
+import dev.tealaxdev.china.client.utils.combat.TargetSelector;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.utils.inventory.ItemUtils;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Items;
 
 public class ShieldBreakerModule extends Module {
    private final Setting<Float> rangeSetting;
@@ -47,7 +47,7 @@ public class ShieldBreakerModule extends Module {
          return;
       }
 
-      Player target = this.findTarget(player);
+      Player target = TargetSelector.findNearestShieldUser(player, this.rangeSetting.getValue());
       if (target == null) {
          return;
       }
@@ -74,26 +74,5 @@ public class ShieldBreakerModule extends Module {
          InventoryUtils.swapBack(previousSlot, axeSlot);
       }
       this.attackTimer.reset();
-   }
-
-   private Player findTarget(LocalPlayer player) {
-      Player closest = null;
-      double closestDistance = this.rangeSetting.getValue();
-      for (Player candidate : ClientAccess.mc().level.players()) {
-         if (candidate == player
-            || !candidate.isAlive()
-            || ClientContext.socialRegistry.isFriendPlayer(candidate)) {
-            continue;
-         }
-         if (!candidate.isUsingItem() || !candidate.getUseItem().is(Items.SHIELD)) {
-            continue;
-         }
-         double distance = player.distanceTo(candidate);
-         if (distance <= closestDistance) {
-            closestDistance = distance;
-            closest = candidate;
-         }
-      }
-      return closest;
    }
 }

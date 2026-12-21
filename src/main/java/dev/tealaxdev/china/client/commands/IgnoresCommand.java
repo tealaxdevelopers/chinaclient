@@ -5,7 +5,6 @@ import dev.tealaxdev.china.client.modules.misc.IgnoreModule;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.MessageSignature;
 
 public final class IgnoresCommand extends Command {
 

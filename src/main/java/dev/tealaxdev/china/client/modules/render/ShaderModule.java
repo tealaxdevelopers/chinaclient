@@ -922,17 +922,10 @@ public class ShaderModule extends Module {
 
          float distanceBeyondFade = distanceAlpha - fadeStart;
 
-//#if MC_1_21_11
          float fadeSpan = 1.0F - fadeStart;
          float fadeProgressValue = fadeSpan <= 0.0F
             ? (distanceBeyondFade > 0.0F ? 1.0F : 0.0F)
             : distanceBeyondFade / fadeSpan;
-//#else
-         float fadeSpan = 1.0F - fadeStart;
-         float fadeProgressValue = fadeSpan <= 0.0F
-            ? (distanceBeyondFade > 0.0F ? 1.0F : 0.0F)
-            : distanceBeyondFade / fadeSpan;
-//#endif
 
          float fadeProgress = fadeProgressValue;
          distanceAlpha = 1.0F - Mth.clamp(fadeProgress, 0.0F, 1.0F);
@@ -991,15 +984,9 @@ public class ShaderModule extends Module {
 
    @EventHandler(priority = -1000)
    private void onWorldRender(WorldRenderEvent.Overlay event) {
-//#if MC_1_21_11
       if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
          return;
       }
-//#else
-      if (this.isWorldUnavailable() || ClientAccess.mc().level == null) {
-         return;
-      }
-//#endif
 
       EntityCullingOverrides.disableCulling();
       (event.getPoseStack()).pushPose();

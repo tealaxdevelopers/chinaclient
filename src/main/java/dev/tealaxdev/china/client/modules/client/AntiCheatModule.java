@@ -130,15 +130,9 @@ public class AntiCheatModule extends PermanentModule {
          return false;
       }
       LocalPlayer player = ClientAccess.mc().player;
-//#if MC_1_21_11
       if (player == null) {
          return false;
       }
-//#else
-      if (player == null) {
-         return false;
-      }
-//#endif
       if (player.isShiftKeyDown()) {
          return false;
       }
@@ -296,25 +290,13 @@ public class AntiCheatModule extends PermanentModule {
          this.sneakResyncTicks--;
          if (this.sneakResyncTicks == 0) {
             PlayerStateTracker playerStateSnapshot = ClientContext.playerStateTracker;
-//#if MC_1_21_11
             if (playerStateSnapshot != null) {
                playerStateSnapshot.setSneaking(true);
             }
-//#else
-            if (playerStateSnapshot != null) {
-               playerStateSnapshot.setSneaking(true);
-            }
-//#endif
             playerStateSnapshot = ClientContext.playerStateTracker;
-//#if MC_1_21_11
             if (playerStateSnapshot != null) {
                playerStateSnapshot.setSneaking(false);
             }
-//#else
-            if (playerStateSnapshot != null) {
-               playerStateSnapshot.setSneaking(false);
-            }
-//#endif
          }
       }
 

@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.client.modules.misc;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ClientPacketListenerHandleOpenSignEditorEvent;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.ScreenChangeEvent;

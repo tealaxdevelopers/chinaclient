@@ -651,11 +651,7 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       long latencyForComparison = latencyMillis;
       if (timeSinceAnyPacket > latencyForComparison * 2L) return true;
 
-//#if MC_1_21_11
       return !ClientContext.serverStateManager.hasStablePacketFlowFor(500L);
-//#else
-      return !ClientContext.serverStateManager.hasStablePacketFlowFor(500L);
-//#endif
    }
    boolean isFallDistanceSafe() {
       if (!this.lethalSetting.getValue()) return true;

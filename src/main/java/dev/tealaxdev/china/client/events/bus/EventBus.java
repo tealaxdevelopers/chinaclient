@@ -165,6 +165,9 @@ public class EventBus implements EventDispatcher {
     * are rethrown instead of being hidden. Repeated identical failures are
     * throttled in the log, but always remain visible at DEBUG level.
     */
+   // ThreadDeath is deprecated for removal, but it must still be rethrown
+   // instead of being logged and swallowed like an ordinary listener failure.
+   @SuppressWarnings("removal")
    private void dispatch(EventListener listener, Object event) {
       try {
          // shouldInvoke shares the isolation: a filter that throws must not

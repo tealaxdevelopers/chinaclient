@@ -47,10 +47,6 @@ import net.minecraft.client.multiplayer.PlayerInfo;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
-//#if MC_26_2
-//#else
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-//#endif
 //#if MC_1_21_8
 //#else
 import net.minecraft.core.ClientAsset.Texture;

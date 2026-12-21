@@ -9,7 +9,6 @@ import dev.tealaxdev.china.client.modules.Keybind;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 import java.util.function.Function;
 
 public class KeybindComponent extends AbstractComponent {

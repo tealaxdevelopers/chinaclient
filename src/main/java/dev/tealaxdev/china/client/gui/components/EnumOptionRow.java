@@ -4,7 +4,6 @@ import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 
 public class EnumOptionRow<E extends Enum<E> & NamedEntry> extends AbstractComponent {
    final EnumSettingComponent<E> enumComponent;

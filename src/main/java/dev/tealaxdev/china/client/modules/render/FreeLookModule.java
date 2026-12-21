@@ -90,15 +90,9 @@ public class FreeLookModule extends Module {
       }
 //#endif
       LocalPlayer yawPlayer = ClientAccess.mc().player;
-//#if MC_1_21_11
       if (yawPlayer == null) {
          return;
       }
-//#else
-      if (yawPlayer == null) {
-         return;
-      }
-//#endif
       Vector2f yawRotation = this.cameraRotation;
       float yaw = yawRotation.x();
       yawPlayer.setYRot(yaw);

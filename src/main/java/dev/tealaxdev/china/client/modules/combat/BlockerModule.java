@@ -38,7 +38,6 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 public class BlockerModule extends PlacementModule {
    private static SpeedMineModule speedMineModule;
@@ -71,11 +70,7 @@ public class BlockerModule extends PlacementModule {
    }
 
    private boolean shouldProtectBelow() {
-//#if MC_1_21_11
       if (!this.fishSetting.getValue() || ClientAccess.mc().player == null) {
-//#else
-      if (!this.fishSetting.getValue() || ClientAccess.mc().player == null) {
-//#endif
          return false;
       }
 
@@ -183,16 +178,9 @@ public class BlockerModule extends PlacementModule {
 
    @Override
    public List<BlockPos> getPlacementPositions() {
-//#if MC_1_21_11
       if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
          return Collections.emptyList();
       }
-//#else
-      if (this.isWorldUnavailable() || ClientAccess.mc().player == null) {
-         return Collections.emptyList();
-      }
-
-//#endif
       BlockPos playerBlockPosition = PlayerStateUtils.getLocalRoundedBlockPosition();
       ArrayList<BlockPos> triggeredTargets = new ArrayList<>();
 

@@ -27,7 +27,6 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
-import java.util.Map.Entry;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.client.player.LocalPlayer;
@@ -39,7 +38,6 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.ItemLike;
 
 public class InventoryModule extends HudWidgetModule {
    private final Setting<ListFilterMode> selectionSetting;

@@ -7,7 +7,6 @@ import dev.tealaxdev.china.client.settings.RegistrySetSetting;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.util.Set;
 import java.util.function.Predicate;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;

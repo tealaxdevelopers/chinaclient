@@ -11,7 +11,6 @@ import dev.tealaxdev.china.client.gui.ScissorStack;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Locale;
-import java.util.Set;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;

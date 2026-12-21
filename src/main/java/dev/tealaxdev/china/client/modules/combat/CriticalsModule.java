@@ -3,7 +3,6 @@ package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;

@@ -16,7 +16,6 @@ import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.settings.SettingLabelCondition;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
-import dev.tealaxdev.china.client.modules.render.FreeLookModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;

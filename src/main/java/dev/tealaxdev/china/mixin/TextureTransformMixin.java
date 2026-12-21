@@ -40,12 +40,9 @@ public class TextureTransformMixin {
 
 import dev.tealaxdev.china.client.modules.render.ChamsModule;
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.GlintTextureTransformEvent;
-import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import net.minecraft.client.renderer.rendertype.TextureTransform;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;

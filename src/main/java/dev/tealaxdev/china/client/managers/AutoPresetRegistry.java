@@ -14,7 +14,6 @@ import dev.tealaxdev.china.client.settings.options.PresetCategory;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import java.nio.file.Path;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;

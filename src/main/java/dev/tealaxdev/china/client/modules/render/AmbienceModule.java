@@ -70,21 +70,12 @@ public class AmbienceModule extends Module {
    public void onEnable() {
       instance = this;
       Options options = ClientAccess.mc().options;
-//#if MC_1_21_11
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
          if (gammaOption != null) {
             this.savedGamma = captureSafeGamma(gammaOption);
          }
       }
-//#else
-      if (options != null) {
-         OptionInstance<Double> gammaOption = options.gamma();
-         if (gammaOption != null) {
-            this.savedGamma = captureSafeGamma(gammaOption);
-         }
-      }
-//#endif
       if (ClientAccess.mc().level != null) {
          this.serverTimeSnapshot = new ServerTimeSnapshot(
 //#if MC_1_21_11
@@ -141,7 +132,6 @@ public class AmbienceModule extends Module {
       }
 
       Options options = ClientAccess.mc().options;
-//#if MC_1_21_11
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
          if (gammaOption != null) {
@@ -149,15 +139,6 @@ public class AmbienceModule extends Module {
             GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
          }
       }
-//#else
-      if (options != null) {
-         OptionInstance<Double> gammaOption = options.gamma();
-         if (gammaOption != null) {
-            double gammaToRestore = this.savedGamma;
-            GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
-         }
-      }
-//#endif
    }
 
    /**
@@ -271,12 +252,8 @@ public class AmbienceModule extends Module {
          return;
       }
       Setting<Boolean> worldTimeOption = this.worldTimeSetting;
-//#if MC_1_21_11
       if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.mc().level != null) {
 
-//#else
-      if (worldTimeOption != null && worldTimeOption.getValue() && ClientAccess.mc().level != null) {
-//#endif
          long worldTime = this.getWorldTime();
          DimensionTypeAccessor dimensionType = (DimensionTypeAccessor)(Object)ClientAccess.mc().level.dimensionType();
 //#if MC_1_21_11
@@ -344,27 +321,14 @@ public class AmbienceModule extends Module {
    @EventHandler(priority = 10)
    public void onBeforeDepthClear(WorldRenderEvent.BeforeDepthClear event) {
       Setting<Boolean> depthOption = this.fieldDepthSetting;
-//#if MC_1_21_11
       if (depthOption != null && depthOption.getValue()) {
-//#else
-      if (depthOption != null && depthOption.getValue()) {
-//#endif
          this.depthRenderTarget = ClientAccess.mc().getMainRenderTarget();
-//#if MC_1_21_11
          if (event != null && event.getPoseStack() != null) {
             RenderUtils renderUtils = RenderUtils.INSTANCE;
             renderUtils.fillRect(
                event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
             );
          }
-//#else
-         if (event != null && event.getPoseStack() != null) {
-            RenderUtils renderUtils = RenderUtils.INSTANCE;
-            renderUtils.fillRect(
-               event.getPoseStack(), 0.0F, 0.0F, 0.0F, 0.0F, -1
-            );
-         }
-//#endif
          ShaderRegistry registry = ClientContext.shaderRegistry;
 //#if MC_1_21_11
          if (registry == null) {

@@ -139,13 +139,8 @@ public class GuiMixin {
       GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
 //#endif
    ) {
-//#if MC_1_21_11
       if (cnclient$GuiMixin$getHudModule().isToggled()
          && cnclient$GuiMixin$getHudModule().iconsSetting
-//#else
-      if (cnclient$GuiMixin$getHudModule().isToggled()
-         && cnclient$GuiMixin$getHudModule().iconsSetting
-//#endif
                .getValue()
             == HUDModule.EffectIconMode.HIDE) {
          callback.cancel();
@@ -163,20 +158,12 @@ public class GuiMixin {
 //#endif
          return;
       }
-//#if MC_1_21_11
       if (cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair()) {
-//#else
-      if (cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair()) {
-//#endif
          callback.cancel();
          return;
       }
       float guiScale = this.minecraft.getWindow().getGuiScale();
-//#if MC_1_21_11
       int pixelScale = Math.max(1, Math.round(guiScale * cnclient$GuiMixin$getCrosshair().scaleSetting.getValue() / 2.0F));
-//#else
-      int pixelScale = Math.max(1, Math.round(guiScale * cnclient$GuiMixin$getCrosshair().scaleSetting.getValue() / 2.0F));
-//#endif
       float scale = pixelScale / guiScale;
       int left = (graphics.guiWidth() - 15) / 2;
       int top = (graphics.guiHeight() - 15) / 2;
@@ -208,11 +195,7 @@ public class GuiMixin {
    @ModifyExpressionValue(method = "extractCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/CameraType;isFirstPerson()Z"))
 //#endif
    private boolean showVanillaCrosshairInThirdPerson(boolean firstPerson) {
-//#if MC_1_21_11
       return firstPerson || cnclient$GuiMixin$getCrosshair().isToggled() && !cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair() && cnclient$GuiMixin$getCrosshair().thirdPersonSetting.getValue();
-//#else
-      return firstPerson || cnclient$GuiMixin$getCrosshair().isToggled() && !cnclient$GuiMixin$getCrosshair().shouldHideVanillaCrosshair() && cnclient$GuiMixin$getCrosshair().thirdPersonSetting.getValue();
-//#endif
    }
 
 //#if MC_1_21_11
@@ -221,11 +204,7 @@ public class GuiMixin {
    @ModifyExpressionValue(method = "extractCrosshair", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/OptionInstance;get()Ljava/lang/Object;"))
 //#endif
    public Object suppressCrosshairAttackIndicator(Object originalStatus) {
-//#if MC_1_21_11
       return cnclient$GuiMixin$getNoHitDelayModule().isToggled() ? AttackIndicatorStatus.OFF : originalStatus;
-//#else
-      return cnclient$GuiMixin$getNoHitDelayModule().isToggled() ? AttackIndicatorStatus.OFF : originalStatus;
-//#endif
    }
 
 //#if MC_1_21_11
@@ -240,11 +219,7 @@ public class GuiMixin {
       GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
 //#endif
    ) {
-//#if MC_1_21_11
       if (cnclient$GuiMixin$getNoRenderModule().isToggled() && cnclient$GuiMixin$getNoRenderModule().scoreBoardSetting.getValue()) {
-//#else
-      if (cnclient$GuiMixin$getNoRenderModule().isToggled() && cnclient$GuiMixin$getNoRenderModule().scoreBoardSetting.getValue()) {
-//#endif
          callback.cancel();
          return;
       }
@@ -252,11 +227,7 @@ public class GuiMixin {
       graphics.pose()
          .translate(
             -Math.max(
-//#if MC_1_21_11
                cnclient$GuiMixin$getHudModule().getSafeX()
-//#else
-               cnclient$GuiMixin$getHudModule().getSafeX()
-//#endif
                   - 1,
                0
             ),
@@ -307,13 +278,8 @@ public class GuiMixin {
       GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
 //#endif
    ) {
-//#if MC_1_21_11
       if (cnclient$GuiMixin$getNoRenderModule().isToggled()
          && cnclient$GuiMixin$getNoRenderModule().actionBarSetting.getValue()) {
-//#else
-      if (cnclient$GuiMixin$getNoRenderModule().isToggled()
-         && cnclient$GuiMixin$getNoRenderModule().actionBarSetting.getValue()) {
-//#endif
          callback.cancel();
       }
    }
@@ -334,22 +300,13 @@ public class GuiMixin {
       GuiGraphicsExtractor graphics, DeltaTracker deltaTracker, CallbackInfo callback
 //#endif
    ) {
-//#if MC_1_21_11
       if (cnclient$GuiMixin$getExtraTabModule().isToggled()
          && cnclient$GuiMixin$getExtraTabModule().smoothSetting.getValue()) {
-//#else
-      if (cnclient$GuiMixin$getExtraTabModule().isToggled()
-         && cnclient$GuiMixin$getExtraTabModule().smoothSetting.getValue()) {
-//#endif
          callback.cancel();
          Scoreboard scoreboard = this.minecraft.level.getScoreboard();
          Objective objective = scoreboard.getDisplayObjective(DisplaySlot.LIST);
          Matrix3x2fStack poses = graphics.pose();
-//#if MC_1_21_11
          float openProgress = cnclient$GuiMixin$getExtraTabModule().getOpenProgress();
-//#else
-         float openProgress = cnclient$GuiMixin$getExtraTabModule().getOpenProgress();
-//#endif
          if (openProgress != 0.0F) {
             poses.pushMatrix();
             poses.translate(0.0F, (1.0F - openProgress) * -graphics.guiHeight());

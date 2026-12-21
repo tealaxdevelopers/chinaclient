@@ -2,15 +2,11 @@
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.blaze3d.platform.Transparency;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.RenderUtils;
-import dev.tealaxdev.china.client.managers.ModuleRegistry;
-import dev.tealaxdev.china.client.modules.render.NoRenderModule;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
-import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.geometry.BakedQuad;
 import net.minecraft.client.resources.model.sprite.Material;
 import net.minecraft.resources.Identifier;

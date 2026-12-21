@@ -1,9 +1,6 @@
 package dev.tealaxdev.china.mixin;
 
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
-import dev.tealaxdev.china.client.managers.ModuleRegistry;
-import dev.tealaxdev.china.client.modules.exploit.ReachModule;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -17,7 +14,6 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;

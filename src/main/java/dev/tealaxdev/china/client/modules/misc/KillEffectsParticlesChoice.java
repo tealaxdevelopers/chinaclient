@@ -4,7 +4,6 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Predicate;
 import net.minecraft.client.particle.Particle;

@@ -80,27 +80,6 @@ import dev.tealaxdev.china.client.modules.render.ShaderModule;
 import dev.tealaxdev.china.client.modules.render.SkeletonModule;
 import dev.tealaxdev.china.client.modules.render.TracersModule;
 import dev.tealaxdev.china.client.settings.ColorSetting;
-import dev.tealaxdev.china.mixin.BlockMixin;
-import dev.tealaxdev.china.mixin.BundleContentsMixin;
-import dev.tealaxdev.china.mixin.EntityMixin;
-import dev.tealaxdev.china.mixin.HoneyBlockMixin;
-import dev.tealaxdev.china.mixin.LevelMixin;
-import dev.tealaxdev.china.mixin.LiquidBlockMixin;
-import dev.tealaxdev.china.mixin.LivingEntityMixin;
-//#if MC_1_21_11
-import dev.tealaxdev.china.mixin.MaterialMixin;
-//#else
-import dev.tealaxdev.china.mixin.MaterialInfoMixin;
-//#endif
-import dev.tealaxdev.china.mixin.MinecraftMixin;
-import dev.tealaxdev.china.mixin.MobMixin;
-import dev.tealaxdev.china.mixin.PlayerMixin;
-import dev.tealaxdev.china.mixin.RenderTypeColorMixin;
-import dev.tealaxdev.china.mixin.SlimeBlockMixin;
-import dev.tealaxdev.china.mixin.SweetBerryBushBlockMixin;
-import dev.tealaxdev.china.mixin.TextureTransformMixin;
-import dev.tealaxdev.china.mixin.TridentItemMixin;
-import dev.tealaxdev.china.mixin.WebBlockMixin;
 import java.util.Objects;
 
 public final class ModuleDependencies {

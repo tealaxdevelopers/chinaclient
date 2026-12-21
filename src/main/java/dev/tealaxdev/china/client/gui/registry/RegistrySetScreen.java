@@ -10,7 +10,6 @@ import dev.tealaxdev.china.client.gui.components.StringSettingComponent;
 import dev.tealaxdev.china.client.settings.RegistrySetSetting;
 import dev.tealaxdev.china.client.settings.StringSetting;
 
-import java.util.Set;
 import net.minecraft.client.gui.screens.Screen;
 //#if MC_1_21_8
 //#else

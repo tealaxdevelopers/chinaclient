@@ -17,7 +17,6 @@ import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
-import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.StringSetSetting;
 
 import java.util.Locale;

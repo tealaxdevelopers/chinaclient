@@ -1,12 +1,8 @@
 package dev.tealaxdev.china.mixin;
 
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
-import dev.tealaxdev.china.client.ClientContext;
-import dev.tealaxdev.china.client.managers.ModuleRegistry;
-import dev.tealaxdev.china.client.modules.exploit.TridentModule;
 import net.minecraft.world.item.TridentItem;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyArgs;
 import org.spongepowered.asm.mixin.injection.invoke.arg.Args;

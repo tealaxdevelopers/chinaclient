@@ -5,7 +5,6 @@ import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.combat.AutoMineModule;
 import dev.tealaxdev.china.client.modules.combat.AutoMineTargetSelector;

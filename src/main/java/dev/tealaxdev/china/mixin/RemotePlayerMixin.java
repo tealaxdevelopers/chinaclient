@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.authlib.GameProfile;
-import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.utils.combat.RemotePlayerDamageAccess;
 import net.minecraft.client.player.RemotePlayer;
 import net.minecraft.server.level.ServerLevel;

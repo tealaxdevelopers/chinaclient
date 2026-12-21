@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.ClientContext;
 
 import java.util.Comparator;
 import java.util.function.Predicate;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.projectile.ShulkerBullet;
 import net.minecraft.world.entity.projectile.hurtingprojectile.Fireball;
 import net.minecraft.world.entity.projectile.hurtingprojectile.windcharge.WindCharge;
 import net.minecraft.world.entity.vehicle.VehicleEntity;
+import net.minecraft.world.item.Items;
 
 public final class TargetSelector implements ClientAccess {
    private boolean playersEnabled;
@@ -233,6 +235,35 @@ public final class TargetSelector implements ClientAccess {
    public TargetSelector filter(Predicate<Entity> predicate) {
       this.predicate = predicate;
       return this;
+   }
+
+   /**
+    * Nearest enemy player holding up a shield within range. Shared by the
+    * shield-breaking modules so both apply the same eligibility rules.
+    *
+    * @param player local player used for the distance check
+    * @param range maximum distance in blocks
+    * @return the closest shield-using player, or null when none is in range
+    */
+   public static Player findNearestShieldUser(LocalPlayer player, double range) {
+      Player closest = null;
+      double closestDistance = range;
+      for (Player candidate : ClientAccess.mc().level.players()) {
+         if (candidate == player
+            || !candidate.isAlive()
+            || ClientContext.socialRegistry.isFriendPlayer(candidate)) {
+            continue;
+         }
+         if (!candidate.isUsingItem() || !candidate.getUseItem().is(Items.SHIELD)) {
+            continue;
+         }
+         double distance = player.distanceTo(candidate);
+         if (distance <= closestDistance) {
+            closestDistance = distance;
+            closest = candidate;
+         }
+      }
+      return closest;
    }
 
 }

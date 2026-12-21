@@ -651,7 +651,6 @@ import dev.tealaxdev.china.client.modules.render.SkyboxModule;
 import dev.tealaxdev.china.client.modules.render.ViewClipModule;
 import it.unimi.dsi.fastutil.Stack;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
-import java.awt.Color;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Camera;
 import net.minecraft.client.DeltaTracker;

@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.MinecraftTickEvent;
 import dev.tealaxdev.china.client.modules.Module;
@@ -11,12 +10,12 @@ import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
+import dev.tealaxdev.china.client.utils.combat.TargetSelector;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Items;
 
 public class ShieldDrainModule extends Module {
    private final Setting<ModeChoice> modeSetting;
@@ -48,7 +47,7 @@ public class ShieldDrainModule extends Module {
          return;
       }
 
-      Player target = this.findTarget(player);
+      Player target = TargetSelector.findNearestShieldUser(player, this.rangeSetting.getValue());
       if (target == null) {
          return;
       }
@@ -64,27 +63,6 @@ public class ShieldDrainModule extends Module {
       }
 
       this.attackTimer.reset();
-   }
-
-   private Player findTarget(LocalPlayer player) {
-      Player closest = null;
-      double closestDistance = this.rangeSetting.getValue();
-      for (Player candidate : ClientAccess.mc().level.players()) {
-         if (candidate == player
-            || !candidate.isAlive()
-            || ClientContext.socialRegistry.isFriendPlayer(candidate)) {
-            continue;
-         }
-         if (!candidate.isUsingItem() || !candidate.getUseItem().is(Items.SHIELD)) {
-            continue;
-         }
-         double distance = player.distanceTo(candidate);
-         if (distance <= closestDistance) {
-            closestDistance = distance;
-            closest = candidate;
-         }
-      }
-      return closest;
    }
 
    private enum ModeChoice implements NamedEntry {

@@ -1,8 +1,6 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.gui.panels.Panel;
-import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.gui.components.AbstractComponent;
@@ -11,7 +9,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.function.Predicate;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;

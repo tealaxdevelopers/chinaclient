@@ -139,17 +139,9 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
       int containerId, int slotId, int mouseButton, ContainerInput clickType, Player actingPlayer, CallbackInfo callback
 //#endif
    ) {
-//#if MC_1_21_11
       if (cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().isToggled()) {
-//#else
-      if (cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().isToggled()) {
-//#endif
          AbstractContainerMenu menu = actingPlayer.containerMenu;
-//#if MC_1_21_11
          if (cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().fastArmorSetting.getValue()
-//#else
-         if (cnclient$MultiPlayerGameModeInteractionMixin$getInventoryTweaksModule().fastArmorSetting.getValue()
-//#endif
             && mouseButton == 1
 //#if MC_1_21_11
             && clickType == ClickType.QUICK_MOVE) {
@@ -266,24 +258,12 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
             .getItemInHand(
                NoInteractModule.selectUsableHand()
             );
-//#if MC_1_21_11
          if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldBlockInteraction(
-//#else
-         if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldBlockInteraction(
-//#endif
             heldStack, hit.getBlockPos()
          )) {
-//#if MC_1_21_11
             if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().modeSetting.getValue()
-//#else
-            if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().modeSetting.getValue()
-//#endif
                == NoInteractModule.ModeChoice.SHIFT) {
-//#if MC_1_21_11
                cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking = ClientContext.serverStateManager == null || !ClientContext.serverStateManager.isServerSneaking();
-//#else
-               cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking = ClientContext.serverStateManager == null || !ClientContext.serverStateManager.isServerSneaking();
-//#endif
                if (ClientContext.playerStateTracker != null) {
                   ClientContext.playerStateTracker
                      .setSneaking(true);
@@ -332,22 +312,14 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
    private void restoreSneakingAfterUseItemOn(
       LocalPlayer actingPlayer, InteractionHand hand, BlockHitResult hit, CallbackInfoReturnable<InteractionResult> callback
    ) {
-//#if MC_1_21_11
       if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking
-//#else
-      if (cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking
-//#endif
          )
        {
          if (ClientContext.playerStateTracker != null) {
             ClientContext.playerStateTracker
                .setSneaking(false);
          }
-//#if MC_1_21_11
          cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking = false;
-//#else
-         cnclient$MultiPlayerGameModeInteractionMixin$getNoInteractModule().shouldStopSneaking = false;
-//#endif
       }
    }
 
@@ -380,11 +352,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
    private void protectFriendsFromAttack(
       Player actingPlayer, Entity attackedEntity, CallbackInfo callback
    ) {
-//#if MC_1_21_11
       if (cnclient$MultiPlayerGameModeInteractionMixin$getAutoClickerModule().shouldProtectFriend(
-//#else
-      if (cnclient$MultiPlayerGameModeInteractionMixin$getAutoClickerModule().shouldProtectFriend(
-//#endif
             attackedEntity)
          && actingPlayer == ClientAccess.mc().player) {
          callback.cancel();
@@ -393,22 +361,14 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
 
    @WrapWithCondition(method = "stopDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;send(Lnet/minecraft/network/protocol/Packet;)V"))
    private boolean allowStopDestroyBlockPacket(ClientPacketListener connection, Packet packet) {
-//#if MC_1_21_11
       return !cnclient$MultiPlayerGameModeInteractionMixin$getSpeedmine().isToggled();
-//#else
-      return !cnclient$MultiPlayerGameModeInteractionMixin$getSpeedmine().isToggled();
-//#endif
    }
 
    @Inject(method = "continueDestroyBlock", at = @At("HEAD"))
    private void clearDestroyDelayForSpeedMine(
       BlockPos blockPos, Direction face, CallbackInfoReturnable<Boolean> callback
    ) {
-//#if MC_1_21_11
       if (cnclient$MultiPlayerGameModeInteractionMixin$getSpeedmine().isToggled()) {
-//#else
-      if (cnclient$MultiPlayerGameModeInteractionMixin$getSpeedmine().isToggled()) {
-//#endif
          this.destroyDelay = 0;
       }
    }
@@ -447,13 +407,8 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
       require = 0
    )
    private float modifyContinueDestroyBlockDamageThreshold(float originalThreshold) {
-//#if MC_1_21_11
       return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()
          ? cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue()
-//#else
-      return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()
-         ? cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue()
-//#endif
          : originalThreshold;
    }
 
@@ -463,13 +418,8 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
    @ModifyExpressionValue(method = "lambda$startDestroyBlock$1(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Direction;I)Lnet/minecraft/network/protocol/Packet;", at = @At(value = "CONSTANT", args = "floatValue=1.0"), require = 0)
 //#endif
    private float modifyPredictedBlockDamageThreshold(float originalThreshold) {
-//#if MC_1_21_11
       return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()
          ? cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue()
-//#else
-      return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()
-         ? cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue()
-//#endif
          : originalThreshold;
    }
 
@@ -485,13 +435,8 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
    private void finishBlockAfterStartPrediction(
       BlockPos blockPos, Direction face, CallbackInfoReturnable<Boolean> callback, @Local BlockState blockState
    ) {
-//#if MC_1_21_11
       float damageThreshold = cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue();
       if (cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()) {
-//#else
-      float damageThreshold = cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().blockDamageSetting.getValue();
-      if (cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isBlockDamageOverrideActive()) {
-//#endif
          if (blockState.getDestroyProgress(
                   ClientAccess.mc().player,
                   ClientAccess.mc().player.level(),
@@ -503,11 +448,7 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
                ClientAccess.mc().level,
                sequence -> new ServerboundPlayerActionPacket(Action.STOP_DESTROY_BLOCK, blockPos, face, sequence)
             );
-//#if MC_1_21_11
             if (cnclient$MultiPlayerGameModeInteractionMixin$getAntiCheatModule().is2b2tEnabled()) {
-//#else
-            if (cnclient$MultiPlayerGameModeInteractionMixin$getAntiCheatModule().is2b2tEnabled()) {
-//#endif
                this.startPrediction(
                   ClientAccess.mc().level,
                   sequence -> new ServerboundPlayerActionPacket(Action.ABORT_DESTROY_BLOCK, blockPos, face, sequence)
@@ -519,13 +460,8 @@ public abstract class MultiPlayerGameModeInteractionMixin implements BlockBreaki
 
    @ModifyExpressionValue(method = "continueDestroyBlock", at = @At(value = "FIELD", target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;destroyDelay:I", ordinal = 0))
    private int modifyDestroyDelayForAutoTool(int originalDelay) {
-//#if MC_1_21_11
       return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isToggled()
             && cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().noBreakDelaySetting.getValue()
-//#else
-      return cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().isToggled()
-            && cnclient$MultiPlayerGameModeInteractionMixin$getAutoToolModule().noBreakDelaySetting.getValue()
-//#endif
          ? 0
          : originalDelay;
    }

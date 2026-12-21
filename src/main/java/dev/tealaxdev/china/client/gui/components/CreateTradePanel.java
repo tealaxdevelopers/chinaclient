@@ -7,7 +7,6 @@ import dev.tealaxdev.china.client.gui.screens.TradeEditorScreen;
 import dev.tealaxdev.china.client.gui.components.ActionButtonComponent;
 import dev.tealaxdev.china.client.gui.CloseState;
 import dev.tealaxdev.china.client.gui.components.StringSettingComponent;
-import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.StringSetting;
 
 public class CreateTradePanel extends Panel implements ClientAccess {

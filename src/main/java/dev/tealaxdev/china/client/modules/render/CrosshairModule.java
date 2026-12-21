@@ -23,7 +23,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Input;
 import net.minecraft.world.phys.Vec2;
 

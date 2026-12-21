@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.ParticleEngineAddEvent;
 import dev.tealaxdev.china.client.render.ColorUtils;

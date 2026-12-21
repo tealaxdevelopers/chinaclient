@@ -3,11 +3,9 @@ package dev.tealaxdev.china.client.gui.screens;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.gui.components.ButtonComponent;
-import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.utils.collections.NamedIdentifier;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 
 class SoundOptionButton extends ButtonComponent {
    private final SoundSelectionScreen screen;

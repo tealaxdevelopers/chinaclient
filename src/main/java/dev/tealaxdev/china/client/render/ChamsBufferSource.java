@@ -1,6 +1,5 @@
 package dev.tealaxdev.china.client.render;
 
-import dev.tealaxdev.china.client.utils.inventory.NoOpVertexConsumer;
 
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;

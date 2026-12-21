@@ -10,7 +10,6 @@ import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 
 public class BooleanSettingComponent extends SettingComponent<Boolean> {
    private final ClampedInterpolatedFloat enabledAnimation = new ClampedInterpolatedFloat(

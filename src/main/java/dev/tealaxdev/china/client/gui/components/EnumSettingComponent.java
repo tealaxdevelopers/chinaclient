@@ -12,12 +12,10 @@ import dev.tealaxdev.china.client.gui.CloseState;
 import dev.tealaxdev.china.client.gui.components.SettingComponent;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.modules.client.UIModule;
-import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import java.awt.Color;
 import java.util.ArrayList;
 
 public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends SettingComponent<E> {

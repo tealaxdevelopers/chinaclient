@@ -4,7 +4,6 @@ import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.combat.AutoMineMiningTracker;
 import dev.tealaxdev.china.client.modules.combat.AutoMineModule;

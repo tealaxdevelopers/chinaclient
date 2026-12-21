@@ -15,7 +15,6 @@ import dev.tealaxdev.china.client.gui.components.NumericSettingComponent;
 import dev.tealaxdev.china.client.utils.inventory.TradeEnchantmentEntry;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.NumberSetting;
-import dev.tealaxdev.china.client.settings.Setting;
 
 import com.google.common.base.Predicates;
 import java.util.ArrayList;

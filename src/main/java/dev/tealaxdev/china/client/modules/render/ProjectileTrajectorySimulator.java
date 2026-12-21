@@ -1,7 +1,6 @@
 package dev.tealaxdev.china.client.modules.render;
 
 import dev.tealaxdev.china.client.ClientAccess;
-import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.utils.math.MathConstants;
 import dev.tealaxdev.china.client.utils.inventory.EnchantmentUtils;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;

@@ -8,7 +8,6 @@ import dev.tealaxdev.china.client.modules.exploit.XCarryModule;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 
 import java.util.OptionalInt;
-import java.util.Set;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.inventory.AbstractContainerMenu;

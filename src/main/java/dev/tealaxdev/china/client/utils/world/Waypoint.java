@@ -2,6 +2,7 @@ package dev.tealaxdev.china.client.utils.world;
 
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 
+import dev.tealaxdev.china.client.commands.Command;
 import dev.tealaxdev.china.client.managers.CommandRegistry;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.utils.math.MathUtils;
@@ -141,7 +142,7 @@ public class Waypoint implements NamedEntry {
       Object[] commandArguments = new Object[2];
 
       commandArguments[0] = CommandRegistry.getPrefix();
-      commandArguments[1] = quoteArgument(this.getName());
+      commandArguments[1] = Command.quoteArgument(this.getName());
       Object[] commandFormatArguments = commandArguments;
       String commandFormat = "%swaypoints toggle %s";
       String toggleCommand = commandFormat.formatted(commandFormatArguments);
@@ -172,29 +173,6 @@ public class Waypoint implements NamedEntry {
       }
       String waypointServer = this.getServer();
       return waypointServer != null && requestedServer != null && waypointServer.equalsIgnoreCase(requestedServer);
-   }
-
-   /**
-    * Wraps a value in quotes when it needs it to survive as a single Brigadier
-    * token in the click command, escaping backslashes and the chosen quote.
-    * Mirrors {@code dev.tealaxdev.china.client.commands.Command#quoteArgument}.
-    */
-   private static String quoteArgument(String value) {
-      if (value == null || value.isEmpty()) {
-         return "";
-      }
-      char quote = value.indexOf('"') >= 0 && value.indexOf('\'') < 0 ? '\'' : '"';
-      if (value.chars().noneMatch(Character::isWhitespace)
-         && value.indexOf('"') < 0
-         && value.indexOf('\'') < 0
-         && value.indexOf('\\') < 0) {
-         return value;
-      }
-      // Brigadier's StringReader treats backslashes as escapes (inside and
-      // outside quotes) and starts a quoted segment on any quote character, so
-      // the backslash and the chosen quote must be escaped to round-trip.
-      String escaped = value.replace("\\", "\\\\").replace(String.valueOf(quote), "\\" + quote);
-      return quote + escaped + quote;
    }
 
 }
