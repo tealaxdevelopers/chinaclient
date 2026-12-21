@@ -404,11 +404,24 @@ public class AutoCrystalModule extends Module {
          return null;
       }
       final MutableBlockPos scanPosition = new MutableBlockPos();
+      // Settings are read exactly once per scan: a config change mid-scan
+      // could otherwise make different stages of the same calculation
+      // disagree (and Setting.value has no cross-thread guarantee).
+      final float settingsBreakRange = this.breakRangeSetting.getValue();
+      final boolean settingsRequireUpperAir = this.requireUpperAirSetting.getValue();
+      final boolean settingsLowerHitbox = this.lowerHitBoxSetting.getValue();
+      final boolean settingsForceSuicide = this.forceSuicideSetting.getValue();
+      final boolean settingsBasePlace = this.basePlaceSetting.getValue();
+      final boolean settingsServerBlockPos = this.serverBlockPosSetting.getValue();
+      final float settingsPlaceRange = this.placeRangeSetting.getValue();
+      final Float settingsWallRange = this.placeWallRangeSetting.getValue();
+      final boolean settingsMultiPoint = this.multipointSetting.getValue();
+      final boolean settingsStrictDirection = this.strictDirectionSetting.getValue();
       float selectedCrystalRange;
       if (snapshot.miningIgnore()) {
          selectedCrystalRange = 999.0F;
       } else {
-         selectedCrystalRange = this.breakRangeSetting.getValue();
+         selectedCrystalRange = settingsBreakRange;
       }
 
       boolean ignoreMiningBlock = snapshot.youngItemsIgnore();
@@ -418,22 +431,22 @@ public class AutoCrystalModule extends Module {
       CrystalPlacementResult bestPlacement = null;
       CrystalPlacementValidator configuredValidator = new CrystalPlacementValidator()
          .withSnapshot(snapshot)
-         .requireUpperAir(this.requireUpperAirSetting.getValue())
+         .requireUpperAir(settingsRequireUpperAir)
 //#if MC_1_21_11
-         .lowerHitbox(this.lowerHitBoxSetting.getValue())
+         .lowerHitbox(settingsLowerHitbox)
 //#else
-         .lowerHitbox(this.lowerHitBoxSetting.getValue() || snapshot.crystalPvpCC())
+         .lowerHitbox(settingsLowerHitbox || snapshot.crystalPvpCC())
 //#endif
          .expandMovingPlayers(!snapshot.movementSyncEnabled() && !snapshot.miningIgnore())
-         .ignoreSelf(this.forceSuicideSetting.getValue())
-         .ignoreBaseBlock(this.basePlaceSetting.getValue() && snapshot.retryBasePlacement())
+         .ignoreSelf(settingsForceSuicide)
+         .ignoreBaseBlock(settingsBasePlace && snapshot.retryBasePlacement())
 //#if MC_1_21_11
          .ignoreYoungItems(ignoreMiningBlock);
 //#else
          .ignoreYoungItems(ignoreMiningBlock)
-         .ignorePlayers(this.serverBlockPosSetting.getValue() && !snapshot.crystalPvpCC())
+         .ignorePlayers(settingsServerBlockPos && !snapshot.crystalPvpCC())
          .exactServerHitbox(snapshot.crystalPvpCC())
-         .useServerBlocks(this.serverBlockPosSetting.getValue());
+         .useServerBlocks(settingsServerBlockPos);
 //#endif
 
       CrystalPlacementValidator placementValidator = configuredValidator
@@ -448,7 +461,7 @@ public class AutoCrystalModule extends Module {
 //#if MC_1_21_11
             boolean currentHasBase = snapshot.hasCrystalBase(checkBaseSnapshot, false);
 //#else
-            boolean currentHasBase = snapshot.hasCrystalBase(checkBaseSnapshot, this.serverBlockPosSetting.getValue());
+            boolean currentHasBase = snapshot.hasCrystalBase(checkBaseSnapshot, settingsServerBlockPos);
 //#endif
             currentTargetDamage = CrystalTargetDamage.calculateForBase(this, snapshot, damageBaseSnapshot, currentHasBase);
          }
@@ -456,7 +469,7 @@ public class AutoCrystalModule extends Module {
 
       // Read the range once: the scan is cubic, so re-reading the setting for
       // every loop bound was thousands of redundant calls per calculation.
-      float scanRange = this.placeRangeSetting.getValue();
+      float scanRange = settingsPlaceRange;
       // A block whose center is up to range away can sit at +ceil(range) from
       // the eye when the eye is near the far edge of its own block, so the
       // positive boundary has to be scanned too. The old exclusive upper bound
@@ -478,7 +491,7 @@ public class AutoCrystalModule extends Module {
 //#if MC_1_21_11
                boolean hasCrystalBase = snapshot.hasCrystalBase(scanPosition, false);
 //#else
-               boolean hasCrystalBase = snapshot.hasCrystalBase(scanPosition, this.serverBlockPosSetting.getValue());
+               boolean hasCrystalBase = snapshot.hasCrystalBase(scanPosition, settingsServerBlockPos);
 //#endif
                if (bestPlacement != null) {
                   if (bestPlacement.kind()
@@ -502,10 +515,8 @@ public class AutoCrystalModule extends Module {
                }
                boolean visible = true;
 
-               Object wallRangeValue = this.placeWallRangeSetting.getValue();
-               Setting<Float> visibleRangeProbeSetting = this.placeRangeSetting;
-               if (!Objects.equals(wallRangeValue, visibleRangeProbeSetting.getValue())) {
-                  BlockSampleMode samplingMode = this.multipointSetting.getValue() ? BlockSampleMode.X8 : BlockSampleMode.FAST;
+               if (!Objects.equals(settingsWallRange, settingsPlaceRange)) {
+                  BlockSampleMode samplingMode = settingsMultiPoint ? BlockSampleMode.X8 : BlockSampleMode.FAST;
 
                   List visibilitySamples = samplingMode.sampleBlock(scanPosition);
                   var visibilityEye = scanEye;
@@ -513,13 +524,12 @@ public class AutoCrystalModule extends Module {
                }
 
                if (!visible) {
-                  Float wallRangeLimit = this.placeWallRangeSetting.getValue();
-                  if (distance > wallRangeLimit.floatValue()) {
+                  if (distance > settingsWallRange.floatValue()) {
                      continue;
                   }
                }
 
-               if (this.strictDirectionSetting.getValue()) {
+               if (settingsStrictDirection) {
                   MutableBlockPos wallRangePosition = scanPosition;
                   if (snapshot.getStrictDirections(wallRangePosition).isEmpty()) {
                      continue;

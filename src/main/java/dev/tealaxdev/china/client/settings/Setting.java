@@ -22,7 +22,10 @@ public abstract class Setting<T> extends NamedFeature implements ValueProvider<T
    private String configName;
    private String boundaryLabel;
    protected Runnable changeCallback;
-   private T value;
+   // Written by the client thread, also read from worker threads that snapshot
+   // it; volatile gives the read visibility even though callers must still
+   // read a whole configuration consistently (see the combat modules).
+   private volatile T value;
    private T stagedValue;
    private T minimumValue;
    private T maximumValue;

@@ -40,6 +40,7 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
@@ -53,6 +54,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -126,7 +129,8 @@ public class AnchorAuraModule extends Module {
    private final Setting<Boolean> miningSetting;
    private final Setting<Boolean> eatingSetting;
    private final Setting<Float> healthSetting;
-   private CompletableFuture<AnchorPlacementResult> calculationFuture;
+   private volatile CompletableFuture<AnchorPlacementResult> calculationFuture;
+   private final AtomicInteger calculationGeneration = new AtomicInteger();
    private final ElapsedTimer actionTimer;
    public final AtomicReference placementData;
    public AnchorTargetDamage targetDamage;
@@ -142,7 +146,21 @@ public class AnchorAuraModule extends Module {
       double playerZ,
       AABB selfBounds,
       float selfHealth,
-      List<AnchorTargetDamage.PlayerSample> players
+      List<AnchorTargetDamage.PlayerSample> players,
+      AutoCrystalScanSnapshot.BlockView blocks,
+      double borderMinX,
+      double borderMaxX,
+      double borderMinZ,
+      double borderMaxZ,
+      int minY,
+      int topY,
+      boolean ignoreMiningBlock,
+      BlockPos miningPosition,
+      float range,
+      float wallRange,
+      boolean strictDirection,
+      boolean airPlace,
+      boolean liquidPlace
    ) {
       AnchorTargetDamage.PlayerSample sampleOf(Player player) {
          for (AnchorTargetDamage.PlayerSample sample : this.players) {
@@ -166,6 +184,13 @@ public class AnchorAuraModule extends Module {
 
    private ScanSnapshot createScanSnapshot() {
       LocalPlayer player = ClientAccess.mc().player;
+      ClientLevel level = ClientAccess.mc().level;
+      double extent = Math.ceil(this.rangeSetting.getValue().floatValue()) + 1.0D;
+      AABB scanRegion = player.getBoundingBox().inflate(extent);
+      WorldBorder border = level.getWorldBorder();
+      SpeedMineModule speedMine = getSpeedMine();
+      boolean ignoreMining = this.shouldIgnoreMiningBlock();
+      BlockPos miningPosition = ignoreMining && speedMine != null ? speedMine.getMiningPos() : null;
       return new ScanSnapshot(
          player.getEyePosition(),
          player.getX(),
@@ -173,8 +198,46 @@ public class AnchorAuraModule extends Module {
          player.getZ(),
          player.getBoundingBox(),
          EntityUtils.getPlayerHealthWithAbsorption(),
-         AnchorTargetDamage.snapshotPlayers(this)
+         AnchorTargetDamage.snapshotPlayers(this),
+         AutoCrystalScanSnapshot.BlockView.capture(level, List.of(scanRegion)),
+         border.getMinX(),
+         border.getMaxX(),
+         border.getMinZ(),
+         border.getMaxZ(),
+         level.getMinY(),
+         (int)WorldUtils.getTopY(),
+         ignoreMining,
+         miningPosition,
+         this.rangeSetting.getValue(),
+         this.wallRangeSetting.getValue(),
+         BlockInteractionUtils.isStrictDirectionEnabled(),
+         this.airPlaceSetting.getValue(),
+         this.liquidPlaceSetting.getValue()
       );
+   }
+
+   /**
+    * Snapshot copy of {@link BlockInteractionUtils#isOutsidePlacementBounds}:
+    * the world border, spawnable bounds and level height are captured on the
+    * client thread so the worker never reads the live level.
+    */
+   private static boolean isOutsidePlacementBounds(ScanSnapshot snapshot, BlockPos position) {
+      if (position == null) {
+         return true;
+      }
+      double x = position.getX();
+      double z = position.getZ();
+      if (!(x + 1.0D > snapshot.borderMinX() && x < snapshot.borderMaxX()
+            && z + 1.0D > snapshot.borderMinZ() && z < snapshot.borderMaxZ())) {
+         return true;
+      }
+      if (!Level.isInSpawnableBounds(position)) {
+         return true;
+      }
+      if (position.getY() >= snapshot.topY()) {
+         return true;
+      }
+      return !(position.getY() >= snapshot.minY());
    }
 
    private boolean hasBlockingPlayer(AABB bounds, List<AnchorTargetDamage.PlayerSample> players) {
@@ -221,11 +284,26 @@ public class AnchorAuraModule extends Module {
    @Override
    public void onEnable() {
       this.targetDamage = null;
-      if (this.calculationFuture != null) {
-         try {
-            this.calculationFuture.complete(null);
-         } catch (CancellationException ignored) {
-         }
+      this.cancelCalculation();
+   }
+
+   @Override
+   public void onDisable() {
+      this.cancelCalculation();
+   }
+
+   /**
+    * Invalidates the running scan. The generation bump makes the worker drop
+    * its result even when it cannot be interrupted mid-iteration, and
+    * {@code cancel(true)} interrupts it so the scan loop exits at its next
+    * checkpoint instead of continuing to read the live world.
+    */
+   private void cancelCalculation() {
+      this.calculationGeneration.incrementAndGet();
+      CompletableFuture<AnchorPlacementResult> future = this.calculationFuture;
+      this.calculationFuture = null;
+      if (future != null) {
+         future.cancel(true);
       }
    }
 
@@ -519,6 +597,11 @@ public class AnchorAuraModule extends Module {
       return stateSnapshot.is(anchorBlock);
    }
 
+   /** Worker-safe variant served from the captured block view. */
+   private boolean isAnchorBlock(ScanSnapshot snapshot, BlockPos position) {
+      return snapshot.blocks().getBlockState(position).is(Blocks.RESPAWN_ANCHOR);
+   }
+
    private Direction selectSupportDirection(BlockPos position) {
       List<Direction> directions = BlockInteractionUtils.getStrictDirections(position);
       Direction direction = BlockInteractionUtils.isStrictDirectionEnabled() ? null : Direction.DOWN;
@@ -666,7 +749,7 @@ public class AnchorAuraModule extends Module {
       }
    }
 
-   private AnchorPlacementResult calculatePlacement(ScanSnapshot snapshot) {
+   private AnchorPlacementResult calculatePlacement(ScanSnapshot snapshot, int generation) {
       // Method-local scan position: a completed/cancelled future can leave its
       // worker running, so overlapping scans must not share one MutableBlockPos.
       MutableBlockPos scanPosition = new MutableBlockPos();
@@ -674,10 +757,20 @@ public class AnchorAuraModule extends Module {
       // Symmetric inclusive bounds: the positive boundary is reachable when the
       // eye sits near the far edge of its own block, so an exclusive upper bound
       // skipped valid anchor positions on the +X/+Y/+Z side only.
-      double scanExtent = Math.ceil((this.rangeSetting.getValue()).floatValue());
+      double scanExtent = Math.ceil(snapshot.range());
       for (double offsetX = -scanExtent; offsetX <= scanExtent; offsetX += 1.0D) {
          for (double offsetY = -scanExtent; offsetY <= scanExtent; offsetY += 1.0D) {
+            // Cancellation checkpoint: a superseded or interrupted scan must
+            // stop instead of continuing to read the live world.
+            if (Thread.currentThread().isInterrupted() || this.calculationGeneration.get() != generation) {
+               return null;
+            }
             for (double offsetZ = -scanExtent; offsetZ <= scanExtent; offsetZ += 1.0D) {
+               // Finer cancellation checkpoint: one row at a time so a
+               // superseded scan stops within a row, not a whole layer.
+               if (Thread.currentThread().isInterrupted() || this.calculationGeneration.get() != generation) {
+                  return null;
+               }
                MutableBlockPos scanPositionSnapshot = scanPosition;
 
                double scanXSnapshot = snapshot.playerX() + offsetX;
@@ -688,16 +781,14 @@ public class AnchorAuraModule extends Module {
                scanPositionSnapshot.set(scanXSnapshot, scanYSnapshot, scanZ);
                scanPositionSnapshot = scanPosition;
 
-               if (BlockInteractionUtils.isOutsidePlacementBounds(scanPositionSnapshot)) {
+               if (isOutsidePlacementBounds(snapshot, scanPositionSnapshot)) {
                   continue;
                }
 
                boolean miningBlockIgnored = false;
-               if (this.shouldIgnoreMiningBlock()) {
+               if (snapshot.ignoreMiningBlock() && snapshot.miningPosition() != null) {
                   scanPositionSnapshot = scanPosition;
-                  SpeedMineModule sm = getSpeedMine();
-
-                  if (sm != null && scanPositionSnapshot.equals(sm.getMiningPos())) {
+                  if (scanPositionSnapshot.equals(snapshot.miningPosition())) {
                      miningBlockIgnored = true;
                   }
                }
@@ -709,7 +800,7 @@ public class AnchorAuraModule extends Module {
                AABB boundsSnapshot = new AABB(scanPosition);
                if (this.hasBlockingPlayer(boundsSnapshot, snapshot.players())) {
                   MutableBlockPos entityAnchorSnapshot = scanPosition;
-                  if (!this.isAnchorBlock(entityAnchorSnapshot)) {
+                  if (!this.isAnchorBlock(snapshot, entityAnchorSnapshot)) {
                      continue;
                   }
                }
@@ -717,28 +808,26 @@ public class AnchorAuraModule extends Module {
                MutableBlockPos samplePosition = scanPosition;
                BlockSampleMode samplingMode = BlockSampleMode.X8;
                List samples = samplingMode.sampleBlock(samplePosition);
-               boolean visible = WorldUtils.canSeeAny(samples);
+               boolean visible = WorldUtils.canSeeAny(snapshot.blocks(), snapshot.eyePosition(), samples);
 
                Vec3 eyeSnapshot = snapshot.eyePosition();
                Vec3 center = scanPosition.getCenter();
                double distance = eyeSnapshot.distanceTo(center);
                if (!visible) {
-                  Float visibilityWallRange = this.wallRangeSetting.getValue();
-                  if (distance > visibilityWallRange.floatValue()) {
+                  if (distance > snapshot.wallRange()) {
                      continue;
                   }
                }
 
-               Float placementRange = this.rangeSetting.getValue();
-               if (distance > placementRange.floatValue()) {
+               if (distance > snapshot.range()) {
                   continue;
                }
 
                scanPositionSnapshot = scanPosition;
 
-               boolean directionModeSnapshot = BlockInteractionUtils.isStrictDirectionEnabled();
+               boolean directionModeSnapshot = snapshot.strictDirection();
 
-               boolean zeroWallRange = this.wallRangeSetting.getValue() <= 0.0F;
+               boolean zeroWallRange = snapshot.wallRange() <= 0.0F;
                Direction direction = BlockInteractionUtils.findSupportDirection(
                   scanPositionSnapshot, directionModeSnapshot, zeroWallRange
                );
@@ -747,11 +836,11 @@ public class AnchorAuraModule extends Module {
                AnchorTargetDamage targetDamage = AnchorTargetDamage.calculateForBase(
                   this, damagePositionSnapshot, snapshot.players()
                );
-               if (direction == null && this.airPlaceSetting.getValue()) {
+               if (direction == null && snapshot.airPlace()) {
                   direction = Direction.DOWN;
                } else {
                   MutableBlockPos fallbackAnchorSnapshot = scanPosition;
-                  if (this.isAnchorBlock(fallbackAnchorSnapshot)) {
+                  if (this.isAnchorBlock(snapshot, fallbackAnchorSnapshot)) {
                      direction = Direction.DOWN;
                   }
                }
@@ -759,9 +848,9 @@ public class AnchorAuraModule extends Module {
                if (direction == null) {
                   MutableBlockPos fluidPosition = scanPosition;
 
-                  FluidState fluid = ClientAccess.mc().level.getFluidState(fluidPosition);
+                  FluidState fluid = snapshot.blocks().getFluidState(fluidPosition);
                   if (!fluid.isEmpty()) {
-                     if (this.liquidPlaceSetting.getValue()) {
+                     if (snapshot.liquidPlace()) {
                         direction = Direction.DOWN;
                      }
                   }
@@ -778,7 +867,7 @@ public class AnchorAuraModule extends Module {
                AnchorPlacementResult candidatePlacement = new AnchorPlacementResult(scanPosition.immutable(), direction, targetDamage);
                MutableBlockPos anchorSnapshot = scanPosition;
 
-               if (this.isAnchorBlock(anchorSnapshot)) {
+               if (this.isAnchorBlock(snapshot, anchorSnapshot)) {
                   return candidatePlacement;
                }
 
@@ -839,7 +928,12 @@ public class AnchorAuraModule extends Module {
       }
 
       ScanSnapshot scanSnapshot = this.createScanSnapshot();
-      Supplier<AnchorPlacementResult> calculation = () -> this.calculatePlacement(scanSnapshot);
+      int generation = this.calculationGeneration.incrementAndGet();
+      Supplier<AnchorPlacementResult> calculation = () -> {
+         AnchorPlacementResult result = this.calculatePlacement(scanSnapshot, generation);
+         // Never publish a result produced for a superseded scan.
+         return this.calculationGeneration.get() == generation ? result : null;
+      };
       Executor calculationExecutor = ClientAccess.executorService;
       CompletableFuture<AnchorPlacementResult> future = CompletableFuture.supplyAsync(calculation, calculationExecutor);
       Function<Throwable, AnchorPlacementResult> failureHandler = failure -> {

@@ -24,6 +24,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Vec3i;
 import net.minecraft.resources.ResourceKey;
@@ -287,6 +288,25 @@ public final class WorldUtils implements ClientAccess {
       return false;
    }
 
+   /** Snapshot variant of {@link #canSeeAny(Vec3, Iterable)}. */
+   public static boolean canSeeAny(BlockGetter blockView, Vec3 origin, Iterable points) {
+      Iterator<?> pointsIterator = points.iterator();
+      while (pointsIterator.hasNext()) {
+         Vec3 point = (Vec3)pointsIterator.next();
+         BlockPos capturedTargetBlock = BlockPos.containing(point);
+         if (canSee(blockView, origin, point, capturedTargetBlock, null)) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   /** Snapshot variant of {@link #canSee(Vec3, Vec3)}. */
+   public static boolean canSee(BlockGetter blockView, Vec3 origin, Vec3 target) {
+      BlockPos capturedTargetBlock = BlockPos.containing(target);
+      return canSee(blockView, origin, target, capturedTargetBlock, null);
+   }
+
    public static double distanceToBounds(Vec3 point, AABB bounds) {
       Vec3 nearestPoint = BoundingBoxUtils.clampToBounds(point, bounds);
       return point.distanceTo(nearestPoint);
@@ -380,11 +400,21 @@ public final class WorldUtils implements ClientAccess {
    public static boolean canSee(
       Vec3 origin, Vec3 target, BlockPos targetBlock, Direction targetFace
    ) {
+      return canSee(ClientAccess.mc().level, origin, target, targetBlock, targetFace);
+   }
+
+   /**
+    * Snapshot variant: the ray is traced against the given block view instead
+    * of the live level, so worker threads never touch client world state.
+    */
+   public static boolean canSee(
+      BlockGetter blockView, Vec3 origin, Vec3 target, BlockPos targetBlock, Direction targetFace
+   ) {
       if (target.distanceTo(origin) > 128.0D) {
          return false;
       }
       BlockRaycastContext context = (new BlockRaycastContext.Builder(origin, target)).build();
-      BlockHitResult hit = RaycastUtils.raycast(context);
+      BlockHitResult hit = RaycastUtils.raycast(blockView, context);
       if (hit.getType() == Type.MISS) {
          return true;
       }
