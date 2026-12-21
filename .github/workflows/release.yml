@@ -24,6 +24,12 @@ concurrency:
   group: gradlebot-${{ github.ref }}
   cancel-in-progress: false
 
+env:
+  # One fixed Gradle home for every job: setup-java's cache, actions/cache and
+  # build.sh (which honours an explicit GRADLE_USER_HOME) all agree on it.
+  GRADLE_USER_HOME: ${{ github.workspace }}/.gradle
+  GRADLE_OPTS: "-Dorg.gradle.caching=true -Dorg.gradle.parallel=true"
+
 jobs:
   notify:
     runs-on: ubuntu-latest
@@ -64,102 +70,130 @@ jobs:
           RESPONSE="$(curl -fsS -H "Content-Type: application/json" -X POST -d "$PAYLOAD" "${WEBHOOK}?wait=true")"
           echo "message_id=$(printf '%s' "$RESPONSE" | jq -r '.id')" >> "$GITHUB_OUTPUT"
 
-  build-and-release:
+  build-matrix:
     needs: notify
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      # Absolute and job-wide: setup-java's Gradle cache and every build step
-      # must resolve the same cache path (the script runs inside a worktree).
-      GRADLE_USER_HOME: ${{ github.workspace }}/.gradle
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: "26.1.2"
+            java: "25"
+            family: 26x
+            optional: "false"
+          - version: "26.1"
+            java: "25"
+            family: 26x
+            optional: "false"
+          - version: "26.2"
+            java: "25"
+            family: 26x
+            optional: "false"
+          - version: "1.21.11"
+            java: "21"
+            family: 121x
+            optional: "false"
+          - version: "1.21.8"
+            java: "21"
+            family: 121x
+            optional: "false"
+          - version: "1.21.5"
+            java: "21"
+            family: 121x
+            optional: "true"
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          # Full history is for release notes; both targets are built from
-          # this checkout's HEAD via temporary git worktrees.
-          fetch-depth: 0
 
-      - name: Set up JDK 21
+      - name: Set up JDK ${{ matrix.java }}
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "21"
+          java-version: ${{ matrix.java }}
 
-      - name: Record JDK 21 Path
-        run: echo "JAVA_21_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
-
-      - name: Set up JDK 25
-        uses: actions/setup-java@v4
+      # Family/version-scoped cache: a 26.x run restores the newest 26.x entry of
+      # the same version first, then any 26.x entry. Only Gradle's caches and
+      # wrapper distributions are cached; worktrees and tmp stay out.
+      - name: Cache Gradle
+        uses: actions/cache@v4
         with:
-          distribution: temurin
-          java-version: "25"
-          cache: gradle
+          path: |
+            .gradle/caches
+            .gradle/wrapper/dists
+          key: gradle-${{ runner.os }}-${{ matrix.family }}-${{ matrix.version }}-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'build.gradle', 'settings.gradle', 'gradle.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-${{ matrix.family }}-${{ matrix.version }}-
+            gradle-${{ runner.os }}-${{ matrix.family }}-
+            gradle-${{ runner.os }}-
 
-      - name: Record JDK 25 Path
-        run: echo "JAVA_25_HOME=$JAVA_HOME" >> "$GITHUB_ENV"
+      - name: Resolve optional target
+        id: guard
+        shell: bash
+        run: |
+          set -euo pipefail
+          skip=false
+          if [ "${{ matrix.optional }}" = "true" ] \
+             && ! compgen -G "tools/multiversion/config/${{ matrix.version }}/libs/*.jar" >/dev/null; then
+            echo "::warning::${{ matrix.version }} libs missing in tools/multiversion/config/${{ matrix.version }}/libs; skipping"
+            skip=true
+          fi
+          echo "skip=$skip" >> "$GITHUB_OUTPUT"
 
-      - name: Build All Versions (26.1.2, 26.1, 26.2, 1.21.11, 1.21.8 and 1.21.5)
-        id: build
+      - name: Build Minecraft ${{ matrix.version }}
+        if: steps.guard.outputs.skip != 'true'
         shell: bash
         run: |
           set -euo pipefail
           chmod +x gradlew tools/multiversion/build.sh
           mkdir -p gradlebot-output
-
-          export JAVA_21_HOME JAVA_25_HOME
+          # The matrix job owns a fresh checkout: only this version's jars can be
+          # in release/, so the artifact upload stays scoped to this job.
+          rm -f release/cnclient-fabric-*.jar
           # Maven Central / Fabric Maven occasionally answer 429 or time out on
-          # shared runners; retry a version with backoff before failing the job.
-          build_version() {
-            local version="$1" attempt
-            for attempt in 1 2 3 4; do
-              if ./tools/multiversion/build.sh "$version" 2>&1 | tee -a "gradlebot-output/build-$version.log"; then
-                return 0
-              fi
-              echo "::warning::Build of $version failed (attempt $attempt/4); retrying after backoff"
-              sleep $((attempt * 45))
-            done
-            return 1
-          }
-
-          build_version 26.1.2
-          build_version 26.1
-          build_version 26.2
-          build_version 1.21.11
-          build_version 1.21.8
-
-          # 1.21.5 bundles ViaFabricPlus and Baritone jars that must be present in
-          # config/1.21.5/libs (see its README.txt); skip the target until they are.
-          BUILD_1215=false
-          if ls tools/multiversion/config/1.21.5/libs/*.jar >/dev/null 2>&1; then
-            BUILD_1215=true
-            build_version 1.21.5
-          else
-            echo "::warning::1.21.5 libs missing in tools/multiversion/config/1.21.5/libs; skipping 1.21.5"
-          fi
-
-          # The build script writes to release/; the release steps read gradlebot-output/.
-          cp release/cnclient-fabric-2.4.5.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-sources.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-26.1.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-26.1-sources.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-26.2.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-26.2-sources.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-1.21.11.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-1.21.11-sources.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-1.21.8.jar gradlebot-output/
-          cp release/cnclient-fabric-2.4.5-1.21.8-sources.jar gradlebot-output/
-          if [ "$BUILD_1215" = "true" ]; then
-            if [ -f release/cnclient-fabric-2.4.5-1.21.5.jar ]; then
-              cp release/cnclient-fabric-2.4.5-1.21.5.jar gradlebot-output/
-              cp release/cnclient-fabric-2.4.5-1.21.5-sources.jar gradlebot-output/
+          # shared runners; retry this version with backoff before failing.
+          for attempt in 1 2 3; do
+            if ./tools/multiversion/build.sh "${{ matrix.version }}" 2>&1 | tee -a "gradlebot-output/build-${{ matrix.version }}.log"; then
+              exit 0
             fi
-          fi
-          echo "status=success" >> "$GITHUB_OUTPUT"
+            echo "::warning::Build of ${{ matrix.version }} failed (attempt $attempt/3); retrying after backoff"
+            sleep $((attempt * 10))
+          done
+          exit 1
+
+      - name: Upload build artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cnclient-${{ matrix.version }}
+          if-no-files-found: warn
+          path: |
+            release/cnclient-fabric-*.jar
+            gradlebot-output/build-${{ matrix.version }}.log
+
+  release:
+    needs: [notify, build-matrix]
+    # Keep the current behaviour: a failed build still updates the Discord
+    # message, but only a green matrix creates a release.
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download build artifacts
+        if: needs.build-matrix.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          path: gradlebot-output
+          merge-multiple: true
 
       - name: Verify release files
-        if: steps.build.outputs.status == 'success'
+        if: needs.build-matrix.result == 'success'
         shell: bash
         run: |
           set -euo pipefail
@@ -184,8 +218,6 @@ jobs:
       - name: Build release notes
         id: notes
         shell: bash
-        env:
-          BUILD_STATUS: ${{ steps.build.outputs.status }}
         run: |
           set -euo pipefail
           SHORT_SHA="${GITHUB_SHA:0:7}"
@@ -211,6 +243,7 @@ jobs:
           echo "tag=${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Create or update release
+        if: needs.build-matrix.result == 'success'
         uses: softprops/action-gh-release@v2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

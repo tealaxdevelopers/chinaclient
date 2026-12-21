@@ -10,6 +10,8 @@ Topluluğumuza katıl! https://discord.gg/rS8XsYKway
 
 ## Desteklenen sürümler
 
+### Kararlı
+
 | | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
 | --- | --- | --- | --- |
 | İstemci sürümü | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
@@ -18,9 +20,23 @@ Topluluğumuza katıl! https://discord.gg/rS8XsYKway
 | Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
 | Ortam | Sadece istemci | Sadece istemci | Sadece istemci |
 
-> **Not:** Minecraft 1.21.11 desteği hâlâ aktif geliştirme aşamasındadır. En iyi deneyim için **Minecraft 26.1.2** kullanmanızı öneririz.
->
-> **Minecraft 1.21.5 (`cnclient-fabric-2.4.5-1.21.5.jar`) erken geliştirme aşamasındadır.** Çalışan bir istemcide test edilmemiş deneysel bir porttur; açılmayabilir ve çalışması **garanti edilmez**. 1.21.6 öncesi render sistemini (anlık GUI, `FogParameters`) hedeflediği için Chams/Shader/Glint, sis tabanlı NoRender, Skybox gökyüzü rengi/karanlık disk geçersiz kılmaları, nametag eşya pipeline'ları ve yıldız bloom'u bu sürümde devre dışıdır veya kısıtlıdır. Çalışan bir istemci için **Minecraft 26.1.2**, **1.21.11** veya **1.21.8** kullanın.
+> **Notlar:** **26.1.2** birincil hedeftir ve önerilen sürümdür. **1.21.11** ve **1.21.8** eski 1.21.x hattını paylaşır; yeni özellikler önce 26.x'e gelir, bu yüzden bazı render efektleri orada farklı davranabilir.
+
+### Deneysel / beta
+
+| | Minecraft 26.1 | Minecraft 26.2 | Minecraft 1.21.5 |
+| --- | --- | --- | --- |
+| İstemci sürümü | `2.4.5-26.1` | `2.4.5-26.2` | `2.4.5-1.21.5` |
+| Java | 25 veya üzeri | 25 veya üzeri | 21 veya üzeri |
+| Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
+| Fabric API | 26.1 sürümüyle eşleşen | 26.2 sürümüyle eşleşen | 1.21.5 sürümüyle eşleşen |
+| Ortam | Sadece istemci | Sadece istemci | Sadece istemci |
+| Durum | Deneysel | Deneysel | Erken geliştirme |
+
+> **Olabilecek problemler:**
+> - **26.1** - 26.1.2 ile aynı kaynak hattından derlenir ama çalışan istemcide test edilmedi; küçük render/davranış farkları olabilir.
+> - **26.2** - yeni render sistemini (`RenderType.prepare()`) hedefler; iki mixin kancası (`ModelFeatureRendererMixin.prepareModel`) bu sürümde henüz yok ve sessizce devre dışı kalır, bu yüzden model-feature görselleri eksik olabilir.
+> - **1.21.5** - erken geliştirme portu ve **render'lar bozuk** (1.21.6 öncesi render sistemi: anlık GUI, `FogParameters`). Chams/Shader/Glint, sis tabanlı NoRender, Skybox gökyüzü rengi/karanlık disk geçersiz kılmaları, nametag eşya pipeline'ları ve yıldız bloom'u devre dışı veya kısıtlı; açılmayabilir de. Çalışan bir istemci için **26.1.2**, **1.21.11** veya **1.21.8** kullan.
 
 ## Özellikler
 
@@ -35,8 +51,8 @@ Click GUI varsayılan olarak **Right Shift** tuşuna bağlıdır. İstemcinin tu
 
 ## Gereksinimler
 
-1. **Minecraft Java Edition** — 26.1.2, 1.21.11 veya 1.21.8.
-2. **Java** — 26.1.2 için 25+, 1.21.11 ve 1.21.8 için 21+.
+1. **Minecraft Java Edition** — 26.1.2, 1.21.11 veya 1.21.8 (kararlı); 26.1, 26.2 ve 1.21.5 deneysel.
+2. **Java** — 26.x hedefleri için 25+, 1.21.x hedefleri için 21+.
 3. **Fabric Loader 0.18.6 veya üzeri** — tüm sürümler aynı 0.18.x hattını kullanır.
 4. **Fabric API** — tablodaki sürüme uygun olanı.
 
@@ -54,9 +70,12 @@ Modun önerdiği isteğe bağlı entegrasyonlar: Baritone, Baritone-Meteor, ViaF
 
 | Minecraft | JAR |
 | --- | --- |
-| 26.1.2 | `cnclient-fabric-2.4.5.jar` |
-| 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` |
-| 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` |
+| 26.1.2 | `cnclient-fabric-2.4.5.jar` | Kararlı |
+| 1.21.11 | `cnclient-fabric-2.4.5-1.21.11.jar` | Kararlı |
+| 1.21.8 | `cnclient-fabric-2.4.5-1.21.8.jar` | Kararlı |
+| 26.1 | `cnclient-fabric-2.4.5-26.1.jar` | Deneysel |
+| 26.2 | `cnclient-fabric-2.4.5-26.2.jar` | Deneysel |
+| 1.21.5 | `cnclient-fabric-2.4.5-1.21.5.jar` | Erken geliştirme (render bozuk) |
 
 İsteğe bağlı entegrasyon modları aynı `mods` klasörüne gider. cnclient JAR'ının içindeki kütüphaneler Fabric Loader tarafından yönetilir — elle çıkarmayın.
 
@@ -124,7 +143,7 @@ Bir modül eklenirken veya düzeltilirken uygulama, bu reponun kökündeki `örn
 
 ### Hangi Minecraft sürümleri destekleniyor?
 
-26.1.2 (birincil), 1.21.11, 1.21.8 ve 1.21.5 (erken geliştirme portu - yukarıdaki nota bak).
+Kararlı hedefler 26.1.2 (birincil), 1.21.11 ve 1.21.8'dir. 26.1, 26.2 ve 1.21.5 deneysel/beta sürümlerdir - [Desteklenen sürümler](#desteklenen-sürümler) bölümündeki notlara bak.
 
 ### Ayarlarım nerede saklanıyor?
 

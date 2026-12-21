@@ -58,6 +58,8 @@ cleanup() {
   if [ -n "$WT" ]; then
     git -C "$ROOT" worktree remove --force "$WT" 2>/dev/null || true
   fi
+  # Drop metadata for worktrees that were removed out from under git.
+  git -C "$ROOT" worktree prune 2>/dev/null || true
 }
 trap cleanup EXIT
 
@@ -264,6 +266,9 @@ build_version() {
   fi
 
   mkdir -p "$ROOT/release"
+  # Clear this version's previous artifacts first so a stale jar can never be
+  # shipped next to (or instead of) the fresh one.
+  rm -f "$ROOT/release/$jar" "$ROOT/release/$sources_jar"
   cp "$wt/build/libs/$jar" "$wt/build/libs/$sources_jar" "$ROOT/release/"
   echo "Release artifacts: $jar, $sources_jar"
 
@@ -272,6 +277,7 @@ build_version() {
   if ! git -C "$ROOT" worktree remove --force "$wt"; then
     echo "WARNING: could not remove temporary worktree $wt" >&2
   fi
+  git -C "$ROOT" worktree prune 2>/dev/null || true
   WT=""
 }
 
@@ -291,7 +297,11 @@ if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.8" ]; then
   build_version "1.21.8"
 fi
 if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.5" ]; then
-  build_version "1.21.5"
+  if compgen -G "$TOOLS/config/1.21.5/libs/*.jar" >/dev/null; then
+    build_version "1.21.5"
+  else
+    echo "WARNING: 1.21.5 libs missing in tools/multiversion/config/1.21.5/libs; skipping 1.21.5" >&2
+  fi
 fi
 
 echo ""
