@@ -412,7 +412,10 @@ public class AutoCrystalModule extends Module {
       final boolean settingsLowerHitbox = this.lowerHitBoxSetting.getValue();
       final boolean settingsForceSuicide = this.forceSuicideSetting.getValue();
       final boolean settingsBasePlace = this.basePlaceSetting.getValue();
+//#if MC_1_21_11
+//#else
       final boolean settingsServerBlockPos = this.serverBlockPosSetting.getValue();
+//#endif
       final float settingsPlaceRange = this.placeRangeSetting.getValue();
       final Float settingsWallRange = this.placeWallRangeSetting.getValue();
       final boolean settingsMultiPoint = this.multipointSetting.getValue();
