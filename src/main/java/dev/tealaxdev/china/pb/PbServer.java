@@ -59,6 +59,11 @@ public final class PbServer {
       if (this.stopped) {
          return;
       }
+      if (!this.config.noPassword() && this.config.password().isBlank()) {
+         dev.tealaxdev.china.client.CNClient.LOGGER.warn(
+            "PingBypass: pb.password is empty - every client login will be refused (set pb.password or pb.no.password=true)"
+         );
+      }
       this.bossGroup = new NioEventLoopGroup(1, new DefaultThreadFactory("pb-boss"));
       this.workerGroup = new NioEventLoopGroup(0, new DefaultThreadFactory("pb-worker"));
       ServerBootstrap bootstrap = new ServerBootstrap();

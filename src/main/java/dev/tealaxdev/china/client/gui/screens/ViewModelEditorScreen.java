@@ -28,6 +28,9 @@ import net.minecraft.client.input.KeyEvent;
 public final class ViewModelEditorScreen extends ClientScreen {
 
    private static final Color OVERLAY_COLOR = new Color(255,255,255,100);
+   // Every drag and every 100 ms of scrolling pushes a snapshot; without a cap
+   // a long editing session grows the history (and its floats) forever.
+   private static final int MAX_UNDO_HISTORY = 100;
    private final ViewModelModule viewmodel;
    private final LinkedList<ViewModelSnapshot> undoHistory = new LinkedList<>();
    private final ElapsedTimer scrollSnapshotTimer = new ElapsedTimer();
@@ -42,8 +45,15 @@ public final class ViewModelEditorScreen extends ClientScreen {
       this.dragStartSnapshot = ViewModelSnapshot.capture(
          module
       );
-      this.undoHistory
-         .add(this.dragStartSnapshot);
+      this.pushUndo(this.dragStartSnapshot);
+   }
+
+   /** Records a snapshot for Ctrl+Z, keeping the history bounded. */
+   private void pushUndo(ViewModelSnapshot snapshot) {
+      this.undoHistory.add(snapshot);
+      while (this.undoHistory.size() > MAX_UNDO_HISTORY) {
+         this.undoHistory.removeFirst();
+      }
    }
 
    @Override
@@ -279,8 +289,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
          this.dragStartSnapshot = ViewModelSnapshot.capture(
             this.viewmodel
          );
-         this.undoHistory
-            .add(this.dragStartSnapshot);
+         this.pushUndo(this.dragStartSnapshot);
          this.editingOffhand = mouseX
                * GuiScaleUtils.calculateScaleMultiplier(
                   this.guiScale)
@@ -312,8 +321,7 @@ public final class ViewModelEditorScreen extends ClientScreen {
       float depthDelta = (float)(verticalScroll * -0.10000000149011612D);
       if (this.scrollSnapshotTimer
          .hasElapsed(100L)) {
-         this.undoHistory
-            .add(ViewModelSnapshot.capture(this.viewmodel));
+         this.pushUndo(ViewModelSnapshot.capture(this.viewmodel));
       }
 
       this.scrollSnapshotTimer
@@ -400,10 +408,9 @@ public final class ViewModelEditorScreen extends ClientScreen {
    private void resetViewToDefaults() {
       // Snapshot the state being replaced, not the defaults that are applied:
       // pushing the defaults made the first Ctrl + Z a no-op.
-      this.undoHistory
-         .add(ViewModelSnapshot.capture(
-            this.viewmodel
-         ));
+      this.pushUndo(ViewModelSnapshot.capture(
+         this.viewmodel
+      ));
       ViewModelSnapshot.createDefaults()
          .apply(this.viewmodel);
       this.refreshDragStartIfEditing();

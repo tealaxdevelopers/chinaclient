@@ -73,6 +73,13 @@ public class PresetListPanel extends Panel {
       }
 
       int targetIndex = this.children.indexOf(targetPreset);
+      int draggedIndex = this.children.indexOf(draggedPreset);
+      // movePreset inserts after removing the dragged row: when it sat above
+      // the target, the target shifts one row up, so an unadjusted index would
+      // drop the preset after the target instead of on it.
+      if (draggedIndex >= 0 && draggedIndex < targetIndex) {
+         targetIndex--;
+      }
       PresetRegistry presetRegistry = ClientContext.configurationManager
          .getPresetRegistry(
             this.screen

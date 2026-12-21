@@ -508,6 +508,7 @@ public class AutoEatModule extends Module {
       return this.canEat(player.getOffhandItem()) ? 40 : -1;
 //#else
       return this.canGapOverrideEat(player.getOffhandItem()) ? 40 : -1;
+//#endif
    }
 
    /**
@@ -516,7 +517,6 @@ public class AutoEatModule extends Module {
     */
    private boolean canGapOverrideEat(ItemStack stack) {
       return stack.is(Items.GOLDEN_APPLE) || stack.is(Items.ENCHANTED_GOLDEN_APPLE);
-//#endif
    }
 
    private void finishGapOverride() {

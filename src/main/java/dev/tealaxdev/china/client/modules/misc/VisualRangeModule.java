@@ -316,6 +316,9 @@ public class VisualRangeModule extends Module {
       }
       GameProfile profile = player.getGameProfile();
       String playerName = profile.name();
+      if (playerName == null) {
+         return false;
+      }
       LocalPlayer localPlayer = ClientAccess.mc().player;
       if (localPlayer == null) {
          return false;

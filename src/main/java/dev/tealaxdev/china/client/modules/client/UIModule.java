@@ -305,6 +305,9 @@ public final class UIModule extends Module {
          Setting<LanguageChoice> language = this.languageSetting;
          UIModule.LanguageChoice selectedLanguage = language.getValue();
          try (InputStream languageStream = selectedLanguage.openStream()) {
+            if (languageStream == null) {
+               return;
+            }
             tableCapture.load(languageStream);
          } catch (java.io.IOException ignored) {
          }

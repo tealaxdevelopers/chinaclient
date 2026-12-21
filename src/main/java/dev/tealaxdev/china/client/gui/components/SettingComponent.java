@@ -81,6 +81,10 @@ public abstract class SettingComponent<T> extends AbstractComponent {
             .setValue(
                0.0F
             );
+         // Drop the hover latch too: keeping a stale true made the scroll
+         // start immediately (instead of after the 750 ms delay) the next
+         // time the text overflowed while hovered.
+         this.wasHoveredForTextScroll = false;
       } else {
          if (this.hovered) {
             if (!this.wasHoveredForTextScroll) {

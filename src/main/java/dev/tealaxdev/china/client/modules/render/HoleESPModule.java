@@ -109,6 +109,11 @@ public class HoleESPModule extends Module {
 
       AABB ownBlockBounds = new AABB(ownBlockPosition());
       HoleManager holeManagerSnapshot = ClientContext.holeManager;
+      // Same guard as getInfo(): the manager is a plain static field and may
+      // not be initialised yet on the first frames after startup.
+      if (holeManagerSnapshot == null) {
+         return;
+      }
       Iterator<HoleInfo> holes = holeManagerSnapshot.getHoles().iterator();
       while (holes.hasNext()) {
          HoleInfo hole = holes.next();

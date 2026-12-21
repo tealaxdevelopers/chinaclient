@@ -79,6 +79,17 @@ public class KillEffectsModule extends Module {
    // and read/modified by the client tick: volatile keeps the hand-off visible
    // in both directions.
    private volatile int killStreak;
+   // Client-side entities are keyed by id: ClientLevel.addEntity() first
+   // removes whatever entity already uses the id, and a fresh entity defaults
+   // to 0 - so the second lightning used to replace the first. The range
+   // avoids the fake player (-9344) and fake rocket (-84751) ids.
+   private int nextLightningEntityId = -150000;
+
+   private int allocateLightningEntityId() {
+      int allocatedId = this.nextLightningEntityId;
+      this.nextLightningEntityId = allocatedId <= -180000 ? -150000 : allocatedId - 1;
+      return allocatedId;
+   }
 
    private void spawnKillParticles(Vec3 position) {
       Setting<KillEffectsParticlesChoice> particleOption = this.particlesSetting;
@@ -125,7 +136,7 @@ public class KillEffectsModule extends Module {
          LightningBolt lightning = new LightningBolt(
             EntityType.LIGHTNING_BOLT, ClientAccess.mc().level
          );
-         lightning.setPos(position);
+         lightning.setId(this.allocateLightningEntityId());
          lightning.snapTo(position);
          ((ClientLightningState)lightning).cnclient$setClient(true);
          ClientLevel level = ClientAccess.mc().level;

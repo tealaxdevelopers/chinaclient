@@ -86,7 +86,10 @@ public class RegistryEntryArgument implements ArgumentType, ClientAccess {
       Set<Identifier> ids = registrySnapshot.keySet();
       Stream<String> suggestions = ids.stream()
          .filter(id -> this.suggestionFilter.test(context, this.registry.getValue(id)))
-         .map(Identifier::toShortLanguageKey);
+         // toShortString(), not toShortLanguageKey(): the latter joins a
+         // non-minecraft namespace with a dot ("mymod.foo"), which
+         // Identifier.parse() would read as a path inside minecraft.
+         .map(Identifier::toShortString);
       return SharedSuggestionProvider.suggest(suggestions, builder);
    }
 
@@ -172,7 +175,9 @@ public class RegistryEntryArgument implements ArgumentType, ClientAccess {
          Set<Identifier> ids = registrySnapshot.keySet();
          Stream<String> entrySuggestions = ids.stream()
             .filter(id -> this.suggestionFilter.test(context, this.registry.getValue(id)))
-            .map(Identifier::toShortLanguageKey);
+            // Same round-trip rule as the flat registry argument: keep the
+            // namespace separator so modded ids parse back.
+            .map(Identifier::toShortString);
          Stream<String> suggestions = Stream.concat(groupSuggestions, entrySuggestions);
          return SharedSuggestionProvider.suggest(suggestions, builder);
       }

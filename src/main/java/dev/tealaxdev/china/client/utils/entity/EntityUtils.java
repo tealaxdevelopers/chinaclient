@@ -132,7 +132,7 @@ public final class EntityUtils implements ClientAccess {
       AABB bounds = livingEntity.getBoundingBox();
       AABB searchBounds = bounds.inflate(16.0D);
       Predicate<Entity> otherLivingEntities = candidate -> candidate instanceof LivingEntity
-         && candidate != ClientAccess.mc().player && candidate.isAlive();
+         && candidate != livingEntity && candidate != ClientAccess.mc().player && candidate.isAlive();
       for (Entity nearby : level.getEntities(livingEntity, searchBounds, otherLivingEntities)) {
          if (getViewAlignment(eyePosition, viewDirection, nearby) > playerAlignment) {
             return false;

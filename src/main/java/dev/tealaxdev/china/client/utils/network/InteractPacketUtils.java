@@ -23,12 +23,21 @@ public final class InteractPacketUtils implements ClientAccess {
       }
 //#else
       ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         // Packet handlers can still run while the main thread tears the
+         // level down on disconnect; callers already treat the result as
+         // nullable.
+         return null;
+      }
       return level.getEntity(packet.entityId());
 //#endif
    }
 
    public static Entity getEntity(int entityId) {
       ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         return null;
+      }
       return level.getEntity(entityId);
    }
 

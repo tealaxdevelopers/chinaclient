@@ -95,14 +95,16 @@ public final class WaypointsCommand extends Command {
 
             String name = (String)context.getArgument("name", String.class);
 
-            DimensionType currentDimension = WorldUtils.getDimension();
-            String dimensionDisplayName = currentDimension.getDisplayName();
-            String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
+            // Check the player first: WorldUtils.getDimension() dereferences the
+            // level, which does not exist when no player is loaded.
             LocalPlayer playerForPosition = ClientAccess.mc().player;
             if (playerForPosition == null) {
                ChatUtils.printChat(Component.literal("Cannot add a waypoint without a player."), -1);
                return 0;
             }
+            DimensionType currentDimension = WorldUtils.getDimension();
+            String dimensionDisplayName = currentDimension.getDisplayName();
+            String dimensionKey = dimensionDisplayName.toLowerCase(java.util.Locale.ROOT);
             Vec3 playerPosition = playerForPosition.position();
 
             return registerWaypoint(name, playerPosition, dimensionKey);
@@ -218,7 +220,7 @@ public final class WaypointsCommand extends Command {
                MutableComponent renameMessage = Component.literal(messagePrefix);
                renameMessage = renameMessage.append(name);
 
-               String messageSuffix = " has been renamed to";
+               String messageSuffix = " has been renamed to ";
                MutableComponent messageForSuffix = renameMessage;
                renameMessage = messageForSuffix.append(messageSuffix);
                renameMessage = renameMessage.append(targetName);

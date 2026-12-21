@@ -112,6 +112,9 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
 
       if (this.secretSequenceIndex
          == GAME_PANEL_UNLOCK_SEQUENCE.length) {
+         // Reset before any IO: if marker creation throws, an index left at
+         // the sequence length would run out of bounds on the next key press.
+         this.secretSequenceIndex = 0;
          try {
             Path markerPath = ConfigurationManager.USER_HOME_MARKER_PATH;
             markerPath.toFile().createNewFile();
@@ -129,7 +132,6 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          }
 
          this.gamePanelUnlocked = true;
-         this.secretSequenceIndex = 0;
          this.addGamePanel();
          this.resetPanelPositions();
       }
@@ -528,7 +530,10 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
             == keyCode
          && !toggleKeybind.mouse()
          && this.escapeCloseAllowed
-         && !searchFocused) {
+         && !searchFocused
+         // A keybind row is capturing the next key: the UI key must be bound,
+         // not close the whole menu.
+         && !this.keybindListening) {
          this.closeWithTransition();
          return true;
       } else {
@@ -561,7 +566,10 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
             == event.key()
          && !toggleKeybind.mouse()
          && this.escapeCloseAllowed
-         && !searchFocused) {
+         && !searchFocused
+         // A keybind row is capturing the next key: the UI key must be bound,
+         // not close the whole menu.
+         && !this.keybindListening) {
          this.closeWithTransition();
          return true;
       } else {
@@ -594,6 +602,11 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       this.editingSetting = null;
       this.keybindListening = false;
       this.openModuleComponents.clear();
+      // onClose() only runs when the screen has no parent; a reopen after
+      // closing onto a parent screen kept the previous query (and its filter).
+      if (this.searchBox != null) {
+         this.clearSearch();
+      }
       for (Panel panel : this.panels) {
          panel.resetViewState();
       }

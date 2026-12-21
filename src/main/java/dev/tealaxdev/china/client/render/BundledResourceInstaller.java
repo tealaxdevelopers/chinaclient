@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.render;
 import dev.tealaxdev.china.client.managers.ConfigurationManager;
 import dev.tealaxdev.china.client.utils.FileUtils;
 import dev.tealaxdev.china.client.CNClient;
+import dev.tealaxdev.china.client.ClientAccess;
 
 import java.io.File;
 import java.io.IOException;
@@ -36,7 +37,7 @@ public final class BundledResourceInstaller {
             byte[] resourceBytes = input.readAllBytes();
             FileUtils.writeBytes(destinationPath, resourceBytes);
          } catch (IOException ioFailure) {
-            ioFailure.printStackTrace();
+            ClientAccess.logger.warn("Could not install bundled resource {}", bundledResource, ioFailure);
          }
       }
    }

@@ -340,14 +340,24 @@ public class MinesweeperGameComponent extends GridGameComponent {
          )
          * this.gridColumns;
 
-      while (
-         minePositions.size()
-            != this.difficulty
-               .getMineCount()
-      ) {
+      int mineCount = Math.min(this.difficulty.getMineCount(), cellCount);
+      // Bounded random placement: with a mine count close to the cell count the
+      // first-click neighborhood rejects almost every roll and the old
+      // unbounded loop froze the client.
+      int attemptsLeft = cellCount * 4;
+      while (minePositions.size() < mineCount && attemptsLeft-- > 0) {
          int position = ThreadLocalRandom.current().nextInt(cellCount);
          if (!this.isInFirstClickNeighborhood(firstRow, firstColumn, position)) {
             minePositions.add(position);
+         }
+      }
+      if (minePositions.size() < mineCount) {
+         // Deterministic fallback: random retries kept landing in the safe
+         // neighborhood, so fill the rest with a linear scan.
+         for (int position = 0; position < cellCount && minePositions.size() < mineCount; position++) {
+            if (!this.isInFirstClickNeighborhood(firstRow, firstColumn, position)) {
+               minePositions.add(position);
+            }
          }
       }
 

@@ -48,19 +48,20 @@ public final class ReverseStringFormatter {
    }
 
    public String format(String template) {
+      // Single pass over the original template. Replacing into the
+      // intermediate string re-substituted a placeholder that an argument
+      // itself contained with a later argument (e.g. a preset name with \u0001).
+      StringBuilder result = new StringBuilder(template.length() + 16);
       int argumentIndex = 0;
-      while (true) {
-         int placeholder = template.indexOf(ARGUMENT_PLACEHOLDER);
-         if (placeholder < 0 || argumentIndex == this.arguments.size()) {
-            return template;
+      for (int index = 0; index < template.length(); index++) {
+         char character = template.charAt(index);
+         if (character == ARGUMENT_PLACEHOLDER && argumentIndex < this.arguments.size()) {
+            result.append(Objects.requireNonNull(this.arguments.get(argumentIndex)));
+            argumentIndex++;
+         } else {
+            result.append(character);
          }
-
-         String argument = Objects.requireNonNull(this.arguments.get(argumentIndex));
-
-         template = new StringBuilder(template)
-            .replace(placeholder, placeholder + 1, argument)
-            .toString();
-         argumentIndex++;
       }
+      return result.toString();
    }
 }

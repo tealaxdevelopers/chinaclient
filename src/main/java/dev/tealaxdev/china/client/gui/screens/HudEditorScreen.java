@@ -24,6 +24,7 @@ import dev.tealaxdev.china.client.render.GuiScaleUtils;
 import dev.tealaxdev.china.client.gui.components.ModuleComponent;
 import dev.tealaxdev.china.client.render.HudWidgetRenderer;
 import dev.tealaxdev.china.client.render.ResizableHudWidgetRenderer;
+import dev.tealaxdev.china.client.gui.components.SettingComponent;
 import dev.tealaxdev.china.client.gui.components.StringSettingComponent;
 import dev.tealaxdev.china.client.modules.client.HUDModule;
 import dev.tealaxdev.china.client.settings.options.HudAnchor;
@@ -587,7 +588,13 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
          }
       }
 
-      if (!overPanel) {
+      // While a setting field is capturing keys those keys belong to the
+      // field: Backspace used to edit the text AND disable the HUD widget
+      // under the cursor, and arrows moved the widget mid-edit.
+      SettingComponent<?> editingComponent = ClientContext.getClickGui()
+         .getEditingSetting();
+      boolean typingInSetting = editingComponent != null && editingComponent.editing;
+      if (!overPanel && !typingInSetting) {
          HudWidgetRenderer widget = this.findHoveredWidget();
          IntPair offset = this.getArrowKeyOffset(pressedKey);
          if (offset != null && widget != null && widget.isEnabled()) {

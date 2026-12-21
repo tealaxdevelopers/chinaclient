@@ -100,7 +100,10 @@ public abstract class EntityRendererMixin {
                String original = renderState.nameTag.getString();
                String protectedName = nameProtect.protectNames(original);
                if (!original.equals(protectedName)) {
-                  renderState.nameTag = Component.literal(protectedName);
+                  // Keep the team/scoreboard style: a bare literal dropped
+                  // every colour and decoration the nametag carried.
+                  renderState.nameTag = Component.literal(protectedName)
+                     .withStyle(renderState.nameTag.getStyle());
                }
             }
          }

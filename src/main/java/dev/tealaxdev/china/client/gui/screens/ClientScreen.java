@@ -345,9 +345,16 @@ public class ClientScreen extends Screen implements ClientAccess {
 
    @Override
    public boolean charTyped(CharacterEvent event) {
-      for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
-         this.panels.get(panelIndex)
-            .charTyped(event.codepointAsString().charAt(0));
+      // A codepoint above the BMP arrives as a surrogate pair; forwarding only
+      // charAt(0) inserted half of it into text fields. Feed every char of the
+      // codepoint instead, in order.
+      String typedText = event.codepointAsString();
+      for (int characterIndex = 0; characterIndex < typedText.length(); characterIndex++) {
+         char typedCharacter = typedText.charAt(characterIndex);
+         for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
+            this.panels.get(panelIndex)
+               .charTyped(typedCharacter);
+         }
       }
 
       return super.charTyped(event);

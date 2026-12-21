@@ -114,7 +114,7 @@ public final class RenderTargetUtils implements ClientAccess {
          }
          return IOUtils.toString(stream, StandardCharsets.UTF_8);
       } catch (IOException failure) {
-         failure.printStackTrace();
+         logger.warn("Could not read shader source {}", resourcePath, failure);
          return "";
       }
    }

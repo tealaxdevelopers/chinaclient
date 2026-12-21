@@ -109,10 +109,13 @@ public final class VulkanShaderProgram {
       }
    }
 
+   private static synchronized int nextProgramId() {
+      return nextId--;
+   }
+
    public static CompiledShaderProgram compile(String vertexSource, String fragmentSource) {
       VulkanShaderProgram program = new VulkanShaderProgram(fragmentSource);
       synchronized (PROGRAMS) {
-         program.id = nextId--;
          PROGRAMS.put(program.id, program);
       }
       if (RenderSystem.tryGetDevice() != null) {
@@ -126,7 +129,8 @@ public final class VulkanShaderProgram {
    }
 
    private VulkanShaderProgram(String fragmentSource) {
-      this.name = "p" + Math.abs(nextId) + "_" + Integer.toHexString(fragmentSource.hashCode());
+      this.id = nextProgramId();
+      this.name = "p" + Math.abs(this.id) + "_" + Integer.toHexString(fragmentSource.hashCode());
       this.fragmentId = Identifier.fromNamespaceAndPath("minecraft", "core/cnclient_vk_" + this.name);
       this.glsl = this.transform(fragmentSource);
    }
@@ -696,10 +700,13 @@ public final class VulkanShaderProgram {
       }
    }
 
+   private static synchronized int nextProgramId() {
+      return nextId--;
+   }
+
    public static CompiledShaderProgram compile(String vertexSource, String fragmentSource) {
       VulkanShaderProgram program = new VulkanShaderProgram(fragmentSource);
       synchronized (PROGRAMS) {
-         program.id = nextId--;
          PROGRAMS.put(program.id, program);
       }
       // A device only exists after the window is up. When it is available,
@@ -716,7 +723,8 @@ public final class VulkanShaderProgram {
    }
 
    private VulkanShaderProgram(String fragmentSource) {
-      this.name = "p" + Math.abs(nextId) + "_" + Integer.toHexString(fragmentSource.hashCode());
+      this.id = nextProgramId();
+      this.name = "p" + Math.abs(this.id) + "_" + Integer.toHexString(fragmentSource.hashCode());
       this.fragmentId = Identifier.fromNamespaceAndPath("minecraft", "core/cnclient_vk_" + this.name);
       this.glsl = this.transform(fragmentSource);
    }

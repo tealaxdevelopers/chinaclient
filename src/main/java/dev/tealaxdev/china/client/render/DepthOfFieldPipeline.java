@@ -61,11 +61,11 @@ public class DepthOfFieldPipeline extends ShaderPipeline {
          if (this.uniforms.isVulkan()) {
             this.uniforms.bindDepth("DepthSampler", depthTarget);
          } else {
-            GL13.glActiveTexture(33998);
+            GL13.glActiveTexture(GL13.GL_TEXTURE14);
             GpuTexture depthTexture = depthTarget.getDepthTexture();
             if (depthTexture instanceof GlTexture glTexture) {
                int depthTextureId = glTexture.glId();
-               GL11.glBindTexture(3553, depthTextureId);
+               GL11.glBindTexture(GL11.GL_TEXTURE_2D, depthTextureId);
             }
          }
          ShaderUniforms capturedDepthUniforms = this.uniforms;

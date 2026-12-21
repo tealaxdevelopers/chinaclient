@@ -68,6 +68,9 @@ public final class AtlasTextRenderer {
    }
 
    public void release() {
+      // Pending glyph quads were built against the old atlas UVs; drawing them
+      // after the reload would sample the new atlas at stale coordinates.
+      glyphMesh.abort();
       this.atlas.release();
    }
 

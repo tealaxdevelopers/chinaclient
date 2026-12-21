@@ -21,6 +21,12 @@ public final class LethalDamageTracker implements ClientAccess {
    }
 
    public void update() {
+      // The scan walks every nearby crystal and predicts damage for several
+      // bounding boxes each; skip it entirely while the policy is disabled
+      // (update() is called every tick by Offhand and Mainhand).
+      if (!this.policy.isLethalCheckEnabled()) {
+         return;
+      }
       if (hasLethalCrystal()) {
          this.lethalCrystalTimer.reset();
       }

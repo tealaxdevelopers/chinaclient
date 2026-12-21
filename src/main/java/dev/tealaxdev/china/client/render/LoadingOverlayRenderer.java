@@ -78,18 +78,23 @@ public class LoadingOverlayRenderer {
          backgroundArgb
       );
       graphics.pose().pushMatrix();
-      graphics.pose().translate(logoX, logoY);
-      graphics.pose().scale(logoScale, logoScale);
-      graphics.blit(
-         RenderPipelines.GUI_TEXTURED,
-         LOGO_TEXTURE,
-         0,
-         0,
-         0.0F,
-         0.0F,256,256,256,256,
-         logoArgb
-      );
-      graphics.pose().popMatrix();
+      try {
+         graphics.pose().translate(logoX, logoY);
+         graphics.pose().scale(logoScale, logoScale);
+         graphics.blit(
+            RenderPipelines.GUI_TEXTURED,
+            LOGO_TEXTURE,
+            0,
+            0,
+            0.0F,
+            0.0F,256,256,256,256,
+            logoArgb
+         );
+      } finally {
+         // The matrix stack is shared with every later GUI draw this frame;
+         // a failing blit must not leave the logo transform applied to them.
+         graphics.pose().popMatrix();
+      }
    }
 }
 

@@ -70,21 +70,25 @@ public class ShulkerPreviewScreen extends ShulkerBoxScreen implements ClientAcce
    @Override
    //#if MC_1_21_8
    public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
-      if (keyCode == 256) {
+      // Read-only preview: vanilla's container key handling would run hotbar
+      // swaps, pick-item and drop against the local preview menu, which shares
+      // the real player inventory while the server ignores the fake container
+      // id - a client-side item desync. Only the close paths are honoured.
+      if (keyCode == 256
+         || ClientAccess.mc().options.keyInventory.matches(keyCode, scanCode)) {
          this.onClose();
-         return true;
-      } else {
-         return super.keyPressed(keyCode, scanCode, modifiers);
       }
+      return true;
    }
    //#else
    public boolean keyPressed(KeyEvent event) {
-      if (event.key() == 256) {
+      // Same reason as the legacy branch above: never let hotbar swap, pick
+      // item or drop reach the preview menu; closing is all this screen does.
+      if (event.key() == 256
+         || ClientAccess.mc().options.keyInventory.matches(event)) {
          this.onClose();
-         return true;
-      } else {
-         return super.keyPressed(event);
       }
+      return true;
    }
    //#endif
 

@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.modules.player;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.ClientLevelAddEntityEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.RotationRequestEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
@@ -440,14 +441,22 @@ public class AutoTradeModule extends Module {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundMerchantOffersPacket offersPacket) {
-         VillagerOfferCache cache = this.offerCache;
-
-         AbstractVillager villager = this.getCurrentVillager();
          MerchantOffers packetOffers = offersPacket.getOffers();
-         cache.updateOffers(villager, packetOffers);
-
-         this.closeQuietTimer.reset();
+         // PacketEvent.Receive is posted on the Netty thread: the entity lookup
+         // and the timer both belong to the client thread.
+         ClientAccess.mc().execute(() -> {
+            AbstractVillager villager = this.getCurrentVillager();
+            this.offerCache.updateOffers(villager, packetOffers);
+            this.closeQuietTimer.reset();
+         });
       }
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      // Entity ids are only unique within one world: offers cached from the
+      // previous world would otherwise be matched against unrelated villagers.
+      this.offerCache.clear();
    }
 
    public AutoTradeModule() {

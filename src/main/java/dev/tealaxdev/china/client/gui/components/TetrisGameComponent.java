@@ -45,6 +45,12 @@ public class TetrisGameComponent extends GridGameComponent {
    @Override
    public void render(PoseStack poseStack, double mouseX, double mouseY) {
       super.render(poseStack, mouseX, mouseY);
+      // The panel can be expanded before the first tick ran (the tick timer
+      // starts at panel construction, not at first render): the board and the
+      // current piece only exist after resetGame().
+      if (this.currentPiece == null || this.board == null) {
+         return;
+      }
 
       for (int renderRow = 0; renderRow < this.gridRows; renderRow++) {
          for (int column = 0; column < this.gridColumns; column++) {

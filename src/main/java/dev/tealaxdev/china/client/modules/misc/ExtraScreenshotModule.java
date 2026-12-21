@@ -96,7 +96,12 @@ public class ExtraScreenshotModule extends Module {
       }
       try { this.playScreenshotSound(); }
       catch (Exception failure) { LOGGER.warn("Could not play screenshot sound", failure); }
-      if (mode != ModeChoice.IMGUR) this.uploadTimer.reset();
+      if (mode != ModeChoice.IMGUR) {
+         // The upload timer is shared by every screenshot worker thread.
+         synchronized (this) {
+            this.uploadTimer.reset();
+         }
+      }
       if (mode == ModeChoice.NONE) return;
       try {
          if (mode == ModeChoice.COPY) {

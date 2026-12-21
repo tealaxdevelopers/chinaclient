@@ -334,6 +334,14 @@ public class AnnouncerModule extends Module {
    private void announcePlayerListChanges(
       PacketEvent.Receive event
    ) {
+      // Receive is posted from the network thread, but the player list and
+      // the social registry below are client-thread state. Hop over first:
+      // the vanilla packet handler is queued after this event, so the player
+      // is still listed when the deferred task runs.
+      if (!ClientAccess.mc().isSameThread()) {
+         ClientAccess.mc().execute(() -> this.announcePlayerListChanges(event));
+         return;
+      }
       if (ClientAccess.mc().player == null || ClientAccess.mc().player.connection == null) {
          return;
       }
@@ -353,6 +361,9 @@ public class AnnouncerModule extends Module {
                   if (entry.listed()) {
                      GameProfile joiningProfile = entry.profile();
                      String joiningName = joiningProfile.name();
+                     if (joiningName == null) {
+                        continue;
+                     }
                      LocalPlayer localPlayer = ClientAccess.mc().player;
                      if (!joiningName.equals(localPlayer.getName().getString())) {
                         SocialRegistry joinRelationships = ClientContext.socialRegistry;
@@ -415,6 +426,9 @@ public class AnnouncerModule extends Module {
                      if (onlineProfile.id().equals(departingId)) {
                         GameProfile departingProfile = onlinePlayer.getProfile();
                         String departingName = departingProfile.name();
+                        if (departingName == null) {
+                           continue;
+                        }
                         SocialRegistry leaveRelationships = ClientContext.socialRegistry;
 
                         SocialRole departingRelationship = leaveRelationships.getRole(

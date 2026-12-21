@@ -367,7 +367,11 @@ public class StashFinderModule extends Module {
          AABB bounds = minecart.getBoundingBox();
          int mergedCount = 1;
          for (int clusterIndex = clusterBounds.size() - 1; clusterIndex >= 0; clusterIndex--) {
-            if (bounds.intersects(clusterBounds.get(clusterIndex))) {
+            AABB clusterBoundsEntry = clusterBounds.get(clusterIndex);
+            if (bounds.intersects(clusterBoundsEntry)) {
+               // Merge the whole cluster: keeping only the newest cart's box
+               // let the next cart miss the cluster through an older member.
+               bounds = bounds.minmax(clusterBoundsEntry);
                mergedCount += clusterCounts.remove(clusterIndex);
                clusterBounds.remove(clusterIndex);
             }

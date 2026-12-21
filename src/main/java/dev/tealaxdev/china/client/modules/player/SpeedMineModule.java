@@ -1554,12 +1554,18 @@ public class SpeedMineModule extends Module {
                      boolean needsExtraTick = this.silentSwapProgress < 0.425F;
 
                      int slotToRestore = selectedSlot;
+                     // The swap-in above only ran when the selected slot was not
+                     // already the tool; restoring in the other case clicks the
+                     // selected hotbar slot with its own swap button.
+                     boolean toolWasSwapped = selectedSlot != toolSlot;
 
                      Runnable restoreSlotTask = () -> {
-                        if (alternativeAllowed && this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT) {
-                           InventoryUtils.swapIntoSelectedSlot(toolSlot);
-                        } else if (slotToRestore != toolSlot || this.value121Setting.getValue() == SpeedMineValue121Choice.TICK) {
-                           InventoryUtils.selectHotbarSlotForPlacement(slotToRestore);
+                        if (toolWasSwapped) {
+                           if (alternativeAllowed && this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT) {
+                              InventoryUtils.swapIntoSelectedSlot(toolSlot);
+                           } else if (slotToRestore != toolSlot || this.value121Setting.getValue() == SpeedMineValue121Choice.TICK) {
+                              InventoryUtils.selectHotbarSlotForPlacement(slotToRestore);
+                           }
                         }
                         autoCrystalModule.placementGate.set(false);
                      };

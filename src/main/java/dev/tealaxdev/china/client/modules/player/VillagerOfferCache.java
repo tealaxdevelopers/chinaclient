@@ -70,6 +70,15 @@ public final class VillagerOfferCache {
       return entry == null ? null : List.copyOf(entry.offers);
    }
 
+   /**
+    * Drops every cached villager. Entity ids are only unique within one world,
+    * so offers cached before a world change would be matched against unrelated
+    * villagers with the same id.
+    */
+   public synchronized void clear() {
+      this.entries.clear();
+   }
+
    private static class Entry {
       private final List<TradeOfferSnapshot> offers;
       private long lastUpdatedMillis;

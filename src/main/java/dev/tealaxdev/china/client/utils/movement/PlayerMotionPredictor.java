@@ -29,13 +29,27 @@ public final class PlayerMotionPredictor implements ClientAccess {
    private final List<AABB> predictedBoxes;
    private final Vector3d motion;
    private final Vector3d lastObservedPosition;
+   private int lastUpdatedTick = Integer.MIN_VALUE;
 
    public void updatePredictions() {
       synchronized (this.predictedBoxes) {
          this.motion.set(this.player.getX(), this.player.getY(), this.player.getZ());
+         int tickCount = this.player.tickCount;
          if (this.lastObservedPosition.equals(this.motion)) {
+            // updatePredictions runs several times per tick (frame timer), so a
+            // repeat call within the same tick is not a stopped player. Only a
+            // new tick without movement means the target really stands still:
+            // returning there would keep the boxes predicted from the last
+            // moving tick, so placement modules would aim at where the target
+            // no longer is. Collapse them onto the current position instead.
+            if (tickCount != this.lastUpdatedTick) {
+               this.lastUpdatedTick = tickCount;
+               this.predictedBoxes.clear();
+               this.predictedBoxes.addAll(Collections.nCopies(PREDICTION_TICKS, BoundingBoxUtils.getInterpolationBounds(this.player)));
+            }
             return;
          }
+         this.lastUpdatedTick = tickCount;
          this.lastObservedPosition.set(this.motion);
          this.predictedBoxes.clear();
          this.motion.sub(this.player.xo, this.player.yo, this.player.zo);

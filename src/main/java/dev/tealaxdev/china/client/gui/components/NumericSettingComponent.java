@@ -115,57 +115,39 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
 
    private void commitEditedValue() {
       this.editing = false;
-      boolean inputBlank = this.inputText.isBlank();
+      if (this.inputText.isBlank()) {
+         return;
+      }
 
       try {
-         String valueTypeName = (this.setting.getValue())
-            .getClass()
-            .getSimpleName();
-         int valueTypeCase = switch (valueTypeName) {
-            case "Integer" -> 0;
-            case "Float" -> 1;
-            case "Double" -> 2;
-            default -> -1;
-         };
-
-         switch (valueTypeCase) {
-            case 0:
-               this.numberSetting
-                  .setNumber(
-                     inputBlank
-                        ? this.setting.getValue()
-                        : Math.round(
-                           Double.parseDouble(this.inputText)
-                        )
-                  );
-               break;
-            case 1:
-               NumberSetting<N> floatSetting = this.numberSetting;
-               Number floatResult;
-               if (inputBlank) {
-                  floatResult = this.setting.getValue();
-               } else {
-                  String floatInputText = this.inputText;
-                  floatResult = Float.parseFloat(
-                     floatInputText + "f"
-                  );
-               }
-
-               floatSetting.setNumber(floatResult);
-               break;
-            case 2:
-               NumberSetting<N> doubleSetting = this.numberSetting;
-               Number doubleResult;
-               if (inputBlank) {
-                  doubleResult = this.setting.getValue();
-               } else {
-                  String doubleInputText = this.inputText;
-                  doubleResult = Double.parseDouble(
-                     doubleInputText + "d"
-                  );
-               }
-
-               doubleSetting.setNumber(doubleResult);
+         // Dispatch on the declared type (from the bounds), not the current
+         // value's class: a stale config can box the value differently, and
+         // Long/Short/Byte settings fell through the old switch and silently
+         // discarded the typed input.
+         Class<?> valueType = this.numberSetting.getDeclaredNumberType();
+         if (valueType == Integer.class) {
+            this.numberSetting
+               .setNumber(
+                  Math.round(
+                     Double.parseDouble(this.inputText)
+                  )
+               );
+         } else if (valueType == Float.class) {
+            this.numberSetting
+               .setNumber(
+                  Float.parseFloat(this.inputText + "f")
+               );
+         } else if (valueType == Double.class) {
+            this.numberSetting
+               .setNumber(
+                  Double.parseDouble(this.inputText + "d")
+               );
+         } else {
+            // Long/Short/Byte: setNumber converts the parsed double.
+            this.numberSetting
+               .setNumber(
+                  Double.parseDouble(this.inputText)
+               );
          }
       } catch (Exception ignoredException) {
       }

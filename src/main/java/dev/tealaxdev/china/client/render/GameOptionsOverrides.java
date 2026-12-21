@@ -23,7 +23,10 @@ public final class GameOptionsOverrides implements ClientAccess {
       optionValue.forceSetValue(value);
    }
 
-   public static void registerCameraOverride(NamedEntry owner) {
+   // Module toggles can arrive from the client thread (keybinds) and from the
+   // config loader thread; the owner set and the saved camera type must not be
+   // mutated concurrently.
+   public static synchronized void registerCameraOverride(NamedEntry owner) {
       if (CAMERA_OVERRIDE_OWNERS.isEmpty()) {
          Options gameOptions = ClientAccess.mc().options;
          savedCameraType = gameOptions.getCameraType();
@@ -34,7 +37,7 @@ public final class GameOptionsOverrides implements ClientAccess {
       owners.add(ownerName);
    }
 
-   public static void unregisterCameraOverride(NamedEntry owner) {
+   public static synchronized void unregisterCameraOverride(NamedEntry owner) {
       Set<String> owners = CAMERA_OVERRIDE_OWNERS;
       String ownerName = owner.getName();
       owners.remove(ownerName);

@@ -833,7 +833,11 @@ public final class AutoCrystalScanSnapshot {
             }
          }
       }
-      if ((position.getY() + 1) > this.topY) {
+      // getTopY() is the exclusive build ceiling: the top face of a block at
+      // ceiling-1 has no block above it to click against. Use >= to match
+      // BlockInteractionUtils.getStrictDirections, otherwise the snapshot scan
+      // proposes UP placements the live path (and the server) reject.
+      if ((position.getY() + 1) >= this.topY) {
          directions.remove(Direction.UP);
       }
       double deltaX = this.eyePosition.x - position.getCenter().x;

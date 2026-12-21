@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.events.ChatMessageEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
+import dev.tealaxdev.china.client.settings.options.SocialRole;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.NumberSetting;
@@ -34,6 +35,11 @@ public class AutoAcceptModule extends Module {
 
    private static boolean mentionsEntry(String text, Collection<SocialEntry> entries) {
       for (SocialEntry entry : entries) {
+         // Only friends are safe to auto-accept: an enemy request (often
+         // "teleport to them") must go through the normal accept prompt.
+         if (entry.role() != SocialRole.FRIEND) {
+            continue;
+         }
          String name = entry.name();
          if (name != null && !name.isEmpty() && containsNameToken(text, name)) {
             return true;

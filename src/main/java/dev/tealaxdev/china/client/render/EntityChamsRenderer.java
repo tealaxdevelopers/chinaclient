@@ -380,6 +380,11 @@ public final class EntityChamsRenderer implements ClientAccess {
    }
 
    public static void renderEntity(PoseStack poses, Entity entity) {
+      // Same guard as the 1.21.8 branch: a module handing over a null entity
+      // must not NPE halfway through the renderer.
+      if (entity == null) {
+         return;
+      }
 //#if MC_1_21_11
       CameraRenderState cameraState = ClientAccess.mc().gameRenderer.getLevelRenderState().cameraRenderState;
 //#else

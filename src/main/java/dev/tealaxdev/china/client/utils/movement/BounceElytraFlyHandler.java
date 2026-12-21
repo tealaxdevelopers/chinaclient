@@ -26,9 +26,9 @@ import dev.tealaxdev.china.client.modules.movement.ObstaclePasserModule;
 import dev.tealaxdev.china.client.integrations.ProtocolCompatibility;
 
 import dev.tealaxdev.china.mixin.ServerboundMovePlayerPacketAccessor;
-import java.util.ArrayDeque;
 import java.util.Iterator;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -57,7 +57,10 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
    private static ObstaclePasserModule obstaclePasserModule;
    private final ElapsedTimer normalFlightRetryTimer = new ElapsedTimer();
    private final ElapsedTimer tridentBoostTimer = new ElapsedTimer();
-   private final Queue<Packet<?>> queuedPackets = new ArrayDeque<>();
+   // PacketEvent.Send is also posted from Netty threads (keepalive replies),
+   // and those packets are queued here as well, while the client thread
+   // flushes the queue. A plain ArrayDeque corrupts under that access pattern.
+   private final Queue<Packet<?>> queuedPackets = new ConcurrentLinkedQueue<>();
    private int bounceCooldownTicks;
    private int bounceInputTicks;
    private boolean durabilityBypassAtTickStart;

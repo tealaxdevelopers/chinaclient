@@ -144,7 +144,11 @@ public class VoidESPModule extends Module {
          AABB blockBox = new AABB(position);
          int baseY = position.getY();
 
-         double maxY = baseY + getColumnHeight(this, position);
+         // Height can be negative (setting minimum is -1); a negative column
+         // would invert the AABB (maxY below minY) and the box renderer would
+         // emit garbage geometry. Keep the box well-formed like TunnelsModule.
+         int columnHeight = getColumnHeight(this, position);
+         double maxY = baseY + Math.max(columnHeight, 0);
          AABB box = blockBox.setMaxY(maxY);
 
          if (RotationManager.isVisible(box)) {

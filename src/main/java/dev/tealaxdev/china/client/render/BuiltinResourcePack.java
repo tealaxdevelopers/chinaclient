@@ -27,8 +27,12 @@ public final class BuiltinResourcePack implements PackResources {
 
    public static Optional<Resource> resolveResource(Identifier id, Optional<Resource> original) {
       if (id.getNamespace().equals("cnclient-mount")) {
-         Path path = ConfigurationManager.ROOT_DIRECTORY.resolve(id.getPath());
-         if (Files.isRegularFile(path)) {
+         // Resource ids may contain ".." segments; resolving them blindly
+         // against the client directory would let a lookup read arbitrary
+         // files. Normalise and keep the result inside the root.
+         Path root = ConfigurationManager.ROOT_DIRECTORY.toAbsolutePath().normalize();
+         Path path = root.resolve(id.getPath()).normalize();
+         if (path.startsWith(root) && Files.isRegularFile(path)) {
             return Optional.of(new Resource(new BuiltinResourcePack(), () -> Files.newInputStream(path)));
          }
       } else if (original.isEmpty()) {

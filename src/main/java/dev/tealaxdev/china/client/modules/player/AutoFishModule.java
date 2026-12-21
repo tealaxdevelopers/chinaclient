@@ -118,6 +118,13 @@ public class AutoFishModule extends Module {
          || soundPacket.getSound().value() != SoundEvents.FISHING_BOBBER_SPLASH) {
          return;
       }
+      Vec3 soundPosition = new Vec3(soundPacket.getX(), soundPacket.getY(), soundPacket.getZ());
+      // PacketEvent.Receive runs on the Netty thread; the bobber entity and the
+      // cast timer are client-thread state.
+      ClientAccess.mc().execute(() -> this.handleSplashSound(soundPosition));
+   }
+
+   private void handleSplashSound(Vec3 soundPosition) {
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.fishing == null) {
          return;
@@ -127,10 +134,9 @@ public class AutoFishModule extends Module {
       if (!this.castTimer.hasElapsed(500L)) {
          return;
       }
-      Vec3 capturedSoundPosition = new Vec3(soundPacket.getX(), soundPacket.getY(), soundPacket.getZ());
       Vec3 hookPosition = player.fishing.position();
 
-      if (capturedSoundPosition.distanceTo(hookPosition) <= 1.0D) {
+      if (soundPosition.distanceTo(hookPosition) <= 1.0D) {
          this.nearbySplashDetected = true;
       }
    }

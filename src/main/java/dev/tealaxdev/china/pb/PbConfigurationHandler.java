@@ -36,6 +36,13 @@ public final class PbConfigurationHandler implements ServerConfigurationPacketLi
       // for a long time (resource pack download) while the client's 30 second
       // read timeout runs.
       this.session.startKeepAlive();
+      // SSH-style: with no configured password the proxy refuses every login
+      // instead of running open. A blank password is not "no password" - the
+      // explicit pb.no.password flag is the only way to opt out.
+      if (!PbConfig.get().noPassword() && PbConfig.get().password().isBlank()) {
+         this.session.disconnect(Component.literal("PingBypass: server password is not configured"));
+         return;
+      }
       for (Packet<?> packet : PbBridge.configurationPackets()) {
          if (packet instanceof ClientboundFinishConfigurationPacket) {
             continue;
@@ -52,7 +59,9 @@ public final class PbConfigurationHandler implements ServerConfigurationPacketLi
    public void handleCustomPayload(ServerboundCustomPayloadPacket packet) {
       if (packet.payload() instanceof PbPayload payload && payload.kind() == PbPayload.Kind.PASSWORD) {
          String expected = PbConfig.get().password();
-         if (expected.isBlank() || expected.equals(payload.value())) {
+         // A blank configured password must never accept a blank client
+         // password: the old `expected.isBlank()` branch let anyone in.
+         if (!expected.isBlank() && expected.equals(payload.value())) {
             this.session.setPasswordAccepted(true);
          } else {
             this.session.disconnect(Component.literal("PingBypass: wrong password"));
@@ -62,9 +71,15 @@ public final class PbConfigurationHandler implements ServerConfigurationPacketLi
 
    @Override
    public void handleConfigurationFinished(ServerboundFinishConfigurationPacket packet) {
-      if (!this.session.isPasswordAccepted() && !PbConfig.get().noPassword() && !PbConfig.get().password().isBlank()) {
-         this.session.disconnect(Component.literal("PingBypass: password required"));
-         return;
+      if (!PbConfig.get().noPassword()) {
+         if (PbConfig.get().password().isBlank()) {
+            this.session.disconnect(Component.literal("PingBypass: server password is not configured"));
+            return;
+         }
+         if (!this.session.isPasswordAccepted()) {
+            this.session.disconnect(Component.literal("PingBypass: password required"));
+            return;
+         }
       }
       if (this.enteredPlay) {
          // A duplicated finish packet must not rebuild the join and reset the

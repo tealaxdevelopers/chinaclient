@@ -76,7 +76,10 @@ public class WebhookNotifsModule extends Module {
    private String formatMessage(ChatMessageEvent event) {
       if (!this.colorSetting.getValue() || event.getOriginalMessage() == null) return event.getOriginalText();
       StringBuilder message = new StringBuilder();
-      int[] previousColor = {-1};
+      // Sentinel so the first code point always emits its color code: with -1
+      // an unstyled message inherited the previous message's ANSI color for
+      // the rest of the Discord code block.
+      int[] previousColor = {Integer.MIN_VALUE};
       event.getOriginalMessage().getVisualOrderText().accept((index, style, codePoint) -> {
          int color = style.getColor() == null ? -1 : style.getColor().getValue();
          if (color != previousColor[0]) message.append("\u001b[").append(getClosestAnsiColor(color)).append("m");

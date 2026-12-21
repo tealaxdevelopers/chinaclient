@@ -33,9 +33,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class NoRotateModule extends Module {
    private final Setting<InBlocksChoice> inBlocksSetting;
    private final Setting<Boolean> stopInWebsSetting;
-   private float spoofYaw;
-   private float spoofPitch;
-   private boolean spoofPending;
+   // Written from the network thread (Receive) and consumed on the client
+   // thread (Send): volatile so the hand-off is visible in both directions.
+   private volatile float spoofYaw;
+   private volatile float spoofPitch;
+   private volatile boolean spoofPending;
 
    private boolean isInsideBlockingShape() {
       // Packet send events can still arrive while the client has no world.

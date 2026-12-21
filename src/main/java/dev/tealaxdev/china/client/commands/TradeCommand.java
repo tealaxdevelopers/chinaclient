@@ -232,9 +232,20 @@ public final class TradeCommand extends Command {
       String enchantment = (String)context.getArgument("enchantment", String.class);
 
       int level = (Integer)context.getArgument("lvl", Integer.class);
-      List<TradeEnchantmentEntry> enchantments = trade.enchants();
       TradeEnchantmentEntry enchantmentEntry = new TradeEnchantmentEntry(enchantment, level);
-      enchantments.add(enchantmentEntry);
+      try {
+         trade.enchants().add(enchantmentEntry);
+      } catch (UnsupportedOperationException immutableEnchants) {
+         // Legacy entries loaded without an "enchants" key expose an immutable
+         // empty list; re-register a mutable copy instead of crashing the command.
+         List<TradeEnchantmentEntry> updatedEnchants = new ArrayList<>(trade.enchants());
+         updatedEnchants.add(enchantmentEntry);
+         TradeRegistry registry = ClientContext.tradeRegistry;
+         registry.unregisterByName(trade.getName());
+         registry.registerTrade(new TradeDefinition(
+            trade.name(), trade.from(), trade.to(), trade.maxPrice(), updatedEnchants
+         ));
+      }
 
       String message = "Added enchantment %s with level %d to %s trade".formatted(enchantment, level, trade.getName());
       MutableComponent component = Component.literal(message);

@@ -147,6 +147,11 @@ public class BetterChatModule extends Module {
       // A sent-chat packet sets this flag; if the client disconnects before the
       // echoed message arrives it stays true and suppresses the mention sound
       // on the first message of the next session.
+//#if MC_1_21_11
+//#else
+      // /r would target the previous server's player after a reconnect.
+      this.replyTarget = null;
+//#endif
       this.outgoingMessagePending = false;
    }
    public FormattedText highlightNames(FormattedText text) {

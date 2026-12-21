@@ -2,6 +2,8 @@ package dev.tealaxdev.china.client.modules.combat;
 
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.PlacementModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
@@ -11,7 +13,10 @@ import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,9 +29,17 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 
 public class CrawlTrapModule extends PlacementModule {
+   // How long a just-placed trapdoor is remembered while waiting for the
+   // server to confirm it. Opening it forces the target into the crawling
+   // pose, so this is the actual trap, not an optional extra.
+   private static final long PENDING_OPEN_TIMEOUT_MILLIS = 1000L;
    private final Setting<Float> targetRangeSetting;
    private final Setting<Boolean> ignoreNakedsSetting;
    private final Setting<Integer> extrapolationSetting;
+   // The placement packet does not change the client level state; the
+   // trapdoor only becomes visible when the server confirms it. Track
+   // positions here and toggle the trapdoor on a later tick.
+   private final Map<BlockPos, Long> pendingOpenTrapdoors = new HashMap<>();
 
    public CrawlTrapModule() {
       super(
@@ -99,14 +112,77 @@ public class CrawlTrapModule extends PlacementModule {
          return;
       }
 
-      BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
-      if (!(state.getBlock() instanceof TrapDoorBlock) || state.getValue(TrapDoorBlock.OPEN)) {
+      // The trapdoor is not in the client level yet: the placement packet was
+      // just sent. Remember it and open it once the server confirms it.
+      this.pendingOpenTrapdoors.put(blockPos.immutable(), System.currentTimeMillis());
+   }
+
+   @Override
+   public void onToggle() {
+      this.pendingOpenTrapdoors.clear();
+   }
+
+   @EventHandler
+   private void onLocalPlayerPreTick(LocalPlayerPreTickEvent event) {
+      if (this.pendingOpenTrapdoors.isEmpty() || this.isWorldUnavailable()) {
          return;
       }
 
-      BlockHitResult hitResult = new BlockHitResult(blockPos.getCenter(), Direction.UP, blockPos, false);
-      ClientAccess.mc().gameMode.useItemOn(
-         ClientAccess.mc().player, InteractionHand.MAIN_HAND, hitResult
-      );
+      long now = System.currentTimeMillis();
+      Iterator<Map.Entry<BlockPos, Long>> pending = this.pendingOpenTrapdoors.entrySet().iterator();
+      while (pending.hasNext()) {
+         Map.Entry<BlockPos, Long> entry = pending.next();
+         BlockPos position = entry.getKey();
+         BlockState state = ClientAccess.mc().level.getBlockState(position);
+         if (state.getBlock() instanceof TrapDoorBlock) {
+            pending.remove();
+            if (!state.getValue(TrapDoorBlock.OPEN)) {
+               this.toggleTrapdoor(position);
+            }
+         } else if (!state.canBeReplaced() || now - entry.getValue() > PENDING_OPEN_TIMEOUT_MILLIS) {
+            // The placement was rejected or something else appeared there;
+            // never click blindly.
+            pending.remove();
+         }
+      }
+   }
+
+   private void toggleTrapdoor(BlockPos position) {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || ClientAccess.mc().gameMode == null) {
+         return;
+      }
+      if (player.containerMenu != player.inventoryMenu) {
+         return;
+      }
+
+      int previousSlot = player.getInventory().getSelectedSlot();
+      boolean restoreSlot = false;
+      if (!player.getMainHandItem().isEmpty()) {
+         // A usable item in hand (block, bucket, flint and steel, ...) would
+         // perform its own use on the click instead of toggling the trapdoor.
+         // An empty hotbar slot toggles it cleanly; without one, do nothing.
+         int emptySlot = -1;
+         for (int slot = 0; slot < 9; slot++) {
+            if (player.getInventory().getItem(slot).isEmpty()) {
+               emptySlot = slot;
+               break;
+            }
+         }
+         if (emptySlot == -1) {
+            return;
+         }
+         InventoryUtils.selectHotbarSlotForPlacement(emptySlot);
+         restoreSlot = true;
+      }
+
+      try {
+         BlockHitResult hitResult = new BlockHitResult(position.getCenter(), Direction.UP, position, false);
+         ClientAccess.mc().gameMode.useItemOn(player, InteractionHand.MAIN_HAND, hitResult);
+      } finally {
+         if (restoreSlot) {
+            InventoryUtils.selectHotbarSlotForPlacement(previousSlot);
+         }
+      }
    }
 }

@@ -35,7 +35,15 @@ public class SkyboxShaderPass extends BaseShaderPass implements ReloadableShader
    @Override
    public void reload(BaseShaderPass pass) {
       ReloadableShaderPass.super.reload(pass);
-      int programId = this.program.programId();
+      // Both the custom shader and the bundled template can fail to compile;
+      // reload then keeps no program at all. Reading programId() off it would
+      // turn a logged shader error into an NPE during construction.
+      CompiledShaderProgram currentProgram = this.program;
+      if (currentProgram == null) {
+         this.configBlock = GL31C.GL_INVALID_INDEX;
+         return;
+      }
+      int programId = currentProgram.programId();
       if (programId < 0) {
          // Vulkan: the Config block is flattened into the shared params
          // block, uniforms are set by name in updateUniforms.

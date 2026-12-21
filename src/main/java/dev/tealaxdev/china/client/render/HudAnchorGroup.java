@@ -61,10 +61,19 @@ public class HudAnchorGroup implements ClientAccess, GuiElement {
    @Override
    public void render(PoseStack poseStack, double mouseX, double mouseY) {
       poseStack.pushPose();
-      if (this.anchor != HudAnchor.NONE) {
-         this.applyHudTranslation(poseStack);
+      try {
+         if (this.anchor != HudAnchor.NONE) {
+            this.applyHudTranslation(poseStack);
+         }
+         this.renderWidgets(poseStack, mouseX, mouseY);
+      } finally {
+         // A widget that throws must not leave the shared PoseStack unbalanced
+         // for the rest of the frame: every later GUI draw would inherit it.
+         poseStack.popPose();
       }
+   }
 
+   private void renderWidgets(PoseStack poseStack, double mouseX, double mouseY) {
       for (int widgetIndex = 0; widgetIndex < this.widgets.size(); widgetIndex++) {
          HudWidgetRenderer widget = (HudWidgetRenderer)this.widgets
             .get(widgetIndex);
@@ -123,8 +132,6 @@ public class HudAnchorGroup implements ClientAccess, GuiElement {
                );
          }
       }
-
-      poseStack.popPose();
    }
 
    private void layoutFreeWidget(HudWidgetRenderer widget, float[] size) {

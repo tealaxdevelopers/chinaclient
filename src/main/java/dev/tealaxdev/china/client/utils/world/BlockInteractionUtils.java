@@ -398,7 +398,11 @@ public final class BlockInteractionUtils implements ClientAccess {
          neighborSnapshot = position.relative(direction);
       }
 
-      boolean requiresSneak = requiresSneakForInteraction(neighborSnapshot);
+      // Only force sneak when the server does not already see it. Unconditionally
+      // releasing afterwards sent a shift=false input packet even though the
+      // player was holding shift, un-sneaking them for up to a tick.
+      boolean wasSneaking = ClientContext.playerStateTracker.isSneaking();
+      boolean requiresSneak = !wasSneaking && requiresSneakForInteraction(neighborSnapshot);
       if (hitPosition == null) {
          hitPosition = position.getCenter().add(
             Vec3.atLowerCornerOf(direction.getUnitVec3i()).scale(MathConstants.HALF)
@@ -849,7 +853,9 @@ public final class BlockInteractionUtils implements ClientAccess {
          neighborSnapshot = position.relative(direction);
       }
 
-      boolean requiresSneak = requiresSneakForInteraction(neighborSnapshot) && !placingInAir;
+      // Same guard as placeBlock(): never release a sneak state we did not force.
+      boolean wasSneaking = ClientContext.playerStateTracker.isSneaking();
+      boolean requiresSneak = !wasSneaking && requiresSneakForInteraction(neighborSnapshot) && !placingInAir;
       if (requiresSneak) {
          ClientContext.playerStateTracker.setSneaking(true);
       }
