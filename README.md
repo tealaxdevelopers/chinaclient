@@ -1,6 +1,6 @@
 # China Client (cnclient)
 
-[Türkçe](README-tr.md) · [Русский](README-ru.md)
+[Türkçe](README-tr.md) · [Русский](README-ru.md) · [Polish}(README-pl.md)
 
 Join our community! https://discord.gg/rS8XsYKway
 
