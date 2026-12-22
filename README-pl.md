@@ -22,16 +22,16 @@ Client działający po stronie minecrafta ze wsparciem dla następujących wersj
 
 > **Notes:** **26.1.2** is the primary target and the recommended build. **1.21.11** and **1.21.8** share the legacy 1.21.x line; new features land on 26.x first, so a few render effects may behave differently there.
 
-### Experimental / beta
+### Eksperymentalne werjse
 
 | | Minecraft 26.1 | Minecraft 26.2 | Minecraft 1.21.5 |
 | --- | --- | --- | --- |
-| Client version | `2.4.5-26.1` | `2.4.5-26.2` | `2.4.5-1.21.5` |
-| Java | 25 or newer | 25 or newer | 21 or newer |
+| Wersja clienta | `2.4.5-26.1` | `2.4.5-26.2` | `2.4.5-1.21.5` |
+| Java | 25 albo nowsza | 25 albo nowsz | 21 albo nowsz |
 | Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
 | Fabric API | matching 26.1 build | matching 26.2 build | matching 1.21.5 build |
-| Environment | Client only | Client only | Client only |
-| Status | Experimental | Experimental | Early development |
+| Środowisko | Tylko client | Tylko client | Tylko client |
+| Status | Eksperymentalny | Eksperymentalny | Wczesny prototyp |
 
 > **Possible problems:**
 > - **26.1** - built from the same source line as 26.1.2 but not tested in a running client; expect small rendering or behavior differences.
