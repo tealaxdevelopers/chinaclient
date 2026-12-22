@@ -98,7 +98,11 @@ public final class RenderUtils implements ClientAccess {
     */
    private static boolean isGlDevice(GpuDevice device) {
       for (Class<?> type = device.getClass(); type != null; type = type.getSuperclass()) {
-         if (type.getName().equals("com.mojang.blaze3d.opengl.GlDevice")) {
+         // Named mappings use the full name; the production Fabric runtime
+         // uses the intermediary name net.minecraft.class_10865 for the same
+         // class on every 1.21.x version.
+         if (type.getName().equals("com.mojang.blaze3d.opengl.GlDevice")
+            || type.getName().equals("net.minecraft.class_10865")) {
             return true;
          }
       }
@@ -699,7 +703,11 @@ public final class RenderUtils implements ClientAccess {
 
    private static boolean isGlDevice(GpuDevice device) {
       for (Class<?> type = device.getClass(); type != null; type = type.getSuperclass()) {
-         if (type.getName().equals("com.mojang.blaze3d.opengl.GlDevice")) {
+         // Named mappings use the full name; the production Fabric runtime
+         // uses the intermediary name net.minecraft.class_10865 for the same
+         // class on every 1.21.x version.
+         if (type.getName().equals("com.mojang.blaze3d.opengl.GlDevice")
+            || type.getName().equals("net.minecraft.class_10865")) {
             return true;
          }
       }
