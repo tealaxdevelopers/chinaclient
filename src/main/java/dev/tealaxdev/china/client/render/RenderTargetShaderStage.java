@@ -18,6 +18,10 @@ import org.joml.Matrix4fStack;
 import org.lwjgl.glfw.GLFW;
 
 public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
+   // The output target is cleared before the fullscreen shader writes it. It
+   // must be transparent, never white: a skipped or partial shader draw is
+   // then blitted to the main target as nothing instead of as a white screen.
+   private static final java.awt.Color CLEAR_TRANSPARENT = new java.awt.Color(0, 0, 0, 0);
    protected final CompiledShaderProgram program;
    protected final ShaderUniforms uniforms;
    protected final RenderTarget outputTarget;
@@ -97,7 +101,7 @@ public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
          return;
       }
       RenderUtils.clearColor(
-         this.outputTarget
+         this.outputTarget, CLEAR_TRANSPARENT
       );
       RenderUtils.clearDepth(
          this.outputTarget

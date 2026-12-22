@@ -35,7 +35,9 @@ import org.lwjgl.opengl.GL32C;
 public final class RenderUtils implements ClientAccess {
    public static final RenderUtils INSTANCE = new RenderUtils();
    public static final Matrix4f WORLD_PROJECTION_MATRIX = new Matrix4f();
-   private static final int[] renderColor = new int[4];
+   // Opaque white start: a zeros array multiplies every RenderType draw by
+   // alpha 0 in RenderTypeColorMixin until a caller sets a color.
+   private static final int[] renderColor = {255, 255, 255, 255};
    private static float partialTick;
    private static boolean inverseViewBobbing;
 
@@ -572,17 +574,13 @@ import org.lwjgl.opengl.GL32C;
 public final class RenderUtils implements ClientAccess {
    public static final RenderUtils INSTANCE = new RenderUtils();
    public static final Matrix4f WORLD_PROJECTION_MATRIX = new Matrix4f();
-//#if MC_1_21_11
-   private static final int[] renderColor = new int[4];
-//#else
-   // MC 26.1.2: renderColor DEBE iniciarse en blanco opaco. El estado zeros
-   // (arranque sin setear) hacia que RenderTypeColorMixin multiplicara el
-   // color de TODO RenderType.draw por alpha 0: el bake de los slots del
-   // GuiItemAtlas (iconos de listas fakeItem) quedaba 100% transparente y
-   // cacheado para siempre. Los paths que setean/restauran el color no
-   // cambian su semantica con este default.
+   // renderColor DEBE iniciarse en blanco opaco en TODAS las versiones. El
+   // estado zeros (arranque sin setear) hacia que RenderTypeColorMixin
+   // multiplicara el color de TODO RenderType.draw por alpha 0: el primer
+   // frame quedaba 100% transparente (y el bake de los slots del GuiItemAtlas
+   // en 26.1.2 quedaba cacheado asi para siempre). Los paths que
+   // setean/restauran el color no cambian su semantica con este default.
    private static final int[] renderColor = {255, 255, 255, 255};
-//#endif
    private static float partialTick;
    private static boolean inverseViewBobbing;
 

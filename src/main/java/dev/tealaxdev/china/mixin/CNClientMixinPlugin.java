@@ -8,6 +8,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.objectweb.asm.tree.FieldNode;
+import static org.objectweb.asm.Opcodes.ACC_PRIVATE;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
@@ -62,8 +63,12 @@ public class CNClientMixinPlugin implements IMixinConfigPlugin {
                 }
                 ClassNode node = new ClassNode();
                 new ClassReader(stream).accept(node, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES);
-                return hasField(node, "pendingBuffers", "activeLayers")
-                        || hasField(node, "dynamicBuffers", "activeRenderTypes");
+                // @Shadow can only alias PRIVATE target fields. ImmediatelyFast has
+                // shipped builds where dynamicBuffers/activeRenderTypes are public or
+                // package-private; applying the mixin then aborts with
+                // "Non-private field cannot be aliased" and takes the game down.
+                return hasPrivateField(node, "pendingBuffers", "activeLayers")
+                        || hasPrivateField(node, "dynamicBuffers", "activeRenderTypes");
             } catch (Throwable ignored) {
                 return false;
             }
@@ -85,16 +90,30 @@ public class CNClientMixinPlugin implements IMixinConfigPlugin {
         return findDeclaredField(node, first) && findDeclaredField(node, second);
     }
 
+    /** Both fields must exist AND be private: @Shadow cannot alias anything else. */
+    private static boolean hasPrivateField(ClassNode node, String first, String second) {
+        return isPrivateField(node, first) && isPrivateField(node, second);
+    }
+
+    private static boolean isPrivateField(ClassNode node, String name) {
+        FieldNode field = findDeclaredFieldNode(node, name);
+        return field != null && (field.access & ACC_PRIVATE) != 0;
+    }
+
     private static boolean findDeclaredField(ClassNode node, String name) {
+        return findDeclaredFieldNode(node, name) != null;
+    }
+
+    private static FieldNode findDeclaredFieldNode(ClassNode node, String name) {
         if (node.fields == null) {
-            return false;
+            return null;
         }
         for (FieldNode field : node.fields) {
             if (name.equals(field.name)) {
-                return true;
+                return field;
             }
         }
-        return false;
+        return null;
     }
 
     @Override
