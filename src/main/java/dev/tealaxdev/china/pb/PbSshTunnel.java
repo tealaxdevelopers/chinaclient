@@ -20,6 +20,8 @@ import java.util.List;
  */
 public final class PbSshTunnel {
    private static final int MAX_OUTPUT_LINES = 20;
+   private static final long TUNNEL_TIMEOUT_MILLIS = 5000L;
+   private static final long TUNNEL_POLL_MILLIS = 100L;
    private static final Object LOCK = new Object();
    private static final ArrayDeque<String> OUTPUT = new ArrayDeque<>();
    private static Process process;
@@ -97,26 +99,54 @@ public final class PbSshTunnel {
          Thread reader = new Thread(PbSshTunnel::pump, "pb-ssh-output");
          reader.setDaemon(true);
          reader.start();
-         try {
-            // ssh exits immediately on a bad key or a refused forward; give it
-            // a moment so the caller learns the real result.
-            Thread.sleep(500L);
-         } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
+         // ssh binds the forwarded port only once the session is up; a fixed
+         // sleep raced it and the first connect got "Connection refused".
+         // Probe the local port until it accepts a connection or times out.
+         long deadline = System.currentTimeMillis() + TUNNEL_TIMEOUT_MILLIS;
+         while (System.currentTimeMillis() < deadline) {
+            if (!isAlive()) {
+               CNClient.LOGGER.warn("PingBypass SSH: tunnel closed immediately: {}", lastOutputLocked());
+               return false;
+            }
+            if (isPortListening(localPort)) {
+               CNClient.LOGGER.info(
+                  "PingBypass SSH: tunnel 127.0.0.1:{} -> VDS 127.0.0.1:{} via {}@{}:{}",
+                  localPort,
+                  remotePort,
+                  user.trim(),
+                  host.trim(),
+                  sshPort
+               );
+               return true;
+            }
+            try {
+               Thread.sleep(TUNNEL_POLL_MILLIS);
+            } catch (InterruptedException interrupted) {
+               Thread.currentThread().interrupt();
+               break;
+            }
          }
-         if (!isAlive()) {
-            CNClient.LOGGER.warn("PingBypass SSH: tunnel closed immediately: {}", lastOutputLocked());
-            return false;
-         }
-         CNClient.LOGGER.info(
-            "PingBypass SSH: tunnel 127.0.0.1:{} -> VDS 127.0.0.1:{} via {}@{}:{}",
+         CNClient.LOGGER.warn(
+            "PingBypass SSH: tunnel did not start listening on 127.0.0.1:{}: {}",
             localPort,
-            remotePort,
-            user.trim(),
-            host.trim(),
-            sshPort
+            lastOutputLocked()
          );
+         stopLocked();
+         return false;
+      }
+   }
+
+   /**
+    * True once something accepts a TCP connection on the local forwarded port.
+    * The probe connection is closed immediately, so the relay only sees an
+    * empty short-lived socket.
+    */
+   private static boolean isPortListening(int port) {
+      try (java.net.Socket socket = new java.net.Socket()) {
+         socket.connect(new java.net.InetSocketAddress("127.0.0.1", port), 250);
          return true;
+      } catch (IOException notReady) {
+         return false;
       }
    }
 
