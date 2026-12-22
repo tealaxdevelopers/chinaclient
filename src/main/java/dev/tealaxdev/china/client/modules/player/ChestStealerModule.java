@@ -615,6 +615,12 @@ public class ChestStealerModule extends Module {
       }
 
       AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
+      // Never click while a stack is carried on the cursor: every
+      // pickup-based sequence below assumes an empty cursor and would merge
+      // the carried items into the wrong slot instead of swapping.
+      if (!menu.getCarried().isEmpty()) {
+         return;
+      }
       int startSlot = 0;
 
       int slotCount = 27;

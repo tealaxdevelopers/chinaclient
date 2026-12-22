@@ -31,7 +31,6 @@ import java.io.File;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.Random;
@@ -69,11 +68,11 @@ public class NotificationsModule extends Module {
    private final Setting<Boolean> desktopWhisperSetting;
    private final Setting<Boolean> desktopTotemSetting;
    private final Setting<Boolean> desktopDeathSetting;
-   private TrayIcon desktopTrayIcon;
+   private volatile TrayIcon desktopTrayIcon;
    private SystemTray desktopSystemTray;
    private boolean desktopUnsupportedReported;
    private final AtomicInteger totemMessageIndex = new AtomicInteger(0);
-   private final List<String> totemMessages;
+   private volatile List<String> totemMessages;
    private final Random totemRandom;
 
    @Override
@@ -385,11 +384,10 @@ public class NotificationsModule extends Module {
 
       Setting<Boolean> chatOption = this.sayChatSetting;
       Boolean sayChat = chatOption.getValue();
-      if (!sayChat || this.totemMessages.isEmpty()) {
+      List<String> messageSnapshot = this.totemMessages;
+      if (!sayChat || messageSnapshot.isEmpty()) {
          return;
       }
-
-      List<String> messageSnapshot = List.copyOf(this.totemMessages);
       LocalPlayer playerAtSubmit = ClientAccess.mc().player;
       ClientPacketListener connectionAtSubmit = playerAtSubmit == null ? null : playerAtSubmit.connection;
       ClientAccess.executorService.submit(() -> {
@@ -476,11 +474,12 @@ public class NotificationsModule extends Module {
          }
 
          this.totemMessageIndex.set(0);
-         this.totemMessages.clear();
-         List<String> messages = this.totemMessages;
          File messageReadFile = messagePath.toFile();
          Charset charset = StandardCharsets.UTF_8;
-         messages.addAll(FileUtils.readLines(messageReadFile, charset));
+         // Publish one immutable snapshot: onPlayerTotem runs on the network
+         // thread and used to copy this list while it was cleared and refilled
+         // here, which could throw or lose lines.
+         this.totemMessages = List.copyOf(FileUtils.readLines(messageReadFile, charset));
       } catch (Exception exception) {
          Setting<Boolean> chatOption = this.sayChatSetting;
          Boolean sayChat = chatOption.getValue();
@@ -561,7 +560,7 @@ public class NotificationsModule extends Module {
       Predicate refreshVisibility = ignored -> this.totemPopsSetting.isExpanded() && this.sayChatSetting.isExpanded();
       this.refreshSetting = this.add(new BooleanSetting("Refresh", false, refreshVisibility));
       this.totemMessageIndex.set(0);
-      this.totemMessages = new ArrayList<>();
+      this.totemMessages = List.of();
       this.totemRandom = new Random();
 
       this.setDrawn(false);

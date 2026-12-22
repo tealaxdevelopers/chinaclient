@@ -180,7 +180,17 @@ public final class MaskShaderRenderer implements ClientAccess {
       // MC 26.1.2: en fase extract el composite difiere con la cola (ver
       // GuiDeferredDraws); fuera de esa fase queda inmediato como en
       // 1.21.11 (rutas de mundo como ChamsModule).
-      GuiDeferredDraws.submitTask(() -> renderEffectImmediate(effectId));
+      // The parameters live in shared statics and another mask effect queued
+      // later in the same frame overwrites them before the drain runs; keep a
+      // snapshot with this task so each queued render keeps its own values.
+      float capturedWidth = blurWidth;
+      float capturedBloom = bloom;
+      float capturedOpacity = opacity;
+      float capturedModulate = modulate;
+      GuiDeferredDraws.submitTask(() -> {
+         setParameters(capturedWidth, capturedBloom, capturedOpacity, capturedModulate);
+         renderEffectImmediate(effectId);
+      });
    }
 
    private static void renderEffectImmediate(String effectId) {

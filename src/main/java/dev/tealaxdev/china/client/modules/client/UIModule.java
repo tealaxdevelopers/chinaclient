@@ -158,7 +158,10 @@ public final class UIModule extends Module {
       PacketEvent.Receive event
    ) {
       if (event.getPacket() instanceof ClientboundDisconnectPacket) {
-         this.disable();
+         // Receive is posted from the network thread; disable() runs the module
+         // lifecycle and may close the ClickGui screen, which is client-thread
+         // work only.
+         ClientAccess.mc().execute(this::disable);
       }
    }
 

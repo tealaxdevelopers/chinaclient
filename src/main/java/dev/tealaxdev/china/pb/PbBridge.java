@@ -63,6 +63,15 @@ public final class PbBridge {
    // left (a duplicate accept for an already answered id is ignored).
    private static volatile int suppressedAcceptId = Integer.MIN_VALUE;
    private static volatile Connection suppressedAcceptConnection;
+   // The server disconnects a player that answers the same teleport twice
+   // (awaitingPositionFromClient is already null on the second accept). Two
+   // clients drive this connection (the bot and the proxy), so every accept
+   // that actually reaches the server is recorded and any later accept for the
+   // same id - forwarded, re-sent on session close, or sent by the bot itself -
+   // is dropped instead of producing a duplicate.
+   private static final Object ACCEPT_LOCK = new Object();
+   private static Connection lastAcceptedConnection;
+   private static int lastAcceptedId = Integer.MIN_VALUE;
 
    private PbBridge() {
    }
@@ -135,6 +144,11 @@ public final class PbBridge {
       if (session != null && !session.isOpen()) {
          // The proxy client is gone; its last packets must not reach the live
          // server session.
+         return;
+      }
+      if (packet instanceof net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket accept
+         && !registerAccept(connection, accept.getId())) {
+         // Another client already answered this teleport id.
          return;
       }
       // size/clear/put must be atomic together: another proxy thread clearing
@@ -256,6 +270,11 @@ public final class PbBridge {
       if (connection != targetConnection() || !connection.isConnected()) {
          return;
       }
+      if (!registerAccept(connection, id)) {
+         // The proxy answered this teleport already; only an accept the server
+         // is still waiting for may be re-sent.
+         return;
+      }
       CNClient.LOGGER.info("PB re-sending suppressed teleport accept id={}", id);
       connection.send(new net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket(id));
    }
@@ -301,6 +320,10 @@ public final class PbBridge {
          if (playing) {
             suppressedAcceptId = accept.getId();
             suppressedAcceptConnection = connection;
+         } else if (!registerAccept(connection, accept.getId())) {
+            // The proxy already answered this id; a second accept for the same
+            // teleport makes the server disconnect for invalid movement.
+            return true;
          }
       }
       if (packet instanceof ServerboundMovePlayerPacket) {
@@ -336,6 +359,26 @@ public final class PbBridge {
 
    private static boolean consumeForwarded(Packet<?> packet) {
       return FORWARDED.remove(packet) != null;
+   }
+
+   /**
+    * Records that a teleport accept reached the server on a connection.
+    *
+    * <p>Ids are unique per connection (the server increments them for every
+    * teleport), so a repeated id is always a duplicate answer, never a new
+    * teleport.</p>
+    *
+    * @return false when the same id was already answered on this connection
+    */
+   private static boolean registerAccept(Connection connection, int id) {
+      synchronized (ACCEPT_LOCK) {
+         if (connection == lastAcceptedConnection && id == lastAcceptedId) {
+            return false;
+         }
+         lastAcceptedConnection = connection;
+         lastAcceptedId = id;
+         return true;
+      }
    }
 
    public static List<Packet<?>> configurationPackets() {

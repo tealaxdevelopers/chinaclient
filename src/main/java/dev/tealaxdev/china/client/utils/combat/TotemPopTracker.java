@@ -109,6 +109,17 @@ public final class TotemPopTracker implements ClientAccess {
       if (this.isWorldUnavailable()) {
          return;
       }
+      boolean needsClientThread =
+         event.getPacket() instanceof ClientboundEntityEventPacket entityEvent
+            && entityEvent.getEventId() == 35
+         || event.getPacket() instanceof ClientboundPlayerInfoRemovePacket;
+      if (needsClientThread && !ClientAccess.mc().isSameThread()) {
+         // PacketEvent.Receive netty thread'inde gelir; level'in entity
+         // deposu ve PlayerInfo haritası ise istemci thread'ine aittir.
+         // Aynı olayı istemci thread'inde yeniden işleyerek yarışı önle.
+         ClientAccess.mc().execute(() -> this.onPacketReceive(event));
+         return;
+      }
       if (event.getPacket() instanceof ClientboundEntityEventPacket entityEventPacket) {
          if (entityEventPacket.getEventId() == 35
             && entityEventPacket.getEntity(ClientAccess.mc().level) instanceof Player player) {

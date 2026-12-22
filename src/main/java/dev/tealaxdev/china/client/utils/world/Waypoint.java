@@ -60,8 +60,10 @@ public class Waypoint implements NamedEntry {
       if (this.isToggled()) {
          color = -1;
       } else {
-         Integer disabledColor = ChatFormatting.GRAY.getColor();
-         color = disabledColor;
+         // 26.2 removed ChatFormatting#getColor; the version-guarded helper
+         // resolves the legacy colour from TextColor there instead.
+         Integer disabledColor = ChatUtils.formattingColor(ChatFormatting.GRAY);
+         color = disabledColor != null ? disabledColor : 0xAAAAAA;
       }
 
       return color;

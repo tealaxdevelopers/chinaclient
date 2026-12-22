@@ -155,6 +155,18 @@ public final class PbPlayHandler {
                   });
                   return null;
                }
+               if (packet instanceof net.minecraft.network.protocol.game.ServerboundChatSessionUpdatePacket
+                  || packet instanceof net.minecraft.network.protocol.game.ServerboundChatAckPacket) {
+                  // Chat is re-sent through the bot connection
+                  // (sendChat/sendCommand), which signs with the bot's own
+                  // session. Forwarding the proxy client's session update
+                  // would replace the server-side key and every re-sent
+                  // message would fail signature validation; forwarding its
+                  // acknowledgements would slide the server's last-seen window
+                  // behind the bot's back and the next signed message would be
+                  // kicked for a checksum mismatch.
+                  return null;
+               }
                PbBridge.toServer(session, packet);
                return null;
             }

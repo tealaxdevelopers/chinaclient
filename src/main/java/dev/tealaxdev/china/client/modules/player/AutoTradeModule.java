@@ -119,6 +119,10 @@ public class AutoTradeModule extends Module {
 
    private AbstractVillager getCurrentVillager() {
       ClientLevel level = ClientAccess.mc().level;
+      if (level == null) {
+         // Deferred packet tasks can run after the world was unloaded.
+         return null;
+      }
       int currentVillagerId = this.villagerId;
       return level.getEntity(currentVillagerId) instanceof AbstractVillager villager ? villager : null;
    }

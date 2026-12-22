@@ -64,13 +64,18 @@ public final class BlockBreakTracker implements ClientAccess {
    }
 
    private void onBlockRemoved(BlockPos position) {
+      // ClientboundSectionBlocksUpdatePacket#runUpdates reuses one MutableBlockPos
+      // for every entry. This task runs later on the client thread, so capturing
+      // the live cursor would make every queued task compare against the last
+      // position of the section update instead of its own. Capture a copy now.
+      BlockPos removedPosition = position.immutable();
       ClientAccess.mc().execute(() -> {
          Iterator<BlockBreakEntry> iterator = this.entries.iterator();
 
          while (iterator.hasNext()) {
             BlockBreakEntry entry = iterator.next();
 
-            if (position.equals(entry.getPosition())) {
+            if (removedPosition.equals(entry.getPosition())) {
                SpeedMineModule sm = getSpeedMine();
                if (sm != null && sm.rebreakSetting != null) {
                   Setting<SpeedMineRebreakChoice> rebreakSetting = sm.rebreakSetting;

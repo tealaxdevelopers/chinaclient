@@ -74,14 +74,19 @@ public final class InventoryUtils implements ClientAccess {
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.containerMenu != player.inventoryMenu) return;
       if (firstSlot < 36 || firstSlot > 44) {
+         // Three-way swap through a temp hotbar slot. The temp must differ
+         // from secondSlot: with secondSlot on hotbar 0 the middle click
+         // swapped the temp slot with itself and the whole sequence was a
+         // no-op that put both items back where they started.
+         int tempHotbar = secondSlot == 36 ? 37 : 36;
 //#if MC_1_21_11
-         clickSlot(firstSlot, 0, ClickType.SWAP);
-         clickSlot(secondSlot, 0, ClickType.SWAP);
-         clickSlot(firstSlot, 0, ClickType.SWAP);
+         clickSlot(firstSlot, tempHotbar, ClickType.SWAP);
+         clickSlot(secondSlot, tempHotbar, ClickType.SWAP);
+         clickSlot(firstSlot, tempHotbar, ClickType.SWAP);
 //#else
-         clickSlot(firstSlot, 0, ContainerInput.SWAP);
-         clickSlot(secondSlot, 0, ContainerInput.SWAP);
-         clickSlot(firstSlot, 0, ContainerInput.SWAP);
+         clickSlot(firstSlot, tempHotbar, ContainerInput.SWAP);
+         clickSlot(secondSlot, tempHotbar, ContainerInput.SWAP);
+         clickSlot(firstSlot, tempHotbar, ContainerInput.SWAP);
 //#endif
       } else {
 //#if MC_1_21_11

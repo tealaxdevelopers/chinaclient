@@ -259,6 +259,11 @@ public class ShulkerReturnController extends ChestStealerController {
          }
          if (ClientAccess.mc().player.containerMenu instanceof ChestMenu menu) {
             if (menu.getRowCount() == (3)) {
+               // A carried stack would merge into the return swap instead of
+               // being swapped; wait until the cursor is empty.
+               if (!menu.getCarried().isEmpty()) {
+                  return;
+               }
                this.handlingReturnClick = true;
                try {
                   Iterator<TrackedShulker> trackedIterator = this.trackedShulkers.iterator();

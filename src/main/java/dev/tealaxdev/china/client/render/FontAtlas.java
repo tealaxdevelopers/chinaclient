@@ -61,6 +61,13 @@ public final class FontAtlas {
                break;
             }
             this.atlasSize = align(requiredSize, 2);
+            if (attempt == 3) {
+               // The retry budget ran out while the last layout still
+               // overflowed: re-pack once at the enlarged size so the final
+               // glyph table matches the atlas instead of clipping a row.
+               // Wider rows can only need less height, so this layout fits.
+               this.layoutGlyphs(codePoints, metrics, graphics);
+            }
          }
          if ("Dialog".equals(this.font.getFamily())) {
             this.fontHeight -= 2;
@@ -99,7 +106,9 @@ public final class FontAtlas {
          this.fontHeight = Math.max(this.fontHeight, height);
          rowHeight = Math.max(rowHeight, height);
          cursorX += width;
-         requiredSize = Math.max(requiredSize, cursorY + height);
+         // Track the horizontal extent too: a glyph wider than the atlas is
+         // placed past the right edge, and only a bigger atlas can hold it.
+         requiredSize = Math.max(requiredSize, Math.max(cursorX, cursorY + height));
       }
       return requiredSize;
    }

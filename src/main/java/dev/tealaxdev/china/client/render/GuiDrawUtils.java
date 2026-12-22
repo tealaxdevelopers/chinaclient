@@ -759,6 +759,15 @@ public final class GuiDrawUtils implements ClientAccess {
          atlas = guiRenderer == null ? null : ((GuiRendererAccessor)(Object)guiRenderer).getItemAtlas();
          if (atlas != null) {
             view = bakeItemAtlas(atlas, itemState);
+            // GuiItemAtlas#drawToSlot ends with disableScissorForRenderTypeDraws,
+            // so the GUI's scissor is gone after a bake that had to render a new
+            // slot. Put the state captured above back or every later draw of
+            // this extract frame loses its clipping.
+            if (scissorEnabled) {
+               scissor.enable(scissorX, scissorY, scissorWidth, scissorHeight);
+            } else {
+               scissor.disable();
+            }
             if (view != null) {
                ((GuiRenderStateAccessor)guiState)
                   .getItemModelIdentities()
@@ -777,9 +786,16 @@ public final class GuiDrawUtils implements ClientAccess {
       // (identity pose + rounded origin), so items rendered at the wrong size
       // and place. This mirrors vanilla's GuiGraphicsExtractor.item, which
       // hands the current pose plus integer coordinates to GuiItemRenderState.
+      // The coordinates must ride in the pose too: GuiItemRenderState resolves
+      // the final position as pose * (x, y), and this fallback path used to
+      // pass 0, 0 and lose the item offset (items piled at the widget origin).
+      Matrix3x2f itemPose = new Matrix3x2f(
+         matrix.m00(), matrix.m01(), matrix.m10(), matrix.m11(), matrix.m30(), matrix.m31()
+      );
+      itemPose.translate(x, y);
       guiState.addItem(
          new GuiItemRenderState(
-            new Matrix3x2f(matrix.m00(), matrix.m01(), matrix.m10(), matrix.m11(), matrix.m30(), matrix.m31()),
+            itemPose,
             itemState,
             0,
             0,
@@ -1042,6 +1058,10 @@ public final class GuiDrawUtils implements ClientAccess {
       );
       int barColor = ARGB.opaque(stack.getBarColor());
       int filledWidth = Math.max(1, Math.round(stack.getBarWidth() * scaleX));
+      // The backdrop height is scaled with the widget pose, so the coloured
+      // bar must be too - a fixed 1px line left a 4px-tall backdrop with a
+      // 1px fill when the HUD was scaled up.
+      int filledHeight = Math.max(1, Math.round(scaleY));
       guiState.addGuiElement(
          new ColoredRectangleRenderState(
             RenderPipelines.GUI,
@@ -1050,7 +1070,7 @@ public final class GuiDrawUtils implements ClientAccess {
             barX,
             barY,
             barX + filledWidth,
-            barY + 1,
+            barY + filledHeight,
             barColor,
             barColor,
             null

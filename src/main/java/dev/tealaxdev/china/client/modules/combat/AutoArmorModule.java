@@ -344,6 +344,11 @@ public class AutoArmorModule extends Module {
          Screen currentScreen = ClientAccess.mc().screen;
 
          if (!this.isArmorScreenAllowed(currentScreen)) return;
+         // Tüm slot indeksleri inventoryMenu'ye göre hesaplanır (kask 5, göğüs 6,
+         // pantolon 7, botlar 8; hotbar 36..44). Başka bir menü açıkken (ör. bir
+         // ClientScreen arkasında kalan sandık) tıklamak yanlış slotlara gider,
+         // bu yüzden eşya taşımadan önce menünün bizim menümüz olduğunu doğrula.
+         if (player.containerMenu != player.inventoryMenu) return;
          if (this.helmetSetting.getValue().isGold() || isGoldenBootsEnabled(this)) {
             this.updateNearestAdultPiglinDistance();
          }
@@ -511,22 +516,25 @@ public class AutoArmorModule extends Module {
          }
          double elytraScore = 1.0D;
 
-         elytraPreference:
+         // Label eskiden if'in üzerindeydi ve break yalnızca if gövdesinden
+         // çıkıyordu; yani OnlyAir elytra tercihini hiçbir zaman kısamıyordu.
 //#if MC_1_21_11
-         if (this.onlyAirSetting.getValue()) {
+         boolean preferElytra = !this.onlyAirSetting.getValue()
+            || this.shouldPreferElytraForCurrentFlight();
 //#else
-         if (this.onlyAirSetting.getValue() || this.followFlightActive) {
+         boolean preferElytra = (!this.onlyAirSetting.getValue() && !this.followFlightActive)
+            || this.shouldPreferElytraForCurrentFlight();
 //#endif
-            if (!this.shouldPreferElytraForCurrentFlight()) break elytraPreference;
-         }
-         elytraScore *= 9999.0D;
-         // Aynı elytradan birden fazla varsa daha sağlam olan seçilsin; mending ağırlığı hâlâ baskın.
-         elytraScore += durability * 0.01D;
-         if (stack.isEnchanted()) {
-            ResourceKey unbreaking = Enchantments.UNBREAKING;
-            elytraScore += EnchantmentUtils.getLevel(unbreaking, stack);
-            ResourceKey mending = Enchantments.MENDING;
-            elytraScore += EnchantmentUtils.getLevel(mending, stack);
+         if (preferElytra) {
+            elytraScore *= 9999.0D;
+            // Aynı elytradan birden fazla varsa daha sağlam olan seçilsin; mending ağırlığı hâlâ baskın.
+            elytraScore += durability * 0.01D;
+            if (stack.isEnchanted()) {
+               ResourceKey unbreaking = Enchantments.UNBREAKING;
+               elytraScore += EnchantmentUtils.getLevel(unbreaking, stack);
+               ResourceKey mending = Enchantments.MENDING;
+               elytraScore += EnchantmentUtils.getLevel(mending, stack);
+            }
          }
 
          ElytraFlyModule ef = getElytraFly();

@@ -27,6 +27,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.client.player.LocalPlayer;
@@ -141,8 +142,9 @@ public class InventoryModule extends HudWidgetModule {
 
             float countInThousands = countAsFloat / 1000.0F;
             formatArguments[0] = countInThousands;
+            // Locale.ROOT: a comma decimal separator (tr_TR) rendered "1,5k".
             String countFormat = "%.1fk";
-            return countFormat.formatted(formatArguments);
+            return String.format(Locale.ROOT, countFormat, formatArguments);
          } else {
             int count = stack.getCount();
             return String.valueOf(count);

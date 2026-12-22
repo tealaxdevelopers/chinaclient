@@ -65,8 +65,8 @@ public class AutoExpModule extends Module {
    private static AntiAimModule antiAim;
    private static ElytraFlyModule elytraFly;
    private final ElapsedTimer throwTimer;
-   private int swappedHotbarSlot;
-   private int swappedInventorySlot;
+   private int swappedHotbarSlot = -1;
+   private int swappedInventorySlot = -1;
    private int originalSelectedSlot;
    private boolean active;
    public boolean stopped;
@@ -294,6 +294,14 @@ public class AutoExpModule extends Module {
 
    private static void restoreInventorySwap(AutoExpModule owner) {
       if (owner.swappedInventorySlot != -1) {
+         LocalPlayer player = ClientAccess.mc().player;
+         if (player == null || player.containerMenu != player.inventoryMenu) {
+            // Kaydedilen slot inventoryMenu indeksidir; başka bir menü açıkken
+            // tıklamak oradaki alakasız eşyayı taşır. Kaydı düşür, dokunma.
+            owner.swappedInventorySlot = -1;
+            owner.swappedHotbarSlot = -1;
+            return;
+         }
          int inventorySlot = owner.swappedInventorySlot;
          int hotbarSlot = owner.swappedHotbarSlot;
 //#if MC_1_21_11

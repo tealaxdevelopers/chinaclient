@@ -314,7 +314,10 @@ public abstract class AvatarRendererMixin extends LivingEntityRenderer {
       }
    }
 
-   @ModifyArgs(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V"))
+   // ordinal = 0 pins the fall-flying pitch mulPose: setupRotations also applies a
+   // flying-yaw mulPose (and a swim pitch one) in other branches, and rewriting
+   // every match replaced the yaw rotation with a second X rotation.
+   @ModifyArgs(method = "setupRotations(Lnet/minecraft/client/renderer/entity/state/AvatarRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;FF)V", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;mulPose(Lorg/joml/Quaternionfc;)V", ordinal = 0))
    private void applySilentElytraPitch(Args arguments) {
 //#if MC_1_21_11
       if (elytraFlyModule.isToggled()) {

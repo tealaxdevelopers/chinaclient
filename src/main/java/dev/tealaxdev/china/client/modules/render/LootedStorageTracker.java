@@ -59,7 +59,10 @@ public class LootedStorageTracker implements ClientAccess {
             Set<BlockPos> positionsToCheck = this.lootedPositions;
             Direction partnerDirection = this.getPartnerDirection(chestType, state);
             if (positionsToCheck.contains(position.relative(partnerDirection))) {
-               this.lootedPositions.add(position);
+               // ClientboundSectionBlocksUpdatePacket#runUpdates hands over one
+               // MutableBlockPos reused for every entry: storing the live cursor
+               // would change its hash as it moves and corrupt the set.
+               this.lootedPositions.add(position.immutable());
             }
          }
       }

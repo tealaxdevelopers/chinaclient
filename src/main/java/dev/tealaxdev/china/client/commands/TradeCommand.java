@@ -61,7 +61,18 @@ public final class TradeCommand extends Command {
 
       TradeDefinition trade = (TradeDefinition)context.getArgument("trade", TradeDefinition.class);
       List<TradeEnchantmentEntry> enchantments = trade.enchants();
-      enchantments.clear();
+      try {
+         enchantments.clear();
+      } catch (UnsupportedOperationException immutableEnchants) {
+         // Legacy entries loaded without an "enchants" key expose an immutable
+         // empty list; clear() on it throws. Re-register a mutable copy so a
+         // later "enchant add" works instead of failing the command.
+         TradeRegistry registry = ClientContext.tradeRegistry;
+         registry.unregisterByName(trade.getName());
+         registry.registerTrade(new TradeDefinition(
+            trade.name(), trade.from(), trade.to(), trade.maxPrice(), new ArrayList<>()
+         ));
+      }
 
       String message = "Trade %s enchants has been cleared".formatted(trade.getName());
       MutableComponent component = Component.literal(message);

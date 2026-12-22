@@ -172,10 +172,10 @@ public class HUDModule extends Module {
 
       int searchHeight = searchHeightBase + (2);
       if (ClientAccess.mc().screen instanceof ClickGuiScreen clickGui) {
-
-            EditBox searchBox = clickGui.getSearchBox();
-            moveForSearch = !searchBox.isFocused();
-
+         EditBox searchBox = clickGui.getSearchBox();
+         // The screen's search box is only assigned in init(); a resize or an
+         // early render must not take the whole HUD render down with an NPE.
+         moveForSearch = searchBox != null && !searchBox.isFocused();
       }
 
       float searchTargetOffset = moveForSearch ? searchHeight : 0.0F;

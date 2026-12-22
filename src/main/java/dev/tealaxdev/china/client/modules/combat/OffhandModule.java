@@ -363,7 +363,8 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       // A throw between begin/end used to leave click batching enabled forever.
       try {
 //#if MC_1_21_11
-      if (!carriedStackBeforeSwap.isEmpty()) {
+      if (!carriedStackBeforeSwap.isEmpty()
+         && localPlayer.containerMenu == localPlayer.inventoryMenu) {
          if (!InventoryUtils.isInventoryFull()) {
             Item emptyItem = Items.AIR;
             int emptyContainerSlot = InventoryUtils.findMenuSlot(emptyItem);

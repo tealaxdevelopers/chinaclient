@@ -129,6 +129,8 @@ public class ShulkerRefillController extends ChestStealerController {
       }
       if (!this.module.hasScreenOpenTimedOut()
             || !(ClientAccess.mc().player.containerMenu instanceof ChestMenu menu) || menu.getRowCount() != 3) return;
+      // A carried stack would merge into the swap instead of being swapped.
+      if (!menu.getCarried().isEmpty()) return;
       if (InventoryStateManager.wouldReachClickLimit(ClientContext.inventoryStateManager, 1)) return;
       Kit profile = KitRegistry.getCurrentKit(ClientContext.kitRegistry);
       if (profile == null) return;

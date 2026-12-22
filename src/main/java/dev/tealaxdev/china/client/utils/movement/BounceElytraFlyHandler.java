@@ -35,6 +35,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Direction.Plane;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerCombatKillPacket;
 import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
@@ -188,8 +189,12 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
       }
       Boolean compensate = this.module.compensateSetting.getValue();
       if (compensate && !this.module.isItemUseSlowingFlight()) {
+         // KeepAlive is answered by the server's timeout: holding it in the
+         // compensation queue (which only drains once the bounce cooldown hits
+         // zero) can starve the reply and get the player kicked.
          if (!(event.getPacket() instanceof ServerboundPlayerCommandPacket)
-            && !(event.getPacket() instanceof ServerboundPongPacket)) {
+            && !(event.getPacket() instanceof ServerboundPongPacket)
+            && !(event.getPacket() instanceof ServerboundKeepAlivePacket)) {
             Queue<Packet<?>> packetQueue = this.queuedPackets;
             Packet<?> packetToQueue = event.getPacket();
             packetQueue.add(packetToQueue);

@@ -253,6 +253,14 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
          return originalSpeed;
       }
 
+      // NoSlow only manages the local player's movement. Boosting the speed
+      // of every simulated remote player also rewrites their client-side
+      // movement, which desyncs them from the server (same rule as
+      // SlimeBlockMixin/WebBlockMixin).
+      if (!ClientAccess.isLocalPlayer(this)) {
+         return originalSpeed;
+      }
+
       if (!noSlowModule.isToggled() || !noSlowModule.slownessSetting.getValue()) {
          return originalSpeed;
       }

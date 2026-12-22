@@ -1038,7 +1038,10 @@ public final class FakeplayerCommand extends Command {
          this.fakePlayer = null;
       }
 
-      if (this.fakePlayer != null) {
+      // Snapshot once: resetOnSessionEnd() runs on the Netty thread and may
+      // clear the field between a null check and any later dereference.
+      FakeplayerCommand.SimulatedPlayer simulatedPlayer = this.fakePlayer;
+      if (simulatedPlayer != null) {
          if (event.getPacket() instanceof ClientboundExplodePacket explosionPacket) {
             Vec3 xCenter = explosionPacket.center();
             double explosionX = xCenter.x();
@@ -1046,7 +1049,7 @@ public final class FakeplayerCommand extends Command {
             double explosionY = yCenter.y();
             Vec3 zCenter = explosionPacket.center();
             double explosionZ = zCenter.z();
-            Vec3 explosionPosition = this.fakePlayer.position();
+            Vec3 explosionPosition = simulatedPlayer.position();
             Vec3 distanceCenter = new Vec3(explosionX, explosionY, explosionZ);
             double explosionDistance = explosionPosition.distanceTo(distanceCenter);
 
@@ -1057,9 +1060,7 @@ public final class FakeplayerCommand extends Command {
             }
 
             explosionPosition = explosionPacket.center();
-            FakeplayerCommand.SimulatedPlayer boundsPlayer;
-            FakeplayerCommand.SimulatedPlayer capturedBoundsPlayer = boundsPlayer = this.fakePlayer;
-            AABB capturedDamageBounds = boundsPlayer.getBoundingBox();
+            AABB capturedDamageBounds = simulatedPlayer.getBoundingBox();
 
             BlockPos capturedMiningIgnorePosition = this.getMiningIgnorePosition();
             Object additionalIgnorePosition = null;
@@ -1067,31 +1068,28 @@ public final class FakeplayerCommand extends Command {
             boolean damageFlag = true;
             double explosionPower = 6.0D;
             AABB damageBounds = capturedDamageBounds;
-            FakeplayerCommand.SimulatedPlayer damagePlayer = capturedBoundsPlayer;
+            FakeplayerCommand.SimulatedPlayer damagePlayer = simulatedPlayer;
             Vec3 damageCenter = explosionPosition;
             float damage = DamageUtils.getExplosionDamage(
                damageCenter, damagePlayer, damageBounds, explosionPower, damageFlag, miningIgnorePosition, (BlockPos)additionalIgnorePosition
             );
-            if (this.fakePlayer.hurtTime == 0) {
-               FakeplayerCommand.SimulatedPlayer healthPlayer = this.fakePlayer;
-               float healthAfterDamage = EntityUtils.getHealthWithAbsorption(healthPlayer) - damage;
+            if (simulatedPlayer.hurtTime == 0) {
+               float healthAfterDamage = EntityUtils.getHealthWithAbsorption(simulatedPlayer) - damage;
                float remainingTotalHealth = Math.max(healthAfterDamage, (0.0F));
-               float maximumHealth = this.fakePlayer.getMaxHealth();
-               AttributeInstance absorptionAttribute = this.fakePlayer.getAttribute(Attributes.MAX_ABSORPTION);
+               float maximumHealth = simulatedPlayer.getMaxHealth();
+               AttributeInstance absorptionAttribute = simulatedPlayer.getAttribute(Attributes.MAX_ABSORPTION);
                absorptionAttribute.setBaseValue(16.0D);
                if (remainingTotalHealth > maximumHealth) {
-                  this.fakePlayer.setHealth((maximumHealth));
+                  simulatedPlayer.setHealth((maximumHealth));
                   float remainingAbsorption = remainingTotalHealth - maximumHealth;
-                  this.fakePlayer.setAbsorptionAmount(remainingAbsorption);
+                  simulatedPlayer.setAbsorptionAmount(remainingAbsorption);
                } else {
-                  this.fakePlayer.setHealth((remainingTotalHealth));
-                  this.fakePlayer.setAbsorptionAmount(0.0F);
+                  simulatedPlayer.setHealth((remainingTotalHealth));
+                  simulatedPlayer.setAbsorptionAmount(0.0F);
                }
 
-               FakeplayerCommand.SimulatedPlayer hurtPlayer;
-               FakeplayerCommand.SimulatedPlayer capturedHurtPlayer = hurtPlayer = this.fakePlayer;
-               float hurtYaw = hurtPlayer.getYRot();
-               capturedHurtPlayer.animateHurt(hurtYaw);
+               float hurtYaw = simulatedPlayer.getYRot();
+               simulatedPlayer.animateHurt(hurtYaw);
             }
          }
       }

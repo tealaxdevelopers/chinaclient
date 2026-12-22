@@ -146,7 +146,10 @@ public final class HelpCommand extends Command {
          if (usage.isEmpty()) {
             continue;
          }
-         message.append(Component.literal("\n" + prefix + commandName + " " + usage));
+         // Brigadier's usage lines already start with the node's own name
+         // ("help <command>"); prefixing commandName again printed
+         // "?help help <command>".
+         message.append(Component.literal("\n" + prefix + usage));
       }
 
       ChatUtils.printChat(message, ChatUtils.createSignature(-1));

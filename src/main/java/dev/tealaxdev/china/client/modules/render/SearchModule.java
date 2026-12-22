@@ -238,6 +238,11 @@ public class SearchModule extends Module {
    }
 
    private void detectExistingEntities() {
+      // Runs from the Entities setting callback too: a config load enables the
+      // setting before a level exists, and dereferencing the level there threw.
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       ClientLevel level = ClientAccess.mc().level;
       for (Entity entity : level.entitiesForRendering()) {
          if (this.shouldSearchEntity(entity)) {

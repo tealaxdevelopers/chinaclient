@@ -182,24 +182,34 @@ public class FakeLagModule extends Module {
          if (this.modeSetting.getValue() == FakeLagModule.ModeChoice.PULSE) {
             this.pulseTimer.clear();
          }
-
-         if (this.autoDisableSetting.getValue()) {
-            if (this.onRubberBandSetting.getValue()) {
-               this.toggle();
-            }
-         }
+         this.autoDisableFromPacket(this.onRubberBandSetting);
       }
 
       if (event.getPacket() instanceof ClientboundDamageEventPacket damagePacket && ClientAccess.mc().player != null) {
          int damagedEntityId = damagePacket.entityId();
          if (damagedEntityId == ClientAccess.mc().player.getId()) {
-            if (this.autoDisableSetting.getValue()) {
-               if (this.onDamageSetting.getValue()) {
-                  this.toggle();
-               }
-            }
+            this.autoDisableFromPacket(this.onDamageSetting);
          }
       }
+   }
+
+   /**
+    * Disables the module on the client thread when the triggering setting is on.
+    *
+    * <p>Packet.Receive handlers run on the Netty thread, but disable() releases
+    * the buffered packets and reads the local player, which is client-thread
+    * state. The settings are read inside the scheduled task so the decision
+    * uses their current values, and disabling is idempotent.
+    *
+    * @param trigger the setting that requested the auto-disable
+    */
+   private void autoDisableFromPacket(Setting<Boolean> trigger) {
+      ClientAccess.mc().execute(() -> {
+         if (!this.isToggled() || !this.autoDisableSetting.getValue() || !trigger.getValue()) {
+            return;
+         }
+         this.disable();
+      });
    }
 
    private AABB captureTrackedPositionBounds() {

@@ -69,6 +69,9 @@ public final class AutoTemplateModule extends Module {
       if (this.isWorldUnavailable() || !(ClientAccess.mc().screen instanceof SmithingScreen)) return;
       AbstractContainerMenu menu = ClientAccess.mc().player.containerMenu;
       if (!this.actionTimer.hasElapsed((this.delaySetting.getValue()).longValue())) return;
+      // The input swaps are pickup-based; a carried stack would merge into
+      // them instead of being swapped.
+      if (!menu.getCarried().isEmpty()) return;
       if (!menu.getSlot(3).getItem().isEmpty()) {
          this.quickMove(menu, 3);
          return;

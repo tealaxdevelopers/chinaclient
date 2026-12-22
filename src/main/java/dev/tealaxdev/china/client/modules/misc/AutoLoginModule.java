@@ -45,6 +45,17 @@ public class AutoLoginModule extends Module {
          return;
       }
 
+      // Receive is posted from the network thread (ConnectionMixin), but the
+      // connection, the timer and the command sending path are client-thread
+      // state. Hop over before touching any of them.
+      if (!ClientAccess.mc().isSameThread()) {
+         ClientAccess.mc().execute(() -> this.handleServerMessage(message));
+         return;
+      }
+      this.handleServerMessage(message);
+   }
+
+   private void handleServerMessage(String message) {
       String password = this.passwordSetting.getValue();
       if (password == null || password.isEmpty()) {
          return;

@@ -350,6 +350,10 @@ public abstract class CameraMixin {
          } else {
             this.eyeHeight = this.eyeHeight + (this.entity.getEyeHeight() - this.eyeHeight) * 0.5F;
          }
+      } else {
+         // Non-player camera entity (e.g. spectating a mob): keep the vanilla
+         // eye-height interpolation instead of freezing it while cancelled.
+         this.eyeHeight = this.eyeHeight + (this.entity.getEyeHeight() - this.eyeHeight) * 0.5F;
       }
 
       this.attributeProbe.tick(this.level, this.position);

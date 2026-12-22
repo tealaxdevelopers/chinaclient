@@ -1650,13 +1650,12 @@ public class AutoCrystalModule extends Module {
    }
 
    private void throwUnboundArmor() {
-//#if MC_1_21_11
-//#else
+      // Slot indeksleri inventoryMenu'ye göre hesaplanır; başka bir menü açıkken
+      // THROW yanlış slottaki eşyayı atardı. Bu kontrol sürümden bağımsız.
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.containerMenu != player.inventoryMenu) {
          return;
       }
-//#endif
       for (ArmorSlot armorSlot : ArmorSlot.values()) {
          Inventory inventorySnapshot = ClientAccess.mc().player.getInventory();
 

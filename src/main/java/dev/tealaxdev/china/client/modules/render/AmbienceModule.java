@@ -62,6 +62,10 @@ public class AmbienceModule extends Module {
    // Safe default: a disable that runs before the first capture must never
    // restore 0.0 (a pitch-black world) over the player's real gamma.
    private double savedGamma = 0.5D;
+   // Whether this module actually wrote the fullbright value. A disable that
+   // never overrode gamma (brightness None/Potion/Screen on OpenGL) must not
+   // restore a stale capture over a value the user changed meanwhile.
+   private boolean gammaOverrideApplied;
    private boolean weatherOverrideSuppressed;
    private float weatherOpacityMultiplier = 1.0F;
    private ServerTimeSnapshot serverTimeSnapshot;
@@ -134,11 +138,16 @@ public class AmbienceModule extends Module {
       Options options = ClientAccess.mc().options;
       if (options != null) {
          OptionInstance<Double> gammaOption = options.gamma();
-         if (gammaOption != null) {
-            double gammaToRestore = this.savedGamma;
-            GameOptionsOverrides.forceSetOptionValue(gammaOption, gammaToRestore);
+         if (gammaOption != null && this.gammaOverrideApplied) {
+            double currentGamma = gammaOption.get();
+            // Only undo our own override: an in-range value was set by the
+            // user (or another module already restored) and must be kept.
+            if (currentGamma < 0.0D || currentGamma > 1.0D) {
+               GameOptionsOverrides.forceSetOptionValue(gammaOption, this.savedGamma);
+            }
          }
       }
+      this.gammaOverrideApplied = false;
    }
 
    /**
@@ -184,6 +193,7 @@ public class AmbienceModule extends Module {
       OptionInstance<Double> gammaOption = options.gamma();
       if (gammaOption != null) {
          GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
+         this.gammaOverrideApplied = true;
       }
    }
 
@@ -280,6 +290,7 @@ public class AmbienceModule extends Module {
 //#if MC_1_21_11
          OptionInstance<Double> gammaOption = options.gamma();
          GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
+         this.gammaOverrideApplied = true;
       } else {
          Setting<BrightnessChoice> potionBrightnessOption = this.brightnessSetting;
          if (potionBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.POTION) {
@@ -289,6 +300,7 @@ public class AmbienceModule extends Module {
             OptionInstance<Double> gammaOption = options.gamma();
             if (gammaOption != null) {
                GameOptionsOverrides.forceSetOptionValue(gammaOption, 1000.0D);
+               this.gammaOverrideApplied = true;
             }
          }
       } else if (gammaBrightnessOption != null && gammaBrightnessOption.getValue() == AmbienceModule.BrightnessChoice.POTION) {

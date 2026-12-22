@@ -38,7 +38,10 @@ public class NoSlowInventoryGrimStrictMode extends NoSlowInventoryMode {
    private boolean inputActive;
    private boolean inventoryInputSuppressed;
 
-   private void flushQueuedActions() {
+   // Same monitor as queueOrRunAction(): onPacketSend can enqueue from the
+   // Netty thread while the client thread drains the ArrayDeque here, and an
+   // unsynchronized poll during a concurrent add corrupts the deque.
+   private synchronized void flushQueuedActions() {
       // Replayed actions cannot enqueue new ones (queueOrRunAction returns
       // while replaying), so the queue only shrinks. An arbitrary cut-off used
       // to drop the remaining clicks silently, which lost inventory actions the

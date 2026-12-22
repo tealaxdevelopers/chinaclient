@@ -218,19 +218,27 @@ public class ClientScreen extends Screen implements ClientAccess {
    public void tick() {
       if (this.closing
          && System.currentTimeMillis() - this.transitionStartedAt >= TRANSITION_DURATION_MILLIS) {
-         for (Panel panel : this.panels) {
-            panel.setDragging(false);
-         }
+         this.finishClose();
+      }
+   }
 
-         if (this.parentScreen != null) {
-            ClientAccess.mc().setScreen(
-               this.parentScreen
-            );
-         } else {
-            this.onClose();
-         }
+   /**
+    * Ends the closing transition: restores the parent screen (or closes the
+    * screen when there is none) and drops the reference.
+    */
+   private void finishClose() {
+      for (Panel panel : this.panels) {
+         panel.setDragging(false);
+      }
 
-         this.setParentScreen(null);
+      Screen parent = this.parentScreen;
+      this.setParentScreen(null);
+      if (parent != null) {
+         ClientAccess.mc().setScreen(
+            parent
+         );
+      } else {
+         this.onClose();
       }
    }
 
@@ -833,7 +841,11 @@ public class ClientScreen extends Screen implements ClientAccess {
                .toggle();
          }
       } else {
-         this.onClose();
+         // A second close request (double Esc, UI key while the fade runs)
+         // used to call onClose() directly, which dropped the parent screen
+         // instead of returning to it.
+         this.finishClose();
+         return;
       }
 
       this.closing = true;

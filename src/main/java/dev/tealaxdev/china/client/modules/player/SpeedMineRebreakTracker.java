@@ -126,9 +126,14 @@ public final class SpeedMineRebreakTracker implements ClientAccess {
     * @param matchedPosition Position the packet matched on the Netty thread
     */
    private void scheduleReset(BlockPos matchedPosition) {
+      // runUpdates() reuses ONE MutableBlockPos for every entry of a section
+      // update while this task runs later on the client thread: without a
+      // snapshot the comparison below would see whatever position the mutable
+      // holds by then, not the one the packet actually matched.
+      BlockPos snapshot = matchedPosition.immutable();
       Minecraft minecraft = ClientAccess.mc();
       Runnable resetTask = () -> {
-         if (matchedPosition.equals(this.pos)) {
+         if (snapshot.equals(this.pos)) {
             this.reset();
          }
       };

@@ -33,8 +33,11 @@ public class XrayModule extends Module {
    public final Setting<Integer> alphaSetting;
    private final Setting<Boolean> bypassSetting;
    private double previousGamma;
-   private boolean shaderPackPresent;
-   private long shaderPackCheckedAtMillis;
+   // Read from the chunk-meshing workers (shouldHideUnselectedBlocks runs per
+   // block face) while the render thread refreshes the cache: volatile so a
+   // worker sees the completed (timestamp, value) pair instead of a torn one.
+   private volatile boolean shaderPackPresent;
+   private volatile long shaderPackCheckedAtMillis;
 
    @Override
    public void onEnable() {
