@@ -112,7 +112,20 @@ materialize() {
         fi
       done
       if [ -d "$res/assets" ]; then
-        cp -R "$res/assets/." "$wt/src/main/resources/assets/"
+        # Apply only overrides that genuinely differ from the shared tree:
+        # an identical duplicate would silently shadow the main copy if that
+        # copy changes later, and a stale one is exactly what shipped old
+        # lang files. Keep config/<version>/ limited to real differences.
+        local rel src_file dst_file
+        while IFS= read -r rel; do
+          src_file="$res/assets/$rel"
+          dst_file="$wt/src/main/resources/assets/$rel"
+          if [ -f "$dst_file" ] && cmp -s "$src_file" "$dst_file"; then
+            continue
+          fi
+          mkdir -p "$(dirname "$dst_file")"
+          cp -f "$src_file" "$dst_file"
+        done < <(cd "$res/assets" && find . -type f | sed 's|^\./||')
       fi
     fi
   fi
