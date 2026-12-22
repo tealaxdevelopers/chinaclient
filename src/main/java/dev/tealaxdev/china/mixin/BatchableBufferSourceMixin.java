@@ -5,6 +5,18 @@ package dev.tealaxdev.china.mixin;
 public class BatchableBufferSourceMixin {
 }
 //#else
+//#if MC_1_21_8
+package dev.tealaxdev.china.mixin;
+
+/**
+ * ImmediatelyFast 1.12.x (1.21.8) exposes its pending-buffer field as a
+ * non-private field, which Mixin refuses to alias in a {@code @Shadow}. The
+ * cleanup hook is skipped on that target; BufferSourceUtils guards it with an
+ * {@code instanceof BufferSourceCleanup} check.
+ */
+public class BatchableBufferSourceMixin {
+}
+//#else
 package dev.tealaxdev.china.mixin;
 
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -15,11 +27,7 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.raphimc.immediatelyfast.feature.core.BatchableBufferSource;
-//#if MC_1_21_8
-import net.raphimc.immediatelyfast.feature.core.BufferAllocatorPool;
-//#else
 import net.raphimc.immediatelyfast.feature.core.ByteBufferBuilderPool;
-//#endif
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -52,11 +60,7 @@ public class BatchableBufferSourceMixin implements BufferSourceCleanup {
                // Same order as ImmediatelyFast's own BatchableBufferSource.close():
                // the mesh still owns the buffer until it is closed, so the
                // builder may only go back to the pool afterwards.
-               //#if MC_1_21_8
-               BufferAllocatorPool.returnBufferAllocatorSafe(builder.buffer);
-               //#else
                ByteBufferBuilderPool.returnBufferBuilderSafe(builder.buffer);
-               //#endif
             }
 
             builders.clear();
@@ -64,4 +68,5 @@ public class BatchableBufferSourceMixin implements BufferSourceCleanup {
       }
    }
 }
+//#endif
 //#endif
