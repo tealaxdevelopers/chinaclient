@@ -7,6 +7,7 @@ import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.modules.exploit.PingOptimizerModule;
 import dev.tealaxdev.china.client.modules.exploit.PingSpoofModule;
 import dev.tealaxdev.china.client.modules.misc.NoPacketKickModule;
+import dev.tealaxdev.china.client.utils.ServerAddressUtils;
 import dev.tealaxdev.china.client.utils.network.PingSpoofDelayHandler;
 import dev.tealaxdev.china.pb.PbBridge;
 import io.netty.channel.Channel;
@@ -41,7 +42,7 @@ public class ConnectionMixin {
     */
    @ModifyVariable(method = "initiateServerboundConnection", at = @At("HEAD"), argsOnly = true, ordinal = 0)
    private String cnclient$restoreHandshakeHost(String host) {
-      return ConnectScreenMixin.cnclient$consumeHandshakeHost(host);
+      return ServerAddressUtils.consumePendingHandshakeHost(host);
    }
 
    @Inject(method = "channelActive", at = @At("TAIL"))

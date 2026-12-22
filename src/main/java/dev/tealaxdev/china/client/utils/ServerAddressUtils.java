@@ -10,12 +10,26 @@ import net.minecraft.network.Connection;
 
 public final class ServerAddressUtils {
    private static final String fallbackServerAddress;
+   // Host of the server the player actually asked for while the socket is
+   // redirected to the local PingBypass proxy. The handshake consumes it so
+   // the relay can resolve the real target instead of the loopback address.
+   private static volatile String pendingHandshakeHost;
 
    static {
       fallbackServerAddress = "singleplayer";
    }
 
    private ServerAddressUtils() {}
+
+   public static void setPendingHandshakeHost(String host) {
+      pendingHandshakeHost = host;
+   }
+
+   public static String consumePendingHandshakeHost(String fallback) {
+      String pending = pendingHandshakeHost;
+      pendingHandshakeHost = null;
+      return pending != null && !pending.isBlank() ? pending : fallback;
+   }
 
    public static String getCurrentServerAddress() {
       String address = null;
