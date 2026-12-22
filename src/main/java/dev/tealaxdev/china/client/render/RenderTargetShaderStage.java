@@ -100,6 +100,9 @@ public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
          }
          return;
       }
+      // Clear to transparent, not white: the blur pipeline copies its result
+      // back with no blending, so a pixel the shader does not cover must not
+      // turn the whole screen white.
       RenderUtils.clearColor(
          this.outputTarget, CLEAR_TRANSPARENT
       );
@@ -118,10 +121,37 @@ public class RenderTargetShaderStage implements ClientAccess, ShaderStage {
          int inputTextureId = ((GlTexture)inputTarget.getColorTexture()).glId();
          ShaderStageRenderState state = ShaderStageRenderState.INSTANCE;
          state.configure(this, inputTextureId);
+//#if MC_1_21_5
+         // 1.21.5 has no RenderType scissor state; the transparent clear above
+         // is enough to keep an unwritten pixel from showing white.
          RenderStateManager.runWithStates(
             this::drawFullscreenQuad,
             ShaderStageRenderState.INSTANCE
          );
+//#else
+         // A leftover GUI scissor would clip the fullscreen quad and leave the
+         // cleared (unwritten) pixels visible through the final blit.
+         com.mojang.blaze3d.systems.ScissorState scissor =
+            RenderSystem.getScissorStateForRenderTypeDraws();
+         boolean scissorEnabled = scissor.enabled();
+         int scissorX = scissor.x();
+         int scissorY = scissor.y();
+         int scissorWidth = scissor.width();
+         int scissorHeight = scissor.height();
+         scissor.disable();
+         try {
+            RenderStateManager.runWithStates(
+               this::drawFullscreenQuad,
+               ShaderStageRenderState.INSTANCE
+            );
+         } finally {
+            if (scissorEnabled) {
+               scissor.enable(scissorX, scissorY, scissorWidth, scissorHeight);
+            } else {
+               scissor.disable();
+            }
+         }
+//#endif
       } finally {
          RenderTargetUtils.restoreRenderTargets();
       }

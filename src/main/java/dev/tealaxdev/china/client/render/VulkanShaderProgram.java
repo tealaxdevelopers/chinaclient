@@ -465,10 +465,12 @@ public final class VulkanShaderProgram {
       }
       GpuTexture depth = target.getDepthTexture();
       var encoder = RenderSystem.getDevice().createCommandEncoder();
+      // Transparent black, not white: an unwritten pixel must never show as
+      // a white screen after a no-blend blur composite.
       if (depth != null) {
-         encoder.clearColorAndDepthTextures(color, 0x00FFFFFF, depth, 1.0);
+         encoder.clearColorAndDepthTextures(color, 0x00000000, depth, 1.0);
       } else {
-         encoder.clearColorTexture(color, 0x00FFFFFF);
+         encoder.clearColorTexture(color, 0x00000000);
       }
    }
 
@@ -1054,10 +1056,12 @@ public final class VulkanShaderProgram {
       }
       GpuTexture depth = target.getDepthTexture();
       var encoder = RenderSystem.getDevice().createCommandEncoder();
+      // Transparent black, not white: an unwritten pixel must never show as
+      // a white screen after a no-blend blur composite.
       if (depth != null) {
-         encoder.clearColorAndDepthTextures(color, 0x00FFFFFF, depth, 1.0);
+         encoder.clearColorAndDepthTextures(color, 0x00000000, depth, 1.0);
       } else {
-         encoder.clearColorTexture(color, 0x00FFFFFF);
+         encoder.clearColorTexture(color, 0x00000000);
       }
    }
 

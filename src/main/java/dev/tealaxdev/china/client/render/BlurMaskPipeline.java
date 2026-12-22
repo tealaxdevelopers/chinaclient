@@ -29,7 +29,8 @@ public class BlurMaskPipeline extends ShaderPipeline {
       @Override
       public void updateUniforms() {
          super.updateUniforms();
-         this.uniforms.set("u_Mask", 16, MaskShaderRenderer.MASK_TARGET);
+         // Unit 14 stays inside the 16 fragment texture units GL 3.3 guarantees.
+         this.uniforms.set("u_Mask", 14, MaskShaderRenderer.MASK_TARGET);
          float blurWidth = MaskShaderRenderer.getBlurWidth();
          this.uniforms.set("u_Width", blurWidth);
          // Wider kernels get a wider gaussian so the weights do not collapse
