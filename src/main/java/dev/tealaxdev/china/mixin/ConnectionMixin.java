@@ -22,6 +22,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Connection.class)
@@ -31,6 +32,17 @@ public class ConnectionMixin {
    @Shadow
    @Final
    private PacketFlow receiving;
+
+   /**
+    * The PingBypass socket connects to the local proxy, so the handshake
+    * would carry 127.0.0.1 as its server address and the relay refuses it as a
+    * private target. Restore the real server host captured by
+    * {@link ConnectScreenMixin}.
+    */
+   @ModifyVariable(method = "initiateServerboundConnection", at = @At("HEAD"), argsOnly = true, ordinal = 0)
+   private String cnclient$restoreHandshakeHost(String host) {
+      return ConnectScreenMixin.cnclient$consumeHandshakeHost(host);
+   }
 
    @Inject(method = "channelActive", at = @At("TAIL"))
    private void installPingSpoofDelayHandler(ChannelHandlerContext context, CallbackInfo callback) {
