@@ -33,8 +33,8 @@ Client działający po stronie minecrafta ze wsparciem dla następujących wersj
 | Środowisko | Tylko client | Tylko client | Tylko client |
 | Status | Eksperymentalny | Eksperymentalny | Wczesny prototyp |
 
-> **Possible problems:**
-> - **26.1** - built from the same source line as 26.1.2 but not tested in a running client; expect small rendering or behavior differences.
+> **Możliwe problemy:**
+> - **26.1** -zbudowane z danych z 26.1.2 ale nie testowane; spodziewaj się nieczęstych problemów z renderowaniem oraz małych róznic w zachowaniu.
 > - **26.2** - targets the new render stack (`RenderType.prepare()`); two mixin hooks (`ModelFeatureRendererMixin.prepareModel`) do not exist there yet and silently no-op, so model-feature visuals may be missing.
 > - **1.21.5** - early development port and **renders are broken** (pre-1.21.6 render stack: immediate-mode GUI, `FogParameters`). Chams/Shader/Glint, fog-based NoRender, Skybox sky color/dark-disc overrides, nametag item pipelines and the star bloom are disabled or reduced, and it may fail to launch. Use **26.1.2**, **1.21.11** or **1.21.8** for a working client.
 
