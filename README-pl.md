@@ -8,17 +8,17 @@ Client działający po stronie minecrafta ze wsparciem dla następujących wersj
 
 ![przykład China Client](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
 
-## Supported versions
+## Wspierane wersje
 
 ### Stable
 
 | | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
 | --- | --- | --- | --- |
-| Client version | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
-| Java | 25 or newer | 21 or newer | 21 or newer |
+| wersja Clienta | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
+| Java | 25 albo nowsza | 21 albo nowsza | 21 albo nowsza |
 | Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
 | Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
-| Environment | Client only | Client only | Client only |
+| Środowisko | Tylko client | Tylko client | Tylko client |
 
 > **Notes:** **26.1.2** is the primary target and the recommended build. **1.21.11** and **1.21.8** share the legacy 1.21.x line; new features land on 26.x first, so a few render effects may behave differently there.
 
