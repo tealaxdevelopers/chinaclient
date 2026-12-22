@@ -24,7 +24,9 @@ public class ConnectScreenMixin {
    private static ServerAddress redirectToPingBypass(ServerAddress address) {
       PingBypassModule module = ClientContext.getModule(PingBypassModule.class);
       if (module != null && module.isProxyEnabled()) {
-         return ServerAddress.parseString(module.getProxyAddress());
+         // prepareProxy() also brings up the SSH tunnel when the module is
+         // configured for it; it returns the loopback address either way.
+         return ServerAddress.parseString(module.prepareProxy());
       }
       return address;
    }

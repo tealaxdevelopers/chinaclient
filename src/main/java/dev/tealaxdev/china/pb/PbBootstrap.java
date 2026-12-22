@@ -61,7 +61,10 @@ public final class PbBootstrap {
       }
       try {
          PbServer.startIfConfigured();
-         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> PbServer.stopIfRunning());
+         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            PbServer.stopIfRunning();
+            PbSshTunnel.stop();
+         });
       } catch (Throwable failure) {
          CNClient.LOGGER.error("PingBypass server failed", failure);
       }

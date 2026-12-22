@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.pb;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
@@ -61,7 +63,12 @@ public final class PbConfigurationHandler implements ServerConfigurationPacketLi
          String expected = PbConfig.get().password();
          // A blank configured password must never accept a blank client
          // password: the old `expected.isBlank()` branch let anyone in.
-         if (!expected.isBlank() && expected.equals(payload.value())) {
+         // Constant-time comparison: equals() leaks the matching prefix
+         // length through its timing.
+         if (!expected.isBlank() && MessageDigest.isEqual(
+            expected.getBytes(StandardCharsets.UTF_8),
+            payload.value().getBytes(StandardCharsets.UTF_8)
+         )) {
             this.session.setPasswordAccepted(true);
          } else {
             this.session.disconnect(Component.literal("PingBypass: wrong password"));

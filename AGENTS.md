@@ -1,8 +1,6 @@
 ayrica ben izin verip demedigim sürece var olan modülün aynı işlevi ama baska kod baska isim modül olarak ekleme salaklık yapma var olanı güncelle geliştir
 
-
-
-## Çalışan Modüle Dikkatli davran dokunacaksan önce baglantılı tüm dosyaları referans olarak oku dokunayim derken bozma
+## ana kod yapisini kirletme ve .gitignore'daki dosyalari silme geçici dosyalari vb tempde yap 
 
 EYER OPENCODE CLI üzerindeysen
 hesaplama gibi şeyleri geliştirip düzenlerken @sequential-thinking aracini kullan
@@ -13,9 +11,5 @@ dilek bytecode'u okuyarak çözüm bulabilirsin
 
 
 
-ayrica projeyi lokalde derleme pushladiginda CI kendisi derleyecek 
-
-
-
-
+ayrica projeyi lokalde derleme pushladiginda CI kendisi derleyecek
 

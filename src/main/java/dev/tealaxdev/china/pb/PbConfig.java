@@ -58,8 +58,44 @@ public final class PbConfig {
       return Boolean.parseBoolean(this.value("pb.server", "false"));
    }
 
+   /**
+    * Bind address of the embedded proxy server.
+    *
+    * <p>SSH architecture: the port is reached through an SSH local forward,
+    * so the default is loopback. Binding a wildcard address exposes an
+    * unauthenticated-before-login Minecraft listener to the network.</p>
+    */
    public String ip() {
-      return this.value("pb.ip", "0.0.0.0");
+      return this.value("pb.ip", "127.0.0.1");
+   }
+
+   /** True when {@link #ip()} is a loopback address (SSH-only access). */
+   public boolean bindsLoopback() {
+      String address = this.ip().trim();
+      return address.equals("127.0.0.1")
+         || address.equals("localhost")
+         || address.equals("::1")
+         || address.equals("0:0:0:0:0:0:0:1");
+   }
+
+   /** SSH host of the VDS, only used to print the tunnel command. */
+   public String sshHost() {
+      return this.value("pb.ssh.host", "");
+   }
+
+   /** SSH port of the VDS, only used to print the tunnel command. */
+   public int sshPort() {
+      try {
+         int port = Integer.parseInt(this.value("pb.ssh.port", "22"));
+         return port >= 1 && port <= 65535 ? port : 22;
+      } catch (NumberFormatException invalid) {
+         return 22;
+      }
+   }
+
+   /** SSH user of the VDS, only used to print the tunnel command. */
+   public String sshUser() {
+      return this.value("pb.ssh.user", "");
    }
 
    public int port() {

@@ -63,6 +63,18 @@ public final class PbServer {
          dev.tealaxdev.china.client.CNClient.LOGGER.warn(
             "PingBypass: pb.password is empty - every client login will be refused (set pb.password or pb.no.password=true)"
          );
+      } else if (!this.config.noPassword() && this.config.password().length() < 16) {
+         dev.tealaxdev.china.client.CNClient.LOGGER.warn(
+            "PingBypass: pb.password is shorter than 16 characters - use a long random secret"
+         );
+      }
+      if (!this.config.bindsLoopback()) {
+         // SSH architecture: the proxy port is meant to be reached through an
+         // SSH local forward. A wildcard bind exposes it to the whole network.
+         dev.tealaxdev.china.client.CNClient.LOGGER.warn(
+            "PingBypass: pb.ip={} is not loopback - bind 127.0.0.1 and use an SSH tunnel instead",
+            this.config.ip()
+         );
       }
       this.bossGroup = new NioEventLoopGroup(1, new DefaultThreadFactory("pb-boss"));
       this.workerGroup = new NioEventLoopGroup(0, new DefaultThreadFactory("pb-worker"));
@@ -98,6 +110,35 @@ public final class PbServer {
          Thread.currentThread().interrupt();
          throw new IllegalStateException("PingBypass server bind interrupted", interrupted);
       }
+      dev.tealaxdev.china.client.CNClient.LOGGER.info(
+         "PingBypass server listening on {}:{}", this.config.ip(), this.config.port()
+      );
+      this.logTunnelHint();
+   }
+
+   /**
+    * Prints the SSH local forward that reaches this loopback-only port.
+    *
+    * <p>The proxy never needs a public port: the player forwards a local port
+    * over SSH and connects the game client to 127.0.0.1.</p>
+    */
+   private void logTunnelHint() {
+      String host = this.config.sshHost();
+      String user = this.config.sshUser();
+      if (host.isBlank() || user.isBlank()) {
+         dev.tealaxdev.china.client.CNClient.LOGGER.info(
+            "PingBypass SSH: forward the port yourself, e.g. ssh -N -L 25565:127.0.0.1:{} <user>@<vds>",
+            this.config.port()
+         );
+         return;
+      }
+      dev.tealaxdev.china.client.CNClient.LOGGER.info(
+         "PingBypass SSH: ssh -N -L 25565:127.0.0.1:{} -p {} {}@{}",
+         this.config.port(),
+         this.config.sshPort(),
+         user,
+         host
+      );
    }
 
    public synchronized void stop() {
