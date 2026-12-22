@@ -14,7 +14,7 @@ Client działający po stronie minecrafta ze wsparciem dla następujących wersj
 
 | | Minecraft 26.1.2 | Minecraft 1.21.11 | Minecraft 1.21.8 |
 | --- | --- | --- | --- |
-| wersja Clienta | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
+| Wersja clienta | `2.4.5` | `2.4.5-1.21.11` | `2.4.5-1.21.8` |
 | Java | 25 albo nowsza | 21 albo nowsza | 21 albo nowsza |
 | Fabric Loader | **0.18.6** | **0.18.6** | **0.18.6** |
 | Fabric API | `0.155.3+26.1.2` | `0.141.6+1.21.11` | `0.136.1+1.21.8` |
