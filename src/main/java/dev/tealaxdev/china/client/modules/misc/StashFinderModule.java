@@ -106,7 +106,10 @@ public class StashFinderModule extends Module {
    }
 
    private String appendTimestamp(String description) {
-      return description + " (" + new SimpleDateFormat("MM/dd HH:mm a").format(new Date()) + ")";
+      // Seconds in the id: the StashRegistry rejects duplicate names, and two
+      // stashes with the same description found in the same minute (e.g. two
+      // shulker boxes) used to collide - the second one was silently dropped.
+      return description + " (" + new SimpleDateFormat("MM/dd HH:mm:ss a").format(new Date()) + ")";
    }
 
    @EventHandler
@@ -185,7 +188,7 @@ public class StashFinderModule extends Module {
       if (this.stackedCartsSetting.getValue() || this.chestEntitiesSetting.getValue()) {
          TaskScheduler deferredExecutor = ClientContext.taskScheduler;
          Runnable scanEntities = () -> {
-            if (this.isWorldUnavailable()) {
+            if (this.isWorldUnavailable() || !this.isToggled()) {
                return;
             }
             if (this.stackedCartsSetting.getValue()) {

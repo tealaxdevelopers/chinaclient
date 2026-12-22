@@ -274,6 +274,11 @@ public final class InventoryStateManager implements ClientAccess {
    @EventHandler
    private void onMultiPlayerGameModeUseItemOnEvent(MultiPlayerGameModeUseItemOnEvent event) {
       LocalPlayer sneakPlayer = ClientAccess.mc().player;
+      if (sneakPlayer == null) {
+         // The interaction can still be posted while the level is being torn
+         // down; every other handler in this manager guards the player too.
+         return;
+      }
       if (!sneakPlayer.isShiftKeyDown()) {
          BlockPos capturedPosition = event.getHitResult().getBlockPos();
 

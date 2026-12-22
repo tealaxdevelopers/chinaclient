@@ -368,9 +368,11 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
                      roundSliderValue((float)Math.round(clampedValue * roundingFactor) / roundingFactor)
                   );
             } else {
+               // Integer setting: convertToValueType() truncates, so a raw
+               // 49.99 would land on 49 - snap to the nearest whole step first.
                this.numberSetting
                   .setNumber(
-                     roundSliderValue(clampedValue)
+                     Math.round(clampedValue)
                   );
             }
          }
@@ -385,10 +387,14 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
             - (2);
       }
 
-      this.sliderFillAnimation
-         .setTarget(
-            this.sliderFillWidth
-         );
+      // The setTarget below would immediately override the reset, so only
+      // animate the fill while the slider is actually available.
+      if (!this.isUnavailable()) {
+         this.sliderFillAnimation
+            .setTarget(
+               this.sliderFillWidth
+            );
+      }
    }
 
    @Override

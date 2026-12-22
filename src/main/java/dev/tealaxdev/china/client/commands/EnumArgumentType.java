@@ -18,6 +18,9 @@ import net.minecraft.network.chat.Component;
 public class EnumArgumentType implements ArgumentType {
    private final Class enumClass;
    private final String argumentLabel;
+   // Built once per instance: parse() failures used to allocate a fresh
+   // command exception type for every invalid token.
+   private final DynamicCommandExceptionType unknownValueException;
 
    public EnumArgumentType(Class enumClass) {
       this(enumClass, "Enum");
@@ -26,6 +29,13 @@ public class EnumArgumentType implements ArgumentType {
    public EnumArgumentType(Class enumClass, String argumentLabel) {
       this.enumClass = enumClass;
       this.argumentLabel = argumentLabel;
+      this.unknownValueException = new DynamicCommandExceptionType(invalidValue -> {
+         Object[] errorArguments = new Object[2];
+         errorArguments[0] = this.argumentLabel;
+         errorArguments[1] = invalidValue;
+         String errorMessage = String.format(("%s %s doesn't exist"), (errorArguments));
+         return Component.literal(errorMessage);
+      });
    }
 
    private String getEnumName(Enum value) {
@@ -49,15 +59,7 @@ public class EnumArgumentType implements ArgumentType {
          }
       }
 
-      DynamicCommandExceptionType unknownValueException = new DynamicCommandExceptionType(invalidValue -> {
-
-         Object[] errorArguments = new Object[2];
-         errorArguments[0] = this.argumentLabel;
-         errorArguments[1] = invalidValue;
-         String errorMessage = String.format(("%s %s doesn't exist"), (errorArguments));
-         return Component.literal(errorMessage);
-      });
-      throw unknownValueException.create(requestedName);
+      throw this.unknownValueException.create(requestedName);
 
    }
 

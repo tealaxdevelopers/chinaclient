@@ -489,16 +489,18 @@ public class LogoutSpotsModule extends Module {
                      float backgroundTextWidth = FontRenderer.INSTANCE
                         .getWidth(label);
 
-                     float backgroundHalfWidth = -(backgroundTextWidth / 2.0F);
-
-                     float backgroundLeft = backgroundHalfWidth - 2.0F;
+                     // drawWorldRect interprets its width as a TOTAL width
+                     // centred on the position. The old value was a negative
+                     // half width, so the background covered only half of the
+                     // label it was supposed to sit behind.
+                     float backgroundWidth = backgroundTextWidth + 4.0F;
 
                      float backgroundVerticalOffset = 5.0F + fontOffset;
 
                      double backgroundScale = textScale * 2.0D;
                      Setting<Color> fillColorOption = this.fillColorSetting;
                      backgroundRenderer.drawWorldRect(
-                        poses, tagPosition, -0.03F, 0.0F, backgroundLeft, backgroundVerticalOffset, backgroundScale, fillColorOption.getValue()
+                        poses, tagPosition, -0.03F, 0.0F, backgroundWidth, backgroundVerticalOffset, backgroundScale, fillColorOption.getValue()
                      );
                      RenderUtils textRenderer = RenderUtils.INSTANCE;
                      float textWidth = FontRenderer.INSTANCE
@@ -578,6 +580,10 @@ public class LogoutSpotsModule extends Module {
       Vec3 rayEnd = eyePosition.add(rayOffset);
       synchronized (this.spotsByName) {
          ObjectIterator<Entry<String, LogoutSpot>> spotIterator = this.spotsByName.entrySet().iterator();
+         // The map iteration order is hash order: returning the first hit made
+         // the raycast pick an arbitrary spot when several intersected the ray.
+         ObjectPair nearestHit = null;
+         double nearestDistanceSquared = Double.MAX_VALUE;
 
          while (spotIterator.hasNext()) {
             Entry<String, LogoutSpot> entry = spotIterator.next();
@@ -615,13 +621,17 @@ public class LogoutSpotsModule extends Module {
             }
 
             AABB clippedBounds = bounds;
-            Optional hit = clippedBounds.clip(eyePosition, rayEnd);
+            Optional<Vec3> hit = clippedBounds.clip(eyePosition, rayEnd);
             if (hit.isPresent()) {
-               return new ObjectPair(entry.getKey(), entry.getValue());
+               double hitDistanceSquared = eyePosition.distanceToSqr(hit.get());
+               if (hitDistanceSquared < nearestDistanceSquared) {
+                  nearestDistanceSquared = hitDistanceSquared;
+                  nearestHit = new ObjectPair(entry.getKey(), entry.getValue());
+               }
             }
          }
 
-         return null;
+         return nearestHit;
       }
    }
 

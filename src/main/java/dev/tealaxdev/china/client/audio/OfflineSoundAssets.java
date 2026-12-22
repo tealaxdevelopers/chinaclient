@@ -47,7 +47,16 @@ public final class OfflineSoundAssets {
                     if (Files.exists(destination, LinkOption.NOFOLLOW_LINKS)) {
                         continue;
                     }
-                    Files.copy(inputStream, destination);
+                    // Through a sibling temp file: a crash mid-copy would otherwise
+                    // leave a truncated .ogg that the exists() check treats as
+                    // installed forever.
+                    Path temporary = destination.resolveSibling(destination.getFileName() + ".tmp");
+                    try {
+                        Files.copy(inputStream, temporary, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        Files.move(temporary, destination, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                    } finally {
+                        Files.deleteIfExists(temporary);
+                    }
                 } finally {
                     inputStream.close();
                 }

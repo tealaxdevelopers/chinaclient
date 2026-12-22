@@ -120,7 +120,9 @@ public class AntiSpamModule extends Module {
         if (signature == null) {
             return false;
         }
-        ByteBuffer buffer = signature.asByteBuffer();
+        // duplicate(): the read below advances the position; never corrupt a
+        // buffer that asByteBuffer() might share with other consumers.
+        ByteBuffer buffer = signature.asByteBuffer().duplicate();
         if (buffer.remaining() < Integer.BYTES || buffer.getInt() >= 0) {
             return false;
         }

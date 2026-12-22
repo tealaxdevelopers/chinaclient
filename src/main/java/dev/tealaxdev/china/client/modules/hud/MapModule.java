@@ -322,6 +322,11 @@ public class MapModule extends HudWidgetModule {
    ) {
       GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
       Camera camera = gameRenderer.getMainCamera();
+      // isChunkWithinRange() already treats a missing camera as "nothing to
+      // draw"; the render path must not throw when the camera is not set up.
+      if (camera == null || camera.position() == null) {
+         return;
+      }
       Vec3 cameraPosition = camera.position();
       double cameraCoordinate = cameraPosition.x;
       float cameraOffsetX = (float)(cameraCoordinate - chunk.getMinBlockX());
@@ -427,6 +432,9 @@ public class MapModule extends HudWidgetModule {
             float rotationOffset = 45.0F;
             GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
             Camera camera = gameRenderer.getMainCamera();
+            if (camera == null) {
+               return;
+            }
             float rotationDegrees = rotationOffset + camera.yRot();
             Quaternionf arrowRotation = rotationAxis.rotationDegrees(rotationDegrees);
             poses.mulPose((Quaternionfc)arrowRotation);
@@ -435,6 +443,9 @@ public class MapModule extends HudWidgetModule {
                float rotationOffset = 45.0F;
                GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
                Camera camera = gameRenderer.getMainCamera();
+               if (camera == null) {
+                  return;
+               }
                float rotationDegrees = rotationOffset + camera.yRot();
                Quaternionf arrowRotation = rotationAxis.rotationDegrees(rotationDegrees);
                poses.mulPose((Quaternionfc)arrowRotation);

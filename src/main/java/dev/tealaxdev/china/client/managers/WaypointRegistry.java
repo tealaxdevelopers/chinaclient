@@ -98,7 +98,7 @@ public final class WaypointRegistry extends AbstractRegistry<Waypoint> implement
                destination.add(waypoint);
             }
          } catch (Exception loadFailure) {
-            loadFailure.printStackTrace();
+            ClientAccess.logger.warn("Could not load waypoint entry; skipping it", loadFailure);
          }
       }
    }

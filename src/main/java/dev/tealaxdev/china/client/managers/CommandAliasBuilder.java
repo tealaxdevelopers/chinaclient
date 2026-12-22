@@ -41,7 +41,9 @@ public final class CommandAliasBuilder extends LiteralArgumentBuilder {
       public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
          String literalName = this.getName();
          String remaining = builder.getRemainingLowerCase();
-         if (literalName.startsWith(remaining)) {
+         // getRemainingLowerCase() is lowercased but the literal is not:
+         // an alias containing uppercase letters never matched its own prefix.
+         if (literalName.toLowerCase(java.util.Locale.ROOT).startsWith(remaining)) {
             String remainingForLength = builder.getRemainingLowerCase();
             int typedLength = remainingForLength.length();
 

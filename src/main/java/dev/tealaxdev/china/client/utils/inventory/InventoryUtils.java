@@ -71,6 +71,9 @@ public final class InventoryUtils implements ClientAccess {
 
    public static void swapMenuSlots(int firstSlot, int secondSlot) {
       if (firstSlot < 0 || secondSlot < 0) return;
+      // Swapping a slot with itself must stay a no-op: the three-way sequence
+      // below would otherwise end with the temp hotbar item left in firstSlot.
+      if (firstSlot == secondSlot) return;
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null || player.containerMenu != player.inventoryMenu) return;
       if (firstSlot < 36 || firstSlot > 44) {
@@ -206,7 +209,7 @@ public final class InventoryUtils implements ClientAccess {
          return -1;
       }
       for (int slot = 35; slot >= (excludeHotbar ? 9 : 0); slot--) {
-         ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
+         ItemStack stack = player.getInventory().getItem(slot);
          if (predicate.test(stack)) return slot;
       }
       return -1;
@@ -425,7 +428,7 @@ public final class InventoryUtils implements ClientAccess {
 
       public ItemStack getStack() {
          LocalPlayer player = ClientAccess.mc().player;
-         if (player == null) {
+         if (player == null || !this.isFound()) {
             return ItemStack.EMPTY;
          }
          if (this.hand == InteractionHand.OFF_HAND) {

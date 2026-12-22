@@ -54,6 +54,7 @@ import java.util.Locale.Category;
 import java.util.Objects;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.client.Minecraft;
 
 public final class ClientInitializer {
    // onGameRegistriesComponentsBound() may run on a registry worker while the
@@ -64,6 +65,9 @@ public final class ClientInitializer {
 //#if MC_1_21_11
 //#else
    private boolean deferredReloadDone;
+   // Guards against piling up reloads when several world joins queue one
+   // before the client thread has run the previous reload.
+   private boolean deferredReloadScheduled;
 //#endif
 
    public synchronized void initialize() {
@@ -180,7 +184,8 @@ public final class ClientInitializer {
        // A retry can still fail before vanilla finishes binding every data
        // component. Keep the flag clear so a later world join retries the
        // reload once the custom registries actually hold their contents.
-      if (!this.clientInitialized || this.deferredReloadDone || CustomItemRegistries.hasPendingInstall()) {
+      if (!this.clientInitialized || this.deferredReloadDone || this.deferredReloadScheduled
+         || CustomItemRegistries.hasPendingInstall()) {
          return;
       }
 
@@ -188,11 +193,53 @@ public final class ClientInitializer {
       if (configuration == null) {
          return;
       }
+      // Registry data collection can run on a worker thread, but a reload
+      // drives module enable/disable callbacks (event subscriptions, module
+      // state) that belong to the client thread. Run it inline on the client
+      // thread and queue it otherwise.
+      Minecraft minecraft = ClientAccess.mc();
+      if (minecraft == null) {
+         return;
+      }
+      if (minecraft.isSameThread()) {
+         this.runDeferredConfigurationReload();
+         return;
+      }
+      this.deferredReloadScheduled = true;
+      try {
+         minecraft.execute(this::runDeferredConfigurationReload);
+      } catch (RuntimeException rejected) {
+         // The client is shutting down and rejected the task; clear the flag
+         // so a later join is not blocked forever.
+         this.deferredReloadScheduled = false;
+         CNClient.LOGGER.warn("Could not queue the deferred configuration reload", rejected);
+      }
+   }
+
+   private void runDeferredConfigurationReload() {
+      synchronized (this) {
+         this.deferredReloadScheduled = false;
+         if (!this.clientInitialized || this.deferredReloadDone
+            || CustomItemRegistries.hasPendingInstall()) {
+            return;
+         }
+      }
+      ConfigurationManager configuration = ClientContext.configurationManager;
+      if (configuration == null) {
+         return;
+      }
       CNClient.LOGGER.info("Game registries bound; reloading configuration for deferred custom registries.");
-      configuration.load();
-      // Mark done only after a successful reload so a failed load retries on the
-      // next world join instead of being skipped forever.
-      this.deferredReloadDone = true;
+      try {
+         configuration.load();
+      } catch (RuntimeException | LinkageError reloadFailure) {
+         // Mark done only after a successful reload so a failed load retries on
+         // the next world join instead of being skipped forever.
+         CNClient.LOGGER.warn("Deferred configuration reload failed; it will retry on the next join", reloadFailure);
+         return;
+      }
+      synchronized (this) {
+         this.deferredReloadDone = true;
+      }
    }
 
 //#endif

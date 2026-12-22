@@ -461,15 +461,51 @@ public final class RotationManager implements ClientAccess {
       float[] known = ClientContext.playerStateTracker.getPacketRotations();
       float baseYaw = known[0];
       float basePitch = known[1];
+      double grid = mouseGridStep();
+      yaw = snapToGrid(yaw, baseYaw, grid);
+      pitch = snapToGrid(pitch, basePitch, grid);
       float delta = yaw - baseYaw;
       boolean canSplit = ProtocolCompatibility.getTargetVersion().olderEq_1_21_1();
       if (!canSplit || Math.abs(delta) <= 320.0F) {
          PacketSender.sendPositionRotation(x, y, z, yaw, pitch, onGround);
          return;
       }
-      float seedYaw = baseYaw + Math.copySign(35.0F, delta);
+      // Keep the intermediate seed on the same grid as the final angle:
+      // (final - seed) then stays a multiple of the step as well.
+      float seedYaw = snapToGrid(baseYaw + Math.copySign(35.0F, delta), baseYaw, grid);
       PacketSender.sendPositionRotation(x, y, z, seedYaw, basePitch, onGround);
       PacketSender.sendPositionRotation(x, y, z, yaw, pitch, onGround);
+   }
+
+   /**
+    * Mouse step vanilla quantizes its own rotations to:
+    * {@code (sensitivity * 0.6 + 0.2)^3 * 1.2}. Servers and anti-cheats can
+    * reconstruct it from the client's sensitivity, so a silent rotation that is
+    * not a multiple of it is a fingerprint of a modified client. Returns 0 when
+    * the options are unavailable (early initialization) or the step is
+    * degenerate.
+    */
+   private static double mouseGridStep() {
+      var minecraft = ClientAccess.mc();
+      if (minecraft == null || minecraft.options == null || minecraft.options.sensitivity() == null) {
+         return 0.0D;
+      }
+      double sensitivity = minecraft.options.sensitivity().get();
+      double factor = sensitivity * 0.6 + 0.2;
+      double gcd = factor * factor * factor * 1.2;
+      return gcd > 1.0E-4 && Double.isFinite(gcd) ? gcd : 0.0D;
+   }
+
+   /**
+    * Snaps {@code value} onto the mouse grid anchored at {@code base} (the last
+    * rotation actually sent), so consecutive packets stay on one grid instead
+    * of drifting from an arbitrary origin.
+    */
+   private static float snapToGrid(float value, float base, double grid) {
+      if (grid <= 0.0D) {
+         return value;
+      }
+      return (float)(base + Math.round((value - base) / grid) * grid);
    }
 
    public static float[] getRotationsToFace(Vec3 position, Direction face) {

@@ -172,7 +172,9 @@ public class PhaseESPModule extends Module {
 
       this.removeExpiredPositions();
       double playerMinY = ClientAccess.mc().player.getBoundingBox().minY;
-      float roundedPlayerY = (float)Math.round(playerMinY);
+      // BlockPos.betweenClosedStream(AABB) floors its bounds: rounding first
+      // scanned the block above the feet whenever minY had a fraction.
+      float roundedPlayerY = (float)Math.floor(playerMinY);
       AABB playerBounds = ClientAccess.mc().player.getBoundingBox();
       AABB minimumYBounds = playerBounds.setMinY(roundedPlayerY);
       AABB flatBounds = minimumYBounds.setMaxY(roundedPlayerY);

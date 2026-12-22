@@ -571,10 +571,11 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
 
    @Override
    public void mouseReleased(double mouseX, double mouseY, int button) {
-      if (this.expanded) {
-         for (GuiElement child : this.children) {
-            child.mouseReleased(mouseX, mouseY, button);
-         }
+      // Always forward: a panel collapsed while a child was mid-drag (right
+      // click on the header with the left button held) must still let that
+      // child clear its drag state, otherwise the slider follows the cursor.
+      for (GuiElement child : this.children) {
+         child.mouseReleased(mouseX, mouseY, button);
       }
    }
 

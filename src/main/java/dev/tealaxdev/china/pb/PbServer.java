@@ -91,16 +91,19 @@ public final class PbServer {
                PbBridge.register(session.connection());
 
                Connection connection = session.connection();
-               Connection.configureSerialization(socketChannel.pipeline(), PacketFlow.SERVERBOUND, false, null);
-               connection.configurePacketHandler(socketChannel.pipeline());
-               connection.setListenerForServerboundHandshake(new PbHandshakeHandler(session));
-
+               // Registered before the pipeline setup: if a setup call throws,
+               // Netty closes the channel and this listener still releases the
+               // session/connection registrations.
                socketChannel.closeFuture().addListener(future -> {
                   session.stopKeepAlive();
                   PbSessionManager.remove(session);
                   PbBridge.unregister(connection);
                   PbBridge.onSessionClosed();
                });
+
+               Connection.configureSerialization(socketChannel.pipeline(), PacketFlow.SERVERBOUND, false, null);
+               connection.configurePacketHandler(socketChannel.pipeline());
+               connection.setListenerForServerboundHandshake(new PbHandshakeHandler(session));
             }
          });
 

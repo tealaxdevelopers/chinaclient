@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.gui.panels.Panel;
+import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.screens.PresetScreen;
 import dev.tealaxdev.china.client.gui.components.ActionButtonComponent;
@@ -55,7 +56,7 @@ public class PresetPanel extends Panel {
                   ClientContext.configurationManager.getPresetUndoState().push(action);
                   this.requestListRefresh();
                } catch (IOException saveFailure) {
-                  saveFailure.printStackTrace();
+                  ClientAccess.logger.warn("Could not save preset {}", presetName, saveFailure);
                } finally {
                   this.requestListRefresh();
                }
@@ -127,7 +128,7 @@ public class PresetPanel extends Panel {
                         ClientContext.configurationManager.getPresetUndoState().undo();
                         this.requestListRefresh();
                      } catch (IOException undoFailure) {
-                        undoFailure.printStackTrace();
+                        ClientAccess.logger.warn("Could not undo preset action", undoFailure);
                      }
                   }
                )
@@ -170,7 +171,7 @@ public class PresetPanel extends Panel {
                            .getPreset(this.selectedPreset.getName());
                          this.requestListRefresh();
                       } catch (IOException saveFailure) {
-                         saveFailure.printStackTrace();
+                         ClientAccess.logger.warn("Could not save preset {}", this.selectedPreset.getName(), saveFailure);
                       } finally {
                          this.requestListRefresh();
                      }

@@ -172,7 +172,9 @@ public class HoleESPModule extends Module {
                      float solidFillBaseY = solidFillPosition.getY();
                      Float configuredHeight = this.heightSetting.getValue();
 
-                     double solidFillMaxY = solidFillBaseY + configuredHeight;
+                     double solidFillMaxY = Math.max(
+                        solidFillBaseY + configuredHeight, solidFillBounds.minY
+                     );
                      WorldBoxRenderer.fillBox(
                         solidFillPoses, solidFillBounds.setMaxY(solidFillMaxY), fillColor
                      );
@@ -212,7 +214,9 @@ public class HoleESPModule extends Module {
                      BlockPos bloomPosition = hole.pos();
                      float bloomBaseY = bloomPosition.getY();
                      Float configuredHeight2 = this.heightSetting.getValue();
-                     double bloomMaxY = bloomBaseY + configuredHeight2;
+                     double bloomMaxY = Math.max(
+                        bloomBaseY + configuredHeight2, bloomBounds.minY
+                     );
                      WorldBoxRenderer.outlineBox(
                         bloomPoses, bloomBounds.setMaxY(bloomMaxY), bloomColor, bloomLineWidth
                      );
@@ -232,7 +236,9 @@ public class HoleESPModule extends Module {
                   BlockPos outlinePosition = hole.pos();
                   float outlineBaseY = outlinePosition.getY();
                   Float configuredHeight3 = this.heightSetting.getValue();
-                  double outlineMaxY = outlineBaseY + configuredHeight3;
+                  double outlineMaxY = Math.max(
+                     outlineBaseY + configuredHeight3, outlineBounds.minY
+                  );
                   WorldBoxRenderer.outlineBox(
                      outlinePoses, outlineBounds.setMaxY(outlineMaxY), outlineColor, lineWidth
                   );

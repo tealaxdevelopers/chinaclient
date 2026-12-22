@@ -17,7 +17,6 @@ import dev.tealaxdev.china.client.utils.world.WorldUtils;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
-import dev.tealaxdev.china.client.modules.combat.AutoArmorModule;
 import dev.tealaxdev.china.client.modules.player.RotationLockModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.NumberSetting;
@@ -35,7 +34,6 @@ import net.minecraft.world.phys.Vec3;
 
 public final class ObstaclePasserModule extends Module {
    private static RotationLockModule rotationLock;
-   private static AutoArmorModule autoArmor;
    private static ElytraFlyModule elytraFly;
    private final ObstacleCorrectionWindow correctionWindow;
    public final Setting<Boolean> alignSetting;
@@ -339,11 +337,8 @@ public final class ObstaclePasserModule extends Module {
       // isElytraPassActive() stayed true forever after the first completed
       // pass because this flag was only ever set, never cleared.
       this.elytraPassActive = false;
-      if (this.pathWasActive) {
-         if (autoArmor.isToggled()) {
-            autoArmor.elytraSetting.setValue(true);
-         }
-      }
+      // Nothing turns AutoArmor's Elytra preference off during a pass, so
+      // forcing it back to true here only overwrote the user's own choice.
    }
 
    public boolean isPassingObstacles() {
@@ -475,7 +470,6 @@ public final class ObstaclePasserModule extends Module {
 
    public static void bindModules(ModuleRegistry modules) {
       rotationLock = (RotationLockModule)modules.getModule(RotationLockModule.class);
-      autoArmor = (AutoArmorModule)modules.getModule(AutoArmorModule.class);
       elytraFly = (ElytraFlyModule)modules.getModule(ElytraFlyModule.class);
    }
 

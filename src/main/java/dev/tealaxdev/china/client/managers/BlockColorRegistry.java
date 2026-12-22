@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.client.managers;
 
+import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.config.ColorJsonConverter;
 
 import dev.tealaxdev.china.client.settings.JsonConfigurable;
@@ -56,7 +57,7 @@ public final class BlockColorRegistry implements JsonConfigurable {
                }
                this.colors.put(block, color);
             } catch (Exception exception) {
-               exception.printStackTrace();
+               ClientAccess.logger.warn("Could not load block color for '{}'", blockId, exception);
             }
          });
       }

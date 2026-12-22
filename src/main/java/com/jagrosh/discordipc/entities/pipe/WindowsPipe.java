@@ -70,6 +70,9 @@ public class WindowsPipe extends Pipe {
 
    @Override
    public void close() throws IOException {
+      if (this.status == PipeStatus.CLOSED) {
+         return;
+      }
       if (this.ipcClient.isDebugMode()) {
          this.ipcClient.getCurrentLogger(LOGGER).info("[DEBUG] Closing IPC pipe...");
       }

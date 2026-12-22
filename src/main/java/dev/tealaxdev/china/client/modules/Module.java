@@ -202,7 +202,7 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       return null;
    }
 
-   private static String defaultSignature(Setting<?> setting) {
+   protected static String defaultSignature(Setting<?> setting) {
       Object defaultValue = setting.getDefaultValue();
       if (defaultValue instanceof Number number) {
          return Double.toString(number.doubleValue());

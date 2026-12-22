@@ -227,6 +227,11 @@ public class TradeItemsComponent extends AbstractComponent {
             this.screen
                .getPanels()
                .add(selector);
+            // Added after the screen's init pass: lay it out now or the first
+            // frame draws every child at its constructor offset (over the
+            // header) and the panel has zero height until its own render.
+            selector.init();
+            selector.updateLayout();
          }
       }
    }

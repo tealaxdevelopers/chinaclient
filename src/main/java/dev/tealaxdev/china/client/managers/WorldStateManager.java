@@ -153,7 +153,9 @@ public final class WorldStateManager implements ClientAccess {
 
    private ItemStack offHandSnapshot;
 
-   private int chunkRadius;
+   // Written from the Netty packet handler (login / chunk-radius packets),
+   // read from the client thread by render and movement modules.
+   private volatile int chunkRadius;
 
    public DimensionType getDimension() {
       return this.dimension;

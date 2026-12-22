@@ -186,16 +186,7 @@ public class ElytraTargetModule extends Module {
    @Override
    public void onDisable() {
       this.resetFollow();
-      AutoArmorModule autoArmor = this.autoArmor();
-      if (autoArmor != null) {
-//#if MC_1_21_11
-         invokeAutoArmor(autoArmor, "setFollowFlightActive", false);
-         invokeAutoArmor(autoArmor, "requestElytra", false);
-//#else
-         autoArmor.setFollowFlightActive(false);
-         autoArmor.requestElytra(false);
-//#endif
-      }
+      this.releaseAutoArmorFollow();
       if (this.savedTightSpaces != null) {
 //#if MC_1_21_11
          setElytraTightSpaces(this.savedTightSpaces);
@@ -230,6 +221,9 @@ public class ElytraTargetModule extends Module {
          this.target = this.findTarget();
          if (this.target != previousTarget) {
             this.smoothedAim = null;
+            // The trail belongs to the old target; keeping it made the
+            // collision-avoidance aim follow the previous target's path.
+            this.targetTrail.clear();
          }
       }
       if (this.target == null) {
@@ -747,11 +741,16 @@ public class ElytraTargetModule extends Module {
       }
       boolean reached = this.lastWalkGoal != null
          && ClientAccess.mc().player.blockPosition().distSqr(this.lastWalkGoal) <= 9.0D;
-      this.walkPathStarted = false;
-      this.lastWalkGoal = null;
       if (!reached) {
+         // Cancel while the flags still say a path is active: clearing them
+         // first made cancelGroundPath() a no-op and left Baritone walking
+         // while the manual aim/movement took over.
+         this.cancelGroundPath();
          this.ignoreCurrentTarget();
          this.resetFollow();
+      } else {
+         this.walkPathStarted = false;
+         this.lastWalkGoal = null;
       }
       return reached;
    }
@@ -954,6 +953,7 @@ public class ElytraTargetModule extends Module {
    }
 
    private void resetFollow() {
+      boolean hadTarget = this.target != null;
       this.target = null;
       this.followPoint = null;
       this.aimPoint = null;
@@ -969,7 +969,27 @@ public class ElytraTargetModule extends Module {
       this.aimInitialized = false;
       this.lastGroundPosition = null;
       this.groundStuckTimer.reset();
+      if (hadTarget) {
+         // The follow flags are only re-evaluated while a target exists; a
+         // target lost mid-takeoff would otherwise leave AutoArmor preferring
+         // the elytra on the ground until the module is disabled.
+         this.releaseAutoArmorFollow();
+      }
       this.releaseMovement();
+   }
+
+   private void releaseAutoArmorFollow() {
+      AutoArmorModule autoArmor = this.autoArmor();
+      if (autoArmor == null) {
+         return;
+      }
+//#if MC_1_21_11
+      invokeAutoArmor(autoArmor, "setFollowFlightActive", false);
+      invokeAutoArmor(autoArmor, "requestElytra", false);
+//#else
+      autoArmor.setFollowFlightActive(false);
+      autoArmor.requestElytra(false);
+//#endif
    }
 
    private void releaseMovement() {

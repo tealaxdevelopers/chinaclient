@@ -52,6 +52,15 @@ public class HighJumpModule extends Module {
       return (this.modeSetting.getValue()).getName();
    }
 
+   @Override
+   public void onToggle() {
+      // Boost ticks belong to one jump session: a count left from a previous
+      // enable fired without jumping as soon as an open shulker was nearby.
+      this.remainingBoostTicks = 0;
+      this.shulkerJumpPending = false;
+      this.shulkerBoostPaused = false;
+   }
+
    private void startShulkerJump(LivingEntityJumpFromGroundEvent event) {
       BlockPos shulkerPos = this.findShulker(true);
       if (shulkerPos == null) {

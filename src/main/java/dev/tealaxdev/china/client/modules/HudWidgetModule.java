@@ -26,11 +26,17 @@ public abstract class HudWidgetModule extends Module {
    private static final EnumJsonConverter<HudAnchor> anchorCodec = new EnumJsonConverter<>(
       HudAnchor.class
    );
+   // Resolved lazily and refreshed on construction: this class can initialize
+   // before the module registry exists (the static is then null forever), so
+   // every instance re-resolves it once the registry is available.
    protected static HUDModule hud = ClientContext.getModule(HUDModule.class);
    protected HudWidgetRenderer renderer;
 
    public HudWidgetModule(String name, String... aliases) {
       super(name, ModuleCategory.HUD, aliases);
+      if (hud == null) {
+         hud = ClientContext.getModule(HUDModule.class);
+      }
    }
 
    @Override
@@ -103,13 +109,24 @@ public abstract class HudWidgetModule extends Module {
       Iterator settings = this.getSettings().iterator();
       while (settings.hasNext()) {
          Setting<?> setting = (Setting<?>)settings.next();
-         if (!setting.isGroupOnly()) {
+         if (!setting.isGroupOnly() && !setting.isExcludedFromConfig()) {
             String configName = setting.getConfigName();
             JsonElement settingJson = ((JsonConfigurable)setting).toJson();
             settingsJson.add(configName, settingJson);
          }
       }
       root.add("settings", settingsJson);
+      // Module.fromJson() only migrates a setting whose saved value still
+      // equals the default recorded here; without this object every HUD
+      // widget kept a stale default forever after a default changed.
+      JsonObject defaultsJson = new JsonObject();
+      for (Setting<?> setting : this.getSettings()) {
+         String signature = defaultSignature(setting);
+         if (signature != null && !setting.isExcludedFromConfig()) {
+            defaultsJson.addProperty(setting.getConfigName(), signature);
+         }
+      }
+      root.add("defaults", defaultsJson);
       JsonObject hudJson = new JsonObject();
       EnumJsonConverter<HudAnchor> codec = anchorCodec;
       HudAnchor anchor = this.renderer.getAnchor();

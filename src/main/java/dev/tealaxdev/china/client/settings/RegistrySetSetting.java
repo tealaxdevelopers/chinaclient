@@ -132,6 +132,11 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
    @Override
    public String formatEntry(E entry) {
       Registry<E> entryRegistry = this.registry;
+      // parseEntry/fromJson/getAvailableEntries all tolerate a missing
+      // registry; serialisation must not be the one path that NPEs on it.
+      if (entryRegistry == null || entry == null) {
+         return null;
+      }
       Identifier identifier = entryRegistry.getKey(entry);
       if (identifier == null) {
          return null;

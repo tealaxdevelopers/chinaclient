@@ -88,9 +88,13 @@ public final class KillSayMessages {
 
             String messageToSend = message;
             Runnable sendMessage = () -> {
-               // Deferred rotation tasks can outlive the server connection.
-               // sendChatOrCommand() derefs player.connection without a null
-               // check, so mirror AutoRespawn's guard here.
+               // The delayed task can outlive the module (disabled while the
+               // delay ran) or the server connection. sendChatOrCommand()
+               // derefs player.connection without a null check, so mirror
+               // AutoRespawn's guard here.
+               if (!this.module.isToggled()) {
+                  return;
+               }
                LocalPlayer activePlayer = ClientAccess.mc().player;
                if (activePlayer == null || activePlayer.connection == null) {
                   return;
@@ -135,11 +139,14 @@ public final class KillSayMessages {
                throw new IOException(("KillSay file %s not found").formatted(missingFileFormatArguments));
             }
 
-            this.lines.clear();
-            List<String> messageLines = this.lines;
             File readFileSnapshot = path.toFile();
             Charset encoding = StandardCharsets.UTF_8;
-            messageLines.addAll(FileUtils.readLines(readFileSnapshot, encoding));
+            // Read first: a failing read (file locked/removed) used to leave the
+            // already-cleared list empty and silenced KillSay until the next
+            // successful reload.
+            List<String> loadedLines = FileUtils.readLines(readFileSnapshot, encoding);
+            this.lines.clear();
+            this.lines.addAll(loadedLines);
             this.lineIndex = 0;
          } catch (Exception loadFailure) {
             Setting<Boolean> failureKillSayOption = this.module.killSaySetting;

@@ -51,7 +51,7 @@ public class SoundSelectionScreen extends ClientScreen {
                Files.copy(droppedFile, customSoundsDirectory.resolve(droppedFile.getFileName()),
                   java.nio.file.StandardCopyOption.REPLACE_EXISTING);
             } catch (IOException exception) {
-               exception.printStackTrace();
+               ClientAccess.logger.warn("Could not import dropped sound {}", droppedFile, exception);
             }
          }
       }

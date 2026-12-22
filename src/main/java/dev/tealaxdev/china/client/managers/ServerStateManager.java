@@ -61,6 +61,10 @@ public final class ServerStateManager implements ClientAccess {
    private volatile int teleportId;
    private volatile boolean serverSprinting;
    private volatile boolean serverSneaking;
+   // Client-thread snapshot of the local player's sprint flag. Packet handlers
+   // run on the Netty thread and must not read LocalPlayer state directly
+   // (see the threading note above); they mirror the server view from this.
+   private volatile boolean clientSprinting;
    private volatile boolean inEnd;
    private ServerData serverData;
    private volatile int footerLatencyMillis;
@@ -182,6 +186,10 @@ public final class ServerStateManager implements ClientAccess {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      LocalPlayer tickPlayer = ClientAccess.mc().player;
+      if (tickPlayer != null) {
+         this.clientSprinting = tickPlayer.isSprinting();
+      }
       long packetAgeMillis = System.currentTimeMillis() - this.lastPacketMillis;
       if (packetAgeMillis > 500L) {
          this.packetFlowTimer.reset();
@@ -277,6 +285,7 @@ public final class ServerStateManager implements ClientAccess {
       // and old telemetry feeds timers until fresh packets finally arrive.
       this.serverSprinting = false;
       this.serverSneaking = false;
+      this.clientSprinting = false;
       this.teleportId = 0;
       this.lastPacketMillis = 0L;
       this.lastEntityPacketMillis = 0L;
@@ -337,7 +346,9 @@ public final class ServerStateManager implements ClientAccess {
             return;
 //#else
          if (sprintPlayer != null) {
-            this.serverSprinting = sprintPlayer.isSprinting();
+            // isSprinting() belongs to the client thread; mirror from the
+            // per-tick snapshot instead of reading player state on Netty.
+            this.serverSprinting = this.clientSprinting;
 //#endif
          }
 //#if MC_1_21_11

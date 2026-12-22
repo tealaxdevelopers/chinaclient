@@ -184,6 +184,10 @@ public class LongJumpModule extends Module {
       }
       if (!ClientContext.serverStateManager.getSetbackTimer().hasElapsed(250L) && this.autoDisableSetting.getValue()) {
          this.toggle();
+         // The toggle unsubscribed this handler and released its timer; running
+         // the rest of the pass would still apply one more jump and bump the
+         // stage after the module is off.
+         return;
       }
       double jumpSpeedScale = 2.0F * this.jumpSpeedSetting.getValue();
       double baseSpeed = 0.2873D * jumpSpeedScale;
@@ -512,6 +516,10 @@ public class LongJumpModule extends Module {
       }
       if (!ClientContext.serverStateManager.getSetbackTimer().hasElapsed(250L) && this.autoDisableSetting.getValue()) {
          this.toggle();
+         // The toggle unsubscribed this handler and released its timer; running
+         // the rest of the pass would still apply one more jump and bump the
+         // stage after the module is off.
+         return;
       }
       double jumpSpeedScale = 2.0F * this.jumpSpeedSetting.getValue();
       double baseSpeed = 0.2873D * jumpSpeedScale;

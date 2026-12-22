@@ -335,10 +335,13 @@ public final class IPCClient implements Closeable {
             if ((packet = pipe.read()).getOp() != Packet.OpCode.CLOSE) {
                JsonObject json = packet.getJson();
                if (json != null) {
-                  IPCClient.Event event = IPCClient.Event.of(
-                     json.has("evt") && !json.get("evt").isJsonNull() ? json.getAsJsonPrimitive("evt").getAsString() : null
-                  );
-                  String nonce = json.has("nonce") && !json.get("nonce").isJsonNull() ? json.getAsJsonPrimitive("nonce").getAsString() : null;
+                  // A malformed or unexpected field type must not kill the reader
+                  // thread: only primitives are read, everything else counts as absent.
+                  String eventName = json.has("evt") && json.get("evt").isJsonPrimitive()
+                     ? json.getAsJsonPrimitive("evt").getAsString() : null;
+                  IPCClient.Event event = IPCClient.Event.of(eventName);
+                  String nonce = json.has("nonce") && json.get("nonce").isJsonPrimitive()
+                     ? json.getAsJsonPrimitive("nonce").getAsString() : null;
                   switch (event) {
                      case NULL: {
                         Callback callback = this.removeCallback(nonce);
@@ -353,9 +356,11 @@ public final class IPCClient implements Closeable {
                      case ERROR: {
                         Callback callback = this.removeCallback(nonce);
                         if (callback != null) {
+                           JsonObject errorData = json.has("data") && json.get("data").isJsonObject()
+                              ? json.getAsJsonObject("data") : null;
                            callback.fail(
-                              json.has("data") && json.getAsJsonObject("data").has("message")
-                                 ? json.getAsJsonObject("data").getAsJsonPrimitive("message").getAsString()
+                              errorData != null && errorData.has("message") && errorData.get("message").isJsonPrimitive()
+                                 ? errorData.getAsJsonPrimitive("message").getAsString()
                                  : null
                            );
                         }

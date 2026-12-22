@@ -165,7 +165,9 @@ public class TracersModule extends Module {
 
       relationshipColor: {
          SocialRegistry friendRegistry = ClientContext.socialRegistry;
-         if (friendRegistry.isFriendPlayer(player)) {
+         // socialRegistry is a lazily assigned static; shouldSkip() already
+         // guards it, so the color path must not assume it is present.
+         if (friendRegistry != null && friendRegistry.isFriendPlayer(player)) {
             Boolean friendColorEnabled = this.friendColorSetting.getValue();
             if (friendColorEnabled) {
                SocialRegistry capturedFriendRegistry = ClientContext.socialRegistry;
@@ -181,7 +183,7 @@ public class TracersModule extends Module {
 
          SocialRegistry capturedEnemyRegistry = ClientContext.socialRegistry;
 
-         if (capturedEnemyRegistry.isEnemyPlayer(player)) {
+         if (capturedEnemyRegistry != null && capturedEnemyRegistry.isEnemyPlayer(player)) {
             Boolean enemyColorEnabled = this.enemyColorSetting.getValue();
             if (enemyColorEnabled) {
                capturedEnemyRegistry = ClientContext.socialRegistry;

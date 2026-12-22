@@ -41,6 +41,9 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
    protected final InterpolatedFloat alphaMarkerX = new InterpolatedFloat(0.35F, true);
    private final ClampedInterpolatedFloat markerContrast = new ClampedInterpolatedFloat(0.35F, false);
    private final ClampedInterpolatedFloat markerExpansion = new ClampedInterpolatedFloat(0.35F, true);
+   // Last stored colour the picker saw or wrote: a different base value means
+   // something outside the picker changed the setting.
+   private Color lastObservedBaseColor;
 
    public ColorSettingComponent(Panel panel, CloseState parent, Setting<Color> setting) {
       super(panel, parent, (ColorSetting)setting);
@@ -56,6 +59,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
    @Override
    public void init() {
       this.updateHsbFromColor(this.setting.getValue());
+      this.lastObservedBaseColor = ((ColorSetting)this.setting).getBaseValue();
       this.controls.forEach(GuiElement::init);
    }
 
@@ -212,6 +216,18 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
       int squareX = (int)this.getPickerX() + 5;
       int squareY = this.squareY();
       int alpha = (this.setting.getValue()).getAlpha();
+      ColorSetting colorSetting = (ColorSetting)this.setting;
+      boolean draggingPicker = this.draggingSaturationBrightness || this.draggingHue || this.draggingAlpha;
+      Color currentBaseColor = colorSetting.getBaseValue();
+      if (!draggingPicker
+         && this.lastObservedBaseColor != null
+         && currentBaseColor != null
+         && !this.lastObservedBaseColor.equals(currentBaseColor)) {
+         // The stored colour changed outside the picker (config or preset load,
+         // command, another screen). Adopt it into the hue/saturation cache
+         // instead of overwriting it with the stale picker state below.
+         this.updateHsbFromColor(currentBaseColor);
+      }
       if (this.draggingSaturationBrightness) {
          ClientScreen.cursor = CursorType.POINTER;
          this.hsb[1] = (float)Mth.clamp((mouseX - squareX) / Math.max(size - 1, 1), 0.0, 1.0);
@@ -265,16 +281,24 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
 
       this.updateControls(mouseX, mouseY);
       this.controls.forEach(control -> control.render(poses, mouseX, mouseY));
+      boolean rainbow = colorSetting.isRainbow();
+      boolean derivedColor = rainbow || colorSetting.isSynced();
       Color value = ColorUtils.withAlpha(selectedColor, this.setting.opaqueColor ? 255 : alpha);
       // Setting compares by reference, so writing a fresh Color every frame
       // would fire the change callback (and config churn) continuously.
-      if (!value.equals(this.setting.getValue())) {
+      // getValue() is time-dependent while rainbow is active (and theme-derived
+      // while synced), so the equality check never settles: write only on
+      // interaction, otherwise the animated colour overwrites the base colour
+      // the user picked every single frame.
+      if ((!derivedColor || draggingPicker)
+         && !value.equals(colorSetting.getBaseValue())) {
          this.setting.setValue(value);
       }
-      if (((ColorSetting)this.setting).isRainbow()) {
+      if (rainbow && !draggingPicker) {
          Color displayed = this.setting.getValue();
          this.hsb[0] = Color.RGBtoHSB(displayed.getRed(), displayed.getGreen(), displayed.getBlue(), null)[0];
       }
+      this.lastObservedBaseColor = colorSetting.getBaseValue();
    }
 
    @Override

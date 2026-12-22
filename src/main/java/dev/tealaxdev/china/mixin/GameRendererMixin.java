@@ -1401,12 +1401,18 @@ public abstract class GameRendererMixin {
             && !(this.minecraft.screen instanceof ClientScreen))) {
 //#endif
          GuiProjectionUtils.beginGuiProjection();
-         HudRenderEvent.Before event = HudRenderEvent.Before.create(
-            poses, graphics, RenderUtils.getPartialTick()
-         );
-         ClientAccess.eventBus.post(event);
-         GuiDrawUtils.flush();
-         GuiProjectionUtils.restoreProjection();
+         try {
+            HudRenderEvent.Before event = HudRenderEvent.Before.create(
+               poses, graphics, RenderUtils.getPartialTick()
+            );
+            ClientAccess.eventBus.post(event);
+            GuiDrawUtils.flush();
+         } finally {
+            // A throwing HUD listener or batch flush must not leave the saved
+            // projection on the stack; the next GUI phase would restore it
+            // twice (or never).
+            GuiProjectionUtils.restoreProjection();
+         }
       }
       return overlay;
    }
@@ -1486,8 +1492,13 @@ public abstract class GameRendererMixin {
       // World-only post effects (background blur) sample the main target here,
       // before GuiRenderer draws the hotbar and screens on top.
       GuiProjectionUtils.beginGuiProjection();
-      GuiDeferredDraws.drawPreGui();
-      GuiProjectionUtils.restoreProjection();
+      try {
+         GuiDeferredDraws.drawPreGui();
+      } finally {
+         // A queued effect that throws must not leave the GUI ortho matrix
+         // bound for the rest of the frame.
+         GuiProjectionUtils.restoreProjection();
+      }
    }
 
    @Inject(
@@ -1511,19 +1522,24 @@ public abstract class GameRendererMixin {
       }
       RenderUtils.clearDepth(this.minecraft.getMainRenderTarget());
       GuiProjectionUtils.beginGuiProjection();
-      if (anythingPending) {
-         GuiDeferredDraws.drawAll();
+      try {
+         if (anythingPending) {
+            GuiDeferredDraws.drawAll();
 //#endif
-      }
+         }
 //#if MC_26_2
-      if (pendingEntityBuffers) {
-         BufferSourceUtils.getEntityBuffers().endBatch();
-      }
+         if (pendingEntityBuffers) {
+            BufferSourceUtils.getEntityBuffers().endBatch();
+         }
 //#endif
+      } finally {
 //#if MC_1_21_11
 //#else
-      GuiProjectionUtils.restoreProjection();
+         // A throwing queued draw must not leave the saved projection behind;
+         // every later GUI draw would inherit the wrong ortho matrix.
+         GuiProjectionUtils.restoreProjection();
 //#endif
+      }
    }
 
    @Inject(method = "render", at = @At("HEAD"))
@@ -1616,15 +1632,20 @@ public abstract class GameRendererMixin {
       ClientAccess.eventBus
          .post(unconditionalEvent);
       GuiDrawUtils.flush();
+//#if MC_1_21_11
       if (manageProjection) {
          GuiProjectionUtils.restoreProjection();
       }
-//#if MC_1_21_11
 
       if (nameReplacementWasBypassed) {
          NameProtectModule.replacementBypassed = true;
 //#else
       } finally {
+         // A throwing HUD listener or batch flush must not leave the saved
+         // projection behind: the next GUI phase would restore it twice.
+         if (manageProjection) {
+            GuiProjectionUtils.restoreProjection();
+         }
          if (nameReplacementWasBypassed) {
             NameProtectModule.replacementBypassed = true;
          }

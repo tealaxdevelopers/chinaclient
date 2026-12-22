@@ -9,6 +9,9 @@ import net.minecraft.world.item.ItemStack;
 public interface InventorySortStrategy {
    static ItemStack getInventoryStack(int inventorySlot) {
       LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return ItemStack.EMPTY;
+      }
       return player.getInventory().getItem(inventorySlot);
    }
 

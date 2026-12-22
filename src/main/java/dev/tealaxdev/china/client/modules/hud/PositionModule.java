@@ -130,17 +130,16 @@ public class PositionModule extends HudWidgetModule {
 
             double xBase = negatedPlayerX * 2.0D;
             double randomX = Math.random();
-            LocalPlayer playerForRandomX = ClientAccess.mc().player;
-            double scaledRandomX = randomX * playerForRandomX.getX();
+            // Re-use the captured player: re-reading mc().player between the
+            // two lines could observe a disconnect and throw an NPE.
+            double scaledRandomX = randomX * playerForBaseX.getX();
 
             int fakeX = (int)(xBase + scaledRandomX * 4.0D);
-            LocalPlayer playerForBaseZ = ClientAccess.mc().player;
-            double negatedPlayerZ = -playerForBaseZ.getZ();
+            double negatedPlayerZ = -playerForBaseX.getZ();
 
             double zBase = negatedPlayerZ * 2.0D;
             double randomZ = Math.random();
-            LocalPlayer playerForRandomZ = ClientAccess.mc().player;
-            double scaledRandomZ = randomZ * playerForRandomZ.getZ();
+            double scaledRandomZ = randomZ * playerForBaseX.getZ();
 
             int fakeZ = (int)(zBase + scaledRandomZ * 4.0D);
             fakeX += 13;

@@ -203,7 +203,11 @@ public final class WindowsMediaSessionProvider implements PortableMediaSessionPr
                         int status = info.integer(7);
                         if (status == 1) {
                             terminal = true;
-                            return operation.object(8);
+                            // IAsyncOperation<T>::GetResults is the last method of the
+                            // derived interface: IInspectable 0-5, IAsyncInfo 6-10
+                            // (Id, Status, ErrorCode, Cancel, Close), get_Completed 11,
+                            // put_Completed 12, GetResults 13. Slot 8 is ErrorCode.
+                            return operation.object(13);
                         }
                         if (status == 2) {
                             terminal = true;

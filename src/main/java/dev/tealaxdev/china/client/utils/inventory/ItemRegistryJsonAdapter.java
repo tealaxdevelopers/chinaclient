@@ -23,7 +23,12 @@ public abstract class ItemRegistryJsonAdapter implements JsonDeserializer<Object
       // tryParse: a hand-edited or truncated identifier must read back as
       // "no item" instead of throwing and aborting the whole config load.
       Identifier identifier = Identifier.tryParse(serializedIdentifier == null ? "" : serializedIdentifier);
-      return identifier == null ? null : items.getValue(identifier);
+      if (identifier == null || !items.containsKey(identifier)) {
+         // DefaultedRegistry.getValue silently returns AIR for an unknown id,
+         // which would turn a typo into a real (and matchable) air entry.
+         return null;
+      }
+      return items.getValue(identifier);
    }
 
    @Override

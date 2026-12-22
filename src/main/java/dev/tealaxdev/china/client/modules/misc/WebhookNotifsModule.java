@@ -30,6 +30,7 @@ import java.util.concurrent.TimeUnit;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MessageSignature;
 import net.minecraft.util.ARGB;
 
 public class WebhookNotifsModule extends Module {
@@ -204,12 +205,21 @@ public class WebhookNotifsModule extends Module {
 
    private boolean isVisualRangeMessage(ChatMessageEvent event) {
       return this.visualRangeSetting.getValue() && event.getSignature() != null && event.getMessage() != null
-         && event.getSignature().asByteBuffer().getInt() <= 0 && event.getMessage().getString().contains("visual range");
+         && readSignatureId(event.getSignature()) <= 0 && event.getMessage().getString().contains("visual range");
    }
 
    private boolean isStashMessage(ChatMessageEvent event) {
       return this.stashSetting.getValue() && event.getSignature() != null
-         && event.getSignature().asByteBuffer().getInt() == -13579;
+         && readSignatureId(event.getSignature()) == -13579;
+   }
+
+   /**
+    * Reads the leading id without advancing the signature's own buffer: both
+    * checks above run on the same message, and asByteBuffer() may hand out the
+    * shared internal buffer.
+    */
+   private static int readSignatureId(MessageSignature signature) {
+      return signature.asByteBuffer().duplicate().getInt();
    }
 
    @EventHandler

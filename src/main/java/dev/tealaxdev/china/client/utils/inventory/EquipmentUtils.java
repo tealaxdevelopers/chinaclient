@@ -92,8 +92,11 @@ public final class EquipmentUtils {
       Optional<TagKey<Item>> tagKey = repairItems.unwrapKey();
       if (tagKey.isPresent()) {
          Item repairMaterial = REPAIR_MATERIALS_BY_TAG.get(tagKey.get().location().toString());
-         if (repairMaterial != null) {
-            return repairMaterial == material;
+         if (repairMaterial != null && repairMaterial == material) {
+            // Known tag and matching material: fast path only. A datapack can
+            // extend the tag, so a mismatch must still fall through to the
+            // membership check instead of answering false.
+            return true;
          }
       }
 

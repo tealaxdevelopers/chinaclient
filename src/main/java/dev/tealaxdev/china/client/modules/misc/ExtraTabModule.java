@@ -62,6 +62,13 @@ public class ExtraTabModule extends Module {
       return (float)((1.0D) - Math.pow((remainderCapture), 5.0D));
    }
 
+   @Override
+   public void onToggle() {
+      // A frozen mid-animation value made the next enable replay a 200ms
+      // close before the tab list could open again.
+      this.openAnimation.setValue(0.0F);
+   }
+
    public Comparator<PlayerInfo> createPlayerComparator() {
       Comparator<PlayerInfo> comparator = Comparator
          .comparingInt((PlayerInfo info) -> info.getGameMode() == GameType.SPECTATOR ? 1 : 0)

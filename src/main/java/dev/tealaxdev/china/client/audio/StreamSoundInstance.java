@@ -43,6 +43,7 @@ public class StreamSoundInstance extends AbstractSoundInstance {
       this.z = -1.0D;
    }
 
+   @Override
    public CompletableFuture<net.minecraft.client.sounds.AudioStream> getAudioStream(SoundBufferLibrary soundBuffers, Identifier identifier, boolean repeatInstantly) {
       try {
          JOrbisAudioStream audioStream = new JOrbisAudioStream(this.inputStream);

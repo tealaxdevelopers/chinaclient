@@ -25,6 +25,14 @@ public abstract class ElytraFlyModeHandler implements ClientAccess {
    public void onDisable() {
    }
 
+   /**
+    * Drops per-connection state when the client leaves a server. The mode handlers
+    * keep packet queues and counters that belong to the old connection; replaying
+    * them after a reconnect would send stale packets to the new server.
+    */
+   public void onDisconnect() {
+   }
+
    public void handleFireworkTick(FireworkRocketEntityTickEvent event) {
    }
 

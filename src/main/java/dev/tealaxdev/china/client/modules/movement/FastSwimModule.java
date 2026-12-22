@@ -34,6 +34,13 @@ public class FastSwimModule extends Module {
    public final Setting<Float> accelTimeSetting;
    private long accelerationStartMillis;
 
+   @Override
+   public void onEnable() {
+      // The ramp measures from this timestamp; a value left by a previous
+      // session made the first swim after re-enable start at full speed.
+      this.accelerationStartMillis = System.currentTimeMillis();
+   }
+
    private boolean shouldSkipSwimming() {
       if (!ClientAccess.mc().player.isInLava()) {
          if (!PlayerStateUtils.isInWater(ClientAccess.mc().player)) {

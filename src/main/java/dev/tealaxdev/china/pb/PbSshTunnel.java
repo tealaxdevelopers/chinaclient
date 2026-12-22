@@ -96,41 +96,56 @@ public final class PbSshTunnel {
             process = null;
             return false;
          }
-         Thread reader = new Thread(PbSshTunnel::pump, "pb-ssh-output");
+         Process startedProcess = process;
+         Thread reader = new Thread(() -> pump(startedProcess), "pb-ssh-output");
          reader.setDaemon(true);
          reader.start();
-         // ssh binds the forwarded port only once the session is up; a fixed
-         // sleep raced it and the first connect got "Connection refused".
-         // Probe the local port until it accepts a connection or times out.
-         long deadline = System.currentTimeMillis() + TUNNEL_TIMEOUT_MILLIS;
-         while (System.currentTimeMillis() < deadline) {
-            if (!isAlive()) {
-               CNClient.LOGGER.warn("PingBypass SSH: tunnel closed immediately: {}", lastOutputLocked());
-               return false;
-            }
-            if (isPortListening(localPort)) {
-               CNClient.LOGGER.info(
-                  "PingBypass SSH: tunnel 127.0.0.1:{} -> VDS 127.0.0.1:{} via {}@{}:{}",
-                  localPort,
-                  remotePort,
-                  user.trim(),
-                  host.trim(),
-                  sshPort
-               );
-               return true;
-            }
-            try {
-               Thread.sleep(TUNNEL_POLL_MILLIS);
-            } catch (InterruptedException interrupted) {
-               Thread.currentThread().interrupt();
-               break;
-            }
+      }
+      // Probe outside LOCK: the wait can last seconds, and the output pump and
+      // stop() need the same lock to make progress (holding it froze the
+      // caller for the whole timeout and hid the ssh error output).
+      long deadline = System.currentTimeMillis() + TUNNEL_TIMEOUT_MILLIS;
+      boolean listening = false;
+      boolean alive = true;
+      while (System.currentTimeMillis() < deadline) {
+         synchronized (LOCK) {
+            alive = isAlive();
          }
-         CNClient.LOGGER.warn(
-            "PingBypass SSH: tunnel did not start listening on 127.0.0.1:{}: {}",
-            localPort,
-            lastOutputLocked()
-         );
+         if (!alive) {
+            break;
+         }
+         if (isPortListening(localPort)) {
+            listening = true;
+            break;
+         }
+         try {
+            Thread.sleep(TUNNEL_POLL_MILLIS);
+         } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            break;
+         }
+      }
+      synchronized (LOCK) {
+         if (listening && isAlive()) {
+            CNClient.LOGGER.info(
+               "PingBypass SSH: tunnel 127.0.0.1:{} -> VDS 127.0.0.1:{} via {}@{}:{}",
+               localPort,
+               remotePort,
+               user.trim(),
+               host.trim(),
+               sshPort
+            );
+            return true;
+         }
+         if (!alive) {
+            CNClient.LOGGER.warn("PingBypass SSH: tunnel closed immediately: {}", lastOutputLocked());
+         } else {
+            CNClient.LOGGER.warn(
+               "PingBypass SSH: tunnel did not start listening on 127.0.0.1:{}: {}",
+               localPort,
+               lastOutputLocked()
+            );
+         }
          stopLocked();
          return false;
       }
@@ -154,11 +169,7 @@ public final class PbSshTunnel {
       return process != null && process.isAlive();
    }
 
-   private static void pump() {
-      Process current;
-      synchronized (LOCK) {
-         current = process;
-      }
+   private static void pump(Process current) {
       if (current == null) {
          return;
       }

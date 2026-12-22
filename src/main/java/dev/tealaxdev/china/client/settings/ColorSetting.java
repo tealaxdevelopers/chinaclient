@@ -177,6 +177,15 @@ public final class ColorSetting extends Setting<Color> {
       }
    }
 
+   /**
+    * The stored colour, without the rainbow/sync transformation that
+    * {@link #getValue()} applies on read. Editors need this to tell a real
+    * external change from the animated display value.
+    */
+   public Color getBaseValue() {
+      return super.getValue();
+   }
+
    public boolean isSynced() {
       return colorsModule != null
             && this == colorsModule.themeColorSetting

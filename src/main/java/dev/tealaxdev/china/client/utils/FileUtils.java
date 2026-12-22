@@ -80,7 +80,9 @@ public final class FileUtils {
 
    public static String readUtf8(Path path) throws IOException {
       String text = new String(readBytes(path), StandardCharsets.UTF_8);
-      // Windows editors may prepend a BOM, which Gson rejects.
-      return !text.isEmpty() && text.charAt(0) == '﻿' ? text.substring(1) : text;
+      // Windows editors may prepend a BOM, which Gson rejects. The constant is
+      // spelled out: an invisible literal in the source breaks silently the
+      // moment the file is re-saved with another encoding.
+      return !text.isEmpty() && text.charAt(0) == '\uFEFF' ? text.substring(1) : text;
    }
 }

@@ -17,8 +17,11 @@ import net.minecraft.client.gui.GuiGraphics;
 //#else
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 //#endif
+import java.util.List;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.ItemStack;
 
 public class ChestSearchBarModule extends Module {
@@ -37,11 +40,46 @@ public class ChestSearchBarModule extends Module {
          return true;
       }
 
-      if (requireFull && !ChestSearchController.isFull(stack, query)) {
+      if (requireFull && !isFullContainer(stack, query)) {
          return false;
       }
 
       return ChestSearchController.namesMatch(stack, query);
+   }
+
+   /**
+    * Fullness check that does not depend on the HighlightFull visual setting.
+    *
+    * <p>{@link ChestSearchController#isFull} returns false whenever
+    * HighlightFull is off, but OnlyFull is an independent ChestStealer filter;
+    * routing it through that helper made the stealer skip every stack with the
+    * default settings. The contents check mirrors isFull exactly.</p>
+    */
+   private static boolean isFullContainer(ItemStack stack, String query) {
+      if (stack.isEmpty() || query == null || query.isEmpty()) {
+         return false;
+      }
+      if (!stack.getItem().getDescriptionId().contains("shulker_box")) {
+         return false;
+      }
+      ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
+      if (contents == null) {
+         return false;
+      }
+//#if MC_1_21_11
+      List<ItemStack> contentsList = contents.stream().toList();
+//#else
+      List<ItemStack> contentsList = contents.allItemsCopyStream().toList();
+//#endif
+      if (contentsList.size() != 27) {
+         return false;
+      }
+      for (ItemStack containedStack : contentsList) {
+         if (!ChestSearchController.namesMatch(containedStack, query)) {
+            return false;
+         }
+      }
+      return true;
    }
 
    public boolean shouldSkip(ItemStack stack) {

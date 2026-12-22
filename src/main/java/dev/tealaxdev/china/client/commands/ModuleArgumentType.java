@@ -2,7 +2,6 @@ package dev.tealaxdev.china.client.commands;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import dev.tealaxdev.china.client.ClientContext;
-import dev.tealaxdev.china.client.NamedFeature;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 
@@ -58,7 +57,12 @@ public class ModuleArgumentType implements ArgumentType {
    @Override
    public CompletableFuture listSuggestions(CommandContext context, SuggestionsBuilder builder) {
       ModuleRegistry modules = ClientContext.moduleRegistry;
-      Stream<String> moduleNames = ((List<Module>)modules.getRegistry()).stream().map(NamedFeature::getName);
+      // parse() resolves aliases as well as the canonical name (getAliases()
+      // contains both), so the suggestions must offer the same set - otherwise
+      // a valid alias can never be discovered from the command line.
+      Stream<String> moduleNames = ((List<Module>)modules.getRegistry()).stream()
+         .flatMap(module -> java.util.Arrays.stream(module.getAliases()))
+         .distinct();
       return SharedSuggestionProvider.suggest(moduleNames, builder);
    }
 

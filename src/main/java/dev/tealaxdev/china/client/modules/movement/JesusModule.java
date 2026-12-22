@@ -112,8 +112,14 @@ public class JesusModule extends Module {
       }
       ServerboundMovePlayerPacketAccessor packetAccessor = (ServerboundMovePlayerPacketAccessor)movementPacket;
       packetAccessor.setOnGround(false);
-      packetAccessor.setY(movementPacket.getY(0.0) + this.strictYOffsetSequence[this.strictOffsetIndex++]);
-      this.strictOffsetIndex %= this.strictYOffsetSequence.length;
+      if (!packetAccessor.isChangePosition()) {
+         // Rotation/status-only packets do not serialize Y: advancing the
+         // ladder here consumed offsets without effect and misaligned the
+         // sequence for the real position packets.
+         return;
+      }
+      packetAccessor.setY(movementPacket.getY(0.0) + this.strictYOffsetSequence[this.strictOffsetIndex]);
+      this.strictOffsetIndex = (this.strictOffsetIndex + 1) % this.strictYOffsetSequence.length;
    }
 
    @EventHandler

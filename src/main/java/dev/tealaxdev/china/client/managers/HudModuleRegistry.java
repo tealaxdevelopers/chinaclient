@@ -94,7 +94,7 @@ public final class HudModuleRegistry implements ClientAccess, JsonConfigurable {
                JsonElement moduleJson = (JsonElement)entry.getValue();
                module.fromJson(moduleJson);
             } catch (Exception failure) {
-               failure.printStackTrace();
+               ClientAccess.logger.warn("Could not load HUD config for {}", entry.getKey(), failure);
             }
          });
    }
@@ -124,7 +124,7 @@ public final class HudModuleRegistry implements ClientAccess, JsonConfigurable {
                JsonElement moduleJson = module.toJson();
                configuration.add(configName, moduleJson);
             } catch (Exception failure) {
-               failure.printStackTrace();
+               ClientAccess.logger.warn("Could not save HUD config for {}", module.getConfigName(), failure);
             }
          }
       }

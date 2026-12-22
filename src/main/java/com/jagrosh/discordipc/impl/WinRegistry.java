@@ -72,6 +72,11 @@ public class WinRegistry {
    }
 
    public static void createKey(int hkey, String key) {
+      if (javaSpec >= 11.0F) {
+         // The int-handle variant cannot hold the long[] the JDK 11+ natives return.
+         createKey((long) hkey, key);
+         return;
+      }
       Preferences root;
       if (hkey == -2147483646) {
          root = systemRoot;
@@ -159,9 +164,9 @@ public class WinRegistry {
    }
 
    private static int deleteValue(Preferences root, int hkey, String key, String valueName) {
-      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 983103);
-      if (openedKey[1] != 0) {
-         return openedKey[1];
+      long[] openedKey = openKey(root, hkey, key, 983103);
+      if (openedKey[1] != 0L) {
+         return (int) openedKey[1];
       }
 
       int result = invoke(root, regDeleteValue, openedKey[0], toCstr(valueName));
@@ -174,8 +179,8 @@ public class WinRegistry {
    }
 
    private static String readString(Preferences root, int hkey, String key, String valueName) {
-      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 131097);
-      if (openedKey[1] != 0) {
+      long[] openedKey = openKey(root, hkey, key, 131097);
+      if (openedKey[1] != 0L) {
          return null;
       }
 
@@ -197,14 +202,15 @@ public class WinRegistry {
 
    private static Map readStringValues(Preferences root, int hkey, String key) {
       HashMap values = new HashMap();
-      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 131097);
-      if (openedKey[1] != 0) {
+      long[] openedKey = openKey(root, hkey, key, 131097);
+      if (openedKey[1] != 0L) {
          return null;
       }
 
-      int[] info = invoke(root, regQueryInfoKey, openedKey[0]);
-      int count = info[0];
-      int maxNameLength = info[3];
+      long[] info = queryInfoKey(root, openedKey[0]);
+      // WindowsPreferences: 0 subkeys, 2 values, 4 max value-name length.
+      int count = (int) info[2];
+      int maxNameLength = (int) info[4];
 
       for (int index = 0; index < count; index++) {
          byte[] name = invoke(root, regEnumValue, openedKey[0], index, maxNameLength + 1);
@@ -218,14 +224,14 @@ public class WinRegistry {
 
    private static List readStringSubKeys(Preferences root, int hkey, String key) {
       ArrayList subkeys = new ArrayList();
-      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 131097);
-      if (openedKey[1] != 0) {
+      long[] openedKey = openKey(root, hkey, key, 131097);
+      if (openedKey[1] != 0L) {
          return null;
       }
 
-      int[] info = invoke(root, regQueryInfoKey, openedKey[0]);
-      int count = info[0];
-      int maxNameLength = info[3];
+      long[] info = queryInfoKey(root, openedKey[0]);
+      int count = (int) info[0];
+      int maxNameLength = (int) info[3];
 
       for (int index = 0; index < count; index++) {
          byte[] name = invoke(root, regEnumKeyEx, openedKey[0], index, maxNameLength + 1);
@@ -245,7 +251,7 @@ public class WinRegistry {
    }
 
    private static void writeStringValue(Preferences root, int hkey, String key, String valueName, String value) {
-      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 983103);
+      long[] openedKey = openKey(root, hkey, key, 983103);
       invoke(root, regSetValueEx, openedKey[0], toCstr(valueName), toCstr(value));
       invoke(root, regCloseKey, openedKey[0]);
    }
@@ -254,6 +260,31 @@ public class WinRegistry {
       long[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), 983103);
       invoke(root, regSetValueEx, openedKey[0], toCstr(valueName), toCstr(value));
       invoke(root, regCloseKey, openedKey[0]);
+   }
+
+   /**
+    * Opens a registry key and normalizes the handle to {@code long}: the JDK
+    * natives return {@code long[]} on Java 11+ and {@code int[]} before that.
+    */
+   private static long[] openKey(Preferences root, int hkey, String key, int securityMask) {
+      if (javaSpec >= 11.0F) {
+         return invoke(root, regOpenKey, (long) hkey, toCstr(key), securityMask);
+      }
+      int[] openedKey = invoke(root, regOpenKey, hkey, toCstr(key), securityMask);
+      return new long[]{openedKey[0], openedKey[1]};
+   }
+
+   /** Same normalization for the query-info result array (see {@link #openKey}). */
+   private static long[] queryInfoKey(Preferences root, long handle) {
+      if (javaSpec >= 11.0F) {
+         return invoke(root, regQueryInfoKey, handle);
+      }
+      int[] info = invoke(root, regQueryInfoKey, (int) handle);
+      long[] widened = new long[info.length];
+      for (int index = 0; index < info.length; index++) {
+         widened[index] = info[index];
+      }
+      return widened;
    }
 
 

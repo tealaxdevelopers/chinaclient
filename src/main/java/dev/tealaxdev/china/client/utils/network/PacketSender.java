@@ -260,11 +260,17 @@ public final class PacketSender implements ClientAccess {
          if (connection == null || connection.channel == null || !connection.isConnected()) {
             return;
          }
-         connection.sentPackets++;
          if (connection.channel.eventLoop().inEventLoop()) {
+            connection.sentPackets++;
             connection.channel.writeAndFlush(packet);
          } else {
-            connection.channel.eventLoop().execute(() -> connection.channel.writeAndFlush(packet));
+            // Count on the event loop, right before the write: incrementing on
+            // the caller thread would race with the Netty thread (and with
+            // vanilla's own use of the counter).
+            connection.channel.eventLoop().execute(() -> {
+               connection.sentPackets++;
+               connection.channel.writeAndFlush(packet);
+            });
 //#endif
          }
       }

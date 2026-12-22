@@ -19,6 +19,7 @@ import dev.tealaxdev.china.client.settings.JsonConfigurable;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.SocialRole;
+import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -38,6 +39,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 
 public final class CommandRegistry extends Registry<Command> implements ClientAccess, JsonConfigurable {
 
@@ -148,8 +151,17 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
          SharedSuggestionProvider source = suggestionSource;
          ParseResults parsed = commandDispatcher.parse(input, source);
          executionDispatcher.execute(parsed);
-      } catch (CommandSyntaxException ignoredFailure) {
-         // The dispatcher already reported the syntax error to the player.
+      } catch (CommandSyntaxException syntaxFailure) {
+         // Brigadier's dispatcher reports nothing by itself: swallowing the
+         // exception left typo'd or unknown commands with no feedback at all.
+         com.mojang.brigadier.Message rawMessage = syntaxFailure.getRawMessage();
+         Component errorMessage = rawMessage instanceof Component component
+            ? component
+            : Component.nullToEmpty(rawMessage.getString());
+         ChatUtils.printChat(
+            Component.empty().append(errorMessage).withStyle(ChatFormatting.RED),
+            ChatUtils.createSignature(-1)
+         );
       } catch (RuntimeException commandFailure) {
          // Brigadier only reports syntax errors; an executor failure must not
          // escape into the chat-screen/macro caller and take the game down.
@@ -159,13 +171,15 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
 
    @Override
    public void fromJson(JsonElement config) {
-      JsonObject objectForPresence = config.getAsJsonObject();
-      if (objectForPresence.has("prefix")) {
-         JsonObject objectForValue = config.getAsJsonObject();
-         JsonElement prefixElement = objectForValue.get("prefix");
-         String prefix = prefixElement.getAsString();
-
-         setPrefix(prefix);
+      // commands.json is user-editable: a null/non-object root or a null
+      // "prefix" value must not abort the whole config load.
+      if (config == null || !config.isJsonObject()) {
+         return;
+      }
+      JsonObject object = config.getAsJsonObject();
+      JsonElement prefixElement = object.get("prefix");
+      if (prefixElement != null && prefixElement.isJsonPrimitive()) {
+         setPrefix(prefixElement.getAsString());
       }
    }
 
@@ -300,6 +314,7 @@ import dev.tealaxdev.china.client.settings.JsonConfigurable;
 import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.SocialRole;
+import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -319,6 +334,8 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 
 public final class CommandRegistry extends Registry<Command> implements ClientAccess, JsonConfigurable {
 
@@ -430,8 +447,17 @@ this.registerCommand(new dev.tealaxdev.china.client.commands.IgnoresCommand());
          SharedSuggestionProvider source = suggestionSource;
          ParseResults parsed = commandDispatcher.parse(input, source);
          executionDispatcher.execute(parsed);
-      } catch (CommandSyntaxException ignoredFailure) {
-         // The dispatcher already reported the syntax error to the player.
+      } catch (CommandSyntaxException syntaxFailure) {
+         // Brigadier's dispatcher reports nothing by itself: swallowing the
+         // exception left typo'd or unknown commands with no feedback at all.
+         com.mojang.brigadier.Message rawMessage = syntaxFailure.getRawMessage();
+         Component errorMessage = rawMessage instanceof Component component
+            ? component
+            : Component.nullToEmpty(rawMessage.getString());
+         ChatUtils.printChat(
+            Component.empty().append(errorMessage).withStyle(ChatFormatting.RED),
+            ChatUtils.createSignature(-1)
+         );
       } catch (RuntimeException commandFailure) {
          // Brigadier only reports syntax errors; an executor failure must not
          // escape into the chat-screen/macro caller and take the game down.
@@ -441,13 +467,15 @@ this.registerCommand(new dev.tealaxdev.china.client.commands.IgnoresCommand());
 
    @Override
    public void fromJson(JsonElement config) {
-      JsonObject objectForPresence = config.getAsJsonObject();
-      if (objectForPresence.has("prefix")) {
-         JsonObject objectForValue = config.getAsJsonObject();
-         JsonElement prefixElement = objectForValue.get("prefix");
-         String prefix = prefixElement.getAsString();
-
-         setPrefix(prefix);
+      // commands.json is user-editable: a null/non-object root or a null
+      // "prefix" value must not abort the whole config load.
+      if (config == null || !config.isJsonObject()) {
+         return;
+      }
+      JsonObject object = config.getAsJsonObject();
+      JsonElement prefixElement = object.get("prefix");
+      if (prefixElement != null && prefixElement.isJsonPrimitive()) {
+         setPrefix(prefixElement.getAsString());
       }
    }
 

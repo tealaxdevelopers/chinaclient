@@ -53,6 +53,11 @@ public class TotemsModule extends HudWidgetModule {
          return;
       }
       LocalPlayer localPlayer = ClientAccess.mc().player;
+      // The tick event can still arrive while the player is being torn down
+      // (disconnect/world switch); never let it throw an NPE.
+      if (localPlayer == null) {
+         return;
+      }
       if (!localPlayer.isSpectator()) {
          this.totemStack = new ItemStack(
             Items.TOTEM_OF_UNDYING,

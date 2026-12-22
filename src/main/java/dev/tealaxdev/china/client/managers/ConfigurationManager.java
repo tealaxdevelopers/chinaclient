@@ -20,7 +20,6 @@ import java.nio.file.Path;
 import java.nio.file.Files;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
@@ -38,7 +37,11 @@ public final class ConfigurationManager implements ClientAccess {
    public static final Path SHADERS_DIRECTORY;
    public static final Path USER_HOME_MARKER_PATH;
    private final ModulePresetCodec modulePresetCodec = new ModulePresetCodec();
-   private final Map<PresetCategory, PresetRegistry> presetRegistries = new HashMap<>();
+   // Concurrent: load() may run on a registry worker (deferred reload) while
+   // the GUI or command suggestion threads read entries through
+   // getPresetRegistry(); a plain HashMap must not be structurally modified
+   // while another thread reads it.
+   private final Map<PresetCategory, PresetRegistry> presetRegistries = new java.util.concurrent.ConcurrentHashMap<>();
    private final BundledResourceInstaller bundledResources = new BundledResourceInstaller();
    private final PresetUndoState presetUndoState = new PresetUndoState();
    private final ConfigurableRegistry configurables = new ConfigurableRegistry();

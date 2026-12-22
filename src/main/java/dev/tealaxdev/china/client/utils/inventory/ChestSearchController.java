@@ -69,9 +69,14 @@ public class ChestSearchController {
       ScreenEvents.AFTER_INIT.register(new SearchScreenInitializer());
    }
 
+   /**
+    * Pure contents check: true when the shulker box is full and every contained
+    * stack matches the query. Deliberately independent of the HighlightFull
+    * visual setting - callers that only want the highlight must gate it
+    * themselves, otherwise non-visual consumers (ChestStealer's OnlyFull, trade
+    * filters, ...) silently see "not full" whenever the highlight is off.
+    */
    public static boolean isFull(ItemStack stack, String query) {
-      if (chestSearchBarModule == null || chestSearchBarModule.highlightFullSetting == null
-         || !chestSearchBarModule.highlightFullSetting.getValue()) return false;
       query = normalize(query);
       if (query == null || query.isEmpty() || stack.isEmpty()) return false;
       if (!stack.getItem().getDescriptionId().contains("shulker_box")) return false;
@@ -144,6 +149,13 @@ public class ChestSearchController {
       return ChatFormatting.stripFormatting(value.trim().toLowerCase(Locale.ROOT));
    }
 
+   /** Visual-only gate: whether the green "full" highlight should be drawn. */
+   private static boolean isHighlightFullEnabled() {
+      return chestSearchBarModule != null
+         && chestSearchBarModule.highlightFullSetting != null
+         && chestSearchBarModule.highlightFullSetting.getValue();
+   }
+
    private static boolean matchesContainerContents(ItemStack stack, String query) {
       ItemContainerContents contents = stack.get(DataComponents.CONTAINER);
       if (contents != null) {
@@ -204,7 +216,7 @@ public class ChestSearchController {
             } else {
                matchedSlotCount++;
             }
-            if (isFull(stack, searchBox.getValue())) {
+            if (isHighlightFullEnabled() && isFull(stack, searchBox.getValue())) {
                int color = ColorUtils.toArgb(Color.green, 100);
                graphics.fill(slotX, slotY, slotX + SLOT_SIZE, slotY + SLOT_SIZE, color);
             }

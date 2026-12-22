@@ -43,7 +43,14 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
                JsonObject contents = preset.contents();
                // fromJson strips keys from the object it receives; applying the
                // live preset contents twice would lose settings permanently.
-               category.fromJson(contents.deepCopy());
+               // A malformed preset file must fail alone instead of aborting a
+               // batch (AutoPreset applies several categories in a row).
+               try {
+                  category.fromJson(contents.deepCopy());
+               } catch (RuntimeException applyFailure) {
+                  ClientAccess.logger.warn("Could not apply preset '{}'", presetName, applyFailure);
+                  return false;
+               }
                return true;
             }
          }
@@ -81,6 +88,11 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
    }
 
    private void writePresetForUndo(PresetData preset) throws IOException {
+      // Undo entries replay names that came from disk or the command layer; a
+      // name that escapes the preset directory must never be written to disk.
+      if (!isValidPresetName(preset.getName())) {
+         throw new IOException("Invalid preset name: " + preset.getName());
+      }
       Path temporary = Files.createTempFile(this.directory, ".cnclient-preset-", ".tmp");
       try {
          FileUtils.writeUtf8(temporary, ClientAccess.gson.toJson(preset.contents()));
@@ -126,7 +138,9 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
             throw failure;
          }
          this.entries.removeIf(candidate -> candidate.getName().equalsIgnoreCase(sourceName));
-         this.entries.add(new PresetData(targetName, source.contents()));
+         // Deep copy: the renamed preset must not share its mutable contents
+         // object with the source entry (an edit to one would corrupt both).
+         this.entries.add(new PresetData(targetName, source.contents().deepCopy()));
          if (previousTarget != null) {
             this.entries.add(previousTarget);
          }
@@ -196,7 +210,9 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
 
    public boolean renamePreset(String oldName, String newName) {
       synchronized (this.getRegistry()) {
-         if (!isValidPresetName(newName) || oldName.equalsIgnoreCase(newName) || this.getPreset(newName) != null) {
+         // Both ends reach the filesystem; validate the source as well, not
+         // only the target.
+         if (!isValidPresetName(oldName) || !isValidPresetName(newName) || oldName.equalsIgnoreCase(newName) || this.getPreset(newName) != null) {
             return false;
          }
 
@@ -218,13 +234,13 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
             try {
                new PresetData(newName, preset.contents()).saveToDirectory(this.directory);
             } catch (IOException writeFailure) {
-               writeFailure.printStackTrace();
+               ClientAccess.logger.warn("Could not save preset '{}' as '{}'", oldName, newName, writeFailure);
                return false;
             }
          }
 
          this.entries.removeIf((Predicate<PresetData>)candidate -> candidate.getName().equalsIgnoreCase(oldName));
-         this.entries.add(new PresetData(newName, preset.contents()));
+         this.entries.add(new PresetData(newName, preset.contents().deepCopy()));
          this.saveOrder();
          return true;
       }
@@ -238,6 +254,9 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
             // Keep the in-memory presets when the directory cannot be read.
             return;
          }
+         // Deterministic base order: presets missing from order.txt keep the
+         // directory order, which the filesystem does not guarantee.
+         java.util.Arrays.sort(files, java.util.Comparator.comparing(File::getName));
          this.entries.clear();
          try {
             for (File file : files) {
@@ -251,12 +270,12 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
                         loadedPresets.add(new PresetData(fileName.substring(0, fileName.length() - ".json".length()), contents));
                      }
                   } catch (Throwable entryFailure) {
-                     entryFailure.printStackTrace();
+                     ClientAccess.logger.warn("Could not load preset file '{}'; skipping it", fileName, entryFailure);
                   }
                }
             }
          } catch (Exception directoryFailure) {
-            directoryFailure.printStackTrace();
+            ClientAccess.logger.warn("Could not read preset directory", directoryFailure);
          }
          this.applySavedOrder();
       }
@@ -367,14 +386,14 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
                   String serializedContents = gson.toJson(contents);
                   FileUtils.writeUtf8(copyPath, serializedContents);
                   Collection<PresetData> copiedPresets = this.entries;
-                  copiedPresets.add(new PresetData(targetName, preset.contents()));
+                  copiedPresets.add(new PresetData(targetName, preset.contents().deepCopy()));
                   // Every other preset mutation persists the order file; without
                   // this a stale entry for targetName in presets.txt would place
                   // the copy at that old position after a restart.
                   this.saveOrder();
                   return true;
                } catch (IOException writeFailure) {
-                  writeFailure.printStackTrace();
+                  ClientAccess.logger.warn("Could not copy preset '{}' to '{}'", sourceName, targetName, writeFailure);
                   return false;
                }
             }
@@ -409,7 +428,7 @@ public final class PresetRegistry extends Registry<PresetData> implements Client
             try {
                preset.saveToDirectory(this.directory);
             } catch (IOException writeFailure) {
-               writeFailure.printStackTrace();
+               ClientAccess.logger.warn("Could not save preset '{}'", preset.getName(), writeFailure);
             }
          }
       }

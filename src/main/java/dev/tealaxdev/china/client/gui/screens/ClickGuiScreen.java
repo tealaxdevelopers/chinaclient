@@ -154,6 +154,10 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                if (this.searchBox.isFocused()) {
                   this.clearSearch();
                } else {
+                  // charTyped is forwarded to the panels regardless of the
+                  // search focus, so an open editor would receive the query
+                  // text twice; close it before searching.
+                  this.closeActiveSettingEditor();
                   this.setInitialFocus(this.searchBox);
                }
             }
@@ -323,7 +327,9 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    protected void reset() {
       super.reset();
       this.setFocused(null);
-      this.searchBox.setFocused(false);
+      if (this.searchBox != null) {
+         this.searchBox.setFocused(false);
+      }
       this.searchCompletion = "";
    }
 
@@ -343,6 +349,11 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    public void setKeybindListening(boolean listening) {
+      if (listening) {
+         // A keybind capture and an open setting editor both consume the next
+         // keystrokes; the capture must take over exclusively.
+         this.closeActiveSettingEditor();
+      }
       this.keybindListening = listening;
    }
 
@@ -366,6 +377,19 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
     */
    private void discardFinishedEditingSetting() {
       if (this.editingSetting != null && !this.editingSetting.editing) {
+         this.editingSetting = null;
+      }
+   }
+
+   /**
+    * Forcibly ends an in-progress setting edit. Used when another consumer
+    * (search box, keybind capture) takes the keyboard focus: charTyped is
+    * forwarded to every panel, so the editor would otherwise keep inserting
+    * the same characters.
+    */
+   private void closeActiveSettingEditor() {
+      if (this.editingSetting != null) {
+         this.editingSetting.editing = false;
          this.editingSetting = null;
       }
    }

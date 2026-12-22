@@ -15,6 +15,7 @@ import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftRunTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemEvent;
 import dev.tealaxdev.china.client.events.SoundEnginePlayEvent;
 import dev.tealaxdev.china.client.integrations.ProtocolCompatibility;
@@ -169,6 +170,13 @@ public class ElytraFlyModule extends Module {
          this.jumpPressed = false;
          this.sneakPressed = false;
       }
+   }
+
+   @EventHandler
+   private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // Handlers keep per-connection state (packet queues, cooldowns); dropping
+      // it here keeps it from leaking into the next server.
+      this.getActiveMode().onDisconnect();
    }
 
    public ElytraFlyModeHandler getActiveMode() {

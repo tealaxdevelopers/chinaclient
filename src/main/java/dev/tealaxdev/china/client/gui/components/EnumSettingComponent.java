@@ -267,20 +267,15 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
 
    @Override
    public boolean isMouseOver(double mouseX, double mouseY) {
-      return mouseX > this.cachedX
-         && mouseX
-            < this.cachedX
-               + this.getPanel()
-                  .getWidth()
-         && mouseY
-            > this.clampYToPanel(
-               this.cachedY
-            )
-         && mouseY
-            < this.clampYToPanel(
-               this.cachedY
-                  + this.getBaseHeight()
-            );
+      // Compute from the live offsets instead of the last rendered position:
+      // a row culled by the panel scroll keeps a stale cachedY and could still
+      // swallow clicks aimed at whatever is drawn there now.
+      int currentX = this.getPanel().getX();
+      int currentY = this.getPanel().getY() + this.componentYOffset;
+      return mouseX > currentX
+         && mouseX < currentX + this.getPanel().getWidth()
+         && mouseY > this.clampYToPanel(currentY)
+         && mouseY < this.clampYToPanel(currentY + this.getBaseHeight());
    }
 
    @Override

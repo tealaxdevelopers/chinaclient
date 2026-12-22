@@ -19,6 +19,7 @@ import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import net.minecraft.commands.SharedSuggestionProvider;
 import net.minecraft.network.chat.Component;
+import org.lwjgl.glfw.GLFW;
 
 public class KeybindArgumentType implements ArgumentType {
 
@@ -85,7 +86,9 @@ public class KeybindArgumentType implements ArgumentType {
       }
 
       int mouseIndex = 0;
-      while (mouseIndex < (5)) {
+      // GLFW defines mouse buttons 0..GLFW_MOUSE_BUTTON_LAST (7); the old
+      // fixed bound of 5 hid the extra buttons from the suggestions.
+      while (mouseIndex <= GLFW.GLFW_MOUSE_BUTTON_LAST) {
          String mouseName = "MOUSE" + String.valueOf(mouseIndex);
          if (SharedSuggestionProvider.matchesSubStr(remaining.toUpperCase(Locale.ROOT), mouseName)) {
             builder.suggest(uppercaseSuggestions ? mouseName : mouseName.toLowerCase(Locale.ROOT));

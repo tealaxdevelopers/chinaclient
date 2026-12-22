@@ -219,9 +219,11 @@ public class SnakeGameComponent extends GridGameComponent {
       this.direction = SnakeDirection.UP;
       this.pendingDirection = null;
       this.segments.clear();
+      // Derive the spawn from the grid: the hardcoded (11,11) only fits the
+      // default 22x22 board and would start out of bounds on any other size.
       this.segments
          .add(
-            new IntPair(11,11)
+            new IntPair(this.gridColumns / 2, this.gridRows / 2)
          );
       this.food = this.findFoodPosition();
       this.score = 0;

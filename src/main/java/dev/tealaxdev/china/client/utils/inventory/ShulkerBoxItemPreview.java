@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.client.utils.inventory;
 
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -39,8 +40,7 @@ public record ShulkerBoxItemPreview(
          ItemStack containedStack = stacksIterator.next();
          if (!containedStack.isEmpty()) {
             Item containedItem = containedStack.getItem();
-            byte zeroCount = 0;
-            Integer previousSlotCount = occupiedSlotCounts.getOrDefault(containedItem, Integer.valueOf(zeroCount));
+            Integer previousSlotCount = occupiedSlotCounts.getOrDefault(containedItem, 0);
             int nextSlotCount = 1 + previousSlotCount;
             occupiedSlotCounts.put(containedItem, nextSlotCount);
          }
@@ -50,7 +50,12 @@ public record ShulkerBoxItemPreview(
          return null;
       }
 
-      Entry<Item, Integer> selectedEntry = occupiedSlotCounts.entrySet().stream().max(Entry.comparingByValue()).orElse(null);
+      // Ties (two items in the same number of slots) resolve by registry id so
+      // the preview does not depend on HashMap iteration order.
+      Entry<Item, Integer> selectedEntry = occupiedSlotCounts.entrySet().stream()
+         .max(Comparator.<Entry<Item, Integer>>comparingInt(Entry::getValue)
+            .thenComparingInt(entry -> Item.getId(entry.getKey())))
+         .orElse(null);
       if (selectedEntry == null) {
          return null;
       }

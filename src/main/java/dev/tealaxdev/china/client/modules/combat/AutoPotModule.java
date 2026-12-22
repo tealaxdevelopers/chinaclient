@@ -303,17 +303,22 @@ public class AutoPotModule extends Module {
       InteractionHand packetHandSnapshot = selectedItem.hand();
       float yawSnapshot = rotations[0];
       float pitch = rotations[1];
-      this.sendPotionUse(packetHandSnapshot, yawSnapshot, pitch);
-      SwingInteractionManager swingManager = ClientContext.swingManager;
-      InteractionHand swingHand = InteractionHand.MAIN_HAND;
-      SwingAction swingKind = SwingAction.INTERACT;
+      try {
+         this.sendPotionUse(packetHandSnapshot, yawSnapshot, pitch);
+         SwingInteractionManager swingManager = ClientContext.swingManager;
+         InteractionHand swingHand = InteractionHand.MAIN_HAND;
+         SwingAction swingKind = SwingAction.INTERACT;
 
-      swingManager.swingPacket(swingHand, swingKind);
+         swingManager.swingPacket(swingHand, swingKind);
 
-      ItemStack stackSnapshot = selectedItem.getStack();
-      InteractionHand localHand = selectedItem.hand();
-      this.applyLocalItemUse(stackSnapshot, localHand);
-      InventoryUtils.swapBack(previousSlot, selectedItem);
+         ItemStack stackSnapshot = selectedItem.getStack();
+         InteractionHand localHand = selectedItem.hand();
+         this.applyLocalItemUse(stackSnapshot, localHand);
+      } finally {
+         // The potion slot must not stay selected when a packet send or the
+         // local use throws.
+         InventoryUtils.swapBack(previousSlot, selectedItem);
+      }
 
       ClientContext.rotationManager.requestRotation(rotations, 5000);
       return true;

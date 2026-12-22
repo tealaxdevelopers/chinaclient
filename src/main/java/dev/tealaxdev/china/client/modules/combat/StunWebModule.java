@@ -70,15 +70,20 @@ public class StunWebModule extends Module {
 
       int previousSlot = player.getInventory().getSelectedSlot();
       InventoryUtils.swapTo(webSlot);
-      boolean placed = BlockInteractionUtils.placeBlockIgnoringCrystals(
-         webPosition,
-         webPosition.getCenter(),
-         placementFace,
-         false,
-         webSlot.hand(),
-         webSlot.getStack()
-      );
-      InventoryUtils.swapBack(previousSlot, webSlot);
+      boolean placed;
+      try {
+         placed = BlockInteractionUtils.placeBlockIgnoringCrystals(
+            webPosition,
+            webPosition.getCenter(),
+            placementFace,
+            false,
+            webSlot.hand(),
+            webSlot.getStack()
+         );
+      } finally {
+         // Never leave the player holding the cobweb when the placement throws.
+         InventoryUtils.swapBack(previousSlot, webSlot);
+      }
 
       if (placed) {
          this.placeTimer.reset();

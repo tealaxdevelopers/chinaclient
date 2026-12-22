@@ -161,9 +161,11 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
             component.setYOffset(childY);
             component.addFlags(new ComponentFlag[]{ComponentFlag.PADDING_SHIFT});
             this.children.add(component);
+            // Same spacing rule as setYOffset(): invisible settings have
+            // height 0, and the fixed 11px step left every row below them
+            // misaligned until the first layout pass.
+            childY += component.getHeight();
          }
-
-         childY += 11;
       }
 
       if (!(module instanceof HudWidgetModule) && !(module instanceof PermanentModule)) {

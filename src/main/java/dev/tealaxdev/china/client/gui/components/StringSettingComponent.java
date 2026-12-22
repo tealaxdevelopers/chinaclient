@@ -340,11 +340,10 @@ public class StringSettingComponent extends SettingComponent<String> {
 
          String value = this.setting.getValue();
          this.editingText = value == null ? "" : value;
-         if (this.editingText != null
-            && !this.editingText.isEmpty()) {
-            this.cursorIndex = this.editingText
-               .length();
-         }
+         // Always resync: a stale index from a previous, longer edit makes
+         // charTyped insert past the end of the fresh (possibly empty) text.
+         this.cursorIndex = this.editingText
+            .length();
       }
    }
 

@@ -21,7 +21,12 @@ public class HexColorArgument implements ArgumentType {
       try {
          if (reader.canRead() && reader.peek() == '#') reader.skip();
          String text = reader.readString();
-         return text.isEmpty() ? Color.WHITE : ColorUtils.parseHexColor(text);
+         if (text.isEmpty()) {
+            // A bare "#" used to fall through to WHITE, silently accepting an
+            // incomplete color instead of reporting it.
+            throw new IllegalArgumentException();
+         }
+         return ColorUtils.parseHexColor(text);
       } catch (IllegalArgumentException failure) {
          throw new SimpleCommandExceptionType(INVALID_COLOR_MESSAGE).createWithContext(reader);
       }

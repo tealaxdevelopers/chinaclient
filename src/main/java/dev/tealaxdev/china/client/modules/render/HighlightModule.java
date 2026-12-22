@@ -295,13 +295,20 @@ public class HighlightModule extends Module {
                outlineBuffer, outlinePose, expandedBox, this.lineWidthSetting.getValue(), outlineColor.hashCode()
             );
          };
-         this.renderHighlightBoxes(highlightPoseStack, renderer);
-         FILL_BUFFER.draw(
-            ClientRenderTypes.worldFillDepth()
-         );
-         OUTLINE_BUFFER.draw(
-            ClientRenderTypes.worldLinesDepth()
-         );
+         try {
+            this.renderHighlightBoxes(highlightPoseStack, renderer);
+         } finally {
+            // A throwing box renderer must not leave the shared buffers in the
+            // "begun" state: the next frame's begin() would throw
+            // IllegalStateException forever. MeshBuffer.draw() tolerates an
+            // empty/partial buffer.
+            FILL_BUFFER.draw(
+               ClientRenderTypes.worldFillDepth()
+            );
+            OUTLINE_BUFFER.draw(
+               ClientRenderTypes.worldLinesDepth()
+            );
+         }
 
       }
    }

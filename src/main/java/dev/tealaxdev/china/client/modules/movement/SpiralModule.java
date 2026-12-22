@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.WorldRenderEvent;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.modules.Module;
@@ -60,6 +61,17 @@ public class SpiralModule extends Module {
       // The forward override requested on the last tick may still be pending
       // and would be applied once after the module is already off.
       ClientContext.inputOverrides.requestReset();
+   }
+
+   @EventHandler
+   private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      // Waypoints are world coordinates captured where the module was enabled.
+      // Keeping them across a world switch made the player walk toward the old
+      // server's positions (each skipped only after its 200-tick timeout); the
+      // tick handler rebuilds the spiral around the new position when empty.
+      this.waypointIndex = 0;
+      this.waypointTicks = 0;
+      this.waypoints.clear();
    }
 
    private void buildWaypoints(Vec3 origin) {

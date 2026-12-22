@@ -135,6 +135,9 @@ public class EntityControlModule extends Module {
       }
       Mode mode = this.modeSetting.getValue();
       if (!this.isModeVehicleSupported(vehicle, mode)) {
+         // A mode switch while riding can leave a boat that received the
+         // flight gravity override without its restoring else-branch below.
+         this.restoreBoatGravity();
          return;
       }
       double speed = this.speedSetting.getValue();
@@ -146,9 +149,18 @@ public class EntityControlModule extends Module {
          speed = MovementPhysics.accelerateTo(
             this.speedSetting.getValue(), 0.1D, this.speedSetting.getValue(), this.accelerationStartMillis
          );
+         // Accelerate ramps up to the configured speed, which can be 20.0 -
+         // the value the clamp above exists to keep off the wire.
+         speed = Math.min(speed, 19.99D);
       }
       Vec3 pathMotion = this.pathfinderMotion == null ? null : this.pathfinderMotion.get();
-      if (!this.entitySpeedSetting.getValue() || pathMotion == null && this.shouldPauseVehicleSpeed()) {
+      if (!this.entitySpeedSetting.getValue()) {
+         // The speed handler is off: undo a gravity override applied by an
+         // earlier tick instead of returning before the restoring branch.
+         this.restoreBoatGravity();
+         return;
+      }
+      if (pathMotion == null && this.shouldPauseVehicleSpeed()) {
          return;
       }
       double[] horizontalVelocity = pathMotion == null

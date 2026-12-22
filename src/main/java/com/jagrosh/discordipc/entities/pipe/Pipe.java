@@ -285,7 +285,22 @@ public abstract class Pipe {
       } catch (java.io.UnsupportedEncodingException unsupported) {
          text = new String(payload);
       }
-      JsonObject json = new JsonParser().parse(text).getAsJsonObject();
+      // PING/PONG frames carry an opaque (often empty) payload; only
+      // HANDSHAKE/FRAME carry JSON. Parsing blindly killed the reader thread
+      // on the first empty ping.
+      JsonObject json = null;
+      if (!text.isBlank()) {
+         try {
+            com.google.gson.JsonElement element = JsonParser.parseString(text);
+            if (element.isJsonObject()) {
+               json = element.getAsJsonObject();
+            }
+         } catch (RuntimeException malformed) {
+            if (opcode != Packet.OpCode.PING && opcode != Packet.OpCode.PONG) {
+               throw malformed;
+            }
+         }
+      }
       Packet packet = new Packet(opcode, json, this.ipcClient.getEncoding());
       if (this.ipcClient.isDebugMode()) {
          this.ipcClient.getCurrentLogger(LOGGER).info(String.format("[DEBUG] Received packet: %s", packet));

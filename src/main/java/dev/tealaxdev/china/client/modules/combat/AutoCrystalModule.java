@@ -2422,8 +2422,11 @@ public class AutoCrystalModule extends Module {
             && this.target != null) {
             eventIdScratch = ((ClientboundEntityEventPacketAccessor)entityEventPacket).getId();
             LivingEntity eventTarget = this.target;
-            if (eventIdScratch == eventTarget.getId()) {
-               ((ServerSideDeathState)this.target).setServerSideDead(true);
+            if (eventTarget != null && eventIdScratch == eventTarget.getId()) {
+               // PacketEvent.Receive runs on the Netty thread while the death
+               // flag is read on the client thread; set it there, from the
+               // captured target (the field can be cleared in between reads).
+               ClientAccess.mc().execute((Runnable)() -> ((ServerSideDeathState)eventTarget).setServerSideDead(true));
             }
          }
       }

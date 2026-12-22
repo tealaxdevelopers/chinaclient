@@ -143,7 +143,7 @@ public class EndCrystalRendererMixin {
                : 1.0F;
          }
 
-         bobOffset = (bobOffset * bobOffset + bobOffset) * floatFactor;
+         bobOffset = (bobOffset * bobOffset + bobOffset) * (0.4F * floatFactor);
          callback.cancel();
          callback.setReturnValue(bobOffset - 1.4F);
       }
@@ -393,7 +393,7 @@ public class EndCrystalRendererMixin {
                : 1.0F;
          }
 
-         bobOffset = (bobOffset * bobOffset + bobOffset) * floatFactor;
+         bobOffset = (bobOffset * bobOffset + bobOffset) * (0.4F * floatFactor);
          callback.cancel();
          callback.setReturnValue(bobOffset - 1.4F);
       }

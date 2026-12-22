@@ -89,9 +89,20 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void onEnable() {
+      // Packets left over from a previous session must never be replayed into
+      // a new connection.
+      this.queuedPackets.clear();
       this.bounceInputTicks = 0;
       this.diagonalPacketPending = this.module.diagonalSetting.getValue();
       this.tridentBoostTimer.reset();
+   }
+
+   @Override
+   public void onDisconnect() {
+      // The compensation queue holds packets addressed to the old server.
+      // Flushing them on the next world would send stale positions/actions.
+      this.queuedPackets.clear();
+      this.bounceCooldownTicks = 0;
    }
 
    @Override

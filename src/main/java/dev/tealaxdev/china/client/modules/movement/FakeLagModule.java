@@ -152,8 +152,10 @@ public class FakeLagModule extends Module {
       // for every unrelated outgoing packet allocated a SidePlayer each time.
       // The snapshot constructs an entity and reads the local player, so it
       // must stay on the client thread: keepalive/pong packets are sent from
-      // Netty and simply buffer without a render snapshot.
-      if (this.bufferedPackets.isEmpty() && ClientAccess.mc().isSameThread()) {
+      // Netty and simply buffer without a render snapshot. Checking the
+      // snapshot (not the queue) keeps a Netty packet from permanently
+      // suppressing the render snapshot for the whole buffering session.
+      if (this.bufferedPlayerSnapshot == null && ClientAccess.mc().isSameThread()) {
          this.bufferedPlayerSnapshot = new SidePlayer(
             ClientAccess.mc().player
          );
