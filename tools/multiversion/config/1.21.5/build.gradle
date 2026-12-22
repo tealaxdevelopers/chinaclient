@@ -46,18 +46,18 @@ dependencies {
 
     modCompileOnly files(viaFabricPlusJar)
     modLocalRuntime files(viaFabricPlusJar)
-    modCompileOnly 'maven.modrinth:lithium:qxIL7Kb8'
-    modCompileOnly 'maven.modrinth:immediatelyfast:zihthChu'
-    modCompileOnly 'maven.modrinth:sodium:7pwil2dy'
-    modCompileOnly 'maven.modrinth:xaeros-minimap:bMTuhfpO'
-    modCompileOnly 'maven.modrinth:entityculling:hNgdh8L6'
-    modLocalRuntime 'maven.modrinth:entityculling:hNgdh8L6'
+    modCompileOnly 'maven.modrinth:lithium:xcELvp6R'
+    modCompileOnly 'maven.modrinth:immediatelyfast:AJh4ziDx'
+    modCompileOnly 'maven.modrinth:sodium:DA250htH'
+    modCompileOnly 'maven.modrinth:xaeros-minimap:UiyvcqIl'
+    modCompileOnly 'maven.modrinth:entityculling:vuqiBheS'
+    modLocalRuntime 'maven.modrinth:entityculling:vuqiBheS'
     modLocalRuntime 'me.djtheredstoner:DevAuth-fabric:1.2.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
     baritoneDistribution files(baritoneJar)
     viaDistribution files(viaFabricPlusJar)
-    entityCullingDistribution 'maven.modrinth:entityculling:hNgdh8L6'
+    entityCullingDistribution 'maven.modrinth:entityculling:vuqiBheS'
 
     modCompileOnly files(baritoneJar)
     modLocalRuntime files(baritoneJar)

@@ -7,6 +7,8 @@ import dev.tealaxdev.china.client.events.ClientInitializationEvent;
 import dev.tealaxdev.china.client.integrations.baritone.BaritoneAdapter;
 import dev.tealaxdev.china.client.integrations.baritone.DisabledBaritoneBridge;
 import dev.tealaxdev.china.client.integrations.xaero.DisabledWaypointAdapter;
+import dev.tealaxdev.china.client.integrations.xaero.WaypointAdapter;
+import dev.tealaxdev.china.client.integrations.xaero.XaeroWaypointAdapter;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
 import dev.tealaxdev.china.client.managers.AutoPresetRegistry;
 import dev.tealaxdev.china.client.managers.BlockColorRegistry;
@@ -81,14 +83,10 @@ public final class ClientInitializer {
          return;
       }
       // Constructors publish services in dependency order before modules bind to them.
-//#if MC_1_21_11
-      ClientContext.baritoneBridge = FabricLoader.getInstance().isModLoaded("baritone-meteor")
-//#else
       ClientContext.baritoneBridge = FabricLoader.getInstance().isModLoaded("baritone")
          || FabricLoader.getInstance().isModLoaded("baritone-meteor")
-//#endif
          ? new BaritoneAdapter() : new DisabledBaritoneBridge();
-      ClientContext.waypointAdapter = new DisabledWaypointAdapter();
+      ClientContext.waypointAdapter = createWaypointAdapter();
       // FontSupport uses AWT font enumeration; the headless client does not need it.
       ClientContext.languageTable = new LanguageTable();
       ClientContext.inputOverrides = new InputOverrideManager();
@@ -198,6 +196,29 @@ public final class ClientInitializer {
    }
 
 //#endif
+   /**
+    * Binds the Xaero's Minimap waypoint bridge when the minimap is installed.
+    *
+    * <p>The adapter is compile-only, so its class is only touched after the mod
+    * id check; a failed link (older/newer Xaero API) degrades to the disabled
+    * adapter instead of aborting client startup.
+    *
+    * @return the minimap-backed adapter, or a no-op adapter when unavailable
+    */
+   private static WaypointAdapter createWaypointAdapter() {
+      if (!FabricLoader.getInstance().isModLoaded("xaerominimap")) {
+         return new DisabledWaypointAdapter();
+      }
+      try {
+         return new XaeroWaypointAdapter();
+      } catch (LinkageError | RuntimeException failure) {
+         CNClient.LOGGER.warn(
+            "Xaero's Minimap waypoint integration unavailable; waypoints stay disabled.", failure
+         );
+         return new DisabledWaypointAdapter();
+      }
+   }
+
    private static void requireEnvironment() {
       FabricLoader fabric = FabricLoader.getInstance();
 //#if MC_1_21_11

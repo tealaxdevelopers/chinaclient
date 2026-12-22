@@ -46,7 +46,7 @@ public class CNClientMixinPlugin implements IMixinConfigPlugin {
         if (target == null) {
             return true;
         }
-        if (!FabricLoader.getInstance().isModLoaded(target.modId)) {
+        if (!isTargetModLoaded(target)) {
             return false;
         }
         String resourcePath = target.className.replace('.', '/') + ".class";
@@ -69,6 +69,16 @@ public class CNClientMixinPlugin implements IMixinConfigPlugin {
             }
         }
         return true;
+    }
+
+    private static boolean isTargetModLoaded(OptionalTarget target) {
+        if (FabricLoader.getInstance().isModLoaded(target.modId)) {
+            return true;
+        }
+        // Meteor's Baritone fork ships under the "baritone-meteor" id while the
+        // classes (and the ComeCommand target) stay in the baritone.* packages.
+        return "baritone".equals(target.modId)
+                && FabricLoader.getInstance().isModLoaded("baritone-meteor");
     }
 
     private static boolean hasField(ClassNode node, String first, String second) {

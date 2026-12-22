@@ -10,9 +10,11 @@ package dev.tealaxdev.china.mixin;
 
 /**
  * ImmediatelyFast 1.12.x (1.21.8) exposes its pending-buffer field as a
- * non-private field, which Mixin refuses to alias in a {@code @Shadow}. The
- * cleanup hook is skipped on that target; BufferSourceUtils guards it with an
- * {@code instanceof BufferSourceCleanup} check.
+ * non-private field, which Mixin refuses to alias in a {@code @Shadow}, and it
+ * has no {@code ByteBufferBuilderPool} to hand the builders back to. The mixin
+ * is therefore dropped from the 1.21.x metadata; BufferSourceUtils guards the
+ * cleanup with an {@code instanceof BufferSourceCleanup} check, so vanilla
+ * buffer sources still get cleaned.
  */
 public class BatchableBufferSourceMixin {
 }

@@ -81,7 +81,6 @@
     "Vec3Accessor",
     "ServerboundMoveVehiclePacketAccessor",
     "ClientboundSetTimePacketAccessor",
-    "ChunkAwareBlockCollisionSweeperVoxelShapeMixin",
     "ProtocolTranslatorMixin",
     "ProtocolVersionMixin",
     "RegistryDataLoaderMixin",
@@ -197,7 +196,6 @@
     "CommandSuggestionsSuggestionsListAccessor",
     "TextureManagerAccessor",
     "LevelRendererAccessor",
-    "BatchableBufferSourceMixin",
     "LocalPlayerMixin",
     "MultiPlayerGameModeMixin",
     "KeyMappingMixin"
