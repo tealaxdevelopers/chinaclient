@@ -428,7 +428,9 @@ public final class AutoMineModule extends Module {
 
 
    public boolean isExtraBreakEnabled() {
-      return speedMine.isDoubleMiningActive();
+      Setting<Boolean> extraBreakSetting = speedMine.extraBreakSetting;
+
+      return extraBreakSetting.getValue();
    }
 
    public static void bindReferencedModules(ModuleRegistry modules) {

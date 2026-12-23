@@ -269,7 +269,7 @@ public class SpeedMineModule extends Module {
    }
 
    public boolean isDoubleMiningActive() {
-      return this.extraBreakSetting.getValue() || this.doubleMineSetting.getValue();
+      return this.doubleMineSetting.getValue();
    }
 
    private boolean isPlayerAboveBlock(BlockPos blockPos) {
@@ -516,8 +516,12 @@ public class SpeedMineModule extends Module {
 
    public static void reset(SpeedMineModule owner) {
       // Abort the active server-side attempt before clearing the local progress.
+      // When the block is also the primed double-mine target, keep its delayed
+      // destroy alive: the server finishes it while the primary mines the next block.
       if (owner.miningPos != null) {
-         if (!owner.isWorldUnavailable()) {
+         boolean keepPrimedTarget = owner.extraBreakTarget != null
+            && owner.extraBreakTarget.getPosition().equals(owner.miningPos);
+         if (!owner.isWorldUnavailable() && !keepPrimedTarget) {
             Action abortAction = Action.ABORT_DESTROY_BLOCK;
             BlockPos abortPosition = owner.miningPos;
             BlockPos facePosition = owner.miningPos;
@@ -636,7 +640,10 @@ public class SpeedMineModule extends Module {
          (float)(extraDelta * (this.extraBreakTicks + 1)), 0.0F, 1.0F);
       this.extraBreakTarget.setProgress(extraProgress);
       if (!extraPosition.equals(this.miningPos)) {
-         this.renderQueue.setProgress(extraPosition, extraProgress);
+         float extraDamageThreshold = this.damageSetting.getValue();
+         float extraRenderProgress = extraDamageThreshold > 0.0F
+            ? extraProgress / extraDamageThreshold : 1.0F;
+         this.renderQueue.setProgress(extraPosition, extraRenderProgress);
       }
 
       if (extraProgress > this.extraBreakLastProgress) {
@@ -1081,7 +1088,12 @@ public class SpeedMineModule extends Module {
                   && !this.miningPos.equals(requestedPosition)) {
                   SpeedMineRenderQueue oldRenderQueue = this.renderQueue;
                   BlockPos oldTarget = this.miningPos;
-                  oldRenderQueue.remove(oldTarget);
+                  // A primed double-mine target keeps its render entry when it
+                  // becomes the second block.
+                  if (this.extraBreakTarget == null
+                     || !this.extraBreakTarget.getPosition().equals(oldTarget)) {
+                     oldRenderQueue.remove(oldTarget);
+                  }
 
                   reset(this);
                   changedTarget = true;
@@ -1175,6 +1187,26 @@ public class SpeedMineModule extends Module {
                if (this.isDoubleMiningActive()
                   && !instantBreak.breaksInOneTick()
                   && this.extraBreakTarget == null) {
+                  // The server's delayed destroy uses the held item each tick, so
+                  // put the best tool in hand before priming. Without this the
+                  // second block only finishes while a pickaxe is held by hand.
+                  if (this.autoSwapModeSetting.getValue() != SpeedMineAutoSwapChoice.NONE) {
+                     int extraToolSlot = InventoryUtils.findBestToolSlot(this.miningPos, false);
+                     if (extraToolSlot != -1) {
+                        int heldSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
+                        if (extraToolSlot != heldSlot) {
+                           if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT
+                              && this.isAlternativeAllowed()) {
+                              InventoryUtils.swapIntoSelectedSlot(extraToolSlot);
+                           } else {
+                              if (this.swapBackSetting.getValue()) {
+                                 this.previousSelectedSlot = heldSlot;
+                              }
+                              InventoryUtils.selectHotbarSlotForPlacement(extraToolSlot);
+                           }
+                        }
+                     }
+                  }
                   BlockPos extraStartPosition = this.miningPos;
                   PacketSender.sendPlayerAction(Action.START_DESTROY_BLOCK, extraStartPosition, destroyFace);
                   this.sendGrimStartPacket(extraStartPosition, destroyFace);
@@ -1739,7 +1771,7 @@ public class SpeedMineModule extends Module {
       this.smartDelaySetting = this.add(new BooleanSetting("SmartDelay", true, ignored -> !this.noBreakDelaySetting.getValue()));
       this.extraBreakSetting = this.add(new BooleanSetting("ExtraBreak", false).markVisibilityDependency());
       this.doubleMineSetting = this.add(new BooleanSetting("DoubleMine", false).markVisibilityDependency());
-      this.sneakExtendSetting = this.add(new BooleanSetting("SneakExtend", false).dependsOn(this.extraBreakSetting));
+      this.sneakExtendSetting = this.add(new BooleanSetting("SneakExtend", false).dependsOn(this.doubleMineSetting));
       this.rebreakEnabledSetting = this.add(new BooleanSetting("Rebreak", true).markAsGroup().markVisibilityDependency());
       this.rebreakSetting = this.add(new EnumSetting<>("Rebreak", SpeedMineRebreakChoice.NONE, this::isRebreakPageExpanded));
       this.asyncSetting = this.add(new BooleanSetting("Async", false, this::isInstantRebreak).dependsOn(this.rebreakEnabledSetting));
