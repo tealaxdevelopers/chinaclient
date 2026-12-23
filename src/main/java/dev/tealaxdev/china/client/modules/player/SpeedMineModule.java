@@ -1732,7 +1732,7 @@ public class SpeedMineModule extends Module {
       this.tpsSyncSetting = this.add(new BooleanSetting("TPSSync", true));
       this.noBreakDelaySetting = this.add(new BooleanSetting("NoBreakDelay", true));
       this.smartDelaySetting = this.add(new BooleanSetting("SmartDelay", true, ignored -> !this.noBreakDelaySetting.getValue()));
-      this.extraBreakSetting = this.add(new BooleanSetting("DoubleMine", false).markVisibilityDependency());
+      this.extraBreakSetting = this.add(new BooleanSetting("ExtraBreak", false).markVisibilityDependency());
       this.sneakExtendSetting = this.add(new BooleanSetting("SneakExtend", false).dependsOn(this.extraBreakSetting));
       this.rebreakEnabledSetting = this.add(new BooleanSetting("Rebreak", true).markAsGroup().markVisibilityDependency());
       this.rebreakSetting = this.add(new EnumSetting<>("Rebreak", SpeedMineRebreakChoice.NONE, this::isRebreakPageExpanded));
