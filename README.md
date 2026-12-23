@@ -6,8 +6,7 @@ Join our community! https://discord.gg/rS8XsYKway
 
 A client-side Fabric mod for **Minecraft 26.1.2**, **Minecraft 1.21.11** and **Minecraft 1.21.8** — configurable gameplay modules, rendering, HUD widgets and a fully configurable Click GUI.
 
-![China Client preview](<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/96a38aad-9360-47ab-beb2-d5bee4fd88e9" />
-)
+![China Client preview](<img width="1920" height="1009" alt="image" src="https://github.com/user-attachments/assets/96a38aad-9360-47ab-beb2-d5bee4fd88e9" />)
 
 ## Supported versions
 
