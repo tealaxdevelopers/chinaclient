@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.render.FontRenderer;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.ClampedInterpolatedFloat;
 import dev.tealaxdev.china.client.gui.CloseState;
@@ -58,7 +59,7 @@ public class BooleanSettingComponent extends SettingComponent<Boolean> {
                   + this.yOffset
                   + this.getHeight()
                - 0.5F,
-            this.getUiModule().colorSetting.getValue()
+            GuiStyle.accentFill()
          );
       }
 

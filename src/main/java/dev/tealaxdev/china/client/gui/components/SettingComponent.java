@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.CloseState;
 import dev.tealaxdev.china.client.render.text.LanguageTable;
 import dev.tealaxdev.china.client.gui.components.EnumSettingComponent;
@@ -173,6 +174,26 @@ public abstract class SettingComponent<T> extends AbstractComponent {
          }
       }
 
+      if (GuiStyle.isFuturePlus() && !this.isUnavailable()) {
+         float rowX = this.panel.getX();
+         float rowY = this.panel.getY() + this.yOffset;
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + 1.0F,
+            rowY + 0.5F,
+            rowX + this.panel.getWidth() - 1.0F,
+            rowY + this.getHeight() - 0.5F,
+            GuiStyle.FUTURE_SUB
+         );
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + 1.0F,
+            rowY + 0.5F,
+            rowX + 2.0F,
+            rowY + this.getHeight() - 0.5F,
+            GuiStyle.FUTURE_ACCENT
+         );
+      }
       super.render(poseStack, mouseX, mouseY);
    }
 

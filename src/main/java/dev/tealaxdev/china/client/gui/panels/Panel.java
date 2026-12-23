@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.panels;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
@@ -359,7 +360,8 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
 
    @Override
    public void render(PoseStack poseStack, double mouseX, double mouseY) {
-      Color uiColor = this.getUiModule().colorSetting.getValue();
+      Color uiColor = GuiStyle.accentSolid();
+      Color headerColor = GuiStyle.panelHeader();
       this.expansionAnimation.setTarget(this.expanded ? 1.0F : 0.0F);
       float expansionValue = this.expansionAnimation
          .updateAndGet();
@@ -388,7 +390,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          this.y
                + this.getHeaderHeight()
             + headerVerticalOffset,
-         this.applyHeaderAlpha(uiColor)
+         this.applyHeaderAlpha(headerColor)
       );
       FontRenderer.INSTANCE
          .drawWithShadow(
@@ -420,9 +422,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
 
       // A throwing child must not leave its scissor region on the stack.
       try {
-      Color backgroundColor = UIModule.INSTANCE
-         .backgroundSetting
-         .getValue();
+      Color backgroundColor = GuiStyle.panelBackground();
       if (expansionValue > 0.0F && !this.children.isEmpty()) {
          GuiDrawUtils.fillRect(
             poseStack,
@@ -490,7 +490,30 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             .getValue(),
          true
       );
-      if (UIModule.INSTANCE.lineSetting.getValue()) {
+      if (GuiStyle.isExeter()) {
+         float styleOutlineHeight = Math.max(
+            (int)(this.height * expansionValue) + 0.5F,
+            this.getHeaderHeight()
+         );
+         GuiDrawUtils.drawRectOutline(
+            poseStack,
+            this.x - 1,
+            this.y - 1,
+            this.x + this.getWidth(),
+            this.y + styleOutlineHeight,
+            GuiStyle.EXETER_ACCENT
+         );
+      } else if (GuiStyle.isFuturePlus()) {
+         float styleBottom = this.y + Math.max(
+            (int)(this.height * expansionValue) + 0.5F,
+            this.getHeaderHeight()
+         );
+         int styleEdge = ColorUtils.toArgb(GuiStyle.FUTURE_ACCENT, 110.0F / 255.0F);
+         GuiDrawUtils.fillRect(poseStack, this.x - 1, this.y, this.x, styleBottom, styleEdge);
+         GuiDrawUtils.fillRect(poseStack, this.x + this.getWidth(), this.y, this.x + this.getWidth() + 1, styleBottom + 1, styleEdge);
+         GuiDrawUtils.fillRect(poseStack, this.x - 1, styleBottom, this.x + this.getWidth() + 1, styleBottom + 1, styleEdge);
+      }
+      if (UIModule.INSTANCE.lineSetting.getValue() && !GuiStyle.isStyled()) {
          float outlineHeight = (int)(this.height * expansionValue)
             + 0.5F;
          if (outlineHeight
@@ -506,7 +529,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             this.x
                + this.getWidth(),
             this.y + outlineHeight,
-            this.applyHeaderAlpha(uiColor)
+            this.applyHeaderAlpha(headerColor)
          );
       }
 

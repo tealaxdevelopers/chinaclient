@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.gui.CursorType;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.collections.NamedIdentifier;
@@ -46,7 +47,7 @@ public class SoundSettingComponent extends SettingComponent<NamedIdentifier> {
                   + this.yOffset
                   + this.getHeight()
                - 0.5F,
-            this.getUiModule().colorSetting.getValue()
+            GuiStyle.accentFill()
          );
          String settingName = this.setting.getName();
          String soundName = (this.setting.getValue()).getName();

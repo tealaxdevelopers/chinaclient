@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.utils.ClampedInterpolatedFloat;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.utils.ExperimentalFeatures;
 import dev.tealaxdev.china.client.gui.components.EnumOptionRow;
 import dev.tealaxdev.china.client.config.EnumJsonConverter;
@@ -160,7 +161,7 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
                      * (2)
                + selectionOffset
                - 0.5F,
-            this.getUiModule().colorSetting.getValue()
+            GuiStyle.accentFill()
          );
       } else {
          this.selectionOffsetAnimation
@@ -198,7 +199,7 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
                + this.componentYOffset
                + this.getBaseHeight()
             - 0.5F,
-         this.getUiModule().colorSetting.getValue()
+         GuiStyle.accentFill()
       );
       if (this.expanded) {
          this.optionRows
@@ -223,7 +224,7 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
                      + this.componentYOffset
                      + this.getHeight()
                   - 1.5F,
-               this.getUiModule().colorSetting.getValue()
+               GuiStyle.accentFill()
             );
          }
       }

@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.screens;
 
 import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.gui.components.ButtonComponent;
 import dev.tealaxdev.china.client.utils.collections.NamedIdentifier;
@@ -46,7 +47,7 @@ class SoundOptionButton extends ButtonComponent {
                      + this.yOffset
                      + this.getHeight()
                   - 0.5F,
-               this.getUiModule().colorSetting.getValue()
+               GuiStyle.accentFill()
             );
       } else {
          this.renderButtonBackground(poseStack);

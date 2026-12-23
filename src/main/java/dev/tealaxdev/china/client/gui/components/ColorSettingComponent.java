@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.gui.CloseState;
 import dev.tealaxdev.china.client.gui.GuiElement;
@@ -120,7 +121,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
    }
 
    private Color getAccentColor() {
-      return ColorUtils.withAlpha(this.getUiModule().colorSetting.getValue(), 255);
+      return ColorUtils.withAlpha(GuiStyle.accentSolid(), 255);
    }
 
    private void renderPreviewCheckerboard(PoseStack poses) {
@@ -425,7 +426,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
          }
          GuiDrawUtils.fillRect(poses, this.panel.getX() + this.panel.getWidth() / 2.0F,
             this.panel.getY() + this.yOffset, this.panel.getX() + this.panel.getWidth(),
-            this.panel.getY() + this.yOffset + this.getHeight(), this.getUiModule().colorSetting.getValue());
+            this.panel.getY() + this.yOffset + this.getHeight(), GuiStyle.accentFill());
          super.render(poses, mouseX, mouseY);
       }
    }
@@ -455,7 +456,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
          }
          GuiDrawUtils.fillRect(poses, this.panel.getX(), this.panel.getY() + this.yOffset,
             this.panel.getX() + this.panel.getWidth() / 2.0F,
-            this.panel.getY() + this.yOffset + this.getHeight(), this.getUiModule().colorSetting.getValue());
+            this.panel.getY() + this.yOffset + this.getHeight(), GuiStyle.accentFill());
          super.render(poses, mouseX, mouseY);
       }
    }

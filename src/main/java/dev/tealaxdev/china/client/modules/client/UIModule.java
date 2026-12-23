@@ -365,16 +365,33 @@ public final class UIModule extends Module {
 
    public enum StyleChoice implements NamedEntry {
       PLAIN("Plain"),
-      SLIM("Slim");
+      SLIM("Slim"),
+      EXETER("Exeter"),
+      FUTUREPLUS("Future+");
 
       private final String displayName;
 
       public int getHeightPadding() {
-         return this == SLIM ? 3 : 4;
+         return switch (this) {
+            case SLIM, EXETER, FUTUREPLUS -> 3;
+            default -> 4;
+         };
       }
 
       public int getWidthPadding() {
-         return this == SLIM ? 4 : 7;
+         return switch (this) {
+            case SLIM -> 4;
+            case EXETER, FUTUREPLUS -> 5;
+            default -> 7;
+         };
+      }
+
+      @Override
+      public String[] getAliases() {
+         if (this == FUTUREPLUS) {
+            return new String[]{"FuturePlus", "Future"};
+         }
+         return new String[0];
       }
 
       @Override

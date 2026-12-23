@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.CloseState;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.gui.CursorType;
@@ -195,7 +196,7 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
          this.sliderY
                + this.getHeight()
             - 0.5F,
-         this.getUiModule().colorSetting.getValue()
+         GuiStyle.accentFill()
       );
       String unitText = this.numberSetting.getUnit();
       String valueText = ((NUMBER_FORMAT.format((this.setting.getValue()).doubleValue())) + "\u0001")

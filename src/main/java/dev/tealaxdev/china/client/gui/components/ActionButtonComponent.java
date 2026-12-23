@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -41,7 +42,7 @@ public class ActionButtonComponent extends ButtonComponent {
                   + this.yOffset
                   + this.getHeight()
                - 0.5F,
-            this.getUiModule().colorSetting.getValue()
+            GuiStyle.accentFill()
          );
       }
 

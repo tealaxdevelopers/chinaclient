@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.screens;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.gui.panels.ModuleCategoryPanel;
@@ -985,7 +986,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          0.0F,
          GuiScaleUtils.getScaledWidth(),
          GuiScaleUtils.getScaledHeight(),
-         UIModule.INSTANCE.tintSetting.getValue()
+         GuiStyle.backdropTint()
       );
       GuiDrawUtils.fillVerticalGradient(
          poseStack,
@@ -994,9 +995,9 @@ public class ClientScreen extends Screen implements ClientAccess {
          GuiScaleUtils.getScaledWidth(),
          GuiScaleUtils.getScaledHeight(),
          ColorUtils.toArgb(
-            UIModule.INSTANCE.gradientColorSetting.getValue(), 0
+            GuiStyle.backdropGradient(), 0
          ),
-         (UIModule.INSTANCE.gradientColorSetting.getValue())
+         GuiStyle.backdropGradient()
             .hashCode()
       );
       GuiDrawUtils.flush(false);

@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.render.FontRenderer;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 
 import dev.tealaxdev.china.client.gui.components.SettingComponent;
@@ -45,7 +46,7 @@ public class RegistrySetSettingComponent<E> extends SettingComponent<java.util.S
                   + this.yOffset
                   + this.getHeight()
                - 0.5F,
-            this.getUiModule().colorSetting.getValue()
+            GuiStyle.accentFill()
          );
          String settingName = this.setting.getName();
          String selectionCount = "[%d]"

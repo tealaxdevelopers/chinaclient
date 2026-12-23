@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
 import dev.tealaxdev.china.client.gui.CloseState;
 import dev.tealaxdev.china.client.gui.components.RegistrySetSettingComponent;
@@ -217,6 +218,126 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
       return !(this.animatedHeight > this.getBaseHeight() + 1) && !this.requestedOpen;
    }
 
+   private float getModuleNameX() {
+      if (GuiStyle.isExeter()) {
+         return this.panel.getX()
+            + (this.panel.getWidth() - FontRenderer.INSTANCE.getWidth(this.module.getName())) / 2.0F;
+      }
+      return this.panel.getX() + 3.0F;
+   }
+
+   private void renderExeterRow(PoseStack poseStack, float enabledProgress) {
+      float rowX = this.panel.getX();
+      float rowY = this.panel.getY() + this.yOffset;
+      float rowRight = rowX + this.panel.getWidth();
+      float top = rowY + 0.5F;
+      float bottom = rowY + this.getBaseHeight() - 0.5F;
+      float hover = this.getHoverAnimationValue();
+      if (hover > 0.01F) {
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + 1.0F,
+            top,
+            rowRight - 1.0F,
+            bottom,
+            ColorUtils.toArgb(GuiStyle.EXETER_HOVER, hover)
+         );
+      }
+      if (enabledProgress > 0.01F) {
+         float fillWidth = (this.panel.getWidth() - 2.0F) * enabledProgress;
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + 1.0F,
+            top,
+            rowX + 1.0F + fillWidth,
+            bottom,
+            ColorUtils.toArgb(GuiStyle.EXETER_ACTIVE, Math.min(1.0F, enabledProgress))
+         );
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + 1.0F,
+            top,
+            rowX + 1.0F + 2.0F * enabledProgress,
+            bottom,
+            GuiStyle.EXETER_ACCENT
+         );
+      }
+   }
+
+   private void renderFutureRow(PoseStack poseStack, float enabledProgress) {
+      float rowX = this.panel.getX();
+      float rowY = this.panel.getY() + this.yOffset;
+      float rowRight = rowX + this.panel.getWidth();
+      float hover = this.getHoverAnimationValue();
+      if (this.panel.getChildren().indexOf(this) > 0) {
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + 2.0F,
+            rowY,
+            rowRight - 2.0F,
+            rowY + 1.0F,
+            ColorUtils.toArgb(GuiStyle.FUTURE_ACCENT, 110.0F / 255.0F)
+         );
+      }
+      float inset = 2.0F;
+      if (enabledProgress > 0.01F) {
+         float cardRight = rowX + inset + (this.panel.getWidth() - inset * 2.0F) * enabledProgress;
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + inset,
+            rowY + 1.0F,
+            cardRight,
+            rowY + this.getBaseHeight() - 1.0F,
+            ColorUtils.toArgb(GuiStyle.FUTURE_ACTIVE, Math.min(1.0F, enabledProgress) * 0.9F)
+         );
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + inset,
+            rowY + 2.0F,
+            cardRight,
+            rowY + 3.0F,
+            ColorUtils.toArgb(GuiStyle.FUTURE_ACCENT, Math.min(1.0F, enabledProgress) * 0.75F)
+         );
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + inset,
+            rowY + this.getBaseHeight() - 2.0F,
+            cardRight,
+            rowY + this.getBaseHeight() - 1.0F,
+            ColorUtils.toArgb(GuiStyle.FUTURE_ACCENT, Math.min(1.0F, enabledProgress) * 0.75F)
+         );
+      }
+      if (hover > 0.01F) {
+         GuiDrawUtils.fillRect(
+            poseStack,
+            rowX + inset,
+            rowY + 1.0F,
+            rowRight - inset,
+            rowY + this.getBaseHeight() - 1.0F,
+            ColorUtils.toArgb(Color.WHITE, hover * (30.0F / 255.0F))
+         );
+         for (int layer = 0; layer < 2; layer++) {
+            float alpha = hover * ((45.0F - layer * 14.0F) / 255.0F);
+            GuiDrawUtils.fillRect(
+               poseStack,
+               rowX + inset + layer,
+               rowY + 1.0F + layer,
+               rowRight - inset - layer,
+               rowY + 2.0F + layer,
+               ColorUtils.toArgb(GuiStyle.FUTURE_ACCENT, alpha)
+            );
+            GuiDrawUtils.fillRect(
+               poseStack,
+               rowX + inset + layer,
+               rowY + this.getBaseHeight() - 2.0F - layer,
+               rowRight - inset - layer,
+               rowY + this.getBaseHeight() - 1.0F - layer,
+               ColorUtils.toArgb(GuiStyle.FUTURE_ACCENT, alpha)
+            );
+         }
+      }
+   }
+
    private void renderButtonBackground(PoseStack poseStack, float enabledProgress) {
       if (this.getUiModule().elementGradientSetting.getValue()
          )
@@ -315,39 +436,45 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          .updateAndGet();
       float hoverOffset = this.getHoverAnimationValue();
       int baseHeight = this.getBaseHeight();
-      if (this.module.isToggled()
-         || enabledProgress > 0.01D) {
-         GuiDrawUtils.fillRect(
-            poseStack,
-            this.panel
-                  .getX()
-               + 1.0F,
-            this.panel
-                     .getY()
-                  + this.yOffset
-               + 0.5F,
-            this.panel
-                  .getX()
-               + (
-                     this.panel
-                           .getWidth()
-                        - 1.0F
-                  )
-                  * enabledProgress,
-            this.panel
-                     .getY()
-                  + this.yOffset
-                  + baseHeight
-               - 0.5F,
-            this.getUiModule().enabledSetting.getValue()
-         );
-      }
+      if (GuiStyle.isExeter()) {
+         this.renderExeterRow(poseStack, enabledProgress);
+      } else if (GuiStyle.isFuturePlus()) {
+         this.renderFutureRow(poseStack, enabledProgress);
+      } else {
+         if (this.module.isToggled()
+            || enabledProgress > 0.01D) {
+            GuiDrawUtils.fillRect(
+               poseStack,
+               this.panel
+                     .getX()
+                  + 1.0F,
+               this.panel
+                        .getY()
+                     + this.yOffset
+                  + 0.5F,
+               this.panel
+                     .getX()
+                  + (
+                        this.panel
+                              .getWidth()
+                           - 1.0F
+                     )
+                     * enabledProgress,
+               this.panel
+                        .getY()
+                     + this.yOffset
+                     + baseHeight
+                  - 0.5F,
+               this.getUiModule().enabledSetting.getValue()
+            );
+         }
 
-      if (gradientEnabled) {
-         this.renderButtonBackground(poseStack, 1.0F);
-      } else if (enabledProgress
-         < 1.0F) {
-         this.renderButtonBackground(poseStack, enabledProgress);
+         if (gradientEnabled) {
+            this.renderButtonBackground(poseStack, 1.0F);
+         } else if (enabledProgress
+            < 1.0F) {
+            this.renderButtonBackground(poseStack, enabledProgress);
+         }
       }
 
       if (this.searchHighlightCycle > 0) {
@@ -405,9 +532,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          .drawWithShadow(
             poseStack,
             this.module.getName(),
-            this.panel
-                  .getX()
-               + (3),
+            this.getModuleNameX(),
             this.panel
                   .getY()
                + this.getTextYOffset()
@@ -468,8 +593,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
             .drawWithShadow(
                poseStack,
                statusText,
-               this.panel
-                     .getX()
+               this.getModuleNameX()
                   + FontRenderer.INSTANCE
                      .getWidth(
                         this.module.getName()

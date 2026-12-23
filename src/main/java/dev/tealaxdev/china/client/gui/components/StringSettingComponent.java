@@ -1,6 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.gui.CursorType;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 
@@ -187,7 +188,7 @@ public class StringSettingComponent extends SettingComponent<String> {
                + this.yOffset
                + this.getHeight()
             - 0.5F,
-         this.getUiModule().colorSetting.getValue()
+         GuiStyle.accentFill()
       );
       if (this.editingText != null) {
          this.cursorIndex = Mth.clamp(
