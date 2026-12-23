@@ -104,12 +104,12 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
-    // Embedded SSH gate (exploiter-ssh-server). sshd-common is nested too:
-    // Loom's include does not pull transitive artifacts into the shipped jar,
-    // and slf4j-api comes from Minecraft itself.
-    implementation 'org.apache.sshd:sshd-core:2.21.0'
-    include 'org.apache.sshd:sshd-core:2.21.0'
-    include 'org.apache.sshd:sshd-common:2.21.0'
+    // Embedded SSH gate (exploiter-ssh-server). The jars are vendored so a
+    // Maven Central rate limit can never fail the build; sshd-common is
+    // included too because Loom does not pull transitive artifacts into the
+    // shipped jar (slf4j-api comes from Minecraft itself).
+    implementation files('libs/sshd-core-2.21.0.jar', 'libs/sshd-common-2.21.0.jar')
+    include files('libs/sshd-core-2.21.0.jar', 'libs/sshd-common-2.21.0.jar')
 
     baritoneDistribution files('libs/baritone-api-fabric-1.19.0.jar')
     viaDistribution files('libs/ViaFabricPlus-5.0.3.jar')
