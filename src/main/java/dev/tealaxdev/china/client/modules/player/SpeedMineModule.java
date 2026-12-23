@@ -112,6 +112,7 @@ public class SpeedMineModule extends Module {
    public final Setting<Boolean> noBreakDelaySetting;
    public final Setting<Boolean> smartDelaySetting;
    public final Setting<Boolean> extraBreakSetting;
+   public final Setting<Boolean> doubleMineSetting;
    public final Setting<Boolean> sneakExtendSetting;
    public final Setting<Boolean> rebreakEnabledSetting;
    public final Setting<SpeedMineRebreakChoice> rebreakSetting;
@@ -265,6 +266,10 @@ public class SpeedMineModule extends Module {
 
    public ExtraBreakTracker getExtraBreakTracker() {
       return this.extraBreakTracker;
+   }
+
+   public boolean isDoubleMiningActive() {
+      return this.extraBreakSetting.getValue() || this.doubleMineSetting.getValue();
    }
 
    private boolean isPlayerAboveBlock(BlockPos blockPos) {
@@ -611,7 +616,7 @@ public class SpeedMineModule extends Module {
       ClientLevel extraLevel = ClientAccess.mc().level;
       LocalPlayer extraPlayer = ClientAccess.mc().player;
       if (extraLevel == null || extraPlayer == null
-         || !this.extraBreakSetting.getValue()
+         || !this.isDoubleMiningActive()
          || extraLevel.isEmptyBlock(extraPosition)
          || !this.isBlockAllowed(extraPosition)
          || !this.isInMiningRange(extraPosition)) {
@@ -1015,7 +1020,7 @@ public class SpeedMineModule extends Module {
                   return;
                }
 
-               if (this.extraBreakSetting.getValue()) {
+               if (this.isDoubleMiningActive()) {
                   if (this.sneakExtendSetting.getValue()) {
                      KeyMapping sneakKey = ClientAccess.mc().options.keyShift;
                      if (KeyUtils.isPhysicallyDown(sneakKey)) {
@@ -1047,7 +1052,7 @@ public class SpeedMineModule extends Module {
                   return;
                }
 
-               if ((this.extraBreakSetting.getValue()) && this.extraBreakTarget != null) {
+                               if (this.isDoubleMiningActive() && this.extraBreakTarget != null) {
                   ExtraBreakTarget existingExtraTarget = this.extraBreakTarget;
 
                   if (requestedPosition.equals(existingExtraTarget.getPosition())) {
@@ -1167,7 +1172,7 @@ public class SpeedMineModule extends Module {
                // while the primary target moves on to another block. Only one
                // delayed destroy exists per player, so never prime a second.
                boolean primedExtraBreak = false;
-               if (this.extraBreakSetting.getValue()
+               if (this.isDoubleMiningActive()
                   && !instantBreak.breaksInOneTick()
                   && this.extraBreakTarget == null) {
                   BlockPos extraStartPosition = this.miningPos;
@@ -1733,6 +1738,7 @@ public class SpeedMineModule extends Module {
       this.noBreakDelaySetting = this.add(new BooleanSetting("NoBreakDelay", true));
       this.smartDelaySetting = this.add(new BooleanSetting("SmartDelay", true, ignored -> !this.noBreakDelaySetting.getValue()));
       this.extraBreakSetting = this.add(new BooleanSetting("ExtraBreak", false).markVisibilityDependency());
+      this.doubleMineSetting = this.add(new BooleanSetting("DoubleMine", false).markVisibilityDependency());
       this.sneakExtendSetting = this.add(new BooleanSetting("SneakExtend", false).dependsOn(this.extraBreakSetting));
       this.rebreakEnabledSetting = this.add(new BooleanSetting("Rebreak", true).markAsGroup().markVisibilityDependency());
       this.rebreakSetting = this.add(new EnumSetting<>("Rebreak", SpeedMineRebreakChoice.NONE, this::isRebreakPageExpanded));
