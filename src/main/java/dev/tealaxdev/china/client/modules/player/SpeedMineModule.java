@@ -51,6 +51,7 @@ import dev.tealaxdev.china.client.settings.options.BlockSampleMode;
 import dev.tealaxdev.china.client.settings.options.ListFilterMode;
 import dev.tealaxdev.china.client.settings.options.SpeedMineAutoSwapChoice;
 import dev.tealaxdev.china.client.settings.options.SpeedMineColorModeChoice;
+import dev.tealaxdev.china.client.settings.options.SpeedMineModeChoice;
 import dev.tealaxdev.china.client.settings.options.SpeedMineRebreakChoice;
 import dev.tealaxdev.china.client.settings.options.SpeedMineRenderModeChoice;
 import dev.tealaxdev.china.client.settings.options.SpeedMineValue121Choice;
@@ -105,6 +106,16 @@ public class SpeedMineModule extends Module {
    public static boolean automatedMiningStart;
    protected final Setting<Set<Block>> blocksSetting;
    public final Setting<ListFilterMode> modeSetting;
+   final Setting<SpeedMineModeChoice> mineModeSetting;
+   final Setting<Float> hazThresholdSetting;
+   final Setting<Integer> hazFudgeTicksSetting;
+   final Setting<Integer> hazBreakDelaySetting;
+   final Setting<Boolean> hazPauseOnEatSetting;
+   final Setting<Boolean> hazDecoySetting;
+   final Setting<Boolean> hazDoubleBreakSetting;
+   final Setting<Boolean> hazBreakAheadSetting;
+   final Setting<Boolean> hazRebreakSetting;
+   final Setting<Boolean> hazSwingSetting;
    public final Setting<Float> damageSetting;
    public final Setting<Float> rangeSetting;
    public final Setting<Boolean> grimSetting;
@@ -138,6 +149,7 @@ public class SpeedMineModule extends Module {
    private final Setting<Boolean> abortSetting;
    private final SpeedMineRebreakTracker rebreakTracker;
    private final SpeedMineRenderQueue renderQueue;
+   private final SpeedMineHazMode hazMode;
    private final ExtraBreakTracker extraBreakTracker;
    private final ArrayDeque<Boolean> pendingBreakPositions;
    private final ElapsedTimer startDestroyRetryTimer;
@@ -376,12 +388,26 @@ public class SpeedMineModule extends Module {
       return this.extraBreakTarget;
    }
 
+   void setHazRenderProgress(BlockPos blockPos, float progress) {
+      this.renderQueue.setProgress(blockPos, progress);
+   }
+
+   void removeHazRenderEntry(BlockPos blockPos) {
+      if (blockPos != null) {
+         this.renderQueue.remove(blockPos);
+      }
+   }
+
+   private boolean isHazMode(Object ignored) {
+      return this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ;
+   }
+
    private boolean isMainHandMultitask() {
       InteractionHand hand = ClientAccess.mc().player.getUsedItemHand();
       return multiTaskModule.shouldPauseModule(this) && hand == InteractionHand.MAIN_HAND;
    }
 
-   private boolean isMainHandConsuming() {
+   boolean isMainHandConsuming() {
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null || !player.isUsingItem() || player.getUsedItemHand() != InteractionHand.MAIN_HAND) {
          return false;
@@ -490,7 +516,7 @@ public class SpeedMineModule extends Module {
       return !timer.hasElapsed(delayMillis);
    }
 
-   private boolean isAlternativeAllowed() {
+   boolean isAlternativeAllowed() {
       if (RotationManager.is2b2tMode()) {
          MultiTaskModule multiTask = multiTaskModule;
 
@@ -546,6 +572,9 @@ public class SpeedMineModule extends Module {
 
       owner.retargetTimer.reset();
       owner.rebreakTracker.reset();
+      if (owner.hazMode != null) {
+         owner.hazMode.reset();
+      }
    }
 
    @Override
@@ -603,6 +632,10 @@ public class SpeedMineModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      if (this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ) {
+         this.hazMode.tick();
+         return;
+      }
       float progressScale = this.getProgressScale();
 
       this.getExtraBreakTracker().pruneExpired();
@@ -924,6 +957,9 @@ public class SpeedMineModule extends Module {
 
    @EventHandler(priority = 100)
    private void onSelectedSlotChange(SelectedSlotChangeEvent event) {
+      if (this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ) {
+         return;
+      }
       Boolean alternativeEnabled = this.alternativeSetting.getValue();
       if (!alternativeEnabled) {
          return;
@@ -1031,6 +1067,10 @@ public class SpeedMineModule extends Module {
    ) {
       BlockPos requestedPosition = event.getPos();
       if (event.isCancelled()) {
+         return;
+      }
+      if (this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ) {
+         this.hazMode.handleStartDestroy(event);
          return;
       }
       if (!this.isBlockAllowed(requestedPosition)) {
@@ -1288,6 +1328,9 @@ public class SpeedMineModule extends Module {
 
    @EventHandler(priority = 100)
    private void onMiningTick(RotationRequestEvent event) {
+      if (this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ) {
+         return;
+      }
       if ((this.waitingForRebreak)) {
          BlockPos rebreakPosition = this.miningPos;
 
@@ -1776,6 +1819,16 @@ public class SpeedMineModule extends Module {
       super("SpeedMine", "Mines blocks silently.", ModuleCategory.PLAYER, new String[0]);
       this.blocksSetting = this.add(new RegistrySetSetting<>("Blocks", BuiltInRegistries.BLOCK, Blocks.OBSIDIAN, Blocks.ENDER_CHEST));
       this.modeSetting = this.add(new EnumSetting<>("Mode", ListFilterMode.ANY));
+      this.mineModeSetting = this.add(new EnumSetting<>("MineMode", SpeedMineModeChoice.NORMAL));
+      this.hazThresholdSetting = this.add(new NumberSetting<>("HazThreshold", 0.7F, 0.1F, 1.0F, this::isHazMode));
+      this.hazFudgeTicksSetting = this.add(new NumberSetting<>("HazFudgeTicks", 1, 0, 5, this::isHazMode));
+      this.hazBreakDelaySetting = this.add(new NumberSetting<>("HazBreakDelay", 6, 0, 10, this::isHazMode));
+      this.hazPauseOnEatSetting = this.add(new BooleanSetting("HazPauseOnEat", true, this::isHazMode));
+      this.hazDecoySetting = this.add(new BooleanSetting("HazGrimDecoy", true, this::isHazMode));
+      this.hazDoubleBreakSetting = this.add(new BooleanSetting("HazDoubleBreak", true, this::isHazMode));
+      this.hazBreakAheadSetting = this.add(new BooleanSetting("HazBreakAhead", false, this::isHazMode));
+      this.hazRebreakSetting = this.add(new BooleanSetting("HazRebreak", true, this::isHazMode));
+      this.hazSwingSetting = this.add(new BooleanSetting("HazSwing", true, this::isHazMode));
       this.damageSetting = this.add(new NumberSetting<>("Damage", 1.0F, 0.6F, 1.0F));
       this.rangeSetting = this.add(new NumberSetting<>("Range", 5.2F, 1.0F, 6.0F).withUnit("m"));
       this.grimSetting = this.add(new BooleanSetting("Grim", false));
@@ -1810,6 +1863,7 @@ public class SpeedMineModule extends Module {
       this.abortSetting = this.add(new BooleanSetting("Abort", false, ignored -> false));
       this.rebreakTracker = new SpeedMineRebreakTracker(this);
       this.renderQueue = new SpeedMineRenderQueue();
+      this.hazMode = new SpeedMineHazMode(this);
       this.extraBreakTracker = new ExtraBreakTracker();
       this.pendingBreakPositions = new ArrayDeque<>();
       this.startDestroyRetryTimer = new ElapsedTimer();
