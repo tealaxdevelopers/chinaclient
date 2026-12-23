@@ -1,6 +1,13 @@
 # Changelog
 
-## 2.4.5 — 2026-12-22
+## Unreleased
+
+### PingBypass (client)
+- Added an embedded SSH gate (`PbSshServer`): password or authorized-key login, forward-only to the local proxy listener, optional exec/shell.
+- SSH settings are read from `pb.properties` as well as `config/pingbypass.properties`; camelCase aliases (`sshServer`, `sshPort`, `sshPassword`, ...) are accepted.
+- The proxy listener now starts automatically when the SSH gate is enabled, and the tunnel hint prints the gate's own port.
+
+## 2.4.5 - 2026-12-22
 
 ### Fixed
 - Blur no longer turns the whole screen white.

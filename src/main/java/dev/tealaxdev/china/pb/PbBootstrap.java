@@ -61,8 +61,10 @@ public final class PbBootstrap {
       }
       try {
          PbServer.startIfConfigured();
+         PbSshServer.startIfConfigured();
          ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             PbServer.stopIfRunning();
+            PbSshServer.stopIfRunning();
             PbSshTunnel.stop();
          });
       } catch (Throwable failure) {

@@ -29,7 +29,9 @@ public final class PbServer {
 
    public static synchronized void startIfConfigured() {
       PbConfig.get().load();
-      if (!PbConfig.get().isServer() || instance != null) {
+      // The embedded SSH gate only forwards to this listener, so enabling the
+      // gate implies the listener even when pb.server is left false.
+      if ((!PbConfig.get().isServer() && !PbConfig.get().sshServer()) || instance != null) {
          return;
       }
       // Keep a local handle: stopIfRunning() may clear the static field from
@@ -128,17 +130,21 @@ public final class PbServer {
    private void logTunnelHint() {
       String host = this.config.sshHost();
       String user = this.config.sshUser();
+      // With the embedded gate the SSH port is the gate's own port, not the
+      // host sshd's.
+      int sshPort = this.config.sshServer() ? this.config.sshServerPort() : this.config.sshPort();
       if (host.isBlank() || user.isBlank()) {
          dev.tealaxdev.china.client.CNClient.LOGGER.info(
-            "PingBypass SSH: forward the port yourself, e.g. ssh -N -L 25565:127.0.0.1:{} <user>@<vds>",
-            this.config.port()
+            "PingBypass SSH: forward the port yourself, e.g. ssh -N -L 25565:127.0.0.1:{} -p {} <user>@<vds>",
+            this.config.port(),
+            sshPort
          );
          return;
       }
       dev.tealaxdev.china.client.CNClient.LOGGER.info(
          "PingBypass SSH: ssh -N -L 25565:127.0.0.1:{} -p {} {}@{}",
          this.config.port(),
-         this.config.sshPort(),
+         sshPort,
          user,
          host
       );
