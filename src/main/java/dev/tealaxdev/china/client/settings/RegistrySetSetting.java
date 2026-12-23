@@ -18,7 +18,9 @@ public final class RegistrySetSetting<E> extends SetSetting<E> {
    // empty while its content binds). They are written back by toJson() so a
    // configuration save between load and the deferred post-bind reload cannot
    // erase the user's saved entries from disk.
-   private final Set<Identifier> unresolvedEntries = new java.util.LinkedHashSet<>();
+   // Copy-on-write: toJson() runs on the save thread while fromJson()/clearEntries()
+   // mutate this from the client thread, and a plain set would throw CME mid-save.
+   private final Set<Identifier> unresolvedEntries = new java.util.concurrent.CopyOnWriteArraySet<>();
 
    @SafeVarargs
    public RegistrySetSetting(String name, Registry<E> entryRegistry, E... defaultEntries) {

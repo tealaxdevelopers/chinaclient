@@ -322,10 +322,12 @@ public final class ViewModelEditorScreen extends ClientScreen {
       if (this.scrollSnapshotTimer
          .hasElapsed(100L)) {
          this.pushUndo(ViewModelSnapshot.capture(this.viewmodel));
+         // Reset only after a snapshot: resetting on every event kept the
+         // timer below 100 ms during continuous scrolling, so a long scroll
+         // produced a single undo step instead of one per 100 ms.
+         this.scrollSnapshotTimer
+            .reset();
       }
-
-      this.scrollSnapshotTimer
-         .reset();
       if (KeyUtils.isShiftDown()) {
          float offRotateZ = MathUtils.wrapAngle(
             this.viewmodel.offRotateZSetting.getValue()

@@ -167,9 +167,10 @@ public enum CrystalDamagePolicy implements ClientAccess, NamedEntry {
       Item totem = Items.TOTEM_OF_UNDYING;
 
       AutoCrystalScanSnapshot.LivingSample selfSample = snapshot != null ? snapshot.self() : null;
+      var selfPlayer = ClientAccess.mc().player;
       boolean holdingTotem = selfSample != null
          ? selfSample.holdingTotem()
-         : ClientAccess.mc().player.isHolding(totem);
+         : selfPlayer != null && selfPlayer.isHolding(totem);
 
       boolean selfInvulnerable = snapshot != null ? snapshot.selfInvulnerable() : ac.isSelfInvulnerable();
       if (selfInvulnerable) {

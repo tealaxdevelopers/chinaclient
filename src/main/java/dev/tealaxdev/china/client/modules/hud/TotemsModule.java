@@ -90,18 +90,20 @@ public class TotemsModule extends HudWidgetModule {
       if (this.totemStack.getCount() > 1) {
          String countText = String.valueOf(this.totemStack.getCount());
          poses.pushPose();
+         try {
+            double textDepth = 0.1D;
+            poses.translate(0.0, 0.0, textDepth);
 
-         double textDepth = 0.1D;
-         poses.translate(0.0, 0.0, textDepth);
+            float textX = (contentWidth - font.getWidth(countText)) / 2.0F;
+            float textY = 0.0F;
+            Color textColor = this.whiteSetting.getValue()
+               ? Color.white
+               : this.getHudColor(textY);
 
-         float textX = (contentWidth - font.getWidth(countText)) / 2.0F;
-         float textY = 0.0F;
-         Color textColor = this.whiteSetting.getValue()
-            ? Color.white
-            : this.getHudColor(textY);
-
-         font.drawWithShadow(poses, countText, textX, textY, textColor);
-         poses.popPose();
+            font.drawWithShadow(poses, countText, textX, textY, textColor);
+         } finally {
+            poses.popPose();
+         }
       }
    }
 

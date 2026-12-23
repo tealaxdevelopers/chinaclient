@@ -48,8 +48,7 @@ public abstract class TradeSelectorPanel<T> extends Panel implements ClientAcces
          this.removalScheduled = true;
          ClientContext.taskScheduler
             .scheduleRotationTask(
-               () -> screen.getPanels()
-                  .remove(this),
+               () -> this.removeFromScreen(screen),
                0
             );
       }
@@ -66,8 +65,7 @@ public abstract class TradeSelectorPanel<T> extends Panel implements ClientAcces
          ClientContext.taskScheduler
             .scheduleRotationTask(
                () -> {
-                  screen.getPanels()
-                     .remove(this);
+                  this.removeFromScreen(screen);
                   this.applySelection(selection);
                   this.tradeItems
                      .closeSelector();
@@ -75,6 +73,18 @@ public abstract class TradeSelectorPanel<T> extends Panel implements ClientAcces
                0
             );
       }
+   }
+
+   private void removeFromScreen(ClientScreen screen) {
+      // The search field can still be the screen-wide editor when the
+      // selector closes; a discarded editor keeps suppressing preset paste
+      // and the secret sequence.
+      if (ClientContext.clickGui != null
+         && ClientContext.clickGui.getEditingSetting() == this.searchInput) {
+         ClientContext.clickGui.setEditingSetting(null);
+      }
+      screen.getPanels()
+         .remove(this);
    }
 
    public boolean isFromSide() {

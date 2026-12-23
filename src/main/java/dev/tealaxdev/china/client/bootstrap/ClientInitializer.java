@@ -87,9 +87,20 @@ public final class ClientInitializer {
          return;
       }
       // Constructors publish services in dependency order before modules bind to them.
-      ClientContext.baritoneBridge = FabricLoader.getInstance().isModLoaded("baritone")
-         || FabricLoader.getInstance().isModLoaded("baritone-meteor")
-         ? new BaritoneAdapter() : new DisabledBaritoneBridge();
+      // Baritone's API is compile-only: a version mismatch fails on first link
+      // (LinkageError inside the constructor), so degrade to the disabled bridge
+      // instead of aborting client startup - mirrors createWaypointAdapter().
+      if (FabricLoader.getInstance().isModLoaded("baritone")
+         || FabricLoader.getInstance().isModLoaded("baritone-meteor")) {
+         try {
+            ClientContext.baritoneBridge = new BaritoneAdapter();
+         } catch (LinkageError | RuntimeException failure) {
+            CNClient.LOGGER.warn("Baritone integration unavailable; pathing stays disabled.", failure);
+            ClientContext.baritoneBridge = new DisabledBaritoneBridge();
+         }
+      } else {
+         ClientContext.baritoneBridge = new DisabledBaritoneBridge();
+      }
       ClientContext.waypointAdapter = createWaypointAdapter();
       // FontSupport uses AWT font enumeration; the headless client does not need it.
       ClientContext.languageTable = new LanguageTable();

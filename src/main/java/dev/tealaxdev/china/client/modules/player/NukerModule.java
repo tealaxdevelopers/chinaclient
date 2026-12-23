@@ -13,6 +13,7 @@ import dev.tealaxdev.china.client.managers.SwingInteractionManager;
 import dev.tealaxdev.china.client.managers.RotationManager;
 import dev.tealaxdev.china.client.utils.combat.ExtraBreakTarget;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
+import dev.tealaxdev.china.client.utils.KeyUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.utils.entity.SwingAction;
@@ -149,7 +150,11 @@ public class NukerModule extends Module {
 
    @Override
    public void onDisable() {
-      ClientAccess.mc().options.keyAttack.setDown(false);
+      // Restore the real key state instead of forcing it up: a forced release
+      // desyncs KeyMapping from the keyboard while attack is still held, so
+      // every other reader (AutoTool, vanilla mining) sees the attack key as
+      // released until the next physical event.
+      ClientAccess.mc().options.keyAttack.setDown(KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyAttack));
       this.clickedBlock = null;
    }
 

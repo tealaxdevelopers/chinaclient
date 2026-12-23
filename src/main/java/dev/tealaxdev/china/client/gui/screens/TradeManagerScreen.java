@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.gui.components.TradeActionsPanel;
 import dev.tealaxdev.china.client.gui.components.TradeListPanel;
 import dev.tealaxdev.china.client.gui.components.CreateTradePanel;
 import dev.tealaxdev.china.client.gui.panels.Panel;
+import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.render.TradePanelMode;
 import dev.tealaxdev.china.client.render.TradePanelRequest;
 
@@ -43,6 +44,16 @@ public final class TradeManagerScreen extends ClientScreen {
             .refreshTrades();
          this.getPanels()
             .remove(this.actionPanel);
+         // The discarded panel may still own the screen-wide editor pointer
+         // (a text field mid-edit): a dead editor keeps suppressing preset
+         // paste and the secret unlock sequence until the ClickGui reopens.
+         ClickGuiScreen clickGui = ClientContext.getClickGui();
+         if (clickGui.getEditingSetting() != null
+            && this.actionPanel
+               .getChildren()
+               .contains(clickGui.getEditingSetting())) {
+            clickGui.setEditingSetting(null);
+         }
          if (this.pendingPanelRequest
                .mode()
             == TradePanelMode.CREATE) {

@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.client.integrations.xaero;
 
+import dev.tealaxdev.china.client.ClientAccess;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -14,38 +15,55 @@ import xaero.hud.module.HudModule;
 
 public final class XaeroWaypointAdapter implements WaypointAdapter {
    private static final String WAYPOINT_SET_NAME = "cnclient Waypoints";
+   // Xaero's classes are compile-only and their members resolve lazily on
+   // first use: a mismatched Xaero version fails here, long after the guarded
+   // construction in ClientInitializer. One failure disables the bridge for
+   // the rest of the session instead of crashing the game.
+   private static volatile boolean unavailable;
 
    @Override
    public void addWaypoint(String name, BlockPos position) {
-
-      WaypointSet waypointSet = getCurrentWaypointSet();
-      if (waypointSet != null) {
-         Waypoint waypoint = new Waypoint(
-            position.getX(), position.getY(), position.getZ(), name, getWaypointSymbol(name), WaypointColor.getRandom()
-         );
-         waypointSet.add(waypoint);
+      if (unavailable) {
+         return;
+      }
+      try {
+         WaypointSet waypointSet = getCurrentWaypointSet();
+         if (waypointSet != null) {
+            Waypoint waypoint = new Waypoint(
+               position.getX(), position.getY(), position.getZ(), name, getWaypointSymbol(name), WaypointColor.getRandom()
+            );
+            waypointSet.add(waypoint);
+         }
+      } catch (LinkageError failure) {
+         disable(failure);
       }
    }
 
    @Override
    public void removeWaypoints(String name) {
-
-      WaypointSet waypointSet = getCurrentWaypointSet();
-      if (waypointSet == null) {
+      if (unavailable) {
          return;
       }
-      List<Waypoint> matchingWaypoints = new ArrayList<>();
-      for (Waypoint waypoint : waypointSet.getWaypoints()) {
-         if (waypoint.getName().equals(name)) {
-            matchingWaypoints.add(waypoint);
+      try {
+         WaypointSet waypointSet = getCurrentWaypointSet();
+         if (waypointSet == null) {
+            return;
          }
+         List<Waypoint> matchingWaypoints = new ArrayList<>();
+         for (Waypoint waypoint : waypointSet.getWaypoints()) {
+            if (waypoint.getName().equals(name)) {
+               matchingWaypoints.add(waypoint);
+            }
+         }
+         waypointSet.removeAll(matchingWaypoints);
+      } catch (LinkageError failure) {
+         disable(failure);
       }
-      waypointSet.removeAll(matchingWaypoints);
    }
 
    @Override
    public boolean isAvailable() {
-      return true;
+      return !unavailable;
    }
 
    private static String getWaypointSymbol(String name) {
@@ -87,6 +105,13 @@ public final class XaeroWaypointAdapter implements WaypointAdapter {
       }
 
       return waypointSet;
+   }
+
+   private static void disable(LinkageError failure) {
+      unavailable = true;
+      ClientAccess.logger.warn(
+         "Xaero's Minimap waypoint integration failed at runtime; waypoints stay disabled.", failure
+      );
    }
 
 }

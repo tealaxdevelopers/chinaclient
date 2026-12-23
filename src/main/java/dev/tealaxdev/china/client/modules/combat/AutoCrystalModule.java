@@ -412,6 +412,7 @@ public class AutoCrystalModule extends Module {
       final boolean settingsLowerHitbox = this.lowerHitBoxSetting.getValue();
       final boolean settingsForceSuicide = this.forceSuicideSetting.getValue();
       final boolean settingsBasePlace = this.basePlaceSetting.getValue();
+      final boolean settingsBasePlaceAir = this.basePlaceAirSetting.getValue();
 //#if MC_1_21_11
 //#else
       final boolean settingsServerBlockPos = this.serverBlockPosSetting.getValue();
@@ -583,13 +584,12 @@ public class AutoCrystalModule extends Module {
                }
 
                if (!visible) {
-                  Float candidateWallRange = this.placeWallRangeSetting.getValue();
-                  if (distance > candidateWallRange.floatValue()) {
+                  if (distance > settingsWallRange.floatValue()) {
                      placementKind = CrystalPlacementKind.RAYTRACE;
                   }
                }
 
-               if (this.basePlaceSetting.getValue() && !hasCrystalBase) {
+               if (settingsBasePlace && !hasCrystalBase) {
                   AutoCrystalScanSnapshot.LivingSample predictedTargetSample = snapshot.sampleOf(candidateTargetDamage.target());
                   AABB predictedBounds = predictedTargetSample.bounds();
 
@@ -606,7 +606,7 @@ public class AutoCrystalModule extends Module {
                      continue;
                   }
 
-                  if (!this.basePlaceAirSetting.getValue()) {
+                  if (!settingsBasePlaceAir) {
                      wallRangePosition = scanPosition;
                      boolean supportDirectionMode = snapshot.strictDirectionEnabled();
                      if (snapshot.findSupportDirection(
@@ -944,7 +944,11 @@ public class AutoCrystalModule extends Module {
          return false;
       }
 
-      ClientPacketListener connectionSnapshot = ClientAccess.mc().player.connection;
+      LocalPlayer selfPlayer = ClientAccess.mc().player;
+      if (selfPlayer == null || selfPlayer.connection == null) {
+         return false;
+      }
+      ClientPacketListener connectionSnapshot = selfPlayer.connection;
 
       UUID playerId = player.getGameProfile().id();
       PlayerInfo playerInfo = connectionSnapshot.getPlayerInfo(playerId);
@@ -2266,7 +2270,9 @@ public class AutoCrystalModule extends Module {
       LineMeshRenderer.begin(event, 1.5F);
 
       if (this.drawPredictionSetting.getValue()) {
-         if (this.predictionSetting.getValue() && this.target instanceof Player pathTarget) {
+         MovementPredictionManager predictionManagerSnapshot = ClientContext.movementPredictionManager;
+         if (predictionManagerSnapshot != null
+            && this.predictionSetting.getValue() && this.target instanceof Player pathTarget) {
             int predictionTick = 1;
             while (true) {
                Setting<Integer> ticksSetting = this.predictionTicksSetting;
@@ -2289,10 +2295,10 @@ public class AutoCrystalModule extends Module {
                int previousTick = predictionTick - 1;
                Player previousTarget = pathTarget;
 
-               AABB previousBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(previousTarget, previousTick);
+               AABB previousBounds = predictionManagerSnapshot.getPredictedBoundingBox(previousTarget, previousTick);
                Player nextTarget = pathTarget;
 
-               AABB nextBounds = ClientContext.movementPredictionManager.getPredictedBoundingBox(nextTarget, predictionTick);
+               AABB nextBounds = predictionManagerSnapshot.getPredictedBoundingBox(nextTarget, predictionTick);
                Vec3 previousBottomCenter = BoundingBoxUtils.getBottomCenter(previousBounds);
                Vec3 nextBottomCenter = BoundingBoxUtils.getBottomCenter(nextBounds);
                Setting<Color> pathOutlineSetting = this.outlineSetting;
@@ -2567,32 +2573,12 @@ public class AutoCrystalModule extends Module {
             }
          }
 
-//#if MC_1_21_11
-         if (this.obsidianDropNearTarget) {
-//#else
          LivingEntity proximityTarget = this.targeting.findProximityTarget();
          if (proximityTarget == null) {
-//#endif
             this.obsidianDropNearTarget = false;
-//#if MC_1_21_11
          } else {
-            this.obsidianDropNearTarget = false;
-            LivingEntity proximityTarget = this.targeting.findProximityTarget();
-            if (proximityTarget == null) {
-               return;
-            }
-
-            if (this.targeting.hasObsidianDropNear(proximityTarget)) {
-               this.obsidianDropNearTarget = true;
-            }
-//#else
-            return;
-//#endif
+            this.obsidianDropNearTarget = this.targeting.hasObsidianDropNear(proximityTarget);
          }
-//#if MC_1_21_11
-//#else
-         this.obsidianDropNearTarget = this.targeting.hasObsidianDropNear(proximityTarget);
-//#endif
       }
    }
    public void completeCalculation() {

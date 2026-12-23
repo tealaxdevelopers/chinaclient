@@ -39,7 +39,12 @@ public class StringSettingComponent extends SettingComponent<String> {
 
    @Override
    public void keyPressed(int key) {
-      if (this.isUnavailable() || !this.editing) {
+      if (this.isUnavailable()) {
+         this.endEditing();
+         return;
+      }
+
+      if (!this.editing) {
          return;
       }
       ClientContext.getClickGui()
@@ -146,21 +151,35 @@ public class StringSettingComponent extends SettingComponent<String> {
          this.editing = true;
          String value = this.setting.getValue();
          this.editingText = value == null ? "" : value;
+         // Same resync as mouseClicked: a stale caret from a previous edit made
+         // typed characters land at the front (or past the end) of the text.
+         this.cursorIndex = this.editingText
+            .length();
       }
+   }
+
+   /**
+    * Drops the edit and the screen-wide editor registration. A row hidden by a
+    * collapsed module never renders again, so without this the ClickGui keeps
+    * the dead editor as its active one and keeps suppressing preset paste and
+    * the secret sequence.
+    */
+   private void endEditing() {
+      if (this.editing
+         && this.getClickGui()
+               .getEditingSetting()
+            == this) {
+         this.getClickGui()
+            .setEditingSetting(null);
+      }
+
+      this.editing = false;
    }
 
    @Override
    public void render(PoseStack poseStack, double mouseX, double mouseY) {
       if (this.isUnavailable()) {
-         if (this.editing
-            && this.getClickGui()
-                  .getEditingSetting()
-               == this) {
-            this.getClickGui()
-               .setEditingSetting(null);
-         }
-
-         this.editing = false;
+         this.endEditing();
          return;
       }
 
@@ -350,7 +369,12 @@ public class StringSettingComponent extends SettingComponent<String> {
 
    @Override
    public void charTyped(char character) {
-      if (!this.isUnavailable() && this.editing) {
+      if (this.isUnavailable()) {
+         this.endEditing();
+         return;
+      }
+
+      if (this.editing) {
          this.editingText = new StringBuilder(
                this.editingText
             )

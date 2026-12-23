@@ -18,7 +18,7 @@ public class MusicModule extends HudWidgetModule {
 
    private boolean shouldSkipMediaRendering() {
       if (!this.isInHudEditor()) {
-         int playbackStatus = MediaSessionBridge.playbackStatus;
+         int playbackStatus = MediaSessionBridge.current().playbackStatus();
 
          return playbackStatus != 4;
       }
@@ -87,7 +87,7 @@ public class MusicModule extends HudWidgetModule {
    private String getMusicText() {
       String text = MediaSessionBridge.getDisplayText();
       if (this.isInHudEditor()) {
-         int playbackStatus = MediaSessionBridge.playbackStatus;
+         int playbackStatus = MediaSessionBridge.current().playbackStatus();
 
          if (playbackStatus != 4) {
 

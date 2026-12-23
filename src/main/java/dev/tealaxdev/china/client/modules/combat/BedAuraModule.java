@@ -156,7 +156,11 @@ public final class BedAuraModule extends Module {
       }
       Integer delayTicks = delaySettingSnapshot.getValue();
 
-      return timer.hasElapsed(((long)((float)(50L * delayTicks.intValue()) * factorSnapshot)));
+      // TPS sync must stretch the delay when the server runs below 20 TPS
+      // (one server tick takes longer), so divide by the tick-rate scale like
+      // the other TPS-synced delays in the client. Multiplying shrank the
+      // delay exactly when the server was slow.
+      return timer.hasElapsed(((long)((float)(50L * delayTicks.intValue()) / factorSnapshot)));
    }
 
    private void placeWithBedSlot(BedPlacementCandidate placement) {

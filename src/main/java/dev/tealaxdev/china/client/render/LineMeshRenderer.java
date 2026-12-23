@@ -99,6 +99,12 @@ public final class LineMeshRenderer implements ClientAccess {
       }
 
       if (pendingVertex) {
+         if (poseStack == null) {
+            // No begin() active in this render phase: drop the pending vertex
+            // instead of NPEing or reusing a stale pose from an earlier pass.
+            pendingVertex = false;
+            return;
+         }
          VertexGeometry.appendLine(
             vertices, poseStack.last(), pendingPosition.x(), pendingPosition.y(), pendingPosition.z(),
             (float)x, (float)y, (float)z, lineWidth, pendingColor, color
@@ -149,6 +155,9 @@ public final class LineMeshRenderer implements ClientAccess {
 
    public static void draw() {
       vertices.draw(ClientRenderTypes.worldLines());
+      // A finished pass has no pose: later adds without begin() must not
+      // silently reuse this one.
+      poseStack = null;
    }
 
    private static Vector3f clampToViewport(

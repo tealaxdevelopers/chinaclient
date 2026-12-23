@@ -60,17 +60,19 @@ public class DepthOfFieldPipeline extends ShaderPipeline {
 
          if (this.uniforms.isVulkan()) {
             this.uniforms.bindDepth("DepthSampler", depthTarget);
+            this.uniforms.set("DepthSampler", 14);
          } else {
             GL13.glActiveTexture(GL13.GL_TEXTURE14);
             GpuTexture depthTexture = depthTarget.getDepthTexture();
             if (depthTexture instanceof GlTexture glTexture) {
                int depthTextureId = glTexture.glId();
                GL11.glBindTexture(GL11.GL_TEXTURE_2D, depthTextureId);
+               // Without a real depth bind, unit 14 still holds whatever the
+               // last pass left there; sampling it as depth would blur by a
+               // color texture. Keep the sampler unset in that case.
+               this.uniforms.set("DepthSampler", 14);
             }
          }
-         ShaderUniforms capturedDepthUniforms = this.uniforms;
-
-         capturedDepthUniforms.set("DepthSampler", 14);
          ShaderUniforms capturedFocusUniforms = this.uniforms;
 
          float focusDistance = 0.998F;

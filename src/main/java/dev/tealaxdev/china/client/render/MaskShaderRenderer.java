@@ -72,6 +72,11 @@ public final class MaskShaderRenderer implements ClientAccess {
       if (width <= 0.0F) {
          return;
       }
+      if (drawMask == null) {
+         // Nothing to mask: the effect would blur whatever a previous frame
+         // left in MASK_TARGET.
+         return;
+      }
       blurWidth = width;
 //#if MC_1_21_11
 //#else

@@ -32,8 +32,12 @@ public final class RenderTargetUtils implements ClientAccess {
       if (savedTargets.isEmpty()) {
          return;
       }
-      TargetState previous = savedTargets.pop();
+      // Peek and only consume the entry once the framebuffer pop succeeded:
+      // popping first left the framebuffer stack and the saved state off by
+      // one forever when the pop threw.
+      TargetState previous = savedTargets.peek();
       popFramebuffer();
+      savedTargets.pop();
       setMainRenderTarget(previous.mainTarget());
 //#if MC_1_21_5
 //#else
@@ -110,6 +114,9 @@ public final class RenderTargetUtils implements ClientAccess {
       // the stream was never closed on any path.
       try (InputStream stream = BaseShaderPass.class.getResourceAsStream("/assets/cnclient/shaders/" + resourcePath)) {
          if (stream == null) {
+            // An empty source compiles into an unrelated shader error; name
+            // the real cause in the log.
+            logger.warn("Missing shader source {}", resourcePath);
             return "";
          }
          return IOUtils.toString(stream, StandardCharsets.UTF_8);

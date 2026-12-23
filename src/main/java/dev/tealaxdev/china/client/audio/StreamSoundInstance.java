@@ -43,7 +43,9 @@ public class StreamSoundInstance extends AbstractSoundInstance {
       this.z = -1.0D;
    }
 
-   @Override
+   // Not annotated @Override: the hook comes from Fabric's FabricSoundInstance
+   // default (added to SoundInstance by the sound-api mixin at runtime), so the
+   // vanilla jar does not declare it and javac rejects the annotation.
    public CompletableFuture<net.minecraft.client.sounds.AudioStream> getAudioStream(SoundBufferLibrary soundBuffers, Identifier identifier, boolean repeatInstantly) {
       try {
          JOrbisAudioStream audioStream = new JOrbisAudioStream(this.inputStream);

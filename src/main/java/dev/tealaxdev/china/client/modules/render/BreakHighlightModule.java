@@ -100,6 +100,9 @@ public class BreakHighlightModule extends Module {
          return;
       }
       BlockBreakTracker trackerSnapshot = ClientContext.blockBreakTracker;
+      if (trackerSnapshot == null) {
+         return;
+      }
       for (BlockBreakEntry entry : trackerSnapshot.getEntries()) {
          BlockPos positionForDistance = entry.getPosition();
          double distance = MathUtils.distanceToBlockCenter(positionForDistance);
@@ -140,14 +143,14 @@ public class BreakHighlightModule extends Module {
             SocialRegistry registrySnapshot = ClientContext.socialRegistry;
             GameProfile profile = player.getGameProfile();
             String playerNameSnapshot = profile.name();
-            Color socialColor = registrySnapshot.getColor(
-               playerNameSnapshot, null
-            );
+            Color socialColor = registrySnapshot != null
+               ? registrySnapshot.getColor(playerNameSnapshot, null)
+               : null;
             Setting<Boolean> friendsSetting = this.friendsSetting;
             Boolean renderFriends = friendsSetting.getValue();
             if (!renderFriends) {
                SocialRegistry friendRegistry = ClientContext.socialRegistry;
-               if (friendRegistry.isFriendPlayer(player)) {
+               if (friendRegistry != null && friendRegistry.isFriendPlayer(player)) {
                   continue;
                }
             }
@@ -155,8 +158,9 @@ public class BreakHighlightModule extends Module {
                SocialRegistry enemyRegistrySnapshot = ClientContext.socialRegistry;
                GameProfile enemyProfile = player.getGameProfile();
                String enemyNameSnapshot = enemyProfile.name();
-               if (!enemyRegistrySnapshot.isEnemyName(enemyNameSnapshot)
-                  || this.enemyColorSetting.getValue()) {
+               if (enemyRegistrySnapshot != null
+                  && (!enemyRegistrySnapshot.isEnemyName(enemyNameSnapshot)
+                     || this.enemyColorSetting.getValue())) {
                   Color configuredFill = this.fillSetting.getValue();
                   fillColor = ColorUtils.withAlpha(
                      socialColor, configuredFill.getAlpha()
@@ -192,12 +196,15 @@ public class BreakHighlightModule extends Module {
              Vec3 blockCenter = entry.getPosition().getCenter();
              PoseStack namePose = event.getPoseStack();
              namePose.pushPose();
-             namePose.translate(blockCenter.x - cameraPosition.x, blockCenter.y - cameraPosition.y + 0.5D, blockCenter.z - cameraPosition.z);
-             namePose.mulPose(camera.rotation());
-             namePose.scale(0.025F, -0.025F, 0.025F);
-             float nameWidth = FontRenderer.INSTANCE.getWidth(breakerName);
-             FontRenderer.INSTANCE.drawWithShadow(namePose, net.minecraft.network.chat.Component.literal(breakerName), -nameWidth / 2.0F, 0.0F, Color.WHITE.getRGB());
-             namePose.popPose();
+             try {
+                namePose.translate(blockCenter.x - cameraPosition.x, blockCenter.y - cameraPosition.y + 0.5D, blockCenter.z - cameraPosition.z);
+                namePose.mulPose(camera.rotation());
+                namePose.scale(0.025F, -0.025F, 0.025F);
+                float nameWidth = FontRenderer.INSTANCE.getWidth(breakerName);
+                FontRenderer.INSTANCE.drawWithShadow(namePose, net.minecraft.network.chat.Component.literal(breakerName), -nameWidth / 2.0F, 0.0F, Color.WHITE.getRGB());
+             } finally {
+                namePose.popPose();
+             }
           }
       }
 
@@ -218,12 +225,15 @@ public class BreakHighlightModule extends Module {
              Vec3 localBlockCenter = miningPos.getCenter();
              PoseStack localPose = event.getPoseStack();
              localPose.pushPose();
-             localPose.translate(localBlockCenter.x - localCamPos.x, localBlockCenter.y - localCamPos.y + 0.5D, localBlockCenter.z - localCamPos.z);
-             localPose.mulPose(localCamera.rotation());
-             localPose.scale(0.025F, -0.025F, 0.025F);
-             float localNameWidth = FontRenderer.INSTANCE.getWidth(localName);
-             FontRenderer.INSTANCE.drawWithShadow(localPose, net.minecraft.network.chat.Component.literal(localName), -localNameWidth / 2.0F, 0.0F, Color.WHITE.getRGB());
-             localPose.popPose();
+             try {
+                localPose.translate(localBlockCenter.x - localCamPos.x, localBlockCenter.y - localCamPos.y + 0.5D, localBlockCenter.z - localCamPos.z);
+                localPose.mulPose(localCamera.rotation());
+                localPose.scale(0.025F, -0.025F, 0.025F);
+                float localNameWidth = FontRenderer.INSTANCE.getWidth(localName);
+                FontRenderer.INSTANCE.drawWithShadow(localPose, net.minecraft.network.chat.Component.literal(localName), -localNameWidth / 2.0F, 0.0F, Color.WHITE.getRGB());
+             } finally {
+                localPose.popPose();
+             }
           }
        }
    }

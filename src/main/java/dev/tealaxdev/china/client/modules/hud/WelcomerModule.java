@@ -162,10 +162,12 @@ public class WelcomerModule extends HudWidgetModule {
          progress = easingUpperBound - easingRemainder * (1.0F - progress);
          FontRenderer textRenderer = FontRenderer.INSTANCE;
 
+         // The text itself is drawn at full width (only its alpha animates),
+         // so the reserved width must not shrink with the fade progress:
+         // CENTER alignment would shift the text left of the widget.
          float animatedWidth = textRenderer.getWidth(
-               notification.getText()
-            )
-            * progress;
+            notification.getText()
+         );
          maximumWidth = Math.max(animatedWidth, maximumWidth);
          accumulatedProgress += progress;
 
@@ -248,7 +250,10 @@ public class WelcomerModule extends HudWidgetModule {
       // notification, so a stale one stalled lag detection forever and the
       // list grew with every song.
       long nowMillis = System.currentTimeMillis();
-      this.notifications.removeIf(notification -> nowMillis >= notification.getEndTimeMillis());
+      // The greeting is added once and never re-added; expiring it after its
+      // nominal lifetime would make it vanish for good on long sessions.
+      this.notifications.removeIf(notification -> !(notification instanceof GreetingNotification)
+         && nowMillis >= notification.getEndTimeMillis());
       float[] dimensions = this.calculateDimensions();
       float hudScale = hud.getTextScale();
       float accumulatedProgress = 0.0F;
@@ -355,7 +360,7 @@ public class WelcomerModule extends HudWidgetModule {
       ModuleRegistry moduleRegistry = ClientContext.moduleRegistry;
       MusicModule musicWidget = (MusicModule)moduleRegistry.getModule(musicWidgetType);
       if (musicWidget != null && !this.isInHudEditor()) {
-         int statusOrTextLength = MediaSessionBridge.playbackStatus;
+         int statusOrTextLength = MediaSessionBridge.current().playbackStatus();
 
          if (statusOrTextLength == 4) {
             if (this.overlapsWidget(musicWidget)) {

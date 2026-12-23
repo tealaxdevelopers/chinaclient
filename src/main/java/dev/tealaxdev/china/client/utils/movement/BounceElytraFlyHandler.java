@@ -11,6 +11,7 @@ import static dev.tealaxdev.china.client.utils.math.MathConstants.NINETY_DEGREES
 import static dev.tealaxdev.china.client.utils.math.MathConstants.FORTY_FIVE_DEGREES;
 
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
+import dev.tealaxdev.china.client.utils.KeyUtils;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.LivingEntityRotationEvent;
@@ -107,7 +108,11 @@ public class BounceElytraFlyHandler extends ElytraFlyModeHandler {
 
    @Override
    public void onDisable() {
-      ClientAccess.mc().options.keyJump.setDown(false);
+      // Restore the real key state instead of forcing the key up: with jump
+      // physically held, setDown(false) would swallow the press until the key
+      // is released and pressed again.
+      ClientAccess.mc().options.keyJump
+         .setDown(KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyJump));
       LocalPlayer player = ClientAccess.mc().player;
       if (player != null) {
          player.setSprinting(false);

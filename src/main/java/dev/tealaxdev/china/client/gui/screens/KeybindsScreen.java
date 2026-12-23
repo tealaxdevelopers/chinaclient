@@ -66,6 +66,7 @@ public final class KeybindsScreen extends ClientScreen {
    private boolean selectedMouse;
    private int pickerMode = PICKER_NONE;
    private int pickerScroll;
+   private int pickerVisibleRows = 8;
    private Module captureModule;
    private Macro captureMacro;
    private boolean captureSecondary;
@@ -348,7 +349,10 @@ public final class KeybindsScreen extends ClientScreen {
       this.key(0.0F, 1.0F, 1, GLFW.GLFW_KEY_GRAVE_ACCENT, "`");
       String digits = "1234567890";
       for (int index = 0; index < digits.length(); index++) {
-         this.key(1.0F + index, 1.0F, 1, GLFW.GLFW_KEY_1 + index, String.valueOf(digits.charAt(index)));
+         // The 0 key closes the row but GLFW_KEY_0 is 48, before 1-9 (49-57),
+         // so the offset loop bound the row's last box to an undefined code.
+         int digitKey = index == digits.length() - 1 ? GLFW.GLFW_KEY_0 : GLFW.GLFW_KEY_1 + index;
+         this.key(1.0F + index, 1.0F, 1, digitKey, String.valueOf(digits.charAt(index)));
       }
       this.key(11.0F, 1.0F, 1, GLFW.GLFW_KEY_MINUS, "-");
       this.key(12.0F, 1.0F, 1, GLFW.GLFW_KEY_EQUAL, "=");
@@ -729,6 +733,8 @@ public final class KeybindsScreen extends ClientScreen {
       float listY = y + lineHeight + 6.0F;
       float rowHeight = 15.0F;
       int visible = Math.max(1, (int)((bottom - listY - 10.0F) / rowHeight));
+      // The scroll handler clamps against the real page size, not a guess.
+      this.pickerVisibleRows = visible;
       List<Object> entries = new ArrayList<>();
       if (modulesPicker) {
          entries.addAll(this.frameModules);
@@ -882,7 +888,7 @@ public final class KeybindsScreen extends ClientScreen {
    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
       if (this.pickerMode != PICKER_NONE) {
          int maxScroll = Math.max(
-            0, (this.pickerMode == PICKER_MODULES ? this.frameModules.size() : this.frameMacros.size()) - 8
+            0, (this.pickerMode == PICKER_MODULES ? this.frameModules.size() : this.frameMacros.size()) - this.pickerVisibleRows
          );
          int next = this.pickerScroll - (int)Math.round(verticalAmount);
          if (next < 0) {

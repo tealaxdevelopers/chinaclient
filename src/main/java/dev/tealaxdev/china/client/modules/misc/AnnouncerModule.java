@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.events.ItemUseEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeDestroyBlockEvent;
 import dev.tealaxdev.china.client.utils.movement.MovementSpeedTracker;
 import dev.tealaxdev.china.client.utils.ElapsedTimer;
@@ -85,6 +86,16 @@ public class AnnouncerModule extends Module {
 
    @Override
    public void onEnable() {
+      this.foodConsumed = 0;
+      this.blocksBroken = 0;
+      this.distanceTravelled = 0.0;
+      this.announcementTimer.reset();
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      // The module stays enabled across servers: a leftover distance/food/break
+      // count would be announced on the next server as if it happened there.
       this.foodConsumed = 0;
       this.blocksBroken = 0;
       this.distanceTravelled = 0.0;

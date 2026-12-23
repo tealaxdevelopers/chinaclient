@@ -102,8 +102,32 @@ public class PostProcessShaderPass extends BaseShaderPass {
                ShaderPassRenderState.INSTANCE
             );
 
+            //#if MC_1_21_5
             PostProcessShaderPass passForQuad = this;
             passForQuad.drawFullscreenQuad();
+            //#else
+            // A leftover GUI scissor would clip the fullscreen quad and leave
+            // part of the screen unprocessed (same contract as
+            // RenderTargetShaderStage).
+            com.mojang.blaze3d.systems.ScissorState scissor =
+               RenderSystem.getScissorStateForRenderTypeDraws();
+            boolean scissorEnabled = scissor.enabled();
+            int scissorX = scissor.x();
+            int scissorY = scissor.y();
+            int scissorWidth = scissor.width();
+            int scissorHeight = scissor.height();
+            scissor.disable();
+            try {
+               PostProcessShaderPass passForQuad = this;
+               passForQuad.drawFullscreenQuad();
+            } finally {
+               if (scissorEnabled) {
+                  scissor.enable(scissorX, scissorY, scissorWidth, scissorHeight);
+               } else {
+                  scissor.disable();
+               }
+            }
+            //#endif
          } finally {
             RenderStateManager.reset();
          }

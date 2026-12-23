@@ -15,7 +15,13 @@ import org.lwjgl.glfw.GLFW;
 
 public class ResizableHudWidgetRenderer extends HudWidgetRenderer {
 
-   private static final HUDModule hudSettings = (HUDModule)ClientContext.getModule(HUDModule.class);
+   private static HUDModule hudSettings;
+   private static HUDModule getHudSettings() {
+      if (hudSettings == null) {
+         hudSettings = (HUDModule)ClientContext.getModule(HUDModule.class);
+      }
+      return hudSettings;
+   }
    private static ResizableHudWidgetRenderer activeResizeRenderer;
    private final Setting<Float> sizeSetting = new NumberSetting<>(
       "Size",
@@ -28,8 +34,9 @@ public class ResizableHudWidgetRenderer extends HudWidgetRenderer {
    private boolean resizingEnabled;
 
    public float getScale() {
-      float scaleMultiplier = this.applyHudScale
-         ? hudSettings.getTextScale()
+      HUDModule hud = getHudSettings();
+      float scaleMultiplier = this.applyHudScale && hud != null
+         ? hud.getTextScale()
          : 1.0F;
       return this.sizeSetting.getValue() * scaleMultiplier;
    }
@@ -84,9 +91,14 @@ public class ResizableHudWidgetRenderer extends HudWidgetRenderer {
                // An empty widget reports zero dimensions; dividing by it would
                // store Infinity/NaN into the size setting and break the layout.
                if (contentWidth > 0.0D && contentHeight > 0.0D) {
+                  // The widget is displayed at size * hud text scale, so the
+                  // mouse delta has to be converted back into the stored size;
+                  // without this the widget jumped by the text scale factor.
+                  HUDModule hud = getHudSettings();
+                  float textScale = this.applyHudScale && hud != null ? hud.getTextScale() : 1.0F;
                   double resizeScale = Math.min(
-                     (mouseX - this.getX()) / contentWidth,
-                     (mouseY - this.getY()) / contentHeight
+                     (mouseX - this.getX()) / (contentWidth * textScale),
+                     (mouseY - this.getY()) / (contentHeight * textScale)
                   );
                   this.sizeSetting
                      .setValue(

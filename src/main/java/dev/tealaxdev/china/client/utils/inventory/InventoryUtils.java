@@ -80,8 +80,10 @@ public final class InventoryUtils implements ClientAccess {
          // Three-way swap through a temp hotbar slot. The temp must differ
          // from secondSlot: with secondSlot on hotbar 0 the middle click
          // swapped the temp slot with itself and the whole sequence was a
-         // no-op that put both items back where they started.
-         int tempHotbar = secondSlot == 36 ? 37 : 36;
+         // no-op that put both items back where they started. The SWAP
+         // button is a hotbar index (0-8), not a menu slot: AbstractContainerMenu
+         // silently rejects anything else, so 36/37 made this a no-op.
+         int tempHotbar = secondSlot == 36 ? 1 : 0;
 //#if MC_1_21_11
          clickSlot(firstSlot, tempHotbar, ClickType.SWAP);
          clickSlot(secondSlot, tempHotbar, ClickType.SWAP);
@@ -335,6 +337,11 @@ public final class InventoryUtils implements ClientAccess {
       double bestSpeed = -1.0;
       for (int slot = 0; slot < (includeInventory ? 36 : 9); slot++) {
          ItemStack stack = ClientAccess.mc().player.getInventory().getItem(slot);
+         // Empty stacks report a destroy speed of 1.0 (Items.AIR has no TOOL
+         // component), which beats the initial -1 and lets an empty slot win
+         // when nothing better is available; callers then select or swap in
+         // an empty slot instead of keeping the held item.
+         if (stack.isEmpty()) continue;
 //#if MC_1_21_11
          if (itemSaver != null && itemSaver.isToggled() && !ItemSaverModule.isSafeToUse(stack)) continue;
 //#else

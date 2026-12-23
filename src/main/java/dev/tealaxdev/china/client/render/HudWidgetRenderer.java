@@ -64,11 +64,16 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
    }
 
    public float getY() {
-      return Math.min(
-         this.relativeY
-            * ClientAccess.mc().getWindow().getGuiScaledHeight(),
-         ClientAccess.mc().getWindow().getGuiScaledHeight()
-            - this.getDimensions()[1]
+      // Clamp from below too: a widget taller than the screen would otherwise
+      // get a negative Y (and an off-screen mouse box) regardless of relativeY.
+      return Math.max(
+         0.0F,
+         Math.min(
+            this.relativeY
+               * ClientAccess.mc().getWindow().getGuiScaledHeight(),
+            ClientAccess.mc().getWindow().getGuiScaledHeight()
+               - this.getDimensions()[1]
+         )
       );
    }
 
@@ -77,11 +82,15 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
    }
 
    public float getX() {
-      return Math.min(
-         this.relativeX
-            * ClientAccess.mc().getWindow().getGuiScaledWidth(),
-         ClientAccess.mc().getWindow().getGuiScaledWidth()
-            - this.getDimensions()[0]
+      // Same lower clamp as getY(): an oversized widget must not go negative.
+      return Math.max(
+         0.0F,
+         Math.min(
+            this.relativeX
+               * ClientAccess.mc().getWindow().getGuiScaledWidth(),
+            ClientAccess.mc().getWindow().getGuiScaledWidth()
+               - this.getDimensions()[0]
+         )
       );
    }
 
@@ -281,6 +290,9 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
             1.0F
          );
       }
+      // The cached direction decides hover-label side and content alignment;
+      // it must not survive a move to the other half of the screen.
+      this.horizontalDirection = 0;
    }
 
    public void setVerticalAlignment(HudVerticalAlignment alignment) {
@@ -322,6 +334,7 @@ public abstract class HudWidgetRenderer implements ClientAccess, GuiElement {
             1.0F
          );
       }
+      this.verticalDirection = 0;
    }
 
    public FloatBounds getBounds() {

@@ -5,8 +5,8 @@ import com.google.gson.JsonElement;
 import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
 import java.util.Collection;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 
 public abstract class SetSetting<E> extends Setting<Set<E>> {
@@ -26,21 +26,33 @@ public abstract class SetSetting<E> extends Setting<Set<E>> {
 
    @SafeVarargs
    public SetSetting(String name, E... defaultEntries) {
-      super(name, new ObjectOpenHashSet<>());
+      // Concurrent set: packet/sound handlers iterate the live value on the
+      // Netty/sound threads while the ClickGUI edits it. A plain hash set threw
+      // ConcurrentModificationException even through the "snapshot" copies
+      // (their constructor iterates the source). Iteration is weakly
+      // consistent, so readers see a stable prefix instead of crashing.
+      super(name, ConcurrentHashMap.newKeySet());
       this.initializeEntries(defaultEntries);
    }
 
    @SafeVarargs
    public SetSetting(String name, Predicate<? super Set<E>> visibility, E... defaultEntries) {
-      super(name, new ObjectOpenHashSet<>(), visibility);
+      super(name, ConcurrentHashMap.newKeySet(), visibility);
       this.initializeEntries(defaultEntries);
    }
 
    private void initializeEntries(E... defaultEntries) {
-      ObjectOpenHashSet<E> initialValues = new ObjectOpenHashSet<>();
+      Set<E> initialValues = ConcurrentHashMap.newKeySet();
       this.setValue(initialValues);
-      this.getDefaultValue().addAll(List.of(defaultEntries));
-      this.getValue().addAll(List.of(defaultEntries));
+      for (E defaultEntry : defaultEntries) {
+         // A concurrent key set cannot store null; a legacy default array with
+         // a null slot must not abort module construction.
+         if (defaultEntry == null) {
+            continue;
+         }
+         this.getDefaultValue().add(defaultEntry);
+         this.getValue().add(defaultEntry);
+      }
    }
 
    @Override

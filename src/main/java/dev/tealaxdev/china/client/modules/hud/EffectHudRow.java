@@ -36,9 +36,9 @@ public class EffectHudRow extends HudTextRow implements ClientAccess {
             float tickRate = tickRateManager.tickrate();
             Component durationComponent = MobEffectUtil.formatDuration(effectInstance, durationScale, tickRate);
             String durationText = durationComponent.getString();
-            if (durationText.startsWith("0")) {
-               durationText = durationText.substring(1);
-            }
+            // Strip only a redundant zero from a multi-digit minutes field:
+            // unconditional removal turned "0:07" into ":07".
+            durationText = durationText.replaceFirst("^0(?=\\d+:)", "");
             String amplifierTextResult;
             if (effectInstance.getAmplifier() == 0) {
                amplifierTextResult = "";

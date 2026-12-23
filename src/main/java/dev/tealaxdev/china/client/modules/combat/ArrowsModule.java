@@ -73,6 +73,17 @@ public class ArrowsModule extends Module {
 
    @Override
    public void onEnable() {
+      // The latch is static while the release task that clears it is dropped on
+      // disconnect: only keep it when the shot is really still in flight, or
+      // Arrows would disable itself on every later enable after one bad session.
+      LocalPlayer player = ClientAccess.mc().player;
+      boolean shotInFlight = autoShotInProgress.get()
+         && player != null
+         && player.isUsingItem()
+         && player.getUseItem().getItem() instanceof ProjectileWeaponItem;
+      if (!shotInFlight) {
+         autoShotInProgress.set(false);
+      }
       if (autoShotInProgress.get()) {
          this.disable();
       }
@@ -449,7 +460,11 @@ public class ArrowsModule extends Module {
          if (!(stack.getItem() instanceof ArrowItem)) {
             continue;
          }
-         if (slot != this.selectedArrowSlot) {
+         // Only swap when another arrow sits before the selected one in the
+         // inventory scan order: the bow fires the first arrow it finds, so
+         // swapping a later arrow in front of the selected one would make it
+         // fire the wrong arrow.
+         if (slot < this.selectedArrowSlot) {
             int firstArrowSlot = slot;
             timerSnapshot = this.arrowSwapTimer;
 

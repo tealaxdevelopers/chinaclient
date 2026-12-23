@@ -3,6 +3,7 @@ package dev.tealaxdev.china.client.modules.misc;
 
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.events.PacketEvent;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.utils.movement.MovementPhysics;
 import dev.tealaxdev.china.client.managers.RotationManager;
@@ -91,6 +92,16 @@ public class NoRotateModule extends Module {
 
    @Override
    public void onDisable() {
+      this.spoofPending = false;
+      this.spoofYaw = 0.0F;
+      this.spoofPitch = 0.0F;
+   }
+
+   @EventHandler
+   private void onDisconnect(MinecraftDisconnectEvent event) {
+      // Spoof values are captured against one connection; onDisable does not run
+      // on disconnect, so without this a pending spoof is written into the next
+      // session's first rotation packet.
       this.spoofPending = false;
       this.spoofYaw = 0.0F;
       this.spoofPitch = 0.0F;

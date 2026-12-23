@@ -19,6 +19,12 @@ public class VertexGeometry implements ClientAccess {
       VertexConsumer vertices, Matrix4f poseMatrix, AABB bounds, int color
    ) {
       if (ARGB.alpha(color) != 0) {
+         // The dispatcher camera is null outside world rendering (menus,
+         // teardown) and bounds can be absent for a fading box; neither is
+         // worth an NPE in a shared geometry helper.
+         if (bounds == null || ClientAccess.mc().getEntityRenderDispatcher().camera == null) {
+            return;
+         }
          Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher()
             .camera
             .position();
@@ -60,6 +66,9 @@ public class VertexGeometry implements ClientAccess {
    public static void appendBoxOutline(
       VertexConsumer vertices, Pose pose, AABB bounds, float width, int color
    ) {
+      if (bounds == null || ClientAccess.mc().getEntityRenderDispatcher().camera == null) {
+         return;
+      }
       Vec3 cameraPosition = ClientAccess.mc().getEntityRenderDispatcher().camera.position();
       float minX = (float)(bounds.minX - cameraPosition.x());
       float minY = (float)(bounds.minY - cameraPosition.y());

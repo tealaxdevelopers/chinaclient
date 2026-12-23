@@ -210,7 +210,12 @@ public final class MarkerTracerRenderer extends TracerRenderer {
             }
          }
 
-         if (!RenderUtils.isVulkan()) {
+         // 2881 = GL_LINE_SMOOTH. Restore the previous state instead of
+         // disabling it unconditionally: another renderer may have enabled
+         // smoothing for its own line pass earlier in the frame.
+         boolean glBackend = !RenderUtils.isVulkan();
+         boolean lineSmoothWasEnabled = glBackend && GL11C.glIsEnabled(2881);
+         if (glBackend) {
             GL11C.glEnable(2881);
          }
          try {
@@ -222,7 +227,7 @@ public final class MarkerTracerRenderer extends TracerRenderer {
             MeshDrawContext.getBuffer().draw();
 //#endif
          } finally {
-            if (!RenderUtils.isVulkan()) {
+            if (glBackend && !lineSmoothWasEnabled) {
                GL11C.glDisable(2881);
             }
          }

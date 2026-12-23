@@ -42,6 +42,9 @@ public class AutoFishModule extends Module {
    @Override
    public void onEnable() {
       this.castTimer.reset();
+      // A bite detected in a previous session must not fire a rod use on the
+      // first tick after re-enabling.
+      this.nearbySplashDetected = false;
    }
 
    private void castIfNoHook(InteractionHand hand) {

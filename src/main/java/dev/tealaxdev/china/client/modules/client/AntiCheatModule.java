@@ -266,6 +266,10 @@ public class AntiCheatModule extends PermanentModule {
                Consumer<ItemStack> action = this::reverseBundleContents;
 //#if MC_1_21_11
                items.forEach(action);
+               // The 26.x branch below rebuilds the component in reversed order;
+               // 1.21.11 exposes the mutable backing list, so reverse it in place
+               // to keep the visible behavior identical on every target.
+               java.util.Collections.reverse(items);
 //#else
                copiedItems.forEach(action);
                List<ItemStack> reversedItems = copiedItems.reversed();

@@ -311,8 +311,12 @@ public class AutoPotModule extends Module {
 
          swingManager.swingPacket(swingHand, swingKind);
 
-         ItemStack stackSnapshot = selectedItem.getStack();
+         // swapTo() may have moved the potion into the selected hotbar slot
+         // and the previously held item into the inventory slot, so the
+         // SwapSlot snapshot is stale here: read the hand that now holds the
+         // potion instead.
          InteractionHand localHand = selectedItem.hand();
+         ItemStack stackSnapshot = ClientAccess.mc().player.getItemInHand(localHand);
          this.applyLocalItemUse(stackSnapshot, localHand);
       } finally {
          // The potion slot must not stay selected when a packet send or the

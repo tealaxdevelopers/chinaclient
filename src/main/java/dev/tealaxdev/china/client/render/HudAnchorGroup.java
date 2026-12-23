@@ -102,25 +102,29 @@ public class HudAnchorGroup implements ClientAccess, GuiElement {
                1.0F,
                enabledProgress
             );
-            widget.render(poseStack, mouseX, mouseY);
-            this.prepareWidgetRender(enabledProgress);
-            if (!HudWidgetRenderer.renderingHud) {
-//#if MC_1_21_11
-               RenderUtils.getEntityBuffers()
-                  .endBatch(ClientRenderTypes.guiTriangles());
-//#else
-               GuiDeferredDraws.submitTask(
-                  () -> RenderUtils.getEntityBuffers().endBatch(ClientRenderTypes.guiTriangles())
+            try {
+               widget.render(poseStack, mouseX, mouseY);
+               this.prepareWidgetRender(enabledProgress);
+            } finally {
+               // A throwing widget must not leave the shared render color
+               // tinted or the GUI batch unended for the rest of the frame.
+               RenderUtils.setRenderColor(
+                  1.0F,
+                  1.0F,
+                  1.0F,
+                  1.0F
                );
+               if (!HudWidgetRenderer.renderingHud) {
+//#if MC_1_21_11
+                  RenderUtils.getEntityBuffers()
+                     .endBatch(ClientRenderTypes.guiTriangles());
+//#else
+                  GuiDeferredDraws.submitTask(
+                     () -> RenderUtils.getEntityBuffers().endBatch(ClientRenderTypes.guiTriangles())
+                  );
 //#endif
+               }
             }
-
-            RenderUtils.setRenderColor(
-               1.0F,
-               1.0F,
-               1.0F,
-               1.0F
-            );
          }
 
          if (widgetIndex < this.widgets.size() - 1

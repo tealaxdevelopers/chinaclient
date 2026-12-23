@@ -65,21 +65,27 @@ public class FlightModule extends Module {
    }
 
    private void restoreAbilities() {
-      if (this.savedAbilities != null) {
-         // The snapshot belongs to the player instance it was taken from. After
-         // a world switch (reconnect while toggled) applying it would overwrite
-         // the new player's abilities with the old world's values, so a stale
-         // snapshot is dropped instead.
-         if (this.savedAbilitiesOwner == ClientAccess.mc().player) {
-            //#if MC_1_21_5
-            ClientAccess.mc().player.getAbilities().loadSaveData(this.savedAbilities);
-            //#else
-            ClientAccess.mc().player.getAbilities().apply(this.savedAbilities);
-            //#endif
+      LocalPlayer player = ClientAccess.mc().player;
+      if (this.savedAbilities != null && this.savedAbilitiesOwner == player) {
+         //#if MC_1_21_5
+         player.getAbilities().loadSaveData(this.savedAbilities);
+         //#else
+         player.getAbilities().apply(this.savedAbilities);
+         //#endif
+      } else if (player != null) {
+         // No snapshot, or one taken from a player instance of an earlier
+         // connection: applying it would overwrite the new player's abilities
+         // with the old world's values. VANILLA flight still forced flying and
+         // its speed on the current player every tick, so undo those with
+         // defaults instead of leaving the player hovering.
+         Abilities abilities = player.getAbilities();
+         if (!player.isCreative() && !player.isSpectator()) {
+            abilities.flying = false;
          }
-         this.savedAbilities = null;
-         this.savedAbilitiesOwner = null;
+         abilities.setFlyingSpeed(0.05F);
       }
+      this.savedAbilities = null;
+      this.savedAbilitiesOwner = null;
    }
 
    @Override

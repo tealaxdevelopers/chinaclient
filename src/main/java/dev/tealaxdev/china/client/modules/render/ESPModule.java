@@ -1114,62 +1114,68 @@ public class ESPModule extends Module {
       VertexFormat lineFormat = DefaultVertexFormat.POSITION_COLOR_NORMAL_LINE_WIDTH;
       Mode lineMode = Mode.LINES;
       BufferBuilder lineBuffer = tesselator.begin(lineMode, lineFormat);
-      LevelLightEngine levelLightEngine = ClientAccess.mc().level.getLightEngine();
-      LightLayer blockLightLayer = LightLayer.BLOCK;
-      LayerLightEventListener blockLight = levelLightEngine.getLayerListener(blockLightLayer);
-      Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
-      Iterator positions = WorldUtils.collectSphereBlocks(eyePosition, 12.0F, true).iterator();
-      while (positions.hasNext()) {
-         BlockPos position = (BlockPos)positions.next();
-         BlockState state = ClientAccess.mc().level.getBlockState(position);
-         BlockPos aboveBlock = position.above();
-         if (WorldUtils.isAir(aboveBlock)) {
-            if (blockLight.getLightValue(position.above()) <= maximumSpawnLight) {
-               Holder<Biome> biome = ClientAccess.mc().level.getBiome(position);
-               ResourceKey<Biome> mushroomFields = Biomes.MUSHROOM_FIELDS;
-               boolean mushroomBiome = biome.is(mushroomFields);
-               ClientLevel spawnLevel = ClientAccess.mc().level;
-               EntityType<?> spawnType = EntityType.ZOMBIE;
-               if (state.isValidSpawn(spawnLevel, position, spawnType)
-                  && !mushroomBiome) {
-                  Vec3 distanceCameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
-                  Vec3 blockCenter = position.getCenter();
-                  double cameraDistance = distanceCameraPosition.distanceTo(blockCenter);
-                  double distancePastFadeStart = cameraDistance - 8.0D;
-                  double normalizedFadeDistance = distancePastFadeStart / 2.0D;
+      try {
+         LevelLightEngine levelLightEngine = ClientAccess.mc().level.getLightEngine();
+         LightLayer blockLightLayer = LightLayer.BLOCK;
+         LayerLightEventListener blockLight = levelLightEngine.getLayerListener(blockLightLayer);
+         Vec3 eyePosition = ClientAccess.mc().player.getEyePosition();
+         Iterator positions = WorldUtils.collectSphereBlocks(eyePosition, 12.0F, true).iterator();
+         while (positions.hasNext()) {
+            BlockPos position = (BlockPos)positions.next();
+            BlockState state = ClientAccess.mc().level.getBlockState(position);
+            BlockPos aboveBlock = position.above();
+            if (WorldUtils.isAir(aboveBlock)) {
+               if (blockLight.getLightValue(position.above()) <= maximumSpawnLight) {
+                  Holder<Biome> biome = ClientAccess.mc().level.getBiome(position);
+                  ResourceKey<Biome> mushroomFields = Biomes.MUSHROOM_FIELDS;
+                  boolean mushroomBiome = biome.is(mushroomFields);
+                  ClientLevel spawnLevel = ClientAccess.mc().level;
+                  EntityType<?> spawnType = EntityType.ZOMBIE;
+                  if (state.isValidSpawn(spawnLevel, position, spawnType)
+                     && !mushroomBiome) {
+                     Vec3 distanceCameraPosition = (ClientAccess.mc().gameRenderer.getMainCamera()).position();
+                     Vec3 blockCenter = position.getCenter();
+                     double cameraDistance = distanceCameraPosition.distanceTo(blockCenter);
+                     double distancePastFadeStart = cameraDistance - 8.0D;
+                     double normalizedFadeDistance = distancePastFadeStart / 2.0D;
 
-                  float distanceAlpha = 1.0F - (float)Mth.clamp(normalizedFadeDistance, 0.0, 1.0D);
-                  int markerRgba = Color.red.hashCode();
-                  if (cameraDistance >= 8.0D) {
-                     markerRgba = ColorUtils.toArgb(
-                        Color.red, distanceAlpha
-                     );
-                  }
-                  poses.pushPose();
-                  try {
-                     double relativeX = position.getX() - cameraPosition.x;
-                     double relativeY = position.getY() - cameraPosition.y;
-                     relativeY += 1.02D;
-                     double translateZ = position.getZ() - cameraPosition.z;
-                     poses.translate(relativeX, relativeY, translateZ);
-                     Pose markerPose = poses.last();
-                     VertexGeometry.appendLine(lineBuffer, markerPose, 0.25F, 0.0F, 0.25F, 0.75F, 0.0F, 0.75F, 1.0F, markerRgba);
-                     VertexGeometry.appendLine(lineBuffer, markerPose, 0.75F, 0.0F, 0.25F, 0.25F, 0.0F, 0.75F, 1.0F, markerRgba);
-                  } finally {
-                     poses.popPose();
+                     float distanceAlpha = 1.0F - (float)Mth.clamp(normalizedFadeDistance, 0.0, 1.0D);
+                     int markerRgba = Color.red.hashCode();
+                     if (cameraDistance >= 8.0D) {
+                        markerRgba = ColorUtils.toArgb(
+                           Color.red, distanceAlpha
+                        );
+                     }
+                     poses.pushPose();
+                     try {
+                        double relativeX = position.getX() - cameraPosition.x;
+                        double relativeY = position.getY() - cameraPosition.y;
+                        relativeY += 1.02D;
+                        double translateZ = position.getZ() - cameraPosition.z;
+                        poses.translate(relativeX, relativeY, translateZ);
+                        Pose markerPose = poses.last();
+                        VertexGeometry.appendLine(lineBuffer, markerPose, 0.25F, 0.0F, 0.25F, 0.75F, 0.0F, 0.75F, 1.0F, markerRgba);
+                        VertexGeometry.appendLine(lineBuffer, markerPose, 0.75F, 0.0F, 0.25F, 0.25F, 0.0F, 0.75F, 1.0F, markerRgba);
+                     } finally {
+                        poses.popPose();
+                     }
                   }
                }
             }
          }
-      }
-      MeshData lineMesh = lineBuffer.build();
-      if (lineMesh != null) {
-         RenderType meshRenderType = ClientRenderTypes.worldLinesDepth();
-         //#if MC_26_2
-         dev.tealaxdev.china.client.render.MeshDrawContext.draw(meshRenderType, lineMesh);
-         //#else
-         meshRenderType.draw(lineMesh);
-         //#endif
+      } finally {
+         // An exception in the scan must not leave vanilla's shared Tesselator
+         // builder begun: its reserved bytes would be folded into the next
+         // mesh. A partial lines buffer still builds (each line is complete).
+         MeshData lineMesh = lineBuffer.build();
+         if (lineMesh != null) {
+            RenderType meshRenderType = ClientRenderTypes.worldLinesDepth();
+            //#if MC_26_2
+            dev.tealaxdev.china.client.render.MeshDrawContext.draw(meshRenderType, lineMesh);
+            //#else
+            meshRenderType.draw(lineMesh);
+            //#endif
+         }
       }
    }
 

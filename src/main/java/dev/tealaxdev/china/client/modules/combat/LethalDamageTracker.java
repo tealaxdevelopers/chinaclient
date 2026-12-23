@@ -37,6 +37,9 @@ public final class LethalDamageTracker implements ClientAccess {
    }
 
    public boolean isCrystalLethal(Vec3 crystalPosition) {
+      if (crystalPosition == null || this.isWorldUnavailable()) {
+         return false;
+      }
       double squaredDistance = crystalPosition.distanceToSqr(ClientAccess.mc().player.position());
       if (squaredDistance > 144.0D) {
          return false;
@@ -72,6 +75,9 @@ public final class LethalDamageTracker implements ClientAccess {
    }
 
    public boolean hasLethalCrystal() {
+      if (this.isWorldUnavailable()) {
+         return false;
+      }
       synchronized (ClientAccess.mc().level.entitiesForRendering()) {
          Iterator<Entity> entityIterator = ClientAccess.mc().level.entitiesForRendering().iterator();
 

@@ -34,6 +34,11 @@ public record TracerEndpoints(
 
    static TracerEndpoints sleeping(Player player) {
       Direction bedDirection = player.getBedOrientation();
+      if (bedDirection == null) {
+         // The bed can be gone while the sleep pose persists (destroyed or
+         // replaced bed, server teleport); there is no bed axis to trace.
+         return standing(player, player.getPosition(RenderUtils.getPartialTick()));
+      }
       BlockPos blockPosition = player.blockPosition();
       Vec3 headPosition = ((blockPosition.getCenter()).relative(bedDirection, 0.2D)).add(0.0, 0.1D, 0.0);
       Direction oppositeDirection = bedDirection.getOpposite();

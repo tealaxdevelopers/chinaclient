@@ -97,8 +97,10 @@ public class TradeEditorPanel extends Panel implements ClientAccess {
       int maxPrice = this.maxPriceSetting.getValue();
       this.getFirstEnchantedStack().ifPresent(enchantedStack -> {
          Map<ResourceKey<Enchantment>, Integer> levels = EnchantmentUtils.getLevels(enchantedStack);
+         // Full id, not the path: EnchantmentUtils.getKey parses it back and a
+         // path-only name reloads as minecraft:<path>.
          levels.forEach((enchantmentKey, level) -> enchantments.add(
-            new TradeEnchantmentEntry(enchantmentKey.identifier().getPath(), level)
+            new TradeEnchantmentEntry(enchantmentKey.identifier().toString(), level)
          ));
       });
       TradeDefinition trade = new TradeDefinition(

@@ -846,6 +846,11 @@ public class FeetPlaceModule extends PlacementModule {
    }
 
    void skidPlace(List<BlockPos> positions) {
+      // Packet-driven skid placements (pre-explosion, pre-tick, mine protect)
+      // run outside the rotation tick, where the batch limit is 1. Without a
+      // reset the counter from the last cycle is already at or above that
+      // limit, so every single placement was silently skipped.
+      this.resetPlacementCycleCounter();
       this.placePositions(positions);
    }
 

@@ -67,11 +67,12 @@ public class SpammerModule extends Module {
          }
 
          this.nextMessageIndex = 0;
-         this.messages.clear();
-         List<String> destinationMessages = this.messages;
          File readFile = filePath.toFile();
          Charset charset = StandardCharsets.UTF_8;
+         // Read first: a failing read (file locked/removed) must not leave the
+         // already-cleared list empty and silence the spammer until reload.
          List<String> loadedLines = FileUtils.readLines(readFile, charset);
+         this.messages.clear();
          for (int index = 0; index < loadedLines.size(); index++) {
             String line = loadedLines.get(index);
             // UTF-8 BOM ilk satıra yapışır ve mesajın başında görünmez
@@ -84,7 +85,7 @@ public class SpammerModule extends Module {
             if (line.isBlank()) {
                continue;
             }
-            destinationMessages.add(line);
+            this.messages.add(line);
          }
       } catch (Exception exception) {
          if (!this.isWorldUnavailable()) {

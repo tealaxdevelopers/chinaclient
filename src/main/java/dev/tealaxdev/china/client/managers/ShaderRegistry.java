@@ -98,7 +98,10 @@ public final class ShaderRegistry implements ClientAccess {
       ShaderPass pass = this.getPass(id);
       if (pass != null) {
          pass.render(draw);
-      } else if (draw != null) {
+      } else if (draw != null && !RenderUtils.isVulkan()) {
+         // VulkanMod: no shader passes are registered. Running the draw
+         // unflushed piled vertices into ColorOutlineBufferSource every frame
+         // until BufferBuilder overflowed (>16777215) and crashed the client.
          draw.run();
       }
    }

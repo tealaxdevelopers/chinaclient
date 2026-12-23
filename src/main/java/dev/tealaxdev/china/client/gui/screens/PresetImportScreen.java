@@ -126,13 +126,23 @@ public final class PresetImportScreen extends ClientScreen {
 
    private void importPreset(Path sourcePath, PresetCategory targetCategory) {
       String fileName = sourcePath.toFile().getName();
+      Path destination = targetCategory.getDirectory().resolve(fileName);
 
       try {
-         Files.copy(
-            sourcePath,
-            targetCategory.getDirectory().resolve(fileName),
-            StandardCopyOption.REPLACE_EXISTING
-         );
+         // Importing a preset that already lives in this category copied the
+         // file onto itself, which truncates it on POSIX file systems.
+         if (!sourcePath.toAbsolutePath()
+               .normalize()
+               .equals(
+                  destination.toAbsolutePath()
+                     .normalize()
+               )) {
+            Files.copy(
+               sourcePath,
+               destination,
+               StandardCopyOption.REPLACE_EXISTING
+            );
+         }
       } catch (IOException copyFailure) {
          ClientAccess.logger.warn("Could not import preset {}", fileName, copyFailure);
       }

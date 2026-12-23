@@ -60,10 +60,18 @@ public class SkyboxShaderPass extends BaseShaderPass implements ReloadableShader
    public void updateUniforms() {
       Minecraft client = Minecraft.getInstance();
       RenderTarget target = client.getMainRenderTarget();
+      // A missing or zero-sized target (minimized window, teardown) would turn
+      // the aspect ratio into Infinity and push NaN into the sky geometry.
+      if (target == null) {
+         return;
+      }
       int screenWidth = target.width;
-      int screenHeight = target.height;
+      int screenHeight = Math.max(target.height, 1);
       float aspectRatio = (float)screenWidth / screenHeight;
       Camera camera = client.gameRenderer.getMainCamera();
+      if (camera == null) {
+         return;
+      }
       float parallax = SKYBOX_MODULE.getParallax();
       float mouseX = camera.yRot() / 180.0F * aspectRatio * parallax;
       float mouseY = -camera.xRot() / 90.0F * parallax;
@@ -112,7 +120,13 @@ public class SkyboxShaderPass extends BaseShaderPass implements ReloadableShader
 
    @Override
    public void render(Runnable draw) {
-      if (this.program != null && this.program.programId() < 0) {
+      // Both the custom shader and the bundled template can fail to compile;
+      // drawing without a program renders the quad with whatever program is
+      // currently bound (BaseShaderPass already refuses in this case).
+      if (this.program == null) {
+         return;
+      }
+      if (this.program.programId() < 0) {
          VulkanShaderProgram vulkan = VulkanShaderProgram.byId(this.program.programId());
          if (vulkan != null) {
             this.updateUniforms();

@@ -138,10 +138,13 @@ public class PusherModule extends Module {
             try {
                BlockPos placePositionSnapshot = placement.position();
                Direction placeDirectionSnapshot = placement.direction();
-               InteractionHand placeHand = InteractionHand.MAIN_HAND;
+               // The redstone may have been found in the offhand: swapTo() only
+               // selects hotbar slots, so the placement must use the hand the
+               // slot actually reports instead of assuming the main hand.
+               InteractionHand placeHand = powerSlot.hand();
 
                powerPlaced = BlockInteractionUtils.placeBlockIgnoringCrystals(placePositionSnapshot, placeDirectionSnapshot, this.airPlaceSetting.getValue(), placeHand);
-               InteractionHand swingHand = InteractionHand.MAIN_HAND;
+               InteractionHand swingHand = placeHand;
                PacketSender.sendSwing(swingHand);
             } finally {
                InventoryUtils.swapBack(originalSlot, powerSlot);
@@ -210,10 +213,12 @@ public class PusherModule extends Module {
                try {
                   BlockPos placePositionSnapshot = placement.position();
                   Direction placeDirectionSnapshot = placement.direction();
-                  InteractionHand placeHand = InteractionHand.MAIN_HAND;
+                  // Same as the power placement: the piston can come from the
+                  // offhand, where swapTo() has nothing to select.
+                  InteractionHand placeHand = pistonSlot.hand();
 
                   BlockInteractionUtils.placeBlockIgnoringCrystals(placePositionSnapshot, placeDirectionSnapshot, this.airPlaceSetting.getValue(), placeHand);
-                  InteractionHand swingHand = InteractionHand.MAIN_HAND;
+                  InteractionHand swingHand = placeHand;
                   PacketSender.sendSwing(swingHand);
                } finally {
                   InventoryUtils.swapBack(originalSlot, pistonSlot);

@@ -240,6 +240,9 @@ public class TetrisGameComponent extends GridGameComponent {
 
    private void resetGame() {
       this.gameOver = false;
+      // A restart right after a line clear must not keep the wait flag: the
+      // next tick would spawn another piece and discard the fresh one.
+      this.waitingAfterLineClear = false;
       this.currentPiece = new TetrisPiece();
       this.board = new TetrisShape[this.gridColumns
          * this.gridRows];

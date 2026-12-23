@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.client.settings.options;
 
+import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.managers.MacroRegistry;
 import dev.tealaxdev.china.client.config.JsonUtils;
@@ -135,6 +136,13 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                keybind = module.getKeybind();
 
                moduleJson.addProperty("mouse", keybind.mouse());
+               // The second keybind (key2/state2/mouse2) is saved too: without it
+               // a Binds preset silently dropped half of the module's binds.
+               keybind = module.getSecondaryKeybind();
+               moduleJson.addProperty("key2", keybind.code());
+               String secondaryModeValue = keybind.mode().name().toLowerCase(java.util.Locale.ROOT);
+               moduleJson.addProperty("state2", secondaryModeValue);
+               moduleJson.addProperty("mouse2", keybind.mouse());
                String moduleName = module.getConfigName();
                preset.add(moduleName, moduleJson);
             }
@@ -148,21 +156,32 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
 
       @Override
       public void fromJson(JsonElement json) {
+         if (json == null || !json.isJsonObject()) {
+            return;
+         }
+         JsonObject preset = json.getAsJsonObject();
          ModuleRegistry moduleRegistry = ClientContext.moduleRegistry;
          Iterator<?> modules = ((List<?>)moduleRegistry.getRegistry()).iterator();
 
          while (modules.hasNext()) {
             Module module = (Module)modules.next();
             if (this.isHudModule(module)) {
+               String moduleName = module.getConfigName();
+               JsonElement moduleElement = preset.get(moduleName);
+               // A widget added after the preset was saved has no entry: that is
+               // a normal miss, not a failed load to hide behind an exception.
+               if (moduleElement == null || !moduleElement.isJsonObject()) {
+                  continue;
+               }
                try {
-                  JsonObject preset = json.getAsJsonObject();
-                  String moduleName = module.getConfigName();
-                  JsonElement moduleElement = preset.get(moduleName);
                   JsonObject moduleJson = moduleElement.getAsJsonObject();
-                  String[] bindingKeys = {"key", "state", "mouse"};
+                  // Strip the secondary bind fields too: the second-keybind
+                  // feature added key2/state2/mouse2 next to key/state/mouse.
+                  String[] bindingKeys = {"key", "state", "mouse", "key2", "state2", "mouse2"};
                   JsonUtils.removeProperties(moduleJson, bindingKeys);
                   module.fromJson(moduleJson);
-               } catch (Exception ignored) {
+               } catch (Exception loadFailure) {
+                  ClientAccess.logger.warn("Failed to load HUD preset entry for {}", moduleName, loadFailure);
                }
             }
          }
@@ -184,7 +203,7 @@ public enum PresetCategory implements JsonConfigurable, NamedEntry {
                JsonElement moduleElement = module.toPresetJson();
 //#endif
                JsonObject moduleJson = moduleElement.getAsJsonObject();
-               String[] bindingKeys = {"key", "state", "mouse"};
+               String[] bindingKeys = {"key", "state", "mouse", "key2", "state2", "mouse2"};
                JsonUtils.removeProperties(moduleJson, bindingKeys);
                String moduleName = module.getConfigName();
                preset.add(moduleName, moduleJson);

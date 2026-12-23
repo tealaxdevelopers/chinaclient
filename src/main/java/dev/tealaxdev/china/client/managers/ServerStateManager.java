@@ -341,20 +341,11 @@ public final class ServerStateManager implements ClientAccess {
          }
 
          LocalPlayer sprintPlayer = ClientAccess.mc().player;
-//#if MC_1_21_11
-         if (sprintPlayer == null) {
-            return;
-//#else
          if (sprintPlayer != null) {
             // isSprinting() belongs to the client thread; mirror from the
             // per-tick snapshot instead of reading player state on Netty.
             this.serverSprinting = this.clientSprinting;
-//#endif
          }
-//#if MC_1_21_11
-         this.serverSprinting = sprintPlayer.isSprinting();
-//#else
-//#endif
       }
 
       if (receivedPacket instanceof ClientboundSetTimePacket) {

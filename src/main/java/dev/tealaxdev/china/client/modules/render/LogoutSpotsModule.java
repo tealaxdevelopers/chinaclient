@@ -342,6 +342,9 @@ public class LogoutSpotsModule extends Module {
 
    @EventHandler
    private void onRenderWorld(WorldRenderEvent.Main event) {
+      if (this.isWorldUnavailable()) {
+         return;
+      }
       GuiDrawUtils.flush();
       LineMeshRenderer.begin(event, this.tracerWidthSetting.getValue());
       synchronized (this.spotsByName) {

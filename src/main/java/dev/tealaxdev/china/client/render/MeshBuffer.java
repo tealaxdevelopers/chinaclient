@@ -135,24 +135,29 @@ public class MeshBuffer implements VertexConsumer {
 
    public void draw(RenderType renderType) {
       if (this.builder != null) {
+         // Only a failed build may reclaim the reserved bytes: a draw failure
+         // happens after the mesh owns that region, so it must not touch the
+         // shared ByteBufferBuilder's write pointer again.
+         MeshData mesh;
          try {
-            MeshData mesh = this.builder.build();
-            this.builder = null;
-            if (mesh != null) {
-               //#if MC_26_2
-               MeshDrawContext.draw(renderType, mesh);
-               //#else
-               renderType.draw(mesh);
-               //#endif
-            }
+            mesh = this.builder.build();
          } catch (IllegalStateException failure) {
-            this.builder = null;
             // Hand the reserved bytes back so the next mesh does not inherit them.
             ByteBufferBuilder.Result leftover = this.byteBuffer.build();
             if (leftover != null) {
                leftover.close();
             }
             ClientAccess.logger.warn("MeshBuffer: dropping geometry that could not be built", failure);
+            return;
+         } finally {
+            this.builder = null;
+         }
+         if (mesh != null) {
+            //#if MC_26_2
+            MeshDrawContext.draw(renderType, mesh);
+            //#else
+            renderType.draw(mesh);
+            //#endif
          }
       }
    }

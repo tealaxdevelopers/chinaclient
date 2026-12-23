@@ -132,6 +132,15 @@ public final class PistonCrystalModule extends Module {
          }
          return;
       }
+      if (this.plan != null
+         && (!nextPlan.crystalPosition().equals(this.plan.crystalPosition())
+         || !nextPlan.pistonPosition().equals(this.plan.pistonPosition())
+         || !nextPlan.powerPosition().equals(this.plan.powerPosition()))) {
+         // The plan moved (target or world changed): the stage flags belong to
+         // the old plan, and keeping them would skip the piston/power placement
+         // for the new one and could place a crystal without a piston.
+         this.resetStages();
+      }
       this.plan = nextPlan;
       if (this.pistonPlaced && this.crystalPlaced && this.powerPlaced && this.cycleTimer.hasElapsed(this.delaySetting.getValue())) {
          this.resetStages();

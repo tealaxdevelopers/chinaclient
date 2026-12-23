@@ -87,43 +87,48 @@ public class CrosshairModule extends Module {
          return;
       }
       (event.getPoseStack()).pushPose();
-      PoseStack scalePose = event.getPoseStack();
-      float scaleX = 1.0F / guiScale;
-      float scaleY = 1.0F / guiScale;
-      float scaleZ = 1.0F / guiScale;
-      scalePose.scale(scaleX, scaleY, scaleZ);
-      Setting<Integer> shadowCheck = this.shadowSetting;
-      if (!shadowCheck.isAtMinimum()) {
-         PoseStack shadowPose = event.getPoseStack();
-         shadowPose.pushPose();
-         float shadowX = (this.shadowSetting.getValue()).intValue();
-         float shadowY = (this.shadowSetting.getValue()).intValue();
-         shadowPose.translate(shadowX, shadowY, 0.0F);
-         PoseStack shadowDrawPose = event.getPoseStack();
-         float shadowLength = (this.lengthSetting.getValue()).intValue();
-         Setting<Integer> shadowWidthSetting = this.widthSetting;
-         Integer shadowWidthValue = shadowWidthSetting.getValue();
-         float shadowWidth = shadowWidthValue.intValue();
-         float shadowHalfWidth = shadowWidth / 2.0F;
-         Setting<Color> shadowColorSetting = this.colorSetting;
-         Color shadowBaseColor = shadowColorSetting.getValue();
-         Color shadowColor = ColorUtils.darken(shadowBaseColor, 0.25F);
-         this.drawCrosshair(shadowDrawPose, shadowLength, shadowHalfWidth, gap, shadowColor);
-         shadowPose.popPose();
+      try {
+         PoseStack scalePose = event.getPoseStack();
+         float scaleX = 1.0F / guiScale;
+         float scaleY = 1.0F / guiScale;
+         float scaleZ = 1.0F / guiScale;
+         scalePose.scale(scaleX, scaleY, scaleZ);
+         Setting<Integer> shadowCheck = this.shadowSetting;
+         if (!shadowCheck.isAtMinimum()) {
+            PoseStack shadowPose = event.getPoseStack();
+            shadowPose.pushPose();
+            try {
+               float shadowX = (this.shadowSetting.getValue()).intValue();
+               float shadowY = (this.shadowSetting.getValue()).intValue();
+               shadowPose.translate(shadowX, shadowY, 0.0F);
+               PoseStack shadowDrawPose = event.getPoseStack();
+               float shadowLength = (this.lengthSetting.getValue()).intValue();
+               Setting<Integer> shadowWidthSetting = this.widthSetting;
+               Integer shadowWidthValue = shadowWidthSetting.getValue();
+               float shadowWidth = shadowWidthValue.intValue();
+               float shadowHalfWidth = shadowWidth / 2.0F;
+               Setting<Color> shadowColorSetting = this.colorSetting;
+               Color shadowBaseColor = shadowColorSetting.getValue();
+               Color shadowColor = ColorUtils.darken(shadowBaseColor, 0.25F);
+               this.drawCrosshair(shadowDrawPose, shadowLength, shadowHalfWidth, gap, shadowColor);
+            } finally {
+               shadowPose.popPose();
+            }
+         }
+         PoseStack crosshairPose = event.getPoseStack();
+         Setting<Integer> lengthSetting = this.lengthSetting;
+         Integer lengthValue = lengthSetting.getValue();
+         float length = lengthValue.intValue();
+         Setting<Integer> widthSetting = this.widthSetting;
+         Integer widthValue = widthSetting.getValue();
+         float width = widthValue.intValue();
+         float halfWidth = width / 2.0F;
+         Setting<Color> colorSetting = this.colorSetting;
+         Color color = colorSetting.getValue();
+         this.drawCrosshair(crosshairPose, length, halfWidth, gap, color);
+      } finally {
+         event.getPoseStack().popPose();
       }
-      PoseStack crosshairPose = event.getPoseStack();
-      Setting<Integer> lengthSetting = this.lengthSetting;
-      Integer lengthValue = lengthSetting.getValue();
-      float length = lengthValue.intValue();
-      Setting<Integer> widthSetting = this.widthSetting;
-      Integer widthValue = widthSetting.getValue();
-      float width = widthValue.intValue();
-      float halfWidth = width / 2.0F;
-      Setting<Color> colorSetting = this.colorSetting;
-      Color color = colorSetting.getValue();
-      this.drawCrosshair(crosshairPose, length, halfWidth, gap, color);
-      PoseStack popPose = event.getPoseStack();
-      popPose.popPose();
    }
 
    private void drawCrosshair(PoseStack pose, float length, float halfWidth, float gap, Color color) {

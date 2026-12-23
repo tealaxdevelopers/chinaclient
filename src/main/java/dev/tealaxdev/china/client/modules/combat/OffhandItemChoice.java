@@ -79,9 +79,14 @@ public enum OffhandItemChoice implements ClientAccess, NamedEntry {
       AbstractContainerMenu menu = player.containerMenu;
       if (menu != player.inventoryMenu) {
          NonNullList<Slot> containerSlots = menu.slots;
-         for (Slot slot : containerSlots) {
-            ItemStack slotStack = slot.getItem();
-            if (slotStack.is(itemToFind)) return slot.index;
+         // Slot#index is local to the slot's own container (player inventory
+         // slots keep 9-44 even while a chest menu is open), but every click
+         // API used by the caller takes the menu slot id. Returning slot.index
+         // clicked an unrelated container slot when the item was in the part of
+         // the menu that mirrors the player inventory.
+         for (int menuSlot = 0; menuSlot < containerSlots.size(); menuSlot++) {
+            ItemStack slotStack = menu.getSlot(menuSlot).getItem();
+            if (slotStack.is(itemToFind)) return menuSlot;
          }
          // Fall back to the player inventory, translated into the open menu:
          // inventory-menu indices (hotbar 36-44) would click unrelated slots.

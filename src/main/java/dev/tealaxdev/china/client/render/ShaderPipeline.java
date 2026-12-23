@@ -46,6 +46,11 @@ public class ShaderPipeline implements ClientAccess, ShaderPass {
    public void render(Runnable ignoredDraw) {
       if (!this.stages.isEmpty()) {
          RenderTarget currentTarget = this.sourceTarget;
+         // The main target can still be null when the pipeline is built during
+         // renderer construction; drawing would NPE on its textures.
+         if (currentTarget == null) {
+            return;
+         }
 
          for (ShaderStage stage : this.stages) {
             stage.apply(currentTarget);

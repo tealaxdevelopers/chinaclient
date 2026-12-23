@@ -6,7 +6,7 @@ Dolącz do naszej społeczności! https://discord.gg/rS8XsYKway
 
 Client działający po stronie minecrafta ze wsparciem dla następujących wersjii **Minecraft 26.1.2**, **Minecraft 1.21.11** and **Minecraft 1.21.8** — konfigurowalne moduły, renderowanie, widżety HUD i w pełni konfigurowalne GUI.
 
-![przykład China Client](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
+![przykład China Client](docs/client-ui.png)
 
 ## Wspierane wersje
 

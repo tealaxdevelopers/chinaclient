@@ -13,8 +13,10 @@ import dev.tealaxdev.china.client.utils.inventory.TradeEnchantmentEntry;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
+import net.minecraft.core.Holder;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.Enchantment;
 
 public class TradeItemsComponent extends AbstractComponent {
    private final ClampedInterpolatedFloat fromHoverAnimation = new ClampedInterpolatedFloat(
@@ -37,10 +39,17 @@ public class TradeItemsComponent extends AbstractComponent {
    public TradeItemsComponent(TradeEditorPanel editor, TradeDefinition trade) {
       super(editor);
       this.screen = editor.getScreen();
-      this.fromStack = trade.from()
-         .getDefaultInstance();
-      this.toStack = trade.to()
-         .getDefaultInstance();
+      // A trade whose item id no longer resolves loads with a null side
+      // (ItemRegistryJsonAdapter returns null for unknown ids); fall back to
+      // air so the editor still opens and the trade can be repaired.
+      this.fromStack = trade.from() == null
+         ? Items.AIR.getDefaultInstance()
+         : trade.from()
+            .getDefaultInstance();
+      this.toStack = trade.to() == null
+         ? Items.AIR.getDefaultInstance()
+         : trade.to()
+            .getDefaultInstance();
       this.applyConfiguredEnchantments(
          this.fromStack.is(Items.EMERALD)
             ? this.toStack
@@ -272,11 +281,15 @@ public class TradeItemsComponent extends AbstractComponent {
    private void applyConfiguredEnchantments(ItemStack stack, TradeDefinition trade) {
       for (Object entry : trade.enchants()) {
          TradeEnchantmentEntry enchantment = (TradeEnchantmentEntry)entry;
-         stack.enchant(
-            EnchantmentUtils.getHolder(
-               enchantment.getName()),
-            enchantment.getLevel()
-         );
+         Holder<Enchantment> enchantmentHolder = EnchantmentUtils.getHolder(enchantment.getName());
+         // Null outside a world or when the enchantment no longer exists
+         // (removed mod/data pack); enchanting with a null holder poisons the
+         // stack's enchantment map.
+         if (enchantmentHolder == null) {
+            continue;
+         }
+
+         stack.enchant(enchantmentHolder, enchantment.getLevel());
       }
    }
 

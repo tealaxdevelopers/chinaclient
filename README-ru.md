@@ -6,7 +6,7 @@
 
 Клиентский Fabric-мод для **Minecraft 26.1.2**, **Minecraft 1.21.11** и **Minecraft 1.21.8** — настраиваемые игровые модули, рендеринг, HUD-виджеты и полностью конфигурируемый Click GUI.
 
-![China Client preview](https://github.com/user-attachments/assets/fc46b90d-b2dc-462e-8c18-2e6140380eb3)
+![China Client preview](docs/client-ui.png)
 
 ## Поддерживаемые версии
 

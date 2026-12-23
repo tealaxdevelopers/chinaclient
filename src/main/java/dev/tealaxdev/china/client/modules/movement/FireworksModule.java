@@ -110,6 +110,10 @@ public final class FireworksModule extends Module {
       this.fastLaunchTicksRemaining = 0;
       this.fastLaunchWasActive = false;
       this.swapBackPending = false;
+      // The pending swap-back is dropped above, so its source slot must be
+      // forgotten too: a stale slot would swap an unrelated item with the
+      // chest slot on the next session's swap-back.
+      this.swappedElytraSlot = -1;
       this.ceilingFlightTicks = 0;
    }
 

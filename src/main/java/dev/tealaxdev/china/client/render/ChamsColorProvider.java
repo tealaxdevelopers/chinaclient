@@ -56,16 +56,19 @@ public interface ChamsColorProvider extends ClientAccess {
       if (friendsEnabled && entity instanceof Player socialPlayer) {
          Player friendPlayer = socialPlayer;
          SocialRegistry friendRegistry = ClientContext.socialRegistry;
-         if (friendRegistry.isFriendPlayer(friendPlayer)) {
-            Setting<Color> friendColorSetting = ColorsBinding.module.friendColorSetting;
+         // The registry lookup can still be null before module binding runs;
+         // rendering the chams without the friend/enemy tint is the safe path.
+         ColorsModule colorsModule = ColorsBinding.getModule();
+         if (colorsModule != null && friendRegistry.isFriendPlayer(friendPlayer)) {
+            Setting<Color> friendColorSetting = colorsModule.friendColorSetting;
             Color friendColor = friendColorSetting.getValue();
             this.applyColorOverride(colors, friendColor);
          }
 
          SocialRegistry enemyRegistrySnapshot = ClientContext.socialRegistry;
          Player enemyPlayer = socialPlayer;
-         if (enemyRegistrySnapshot.isEnemyPlayer(enemyPlayer)) {
-            Setting<Color> enemyColorSetting = ColorsBinding.module.enemyColorSetting;
+         if (colorsModule != null && enemyRegistrySnapshot.isEnemyPlayer(enemyPlayer)) {
+            Setting<Color> enemyColorSetting = colorsModule.enemyColorSetting;
             Color enemyColor = enemyColorSetting.getValue();
             this.applyColorOverride(colors, enemyColor);
          }
@@ -118,6 +121,15 @@ public interface ChamsColorProvider extends ClientAccess {
 
    final class ColorsBinding {
       private static ColorsModule module = (ColorsModule)ClientContext.getModule(ColorsModule.class);
+
+      private static ColorsModule getModule() {
+         ColorsModule resolved = module;
+         if (resolved == null) {
+            resolved = (ColorsModule)ClientContext.getModule(ColorsModule.class);
+            module = resolved;
+         }
+         return resolved;
+      }
 
       private ColorsBinding() {
       }

@@ -59,8 +59,13 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
 
    @Override
    public void init() {
-      this.updateHsbFromColor(this.setting.getValue());
-      this.lastObservedBaseColor = ((ColorSetting)this.setting).getBaseValue();
+      // Seed from the stored colour, not the derived display value: hsb is the
+      // picker's edit buffer and the render loop adopts base changes into it.
+      // Seeding from a synced/rainbow value made turning Sync off overwrite the
+      // user's saved colour with the theme colour on the next frame.
+      Color baseColor = ((ColorSetting)this.setting).getBaseValue();
+      this.updateHsbFromColor(baseColor != null ? baseColor : this.setting.getValue());
+      this.lastObservedBaseColor = baseColor;
       this.controls.forEach(GuiElement::init);
    }
 
@@ -466,6 +471,14 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
          super(editor.panel, editor, new BooleanSetting("", ((ColorSetting)editor.setting).isRainbow()));
          this.setting.setChangeCallback(() -> ((ColorSetting)editor.setting).setRainbow(this.setting.getValue()));
          this.addFlags(ComponentFlag.PADDING_SHIFT);
+      }
+
+      @Override
+      public void init() {
+         // Resync like SyncControl: a config, preset or /defaults can change
+         // the flag while this toggle already exists.
+         ColorSettingComponent editor = (ColorSettingComponent)this.parentCloseState;
+         this.setting.setValue(((ColorSetting)editor.getSetting()).isRainbow());
       }
 
       @Override

@@ -94,7 +94,7 @@ public class MapModule extends HudWidgetModule {
       // renderChunk() places chunks relative to the camera; filtering around
       // the player instead dropped every marker in freecam.
       Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
-      if (camera == null) {
+      if (camera == null || camera.position() == null) {
          return false;
       }
       // ChunkPos.containing(BlockPos) only exists on 26.x; the int constructor is

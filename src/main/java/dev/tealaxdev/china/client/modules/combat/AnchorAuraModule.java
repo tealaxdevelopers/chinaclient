@@ -509,14 +509,18 @@ public class AnchorAuraModule extends Module {
       }
 
       BlockPos miningBlockSnapshot;
-      if (this.shouldIgnoreMiningBlock()) {
+      if (snapshot != null) {
+         miningBlockSnapshot = snapshot.ignoreMiningBlock() ? snapshot.miningPosition() : null;
+      } else if (this.shouldIgnoreMiningBlock()) {
          SpeedMineModule sm = getSpeedMine();
          miningBlockSnapshot = sm != null ? sm.getMiningPos() : null;
       } else {
          miningBlockSnapshot = null;
       }
 
-      boolean existingAnchor = this.isAnchorBlock(position);
+      boolean existingAnchor = snapshot != null
+         ? this.isAnchorBlock(snapshot, position)
+         : this.isAnchorBlock(position);
       Vec3 selfCenter = Vec3.atCenterOf(position);
       LocalPlayer selfPlayerSnapshot = ClientAccess.mc().player;
 
@@ -524,7 +528,7 @@ public class AnchorAuraModule extends Module {
          ? snapshot.selfBounds()
          : ClientAccess.mc().player.getBoundingBox();
 
-      BlockPos selfIgnoredSnapshot = this.isAnchorBlock(position)
+      BlockPos selfIgnoredSnapshot = existingAnchor
          ? position
          : miningBlockSnapshot;
       double selfDamage = DamageUtils.getExplosionDamage(
@@ -547,7 +551,7 @@ public class AnchorAuraModule extends Module {
          ? snapshot.boundsOf(boundsTarget)
          : boundsTarget.getBoundingBox();
 
-      BlockPos targetIgnoredSnapshot = this.isAnchorBlock(position)
+      BlockPos targetIgnoredSnapshot = existingAnchor
          ? position
          : miningBlockSnapshot;
       double recomputedTargetDamage = DamageUtils.getExplosionDamage(

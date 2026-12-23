@@ -224,7 +224,6 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
 
    public BaritoneAdapter() {
       EventBus eventBus = ClientAccess.eventBus;
-      eventBus.subscribe(this);
       IPathingControlManager controlManager = BaritoneAPI.getProvider().getPrimaryBaritone().getPathingControlManager();
       controlManager.registerProcess(new BaritoneAdapter.PauseProcess());
       baritone.api.Settings.Setting messageTagSetting = BaritoneAPI.getSettings().useMessageTag;
@@ -247,6 +246,11 @@ public final class BaritoneAdapter implements ClientAccess, BaritoneBridge {
          ClientAccess.mc().execute(() -> chat.addPlayerMessage(copiedMessage, null, tag));
 //#endif
       };
+      // Subscribe only after every Baritone API touch in this constructor
+      // succeeded: a version mismatch throws LinkageError above, and a
+      // half-constructed adapter left on the bus would fire its listeners on
+      // every event for the rest of the session.
+      eventBus.subscribe(this);
    }
 
    @Override

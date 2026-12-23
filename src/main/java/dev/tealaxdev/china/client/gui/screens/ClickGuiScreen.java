@@ -171,6 +171,11 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
              String searchValue = TextUtils.normalizeKeyboardLayout(
                 searchText + this.searchCompletion
              );
+            // An empty query must not "match" the first module through the
+            // startsWith fallback below; Enter on an empty box is a no-op.
+            if (searchValue.isEmpty()) {
+               break;
+            }
             for (Panel panel : this.panels) {
                for (Object childEntry : panel.getChildren()) {
                   GuiElement element = (GuiElement)childEntry;

@@ -42,6 +42,9 @@ public class CryptoModule extends HudWidgetModule {
    private String formattedPrice;
    // Written on the client thread, read from the price-refresh worker.
    private volatile String coinSlug;
+   // Bumped on every coin change so an in-flight refresh cannot publish the
+   // previous coin's slug/price after the selection moved on.
+   private volatile int coinGeneration;
 
    private void runOnClientThread(Runnable action) {
       if (ClientAccess.mc().isSameThread()) {
@@ -63,6 +66,7 @@ public class CryptoModule extends HudWidgetModule {
       }
 
       String cachedCoinSlug = this.coinSlug;
+      int generation = this.coinGeneration;
       String coinSymbol = (this.coinSetting.getValue()).toUpperCase(Locale.ROOT);
       FiatCurrency fiatCurrency = this.fiatSetting.getValue();
       String fiatSymbol = fiatCurrency.getName().toUpperCase(Locale.ROOT);
@@ -90,9 +94,15 @@ public class CryptoModule extends HudWidgetModule {
                      break;
                   }
                   JsonObject quote = quotes.getAsJsonObject(fiatSymbol);
-                  this.updateQuotedPrice(quote.get("price").getAsFloat());
+                  this.updateQuotedPrice(quote.get("price").getAsFloat(), generation);
                   String resolvedCoinSlug = coin.get("website_slug").getAsString();
-                  this.runOnClientThread(() -> this.coinSlug = resolvedCoinSlug);
+                  this.runOnClientThread(() -> {
+                     // A coin change while this request was in flight must not
+                     // resurrect the old slug for the newly selected coin.
+                     if (generation == this.coinGeneration) {
+                        this.coinSlug = resolvedCoinSlug;
+                     }
+                  });
                   return;
                }
             }
@@ -104,7 +114,14 @@ public class CryptoModule extends HudWidgetModule {
                });
                return;
             }
-         } catch (Exception ignoredException) {
+         } catch (Exception failure) {
+            // Hiding the failure kept the previous price on screen as if it
+            // were live; surface it and mark the value as unknown instead.
+            ClientAccess.logger.warn("Crypto slug resolution failed", failure);
+            this.runOnClientThread(() -> {
+               this.formattedPrice = "UNKNOWN";
+               this.priceChangeAnimation.setValue(0.0F);
+            });
             return;
          }
       }
@@ -139,10 +156,15 @@ public class CryptoModule extends HudWidgetModule {
             if (!quote.has("price") || quote.get("price").isJsonNull()) {
                continue;
             }
-            this.updateQuotedPrice(quote.get("price").getAsFloat());
+            this.updateQuotedPrice(quote.get("price").getAsFloat(), generation);
             break;
          }
-      } catch (Exception ignoredException) {
+      } catch (Exception failure) {
+         ClientAccess.logger.warn("Crypto price refresh failed", failure);
+         this.runOnClientThread(() -> {
+            this.formattedPrice = "UNKNOWN";
+            this.priceChangeAnimation.setValue(0.0F);
+         });
       }
    }
 
@@ -186,7 +208,7 @@ public class CryptoModule extends HudWidgetModule {
       return responseJson.getAsJsonObject("data");
    }
 
-   private void updateQuotedPrice(float quotedPrice) {
+   private void updateQuotedPrice(float quotedPrice, int generation) {
       // Locale.ROOT: the text is parsed back below, and a comma decimal
       // separator (e.g. tr_TR) made Float.parseFloat throw, freezing the price.
       String priceText = String.format(Locale.ROOT, "%.2f", quotedPrice);
@@ -194,6 +216,9 @@ public class CryptoModule extends HudWidgetModule {
       // The animation and formattedPrice are read by the render thread, so the
       // whole state transition is published atomically on the client thread.
       this.runOnClientThread(() -> {
+         if (generation != this.coinGeneration) {
+            return;
+         }
          if (!this.formattedPrice.equalsIgnoreCase("0.00")
             && !this.formattedPrice.equalsIgnoreCase("UNKNOWN")) {
             this.updatePriceChangeAnimation(roundedPrice);
@@ -313,6 +338,7 @@ public class CryptoModule extends HudWidgetModule {
          )
       );
       this.coinSetting.setChangeCallback(() -> {
+         this.coinGeneration++;
          this.coinSlug = null;
          FloatAnimation callbackAnimation = this.priceChangeAnimation;
 

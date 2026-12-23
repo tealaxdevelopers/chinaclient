@@ -40,8 +40,14 @@ public class PresetPanel extends Panel {
          .setChangeCallback(
             () -> {
                String presetName = this.saveNameSetting.getValue().trim();
-               if (presetName.isEmpty()
-                  || presetName.contains("/")
+               if (presetName.isEmpty()) {
+                  // Resetting the value from inside its own change callback
+                  // re-enters the callback while previousValue is still the
+                  // old name, recursing until StackOverflowError. An empty
+                  // name has nothing to reset.
+                  return;
+               }
+               if (presetName.contains("/")
                   || presetName.contains("\\")
                   || presetName.contains("..")) {
                   this.saveNameSetting.setValue("");
@@ -99,6 +105,13 @@ public class PresetPanel extends Panel {
    }
 
    public void rebuildControls() {
+      // The rows below are discarded: drop the screen-wide editor pointer
+      // first, or a text field that was mid-edit stays "active" and keeps
+      // suppressing preset paste and the secret sequence.
+      if (ClientContext.clickGui != null
+         && this.children.contains(ClientContext.clickGui.getEditingSetting())) {
+         ClientContext.clickGui.setEditingSetting(null);
+      }
       this.children.clear();
       switch (this.mode) {
          case NEW:
@@ -254,7 +267,8 @@ public class PresetPanel extends Panel {
             );
             new ProcessBuilder(createExplorerCommand(path)).start();
          }
-      } catch (Throwable ignoredOpenFailure) {
+      } catch (Throwable openFailure) {
+         ClientAccess.logger.warn("Could not open preset location", openFailure);
       }
    }
 
