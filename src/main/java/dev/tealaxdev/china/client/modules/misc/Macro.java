@@ -10,7 +10,7 @@ import java.util.List;
 public abstract class Macro extends NamedFeature {
    protected final List commands = new ArrayList();
    private final MacroType type;
-   private final Keybind keybind;
+   private Keybind keybind;
    private boolean toggled;
 
    public Macro(String name, MacroType type, Keybind keybind) {
@@ -28,6 +28,10 @@ public abstract class Macro extends NamedFeature {
 
    public Keybind getKeybind() {
       return this.keybind;
+   }
+
+   public void setKeybind(Keybind keybind) {
+      this.keybind = keybind;
    }
 
    public static void executeCommands(String commandGroup) {

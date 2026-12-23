@@ -248,6 +248,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.SelfWebModule())) throw new IllegalStateException("Registration rejected SelfWebModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.ShieldBreakerModule())) throw new IllegalStateException("Registration rejected ShieldBreakerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.ShieldDrainModule())) throw new IllegalStateException("Registration rejected ShieldDrainModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.KeybindsModule())) throw new IllegalStateException("Registration rejected KeybindsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.SettingsModule())) throw new IllegalStateException("Registration rejected SettingsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.ShaderModule())) throw new IllegalStateException("Registration rejected ShaderModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.SkeletonModule())) throw new IllegalStateException("Registration rejected SkeletonModule");
