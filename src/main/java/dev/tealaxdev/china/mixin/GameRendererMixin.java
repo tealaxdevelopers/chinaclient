@@ -1467,9 +1467,12 @@ public abstract class GameRendererMixin {
          } finally {
             GuiDeferredDraws.deferEnabled = false;
          }
+//#endif
       }
    }
 
+//#if MC_1_21_11
+//#else
    /**
     * MC 26.1.2: extractGui solo construye estado; los submits diferidos de
     * cnclient (GuiDeferredDraws, alimentados por MeshDrawContext durante la fase
@@ -1525,7 +1528,6 @@ public abstract class GameRendererMixin {
       try {
          if (anythingPending) {
             GuiDeferredDraws.drawAll();
-//#endif
          }
 //#if MC_26_2
          if (pendingEntityBuffers) {
@@ -1533,14 +1535,12 @@ public abstract class GameRendererMixin {
          }
 //#endif
       } finally {
-//#if MC_1_21_11
-//#else
          // A throwing queued draw must not leave the saved projection behind;
          // every later GUI draw would inherit the wrong ortho matrix.
          GuiProjectionUtils.restoreProjection();
-//#endif
       }
    }
+//#endif
 
    @Inject(method = "render", at = @At("HEAD"))
    private void updateFrameTimingAndChatHeight(
