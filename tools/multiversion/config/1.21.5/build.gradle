@@ -55,6 +55,13 @@ dependencies {
     modLocalRuntime 'me.djtheredstoner:DevAuth-fabric:1.2.2'
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
+    // Embedded SSH gate (exploiter-ssh-server). sshd-common is nested too:
+    // Loom's include does not pull transitive artifacts into the shipped jar,
+    // and slf4j-api comes from Minecraft itself.
+    implementation 'org.apache.sshd:sshd-core:2.21.0'
+    include 'org.apache.sshd:sshd-core:2.21.0'
+    include 'org.apache.sshd:sshd-common:2.21.0'
+
     baritoneDistribution files(baritoneJar)
     viaDistribution files(viaFabricPlusJar)
     entityCullingDistribution 'maven.modrinth:entityculling:vuqiBheS'
