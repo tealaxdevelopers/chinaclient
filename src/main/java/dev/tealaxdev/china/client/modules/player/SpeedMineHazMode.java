@@ -45,6 +45,7 @@ final class SpeedMineHazMode {
    private int secondaryTicks;
    private boolean secondaryHolding;
    private boolean secondarySilent;
+   private boolean secondaryDesync;
    private int secondaryHeldSlot;
    private int secondaryRestoreSlot;
    private double secondaryProgress;
@@ -222,6 +223,7 @@ final class SpeedMineHazMode {
       this.secondaryTicks = this.ticks;
       this.secondaryHolding = false;
       this.secondarySilent = false;
+      this.secondaryDesync = false;
       this.secondaryRestoreSlot = -1;
       this.secondaryProgress = Math.min(this.progress, 1);
       return true;
@@ -365,12 +367,21 @@ final class SpeedMineHazMode {
          return;
       }
       this.secondaryHolding = true;
-      this.secondarySilent = this.silentSwapAllowed();
       this.secondaryHeldSlot = slot;
       this.secondaryRestoreSlot = held;
-      if (this.secondarySilent) {
+      this.secondaryDesync = false;
+      if (this.silentSwapAllowed()) {
+         this.secondarySilent = true;
          InventoryUtils.swapIntoSelectedSlot(slot);
+      } else if (this.owner.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT) {
+         // Silent without Alternative: tell only the server about the tool slot.
+         // The delayed break ticks with the tool while the client keeps the
+         // old slot, so the hotbar does not switch.
+         this.secondarySilent = false;
+         this.secondaryDesync = true;
+         PacketSender.sendSelectedSlot(slot);
       } else {
+         this.secondarySilent = false;
          InventoryUtils.selectHotbarSlotForPlacement(slot);
       }
    }
@@ -381,6 +392,9 @@ final class SpeedMineHazMode {
             if (this.heldSlot() == this.secondaryHeldSlot) {
                InventoryUtils.swapIntoSelectedSlot(this.secondaryHeldSlot);
             }
+         } else if (this.secondaryDesync) {
+            // Put the server back on the slot the client shows.
+            PacketSender.sendSelectedSlot(this.heldSlot());
          } else if (this.secondaryRestoreSlot != -1 && this.heldSlot() == this.secondaryHeldSlot) {
             InventoryUtils.selectHotbarSlotForPlacement(this.secondaryRestoreSlot);
          }
@@ -392,6 +406,7 @@ final class SpeedMineHazMode {
       this.secondaryTicks = 0;
       this.secondaryHolding = false;
       this.secondarySilent = false;
+      this.secondaryDesync = false;
       this.secondaryRestoreSlot = -1;
       this.secondaryProgress = 0;
    }
