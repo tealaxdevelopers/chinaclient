@@ -104,12 +104,11 @@ dependencies {
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
     compileOnly 'org.jetbrains:annotations:26.0.2'
 
-    // Embedded SSH gate (exploiter-ssh-server). The jars are vendored so a
-    // Maven Central rate limit can never fail the build; sshd-common is
-    // included too because Loom does not pull transitive artifacts into the
-    // shipped jar (slf4j-api comes from Minecraft itself).
+    // Embedded SSH gate (exploiter-ssh-server). Nested manually like the
+    // baritone/ViaFabricPlus jars: Loom's include cannot nest plain file
+    // artifacts, and sshd-common must travel with sshd-core (slf4j-api comes
+    // from Minecraft itself).
     implementation files('libs/sshd-core-2.21.0.jar', 'libs/sshd-common-2.21.0.jar')
-    include files('libs/sshd-core-2.21.0.jar', 'libs/sshd-common-2.21.0.jar')
 
     baritoneDistribution files('libs/baritone-api-fabric-1.19.0.jar')
     viaDistribution files('libs/ViaFabricPlus-5.0.3.jar')
@@ -167,6 +166,10 @@ tasks.named('jar') {
     // them up from the jars list in fabric.mod.json.
     from('libs/baritone-api-fabric-1.19.0.jar') { into 'META-INF/jars' }
     from('libs/ViaFabricPlus-5.0.3.jar') { into 'META-INF/jars' }
+    // sshd cannot ride Loom's include (plain file artifacts), so it is nested
+    // here and listed in fabric.mod.json by hand.
+    from('libs/sshd-core-2.21.0.jar') { into 'META-INF/jars' }
+    from('libs/sshd-common-2.21.0.jar') { into 'META-INF/jars' }
 }
 
 def processedJavaDir = layout.buildDirectory.dir('processed-src/java')
