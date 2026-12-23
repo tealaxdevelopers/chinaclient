@@ -632,9 +632,17 @@ public class SpeedMineModule extends Module {
       BlockState extraState = extraLevel.getBlockState(extraPosition);
       // Mirror the server's delayed-destroy estimate. It does not sum per-tick
       // deltas: every tick it recomputes progress * (ticks since START + 1)
-      // with the item actually held, so a tool change moves the estimate too.
+      // with the item actually held. Estimate with the best tool, because the
+      // finish swaps to it for the stop packet only.
+      ItemStack extraTool = extraPlayer.getMainHandItem();
+      if (this.autoSwapModeSetting.getValue() != SpeedMineAutoSwapChoice.NONE) {
+         int extraToolSlot = InventoryUtils.findBestToolSlot(extraPosition, false);
+         if (extraToolSlot != -1) {
+            extraTool = extraPlayer.getInventory().getItem(extraToolSlot);
+         }
+      }
       double extraDelta = WorldUtils.getBreakProgress(
-            extraPlayer.getMainHandItem(), extraState, extraPlayer.onGround())
+            extraTool, extraState, extraPlayer.onGround())
          * progressScale;
       float extraProgress = Mth.clamp(
          (float)(extraDelta * (this.extraBreakTicks + 1)), 0.0F, 1.0F);
@@ -671,6 +679,23 @@ public class SpeedMineModule extends Module {
       }
       Direction extraFace = selectDestroyFace(extraPosition);
       this.extraBreakFinished = true;
+      // The server recomputes the delayed-destroy progress with the held item
+      // on the stop packet, so put the best tool in hand only for that packet.
+      int heldSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
+      int extraToolSlot = -1;
+      if (this.autoSwapModeSetting.getValue() != SpeedMineAutoSwapChoice.NONE) {
+         extraToolSlot = InventoryUtils.findBestToolSlot(extraPosition, false);
+      }
+      boolean toolClicked = extraToolSlot != -1 && extraToolSlot != heldSlot;
+      boolean silentSwap = toolClicked
+         && this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT
+         && this.isAlternativeAllowed();
+      boolean normalSwap = toolClicked && !silentSwap;
+      if (silentSwap) {
+         InventoryUtils.swapIntoSelectedSlot(extraToolSlot);
+      } else if (normalSwap) {
+         InventoryUtils.selectHotbarSlotForPlacement(extraToolSlot);
+      }
       ClientContext.swingManager.swing(InteractionHand.MAIN_HAND, SwingAction.MINING, true);
       // The STOP is a shortcut: the server would finish the block on its own,
       // and it only lands when this block is still the active destroy target.
@@ -679,6 +704,14 @@ public class SpeedMineModule extends Module {
       this.playBreakEffects(extraPosition);
       ClientContext.worldStateManager.markExtraBreak(extraPosition);
       autoMineModule.miningTracker.rememberPosition(extraPosition);
+      if (silentSwap) {
+         // The swap-back click goes right after the stop packet, in order.
+         InventoryUtils.swapIntoSelectedSlot(extraToolSlot);
+      } else if (normalSwap) {
+         int restoreSlot = heldSlot;
+         Runnable restoreTask = () -> InventoryUtils.selectHotbarSlotForPlacement(restoreSlot);
+         ClientContext.taskScheduler.scheduleRotationTask(restoreTask, 1);
+      }
    }
 
    private void updateMiningProgress(float progressScale) {
@@ -1187,26 +1220,6 @@ public class SpeedMineModule extends Module {
                if (this.isDoubleMiningActive()
                   && !instantBreak.breaksInOneTick()
                   && this.extraBreakTarget == null) {
-                  // The server's delayed destroy uses the held item each tick, so
-                  // put the best tool in hand before priming. Without this the
-                  // second block only finishes while a pickaxe is held by hand.
-                  if (this.autoSwapModeSetting.getValue() != SpeedMineAutoSwapChoice.NONE) {
-                     int extraToolSlot = InventoryUtils.findBestToolSlot(this.miningPos, false);
-                     if (extraToolSlot != -1) {
-                        int heldSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
-                        if (extraToolSlot != heldSlot) {
-                           if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT
-                              && this.isAlternativeAllowed()) {
-                              InventoryUtils.swapIntoSelectedSlot(extraToolSlot);
-                           } else {
-                              if (this.swapBackSetting.getValue()) {
-                                 this.previousSelectedSlot = heldSlot;
-                              }
-                              InventoryUtils.selectHotbarSlotForPlacement(extraToolSlot);
-                           }
-                        }
-                     }
-                  }
                   BlockPos extraStartPosition = this.miningPos;
                   PacketSender.sendPlayerAction(Action.START_DESTROY_BLOCK, extraStartPosition, destroyFace);
                   this.sendGrimStartPacket(extraStartPosition, destroyFace);
