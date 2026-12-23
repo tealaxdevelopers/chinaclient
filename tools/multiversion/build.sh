@@ -191,7 +191,7 @@ read_aw_header() {
 }
 
 build_version() {
-  local version="$1" wt jar sources_jar expected_mc expected_java manifest aw_header loom_jar
+  local version="$1" wt jar sources_jar expected_mc expected_java manifest manifest_file aw_header loom_jar
   wt="$(mktemp -d "$WORK_DIR/worktrees/tmp.XXXXXX")"
   WT="$wt"
 
@@ -246,18 +246,22 @@ build_version() {
     echo "WARNING: no named Minecraft jar in the Loom cache; skipping mixin member verification" >&2
   fi
 
-  # A stale fabric.mod.json would produce an unusable jar.
+  # A stale fabric.mod.json would produce an unusable jar. Loom rewrites the
+  # file with Gson when it injects the included jars, escaping '>=' as unicode
+  # escapes, so validate the parsed JSON instead of grepping the raw text.
   manifest="$(read_manifest "$wt/build/libs/$jar")"
   if [ -z "$manifest" ]; then
     echo "MANIFEST CHECK FAILED: fabric.mod.json missing from $jar" >&2
     exit 1
   fi
-  if ! printf '%s' "$manifest" | grep -q "\"minecraft\"[[:space:]]*:[[:space:]]*\"$expected_mc\"" \
-     || ! printf '%s' "$manifest" | grep -q "\"java\"[[:space:]]*:[[:space:]]*\"$expected_java\""; then
-    echo "MANIFEST CHECK FAILED: $jar does not declare Minecraft $expected_mc / Java $expected_java" >&2
-    echo "$manifest" | grep -E '"minecraft"|"java"' >&2
+  manifest_file="$(mktemp "$WORK_DIR/tmp/manifest.XXXXXX")"
+  printf '%s' "$manifest" > "$manifest_file"
+  if ! "$JAVA_BIN" "$TOOLS/MultiversionTool.java" check-manifest \
+       "$manifest_file" "$expected_mc" "$expected_java"; then
+    rm -f "$manifest_file"
     exit 1
   fi
+  rm -f "$manifest_file"
   echo "Manifest OK: Minecraft $expected_mc, Java $expected_java"
 
   aw_header="$(read_aw_header "$wt/build/libs/$jar")"

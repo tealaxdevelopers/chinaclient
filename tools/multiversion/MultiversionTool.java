@@ -32,6 +32,7 @@ import java.util.zip.ZipFile;
  * java MultiversionTool.java validate      &lt;java-root&gt; &lt;resources-root&gt;
  * java MultiversionTool.java verify-mixins &lt;java-root&gt; &lt;minecraft-jar&gt; [mixin-config.json]
  * java MultiversionTool.java check-json    &lt;file&gt;...
+ * java MultiversionTool.java check-manifest &lt;fabric.mod.json&gt; &lt;minecraft&gt; &lt;java&gt;
  * </pre>
  *
  * Guards are sets of versions, not two fixed branches:
@@ -199,12 +200,18 @@ public final class MultiversionTool {
             args.length > 3 ? Path.of(args[3]) : null
          );
          case "check-json" -> checkJson(args);
+         case "check-manifest" -> {
+            if (args.length < 4) {
+               usage();
+            }
+            checkManifest(Path.of(args[1]), args[2], args[3]);
+         }
          default -> usage();
       }
    }
 
    private static void usage() {
-      System.err.println("usage: java MultiversionTool.java <preprocess <src-root> <version> | validate <java-root> <resources-root> | verify-mixins <java-root> <minecraft-jar> [mixin-config] | check-json <file>...>");
+      System.err.println("usage: java MultiversionTool.java <preprocess <src-root> <version> | validate <java-root> <resources-root> | verify-mixins <java-root> <minecraft-jar> [mixin-config] | check-json <file>... | check-manifest <fabric.mod.json> <minecraft> <java>>");
       System.exit(2);
    }
 
@@ -1780,6 +1787,38 @@ public final class MultiversionTool {
             System.err.println(failure);
          }
          System.exit(1);
+      }
+   }
+
+   /**
+    * Validates the fabric.mod.json that Loom emitted into the jar. Loom rewrites
+    * it with Gson when it injects the included jars, so {@code >=} arrives as
+    * unicode escapes: match parsed values, never raw text.
+    */
+   private static void checkManifest(Path file, String expectedMinecraft, String expectedJava) {
+      List<String> failures = new ArrayList<>();
+      Object parsed = readJson(file, failures);
+      if (parsed != null) {
+         Map<String, Object> root = asObject(parsed);
+         Map<String, Object> depends = root == null ? null : asObject(root.get("depends"));
+         Map<?, ?> dependencies = depends == null ? Map.of() : depends;
+         checkDependency(dependencies, "minecraft", expectedMinecraft, failures);
+         checkDependency(dependencies, "java", expectedJava, failures);
+      }
+      if (!failures.isEmpty()) {
+         for (String failure : failures) {
+            System.err.println("MANIFEST CHECK FAILED: " + failure);
+         }
+         System.exit(1);
+      }
+   }
+
+   private static void checkDependency(Map<?, ?> depends, String key, String expected, List<String> failures) {
+      Object value = depends.get(key);
+      if (!(value instanceof String actual)) {
+         failures.add("missing string dependency \"" + key + "\" (expected \"" + expected + "\")");
+      } else if (!expected.equals(actual)) {
+         failures.add("\"" + key + "\" is \"" + actual + "\", expected \"" + expected + "\"");
       }
    }
 
