@@ -309,7 +309,7 @@ final class FeetPlaceSkidMode {
       }
 
       if (packet instanceof ClientboundBlockUpdatePacket blockUpdate) {
-         BlockState state = blockUpdate.getState();
+         BlockState state = blockUpdate.getBlockState();
          BlockPos targetPos = blockUpdate.getPos();
          if (this.surround.contains(targetPos)) {
             if (state.canBeReplaced()
