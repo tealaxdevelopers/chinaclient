@@ -29,6 +29,7 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
    private final List<Setting<?>> settings;
    private final String[] aliases;
    private Keybind keybind;
+   private Keybind secondaryKeybind;
    private boolean enabled;
    private boolean drawn;
    private boolean workInProgress;
@@ -45,6 +46,7 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       this.descriptionTranslationKey = "descriptions.modules." + this.getName();
       this.settings = new ArrayList<>();
       this.keybind = Keybind.UNBOUND;
+      this.secondaryKeybind = Keybind.UNBOUND;
       this.drawn = true;
       this.category = category;
       this.setDescription(description);
@@ -169,6 +171,14 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       return this.keybind;
    }
 
+   public Keybind getSecondaryKeybind() {
+      return this.secondaryKeybind;
+   }
+
+   public void modifySecondaryKeybind(Function<Keybind, Keybind> modifier) {
+      this.secondaryKeybind = modifier.apply(this.secondaryKeybind);
+   }
+
    public void onDisable() {
    }
 
@@ -282,6 +292,21 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
          Function<Keybind, Keybind> mouseModifier = keybind -> keybind.withMouse(moduleJson.get("mouse").getAsBoolean());
          this.modifyKeybind(mouseModifier);
       }
+      if (moduleJson.has("key2")) {
+         Function<Keybind, Keybind> secondaryModifier = keybind -> {
+            int keyCode = moduleJson.get("key2").getAsInt();
+            Keybind codedKeybind = keybind.withCode(keyCode);
+            Keybind.Mode mode = moduleJson.has("state2")
+               ? Keybind.Mode.fromSerializedName(moduleJson.get("state2").getAsString())
+               : Keybind.Mode.TOGGLE;
+            return codedKeybind.withMode(mode);
+         };
+         this.modifySecondaryKeybind(secondaryModifier);
+      }
+      if (moduleJson.has("mouse2")) {
+         Function<Keybind, Keybind> secondaryMouseModifier = keybind -> keybind.withMouse(moduleJson.get("mouse2").getAsBoolean());
+         this.modifySecondaryKeybind(secondaryMouseModifier);
+      }
       if (moduleJson.has("enabled") && !this.ignoreEnabledState) {
          this.setToggled(moduleJson.get("enabled").getAsBoolean());
       }
@@ -296,6 +321,9 @@ public class Module extends NamedFeature implements Toggleable, ClientAccess, Re
       moduleJson.addProperty("key", this.keybind.code());
       moduleJson.addProperty("state", this.keybind.mode().getSerializedName());
       moduleJson.addProperty("mouse", this.keybind.mouse());
+      moduleJson.addProperty("key2", this.secondaryKeybind.code());
+      moduleJson.addProperty("state2", this.secondaryKeybind.mode().getSerializedName());
+      moduleJson.addProperty("mouse2", this.secondaryKeybind.mouse());
       moduleJson.addProperty("drawn", this.drawn);
       JsonObject settingsJson = new JsonObject();
       Iterator<Setting<?>> settingsIterator = this.getSettings().iterator();

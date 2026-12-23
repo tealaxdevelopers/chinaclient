@@ -429,25 +429,24 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
 
       while (modulesIterator.hasNext()) {
          Module module = modulesIterator.next();
-         Keybind keybindForDeviceCheck = module.getKeybind();
-
-         boolean mouseBinding = keybindForDeviceCheck.mouse();
-         if (mouseBinding != inputEvent.isMouse()) {
-            continue;
-         }
-         Keybind keybindForCodeCheck = module.getKeybind();
-
-         int bindingCode = keybindForCodeCheck.code();
-         if (bindingCode != inputEvent.getCode()) {
-            continue;
-         }
-         Keybind keybindForModeCheck = module.getKeybind();
-
-         if (keybindForModeCheck.mode()
-            == Keybind.Mode.TOGGLE) {
+         if (this.isTogglePress(module.getKeybind(), inputEvent)
+            || this.isTogglePress(module.getSecondaryKeybind(), inputEvent)) {
             module.toggle();
          }
       }
+   }
+
+   private boolean isTogglePress(Keybind keybind, InputPressEvent inputEvent) {
+      if (keybind.isUnbound()) {
+         return false;
+      }
+      if (keybind.mouse() != inputEvent.isMouse()) {
+         return false;
+      }
+      if (keybind.code() != inputEvent.getCode()) {
+         return false;
+      }
+      return keybind.mode() == Keybind.Mode.TOGGLE;
    }
 
    /**
@@ -486,15 +485,11 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       while (modulesIterator.hasNext()) {
          Module module = modulesIterator.next();
          Keybind keybind = module.getKeybind();
-
-         boolean holdBinding = keybind.mode()
-            == Keybind.Mode.HOLD;
-
-         if (keybind.isUnbound()) {
-            continue;
-         }
-
-         if (keybind.mode() == Keybind.Mode.TOGGLE) {
+         Keybind secondaryKeybind = module.getSecondaryKeybind();
+         boolean primaryHold = !keybind.isUnbound() && keybind.mode() != Keybind.Mode.TOGGLE;
+         boolean secondaryHold = !secondaryKeybind.isUnbound()
+            && secondaryKeybind.mode() != Keybind.Mode.TOGGLE;
+         if (!primaryHold && !secondaryHold) {
             continue;
          }
          if (ClientAccess.mc().screen != null && !module.isToggled()) {
@@ -503,7 +498,16 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
             // HOLD_REVERSE module on (it rests in the toggled state).
             continue;
          }
-         boolean shouldToggle = holdBinding == KeyUtils.isPhysicallyDown(keybind);
+         boolean shouldToggle = false;
+         if (primaryHold) {
+            boolean holdBinding = keybind.mode() == Keybind.Mode.HOLD;
+            shouldToggle = holdBinding == KeyUtils.isPhysicallyDown(keybind);
+         }
+         if (secondaryHold) {
+            boolean secondaryIsHold = secondaryKeybind.mode() == Keybind.Mode.HOLD;
+            boolean secondaryToggle = secondaryIsHold == KeyUtils.isPhysicallyDown(secondaryKeybind);
+            shouldToggle = primaryHold ? shouldToggle || secondaryToggle : secondaryToggle;
+         }
          module.setToggled(shouldToggle);
       }
    }
