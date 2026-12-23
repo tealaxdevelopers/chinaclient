@@ -17,6 +17,7 @@ import dev.tealaxdev.china.client.utils.combat.BoundingBoxUtils;
 import dev.tealaxdev.china.client.utils.combat.BlockRaycastClassifier;
 import dev.tealaxdev.china.client.utils.combat.BlockRaycastOverride;
 import dev.tealaxdev.china.client.settings.options.BlockerTargetOffsets;
+import dev.tealaxdev.china.client.settings.options.FeetPlaceModeChoice;
 import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
 import dev.tealaxdev.china.client.utils.entity.PlayerStateUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
@@ -81,6 +82,18 @@ public class FeetPlaceModule extends PlacementModule {
    private final Setting<Boolean> onlyObbySetting;
    private final Setting<Boolean> instantSetting;
    private final Setting<Boolean> phasedSetting;
+   private final Setting<FeetPlaceModeChoice> modeSetting;
+   private final Setting<Float> skidRangeSetting;
+   private final Setting<Boolean> skidExtendSetting;
+   private final Setting<Boolean> skidHeadSetting;
+   private final Setting<Boolean> skidMineExtendSetting;
+   private final Setting<Boolean> skidMineProtectSetting;
+   private final Setting<Float> skidMineThresholdSetting;
+   private final Setting<Boolean> skidSupportSetting;
+   private final Setting<SkidTiming> skidTimingSetting;
+   private final Setting<Boolean> skidPreExplosionSetting;
+   private final Setting<Boolean> skidPreTickSetting;
+   private final FeetPlaceSkidMode skidMode;
    private final FeetPlaceFireworkSupport fireworkSupport;
    private final ElapsedTimer crystalCountTimer;
    private boolean recentPositionCorrection;
@@ -149,6 +162,7 @@ public class FeetPlaceModule extends PlacementModule {
 
    @Override
    public void onEnable() {
+      this.skidMode.reset();
       this.nearbyCrystalCount = 0;
       this.crystalCountTimer.reset();
       this.centered = false;
@@ -330,7 +344,11 @@ public class FeetPlaceModule extends PlacementModule {
 
    @Override
    protected void runPlacementCycle() {
-
+      if (this.modeSetting.getValue().isSkid()) {
+         this.resetPlacementCycleCounter();
+         this.skidMode.onCycle();
+         return;
+      }
 
       if (!ClientAccess.mc().player.isPassenger()) {
          // Center before collecting positions: this handler runs earlier in the
@@ -585,6 +603,9 @@ public class FeetPlaceModule extends PlacementModule {
 
    @EventHandler
    private void runSequentialPlacement(BlockUpdateAppliedEvent event) {
+      if (this.modeSetting.getValue().isSkid()) {
+         return;
+      }
       if (this.sequentialSetting.getValue() != SequentialMode.NONE
          && (this.sequentialSetting.getValue() == SequentialMode.STRONG || !this.sequentialPlacementComplete)) {
          this.runPlacementCycle();
@@ -608,6 +629,9 @@ public class FeetPlaceModule extends PlacementModule {
    @Override
    public List getPlacementPositions() {
       if (this.isWorldUnavailable()) {
+         return Collections.emptyList();
+      }
+      if (this.modeSetting.getValue().isSkid()) {
          return Collections.emptyList();
       }
 
@@ -648,6 +672,10 @@ public class FeetPlaceModule extends PlacementModule {
       PacketEvent.Receive event
    ) {
       if (this.isWorldUnavailable()) {
+         return;
+      }
+      if (this.modeSetting.getValue().isSkid()) {
+         this.skidMode.onPacketReceive(event.getPacket());
          return;
       }
       if (event.getPacket() instanceof ClientboundPlayerPositionPacket positionPacket) {
@@ -769,10 +797,82 @@ public class FeetPlaceModule extends PlacementModule {
       this.onlyObbySetting = this.add(new BooleanSetting("OnlyObby", false));
       this.instantSetting = this.add(new BooleanSetting("Instant", false));
       this.phasedSetting = this.add(new BooleanSetting("Phased", false));
+      this.modeSetting = this.add(new EnumSetting<>("Mode", FeetPlaceModeChoice.NORMAL));
+      this.skidRangeSetting = this.add(new NumberSetting<>("SkidRange", 4.0F, 0.0F, 6.0F, this::isSkidMode));
+      this.skidExtendSetting = this.add(new BooleanSetting("SkidExtend", true, this::isSkidMode));
+      this.skidHeadSetting = this.add(new BooleanSetting("SkidHead", false, this::isSkidMode));
+      this.skidMineExtendSetting = this.add(new BooleanSetting("SkidMineExtend", false, this::isSkidMode));
+      this.skidMineProtectSetting = this.add(new BooleanSetting("SkidMineProtect", false, this::isSkidMode));
+      this.skidMineThresholdSetting = this.add(new NumberSetting<>("SkidMineThreshold", 50.0F, 0.0F, 100.0F, this::isSkidMineThreshold));
+      this.skidSupportSetting = this.add(new BooleanSetting("SkidSupport", false, this::isSkidMode));
+      this.skidTimingSetting = this.add(new EnumSetting<>("SkidTiming", SkidTiming.VANILLA, this::isSkidMode));
+      this.skidPreExplosionSetting = this.add(new BooleanSetting("SkidPreExplosion", false, this::isSkidPrePlace));
+      this.skidPreTickSetting = this.add(new BooleanSetting("SkidPrePlaceTick", false, this::isSkidPrePlace));
+      this.skidMode = new FeetPlaceSkidMode(this);
       this.fireworkSupport = new FeetPlaceFireworkSupport();
       this.crystalCountTimer = new ElapsedTimer();
 
       this.setDisableOnRespawn(true);
+   }
+
+   private boolean isSkidMode(Object ignored) {
+      return this.modeSetting.getValue().isSkid();
+   }
+
+   private boolean isSkidMineThreshold(Object ignored) {
+      return this.modeSetting.getValue().isSkid() && this.skidMineProtectSetting.getValue();
+   }
+
+   private boolean isSkidPrePlace(Object ignored) {
+      return this.modeSetting.getValue().isSkid()
+         && this.skidTimingSetting.getValue() == SkidTiming.SEQUENTIAL;
+   }
+
+   boolean skidAttack() {
+      return this.placementAttackSetting.getValue();
+   }
+
+   int skidBatchSize() {
+      return this.placementBptSetting.getValue();
+   }
+
+   int skidDelay() {
+      return this.placementDelaySetting.getValue();
+   }
+
+   InventoryUtils.SwapSlot skidBlockSlot() {
+      return this.findPlacementSwapSlot();
+   }
+
+   void skidPlace(List<BlockPos> positions) {
+      this.placePositions(positions);
+   }
+
+   boolean skidMultitaskPaused() {
+      return multiTaskModule != null && multiTaskModule.shouldPauseModule(this);
+   }
+
+   BlockPos skidSpeedMinePos() {
+      if (speedMine == null || !speedMine.isToggled()) {
+         return null;
+      }
+      BlockPos mining = speedMine.getMiningPos();
+      return mining != null ? mining : speedMine.getRebreakPos();
+   }
+
+   enum SkidTiming implements NamedEntry {
+      VANILLA("Vanilla"), SEQUENTIAL("Sequential");
+
+      private final String displayName;
+
+      SkidTiming(String displayName) {
+         this.displayName = displayName;
+      }
+
+      @Override
+      public String getName() {
+         return this.displayName;
+      }
    }
 
    private enum BlockIgnoreMode implements NamedEntry {

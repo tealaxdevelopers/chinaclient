@@ -1544,6 +1544,10 @@ public abstract class PlacementModule extends Module {
       this.ignoreMissingBlocks = true;
    }
 
+   protected void resetPlacementCycleCounter() {
+      this.placementsThisCycle = 0;
+   }
+
    protected boolean hasPlacedThisCycle() {
       return this.placedThisCycle;
    }
