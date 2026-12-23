@@ -132,8 +132,8 @@ public class SpeedMineModule extends Module {
    private final Setting<Boolean> holdingBestSetting;
    public final Setting<Boolean> autoSwapSetting;
    final Setting<SpeedMineAutoSwapChoice> autoSwapModeSetting;
-   private final Setting<Boolean> swapBackSetting;
-   private final Setting<SpeedMineValue121Choice> value121Setting;
+   final Setting<Boolean> swapBackSetting;
+   final Setting<SpeedMineValue121Choice> value121Setting;
    public final Setting<Boolean> alternativeSetting;
    public final Setting<Boolean> swapResetSetting;
    final Setting<Boolean> rotateSetting;
@@ -958,6 +958,7 @@ public class SpeedMineModule extends Module {
    @EventHandler(priority = 100)
    private void onSelectedSlotChange(SelectedSlotChangeEvent event) {
       if (this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ) {
+         this.hazMode.onSelectedSlotChange();
          return;
       }
       Boolean alternativeEnabled = this.alternativeSetting.getValue();

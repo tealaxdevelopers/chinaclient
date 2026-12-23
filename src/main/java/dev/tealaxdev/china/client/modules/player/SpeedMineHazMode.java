@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeStartDestroyBlockEvent;
 import dev.tealaxdev.china.client.settings.options.SpeedMineAutoSwapChoice;
+import dev.tealaxdev.china.client.settings.options.SpeedMineValue121Choice;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 import dev.tealaxdev.china.client.utils.world.WorldUtils;
@@ -404,11 +405,17 @@ final class SpeedMineHazMode {
          return false;
       }
 
+      SpeedMineAutoSwapChoice swapMode = this.owner.autoSwapModeSetting.getValue();
       int held = this.heldSlot();
-      boolean doSwap = this.canSwap() && slot != held;
-      boolean silent = this.silentSwapAllowed();
+      boolean doSwap = swapMode != SpeedMineAutoSwapChoice.NONE && slot != held;
+      boolean silent = swapMode == SpeedMineAutoSwapChoice.SILENT;
+      boolean silentInventory = silent && this.owner.isAlternativeAllowed();
+      boolean tickMode = silent && this.owner.value121Setting.getValue() == SpeedMineValue121Choice.TICK;
+      BlockPos target = this.pos;
+      Direction face = this.validFace(target);
+
       if (doSwap) {
-         if (silent) {
+         if (silentInventory) {
             InventoryUtils.swapIntoSelectedSlot(slot);
          } else {
             InventoryUtils.selectHotbarSlotForPlacement(slot);
@@ -418,21 +425,56 @@ final class SpeedMineHazMode {
       if (cooldown) {
          this.stopCooldown = this.owner.hazBreakDelaySetting.getValue();
       }
-      PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, this.pos, this.validFace(this.pos));
+      PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, target, face);
       if (this.owner.hazSwingSetting.getValue()) {
          PacketSender.sendSwing(InteractionHand.MAIN_HAND);
       }
 
       if (doSwap) {
-         if (silent) {
-            InventoryUtils.swapIntoSelectedSlot(slot);
-         } else {
-            int restoreSlot = held;
+         int restoreSlot = held;
+         if (silentInventory) {
+            if (tickMode) {
+               Runnable delayed = () -> {
+                  PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, target, face);
+                  InventoryUtils.swapIntoSelectedSlot(slot);
+               };
+               ClientContext.taskScheduler.scheduleRotationTask(delayed, 1);
+            } else {
+               InventoryUtils.swapIntoSelectedSlot(slot);
+            }
+         } else if (silent) {
+            // Silent mode without alternative: normal hotbar select, but the
+            // previous slot goes back at once, so the switch stays out of sight.
+            if (tickMode) {
+               Runnable delayed = () -> {
+                  PacketSender.sendPlayerAction(Action.STOP_DESTROY_BLOCK, target, face);
+                  InventoryUtils.selectHotbarSlotForPlacement(restoreSlot);
+               };
+               ClientContext.taskScheduler.scheduleRotationTask(delayed, 1);
+            } else {
+               InventoryUtils.selectHotbarSlotForPlacement(restoreSlot);
+            }
+         } else if (this.owner.swapBackSetting.getValue()) {
             Runnable restoreTask = () -> InventoryUtils.selectHotbarSlotForPlacement(restoreSlot);
             ClientContext.taskScheduler.scheduleRotationTask(restoreTask, 1);
          }
       }
       return true;
+   }
+
+   void onSelectedSlotChange() {
+      if (this.pos == null || !this.started || this.finished) {
+         return;
+      }
+      if (!this.owner.isAlternativeAllowed()
+         || this.owner.autoSwapModeSetting.getValue() != SpeedMineAutoSwapChoice.SILENT
+         || !this.owner.swapResetSetting.getValue()) {
+         return;
+      }
+      // A selected-slot change restarts the attempt, same as the Normal mode.
+      this.started = false;
+      this.ticks = 0;
+      this.progress = 0;
    }
 
    private void abortBreak() {
@@ -455,6 +497,12 @@ final class SpeedMineHazMode {
    private double breakDelta(int slot, BlockState state) {
       LocalPlayer player = ClientAccess.mc().player;
       ItemStack stack = player.getInventory().getItem(slot);
+      // 1.21 Slow: the estimate uses the unenchanted tool while the tool is not held.
+      if (this.owner.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.SILENT
+         && this.owner.value121Setting.getValue() == SpeedMineValue121Choice.SLOW
+         && slot != this.heldSlot()) {
+         stack = new ItemStack(stack.getItem());
+      }
       return WorldUtils.getBreakProgress(stack, state, player.onGround());
    }
 
