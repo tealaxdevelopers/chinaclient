@@ -196,8 +196,7 @@ public final class BlockBreakTracker implements ClientAccess {
       }
       boolean extraBreak = false;
       if (!hasExtraBreak && speedMine != null) {
-         Setting<Boolean> extraBreakSetting = speedMine.extraBreakSetting;
-         Boolean extraBreakEnabled = extraBreakSetting != null ? extraBreakSetting.getValue() : false;
+         Boolean extraBreakEnabled = speedMine.isDoubleMiningActive();
          extraBreak = extraBreakEnabled;
       }
 

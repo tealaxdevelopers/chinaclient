@@ -77,8 +77,7 @@ public enum NukerShapeChoice implements NamedEntry {
       public List collectPositions(NukerModule nukerModule) {
 
          NukerBlockQueue queueSnapshot = nukerModule.getBlockQueue();
-         Setting<Boolean> extraBreakSettingRef = NukerShapeChoice.speedMineModule.extraBreakSetting;
-         Boolean extraBreakEnabled = extraBreakSettingRef.getValue();
+         Boolean extraBreakEnabled = NukerShapeChoice.speedMineModule.isDoubleMiningActive();
          boolean extraBreakFlag = extraBreakEnabled;
 
          return queueSnapshot.getNextPositions(extraBreakFlag);
