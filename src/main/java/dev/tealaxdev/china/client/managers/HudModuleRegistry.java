@@ -16,10 +16,17 @@ import dev.tealaxdev.china.client.modules.hud.EffectsModule;
 import dev.tealaxdev.china.client.modules.hud.EntityListModule;
 import dev.tealaxdev.china.client.modules.hud.GraphModule;
 import dev.tealaxdev.china.client.modules.hud.IndicatorModule;
+import dev.tealaxdev.china.client.modules.hud.InfoChestModule;
+import dev.tealaxdev.china.client.modules.hud.InfoDurabilityModule;
+import dev.tealaxdev.china.client.modules.hud.InfoFpsModule;
+import dev.tealaxdev.china.client.modules.hud.InfoPingModule;
+import dev.tealaxdev.china.client.modules.hud.InfoServerBrandModule;
+import dev.tealaxdev.china.client.modules.hud.InfoShulkersModule;
+import dev.tealaxdev.china.client.modules.hud.InfoSpeedModule;
+import dev.tealaxdev.china.client.modules.hud.InfoTpsModule;
 import dev.tealaxdev.china.client.modules.hud.InventoryModule;
 import dev.tealaxdev.china.client.modules.hud.LagOMeterModule;
 import dev.tealaxdev.china.client.modules.hud.MapModule;
-import dev.tealaxdev.china.client.modules.hud.MetricsModule;
 import dev.tealaxdev.china.client.modules.hud.ModuleListModule;
 import dev.tealaxdev.china.client.modules.hud.MusicModule;
 import dev.tealaxdev.china.client.modules.hud.PlayerModelModule;
@@ -55,7 +62,14 @@ public final class HudModuleRegistry implements ClientAccess, JsonConfigurable {
       ClientContext.moduleRegistry.registerModule(new PositionModule());
       ClientContext.moduleRegistry.registerModule(new DirectionModule());
       ClientContext.moduleRegistry.registerModule(new TextRadarModule());
-      ClientContext.moduleRegistry.registerModule(new MetricsModule());
+      ClientContext.moduleRegistry.registerModule(new InfoSpeedModule());
+      ClientContext.moduleRegistry.registerModule(new InfoTpsModule());
+      ClientContext.moduleRegistry.registerModule(new InfoPingModule());
+      ClientContext.moduleRegistry.registerModule(new InfoFpsModule());
+      ClientContext.moduleRegistry.registerModule(new InfoServerBrandModule());
+      ClientContext.moduleRegistry.registerModule(new InfoDurabilityModule());
+      ClientContext.moduleRegistry.registerModule(new InfoChestModule());
+      ClientContext.moduleRegistry.registerModule(new InfoShulkersModule());
       ClientContext.moduleRegistry.registerModule(new TotemsModule());
       ClientContext.moduleRegistry.registerModule(new LagOMeterModule());
       ClientContext.moduleRegistry.registerModule(new InventoryModule());
@@ -68,9 +82,73 @@ public final class HudModuleRegistry implements ClientAccess, JsonConfigurable {
       ClientContext.moduleRegistry.registerModule(new IndicatorModule());
    }
 
+   private static void migrateLegacyMetricsPart(
+      JsonObject configuration,
+      JsonObject legacySettings,
+      JsonObject legacyHud,
+      String moduleName,
+      String legacySettingName,
+      boolean defaultValue,
+      String... copiedSettings
+   ) {
+      boolean enabled = defaultValue;
+      JsonElement settingElement = legacySettings.get(legacySettingName);
+      if (settingElement != null && settingElement.isJsonPrimitive()) {
+         try {
+            enabled = settingElement.getAsBoolean();
+         } catch (RuntimeException ignoredInvalidValue) {
+            enabled = defaultValue;
+         }
+      }
+      if (!enabled || configuration.has(moduleName)) {
+         return;
+      }
+      JsonObject partConfiguration = new JsonObject();
+      partConfiguration.addProperty("enabled", true);
+      JsonObject partSettings = new JsonObject();
+      for (String copiedSetting : copiedSettings) {
+         JsonElement copied = legacySettings.get(copiedSetting);
+         if (copied != null) {
+            partSettings.add(copiedSetting, copied.deepCopy());
+         }
+      }
+      partConfiguration.add("settings", partSettings);
+      if (legacyHud != null) {
+         partConfiguration.add("hud", legacyHud.deepCopy());
+      }
+      configuration.add(moduleName, partConfiguration);
+   }
+
+   // The old "Metrics" widget held every info row in one element. Split those
+   // rows into separate widgets while keeping the user's enabled parts and
+   // placement on the first load after the split.
+   private static void migrateLegacyMetrics(JsonObject configuration) {
+      JsonElement legacyElement = configuration.get("Metrics");
+      if (!(legacyElement instanceof JsonObject legacy)) {
+         return;
+      }
+      JsonObject legacySettings = legacy.get("settings") instanceof JsonObject settings ? settings : new JsonObject();
+      JsonObject legacyHud = legacy.get("hud") instanceof JsonObject hud ? hud : null;
+      boolean legacyEnabled = legacy.has("enabled")
+         && legacy.get("enabled").isJsonPrimitive()
+         && legacy.get("enabled").getAsBoolean();
+      if (legacyEnabled) {
+         migrateLegacyMetricsPart(configuration, legacySettings, legacyHud, "InfoSpeed", "Speed", true, "BPS");
+         migrateLegacyMetricsPart(configuration, legacySettings, legacyHud, "InfoTPS", "TPS", true);
+         migrateLegacyMetricsPart(configuration, legacySettings, legacyHud, "InfoPing", "Ping", true);
+         migrateLegacyMetricsPart(configuration, legacySettings, legacyHud, "InfoFPS", "FPS", true);
+         migrateLegacyMetricsPart(configuration, legacySettings, legacyHud, "InfoServerBrand", "ServerBrand", true);
+         migrateLegacyMetricsPart(configuration, legacySettings, legacyHud, "InfoDurability", "Durability", false);
+         migrateLegacyMetricsPart(configuration, legacySettings, legacyHud, "InfoChest", "Chest", false, "Double");
+         migrateLegacyMetricsPart(configuration, legacySettings, legacyHud, "InfoShulkers", "Shulkers", false);
+      }
+      configuration.remove("Metrics");
+   }
+
    @Override
    public void fromJson(JsonElement json) {
       JsonObject configuration = json.getAsJsonObject();
+      migrateLegacyMetrics(configuration);
       configuration.entrySet().stream()
          .sorted(Comparator.comparing(entry -> {
             try {
