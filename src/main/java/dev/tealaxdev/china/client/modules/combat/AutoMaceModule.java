@@ -43,10 +43,12 @@ import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.EntitySortChoice;
+import dev.tealaxdev.china.mixin.FireworkRocketEntityAccessor;
 
 import java.awt.Color;
 import java.util.Comparator;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Function;
 import net.minecraft.ChatFormatting;
@@ -54,6 +56,9 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
@@ -61,10 +66,12 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.FireworkRocketEntity;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Fireworks;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -72,6 +79,7 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class AutoMaceModule extends Module {
+   private static final int FAKE_FIREWORK_ENTITY_ID = -84800;
    private static AuraModule aura;
    private static ElytraFlyModule elytraFly;
    private static AutoArmorModule autoArmor;
@@ -84,6 +92,7 @@ public final class AutoMaceModule extends Module {
    private final Setting<Float> angleSetting;
    public final Setting<Boolean> nakedsSetting;
    private final Setting<Boolean> autoBoostSetting;
+   private final Setting<Boolean> fakeFireworkSetting;
    private final Setting<Boolean> renderSetting;
    final Setting<Color> colorSetting;
    private final Setting<Boolean> targetsSetting;
@@ -104,6 +113,7 @@ public final class AutoMaceModule extends Module {
    private boolean striking;
    private boolean maceAvailable;
    private boolean elytraSwapPending;
+   private FireworkRocketEntity fakeFirework;
    private Entity target;
 
    private void restoreChestSwap() {
@@ -361,6 +371,11 @@ public final class AutoMaceModule extends Module {
          return;
       }
 
+      if (this.fakeFireworkSetting.getValue()) {
+         this.spawnFakeFirework();
+         return;
+      }
+
       int previousSlot = InventoryUtils.getSelectedSlot();
       Item rocketItem = Items.FIREWORK_ROCKET;
 
@@ -381,6 +396,51 @@ public final class AutoMaceModule extends Module {
       swingManager.swing(swingHand, swingAction);
       InventoryUtils.swapBack(previousSlot, rocketSlot);
       this.boostTimer.reset();
+   }
+
+   private void spawnFakeFirework() {
+      LocalPlayer player = ClientAccess.mc().player;
+      ClientLevel level = ClientAccess.mc().level;
+      if (player == null || level == null) {
+         return;
+      }
+      this.removeFakeFirework();
+      // The rocket exists only on this client and never comes from your
+      // inventory, so the server gets no use-item packet and no item is used.
+      ItemStack rocketStack = Items.FIREWORK_ROCKET.getDefaultInstance();
+      rocketStack.set(DataComponents.FIREWORKS, new Fireworks(0, List.of()));
+      FireworkRocketEntity rocket = new FireworkRocketEntity(level, rocketStack, player);
+      // addEntity() drops any entity with the same id; a fresh entity has id 0.
+      rocket.setId(FAKE_FIREWORK_ENTITY_ID);
+      this.fakeFirework = rocket;
+      level.addEntity(rocket);
+      level.playLocalSound(
+         player.getX(), player.getY(), player.getZ(),
+         SoundEvents.FIREWORK_ROCKET_LAUNCH, SoundSource.AMBIENT, 3.0F, 1.0F, false
+      );
+      this.boostTimer.reset();
+   }
+
+   private void tickFakeFirework() {
+      if (this.fakeFirework == null) {
+         return;
+      }
+      FireworkRocketEntityAccessor rocket = (FireworkRocketEntityAccessor)this.fakeFirework;
+      // A client-only rocket is never removed by the server, so drop it when
+      // its vanilla lifetime runs out instead of letting it boost forever.
+      if (this.fakeFirework.isRemoved() || rocket.getLife() > rocket.getLifeTime()) {
+         this.removeFakeFirework();
+      }
+   }
+
+   private void removeFakeFirework() {
+      if (this.fakeFirework == null) {
+         return;
+      }
+      if (!this.fakeFirework.isRemoved()) {
+         this.fakeFirework.discard();
+      }
+      this.fakeFirework = null;
    }
 
    private void selectTarget() {
@@ -486,6 +546,7 @@ public final class AutoMaceModule extends Module {
 
    @Override
    public void onDisable() {
+      this.removeFakeFirework();
       if (!this.isWorldUnavailable()) {
          boolean savedSlotInvalid = false;
          if (this.savedChestplateSlot != -1) {
@@ -573,6 +634,7 @@ public final class AutoMaceModule extends Module {
 
    @EventHandler
    public void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      this.removeFakeFirework();
       this.striking = false;
       this.target = null;
 
@@ -603,6 +665,7 @@ public final class AutoMaceModule extends Module {
 
    @EventHandler(priority = 100)
    public void prepareMaceTick(LocalPlayerPreTickEvent event) {
+      this.tickFakeFirework();
       this.refreshMaceAvailability();
       this.refreshTarget();
       this.refreshElytraSwapState();
@@ -808,7 +871,8 @@ public final class AutoMaceModule extends Module {
       this.smartSetting = this.add(new BooleanSetting("Smart", true));
       this.heightSetting = this.add(new NumberSetting<>("Height", 15.0F, 5.0F, 30.0F).withUnit("m"));
       this.angleSetting = this.add(new NumberSetting<>("Angle", 75.0F, 45.0F, 90.0F).withUnit("°"));
-      this.autoBoostSetting = this.add(new BooleanSetting("AutoBoost", true));
+      this.autoBoostSetting = this.add(new BooleanSetting("AutoBoost", true).markVisibilityDependency());
+      this.fakeFireworkSetting = this.add(new BooleanSetting("FakeFirework", false).dependsOn(this.autoBoostSetting));
       this.renderSetting = this.add(new BooleanSetting("Render", false).markVisibilityDependency());
       this.colorSetting = this.add(new ColorSetting("Color", new Color(-4351489, true)).dependsOn(this.renderSetting));
       this.targetsSetting = this.add(new BooleanSetting("Targets", false).markAsGroup().markVisibilityDependency());
