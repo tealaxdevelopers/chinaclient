@@ -211,6 +211,10 @@ final class SpeedMineHazMode {
       return target.equals(this.pos) || target.equals(this.secondaryPos);
    }
 
+   boolean hasActiveTarget() {
+      return this.pos != null || this.secondaryPos != null;
+   }
+
    private boolean demote() {
       BlockState state = ClientAccess.mc().level.getBlockState(this.pos);
       if (state.isAir()) {
@@ -518,7 +522,7 @@ final class SpeedMineHazMode {
          && slot != this.heldSlot()) {
          stack = new ItemStack(stack.getItem());
       }
-      return WorldUtils.getBreakProgress(stack, state, player.onGround());
+      return WorldUtils.getBreakProgress(stack, state, this.owner.effectiveOnGround(player.onGround()));
    }
 
    private Direction validFace(BlockPos target) {
