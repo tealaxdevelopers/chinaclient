@@ -425,9 +425,22 @@ public class SpeedMineModule extends Module {
       return this.miningPos != null || this.extraBreakTarget != null;
    }
 
+   private boolean isAirMineGroundClaimAllowed() {
+      LocalPlayer player = ClientAccess.mc().player;
+      // Elytra flight must not claim ground: the server sees a fast moving
+      // player on the ground and keeps pulling it back, so the glide wiggles.
+      return player != null && !player.isFallFlying();
+   }
+
    private void updateAirMineGroundClaim() {
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null || ClientAccess.mc().level == null) {
+         this.airMineGroundClaimSent = false;
+         return;
+      }
+
+      if (!this.isAirMineGroundClaimAllowed()) {
+         // Re-send the claim once the glide ends, if a target is still mined.
          this.airMineGroundClaimSent = false;
          return;
       }
@@ -978,7 +991,7 @@ public class SpeedMineModule extends Module {
 
    @EventHandler(priority = -100)
    private void onPacketSend(PacketEvent.Send event) {
-      if (!this.hasAirMineTarget()) {
+      if (!this.hasAirMineTarget() || !this.isAirMineGroundClaimAllowed()) {
          return;
       }
       if (event.getPacket() instanceof ServerboundMovePlayerPacket movement && !movement.isOnGround()) {
