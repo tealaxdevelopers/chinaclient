@@ -11,6 +11,8 @@ import dev.tealaxdev.china.client.events.WorldRenderEvent;
 import dev.tealaxdev.china.client.events.SelectedSlotChangeEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
+import dev.tealaxdev.china.client.gui.screens.ClientScreen;
+import dev.tealaxdev.china.client.managers.InventoryStateManager;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeStartDestroyBlockEvent;
@@ -23,8 +25,12 @@ import dev.tealaxdev.china.client.utils.ElapsedTimer;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
 import dev.tealaxdev.china.client.utils.entity.SwingAction;
 import dev.tealaxdev.china.client.utils.KeyUtils;
+import dev.tealaxdev.china.client.utils.inventory.ArmorSlot;
+import dev.tealaxdev.china.client.utils.inventory.EnchantmentUtils;
 import dev.tealaxdev.china.client.utils.inventory.ExtraBreakTracker;
 import dev.tealaxdev.china.client.utils.math.MathConstants;
+import dev.tealaxdev.china.client.utils.network.PacketSender;
+import dev.tealaxdev.china.mixin.ServerboundMovePlayerPacketAccessor;
 import dev.tealaxdev.china.client.settings.SettingLabelCondition;
 import dev.tealaxdev.china.client.managers.TickRateController;
 import dev.tealaxdev.china.client.utils.world.BlockInteractionUtils;
@@ -37,6 +43,7 @@ import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.combat.AnchorAuraModule;
 import dev.tealaxdev.china.client.modules.combat.AutoCrystalModule;
+import dev.tealaxdev.china.client.modules.combat.AutoArmorModule;
 import dev.tealaxdev.china.client.modules.combat.AutoExpModule;
 import dev.tealaxdev.china.client.modules.combat.AutoMineModule;
 import dev.tealaxdev.china.client.modules.exploit.MultiTaskModule;
@@ -65,7 +72,9 @@ import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -74,17 +83,22 @@ import net.minecraft.core.Position;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundRespawnPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket.StatusOnly;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -103,10 +117,13 @@ public class SpeedMineModule extends Module {
    private static LogoutSpotsModule logoutSpotsModule;
    private static MultiTaskModule multiTaskModule;
    private static AnchorAuraModule anchorAuraModule;
+   private static AutoArmorModule autoArmorModule;
    public static boolean automatedMiningStart;
    protected final Setting<Set<Block>> blocksSetting;
    public final Setting<ListFilterMode> modeSetting;
    final Setting<SpeedMineModeChoice> mineModeSetting;
+   public final Setting<Boolean> airMineSetting;
+   public final Setting<Boolean> aquaHelmetSetting;
    final Setting<Float> hazThresholdSetting;
    final Setting<Integer> hazFudgeTicksSetting;
    final Setting<Integer> hazBreakDelaySetting;
@@ -159,6 +176,7 @@ public class SpeedMineModule extends Module {
    private final ElapsedTimer crystalDelayTimer;
    private final ElapsedTimer extraBreakTimer;
    private final ElapsedTimer stalledBreakTimer;
+   private final ElapsedTimer aquaHelmetRetryTimer;
    private static final AtomicBoolean swapPending = new AtomicBoolean();
    private static final AtomicBoolean restartPending = new AtomicBoolean();
    // The server finishes a primed extra break on its own, so the estimate can
@@ -171,6 +189,11 @@ public class SpeedMineModule extends Module {
    private int bestToolSlot;
    private int previousSelectedSlot;
    private ExtraBreakTarget extraBreakTarget;
+   private boolean aquaHelmetBorrowed;
+   private boolean airMineGroundClaimSent;
+   private int aquaHelmetSourceSlot = -1;
+   private ItemStack previousHelmet = ItemStack.EMPTY;
+   private ItemStack borrowedHelmet = ItemStack.EMPTY;
    private int extraBreakTicks;
    private int extraBreakStallTicks;
    private float extraBreakLastProgress;
@@ -402,6 +425,181 @@ public class SpeedMineModule extends Module {
       return this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ;
    }
 
+   boolean isAirMineActive() {
+      return this.isToggled() && this.airMineSetting.getValue();
+   }
+
+   boolean effectiveOnGround(boolean onGround) {
+      return onGround || this.isAirMineActive();
+   }
+
+   private boolean hasAirMineTarget() {
+      if (!this.isAirMineActive()) {
+         return false;
+      }
+      if (this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ) {
+         return this.hazMode != null && this.hazMode.hasActiveTarget();
+      }
+      return this.miningPos != null || this.extraBreakTarget != null;
+   }
+
+   private boolean hasAquaAffinity(ItemStack stack) {
+      return !stack.isEmpty() && EnchantmentUtils.hasEnchantment(Enchantments.AQUA_AFFINITY, stack);
+   }
+
+   private boolean sameStack(ItemStack first, ItemStack second) {
+      if (first.isEmpty() || second.isEmpty()) {
+         return first.isEmpty() && second.isEmpty();
+      }
+      return ItemStack.matches(first, second);
+   }
+
+   private boolean isArmorClickScreenAllowed(Screen screen) {
+      if (screen instanceof ClientScreen) {
+         return true;
+      }
+      return screen instanceof AbstractContainerScreen ? screen instanceof InventoryScreen : true;
+   }
+
+   private boolean canSwapArmor() {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || ClientAccess.mc().gameMode == null) {
+         return false;
+      }
+      if (player.containerMenu != player.inventoryMenu) {
+         return false;
+      }
+      if (!this.isArmorClickScreenAllowed(ClientAccess.mc().screen)) {
+         return false;
+      }
+      if (!InventoryUtils.getCarriedStack().isEmpty()) {
+         return false;
+      }
+      return !InventoryStateManager.wouldReachClickLimit(ClientContext.inventoryStateManager, 3);
+   }
+
+   private int findAquaHelmetSlot(LocalPlayer player) {
+      for (int slot = 0; slot < 36; slot++) {
+         ItemStack stack = player.getInventory().getItem(slot);
+         if (stack.isEmpty() || !InventoryUtils.canEquip(EquipmentSlot.HEAD, stack)) {
+            continue;
+         }
+         if (!this.hasAquaAffinity(stack)
+            || EnchantmentUtils.hasEnchantment(Enchantments.BINDING_CURSE, stack)) {
+            continue;
+         }
+         return slot;
+      }
+      return -1;
+   }
+
+   private void clearBorrowedHelmetState() {
+      this.aquaHelmetBorrowed = false;
+      this.aquaHelmetSourceSlot = -1;
+      this.previousHelmet = ItemStack.EMPTY;
+      this.borrowedHelmet = ItemStack.EMPTY;
+   }
+
+   private void updateAirMineHelmet() {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || ClientAccess.mc().level == null) {
+         this.airMineGroundClaimSent = false;
+         this.clearBorrowedHelmetState();
+         return;
+      }
+
+      if (this.hasAirMineTarget()) {
+         if (!this.airMineGroundClaimSent) {
+            this.airMineGroundClaimSent = true;
+            if (!player.onGround()) {
+               PacketSender.send(new StatusOnly(true, false));
+            }
+         }
+      } else {
+         this.airMineGroundClaimSent = false;
+      }
+
+      boolean wantsAqua = this.hasAirMineTarget()
+         && this.aquaHelmetSetting.getValue()
+         && !player.isCreative()
+         && !player.isSpectator()
+         && player.isEyeInFluid(FluidTags.WATER);
+
+      if (this.aquaHelmetBorrowed) {
+         if (!wantsAqua) {
+            this.restoreBorrowedHelmet(player, false);
+         } else if (autoArmorModule != null) {
+            autoArmorModule.skipNextArmorUpdate();
+         }
+         if (this.aquaHelmetBorrowed && !this.hasAquaAffinity(player.getItemBySlot(EquipmentSlot.HEAD))) {
+            this.clearBorrowedHelmetState();
+         }
+         return;
+      }
+
+      if (!wantsAqua || this.hasAquaAffinity(player.getItemBySlot(EquipmentSlot.HEAD))) {
+         return;
+      }
+      if (!this.aquaHelmetRetryTimer.hasElapsed(250L) || !this.canSwapArmor()) {
+         return;
+      }
+      ItemStack currentHelmet = player.getItemBySlot(EquipmentSlot.HEAD);
+      if (EnchantmentUtils.hasEnchantment(Enchantments.BINDING_CURSE, currentHelmet)) {
+         return;
+      }
+
+      int sourceSlot = this.findAquaHelmetSlot(player);
+      if (sourceSlot < 0) {
+         this.aquaHelmetRetryTimer.reset();
+         return;
+      }
+      ItemStack oldHelmet = currentHelmet.copy();
+      ItemStack aquaHelmet = player.getInventory().getItem(sourceSlot).copy();
+      InventoryUtils.swapSlotsWithPickup(
+         InventoryUtils.toMenuSlot(sourceSlot),
+         ArmorSlot.HELMET.getContainerSlot()
+      );
+      if (this.hasAquaAffinity(player.getItemBySlot(EquipmentSlot.HEAD))) {
+         this.aquaHelmetBorrowed = true;
+         this.aquaHelmetSourceSlot = sourceSlot;
+         this.previousHelmet = oldHelmet;
+         this.borrowedHelmet = aquaHelmet;
+         if (autoArmorModule != null) {
+            autoArmorModule.skipNextArmorUpdate();
+         }
+      }
+      this.aquaHelmetRetryTimer.reset();
+   }
+
+   private void restoreBorrowedHelmet(LocalPlayer player, boolean force) {
+      if (!this.aquaHelmetBorrowed || player == null) {
+         return;
+      }
+      if (!force && !this.aquaHelmetRetryTimer.hasElapsed(150L)) {
+         return;
+      }
+      if (autoArmorModule != null) {
+         autoArmorModule.skipNextArmorUpdate();
+      }
+      if (!this.canSwapArmor()) {
+         return;
+      }
+      this.aquaHelmetRetryTimer.reset();
+      int sourceSlot = this.aquaHelmetSourceSlot;
+      ItemStack equipped = player.getItemBySlot(EquipmentSlot.HEAD);
+      ItemStack atSource = sourceSlot >= 0 && sourceSlot < 36
+         ? player.getInventory().getItem(sourceSlot)
+         : ItemStack.EMPTY;
+      if (this.sameStack(equipped, this.borrowedHelmet)
+         && this.sameStack(atSource, this.previousHelmet)) {
+         InventoryUtils.swapSlotsWithPickup(
+            InventoryUtils.toMenuSlot(sourceSlot),
+            ArmorSlot.HELMET.getContainerSlot()
+         );
+      }
+      this.clearBorrowedHelmetState();
+   }
+
    private boolean isMainHandMultitask() {
       InteractionHand hand = ClientAccess.mc().player.getUsedItemHand();
       return multiTaskModule.shouldPauseModule(this) && hand == InteractionHand.MAIN_HAND;
@@ -432,7 +630,7 @@ public class SpeedMineModule extends Module {
 
       int toolSlot = this.getMiningToolSlot();
       ItemStack tool = inventory.getItem(toolSlot);
-      boolean onGround = ClientAccess.mc().player.onGround();
+      boolean onGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
       return WorldUtils.getBreakProgress(tool, miningBlockState, onGround) * progressScale;
    }
 
@@ -596,6 +794,9 @@ public class SpeedMineModule extends Module {
    public void onEnable() {
       reset(this);
       this.clearExtraBreakTarget();
+      this.clearBorrowedHelmetState();
+      this.aquaHelmetRetryTimer.clear();
+      this.airMineGroundClaimSent = false;
       this.lastMiningPos = null;
       // Swap bookkeeping belongs to one mining session: a stale previous slot
       // would be "restored" after the next break even though the player has
@@ -611,6 +812,10 @@ public class SpeedMineModule extends Module {
 
    @Override
    public void onDisable() {
+      if (this.aquaHelmetBorrowed) {
+         this.aquaHelmetRetryTimer.clear();
+         this.restoreBorrowedHelmet(ClientAccess.mc().player, true);
+      }
       // Other modules read getMiningPos()/getRebreakPos(); leaving them set
       // after a disable made them treat a stale block as actively mined.
       reset(this);
@@ -632,6 +837,7 @@ public class SpeedMineModule extends Module {
 
    @EventHandler
    private void onLocalPlayerTickEvent(LocalPlayerTickEvent event) {
+      this.updateAirMineHelmet();
       if (this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ) {
          this.hazMode.tick();
          return;
@@ -675,7 +881,7 @@ public class SpeedMineModule extends Module {
          }
       }
       double extraDelta = WorldUtils.getBreakProgress(
-            extraTool, extraState, extraPlayer.onGround())
+            extraTool, extraState, this.effectiveOnGround(extraPlayer.onGround()))
          * progressScale;
       float extraProgress = Mth.clamp(
          (float)(extraDelta * (this.extraBreakTicks + 1)), 0.0F, 1.0F);
@@ -795,7 +1001,7 @@ public class SpeedMineModule extends Module {
 
                if ((this.rebreakSetting.getValue()).isFast()) {
                   ArrayDeque<Boolean> pendingPositions = this.pendingBreakPositions;
-                  boolean queuedOnGround = ClientAccess.mc().player.onGround();
+                  boolean queuedOnGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
                   Boolean queuedGroundState = queuedOnGround;
                   pendingPositions.add(queuedGroundState);
 
@@ -867,7 +1073,7 @@ public class SpeedMineModule extends Module {
 
                // Track the unenchanted tool separately for the delayed silent-swap decision.
                float previousSilentProgress = this.silentSwapProgress;
-               boolean silentOnGround = ClientAccess.mc().player.onGround();
+               boolean silentOnGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
                this.silentSwapProgress = previousSilentProgress
                   + (float)(
                      WorldUtils.getBreakProgress(
@@ -876,7 +1082,7 @@ public class SpeedMineModule extends Module {
                         * progressScale
                   );
                float previousMiningProgress = this.miningProgress;
-               boolean miningOnGround = ClientAccess.mc().player.onGround();
+               boolean miningOnGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
                this.miningProgress = previousMiningProgress
                   + (float)(
                      WorldUtils.getBreakProgress(
@@ -925,11 +1131,22 @@ public class SpeedMineModule extends Module {
       reset(this);
       this.lastMiningPos = null;
       this.clearExtraBreakTarget();
+      this.clearBorrowedHelmetState();
       // TaskScheduler drops the queued restart task on disconnect, so the
       // pending flag would otherwise stay set and block mining next session.
       restartPending.set(false);
       // Same for the delayed-break task that owns swapPending.
       swapPending.set(false);
+   }
+
+   @EventHandler(priority = -100)
+   private void onPacketSend(PacketEvent.Send event) {
+      if (!this.hasAirMineTarget()) {
+         return;
+      }
+      if (event.getPacket() instanceof ServerboundMovePlayerPacket movement && !movement.isOnGround()) {
+         ((ServerboundMovePlayerPacketAccessor) movement).setOnGround(true);
+      }
    }
 
    @EventHandler
@@ -1749,6 +1966,9 @@ public class SpeedMineModule extends Module {
    }
 
    public static void bindModules(ModuleRegistry moduleRegistry) {
+      autoArmorModule = (AutoArmorModule)moduleRegistry.getModule(
+         AutoArmorModule.class
+      );
       autoExpModule = (AutoExpModule)moduleRegistry.getModule(
          AutoExpModule.class
       );
@@ -1795,7 +2015,7 @@ public class SpeedMineModule extends Module {
       int selectedSlot = ClientAccess.mc().player.getInventory().getSelectedSlot();
       ItemStack tool = ClientAccess.mc().player.getInventory().getItem(bestToolSlot);
       BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
-      boolean onGround = ClientAccess.mc().player.onGround();
+      boolean onGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
       double breakProgress = WorldUtils.getBreakProgress(tool, state, onGround);
       boolean holdingBestTool = bestToolSlot == selectedSlot;
       if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.NONE && !holdingBestTool) {
@@ -1821,6 +2041,8 @@ public class SpeedMineModule extends Module {
       this.blocksSetting = this.add(new RegistrySetSetting<>("Blocks", BuiltInRegistries.BLOCK, Blocks.OBSIDIAN, Blocks.ENDER_CHEST));
       this.modeSetting = this.add(new EnumSetting<>("Mode", ListFilterMode.ANY));
       this.mineModeSetting = this.add(new EnumSetting<>("MineMode", SpeedMineModeChoice.NORMAL));
+      this.airMineSetting = this.add(new BooleanSetting("AirMine", false));
+      this.aquaHelmetSetting = this.add(new BooleanSetting("AquaHelmet", true).dependsOn(this.airMineSetting));
       this.hazThresholdSetting = this.add(new NumberSetting<>("HazThreshold", 0.7F, 0.1F, 1.0F, this::isHazMode));
       this.hazFudgeTicksSetting = this.add(new NumberSetting<>("HazFudgeTicks", 1, 0, 5, this::isHazMode));
       this.hazBreakDelaySetting = this.add(new NumberSetting<>("HazBreakDelay", 6, 0, 10, this::isHazMode));
@@ -1874,6 +2096,7 @@ public class SpeedMineModule extends Module {
       this.crystalDelayTimer = new ElapsedTimer();
       this.extraBreakTimer = new ElapsedTimer();
       this.stalledBreakTimer = new ElapsedTimer();
+      this.aquaHelmetRetryTimer = new ElapsedTimer();
       this.bestToolSlot = -1;
       this.extraBreakTarget = null;
       this.crystalAttackPending = false;
