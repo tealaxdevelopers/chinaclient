@@ -9,6 +9,15 @@ public final class ClientPacketListenerHandleSetEntityMotionEvent extends Cancel
    private float velocityY;
    private float velocityZ;
    private boolean velocityModified;
+   private boolean forceVelocity;
+
+   public boolean isForceVelocity() {
+      return this.forceVelocity;
+   }
+
+   public void setForceVelocity(boolean forceVelocity) {
+      this.forceVelocity = forceVelocity;
+   }
 
    public void setVelocityZ(float velocityZ) {
       this.velocityZ = velocityZ;

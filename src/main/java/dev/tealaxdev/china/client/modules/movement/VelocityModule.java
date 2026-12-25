@@ -44,6 +44,7 @@ public class VelocityModule extends Module {
    public final Setting<Boolean> pushSetting;
    public final Setting<Boolean> liquidsSetting;
    public final Setting<Boolean> fishingBobberSetting;
+   public final Setting<Boolean> ignoreForceVelocitySetting;
    public final Setting<Boolean> antiClimbSetting;
    private final EnumSelectionMap<VelocityModeHandler> modeHandlers;
    private boolean lungeMotionPending;
@@ -132,6 +133,9 @@ public class VelocityModule extends Module {
    private void onClientPacketListenerHandleSetEntityMotionEvent(
       ClientPacketListenerHandleSetEntityMotionEvent event
    ) {
+      if (event.isForceVelocity() && this.ignoreForceVelocitySetting.getValue()) {
+         return;
+      }
       this.modeHandlers.getSelected().onEntityMotion(event);
    }
 
@@ -200,6 +204,7 @@ public class VelocityModule extends Module {
       this.pushSetting = this.add(new BooleanSetting("Push", true).dependsOn(this.sourcesSetting));
       this.liquidsSetting = this.add(new BooleanSetting("Liquids", true).dependsOn(this.sourcesSetting));
       this.fishingBobberSetting = this.add(new BooleanSetting("FishingBobber", true).dependsOn(this.sourcesSetting));
+      this.ignoreForceVelocitySetting = this.add(new BooleanSetting("IgnoreForceVelocity", false).dependsOn(this.sourcesSetting));
       this.antiClimbSetting = this.add(new BooleanSetting("AntiClimb", false));
       this.modeHandlers = new EnumSelectionMap<>(this.modeSetting);
       this.modeHandlers.register(ModeChoice.PLAIN, new PlainVelocityHandler(this));
