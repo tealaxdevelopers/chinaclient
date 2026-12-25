@@ -522,7 +522,7 @@ final class SpeedMineHazMode {
          && slot != this.heldSlot()) {
          stack = new ItemStack(stack.getItem());
       }
-      return WorldUtils.getBreakProgress(stack, state, this.owner.effectiveOnGround(player.onGround()));
+      return WorldUtils.getBreakProgress(stack, state, this.owner.effectiveOnGround(player.onGround()), this.owner.isAirMineActive());
    }
 
    private Direction validFace(BlockPos target) {

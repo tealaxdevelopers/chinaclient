@@ -26,6 +26,7 @@ import dev.tealaxdev.china.client.modules.movement.VelocityModule;
 import dev.tealaxdev.china.client.modules.player.AutoEatModule;
 import dev.tealaxdev.china.client.modules.player.FreecamModule;
 import dev.tealaxdev.china.client.modules.player.ScaffoldModule;
+import dev.tealaxdev.china.client.modules.player.SpeedMineModule;
 import dev.tealaxdev.china.client.modules.render.AmbienceModule;
 import dev.tealaxdev.china.client.modules.render.ChamsModule;
 import dev.tealaxdev.china.client.modules.render.FreeLookModule;
@@ -74,6 +75,7 @@ public final class MixinModuleBindings {
    public static volatile GlintModule glintModule = ClientContext.getModule(GlintModule.class);
    public static volatile ChamsModule chamsGlintModule = ClientContext.getModule(ChamsModule.class);
    public static volatile ScaffoldModule scaffoldModule = ClientContext.getModule(ScaffoldModule.class);
+   public static volatile SpeedMineModule speedMineModule = ClientContext.getModule(SpeedMineModule.class);
    public static volatile SprintModule sprintModule = ClientContext.getModule(SprintModule.class);
    public static volatile ReachModule reachModule = ClientContext.getModule(ReachModule.class);
    public static volatile FastWebModule fastWebModule = ClientContext.getModule(FastWebModule.class);
@@ -114,6 +116,7 @@ public final class MixinModuleBindings {
       glintModule = (GlintModule)moduleRegistry.getModule(GlintModule.class);
       chamsGlintModule = (ChamsModule)moduleRegistry.getModule(ChamsModule.class);
       scaffoldModule = (ScaffoldModule)moduleRegistry.getModule(ScaffoldModule.class);
+      speedMineModule = (SpeedMineModule)moduleRegistry.getModule(SpeedMineModule.class);
       sprintModule = (SprintModule)moduleRegistry.getModule(SprintModule.class);
       reachModule = (ReachModule)moduleRegistry.getModule(ReachModule.class);
       fastWebModule = (FastWebModule)moduleRegistry.getModule(FastWebModule.class);

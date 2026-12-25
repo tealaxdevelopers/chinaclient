@@ -407,7 +407,7 @@ public class SpeedMineModule extends Module {
       return this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ;
    }
 
-   boolean isAirMineActive() {
+   public boolean isAirMineActive() {
       return this.isToggled() && this.airMineSetting.getValue();
    }
 
@@ -475,7 +475,7 @@ public class SpeedMineModule extends Module {
       int toolSlot = this.getMiningToolSlot();
       ItemStack tool = inventory.getItem(toolSlot);
       boolean onGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
-      return WorldUtils.getBreakProgress(tool, miningBlockState, onGround) * progressScale;
+      return WorldUtils.getBreakProgress(tool, miningBlockState, onGround, this.isAirMineActive()) * progressScale;
    }
 
    /**
@@ -719,7 +719,7 @@ public class SpeedMineModule extends Module {
          }
       }
       double extraDelta = WorldUtils.getBreakProgress(
-            extraTool, extraState, this.effectiveOnGround(extraPlayer.onGround()))
+            extraTool, extraState, this.effectiveOnGround(extraPlayer.onGround()), this.isAirMineActive())
          * progressScale;
       float extraProgress = Mth.clamp(
          (float)(extraDelta * (this.extraBreakTicks + 1)), 0.0F, 1.0F);
@@ -876,7 +876,7 @@ public class SpeedMineModule extends Module {
                      this.miningProgress = this.miningProgress
                         + (float)(
                            WorldUtils.getBreakProgress(
-                                 toolStack, miningState, queuedOnGround
+                                 toolStack, miningState, queuedOnGround, this.isAirMineActive()
                               )
                               * progressScale
                         );
@@ -915,7 +915,7 @@ public class SpeedMineModule extends Module {
                this.silentSwapProgress = previousSilentProgress
                   + (float)(
                      WorldUtils.getBreakProgress(
-                           unenchantedStack, miningState, silentOnGround
+                           unenchantedStack, miningState, silentOnGround, this.isAirMineActive()
                         )
                         * progressScale
                   );
@@ -924,7 +924,7 @@ public class SpeedMineModule extends Module {
                this.miningProgress = previousMiningProgress
                   + (float)(
                      WorldUtils.getBreakProgress(
-                           toolStack, miningState, miningOnGround
+                           toolStack, miningState, miningOnGround, this.isAirMineActive()
                         )
                         * progressScale
                   );
@@ -1850,7 +1850,7 @@ public class SpeedMineModule extends Module {
       ItemStack tool = ClientAccess.mc().player.getInventory().getItem(bestToolSlot);
       BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
       boolean onGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
-      double breakProgress = WorldUtils.getBreakProgress(tool, state, onGround);
+      double breakProgress = WorldUtils.getBreakProgress(tool, state, onGround, this.isAirMineActive());
       boolean holdingBestTool = bestToolSlot == selectedSlot;
       if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.NONE && !holdingBestTool) {
          return new SpeedMineModule.InstantBreakResult(false, -1, false);

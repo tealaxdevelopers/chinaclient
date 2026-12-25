@@ -236,6 +236,12 @@ public final class WorldUtils implements ClientAccess {
    public static double getBreakProgress(
       ItemStack stack, BlockState state, boolean onGround
    ) {
+      return getBreakProgress(stack, state, onGround, false);
+   }
+
+   public static double getBreakProgress(
+      ItemStack stack, BlockState state, boolean onGround, boolean ignoreMiningPenalties
+   ) {
       float hardness = state.getDestroySpeed(null, null);
       if (hardness == -1.0F) {
          return 0.0;
@@ -244,7 +250,7 @@ public final class WorldUtils implements ClientAccess {
          // Instantly breakable block: 0 would make the progress Infinity.
          return 1.0;
       }
-      double damagePerHardness = getMiningSpeed(stack, state, onGround) / hardness;
+      double damagePerHardness = getMiningSpeed(stack, state, onGround, ignoreMiningPenalties) / hardness;
       if (state.requiresCorrectToolForDrops() && !stack.isCorrectToolForDrops(state)) {
          return damagePerHardness / (100);
       }
@@ -488,7 +494,7 @@ public final class WorldUtils implements ClientAccess {
    }
 
    private static double getMiningSpeed(
-      ItemStack stack, BlockState state, boolean onGround
+      ItemStack stack, BlockState state, boolean onGround, boolean ignoreMiningPenalties
    ) {
       double speed = stack.getDestroySpeed(state);
       if (speed > 1.0D) {
@@ -510,7 +516,7 @@ public final class WorldUtils implements ClientAccess {
       }
       LocalPlayer fatiguePlayer = ClientAccess.mc().player;
       Holder miningFatigue = MobEffects.MINING_FATIGUE;
-      if (fatiguePlayer.hasEffect(miningFatigue)) {
+      if (!ignoreMiningPenalties && fatiguePlayer.hasEffect(miningFatigue)) {
          LocalPlayer fatigueInstancePlayer = ClientAccess.mc().player;
          Holder fatigueEffect = MobEffects.MINING_FATIGUE;
          MobEffectInstance fatigue = fatigueInstancePlayer.getEffect(fatigueEffect);
@@ -532,7 +538,7 @@ public final class WorldUtils implements ClientAccess {
       }
       LocalPlayer fluidPlayer = ClientAccess.mc().player;
       TagKey waterTag = FluidTags.WATER;
-      if (fluidPlayer.isEyeInFluid(waterTag)) {
+      if (!ignoreMiningPenalties && fluidPlayer.isEyeInFluid(waterTag)) {
          ResourceKey aquaAffinity = Enchantments.AQUA_AFFINITY;
          EquipmentSlot headSlot = EquipmentSlot.HEAD;
          if (!EnchantmentUtils.hasEnchantment(aquaAffinity, headSlot)) {
