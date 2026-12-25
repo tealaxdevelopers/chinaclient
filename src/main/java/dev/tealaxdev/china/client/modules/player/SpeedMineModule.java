@@ -412,7 +412,7 @@ public class SpeedMineModule extends Module {
    }
 
    boolean effectiveOnGround(boolean onGround) {
-      return onGround || this.isAirMineActive();
+      return onGround || this.isAirMineGroundClaimed();
    }
 
    private boolean hasAirMineTarget() {
@@ -425,11 +425,22 @@ public class SpeedMineModule extends Module {
       return this.miningPos != null || this.extraBreakTarget != null;
    }
 
-   private boolean isAirMineGroundClaimAllowed() {
+   public boolean isAirMineGroundClaimed() {
+      if (!this.isAirMineActive()) {
+         return false;
+      }
       LocalPlayer player = ClientAccess.mc().player;
-      // Elytra flight must not claim ground: the server sees a fast moving
-      // player on the ground and keeps pulling it back, so the glide wiggles.
-      return player != null && !player.isFallFlying();
+      if (player == null) {
+         return false;
+      }
+      if (!player.isFallFlying()) {
+         return true;
+      }
+      // Fast elytra flight must not claim ground: the server predicts a player
+      // standing on ground and pulls it back, which shows as a wiggle. Hovering
+      // or flying slowly keeps the claim so mining still works.
+      Vec3 delta = player.getDeltaMovement();
+      return delta.horizontalDistanceSqr() <= 1.0D && Math.abs(delta.y) <= 0.5D;
    }
 
    private void updateAirMineGroundClaim() {
@@ -439,13 +450,7 @@ public class SpeedMineModule extends Module {
          return;
       }
 
-      if (!this.isAirMineGroundClaimAllowed()) {
-         // Re-send the claim once the glide ends, if a target is still mined.
-         this.airMineGroundClaimSent = false;
-         return;
-      }
-
-      if (this.hasAirMineTarget()) {
+      if (this.hasAirMineTarget() && this.isAirMineGroundClaimed()) {
          if (!this.airMineGroundClaimSent) {
             this.airMineGroundClaimSent = true;
             if (!player.onGround()) {
@@ -453,6 +458,7 @@ public class SpeedMineModule extends Module {
             }
          }
       } else {
+         // Re-send the claim once the flight slows down, if a target is still mined.
          this.airMineGroundClaimSent = false;
       }
    }
@@ -991,7 +997,7 @@ public class SpeedMineModule extends Module {
 
    @EventHandler(priority = -100)
    private void onPacketSend(PacketEvent.Send event) {
-      if (!this.hasAirMineTarget() || !this.isAirMineGroundClaimAllowed()) {
+      if (!this.hasAirMineTarget() || !this.isAirMineGroundClaimed()) {
          return;
       }
       if (event.getPacket() instanceof ServerboundMovePlayerPacket movement && !movement.isOnGround()) {

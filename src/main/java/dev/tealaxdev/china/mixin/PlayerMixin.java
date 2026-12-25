@@ -143,7 +143,7 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
 
    @Unique
    private boolean cnclient$isAirMineActive() {
-      return speedMineModule != null && speedMineModule.isAirMineActive();
+      return speedMineModule != null && speedMineModule.isAirMineGroundClaimed();
    }
 
    @ModifyExpressionValue(method = "maybeBackOffFromEdge", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;maxUpStep()F"))
