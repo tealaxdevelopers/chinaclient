@@ -407,12 +407,12 @@ public class SpeedMineModule extends Module {
       return this.mineModeSetting.getValue() == SpeedMineModeChoice.HAZ;
    }
 
-   public boolean isAirMineActive() {
+   boolean isAirMineActive() {
       return this.isToggled() && this.airMineSetting.getValue();
    }
 
    boolean effectiveOnGround(boolean onGround) {
-      return onGround || this.isAirMineGroundClaimed();
+      return onGround || this.isAirMineActive();
    }
 
    private boolean hasAirMineTarget() {
@@ -425,24 +425,6 @@ public class SpeedMineModule extends Module {
       return this.miningPos != null || this.extraBreakTarget != null;
    }
 
-   public boolean isAirMineGroundClaimed() {
-      if (!this.isAirMineActive()) {
-         return false;
-      }
-      LocalPlayer player = ClientAccess.mc().player;
-      if (player == null) {
-         return false;
-      }
-      if (!player.isFallFlying()) {
-         return true;
-      }
-      // Fast elytra flight must not claim ground: the server predicts a player
-      // standing on ground and pulls it back, which shows as a wiggle. Hovering
-      // or flying slowly keeps the claim so mining still works.
-      Vec3 delta = player.getDeltaMovement();
-      return delta.horizontalDistanceSqr() <= 1.0D && Math.abs(delta.y) <= 0.5D;
-   }
-
    private void updateAirMineGroundClaim() {
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null || ClientAccess.mc().level == null) {
@@ -450,7 +432,7 @@ public class SpeedMineModule extends Module {
          return;
       }
 
-      if (this.hasAirMineTarget() && this.isAirMineGroundClaimed()) {
+      if (this.hasAirMineTarget()) {
          if (!this.airMineGroundClaimSent) {
             this.airMineGroundClaimSent = true;
             if (!player.onGround()) {
@@ -458,7 +440,6 @@ public class SpeedMineModule extends Module {
             }
          }
       } else {
-         // Re-send the claim once the flight slows down, if a target is still mined.
          this.airMineGroundClaimSent = false;
       }
    }
@@ -494,7 +475,7 @@ public class SpeedMineModule extends Module {
       int toolSlot = this.getMiningToolSlot();
       ItemStack tool = inventory.getItem(toolSlot);
       boolean onGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
-      return WorldUtils.getBreakProgress(tool, miningBlockState, onGround, this.isAirMineActive()) * progressScale;
+      return WorldUtils.getBreakProgress(tool, miningBlockState, onGround) * progressScale;
    }
 
    /**
@@ -738,7 +719,7 @@ public class SpeedMineModule extends Module {
          }
       }
       double extraDelta = WorldUtils.getBreakProgress(
-            extraTool, extraState, this.effectiveOnGround(extraPlayer.onGround()), this.isAirMineActive())
+            extraTool, extraState, this.effectiveOnGround(extraPlayer.onGround()))
          * progressScale;
       float extraProgress = Mth.clamp(
          (float)(extraDelta * (this.extraBreakTicks + 1)), 0.0F, 1.0F);
@@ -895,7 +876,7 @@ public class SpeedMineModule extends Module {
                      this.miningProgress = this.miningProgress
                         + (float)(
                            WorldUtils.getBreakProgress(
-                                 toolStack, miningState, queuedOnGround, this.isAirMineActive()
+                                 toolStack, miningState, queuedOnGround
                               )
                               * progressScale
                         );
@@ -934,7 +915,7 @@ public class SpeedMineModule extends Module {
                this.silentSwapProgress = previousSilentProgress
                   + (float)(
                      WorldUtils.getBreakProgress(
-                           unenchantedStack, miningState, silentOnGround, this.isAirMineActive()
+                           unenchantedStack, miningState, silentOnGround
                         )
                         * progressScale
                   );
@@ -943,7 +924,7 @@ public class SpeedMineModule extends Module {
                this.miningProgress = previousMiningProgress
                   + (float)(
                      WorldUtils.getBreakProgress(
-                           toolStack, miningState, miningOnGround, this.isAirMineActive()
+                           toolStack, miningState, miningOnGround
                         )
                         * progressScale
                   );
@@ -997,7 +978,7 @@ public class SpeedMineModule extends Module {
 
    @EventHandler(priority = -100)
    private void onPacketSend(PacketEvent.Send event) {
-      if (!this.hasAirMineTarget() || !this.isAirMineGroundClaimed()) {
+      if (!this.hasAirMineTarget()) {
          return;
       }
       if (event.getPacket() instanceof ServerboundMovePlayerPacket movement && !movement.isOnGround()) {
@@ -1869,7 +1850,7 @@ public class SpeedMineModule extends Module {
       ItemStack tool = ClientAccess.mc().player.getInventory().getItem(bestToolSlot);
       BlockState state = ClientAccess.mc().level.getBlockState(blockPos);
       boolean onGround = this.effectiveOnGround(ClientAccess.mc().player.onGround());
-      double breakProgress = WorldUtils.getBreakProgress(tool, state, onGround, this.isAirMineActive());
+      double breakProgress = WorldUtils.getBreakProgress(tool, state, onGround);
       boolean holdingBestTool = bestToolSlot == selectedSlot;
       if (this.autoSwapModeSetting.getValue() == SpeedMineAutoSwapChoice.NONE && !holdingBestTool) {
          return new SpeedMineModule.InstantBreakResult(false, -1, false);

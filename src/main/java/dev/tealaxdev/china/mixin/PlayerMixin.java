@@ -42,7 +42,6 @@ import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.scaffoldM
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.sprintModule;
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.reachModule;
 import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.noSlowModule;
-import static dev.tealaxdev.china.client.bootstrap.MixinModuleBindings.speedMineModule;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity implements PlayerState {
@@ -124,26 +123,6 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
             callback.setReturnValue(true);
          }
       }
-   }
-
-   @ModifyExpressionValue(method = "getDestroySpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;hasEffect(Lnet/minecraft/core/Holder;)Z"))
-   private boolean cnclient$airMineIgnoreMiningFatigue(boolean original) {
-      return this.cnclient$isAirMineActive() ? false : original;
-   }
-
-   @ModifyExpressionValue(method = "getDestroySpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;isEyeInFluid(Lnet/minecraft/tags/TagKey;)Z"))
-   private boolean cnclient$airMineIgnoreUnderwater(boolean original) {
-      return this.cnclient$isAirMineActive() ? false : original;
-   }
-
-   @ModifyExpressionValue(method = "getDestroySpeed", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;onGround()Z"))
-   private boolean cnclient$airMineIgnoreAirborne(boolean original) {
-      return this.cnclient$isAirMineActive() ? true : original;
-   }
-
-   @Unique
-   private boolean cnclient$isAirMineActive() {
-      return speedMineModule != null && speedMineModule.isAirMineGroundClaimed();
    }
 
    @ModifyExpressionValue(method = "maybeBackOffFromEdge", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/player/Player;maxUpStep()F"))
