@@ -72,6 +72,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       ClientAccess.eventBus.subscribe(this);
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.AmbienceModule())) throw new IllegalStateException("Registration rejected AmbienceModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.AnchorAuraModule())) throw new IllegalStateException("Registration rejected AnchorAuraModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.AstigmatismModule())) throw new IllegalStateException("Registration rejected AstigmatismModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.AnimationsModule())) throw new IllegalStateException("Registration rejected AnimationsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AnnouncerModule())) throw new IllegalStateException("Registration rejected AnnouncerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AntiAFKModule())) throw new IllegalStateException("Registration rejected AntiAFKModule");
