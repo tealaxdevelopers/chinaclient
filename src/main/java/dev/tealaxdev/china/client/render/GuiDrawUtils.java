@@ -419,10 +419,12 @@ public final class GuiDrawUtils implements ClientAccess {
          float outerY = centerY + radiusY * sine;
          float innerX = centerX + innerRadiusX * cosine;
          float innerY = centerY + innerRadiusY * sine;
-         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
-         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
-         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         // GUI pipelines cull back faces. Keep the same winding as fillRect
+         // (front face) so the corner stroke is not dropped.
          quadBuffer.addVertex(matrix, previousInnerX, previousInnerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
          previousOuterX = outerX;
          previousOuterY = outerY;
          previousInnerX = innerX;
@@ -619,10 +621,12 @@ public final class GuiDrawUtils implements ClientAccess {
          float outerY = centerY + outerRadius * sine;
          float innerX = centerX + innerRadius * cosine;
          float innerY = centerY + innerRadius * sine;
-         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
-         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
-         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         // GUI pipelines cull back faces. Keep the same winding as fillRect
+         // (front face) so the corner stroke is not dropped.
          quadBuffer.addVertex(matrix, previousInnerX, previousInnerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
          previousOuterX = outerX;
          previousOuterY = outerY;
          previousInnerX = innerX;
@@ -645,10 +649,13 @@ public final class GuiDrawUtils implements ClientAccess {
          float y = centerY + radius * (float)Math.sin(angle);
          int currentColor = colorAt(topColor, bottomColor, top, bottom, y);
          int previousColor = colorAt(topColor, bottomColor, top, bottom, previousY);
+         // GUI pipelines cull back faces. Keep the same winding as fillRect
+         // (front face) so the corner fan is not dropped and the rounded
+         // corner does not turn into a square cutout.
          quadBuffer.addVertex(matrix, centerX, centerY, 0.0F).setColor(centerColor);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
          quadBuffer.addVertex(matrix, previousX, previousY, 0.0F).setColor(previousColor);
-         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
-         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
+         quadBuffer.addVertex(matrix, previousX, previousY, 0.0F).setColor(previousColor);
          previousX = x;
          previousY = y;
       }
@@ -1476,10 +1483,12 @@ public final class GuiDrawUtils implements ClientAccess {
          float outerY = centerY + radiusY * sine;
          float innerX = centerX + innerRadiusX * cosine;
          float innerY = centerY + innerRadiusY * sine;
-         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
-         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
-         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         // GUI pipelines cull back faces. Keep the same winding as fillRect
+         // (front face) so the corner stroke is not dropped.
          quadBuffer.addVertex(matrix, previousInnerX, previousInnerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
          previousOuterX = outerX;
          previousOuterY = outerY;
          previousInnerX = innerX;
@@ -1676,10 +1685,12 @@ public final class GuiDrawUtils implements ClientAccess {
          float outerY = centerY + outerRadius * sine;
          float innerX = centerX + innerRadius * cosine;
          float innerY = centerY + innerRadius * sine;
-         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
-         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
-         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         // GUI pipelines cull back faces. Keep the same winding as fillRect
+         // (front face) so the corner stroke is not dropped.
          quadBuffer.addVertex(matrix, previousInnerX, previousInnerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
          previousOuterX = outerX;
          previousOuterY = outerY;
          previousInnerX = innerX;
@@ -1702,10 +1713,13 @@ public final class GuiDrawUtils implements ClientAccess {
          float y = centerY + radius * (float)Math.sin(angle);
          int currentColor = colorAt(topColor, bottomColor, top, bottom, y);
          int previousColor = colorAt(topColor, bottomColor, top, bottom, previousY);
+         // GUI pipelines cull back faces. Keep the same winding as fillRect
+         // (front face) so the corner fan is not dropped and the rounded
+         // corner does not turn into a square cutout.
          quadBuffer.addVertex(matrix, centerX, centerY, 0.0F).setColor(centerColor);
+         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
          quadBuffer.addVertex(matrix, previousX, previousY, 0.0F).setColor(previousColor);
-         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
-         quadBuffer.addVertex(matrix, x, y, 0.0F).setColor(currentColor);
+         quadBuffer.addVertex(matrix, previousX, previousY, 0.0F).setColor(previousColor);
          previousX = x;
          previousY = y;
       }
