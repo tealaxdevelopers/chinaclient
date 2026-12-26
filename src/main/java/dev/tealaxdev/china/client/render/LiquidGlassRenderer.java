@@ -16,11 +16,13 @@ public final class LiquidGlassRenderer {
    private static final float[] panelMaxs = new float[MAX_PANELS * 2];
    private static int panelCount;
    private static float opacity = 1.0F;
+   private static float frosted = 0.0F;
 
    private static float[] activeMins = new float[MAX_PANELS * 2];
    private static float[] activeMaxs = new float[MAX_PANELS * 2];
    private static int activeCount;
    private static float activeOpacity = 1.0F;
+   private static float activeFrosted = 0.0F;
 
    private LiquidGlassRenderer() {
    }
@@ -33,10 +35,15 @@ public final class LiquidGlassRenderer {
    public static void reset() {
       panelCount = 0;
       opacity = 1.0F;
+      frosted = 0.0F;
    }
 
    public static void setOpacity(float value) {
       opacity = value;
+   }
+
+   public static void setFrosted(boolean value) {
+      frosted = value ? 1.0F : 0.0F;
    }
 
    public static void addPanel(float u0, float v0, float u1, float v1) {
@@ -71,16 +78,22 @@ public final class LiquidGlassRenderer {
       return activeOpacity;
    }
 
+   public static float getActiveFrosted() {
+      return activeFrosted;
+   }
+
    public static void render() {
       final float[] mins = panelMins.clone();
       final float[] maxs = panelMaxs.clone();
       final int count = panelCount;
       final float capturedOpacity = opacity;
+      final float capturedFrosted = frosted;
       Runnable task = () -> {
          activeMins = mins;
          activeMaxs = maxs;
          activeCount = count;
          activeOpacity = capturedOpacity;
+         activeFrosted = capturedFrosted;
          ClientContext.shaderRegistry.render("liquid_glass", () -> {
          });
       };

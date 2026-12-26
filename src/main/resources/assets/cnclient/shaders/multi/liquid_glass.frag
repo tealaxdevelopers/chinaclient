@@ -16,6 +16,7 @@ uniform sampler2D u_Texture;
 uniform vec2 u_Size;
 
 uniform float u_Opacity;
+uniform float u_Frosted;
 uniform float u_CornerScale;
 uniform float u_Noise;
 uniform float u_RefractionPower;
@@ -103,6 +104,9 @@ void main() {
     // Distance from the edge, normalized so 1 is the center of the short side.
     float dist = clamp(max(-dPx, 0.0) / (minSide * 0.5), 0.0, 1.0);
 
+    // 0 = clear glass, 1 = frosted glass.
+    float frost = clamp(u_Frosted, 0.0, 1.0);
+
     // Refraction. It is strongest at the edge and fades to none inside.
     float refraction = pow(f(dist), u_RefractionPower);
 
@@ -114,6 +118,8 @@ void main() {
     if (pullLength > maxPull && pullLength > 0.0) {
         pullPx *= maxPull / pullLength;
     }
+    // Frosted glass bends the background less than clear glass.
+    pullPx *= 1.0 - 0.6 * frost;
     vec2 targetUV = v_TexCoord + pullPx / u_Size;
     if (OutOfBounds(targetUV)) {
         discard;
@@ -121,9 +127,32 @@ void main() {
 
     vec4 glass = texture(u_BlurTex, targetUV);
 
-    // Subtle glass grain.
-    float noise = (rand(gl_FragCoord.xy * 1e-3) - 0.5) * u_Noise;
+    if (frost > 0.0) {
+        // Frosted glass diffuses the background through a wider, softer kernel.
+        vec2 spread = (1.0 / u_Size) * (5.0 * frost);
+        vec4 diffused = glass * 0.28;
+        diffused += texture(u_BlurTex, targetUV + vec2( spread.x, 0.0)) * 0.10;
+        diffused += texture(u_BlurTex, targetUV + vec2(-spread.x, 0.0)) * 0.10;
+        diffused += texture(u_BlurTex, targetUV + vec2(0.0,  spread.y)) * 0.10;
+        diffused += texture(u_BlurTex, targetUV + vec2(0.0, -spread.y)) * 0.10;
+        diffused += texture(u_BlurTex, targetUV + vec2( spread.x,  spread.y)) * 0.08;
+        diffused += texture(u_BlurTex, targetUV + vec2(-spread.x,  spread.y)) * 0.08;
+        diffused += texture(u_BlurTex, targetUV + vec2( spread.x, -spread.y)) * 0.08;
+        diffused += texture(u_BlurTex, targetUV + vec2(-spread.x, -spread.y)) * 0.08;
+        glass = mix(glass, diffused, frost);
+    }
+
+    // Subtle glass grain; frosted glass adds a stronger frost speckle.
+    float grain = rand(gl_FragCoord.xy * 1e-3) - 0.5;
+    float noise = grain * (u_Noise + 0.06 * frost);
     glass.rgb += vec3(noise);
+
+    if (frost > 0.0) {
+        // Milky frost veil: desaturate and lift the glass toward cool white.
+        float luminance = dot(glass.rgb, vec3(0.299, 0.587, 0.114));
+        vec3 veil = mix(vec3(luminance), vec3(0.93, 0.96, 1.0), 0.45);
+        glass.rgb = mix(glass.rgb, veil, 0.26 * frost);
+    }
 
     // Directional rim lighting near the edge.
     float glow = Glow(localUV);

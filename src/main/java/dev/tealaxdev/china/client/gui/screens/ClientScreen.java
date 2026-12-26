@@ -723,6 +723,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          if (liquidGlass) {
             LiquidGlassRenderer.reset();
             LiquidGlassRenderer.setOpacity(this.getTransitionOpacity());
+            LiquidGlassRenderer.setFrosted(UI.frostedSetting.getValue());
             for (Panel glassPanel : this.getPanels()) {
                float expansion = glassPanel.getExpansionValue();
                float expandedContentHeight = (

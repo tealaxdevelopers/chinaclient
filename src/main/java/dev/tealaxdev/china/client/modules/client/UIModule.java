@@ -57,6 +57,7 @@ public final class UIModule extends Module {
    public final Setting<Boolean> elementsSetting;
    public final Setting<Boolean> aeroSetting;
    public final Setting<Boolean> liquidGlassSetting;
+   public final Setting<Boolean> frostedSetting;
    public final Setting<Boolean> elementGradientSetting;
    public final Setting<Boolean> lineSetting;
    public final Setting<Boolean> bindsSetting;
@@ -193,6 +194,8 @@ public final class UIModule extends Module {
          .dependsOn(this.elementsSetting));
       this.liquidGlassSetting = this.add(new BooleanSetting("LiquidGlass", true)
          .dependsOn(this.elementsSetting));
+      this.frostedSetting = this.add(new BooleanSetting("Frosted", false)
+         .dependsOn(this.liquidGlassSetting));
       this.elementGradientSetting = this.add(new BooleanSetting("Gradient", true)
          .dependsOn(this.elementsSetting));
       Predicate<Object> lineVisibility = ignored -> this.elementsSetting.isExpanded();
