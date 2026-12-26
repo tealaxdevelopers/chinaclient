@@ -11,6 +11,8 @@ import dev.tealaxdev.china.client.render.MaskShaderRenderer;
 import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
+import dev.tealaxdev.china.client.settings.EnumSetting;
+import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
@@ -20,14 +22,20 @@ public class AstigmatismModule extends Module {
    // Blur radius in GUI pixels for one amplifier level.
    private static final float BLUR_PER_AMPLIFIER = 2.0F;
    private final Setting<Integer> amplifierSetting;
+   private final Setting<DirectionChoice> directionSetting;
 
    public AstigmatismModule() {
       super("Astigmatism", "Blurs your vision like astigmatism.", ModuleCategory.RENDER, new String[0]);
       this.amplifierSetting = this.add(new NumberSetting<>("Amplifier", 1, 1, 5));
+      this.directionSetting = this.add(new EnumSetting<>("Direction", DirectionChoice.BOTH));
    }
 
    public int getAmplifier() {
       return this.amplifierSetting.getValue();
+   }
+
+   public DirectionChoice getDirection() {
+      return this.directionSetting.getValue();
    }
 
    @EventHandler(priority = -150)
@@ -52,6 +60,9 @@ public class AstigmatismModule extends Module {
          return;
       }
       float blurWidth = this.getAmplifier() * BLUR_PER_AMPLIFIER;
+      DirectionChoice direction = this.getDirection();
+      float dirX = direction.blursHorizontal() ? 1.0F : 0.0F;
+      float dirY = direction.blursVertical() ? 1.0F : 0.0F;
       PoseStack poseStack = event.getPoseStack();
       (RenderUtils.getEntityBuffers()).endBatch();
       Runnable drawFullscreenMask = () -> {
@@ -65,11 +76,36 @@ public class AstigmatismModule extends Module {
 //#endif
       };
 //#if MC_1_21_11
-      MaskShaderRenderer.renderBlur(drawFullscreenMask, blurWidth);
+      MaskShaderRenderer.renderBlur(drawFullscreenMask, blurWidth, dirX, dirY);
 //#else
       GuiDrawUtils.flush();
-      MaskShaderRenderer.renderBlur(drawFullscreenMask, blurWidth);
+      MaskShaderRenderer.renderBlur(drawFullscreenMask, blurWidth, dirX, dirY);
 //#endif
+   }
+
+   public enum DirectionChoice implements NamedEntry {
+      HORIZONTAL("Horizontal"),
+      VERTICAL("Vertical"),
+      BOTH("Both");
+
+      private final String displayName;
+
+      @Override
+      public String getName() {
+         return this.displayName;
+      }
+
+      DirectionChoice(String displayName) {
+         this.displayName = displayName;
+      }
+
+      public boolean blursHorizontal() {
+         return this == HORIZONTAL || this == BOTH;
+      }
+
+      public boolean blursVertical() {
+         return this == VERTICAL || this == BOTH;
+      }
    }
 
 }

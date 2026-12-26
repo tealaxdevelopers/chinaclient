@@ -24,9 +24,20 @@ public final class MaskShaderRenderer implements ClientAccess {
    private static float bloom;
    private static float opacity;
    private static float modulate;
+   // Per-axis blur strength. 1 blurs that axis, 0 keeps it sharp.
+   private static float directionX = 1.0F;
+   private static float directionY = 1.0F;
 
    public static float getBlurWidth() {
       return blurWidth;
+   }
+
+   public static float getDirectionX() {
+      return directionX;
+   }
+
+   public static float getDirectionY() {
+      return directionY;
    }
 
    public static float getBloom() {
@@ -51,22 +62,30 @@ public final class MaskShaderRenderer implements ClientAccess {
    }
 
    public static void renderBlur(Runnable drawMask, float width) {
-//#if MC_1_21_11
-//#else
-      renderBlur(drawMask, width, false);
+      renderBlur(drawMask, width, 1.0F, 1.0F);
    }
 
+   /**
+    * Directional blur. dirX scales the horizontal pass, dirY the vertical
+    * pass; 0 on one axis keeps that axis sharp.
+    */
+   public static void renderBlur(Runnable drawMask, float width, float dirX, float dirY) {
+      renderBlur(drawMask, width, false, dirX, dirY);
+   }
+
+//#if MC_1_21_11
+//#else
    /**
     * Fullscreen background blur. It must sample the main target before the
     * vanilla GUI pass, otherwise the hotbar/HUD already drawn by GuiRenderer is
     * blurred together with the world.
     */
    public static void renderBackgroundBlur(Runnable drawMask, float width) {
-      renderBlur(drawMask, width, true);
+      renderBlur(drawMask, width, true, 1.0F, 1.0F);
    }
 
-   private static void renderBlur(Runnable drawMask, float width, boolean beforeGui) {
 //#endif
+   private static void renderBlur(Runnable drawMask, float width, boolean beforeGui, float dirX, float dirY) {
       // A zero kernel only copies the input: skip the mask capture and the
       // two fullscreen passes it would queue.
       if (width <= 0.0F) {
@@ -78,6 +97,8 @@ public final class MaskShaderRenderer implements ClientAccess {
          return;
       }
       blurWidth = width;
+      directionX = dirX;
+      directionY = dirY;
 //#if MC_1_21_11
 //#else
       if (GuiDeferredDraws.deferEnabled) {
@@ -95,7 +116,7 @@ public final class MaskShaderRenderer implements ClientAccess {
          } finally {
             GuiDeferredDraws.endMaskCapture(
                () -> executeMaskCaptureSetup(null, Color.WHITE),
-               () -> renderBlurEffect(width),
+               () -> renderBlurEffect(width, dirX, dirY),
                beforeGui
             );
          }
@@ -122,11 +143,13 @@ public final class MaskShaderRenderer implements ClientAccess {
       );
    }
 
-   private static void renderBlurEffect(float width) {
+   private static void renderBlurEffect(float width, float dirX, float dirY) {
       // The queued effect runs after the whole extract phase; another blur
       // caller may have overwritten the shared blurWidth by then. Re-apply the
       // width captured with this mask so each queued blur keeps its own.
       blurWidth = width;
+      directionX = dirX;
+      directionY = dirY;
       ClientContext.shaderRegistry
          .render("blur_mask", () -> {});
    }
@@ -192,8 +215,12 @@ public final class MaskShaderRenderer implements ClientAccess {
       float capturedBloom = bloom;
       float capturedOpacity = opacity;
       float capturedModulate = modulate;
+      float capturedDirX = directionX;
+      float capturedDirY = directionY;
       GuiDeferredDraws.submitTask(() -> {
          setParameters(capturedWidth, capturedBloom, capturedOpacity, capturedModulate);
+         directionX = capturedDirX;
+         directionY = capturedDirY;
          renderEffectImmediate(effectId);
       });
    }

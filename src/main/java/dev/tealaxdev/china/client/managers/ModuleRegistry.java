@@ -176,6 +176,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.FontsModule())) throw new IllegalStateException("Registration rejected FontsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.FreeLookModule())) throw new IllegalStateException("Registration rejected FreeLookModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.FreecamModule())) throw new IllegalStateException("Registration rejected FreecamModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.GhostHandModule())) throw new IllegalStateException("Registration rejected GhostHandModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.GlintModule())) throw new IllegalStateException("Registration rejected GlintModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.HUDModule())) throw new IllegalStateException("Registration rejected HUDModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.HeavenModule())) throw new IllegalStateException("Registration rejected HeavenModule");
@@ -191,6 +192,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
 //#else
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.ItemFrameDupeModule())) throw new IllegalStateException("Registration rejected ItemFrameDupeModule");
 //#endif
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.InstantStopModule())) throw new IllegalStateException("Registration rejected InstantStopModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventoryCleanerModule())) throw new IllegalStateException("Registration rejected InventoryCleanerModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventorySorterModule())) throw new IllegalStateException("Registration rejected InventorySorterModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.InventoryTweaksModule())) throw new IllegalStateException("Registration rejected InventoryTweaksModule");
@@ -262,6 +264,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.SpearAuraModule())) throw new IllegalStateException("Registration rejected SpearAuraModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.combat.StunWebModule())) throw new IllegalStateException("Registration rejected StunWebModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.SpeedMineModule())) throw new IllegalStateException("Registration rejected SpeedMineModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.SlotLockModule())) throw new IllegalStateException("Registration rejected SlotLockModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.SprintModule())) throw new IllegalStateException("Registration rejected SprintModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.StashFinderModule())) throw new IllegalStateException("Registration rejected StashFinderModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.StepModule())) throw new IllegalStateException("Registration rejected StepModule");
@@ -271,6 +274,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.TooltipsModule())) throw new IllegalStateException("Registration rejected TooltipsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.TracersModule())) throw new IllegalStateException("Registration rejected TracersModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.TrailsModule())) throw new IllegalStateException("Registration rejected TrailsModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.movement.TargetStrafeModule())) throw new IllegalStateException("Registration rejected TargetStrafeModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.TrajectoriesModule())) throw new IllegalStateException("Registration rejected TrajectoriesModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.exploit.TridentModule())) throw new IllegalStateException("Registration rejected TridentModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.TunnelsModule())) throw new IllegalStateException("Registration rejected TunnelsModule");

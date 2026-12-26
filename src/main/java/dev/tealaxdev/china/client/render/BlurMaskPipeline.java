@@ -32,10 +32,15 @@ public class BlurMaskPipeline extends ShaderPipeline {
          // Unit 14 stays inside the 16 fragment texture units GL 3.3 guarantees.
          this.uniforms.set("u_Mask", 14, MaskShaderRenderer.MASK_TARGET);
          float blurWidth = MaskShaderRenderer.getBlurWidth();
-         this.uniforms.set("u_Width", blurWidth);
+         // The horizontal stage reads directionX, the vertical stage directionY.
+         float axisStrength = this.directionX != 0
+            ? MaskShaderRenderer.getDirectionX()
+            : MaskShaderRenderer.getDirectionY();
+         float axisWidth = blurWidth * axisStrength;
+         this.uniforms.set("u_Width", axisWidth);
          // Wider kernels get a wider gaussian so the weights do not collapse
          // into a two-sample box at the largest radius.
-         this.uniforms.set("u_Sigma", 1.0F + blurWidth / 1.5F);
+         this.uniforms.set("u_Sigma", 1.0F + axisWidth / 1.5F);
          this.uniforms.set("u_Direction", (float)this.directionX, (float)this.directionY);
       }
 
