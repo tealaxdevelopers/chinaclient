@@ -20,6 +20,7 @@ public final class ConfigurableRegistry implements Iterable<JsonConfigurable> {
       this.register(ClientContext.kitRegistry);
       this.register(ClientContext.autoPresetRegistry);
       this.register(ClientContext.aliasRegistry);
+      this.register(ClientContext.altAccountManager);
       this.register(ClientContext.chatFilterRegistry);
       this.register(ClientContext.glintRegistry);
       this.register(ClientContext.commandRegistry);

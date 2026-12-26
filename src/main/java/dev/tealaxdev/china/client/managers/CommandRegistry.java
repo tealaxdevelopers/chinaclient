@@ -82,6 +82,7 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
       eventBus.subscribe(this);
       this.registerCommand(new dev.tealaxdev.china.client.commands.ActionCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.AliasCommand());
+      this.registerCommand(new dev.tealaxdev.china.client.commands.AltCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.AlloffCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.AngleCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.AutopotCommand());
@@ -370,6 +371,7 @@ public final class CommandRegistry extends Registry<Command> implements ClientAc
       eventBus.subscribe(this);
       this.registerCommand(new dev.tealaxdev.china.client.commands.ActionCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.AliasCommand());
+      this.registerCommand(new dev.tealaxdev.china.client.commands.AltCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.AlloffCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.AngleCommand());
       this.registerCommand(new dev.tealaxdev.china.client.commands.AutopotCommand());

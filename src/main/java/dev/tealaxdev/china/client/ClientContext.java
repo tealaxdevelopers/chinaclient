@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.gui.screens.HudEditorScreen;
 import dev.tealaxdev.china.client.integrations.baritone.BaritoneBridge;
 import dev.tealaxdev.china.client.integrations.xaero.WaypointAdapter;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
+import dev.tealaxdev.china.client.managers.AltAccountManager;
 import dev.tealaxdev.china.client.managers.AutoPresetRegistry;
 import dev.tealaxdev.china.client.managers.BlockColorRegistry;
 import dev.tealaxdev.china.client.managers.ChatFilterRegistry;
@@ -73,6 +74,7 @@ public final class ClientContext {
    public static MapDataCache mapDataCache;
    public static KitRegistry kitRegistry;
    public static AliasRegistry aliasRegistry;
+   public static AltAccountManager altAccountManager;
    public static ChatFilterRegistry chatFilterRegistry;
    public static GlintRegistry glintRegistry;
    public static BlockBreakTracker blockBreakTracker;

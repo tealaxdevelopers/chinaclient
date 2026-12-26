@@ -10,6 +10,7 @@ import dev.tealaxdev.china.client.integrations.xaero.DisabledWaypointAdapter;
 import dev.tealaxdev.china.client.integrations.xaero.WaypointAdapter;
 import dev.tealaxdev.china.client.integrations.xaero.XaeroWaypointAdapter;
 import dev.tealaxdev.china.client.managers.AliasRegistry;
+import dev.tealaxdev.china.client.managers.AltAccountManager;
 import dev.tealaxdev.china.client.managers.AutoPresetRegistry;
 import dev.tealaxdev.china.client.managers.BlockColorRegistry;
 import dev.tealaxdev.china.client.managers.ChatFilterRegistry;
@@ -136,6 +137,7 @@ public final class ClientInitializer {
       ClientContext.mapDataCache = new MapDataCache();
       ClientContext.kitRegistry = new KitRegistry();
       ClientContext.aliasRegistry = new AliasRegistry();
+      ClientContext.altAccountManager = new AltAccountManager();
       ClientContext.chatFilterRegistry = new ChatFilterRegistry();
       ClientContext.glintRegistry = new GlintRegistry();
       ClientContext.autoPresetRegistry = new AutoPresetRegistry();
