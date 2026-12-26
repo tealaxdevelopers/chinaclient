@@ -12,19 +12,21 @@ import dev.tealaxdev.china.client.settings.Setting;
 import net.minecraft.client.player.LocalPlayer;
 
 /**
- * VelocityElytra: enables the ForceVelocity module when you reach your start Y level.
+ * VelocityElytra: enables the ForceVelocity module when you touch or cross
+ * your start Y level.
  *
- * <p>It saves the Y level where it was enabled. After you leave that level,
- * every time you come back to it (within 0.01 blocks on Y, X and Z ignored)
- * it enables ForceVelocity for the configured amount of ticks.</p>
+ * <p>It saves the Y level where it was enabled. Every tick it checks if the
+ * player touched that level (within 0.01 blocks) or skipped it (previous Y and
+ * current Y are on different sides of it). If yes, it enables ForceVelocity
+ * for the configured amount of ticks. X and Z are ignored.</p>
  */
 public class VelocityElytraModule extends Module {
    private static final double RETURN_ACCURACY = 0.01D;
    private final Setting<Integer> ticksSetting;
    private double startY;
+   private double previousY;
    private boolean hasStartY;
    private int remainingTicks;
-   private boolean leftStart;
    private boolean enabledForceVelocity;
 
    @Override
@@ -35,12 +37,13 @@ public class VelocityElytraModule extends Module {
    @Override
    public void onEnable() {
       this.startY = 0.0D;
+      this.previousY = 0.0D;
       this.hasStartY = false;
       this.remainingTicks = 0;
-      this.leftStart = false;
       this.enabledForceVelocity = false;
       if (!this.isWorldUnavailable() && ClientAccess.mc().player != null) {
          this.startY = ClientAccess.mc().player.getY();
+         this.previousY = this.startY;
          this.hasStartY = true;
       }
    }
@@ -50,7 +53,6 @@ public class VelocityElytraModule extends Module {
       this.stopForceVelocity();
       this.hasStartY = false;
       this.remainingTicks = 0;
-      this.leftStart = false;
    }
 
    @EventHandler
@@ -62,8 +64,10 @@ public class VelocityElytraModule extends Module {
       if (player == null) {
          return;
       }
+      double currentY = player.getY();
       if (!this.hasStartY) {
-         this.startY = player.getY();
+         this.startY = currentY;
+         this.previousY = currentY;
          this.hasStartY = true;
          return;
       }
@@ -72,21 +76,20 @@ public class VelocityElytraModule extends Module {
          if (this.remainingTicks <= 0) {
             this.stopForceVelocity();
          }
+      }
+      double lowestY = Math.min(this.previousY, currentY);
+      double highestY = Math.max(this.previousY, currentY);
+      boolean touchedOrCrossed = this.startY >= lowestY - RETURN_ACCURACY
+         && this.startY <= highestY + RETURN_ACCURACY;
+      this.previousY = currentY;
+      if (!touchedOrCrossed) {
          return;
       }
-      double yDifference = Math.abs(player.getY() - this.startY);
-      if (yDifference > RETURN_ACCURACY) {
-         this.leftStart = true;
-         return;
-      }
-      if (this.leftStart) {
-         this.leftStart = false;
-         this.startForceVelocity();
-         this.remainingTicks = this.ticksSetting.getValue();
-         if (this.remainingTicks <= 1) {
-            this.stopForceVelocity();
-            this.remainingTicks = 0;
-         }
+      this.startForceVelocity();
+      this.remainingTicks = this.ticksSetting.getValue();
+      if (this.remainingTicks <= 1) {
+         this.stopForceVelocity();
+         this.remainingTicks = 0;
       }
    }
 
@@ -113,7 +116,7 @@ public class VelocityElytraModule extends Module {
    }
 
    public VelocityElytraModule() {
-      super("VelocityElytra", "Enables ForceVelocity when you return to your start Y level.", ModuleCategory.MOVEMENT, new String[0]);
+      super("VelocityElytra", "Enables ForceVelocity when you touch or cross your start Y level.", ModuleCategory.MOVEMENT, new String[0]);
       this.ticksSetting = this.add(new NumberSetting<>("Ticks", 20, 1, 1000).withUnit("t"));
    }
 }
