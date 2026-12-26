@@ -17,8 +17,8 @@ import net.minecraft.world.phys.Vec3;
 /**
  * VelocityElytra: applies ForceVelocity (Real mode) while elytra flying.
  *
- * <p>It saves the position where it was enabled. After you leave that point,
- * every time you come back to it (within 0.01 blocks on X, Y and Z) it applies
+ * <p>It saves the Y level where it was enabled. After you leave that level,
+ * every time you come back to it (within 0.01 blocks on Y) it applies
  * the velocity every tick for the configured amount of ticks.</p>
  */
 public class VelocityElytraModule extends Module {
@@ -76,8 +76,8 @@ public class VelocityElytraModule extends Module {
          this.remainingTicks--;
          return;
       }
-      double distanceSqr = player.position().distanceToSqr(this.startPosition);
-      if (distanceSqr > RETURN_ACCURACY * RETURN_ACCURACY) {
+      double yDifference = Math.abs(player.getY() - this.startPosition.y);
+      if (yDifference > RETURN_ACCURACY) {
          this.leftStart = true;
          return;
       }
@@ -145,7 +145,7 @@ public class VelocityElytraModule extends Module {
    }
 
    public VelocityElytraModule() {
-      super("VelocityElytra", "Elytra ForceVelocity (Real mode). Triggers when you return to your start position.", ModuleCategory.MOVEMENT, new String[0]);
+      super("VelocityElytra", "Elytra ForceVelocity (Real mode). Triggers when you return to your start Y level.", ModuleCategory.MOVEMENT, new String[0]);
       this.horizontalSetting = this.add(new NumberSetting<>("Horizontal", 0.4F, 0.0F, 5.0F));
       this.verticalSetting = this.add(new NumberSetting<>("Vertical", 0.4F, 0.0F, 5.0F));
       this.directionSetting = this.add(new EnumSetting<>("Direction", DirectionChoice.FORWARD));
