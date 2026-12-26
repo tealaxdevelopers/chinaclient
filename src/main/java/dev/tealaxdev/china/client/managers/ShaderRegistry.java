@@ -13,6 +13,7 @@ import dev.tealaxdev.china.client.render.DiscardingBufferSource;
 import dev.tealaxdev.china.client.render.ESPOutlineShaderPass;
 import dev.tealaxdev.china.client.render.GradientShaderPass;
 import dev.tealaxdev.china.client.render.GlowyShaderPipeline;
+import dev.tealaxdev.china.client.render.LiquidGlassPipeline;
 import dev.tealaxdev.china.client.render.NoOpOutlineBufferSource;
 import dev.tealaxdev.china.client.render.RainbowShaderPass;
 import dev.tealaxdev.china.client.render.ReloadableShaderPass;
@@ -72,6 +73,8 @@ public final class ShaderRegistry implements ClientAccess {
       this.register("bloom_mask", new BloomMaskPipeline());
 
       this.register("glowy", new GlowyShaderPipeline());
+
+      this.register("liquid_glass", new LiquidGlassPipeline());
    }
 
    static {
@@ -135,6 +138,7 @@ import dev.tealaxdev.china.client.render.DiscardingBufferSource;
 import dev.tealaxdev.china.client.render.ESPOutlineShaderPass;
 import dev.tealaxdev.china.client.render.GradientShaderPass;
 import dev.tealaxdev.china.client.render.GlowyShaderPipeline;
+import dev.tealaxdev.china.client.render.LiquidGlassPipeline;
 import dev.tealaxdev.china.client.render.NoOpOutlineBufferSource;
 import dev.tealaxdev.china.client.render.RainbowShaderPass;
 import dev.tealaxdev.china.client.render.ReloadableShaderPass;
@@ -253,6 +257,8 @@ public final class ShaderRegistry implements ClientAccess {
       this.register("bloom_mask", new BloomMaskPipeline());
 
       this.register("glowy", new GlowyShaderPipeline());
+
+      this.register("liquid_glass", new LiquidGlassPipeline());
    }
 
    static {

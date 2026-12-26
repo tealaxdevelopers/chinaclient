@@ -8,6 +8,7 @@ import dev.tealaxdev.china.client.gui.panels.ModuleCategoryPanel;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
 import dev.tealaxdev.china.client.render.MaskShaderRenderer;
+import dev.tealaxdev.china.client.render.LiquidGlassRenderer;
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.utils.world.Season;
 import dev.tealaxdev.china.client.render.RenderUtils;
@@ -644,6 +645,12 @@ public class ClientScreen extends Screen implements ClientAccess {
          this.getTransitionOpacity()
       );
       float scale = (float)GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
+      // The GUI ortho projection spans these pose-space units (measured before
+      // applyGuiScale changes the window scale).
+      float projectionWidth = (float)ClientAccess.mc().getWindow().getWidth()
+         / ClientAccess.mc().getWindow().getGuiScale();
+      float projectionHeight = (float)ClientAccess.mc().getWindow().getHeight()
+         / ClientAccess.mc().getWindow().getGuiScale();
       GuiScaleUtils.applyGuiScale(this.guiScale);
       poseStack.scale(
          scale,
@@ -666,8 +673,9 @@ public class ClientScreen extends Screen implements ClientAccess {
 
       float blurStrength = BLUR.getRadius()
          * this.getTransitionOpacity();
+      boolean liquidGlass = UI.liquidGlassSetting.getValue();
       if (!this.isClosing()
-         && BLUR.isToggled()) {
+         && (BLUR.isToggled() || liquidGlass)) {
          GuiDrawUtils.flush();
          MaskShaderRenderer.renderBlur(
             () -> {
@@ -695,6 +703,33 @@ public class ClientScreen extends Screen implements ClientAccess {
             },
             blurStrength
          );
+         if (liquidGlass) {
+            LiquidGlassRenderer.reset();
+            LiquidGlassRenderer.setOpacity(this.getTransitionOpacity());
+            for (Panel glassPanel : this.getPanels()) {
+               float expansion = glassPanel.getExpansionValue();
+               float expandedContentHeight = (
+                     glassPanel.getHeight()
+                        - glassPanel.getHeaderHeight()
+                  )
+                  * expansion;
+               float left = glassPanel.getX() * scale;
+               float top = glassPanel.getY() * scale;
+               float right = (glassPanel.getX() + glassPanel.getWidth()) * scale;
+               float bottom = (glassPanel.getY()
+                     + glassPanel.getHeaderHeight()
+                     + expandedContentHeight) * scale;
+               LiquidGlassRenderer.addPanel(
+                  left / projectionWidth,
+                  1.0F - bottom / projectionHeight,
+                  right / projectionWidth,
+                  1.0F - top / projectionHeight
+               );
+            }
+            if (LiquidGlassRenderer.hasPanels()) {
+               LiquidGlassRenderer.render();
+            }
+         }
       }
 
       if (Season.WINTER

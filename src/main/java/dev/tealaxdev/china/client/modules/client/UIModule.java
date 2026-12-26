@@ -56,6 +56,7 @@ public final class UIModule extends Module {
    public final Setting<Boolean> settingsSetting;
    public final Setting<Boolean> elementsSetting;
    public final Setting<Boolean> aeroSetting;
+   public final Setting<Boolean> liquidGlassSetting;
    public final Setting<Boolean> elementGradientSetting;
    public final Setting<Boolean> lineSetting;
    public final Setting<Boolean> bindsSetting;
@@ -189,6 +190,8 @@ public final class UIModule extends Module {
       elementsOption.markVisibilityDependency();
       this.elementsSetting = this.add(elementsOption);
       this.aeroSetting = this.add(new BooleanSetting("Aero", true)
+         .dependsOn(this.elementsSetting));
+      this.liquidGlassSetting = this.add(new BooleanSetting("LiquidGlass", true)
          .dependsOn(this.elementsSetting));
       this.elementGradientSetting = this.add(new BooleanSetting("Gradient", true)
          .dependsOn(this.elementsSetting));
