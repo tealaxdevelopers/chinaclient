@@ -3,7 +3,9 @@
 // Liquid Glass V2 (Clear) by Jacques, adapted for cnclient:
 // https://github.com/Jacquesqwq/LiquidGlassShader
 // The original shader draws one rounded quad. This version draws every GUI
-// panel from a list of rectangles in screen UV space.
+// panel from a list of rectangles in screen UV space. The corners use a fixed
+// pixel radius and the refraction pull is capped, so thin and tall panels look
+// the same as a square card.
 
 in vec2 v_TexCoord;
 in vec2 v_OneTexel;
@@ -11,10 +13,13 @@ in vec2 v_OneTexel;
 uniform sampler2D u_BlurTex;
 uniform sampler2D u_Texture;
 
+uniform vec2 u_Size;
+
 uniform float u_Opacity;
-uniform float u_PowerFactor;
+uniform float u_CornerScale;
 uniform float u_Noise;
 uniform float u_RefractionPower;
+uniform float u_RefractionLimit;
 uniform float u_GlowWeight;
 uniform float u_GlowBias;
 uniform float u_GlowEdge0;
@@ -27,7 +32,6 @@ uniform vec2 u_PanelMax[16];
 out vec4 color;
 
 const float M_E = 2.718281828459045;
-const vec2 CENTER = vec2(0.5);
 
 float rand(vec2 co) {
     return fract(sin(dot(co, vec2(12.9898, 78.233))) * 43758.5453);
@@ -37,15 +41,13 @@ float f(float x) {
     return 1.0 - 2.3 * pow(5.2 * M_E, -6.9 * x - 0.7);
 }
 
-float sdSuperellipse(vec2 p, float n, float r) {
-    vec2 absP = abs(p);
-    float numerator = pow(absP.x, n) + pow(absP.y, n) - pow(r, n);
-    float denominator = n * sqrt(pow(absP.x, 2.0 * n - 2.0) + pow(absP.y, 2.0 * n - 2.0)) + 0.00001;
-    return numerator / denominator;
+float sdRoundedBox(vec2 p, vec2 halfSize, float radius) {
+    vec2 q = abs(p) - halfSize + radius;
+    return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - radius;
 }
 
-float Glow(vec2 uv) {
-    vec2 glowUV = uv * 2.0 - 1.0;
+float Glow(vec2 localUV) {
+    vec2 glowUV = localUV * 2.0 - 1.0;
     return sin(atan(glowUV.y, glowUV.x) - 0.5);
 }
 
@@ -78,45 +80,54 @@ void main() {
         discard;
     }
 
+    vec2 center = (rectMin + rectMax) * 0.5;
+    vec2 rectPx = rectSize * u_Size;
+    float minSide = min(rectPx.x, rectPx.y);
+    if (minSide <= 0.0) {
+        discard;
+    }
+
     vec2 localUV = (v_TexCoord - rectMin) / rectSize;
-    vec2 p = (localUV - CENTER) * 2.0;
+    vec2 pPx = (v_TexCoord - center) * u_Size;
 
-    float d = sdSuperellipse(p, u_PowerFactor, 1.0);
+    // Rounded rectangle with a corner radius based on the shorter side.
+    float cornerRadius = minSide * 0.5 * clamp(u_CornerScale, 0.0, 1.0);
+    float dPx = sdRoundedBox(pPx, rectPx * 0.5, cornerRadius);
 
-    // Small edge smoothing only for corner stair-stepping.
-    float edge = 1.0 - smoothstep(-0.003, 0.003, d);
+    // One pixel of edge smoothing.
+    float edge = 1.0 - smoothstep(-0.75, 0.75, dPx);
     if (edge <= 0.0) {
         discard;
     }
 
-    float dist = max(-d, 0.0);
+    // Distance from the edge, normalized so 1 is the center of the short side.
+    float dist = clamp(max(-dPx, 0.0) / (minSide * 0.5), 0.0, 1.0);
 
-    // Refraction.
+    // Refraction. It is strongest at the edge and fades to none inside.
     float refraction = pow(f(dist), u_RefractionPower);
 
-    // Refracted screen-space position.
-    vec2 center = (rectMin + rectMax) * 0.5;
-    vec2 targetUV = center + (v_TexCoord - center) * refraction;
-
+    // Pull the sample toward the panel center, capped so tall panels do not
+    // smear across the whole panel like a funhouse mirror.
+    vec2 pullPx = pPx * (refraction - 1.0);
+    float maxPull = minSide * u_RefractionLimit;
+    float pullLength = length(pullPx);
+    if (pullLength > maxPull && pullLength > 0.0) {
+        pullPx *= maxPull / pullLength;
+    }
+    vec2 targetUV = v_TexCoord + pullPx / u_Size;
     if (OutOfBounds(targetUV)) {
         discard;
     }
 
     vec4 glass = texture(u_BlurTex, targetUV);
 
-    // Stable screen-space grain.
+    // Subtle glass grain.
     float noise = (rand(gl_FragCoord.xy * 1e-3) - 0.5) * u_Noise;
     glass.rgb += vec3(noise);
 
-    // Keep RGB coverage aligned with alpha.
-    glass.rgb *= edge;
-
-    // Directional rim lighting.
+    // Directional rim lighting near the edge.
     float glow = Glow(localUV);
-
-    // Edge glow mask.
     float glowMask = 1.0 - smoothstep(u_GlowEdge1, u_GlowEdge0, dist);
-
     float glowStrength = glow * u_GlowWeight * glowMask + 1.0 + u_GlowBias;
     glass.rgb *= glowStrength;
 

@@ -38,12 +38,13 @@ public final class LiquidGlassPipeline extends ShaderPipeline {
             this.uniforms.set("u_PanelMax[" + i + "]", maxs[i * 2], maxs[i * 2 + 1]);
          }
          this.uniforms.set("u_Opacity", LiquidGlassRenderer.getActiveOpacity());
-         this.uniforms.set("u_PowerFactor", 4.0F);
-         this.uniforms.set("u_Noise", 0.03F);
+         this.uniforms.set("u_CornerScale", 0.2F);
+         this.uniforms.set("u_Noise", 0.02F);
          this.uniforms.set("u_RefractionPower", 0.75F);
-         this.uniforms.set("u_GlowWeight", 0.3F);
+         this.uniforms.set("u_RefractionLimit", 0.12F);
+         this.uniforms.set("u_GlowWeight", 0.25F);
          this.uniforms.set("u_GlowBias", 0.0F);
-         this.uniforms.set("u_GlowEdge0", 0.06F);
+         this.uniforms.set("u_GlowEdge0", 0.12F);
          this.uniforms.set("u_GlowEdge1", 0.0F);
       }
    }
