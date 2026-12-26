@@ -686,17 +686,34 @@ public class ClientScreen extends Screen implements ClientAccess {
                            - blurPanel.getHeaderHeight()
                      )
                      * expansion;
-                  GuiDrawUtils.fillRect(
-                     poseStack,
-                     blurPanel.getX(),
-                     blurPanel.getY(),
-                     blurPanel.getX()
-                        + blurPanel.getWidth(),
-                     blurPanel.getY()
-                           + blurPanel.getHeaderHeight()
-                        + expandedContentHeight,
-                     -1
-                  );
+                  float blurPanelHeight = blurPanel.getHeaderHeight()
+                     + expandedContentHeight;
+                  if (liquidGlass) {
+                     // Match the rounded glass shape so the blur does not
+                     // leave square corners behind the rounded panel.
+                     GuiDrawUtils.fillRoundedRect(
+                        poseStack,
+                        blurPanel.getX(),
+                        blurPanel.getY(),
+                        blurPanel.getX() + blurPanel.getWidth(),
+                        blurPanel.getY() + blurPanelHeight,
+                        LiquidGlassRenderer.cornerRadius(
+                           blurPanel.getWidth(),
+                           blurPanelHeight
+                        ),
+                        -1
+                     );
+                  } else {
+                     GuiDrawUtils.fillRect(
+                        poseStack,
+                        blurPanel.getX(),
+                        blurPanel.getY(),
+                        blurPanel.getX()
+                           + blurPanel.getWidth(),
+                        blurPanel.getY() + blurPanelHeight,
+                        -1
+                     );
+                  }
                }
 
                GuiDrawUtils.flush();
@@ -909,6 +926,46 @@ public class ClientScreen extends Screen implements ClientAccess {
       }
    }
 
+   /**
+    * Horizontal scissor bands that approximate a rounded rectangle. Used to
+    * clip the aero shine so its corners follow the rounded liquid glass card.
+    */
+   private static List<float[]> roundedClipBands(
+      float left, float top, float right, float bottom, float radius
+   ) {
+      List<float[]> bands = new ArrayList<>();
+      float width = right - left;
+      float height = bottom - top;
+      float cornerRadius = Math.min(Math.max(radius, 0.0F), Math.min(width, height) / 2.0F);
+      if (cornerRadius <= 0.0F) {
+         bands.add(new float[]{left, top, right, bottom});
+         return bands;
+      }
+      int cornerBands = Math.max(1, Math.min(8, (int)Math.ceil(cornerRadius / 2.0F)));
+      float bandHeight = cornerRadius / cornerBands;
+      for (int index = 0; index < cornerBands; index++) {
+         float bandTop = top + index * bandHeight;
+         float bandBottom = bandTop + bandHeight;
+         float inset = cornerInset(cornerRadius, cornerRadius - (bandTop - top));
+         bands.add(new float[]{left + inset, bandTop, right - inset, bandBottom});
+      }
+      if (bottom - cornerRadius > top + cornerRadius) {
+         bands.add(new float[]{left, top + cornerRadius, right, bottom - cornerRadius});
+      }
+      for (int index = 0; index < cornerBands; index++) {
+         float bandBottom = bottom - index * bandHeight;
+         float bandTop = bandBottom - bandHeight;
+         float inset = cornerInset(cornerRadius, cornerRadius - (bottom - bandBottom));
+         bands.add(new float[]{left + inset, bandTop, right - inset, bandBottom});
+      }
+      return bands;
+   }
+
+   private static float cornerInset(float radius, float verticalDistance) {
+      float remaining = radius * radius - verticalDistance * verticalDistance;
+      return radius - (float)Math.sqrt(Math.max(remaining, 0.0F));
+   }
+
 //#if MC_1_21_11
    public void renderAeroPanels(PoseStack poseStack) {
 //#else
@@ -948,67 +1005,86 @@ public class ClientScreen extends Screen implements ClientAccess {
          }
 
          contentHeight *= expansion;
+         // With liquid glass the panel is a rounded card. Clip the aero shine
+         // to the same rounded shape, in horizontal bands, so its square
+         // corners do not show outside the rounded panel.
+         boolean roundedAero = UI.liquidGlassSetting.getValue();
+         float visualHeight = panel.getHeaderHeight()
+            + (panel.getHeight() - panel.getHeaderHeight()) * expansion;
+         List<float[]> clipBands = roundedAero
+            ? roundedClipBands(
+               panel.getX(),
+               panel.getY(),
+               panel.getX() + panel.getWidth(),
+               panel.getY() + visualHeight,
+               LiquidGlassRenderer.cornerRadius(panel.getWidth(), visualHeight)
+            )
+            : List.of(new float[]{
+               panelX,
+               panelY,
+               panelX + panelWidth,
+               panelY + (float)Math.floor(panel.getHeaderHeight() + contentHeight + outlinePadding)
+            });
 //#if MC_1_21_11
          poseStack.pushPose();
          poseStack.translate(panelX, panelY, 0.0F);
-         ScissorStack.push(
+         for (float[] band : clipBands) {
+            int bandX = (int)Math.floor(band[0]);
+            int bandY = (int)Math.floor(band[1]);
+            int bandWidth = (int)Math.ceil(band[2]) - bandX;
+            int bandHeight = (int)Math.ceil(band[3]) - bandY;
+            if (bandWidth <= 0 || bandHeight <= 0) {
+               continue;
+            }
+            ScissorStack.push(bandX, bandY, bandWidth, bandHeight);
+            GuiDrawUtils.drawTexture(
+               poseStack,
+               AERO_TEXTURE,
+               (int)(-300.0F + panelX / 3.0F),
+               0,
+               0.0F,
+               0.0F,
+               600,
+               450,
+               600,
+               450,
+               1920,
+               1440,
+               textureColor
+            );
+            RenderUtils.getEntityBuffers().endBatch();
+            ScissorStack.pop();
+         }
+         poseStack.popPose();
 //#else
          graphics.pose().pushMatrix();
          graphics.pose().scale(scaleMultiplier, scaleMultiplier);
-         graphics.enableScissor(
-//#endif
-            panelX,
-            panelY,
-//#if MC_1_21_11
-            (int)panelWidth,
-            (int)Math.floor(
-//#else
-            panelX + (int)panelWidth,
-            panelY + (int)Math.floor(
-//#endif
-               panel.getHeaderHeight()
-                  + contentHeight
-                  + outlinePadding
-            )
-         );
-//#if MC_1_21_11
-         GuiDrawUtils.drawTexture(
-            poseStack,
-//#else
-         graphics.blit(
-            RenderPipelines.GUI_TEXTURED,
-//#endif
-            AERO_TEXTURE,
-//#if MC_1_21_11
-            (int)(
-               -300.0F + panelX / 3.0F
-            ),
-            0,
-//#else
-            panelX + (-300 + (int)((float)panelX / 3.0F)),
-            panelY,
-//#endif
-            0.0F,
-            0.0F,
-            600,
-            450,
-//#if MC_1_21_11
-            600,
-            450,
-//#else
-            1920,
-            1440,
-            1920,
-            1440,
-//#endif
-            textureColor
-         );
-//#if MC_1_21_11
-         RenderUtils.getEntityBuffers().endBatch();
-         ScissorStack.pop();
-         poseStack.popPose();
-//#else
-         graphics.disableScissor();
+         for (float[] band : clipBands) {
+            int bandX = (int)Math.floor(band[0]);
+            int bandY = (int)Math.floor(band[1]);
+            int bandRight = (int)Math.ceil(band[2]);
+            int bandBottom = (int)Math.ceil(band[3]);
+            if (bandRight <= bandX || bandBottom <= bandY) {
+               continue;
+            }
+            graphics.enableScissor(bandX, bandY, bandRight, bandBottom);
+            graphics.blit(
+               RenderPipelines.GUI_TEXTURED,
+               AERO_TEXTURE,
+               panelX + (-300 + (int)((float)panelX / 3.0F)),
+               panelY,
+               0.0F,
+               0.0F,
+               600,
+               450,
+               1920,
+               1440,
+               1920,
+               1440,
+               textureColor
+            );
+            graphics.disableScissor();
+         }
          graphics.pose().popMatrix();
 //#endif
       }

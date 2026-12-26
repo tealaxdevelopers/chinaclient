@@ -5,6 +5,7 @@ import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
+import dev.tealaxdev.china.client.render.LiquidGlassRenderer;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
 import dev.tealaxdev.china.client.utils.FloatAnimation;
 import dev.tealaxdev.china.client.utils.ClampedInterpolatedFloat;
@@ -378,20 +379,48 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
                || this.isMouseOverHeader(mouseX, mouseY),
             200L
          );
+      // With liquid glass the glass shader cuts rounded corners. Use the
+      // same radius for the real panel (header, body, outline) so the solid
+      // panel matches the glass shape instead of leaving square corners.
+      boolean glassCorners = UIModule.INSTANCE.liquidGlassSetting.getValue();
+      float visualHeight = this.getHeaderHeight()
+         + (this.height - this.getHeaderHeight()) * expansionValue;
+      boolean hasBodyFill = expansionValue > 0.0F && !this.children.isEmpty();
+      float cornerRadius = glassCorners
+         ? LiquidGlassRenderer.cornerRadius(
+            this.getWidth(),
+            Math.max(this.getHeaderHeight(), visualHeight)
+         )
+         : 0.0F;
       float headerVerticalOffset = this.getUiModule().lineSetting.getValue()
          ? 0.0F
          : 0.5F;
-      GuiDrawUtils.fillRect(
-         poseStack,
-         this.x,
-         this.y,
-         this.x
-            + this.getWidth(),
-         this.y
-               + this.getHeaderHeight()
-            + headerVerticalOffset,
-         this.applyHeaderAlpha(headerColor)
-      );
+      Color headerFill = this.applyHeaderAlpha(headerColor);
+      if (glassCorners) {
+         GuiDrawUtils.fillRoundedRect(
+            poseStack,
+            this.x,
+            this.y,
+            this.x + this.getWidth(),
+            this.y + this.getHeaderHeight() + headerVerticalOffset,
+            cornerRadius,
+            headerFill.hashCode(),
+            true,
+            !hasBodyFill
+         );
+      } else {
+         GuiDrawUtils.fillRect(
+            poseStack,
+            this.x,
+            this.y,
+            this.x
+               + this.getWidth(),
+            this.y
+                  + this.getHeaderHeight()
+               + headerVerticalOffset,
+            headerFill
+         );
+      }
       FontRenderer.INSTANCE
          .drawWithShadow(
             poseStack,
@@ -423,19 +452,33 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       // A throwing child must not leave its scissor region on the stack.
       try {
       Color backgroundColor = GuiStyle.panelBackground();
-      if (expansionValue > 0.0F && !this.children.isEmpty()) {
-         GuiDrawUtils.fillRect(
-            poseStack,
-            this.x,
-            this.y
-               + this.getHeaderHeight(),
-            this.x
-               + this.getWidth(),
-            this.y
-                  + this.height
-               + 0.5F,
-            backgroundColor
-         );
+      if (hasBodyFill) {
+         if (glassCorners) {
+            GuiDrawUtils.fillRoundedRect(
+               poseStack,
+               this.x,
+               this.y + this.getHeaderHeight(),
+               this.x + this.getWidth(),
+               this.y + Math.max(visualHeight, this.getHeaderHeight()),
+               cornerRadius,
+               backgroundColor.hashCode(),
+               false,
+               true
+            );
+         } else {
+            GuiDrawUtils.fillRect(
+               poseStack,
+               this.x,
+               this.y
+                  + this.getHeaderHeight(),
+               this.x
+                  + this.getWidth(),
+               this.y
+                     + this.height
+                  + 0.5F,
+               backgroundColor
+            );
+         }
          GuiDrawUtils.flush();
          this.children
             .forEach(
@@ -495,23 +538,43 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             (int)(this.height * expansionValue) + 0.5F,
             this.getHeaderHeight()
          );
-         GuiDrawUtils.drawRectOutline(
-            poseStack,
-            this.x - 1,
-            this.y - 1,
-            this.x + this.getWidth(),
-            this.y + styleOutlineHeight,
-            GuiStyle.EXETER_ACCENT
-         );
+         if (glassCorners) {
+            GuiDrawUtils.drawRoundedRectOutline(
+               poseStack,
+               this.x,
+               this.y,
+               this.x + this.getWidth(),
+               this.y + styleOutlineHeight,
+               cornerRadius,
+               1.0F,
+               GuiStyle.EXETER_ACCENT.hashCode()
+            );
+         } else {
+            GuiDrawUtils.drawRectOutline(
+               poseStack,
+               this.x - 1,
+               this.y - 1,
+               this.x + this.getWidth(),
+               this.y + styleOutlineHeight,
+               GuiStyle.EXETER_ACCENT
+            );
+         }
       } else if (GuiStyle.isFuturePlus()) {
          float styleBottom = this.y + Math.max(
             (int)(this.height * expansionValue) + 0.5F,
             this.getHeaderHeight()
          );
          int styleEdge = ColorUtils.toArgb(GuiStyle.FUTURE_ACCENT, 110.0F / 255.0F);
-         GuiDrawUtils.fillRect(poseStack, this.x - 1, this.y, this.x, styleBottom, styleEdge);
-         GuiDrawUtils.fillRect(poseStack, this.x + this.getWidth(), this.y, this.x + this.getWidth() + 1, styleBottom + 1, styleEdge);
-         GuiDrawUtils.fillRect(poseStack, this.x - 1, styleBottom, this.x + this.getWidth() + 1, styleBottom + 1, styleEdge);
+         if (glassCorners) {
+            // Keep the edges clear of the rounded corners.
+            GuiDrawUtils.fillRect(poseStack, this.x - 1, this.y + cornerRadius, this.x, styleBottom - cornerRadius, styleEdge);
+            GuiDrawUtils.fillRect(poseStack, this.x + this.getWidth(), this.y + cornerRadius, this.x + this.getWidth() + 1, styleBottom - cornerRadius, styleEdge);
+            GuiDrawUtils.fillRect(poseStack, this.x - 1 + cornerRadius, styleBottom, this.x + this.getWidth() + 1 - cornerRadius, styleBottom + 1, styleEdge);
+         } else {
+            GuiDrawUtils.fillRect(poseStack, this.x - 1, this.y, this.x, styleBottom, styleEdge);
+            GuiDrawUtils.fillRect(poseStack, this.x + this.getWidth(), this.y, this.x + this.getWidth() + 1, styleBottom + 1, styleEdge);
+            GuiDrawUtils.fillRect(poseStack, this.x - 1, styleBottom, this.x + this.getWidth() + 1, styleBottom + 1, styleEdge);
+         }
       }
       if (UIModule.INSTANCE.lineSetting.getValue() && !GuiStyle.isStyled()) {
          float outlineHeight = (int)(this.height * expansionValue)
@@ -522,15 +585,29 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             outlineHeight = this.getHeaderHeight();
          }
 
-         GuiDrawUtils.drawRectOutline(
-            poseStack,
-            this.x - 1,
-            this.y - 1,
-            this.x
-               + this.getWidth(),
-            this.y + outlineHeight,
-            this.applyHeaderAlpha(headerColor)
-         );
+         Color outlineColor = this.applyHeaderAlpha(headerColor);
+         if (glassCorners) {
+            GuiDrawUtils.drawRoundedRectOutline(
+               poseStack,
+               this.x,
+               this.y,
+               this.x + this.getWidth(),
+               this.y + outlineHeight,
+               cornerRadius,
+               1.0F,
+               outlineColor.hashCode()
+            );
+         } else {
+            GuiDrawUtils.drawRectOutline(
+               poseStack,
+               this.x - 1,
+               this.y - 1,
+               this.x
+                  + this.getWidth(),
+               this.y + outlineHeight,
+               outlineColor
+            );
+         }
       }
 
       poseStack.popPose();

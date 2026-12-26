@@ -507,6 +507,123 @@ public final class GuiDrawUtils implements ClientAccess {
       fillCorner(matrix, left + cornerRadius, bottom - cornerRadius, cornerRadius, 90.0D, 180.0D, cornerSegments, topColor, bottomColor, top, bottom);
    }
 
+   /**
+    * Rounded rectangle with only the top or the bottom corners rounded. Used
+    * by the ClickGUI panels so the header and the body form one rounded card.
+    */
+   public static void fillRoundedRect(
+      PoseStack poseStack, float left, float top, float right, float bottom, float radius, int color, boolean roundTop, boolean roundBottom
+   ) {
+      if (roundTop && roundBottom) {
+         fillRoundedRect(poseStack, left, top, right, bottom, radius, color);
+         return;
+      }
+      if (right < left) {
+         float previousLeft = left;
+         left = right;
+         right = previousLeft;
+      }
+      if (bottom < top) {
+         float previousTop = top;
+         top = bottom;
+         bottom = previousTop;
+      }
+      if (right - left <= 0.0F || bottom - top <= 0.0F) {
+         return;
+      }
+      float cornerRadius = Mth.clamp(radius, 0.0F, Math.min(right - left, bottom - top) / 2.0F);
+      if (cornerRadius <= 0.0F || (!roundTop && !roundBottom)) {
+         fillRect(poseStack, left, top, right, bottom, color);
+         return;
+      }
+      Matrix4f matrix = poseStack.last().pose();
+      int cornerSegments = Math.max(2, circleSegments(cornerRadius) / 4);
+      // Middle column spans the full height; the side columns cover the
+      // straight edges between the rounded end and the square end.
+      fillRect(poseStack, left + cornerRadius, top, right - cornerRadius, bottom, color);
+      if (roundTop) {
+         fillRect(poseStack, left, top + cornerRadius, left + cornerRadius, bottom, color);
+         fillRect(poseStack, right - cornerRadius, top + cornerRadius, right, bottom, color);
+         fillCorner(matrix, left + cornerRadius, top + cornerRadius, cornerRadius, 180.0D, 270.0D, cornerSegments, color, color, top, bottom);
+         fillCorner(matrix, right - cornerRadius, top + cornerRadius, cornerRadius, 270.0D, 360.0D, cornerSegments, color, color, top, bottom);
+      } else {
+         fillRect(poseStack, left, top, left + cornerRadius, bottom - cornerRadius, color);
+         fillRect(poseStack, right - cornerRadius, top, right, bottom - cornerRadius, color);
+         fillCorner(matrix, right - cornerRadius, bottom - cornerRadius, cornerRadius, 0.0D, 90.0D, cornerSegments, color, color, top, bottom);
+         fillCorner(matrix, left + cornerRadius, bottom - cornerRadius, cornerRadius, 90.0D, 180.0D, cornerSegments, color, color, top, bottom);
+      }
+   }
+
+   /**
+    * Outline drawn just outside a rounded rectangle. The inner bounds are the
+    * rounded shape; the stroke grows outward by the given thickness.
+    */
+   public static void drawRoundedRectOutline(
+      PoseStack poseStack, float left, float top, float right, float bottom, float radius, float thickness, int color
+   ) {
+      if (right < left) {
+         float previousLeft = left;
+         left = right;
+         right = previousLeft;
+      }
+      if (bottom < top) {
+         float previousTop = top;
+         top = bottom;
+         bottom = previousTop;
+      }
+      if (right - left <= 0.0F || bottom - top <= 0.0F || thickness <= 0.0F) {
+         return;
+      }
+      float innerRadius = Mth.clamp(radius, 0.0F, Math.min(right - left, bottom - top) / 2.0F);
+      if (innerRadius <= 0.0F) {
+         fillRect(poseStack, left - thickness, top - thickness, right + thickness, top, color);
+         fillRect(poseStack, left - thickness, bottom, right + thickness, bottom + thickness, color);
+         fillRect(poseStack, left - thickness, top, left, bottom, color);
+         fillRect(poseStack, right, top, right + thickness, bottom, color);
+         return;
+      }
+      float outerRadius = innerRadius + thickness;
+      fillRect(poseStack, left - thickness + outerRadius, top - thickness, right + thickness - outerRadius, top, color);
+      fillRect(poseStack, left - thickness + outerRadius, bottom, right + thickness - outerRadius, bottom + thickness, color);
+      fillRect(poseStack, left - thickness, top - thickness + outerRadius, left, bottom + thickness - outerRadius, color);
+      fillRect(poseStack, right, top - thickness + outerRadius, right + thickness, bottom + thickness - outerRadius, color);
+      int cornerSegments = Math.max(2, circleSegments(innerRadius) / 4);
+      Matrix4f matrix = poseStack.last().pose();
+      drawRoundedCornerOutline(matrix, left + innerRadius, top + innerRadius, innerRadius, thickness, 180.0D, 270.0D, cornerSegments, color);
+      drawRoundedCornerOutline(matrix, right - innerRadius, top + innerRadius, innerRadius, thickness, 270.0D, 360.0D, cornerSegments, color);
+      drawRoundedCornerOutline(matrix, right - innerRadius, bottom - innerRadius, innerRadius, thickness, 0.0D, 90.0D, cornerSegments, color);
+      drawRoundedCornerOutline(matrix, left + innerRadius, bottom - innerRadius, innerRadius, thickness, 90.0D, 180.0D, cornerSegments, color);
+   }
+
+   private static void drawRoundedCornerOutline(
+      Matrix4f matrix, float centerX, float centerY, float innerRadius, float thickness, double startDegrees, double endDegrees, int segments, int color
+   ) {
+      double start = Math.toRadians(startDegrees);
+      double angleStep = (Math.toRadians(endDegrees) - start) / segments;
+      float outerRadius = innerRadius + thickness;
+      float previousOuterX = centerX + outerRadius * (float)Math.cos(start);
+      float previousOuterY = centerY + outerRadius * (float)Math.sin(start);
+      float previousInnerX = centerX + innerRadius * (float)Math.cos(start);
+      float previousInnerY = centerY + innerRadius * (float)Math.sin(start);
+      for (int segment = 1; segment <= segments; segment++) {
+         double angle = start + angleStep * segment;
+         float cosine = (float)Math.cos(angle);
+         float sine = (float)Math.sin(angle);
+         float outerX = centerX + outerRadius * cosine;
+         float outerY = centerY + outerRadius * sine;
+         float innerX = centerX + innerRadius * cosine;
+         float innerY = centerY + innerRadius * sine;
+         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousInnerX, previousInnerY, 0.0F).setColor(color);
+         previousOuterX = outerX;
+         previousOuterY = outerY;
+         previousInnerX = innerX;
+         previousInnerY = innerY;
+      }
+   }
+
    private static void fillCorner(
       Matrix4f matrix, float centerX, float centerY, float radius, double startDegrees, double endDegrees, int segments,
       int topColor, int bottomColor, float top, float bottom
@@ -1439,6 +1556,123 @@ public final class GuiDrawUtils implements ClientAccess {
       fillCorner(matrix, right - cornerRadius, top + cornerRadius, cornerRadius, 270.0D, 360.0D, cornerSegments, topColor, bottomColor, top, bottom);
       fillCorner(matrix, right - cornerRadius, bottom - cornerRadius, cornerRadius, 0.0D, 90.0D, cornerSegments, topColor, bottomColor, top, bottom);
       fillCorner(matrix, left + cornerRadius, bottom - cornerRadius, cornerRadius, 90.0D, 180.0D, cornerSegments, topColor, bottomColor, top, bottom);
+   }
+
+   /**
+    * Rounded rectangle with only the top or the bottom corners rounded. Used
+    * by the ClickGUI panels so the header and the body form one rounded card.
+    */
+   public static void fillRoundedRect(
+      PoseStack poseStack, float left, float top, float right, float bottom, float radius, int color, boolean roundTop, boolean roundBottom
+   ) {
+      if (roundTop && roundBottom) {
+         fillRoundedRect(poseStack, left, top, right, bottom, radius, color);
+         return;
+      }
+      if (right < left) {
+         float previousLeft = left;
+         left = right;
+         right = previousLeft;
+      }
+      if (bottom < top) {
+         float previousTop = top;
+         top = bottom;
+         bottom = previousTop;
+      }
+      if (right - left <= 0.0F || bottom - top <= 0.0F) {
+         return;
+      }
+      float cornerRadius = Mth.clamp(radius, 0.0F, Math.min(right - left, bottom - top) / 2.0F);
+      if (cornerRadius <= 0.0F || (!roundTop && !roundBottom)) {
+         fillRect(poseStack, left, top, right, bottom, color);
+         return;
+      }
+      Matrix4f matrix = poseStack.last().pose();
+      int cornerSegments = Math.max(2, circleSegments(cornerRadius) / 4);
+      // Middle column spans the full height; the side columns cover the
+      // straight edges between the rounded end and the square end.
+      fillRect(poseStack, left + cornerRadius, top, right - cornerRadius, bottom, color);
+      if (roundTop) {
+         fillRect(poseStack, left, top + cornerRadius, left + cornerRadius, bottom, color);
+         fillRect(poseStack, right - cornerRadius, top + cornerRadius, right, bottom, color);
+         fillCorner(matrix, left + cornerRadius, top + cornerRadius, cornerRadius, 180.0D, 270.0D, cornerSegments, color, color, top, bottom);
+         fillCorner(matrix, right - cornerRadius, top + cornerRadius, cornerRadius, 270.0D, 360.0D, cornerSegments, color, color, top, bottom);
+      } else {
+         fillRect(poseStack, left, top, left + cornerRadius, bottom - cornerRadius, color);
+         fillRect(poseStack, right - cornerRadius, top, right, bottom - cornerRadius, color);
+         fillCorner(matrix, right - cornerRadius, bottom - cornerRadius, cornerRadius, 0.0D, 90.0D, cornerSegments, color, color, top, bottom);
+         fillCorner(matrix, left + cornerRadius, bottom - cornerRadius, cornerRadius, 90.0D, 180.0D, cornerSegments, color, color, top, bottom);
+      }
+   }
+
+   /**
+    * Outline drawn just outside a rounded rectangle. The inner bounds are the
+    * rounded shape; the stroke grows outward by the given thickness.
+    */
+   public static void drawRoundedRectOutline(
+      PoseStack poseStack, float left, float top, float right, float bottom, float radius, float thickness, int color
+   ) {
+      if (right < left) {
+         float previousLeft = left;
+         left = right;
+         right = previousLeft;
+      }
+      if (bottom < top) {
+         float previousTop = top;
+         top = bottom;
+         bottom = previousTop;
+      }
+      if (right - left <= 0.0F || bottom - top <= 0.0F || thickness <= 0.0F) {
+         return;
+      }
+      float innerRadius = Mth.clamp(radius, 0.0F, Math.min(right - left, bottom - top) / 2.0F);
+      if (innerRadius <= 0.0F) {
+         fillRect(poseStack, left - thickness, top - thickness, right + thickness, top, color);
+         fillRect(poseStack, left - thickness, bottom, right + thickness, bottom + thickness, color);
+         fillRect(poseStack, left - thickness, top, left, bottom, color);
+         fillRect(poseStack, right, top, right + thickness, bottom, color);
+         return;
+      }
+      float outerRadius = innerRadius + thickness;
+      fillRect(poseStack, left - thickness + outerRadius, top - thickness, right + thickness - outerRadius, top, color);
+      fillRect(poseStack, left - thickness + outerRadius, bottom, right + thickness - outerRadius, bottom + thickness, color);
+      fillRect(poseStack, left - thickness, top - thickness + outerRadius, left, bottom + thickness - outerRadius, color);
+      fillRect(poseStack, right, top - thickness + outerRadius, right + thickness, bottom + thickness - outerRadius, color);
+      int cornerSegments = Math.max(2, circleSegments(innerRadius) / 4);
+      Matrix4f matrix = poseStack.last().pose();
+      drawRoundedCornerOutline(matrix, left + innerRadius, top + innerRadius, innerRadius, thickness, 180.0D, 270.0D, cornerSegments, color);
+      drawRoundedCornerOutline(matrix, right - innerRadius, top + innerRadius, innerRadius, thickness, 270.0D, 360.0D, cornerSegments, color);
+      drawRoundedCornerOutline(matrix, right - innerRadius, bottom - innerRadius, innerRadius, thickness, 0.0D, 90.0D, cornerSegments, color);
+      drawRoundedCornerOutline(matrix, left + innerRadius, bottom - innerRadius, innerRadius, thickness, 90.0D, 180.0D, cornerSegments, color);
+   }
+
+   private static void drawRoundedCornerOutline(
+      Matrix4f matrix, float centerX, float centerY, float innerRadius, float thickness, double startDegrees, double endDegrees, int segments, int color
+   ) {
+      double start = Math.toRadians(startDegrees);
+      double angleStep = (Math.toRadians(endDegrees) - start) / segments;
+      float outerRadius = innerRadius + thickness;
+      float previousOuterX = centerX + outerRadius * (float)Math.cos(start);
+      float previousOuterY = centerY + outerRadius * (float)Math.sin(start);
+      float previousInnerX = centerX + innerRadius * (float)Math.cos(start);
+      float previousInnerY = centerY + innerRadius * (float)Math.sin(start);
+      for (int segment = 1; segment <= segments; segment++) {
+         double angle = start + angleStep * segment;
+         float cosine = (float)Math.cos(angle);
+         float sine = (float)Math.sin(angle);
+         float outerX = centerX + outerRadius * cosine;
+         float outerY = centerY + outerRadius * sine;
+         float innerX = centerX + innerRadius * cosine;
+         float innerY = centerY + innerRadius * sine;
+         quadBuffer.addVertex(matrix, previousOuterX, previousOuterY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, outerX, outerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, innerX, innerY, 0.0F).setColor(color);
+         quadBuffer.addVertex(matrix, previousInnerX, previousInnerY, 0.0F).setColor(color);
+         previousOuterX = outerX;
+         previousOuterY = outerY;
+         previousInnerX = innerX;
+         previousInnerY = innerY;
+      }
    }
 
    private static void fillCorner(

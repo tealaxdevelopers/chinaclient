@@ -8,6 +8,10 @@ import dev.tealaxdev.china.client.ClientContext;
  */
 public final class LiquidGlassRenderer {
    public static final int MAX_PANELS = 16;
+   // Corner radius as a fraction of half the shorter panel side. The shader
+   // and the GUI panel fills must use the same value so the solid panel
+   // corners line up with the rounded glass shape.
+   public static final float CORNER_SCALE = 0.2F;
    private static final float[] panelMins = new float[MAX_PANELS * 2];
    private static final float[] panelMaxs = new float[MAX_PANELS * 2];
    private static int panelCount;
@@ -19,6 +23,11 @@ public final class LiquidGlassRenderer {
    private static float activeOpacity = 1.0F;
 
    private LiquidGlassRenderer() {
+   }
+
+   /** Corner radius in panel coordinates for a panel of the given size. */
+   public static float cornerRadius(float width, float height) {
+      return Math.min(width, height) * 0.5F * CORNER_SCALE;
    }
 
    public static void reset() {
