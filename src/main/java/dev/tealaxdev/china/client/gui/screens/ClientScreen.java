@@ -934,6 +934,7 @@ public class ClientScreen extends Screen implements ClientAccess {
    /**
     * Horizontal scissor bands that approximate a rounded rectangle. Used to
     * clip the aero shine so its corners follow the rounded liquid glass card.
+    * The corner bands are one GUI unit tall so the curve has no square steps.
     */
    private static List<float[]> roundedClipBands(
       float left, float top, float right, float bottom, float radius
@@ -946,7 +947,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          bands.add(new float[]{left, top, right, bottom});
          return bands;
       }
-      int cornerBands = Math.max(1, Math.min(8, (int)Math.ceil(cornerRadius / 2.0F)));
+      int cornerBands = Math.max(1, Math.min(32, (int)Math.ceil(cornerRadius)));
       float bandHeight = cornerRadius / cornerBands;
       for (int index = 0; index < cornerBands; index++) {
          float bandTop = top + index * bandHeight;
@@ -1030,14 +1031,23 @@ public class ClientScreen extends Screen implements ClientAccess {
                panelX + panelWidth,
                panelY + (float)Math.floor(panel.getHeaderHeight() + contentHeight + outlinePadding)
             });
+         // The aero texture only covered the top 450 units, so taller panels
+         // had a dark bottom band and dark bottom corners. Sample further down
+         // the texture so the shine reaches the bottom of the panel.
+         int aeroHeight = Math.min(
+            1440,
+            Math.max(450, (int)Math.ceil(visualHeight) + 16)
+         );
 //#if MC_1_21_11
          poseStack.pushPose();
          poseStack.translate(panelX, panelY, 0.0F);
          for (float[] band : clipBands) {
-            int bandX = (int)Math.floor(band[0]);
-            int bandY = (int)Math.floor(band[1]);
-            int bandWidth = (int)Math.ceil(band[2]) - bandX;
-            int bandHeight = (int)Math.ceil(band[3]) - bandY;
+            // Shrink the band to an integer rectangle inside the rounded
+            // shape so the aero never spills past the corner curve.
+            int bandX = (int)Math.ceil(band[0]);
+            int bandY = (int)Math.ceil(band[1]);
+            int bandWidth = (int)Math.floor(band[2]) - bandX;
+            int bandHeight = (int)Math.floor(band[3]) - bandY;
             if (bandWidth <= 0 || bandHeight <= 0) {
                continue;
             }
@@ -1050,9 +1060,9 @@ public class ClientScreen extends Screen implements ClientAccess {
                0.0F,
                0.0F,
                600,
-               450,
+               aeroHeight,
                600,
-               450,
+               aeroHeight,
                1920,
                1440,
                textureColor
@@ -1065,10 +1075,12 @@ public class ClientScreen extends Screen implements ClientAccess {
          graphics.pose().pushMatrix();
          graphics.pose().scale(scaleMultiplier, scaleMultiplier);
          for (float[] band : clipBands) {
-            int bandX = (int)Math.floor(band[0]);
-            int bandY = (int)Math.floor(band[1]);
-            int bandRight = (int)Math.ceil(band[2]);
-            int bandBottom = (int)Math.ceil(band[3]);
+            // Shrink the band to an integer rectangle inside the rounded
+            // shape so the aero never spills past the corner curve.
+            int bandX = (int)Math.ceil(band[0]);
+            int bandY = (int)Math.ceil(band[1]);
+            int bandRight = (int)Math.floor(band[2]);
+            int bandBottom = (int)Math.floor(band[3]);
             if (bandRight <= bandX || bandBottom <= bandY) {
                continue;
             }
@@ -1081,7 +1093,7 @@ public class ClientScreen extends Screen implements ClientAccess {
                0.0F,
                0.0F,
                600,
-               450,
+               aeroHeight,
                1920,
                1440,
                1920,

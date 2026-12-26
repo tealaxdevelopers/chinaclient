@@ -500,7 +500,7 @@ public final class GuiDrawUtils implements ClientAccess {
          matrix, right - cornerRadius, top + cornerRadius, cornerRadius, bottom - top - 2.0F * cornerRadius,
          middleTopColor, middleTopColor, middleBottomColor, middleBottomColor
       );
-      int cornerSegments = Math.max(2, circleSegments(cornerRadius) / 4);
+      int cornerSegments = Math.max(4, circleSegments(cornerRadius) / 2);
       fillCorner(matrix, left + cornerRadius, top + cornerRadius, cornerRadius, 180.0D, 270.0D, cornerSegments, topColor, bottomColor, top, bottom);
       fillCorner(matrix, right - cornerRadius, top + cornerRadius, cornerRadius, 270.0D, 360.0D, cornerSegments, topColor, bottomColor, top, bottom);
       fillCorner(matrix, right - cornerRadius, bottom - cornerRadius, cornerRadius, 0.0D, 90.0D, cornerSegments, topColor, bottomColor, top, bottom);
@@ -543,7 +543,7 @@ public final class GuiDrawUtils implements ClientAccess {
          return;
       }
       Matrix4f matrix = poseStack.last().pose();
-      int cornerSegments = Math.max(2, circleSegments(cornerRadius) / 4);
+      int cornerSegments = Math.max(4, circleSegments(cornerRadius) / 2);
       // Middle column spans the full height; the side columns cover the
       // straight edges between the rounded end and the square end.
       fillRect(poseStack, left + cornerRadius, top, right - cornerRadius, bottom, color);
@@ -593,7 +593,7 @@ public final class GuiDrawUtils implements ClientAccess {
       fillRect(poseStack, left - thickness + outerRadius, bottom, right + thickness - outerRadius, bottom + thickness, color);
       fillRect(poseStack, left - thickness, top - thickness + outerRadius, left, bottom + thickness - outerRadius, color);
       fillRect(poseStack, right, top - thickness + outerRadius, right + thickness, bottom + thickness - outerRadius, color);
-      int cornerSegments = Math.max(2, circleSegments(innerRadius) / 4);
+      int cornerSegments = Math.max(4, circleSegments(innerRadius) / 2);
       Matrix4f matrix = poseStack.last().pose();
       drawRoundedCornerOutline(matrix, left + innerRadius, top + innerRadius, innerRadius, thickness, 180.0D, 270.0D, cornerSegments, color);
       drawRoundedCornerOutline(matrix, right - innerRadius, top + innerRadius, innerRadius, thickness, 270.0D, 360.0D, cornerSegments, color);
@@ -1557,7 +1557,7 @@ public final class GuiDrawUtils implements ClientAccess {
          matrix, right - cornerRadius, top + cornerRadius, cornerRadius, bottom - top - 2.0F * cornerRadius,
          middleTopColor, middleTopColor, middleBottomColor, middleBottomColor
       );
-      int cornerSegments = Math.max(2, circleSegments(cornerRadius) / 4);
+      int cornerSegments = Math.max(4, circleSegments(cornerRadius) / 2);
       fillCorner(matrix, left + cornerRadius, top + cornerRadius, cornerRadius, 180.0D, 270.0D, cornerSegments, topColor, bottomColor, top, bottom);
       fillCorner(matrix, right - cornerRadius, top + cornerRadius, cornerRadius, 270.0D, 360.0D, cornerSegments, topColor, bottomColor, top, bottom);
       fillCorner(matrix, right - cornerRadius, bottom - cornerRadius, cornerRadius, 0.0D, 90.0D, cornerSegments, topColor, bottomColor, top, bottom);
@@ -1600,7 +1600,7 @@ public final class GuiDrawUtils implements ClientAccess {
          return;
       }
       Matrix4f matrix = poseStack.last().pose();
-      int cornerSegments = Math.max(2, circleSegments(cornerRadius) / 4);
+      int cornerSegments = Math.max(4, circleSegments(cornerRadius) / 2);
       // Middle column spans the full height; the side columns cover the
       // straight edges between the rounded end and the square end.
       fillRect(poseStack, left + cornerRadius, top, right - cornerRadius, bottom, color);
@@ -1650,7 +1650,7 @@ public final class GuiDrawUtils implements ClientAccess {
       fillRect(poseStack, left - thickness + outerRadius, bottom, right + thickness - outerRadius, bottom + thickness, color);
       fillRect(poseStack, left - thickness, top - thickness + outerRadius, left, bottom + thickness - outerRadius, color);
       fillRect(poseStack, right, top - thickness + outerRadius, right + thickness, bottom + thickness - outerRadius, color);
-      int cornerSegments = Math.max(2, circleSegments(innerRadius) / 4);
+      int cornerSegments = Math.max(4, circleSegments(innerRadius) / 2);
       Matrix4f matrix = poseStack.last().pose();
       drawRoundedCornerOutline(matrix, left + innerRadius, top + innerRadius, innerRadius, thickness, 180.0D, 270.0D, cornerSegments, color);
       drawRoundedCornerOutline(matrix, right - innerRadius, top + innerRadius, innerRadius, thickness, 270.0D, 360.0D, cornerSegments, color);
