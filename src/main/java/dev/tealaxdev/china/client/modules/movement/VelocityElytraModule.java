@@ -1,37 +1,31 @@
 package dev.tealaxdev.china.client.modules.movement;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
-import dev.tealaxdev.china.client.events.LocalPlayerMoveEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
-import dev.tealaxdev.china.client.settings.EnumSetting;
-import dev.tealaxdev.china.client.settings.NamedEntry;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.phys.Vec3;
 
 /**
- * VelocityElytra: applies ForceVelocity (Real mode) while elytra flying.
+ * VelocityElytra: enables the ForceVelocity module when you reach your start Y level.
  *
  * <p>It saves the Y level where it was enabled. After you leave that level,
- * every time you come back to it (within 0.01 blocks on Y) it applies
- * the velocity every tick for the configured amount of ticks.</p>
+ * every time you come back to it (within 0.01 blocks on Y, X and Z ignored)
+ * it enables ForceVelocity for the configured amount of ticks.</p>
  */
 public class VelocityElytraModule extends Module {
    private static final double RETURN_ACCURACY = 0.01D;
-   private final Setting<Float> horizontalSetting;
-   private final Setting<Float> verticalSetting;
-   private final Setting<DirectionChoice> directionSetting;
-   private final Setting<WayChoice> waySetting;
    private final Setting<Integer> ticksSetting;
-   private Vec3 startPosition;
-   private Vec3 pendingMove;
+   private double startY;
+   private boolean hasStartY;
    private int remainingTicks;
    private boolean leftStart;
+   private boolean enabledForceVelocity;
 
    @Override
    public String getInfo() {
@@ -40,19 +34,21 @@ public class VelocityElytraModule extends Module {
 
    @Override
    public void onEnable() {
-      this.startPosition = null;
-      this.pendingMove = null;
+      this.startY = 0.0D;
+      this.hasStartY = false;
       this.remainingTicks = 0;
       this.leftStart = false;
+      this.enabledForceVelocity = false;
       if (!this.isWorldUnavailable() && ClientAccess.mc().player != null) {
-         this.startPosition = ClientAccess.mc().player.position();
+         this.startY = ClientAccess.mc().player.getY();
+         this.hasStartY = true;
       }
    }
 
    @Override
    public void onDisable() {
-      this.startPosition = null;
-      this.pendingMove = null;
+      this.stopForceVelocity();
+      this.hasStartY = false;
       this.remainingTicks = 0;
       this.leftStart = false;
    }
@@ -60,132 +56,64 @@ public class VelocityElytraModule extends Module {
    @EventHandler
    private void onLocalPlayerPreTickEvent(LocalPlayerPreTickEvent event) {
       if (this.isWorldUnavailable()) {
-         this.pendingMove = null;
          return;
       }
       LocalPlayer player = ClientAccess.mc().player;
       if (player == null) {
          return;
       }
-      if (this.startPosition == null) {
-         this.startPosition = player.position();
+      if (!this.hasStartY) {
+         this.startY = player.getY();
+         this.hasStartY = true;
          return;
       }
       if (this.remainingTicks > 0) {
-         this.applyVelocity(player);
          this.remainingTicks--;
+         if (this.remainingTicks <= 0) {
+            this.stopForceVelocity();
+         }
          return;
       }
-      double yDifference = Math.abs(player.getY() - this.startPosition.y);
+      double yDifference = Math.abs(player.getY() - this.startY);
       if (yDifference > RETURN_ACCURACY) {
          this.leftStart = true;
          return;
       }
       if (this.leftStart) {
          this.leftStart = false;
+         this.startForceVelocity();
          this.remainingTicks = this.ticksSetting.getValue();
-         this.applyVelocity(player);
-         this.remainingTicks--;
+         if (this.remainingTicks <= 1) {
+            this.stopForceVelocity();
+            this.remainingTicks = 0;
+         }
       }
    }
 
-   @EventHandler
-   private void onLocalPlayerMoveEvent(LocalPlayerMoveEvent event) {
-      if (this.pendingMove == null) {
+   private void startForceVelocity() {
+      ForceVelocityModule forceVelocity = ClientContext.getModule(ForceVelocityModule.class);
+      if (forceVelocity == null) {
          return;
       }
-      Vec3 pending = this.pendingMove;
-      this.pendingMove = null;
-      event.setVelocity(event.getVelocity().add(pending));
-   }
-
-   private Vec3 computeVelocity(LocalPlayer player) {
-      double yawRadians = Math.toRadians(player.getYRot());
-      double forwardX = -Math.sin(yawRadians);
-      double forwardZ = Math.cos(yawRadians);
-      double leftX = Math.cos(yawRadians);
-      double leftZ = Math.sin(yawRadians);
-      double directionX;
-      double directionZ;
-      switch (this.directionSetting.getValue()) {
-         case FORWARD -> {
-            directionX = forwardX;
-            directionZ = forwardZ;
-         }
-         case LEFT -> {
-            directionX = leftX;
-            directionZ = leftZ;
-         }
-         case RIGHT -> {
-            directionX = -leftX;
-            directionZ = -leftZ;
-         }
-         case RANDOM -> {
-            double angle = Math.random() * Math.PI * 2.0D;
-            directionX = Math.cos(angle);
-            directionZ = Math.sin(angle);
-         }
-         default -> {
-            directionX = -forwardX;
-            directionZ = -forwardZ;
-         }
+      if (!forceVelocity.isToggled()) {
+         forceVelocity.enable();
+         this.enabledForceVelocity = true;
       }
-      double horizontal = this.horizontalSetting.getValue();
-      double vertical = this.verticalSetting.getValue();
-      return new Vec3(directionX * horizontal, vertical, directionZ * horizontal);
    }
 
-   private void applyVelocity(LocalPlayer player) {
-      Vec3 velocity = this.computeVelocity(player);
-      switch (this.waySetting.getValue()) {
-         case PUSH -> player.push(velocity.x, velocity.y, velocity.z);
-         case MOTION -> player.setDeltaMovement(velocity);
-         case MOVE -> this.pendingMove = this.pendingMove == null ? velocity : this.pendingMove.add(velocity);
+   private void stopForceVelocity() {
+      if (!this.enabledForceVelocity) {
+         return;
+      }
+      this.enabledForceVelocity = false;
+      ForceVelocityModule forceVelocity = ClientContext.getModule(ForceVelocityModule.class);
+      if (forceVelocity != null) {
+         forceVelocity.disable();
       }
    }
 
    public VelocityElytraModule() {
-      super("VelocityElytra", "Elytra ForceVelocity (Real mode). Triggers when you return to your start Y level.", ModuleCategory.MOVEMENT, new String[0]);
-      this.horizontalSetting = this.add(new NumberSetting<>("Horizontal", 0.4F, 0.0F, 5.0F));
-      this.verticalSetting = this.add(new NumberSetting<>("Vertical", 0.4F, 0.0F, 5.0F));
-      this.directionSetting = this.add(new EnumSetting<>("Direction", DirectionChoice.FORWARD));
-      this.waySetting = this.add(new EnumSetting<>("Way", WayChoice.PUSH));
+      super("VelocityElytra", "Enables ForceVelocity when you return to your start Y level.", ModuleCategory.MOVEMENT, new String[0]);
       this.ticksSetting = this.add(new NumberSetting<>("Ticks", 20, 1, 1000).withUnit("t"));
-   }
-
-   public enum WayChoice implements NamedEntry {
-      PUSH("Push"),
-      MOTION("Motion"),
-      MOVE("Move");
-
-      private final String displayName;
-
-      @Override
-      public String getName() {
-         return this.displayName;
-      }
-
-      WayChoice(String displayName) {
-         this.displayName = displayName;
-      }
-   }
-
-   public enum DirectionChoice implements NamedEntry {
-      BACKWARD("Backward"),
-      FORWARD("Forward"),
-      LEFT("Left"),
-      RIGHT("Right"),
-      RANDOM("Random");
-
-      private final String displayName;
-
-      @Override
-      public String getName() {
-         return this.displayName;
-      }
-
-      DirectionChoice(String displayName) {
-         this.displayName = displayName;
-      }
    }
 }
