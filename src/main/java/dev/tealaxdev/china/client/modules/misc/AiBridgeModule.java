@@ -11,6 +11,7 @@ import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MinecraftTickEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
+import dev.tealaxdev.china.client.events.ScreenChangeEvent;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
@@ -36,6 +37,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.DisconnectedScreen;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.multiplayer.ServerData;
@@ -66,6 +68,7 @@ public class AiBridgeModule extends Module {
    private final AtomicInteger requestCount = new AtomicInteger();
 
    private volatile boolean connected;
+   private volatile Screen currentScreen;
    private volatile String screen = "";
    private volatile double x;
    private volatile double y;
@@ -222,13 +225,19 @@ public class AiBridgeModule extends Module {
    }
 
    @EventHandler
+   private void onScreenChange(ScreenChangeEvent.Before event) {
+      this.currentScreen = event.getNewScreen();
+   }
+
+   @EventHandler
    private void onTick(MinecraftTickEvent event) {
       Minecraft mc = ClientAccess.mc();
       if (mc == null) {
          return;
       }
       this.connected = mc.getConnection() != null;
-      this.screen = mc.screen == null ? "" : mc.screen.getClass().getSimpleName();
+      Screen activeScreen = this.currentScreen;
+      this.screen = activeScreen == null ? "" : activeScreen.getClass().getSimpleName();
       ServerData serverData = ClientContext.serverStateManager == null
          ? null
          : ClientContext.serverStateManager.getServerData();
@@ -256,7 +265,7 @@ public class AiBridgeModule extends Module {
       if (!this.autoReconnectSetting.getValue() || this.reconnecting) {
          return;
       }
-      if (!(mc.screen instanceof DisconnectedScreen)) {
+      if (!(this.currentScreen instanceof DisconnectedScreen)) {
          return;
       }
       if (ClientContext.serverStateManager != null && ClientContext.serverStateManager.autoLogged) {
