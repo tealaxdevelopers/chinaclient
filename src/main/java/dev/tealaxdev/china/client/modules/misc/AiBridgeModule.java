@@ -89,6 +89,7 @@ public class AiBridgeModule extends Module {
    public AiBridgeModule() {
       super("AiBridge", "Local HTTP API for AI control of the client.", ModuleCategory.MISC, new String[0]);
       this.portSetting = this.add(new NumberSetting<>("Port", 25580, 1024, 65535));
+      this.portSetting.setChangeCallback(this::onPortChanged);
       StringSetting token = new StringSetting("Token", "");
       token.setExcludedFromConfig(true);
       this.tokenSetting = this.add(token);
@@ -125,6 +126,13 @@ public class AiBridgeModule extends Module {
       this.stopServer();
       this.reconnecting = false;
       this.disconnectedAt = 0L;
+   }
+
+   /** Rebinds the HTTP server when the port changes while the module is on. */
+   private void onPortChanged() {
+      if (this.server != null) {
+         this.startServer();
+      }
    }
 
    private void startServer() {
