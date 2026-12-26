@@ -54,7 +54,7 @@ public class DiscordModule extends Module {
       this.connectionCancelled = false;
       this.lastDetails = null;
       CompletableFuture<IPCClient> pending = CompletableFuture.supplyAsync(() -> {
-         IPCClient client = new IPCClient(1586412442685276200);
+         IPCClient client = new IPCClient(1586412442685276200L);
          try {
             client.connect(new DiscordBuild[0]);
             return client;
