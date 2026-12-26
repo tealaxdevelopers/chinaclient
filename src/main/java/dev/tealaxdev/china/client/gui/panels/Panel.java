@@ -79,7 +79,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             == 0.0F
          ? this.getHeaderHeight()
             + 1
-         : nextYOffset - animatedScrollOffset;
+         : nextYOffset - animatedScrollOffset + this.getGlassCornerPadding();
       if (this.heightLimitDisabled) {
          this.height = this.contentHeight;
       } else {
@@ -87,6 +87,16 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             this.contentHeight, heightLimit
          );
       }
+   }
+
+   /**
+    * Extra space under the last row so content stays clear of the rounded
+    * bottom corners when liquid glass is on.
+    */
+   private int getGlassCornerPadding() {
+      return UIModule.INSTANCE.liquidGlassSetting.getValue()
+         ? Math.round(LiquidGlassRenderer.CORNER_RADIUS)
+         : 0;
    }
 
    private void recoverScrollOffset() {
@@ -316,7 +326,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       return this.x;
    }
 
-   private void renderScrollFade(PoseStack poseStack, float fadeAmount, boolean top) {
+   private void renderScrollFade(PoseStack poseStack, float fadeAmount, boolean top, float visibleBottom) {
       float expansionValue = this.getExpansionValue();
       if (expansionValue
          < 1.0F) {
@@ -342,9 +352,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             top
                ? this.y
                   + this.getHeaderHeight()
-               : this.y
-                  + this.height * expansionValue
-                  - 10.0F,
+               : visibleBottom - 10.5F,
             this.getWidth(),
             10.5F,
             startColor,
@@ -392,6 +400,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             Math.max(this.getHeaderHeight(), visualHeight)
          )
          : 0.0F;
+      int glassInset = glassCorners ? Math.round(LiquidGlassRenderer.CORNER_RADIUS) : 0;
       float headerVerticalOffset = this.getUiModule().lineSetting.getValue()
          ? 0.0F
          : 0.5F;
@@ -436,36 +445,64 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
                + headerVerticalOffset,
             this.applyHeaderAlpha(Color.white)
          );
+      Color backgroundColor = GuiStyle.panelBackground();
+      boolean scissorPushed = false;
       if (expansionValue != 0.0F) {
          GuiDrawUtils.flush();
-         ScissorStack.push(
-            this.x - 1,
-            this.y
-               + this.getHeaderHeight(),
-            this.getWidth() + 1,
-            (int)(this.height * expansionValue)
-               + 1
-               - this.getHeaderHeight()
-         );
+         if (glassCorners) {
+            if (hasBodyFill) {
+               // Draw the full rounded card shape clipped to the body band, so
+               // the body corners are the same curves as the glass.
+               int bodyTop = this.y + this.getHeaderHeight();
+               int bodyClipHeight = Math.max(
+                  0,
+                  (int)Math.ceil(this.y + Math.max(visualHeight, this.getHeaderHeight())) - bodyTop
+               );
+               if (bodyClipHeight > 0) {
+                  ScissorStack.push(this.x, bodyTop, this.getWidth(), bodyClipHeight);
+                  GuiDrawUtils.fillRoundedRect(
+                     poseStack,
+                     this.x,
+                     this.y,
+                     this.x + this.getWidth(),
+                     this.y + Math.max(visualHeight, this.getHeaderHeight()),
+                     cornerRadius,
+                     backgroundColor.hashCode()
+                  );
+                  GuiDrawUtils.flush();
+                  ScissorStack.pop();
+               }
+            }
+            // Keep the rows and their fills above the rounded bottom corners.
+            int contentTop = this.y + this.getHeaderHeight();
+            int contentClipHeight = (int)Math.floor(this.y + visualHeight - glassInset) - contentTop;
+            if (contentClipHeight > 0) {
+               ScissorStack.push(
+                  this.x - 1,
+                  contentTop,
+                  this.getWidth() + 1,
+                  contentClipHeight
+               );
+               scissorPushed = true;
+            }
+         } else {
+            ScissorStack.push(
+               this.x - 1,
+               this.y
+                  + this.getHeaderHeight(),
+               this.getWidth() + 1,
+               (int)(this.height * expansionValue)
+                  + 1
+                  - this.getHeaderHeight()
+            );
+            scissorPushed = true;
+         }
       }
 
       // A throwing child must not leave its scissor region on the stack.
       try {
-      Color backgroundColor = GuiStyle.panelBackground();
       if (hasBodyFill) {
-         if (glassCorners) {
-            GuiDrawUtils.fillRoundedRect(
-               poseStack,
-               this.x,
-               this.y + this.getHeaderHeight(),
-               this.x + this.getWidth(),
-               this.y + Math.max(visualHeight, this.getHeaderHeight()),
-               cornerRadius,
-               backgroundColor.hashCode(),
-               false,
-               true
-            );
-         } else {
+         if (!glassCorners) {
             GuiDrawUtils.fillRect(
                poseStack,
                this.x,
@@ -495,7 +532,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             );
       }
       } finally {
-         if (expansionValue != 0.0F) {
+         if (scissorPushed) {
             GuiDrawUtils.flush();
             ScissorStack.pop();
          }
@@ -521,17 +558,22 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          .setTarget(
             this.scrollOffset < 0, 200L
          );
+      float fadeBottom = glassCorners
+         ? this.y + visualHeight - glassInset
+         : this.y + this.height * expansionValue + 0.5F;
       this.renderScrollFade(
          poseStack,
          this.bottomScrollFadeAnimation
             .getValue(),
-         false
+         false,
+         fadeBottom
       );
       this.renderScrollFade(
          poseStack,
          this.topScrollFadeAnimation
             .getValue(),
-         true
+         true,
+         fadeBottom
       );
       if (GuiStyle.isExeter()) {
          float styleOutlineHeight = Math.max(

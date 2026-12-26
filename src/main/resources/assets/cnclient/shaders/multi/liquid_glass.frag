@@ -17,7 +17,7 @@ uniform vec2 u_Size;
 
 uniform float u_Opacity;
 uniform float u_Frosted;
-uniform float u_CornerScale;
+uniform float u_CornerRadiusPx;
 uniform float u_Noise;
 uniform float u_RefractionPower;
 uniform float u_RefractionLimit;
@@ -91,8 +91,9 @@ void main() {
     vec2 localUV = (v_TexCoord - rectMin) / rectSize;
     vec2 pPx = (v_TexCoord - center) * u_Size;
 
-    // Rounded rectangle with a corner radius based on the shorter side.
-    float cornerRadius = minSide * 0.5 * clamp(u_CornerScale, 0.0, 1.0);
+    // Rounded rectangle with a fixed corner radius in target pixels, capped
+    // to half the shorter side for very small panels.
+    float cornerRadius = min(max(u_CornerRadiusPx, 0.0), minSide * 0.5);
     float dPx = sdRoundedBox(pPx, rectPx * 0.5, cornerRadius);
 
     // One pixel of edge smoothing.

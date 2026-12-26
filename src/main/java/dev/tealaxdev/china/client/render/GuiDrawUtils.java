@@ -531,7 +531,13 @@ public final class GuiDrawUtils implements ClientAccess {
       if (right - left <= 0.0F || bottom - top <= 0.0F) {
          return;
       }
-      float cornerRadius = Mth.clamp(radius, 0.0F, Math.min(right - left, bottom - top) / 2.0F);
+      // A one-sided rounded fill only needs the radius to fit the rounded end.
+      // Clamping it to half the height made a short header corner smaller than
+      // the panel's glass corner.
+      float maxRadius = roundTop && roundBottom
+         ? Math.min(right - left, bottom - top) / 2.0F
+         : Math.min((right - left) / 2.0F, bottom - top);
+      float cornerRadius = Mth.clamp(radius, 0.0F, maxRadius);
       if (cornerRadius <= 0.0F || (!roundTop && !roundBottom)) {
          fillRect(poseStack, left, top, right, bottom, color);
          return;
@@ -1582,7 +1588,13 @@ public final class GuiDrawUtils implements ClientAccess {
       if (right - left <= 0.0F || bottom - top <= 0.0F) {
          return;
       }
-      float cornerRadius = Mth.clamp(radius, 0.0F, Math.min(right - left, bottom - top) / 2.0F);
+      // A one-sided rounded fill only needs the radius to fit the rounded end.
+      // Clamping it to half the height made a short header corner smaller than
+      // the panel's glass corner.
+      float maxRadius = roundTop && roundBottom
+         ? Math.min(right - left, bottom - top) / 2.0F
+         : Math.min((right - left) / 2.0F, bottom - top);
+      float cornerRadius = Mth.clamp(radius, 0.0F, maxRadius);
       if (cornerRadius <= 0.0F || (!roundTop && !roundBottom)) {
          fillRect(poseStack, left, top, right, bottom, color);
          return;

@@ -8,28 +8,35 @@ import dev.tealaxdev.china.client.ClientContext;
  */
 public final class LiquidGlassRenderer {
    public static final int MAX_PANELS = 16;
-   // Corner radius as a fraction of half the shorter panel side. The shader
-   // and the GUI panel fills must use the same value so the solid panel
-   // corners line up with the rounded glass shape.
-   public static final float CORNER_SCALE = 0.2F;
+   // Corner radius of the rounded panel card, in panel units. The shader and
+   // the GUI panel fills use this same value so the solid panel corners line
+   // up with the rounded glass shape at every panel size.
+   public static final float CORNER_RADIUS = 8.0F;
    private static final float[] panelMins = new float[MAX_PANELS * 2];
    private static final float[] panelMaxs = new float[MAX_PANELS * 2];
    private static int panelCount;
    private static float opacity = 1.0F;
    private static float frosted = 0.0F;
+   private static float cornerRadiusPx = 0.0F;
 
    private static float[] activeMins = new float[MAX_PANELS * 2];
    private static float[] activeMaxs = new float[MAX_PANELS * 2];
    private static int activeCount;
    private static float activeOpacity = 1.0F;
    private static float activeFrosted = 0.0F;
+   private static float activeCornerRadiusPx = 0.0F;
 
    private LiquidGlassRenderer() {
    }
 
    /** Corner radius in panel coordinates for a panel of the given size. */
    public static float cornerRadius(float width, float height) {
-      return Math.min(width, height) * 0.5F * CORNER_SCALE;
+      return Math.min(CORNER_RADIUS, Math.min(width, height) * 0.5F);
+   }
+
+   /** Corner radius in physical pixels of the glass render target. */
+   public static void setCornerRadiusPx(float value) {
+      cornerRadiusPx = value;
    }
 
    public static void reset() {
@@ -82,18 +89,24 @@ public final class LiquidGlassRenderer {
       return activeFrosted;
    }
 
+   public static float getActiveCornerRadiusPx() {
+      return activeCornerRadiusPx;
+   }
+
    public static void render() {
       final float[] mins = panelMins.clone();
       final float[] maxs = panelMaxs.clone();
       final int count = panelCount;
       final float capturedOpacity = opacity;
       final float capturedFrosted = frosted;
+      final float capturedCornerRadiusPx = cornerRadiusPx;
       Runnable task = () -> {
          activeMins = mins;
          activeMaxs = maxs;
          activeCount = count;
          activeOpacity = capturedOpacity;
          activeFrosted = capturedFrosted;
+         activeCornerRadiusPx = capturedCornerRadiusPx;
          ClientContext.shaderRegistry.render("liquid_glass", () -> {
          });
       };

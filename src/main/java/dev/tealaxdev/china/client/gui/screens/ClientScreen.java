@@ -12,6 +12,7 @@ import dev.tealaxdev.china.client.render.LiquidGlassRenderer;
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.utils.world.Season;
 import dev.tealaxdev.china.client.render.RenderUtils;
+import dev.tealaxdev.china.client.render.RenderTargetUtils;
 import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiProjectionUtils;
@@ -651,6 +652,8 @@ public class ClientScreen extends Screen implements ClientAccess {
          / ClientAccess.mc().getWindow().getGuiScale();
       float projectionHeight = (float)ClientAccess.mc().getWindow().getHeight()
          / ClientAccess.mc().getWindow().getGuiScale();
+      // Physical pixels per panel coordinate unit in the liquid glass target.
+      float glassPixelScale = scale * (float)RenderTargetUtils.getRenderWidth() / projectionWidth;
       GuiScaleUtils.applyGuiScale(this.guiScale);
       poseStack.scale(
          scale,
@@ -724,6 +727,7 @@ public class ClientScreen extends Screen implements ClientAccess {
             LiquidGlassRenderer.reset();
             LiquidGlassRenderer.setOpacity(this.getTransitionOpacity());
             LiquidGlassRenderer.setFrosted(UI.frostedSetting.getValue());
+            LiquidGlassRenderer.setCornerRadiusPx(LiquidGlassRenderer.CORNER_RADIUS * glassPixelScale);
             for (Panel glassPanel : this.getPanels()) {
                float expansion = glassPanel.getExpansionValue();
                float expandedContentHeight = (
