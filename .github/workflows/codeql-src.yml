@@ -1,0 +1,91 @@
+name: CodeQL (src)
+
+# No path filters: a change to the sources, Gradle files or CodeQL config must
+# never be able to skip the analysis.
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  schedule:
+    - cron: "23 4 * * 1"  # Mondays 04:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: codeql-src-${{ github.ref }}
+  # Superseded PR runs are cancelled; runs on main always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  analyze:
+    name: Analyze Java
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      security-events: write  # upload results to Code Scanning
+    env:
+      MC_VERSION: "26.1.2"
+
+    steps:
+      # Sparse checkout: CodeQL queries every Gradle/Maven project it finds for
+      # dependency information, so example and reference projects must not be
+      # present at all. Root files (build.gradle, settings.gradle, ...) stay.
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/*/
+            /.github/codeql/
+            /gradle/
+            /libs/
+            /src/main/
+            /tools/multiversion/MultiversionTool.java
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      # The shared source holds several Minecraft versions side by side behind
+      # //#if guards and is not valid Java as committed. Rewrite this throwaway
+      # checkout to the default target without moving any line.
+      - name: Select the ${{ env.MC_VERSION }} source variant
+        shell: bash
+        run: |
+          set -euo pipefail
+          tool=tools/multiversion/MultiversionTool.java
+
+          cp -r src/main/java "$RUNNER_TEMP/reference"
+          java "$tool" preprocess "$RUNNER_TEMP/reference" "$MC_VERSION"
+
+          while IFS= read -r -d '' file; do
+            awk -f .github/codeql/blank-inactive-guards.awk "$file" > "$RUNNER_TEMP/blanked"
+            cp "$RUNNER_TEMP/blanked" "$file"
+          done < <(grep -rlZ '//#' src/main/java)
+          # No guards are left, so this only applies the package renames.
+          java "$tool" preprocess src/main/java "$MC_VERSION"
+
+          # Must match the official preprocessor apart from blank lines.
+          diff -rqB --strip-trailing-cr "$RUNNER_TEMP/reference" src/main/java
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@v4
+        with:
+          languages: java-kotlin
+          build-mode: none
+          config-file: ./.github/codeql/codeql-config.yml
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@v4
+        with:
+          category: "/language:java-kotlin"

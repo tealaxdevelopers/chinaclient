@@ -1,0 +1,6 @@
+name: ChinaClient production source
+
+# Only the production Java source is analyzed. Reference clients and other
+# supporting material are also left out of the CI checkout (see codeql-src.yml).
+paths:
+  - src/main/java
