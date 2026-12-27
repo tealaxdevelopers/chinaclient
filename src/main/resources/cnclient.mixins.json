@@ -13,6 +13,7 @@
                    "BlockCollisionsMixin",
                    "AbstractBoatMixin",
                    "ClientVehicleStorageMixin",
+                   "VulkanImagePostPassMixin",
                    "BoolArgumentTypeMixin",
                    "BundleContentsMixin",
                    "ChatComponent1Mixin",

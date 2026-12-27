@@ -14,6 +14,8 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 public class CNClientMixinPlugin implements IMixinConfigPlugin {
     private static final Map<String, OptionalTarget> OPTIONAL_TARGETS = Map.of(
+            "VulkanImagePostPassMixin",
+            new OptionalTarget("vulkanmod", "net.vulkanmod.vulkan.texture.VulkanImage"),
             "BatchableBufferSourceMixin",
             new OptionalTarget("immediatelyfast", "net.raphimc.immediatelyfast.feature.core.BatchableBufferSource"),
             "ChunkAwareBlockCollisionSweeperVoxelShapeMixin",
