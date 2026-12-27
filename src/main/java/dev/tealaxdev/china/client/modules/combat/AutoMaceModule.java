@@ -149,7 +149,7 @@ public final class AutoMaceModule extends Module {
       if (this.pendingChestSwapSlot == -1) {
          return;
       }
-      if (this.isWorldUnavailable()) {
+      if (this.isWorldUnavailable() || !this.isToggled()) {
          this.pendingChestSwapSlot = -1;
          return;
       }

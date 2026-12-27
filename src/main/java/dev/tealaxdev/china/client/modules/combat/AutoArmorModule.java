@@ -423,7 +423,10 @@ public class AutoArmorModule extends Module {
             // Eşit puanda daha sağlam olan tercih edilir; kesin > karşılaştırması
             // iki eşya arasında gidip gelmeyi (flip-flop) engeller.
             boolean higherScore = candidateScore > bestScore + SCORE_EPSILON;
-            boolean sameScoreButFresher = Math.abs(candidateScore - bestScore) <= SCORE_EPSILON
+            // Sadece yedekler arasında: giyili parça, aynı puanlı bir yedek daha
+            // sağlam diye değiştirilirse savaşta her hasarda zırh swap'lanır.
+            boolean sameScoreButFresher = bestSlot != equippedSlot
+               && Math.abs(candidateScore - bestScore) <= SCORE_EPSILON
                && candidateDurability > bestDurability;
             if (higherScore || sameScoreButFresher) {
                bestScore = candidateScore;

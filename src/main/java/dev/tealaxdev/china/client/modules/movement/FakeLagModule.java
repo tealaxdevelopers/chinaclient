@@ -26,6 +26,7 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Predicate;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.common.ServerboundKeepAlivePacket;
 import net.minecraft.network.protocol.common.ServerboundPongPacket;
@@ -77,10 +78,12 @@ public class FakeLagModule extends Module {
    private AABB bufferedPositionBounds;
 
    private void releaseBufferedPackets() {
+      boolean canSend = !this.isWorldUnavailable() && ClientAccess.mc().getConnection() != null;
       while (!this.bufferedPackets.isEmpty()) {
          Packet<?> packet = this.bufferedPackets.poll();
-
-         PacketSender.sendDirect(packet);
+         if (canSend) {
+            PacketSender.sendDirect(packet);
+         }
       }
 
       this.bufferedPositionBounds = this.captureTrackedPositionBounds();
@@ -111,9 +114,9 @@ public class FakeLagModule extends Module {
 
    @Override
    public void onDisable() {
-      if (!this.isWorldUnavailable()) {
-         this.releaseBufferedPackets();
-      }
+      this.releaseBufferedPackets();
+      this.bufferedPlayerSnapshot = null;
+      this.bufferedPositionBounds = null;
    }
 
    @EventHandler
@@ -215,7 +218,11 @@ public class FakeLagModule extends Module {
    }
 
    private AABB captureTrackedPositionBounds() {
-      AABB bounds = ClientAccess.mc().player.getBoundingBox();
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || ClientContext.playerStateTracker == null) {
+         return null;
+      }
+      AABB bounds = player.getBoundingBox();
       Vec3 bottomCenter = bounds.getBottomCenter();
       double originScale = -1.0D;
       Vec3 originOffset = bottomCenter.scale(originScale);

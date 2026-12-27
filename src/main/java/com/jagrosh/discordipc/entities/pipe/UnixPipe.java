@@ -101,22 +101,8 @@ public class UnixPipe extends Pipe {
 
       path = path + desktopFile;
 
-      try {
-         FileWriter writer = new FileWriter(path);
-
-         try {
-            writer.write(desktopEntry);
-         } catch (Throwable failure) {
-            try {
-               writer.close();
-            } catch (Throwable closeFailure) {
-               failure.addSuppressed(closeFailure);
-            }
-
-            throw failure;
-         }
-
-         writer.close();
+      try (FileWriter writer = new FileWriter(path, java.nio.charset.StandardCharsets.UTF_8)) {
+         writer.write(desktopEntry);
       } catch (Exception failure) {
          throw new RuntimeException("Failed to write desktop info into '" + path + "'", failure);
       }
@@ -125,7 +111,6 @@ public class UnixPipe extends Pipe {
 
       try {
          ProcessBuilder process = new ProcessBuilder(mimeCommand.split(" "));
-         process.environment();
          int exitCode = process.start().waitFor();
          // waitFor() reports the process exit status: 0 is success, any
          // non-zero value is a failure (it is never negative on Unix).

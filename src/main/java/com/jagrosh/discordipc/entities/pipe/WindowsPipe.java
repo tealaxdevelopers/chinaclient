@@ -15,9 +15,7 @@ import org.slf4j.LoggerFactory;
 public class WindowsPipe extends Pipe {
    private static final Logger LOGGER = LoggerFactory.getLogger(WindowsPipe.class);
    private static final Float javaSpec = Float.parseFloat(System.getProperty("java.specification.version"));
-   private final int targetKey = -2147483647;
-   private final long targetLongKey = -2147483647L;
-   public RandomAccessFile file;
+   private final RandomAccessFile file;
 
    WindowsPipe(IPCClient client, HashMap callbacks, File endpoint) {
       super(client, callbacks);
@@ -39,7 +37,9 @@ public class WindowsPipe extends Pipe {
       while ((this.status == PipeStatus.CONNECTED || this.status == PipeStatus.CLOSING) && this.file.length() == 0L) {
          try {
             Thread.sleep(50L);
-         } catch (InterruptedException ignored) {
+         } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            throw new IOException("Interrupted while waiting for IPC data", interrupted);
          }
       }
 

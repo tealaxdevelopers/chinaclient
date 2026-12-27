@@ -116,8 +116,8 @@ public final class PbSshServer {
       CoreModuleProperties.IDLE_TIMEOUT.set(sshd, Duration.ofHours(1));
       CoreModuleProperties.MAX_AUTH_REQUESTS.set(sshd, 3);
 
-      sshd.start();
       this.server = sshd;
+      sshd.start();
       if (!PbServer.isRunning()) {
          CNClient.LOGGER.warn(
             "PingBypass SSH gate is enabled but the proxy listener is not running; forwards will fail to connect"

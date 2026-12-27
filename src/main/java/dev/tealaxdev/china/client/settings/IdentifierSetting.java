@@ -23,8 +23,13 @@ public final class IdentifierSetting extends Setting<NamedIdentifier> {
       }
       JsonObject object = element.getAsJsonObject();
       if (JsonUtils.hasProperties(object, "name", "category")) {
-         String name = object.get("name").getAsString();
-         String category = object.get("category").getAsString();
+         JsonElement nameElement = object.get("name");
+         JsonElement categoryElement = object.get("category");
+         if (nameElement == null || !nameElement.isJsonPrimitive() || categoryElement == null || !categoryElement.isJsonPrimitive()) {
+            return;
+         }
+         String name = nameElement.getAsString();
+         String category = categoryElement.getAsString();
          NamedIdentifier identifier = new NamedIdentifier(category, name);
          this.setValue(identifier);
       }

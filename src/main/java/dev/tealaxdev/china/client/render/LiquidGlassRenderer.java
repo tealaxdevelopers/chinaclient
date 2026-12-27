@@ -43,6 +43,7 @@ public final class LiquidGlassRenderer {
       panelCount = 0;
       opacity = 1.0F;
       frosted = 0.0F;
+      cornerRadiusPx = 0.0F;
    }
 
    public static void setOpacity(float value) {

@@ -45,7 +45,11 @@ public class PositionModule extends HudWidgetModule {
    private IntPair fakeOffset;
 
    private boolean isRedactionGraceActive() {
-      int playerTicks = ClientAccess.mc().player.tickCount;
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null) {
+         return true;
+      }
+      int playerTicks = player.tickCount;
 
       if (playerTicks
          >= 200) {
@@ -161,10 +165,15 @@ public class PositionModule extends HudWidgetModule {
          () -> {
             coordinateVisibility:
             if (!this.isWorldUnavailable()) {
+               LocalPlayer player = ClientAccess.mc().player;
+               ClientLevel level = ClientAccess.mc().level;
+               if (player == null || level == null) {
+                  break coordinateVisibility;
+               }
                Setting<Float> safeRangeOptionForEnabled = this.safeRangeSetting;
                Float safeRangeEnabledValue = safeRangeOptionForEnabled.getValue();
                if (safeRangeEnabledValue > 0.0F) {
-                  Vec3 positionForSafeRange = ClientAccess.mc().player.position();
+                  Vec3 positionForSafeRange = player.position();
                   Vec3 origin = Vec3.ZERO;
                   Setting<Float> safeRangeOptionForDistance = this.safeRangeSetting;
                   Float safeRangeValue = safeRangeOptionForDistance.getValue();
@@ -178,19 +187,17 @@ public class PositionModule extends HudWidgetModule {
                      }
                   }
                }
-
-               ClientLevel level = ClientAccess.mc().level;
                ResourceKey<?> dimension = level.dimension();
                Identifier dimensionIdentifier = dimension.identifier();
                String dimensionPath = dimensionIdentifier.getPath();
 
                boolean inNether = dimensionPath.contains("nether");
-               Vec3 displayPosition = ClientAccess.mc().player.position();
+               Vec3 displayPosition = player.position();
                FreecamModule freecamForEnabledCheck = getFreecam();
                if (freecamForEnabledCheck != null && freecamForEnabledCheck.isToggled()) {
                   Camera camera = ClientAccess.mc().gameRenderer.getMainCamera();
                   Vec3 cameraPosition = camera.position();
-                  double playerHeight = ClientAccess.mc().player.getBbHeight();
+                  double playerHeight = player.getBbHeight();
                   displayPosition = cameraPosition.subtract(0.0D, playerHeight, 0.0D);
                }
 

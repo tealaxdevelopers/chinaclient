@@ -29,18 +29,18 @@ public final class MacroRegistry extends Registry<Macro> implements ClientAccess
 
    @Override
    public void fromJson(JsonElement json) {
-      if (!json.isJsonObject()) {
+      if (json == null || !json.isJsonObject()) {
          return;
       }
       JsonObject rootObject = json.getAsJsonObject();
-      if (!rootObject.has("macros")) {
+      JsonElement macrosElement = rootObject.get("macros");
+      if (macrosElement == null || !macrosElement.isJsonArray()) {
          return;
       }
-      rootObject = json.getAsJsonObject();
-      JsonArray macroArray = rootObject.getAsJsonArray("macros");
+      JsonArray macroArray = macrosElement.getAsJsonArray();
       // Reload is authoritative: a macro removed from macros.json must not survive.
       this.entries.clear();
-      Iterator macroIterator = macroArray.iterator();
+      Iterator<JsonElement> macroIterator = macroArray.iterator();
       while (macroIterator.hasNext()) {
          JsonElement macroElement = (JsonElement)macroIterator.next();
          if (!macroElement.isJsonObject()) {

@@ -29,26 +29,12 @@ public class MacPipe extends UnixPipe {
 
       path = path + "/" + applicationId + ".json";
 
-      try {
-         FileWriter writer = new FileWriter(path);
-
-         try {
-            // Escape through Gson: a command path containing a quote or a
-            // backslash used to produce an invalid registration JSON file.
-            com.google.gson.JsonObject registration = new com.google.gson.JsonObject();
-            registration.addProperty("command", command);
-            writer.write(registration.toString());
-         } catch (Throwable failure) {
-            try {
-               writer.close();
-            } catch (Throwable closeFailure) {
-               failure.addSuppressed(closeFailure);
-            }
-
-            throw failure;
-         }
-
-         writer.close();
+      try (FileWriter writer = new FileWriter(path, java.nio.charset.StandardCharsets.UTF_8)) {
+         // Escape through Gson: a command path containing a quote or a
+         // backslash used to produce an invalid registration JSON file.
+         com.google.gson.JsonObject registration = new com.google.gson.JsonObject();
+         registration.addProperty("command", command);
+         writer.write(registration.toString());
       } catch (Exception failure) {
          throw new RuntimeException("Failed to write game info into '" + path + "'", failure);
       }

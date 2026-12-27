@@ -28,6 +28,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedDeque;
+import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -54,7 +56,7 @@ public final class InventoryStateManager implements ClientAccess {
    private static final AntiCheatModule antiCheat;
    private static final XCarryModule xCarry;
    private final Map<Integer, DeferredSlotUpdate> deferredSlotUpdates = Collections.synchronizedMap(new HashMap<>());
-   private final Queue<Long> clickTimestamps = new ArrayDeque<>();
+   private final Queue<Long> clickTimestamps = new ConcurrentLinkedDeque<>();
    private final ElapsedTimer lastClickTimer = new ElapsedTimer();
    private final ElapsedTimer enderChestUseTimer = new ElapsedTimer();
    private volatile boolean containerOpen;
@@ -421,6 +423,21 @@ public final class InventoryStateManager implements ClientAccess {
       }
 
       this.close();
+   }
+
+   @EventHandler
+   private void onMinecraftDisconnectEvent(MinecraftDisconnectEvent event) {
+      this.containerOpen = false;
+      this.clickBatching = false;
+      this.clickBatchCompleted = false;
+      this.localEntityEventPending = false;
+      this.serverSelectedSlot = -1;
+      this.slotResyncArmed = false;
+      this.selectedSlotSnapshot = -1;
+      this.offhandSnapshot = ItemStack.EMPTY;
+      this.hotbarSnapshots = List.of();
+      this.clickTimestamps.clear();
+      this.deferredSlotUpdates.clear();
    }
 
    @EventHandler(priority = 100)

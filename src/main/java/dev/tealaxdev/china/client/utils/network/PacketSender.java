@@ -247,6 +247,7 @@ public final class PacketSender implements ClientAccess {
          if (connection != null && connection.channel != null && connection.isConnected()) {
             if (connection.channel.eventLoop().inEventLoop()) {
                connection.sentPackets++;
+               PacketRateMonitor.record(packet);
                connection.channel.writeAndFlush(packet);
             } else {
                // Count on the event loop, right before the write: incrementing on
@@ -254,6 +255,7 @@ public final class PacketSender implements ClientAccess {
                // vanilla's own use of the counter).
                connection.channel.eventLoop().execute(() -> {
                   connection.sentPackets++;
+                  PacketRateMonitor.record(packet);
                   connection.channel.writeAndFlush(packet);
                });
             }
@@ -268,6 +270,7 @@ public final class PacketSender implements ClientAccess {
          }
          if (connection.channel.eventLoop().inEventLoop()) {
             connection.sentPackets++;
+            PacketRateMonitor.record(packet);
             connection.channel.writeAndFlush(packet);
          } else {
             // Count on the event loop, right before the write: incrementing on
@@ -275,6 +278,7 @@ public final class PacketSender implements ClientAccess {
             // vanilla's own use of the counter).
             connection.channel.eventLoop().execute(() -> {
                connection.sentPackets++;
+               PacketRateMonitor.record(packet);
                connection.channel.writeAndFlush(packet);
             });
 //#endif
@@ -300,6 +304,7 @@ public final class PacketSender implements ClientAccess {
       }
       Runnable writeTask = () -> {
          connection.sentPackets++;
+         PacketRateMonitor.record(packet);
          connection.channel.attr(NetworkAttributes.BYPASS_DELAY).set(Boolean.TRUE);
          try {
             connection.channel.writeAndFlush(packet);

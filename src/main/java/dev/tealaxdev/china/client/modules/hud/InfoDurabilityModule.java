@@ -49,8 +49,8 @@ public class InfoDurabilityModule extends InfoMetricModule {
       }
       ItemStack heldStack = player.getMainHandItem();
       Component durabilityText = formatStackDurability(heldStack);
-      if (heldStack.getMaxDamage() == 0 && this.cachedDurabilityText != null) {
-         return this.cachedDurabilityText;
+      if (heldStack.getMaxDamage() == 0) {
+         return this.cachedDurabilityText != null ? this.cachedDurabilityText : Component.empty();
       }
       this.cachedDurabilityText = durabilityText;
       return Component.literal("Durability ").append(durabilityText);

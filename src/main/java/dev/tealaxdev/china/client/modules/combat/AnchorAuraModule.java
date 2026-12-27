@@ -893,6 +893,12 @@ public class AnchorAuraModule extends Module {
             // the flag it would be published again below for one tick and
             // used even though it was just invalidated.
             invalidated = true;
+            // Drop the stale completed result so the next tick cannot
+            // resurrect it. A still-running future belongs to the latest
+            // scan and is kept.
+            if (this.calculationFuture != null && this.calculationFuture.isDone()) {
+               this.calculationFuture = null;
+            }
          }
       }
 

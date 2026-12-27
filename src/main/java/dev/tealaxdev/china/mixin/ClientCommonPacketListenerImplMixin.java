@@ -7,6 +7,7 @@ import net.minecraft.client.multiplayer.ClientCommonPacketListenerImpl;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.DisconnectionDetails;
 import net.minecraft.network.PacketListener;
+import dev.tealaxdev.china.client.utils.network.PacketRateMonitor;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,7 +22,9 @@ public abstract class ClientCommonPacketListenerImplMixin implements PacketListe
          && this.protocol() == ConnectionProtocol.PLAY
          && details.reason().getString().contains("io.netty.handler.codec.DecoderException")) {
          callback.cancel();
+         return;
       }
+      PacketRateMonitor.dumpOnDisconnect(details.reason().getString());
    }
    @Unique
    private static NoPacketKickModule cnclient$ClientCommonPacketListenerImplMixin$getNoPacketKickModule() {

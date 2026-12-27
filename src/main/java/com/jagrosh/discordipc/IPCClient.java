@@ -29,7 +29,7 @@ public final class IPCClient implements Closeable {
    private IPCListener listener = null;
    private Thread readThread = null;
    private String encoding = "UTF-8";
-   private long nextDelay = 0L;
+   private volatile long nextDelay = 0L;
    private boolean debugMode;
    private boolean verboseLogging;
 
@@ -328,6 +328,26 @@ public final class IPCClient implements Closeable {
       }
    }
 
+   private void failPendingCallbacks(String reason) {
+      java.util.ArrayList pending;
+      synchronized (this.callbacks) {
+         if (this.callbacks.isEmpty()) {
+            return;
+         }
+         pending = new java.util.ArrayList(this.callbacks.values());
+         this.callbacks.clear();
+      }
+      for (Object value : pending) {
+         if (value instanceof Callback callback) {
+            try {
+               callback.fail(reason);
+            } catch (RuntimeException ignored) {
+               // A broken callback must not block cleanup of the remaining ones.
+            }
+         }
+      }
+   }
+
    private void readPipe(IPCClient client, Pipe pipe) {
       try {
          while (true) {
@@ -423,6 +443,7 @@ public final class IPCClient implements Closeable {
                }
             } else {
                pipe.setStatus(PipeStatus.DISCONNECTED);
+               this.failPendingCallbacks("IPC pipe closed");
                if (this.listener != null) {
                   this.listener.onClose(client, packet.getJson());
                }
@@ -432,6 +453,7 @@ public final class IPCClient implements Closeable {
       } catch (IOException | RuntimeException failure) {
          this.getCurrentLogger(LOGGER).error(String.format("Reading thread encountered an Exception: %s", failure));
          pipe.setStatus(PipeStatus.DISCONNECTED);
+         this.failPendingCallbacks("IPC pipe disconnected: " + failure.getMessage());
          if (this.listener != null) {
             this.RECONNECT_TIME_MS.reset();
             this.updateReconnectTime();

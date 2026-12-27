@@ -364,24 +364,23 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
       try {
 //#if MC_1_21_11
       if (!carriedStackBeforeSwap.isEmpty()
-         && localPlayer.containerMenu == localPlayer.inventoryMenu) {
-         if (!InventoryUtils.isInventoryFull()) {
-            Item emptyItem = Items.AIR;
-            int emptyContainerSlot = InventoryUtils.findMenuSlot(emptyItem);
-            ClickType pickupClick = ClickType.PICKUP;
+         && localPlayer.containerMenu == localPlayer.inventoryMenu
+         && !InventoryUtils.isInventoryFull()) {
+         int emptyContainerSlot = InventoryUtils.findMenuSlot(Items.AIR);
+         if (emptyContainerSlot != -1) {
+            InventoryUtils.clickSlot(emptyContainerSlot, 0, ClickType.PICKUP);
+         }
+      }
 //#else
       if (!carriedStackBeforeSwap.isEmpty()
          && !InventoryUtils.isInventoryFull()
          && localPlayer.containerMenu == localPlayer.inventoryMenu) {
          int emptyContainerSlot = this.findEmptyInventoryMenuSlot(localPlayer);
          if (emptyContainerSlot != -1) {
-            ContainerInput pickupClick = ContainerInput.PICKUP;
-//#endif
-            if (emptyContainerSlot != -1) {
-               InventoryUtils.clickSlot(emptyContainerSlot, 0, pickupClick);
-            }
+            InventoryUtils.clickSlot(emptyContainerSlot, 0, ContainerInput.PICKUP);
          }
       }
+//#endif
 
       Boolean directSwapEnabled = this.directSwapSetting.getValue();
       boolean useDirectSwap = false;
