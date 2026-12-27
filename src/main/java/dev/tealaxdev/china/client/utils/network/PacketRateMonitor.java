@@ -1,54 +1,110 @@
 package dev.tealaxdev.china.client.utils.network;
 
 import dev.tealaxdev.china.client.ClientAccess;
+import dev.tealaxdev.china.client.modules.misc.PacketMonitorModule;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.protocol.Packet;
 
 /**
- * Counts outgoing packets by type in one second buckets, so a server side
- * "too many packets" kick can be traced back to what the client actually sent.
- * Diagnostic only: it never delays or cancels anything.
+ * Counts outgoing packets by type in one second buckets while the
+ * PacketMonitor module is on, so a server side "too many packets" kick can be
+ * traced back to what the client actually sent. Only packet names and counts
+ * are written; packets are never delayed or cancelled.
  */
 public final class PacketRateMonitor {
-   /** Regular play stays well below this many packets in one second. */
-   private static final int WARN_PER_SECOND = 300;
-   private static final int HISTORY_SECONDS = 8;
+   private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
    private static final Deque<Bucket> history = new ArrayDeque<>();
+   /** File writes stay off the network thread. */
+   private static final ExecutorService writer = Executors.newSingleThreadExecutor(task -> {
+      Thread thread = new Thread(task, "cnclient-packet-monitor");
+      thread.setDaemon(true);
+      return thread;
+   });
+   private static volatile PacketMonitorModule module;
 
    private PacketRateMonitor() {
    }
 
+   public static void bind(PacketMonitorModule owner) {
+      module = owner;
+   }
+
+   public static synchronized void reset() {
+      history.clear();
+   }
+
    public static synchronized void record(Packet<?> packet) {
+      PacketMonitorModule owner = module;
+      if (owner == null || !owner.isToggled()) {
+         return;
+      }
       long second = System.currentTimeMillis() / 1000L;
       Bucket bucket = history.peekLast();
       if (bucket == null || bucket.second != second) {
+         // The previous second is complete now.
+         if (bucket != null && bucket.total >= owner.levelSetting.getValue()) {
+            append(owner, List.of(bucket.describe()));
+         }
          bucket = new Bucket(second);
          history.addLast(bucket);
-         if (history.size() > HISTORY_SECONDS) {
+         while (history.size() > owner.historySetting.getValue()) {
             history.removeFirst();
          }
       }
       bucket.counts.merge(String.valueOf(packet.type().id()), 1, Integer::sum);
-      if (++bucket.total == WARN_PER_SECOND) {
-         ClientAccess.logger.warn("High outgoing packet rate ({}+ in one second): {}", WARN_PER_SECOND, bucket.describe());
-      }
+      bucket.total++;
    }
 
-   /** Logs what was sent in the seconds before the connection closed, then starts over. */
+   /** Writes what was sent before the connection closed, then starts over. */
    public static synchronized void dumpOnDisconnect(String reason) {
-      if (history.isEmpty()) {
+      PacketMonitorModule owner = module;
+      if (owner == null || !owner.isToggled() || history.isEmpty()) {
+         history.clear();
          return;
       }
-      long now = System.currentTimeMillis() / 1000L;
-      ClientAccess.logger.info("Outgoing packets before disconnect ({}):", reason);
+      List<String> lines = new ArrayList<>();
+      lines.add("=== DISCONNECT " + LocalDateTime.now().format(TIME) + " reason: " + reason);
       for (Bucket bucket : history) {
-         ClientAccess.logger.info("  {}s ago, {} packets: {}", now - bucket.second, bucket.total, bucket.describe());
+         lines.add(bucket.describe());
       }
+      lines.add("=== END");
+      append(owner, lines);
       history.clear();
+   }
+
+   private static void append(PacketMonitorModule owner, List<String> lines) {
+      String configured = owner.fileSetting.getValue().trim();
+      String file = configured.isEmpty() ? PacketMonitorModule.DEFAULT_FILE : configured;
+      writer.execute(() -> {
+         try {
+            // Relative paths are under the game directory; absolute ones are kept.
+            Path path = FabricLoader.getInstance().getGameDir().resolve(file);
+            if (path.getParent() != null) {
+               Files.createDirectories(path.getParent());
+            }
+            Files.write(path, lines, StandardCharsets.UTF_8, StandardOpenOption.CREATE, StandardOpenOption.APPEND);
+         } catch (IOException | RuntimeException failure) {
+            ClientAccess.logger.warn("PacketMonitor could not write '{}'", file, failure);
+         }
+      });
    }
 
    private static final class Bucket {
@@ -61,9 +117,9 @@ public final class PacketRateMonitor {
       }
 
       private String describe() {
-         return this.counts.entrySet().stream()
+         String time = LocalDateTime.ofInstant(Instant.ofEpochSecond(this.second), ZoneId.systemDefault()).format(TIME);
+         return time + " total=" + this.total + ": " + this.counts.entrySet().stream()
             .sorted(Map.Entry.<String, Integer>comparingByValue().reversed())
-            .limit(6)
             .map(entry -> entry.getKey() + " x" + entry.getValue())
             .collect(Collectors.joining(", "));
       }

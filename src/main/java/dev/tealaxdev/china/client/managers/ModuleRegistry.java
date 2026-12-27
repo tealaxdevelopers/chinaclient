@@ -120,6 +120,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AutoReconnectModule())) throw new IllegalStateException("Registration rejected AutoReconnectModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AutoRespawnModule())) throw new IllegalStateException("Registration rejected AutoRespawnModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.AutoSignModule())) throw new IllegalStateException("Registration rejected AutoSignModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.misc.PacketMonitorModule())) throw new IllegalStateException("Registration rejected PacketMonitorModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.AutoTameModule())) throw new IllegalStateException("Registration rejected AutoTameModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.AutoToolModule())) throw new IllegalStateException("Registration rejected AutoToolModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.AutoTradeModule())) throw new IllegalStateException("Registration rejected AutoTradeModule");
