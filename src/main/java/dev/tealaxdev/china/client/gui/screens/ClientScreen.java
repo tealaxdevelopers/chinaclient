@@ -933,10 +933,11 @@ public class ClientScreen extends Screen implements ClientAccess {
 
    /**
     * Horizontal scissor bands that approximate a rounded rectangle. Used to
-    * clip the aero shine so its corners follow the rounded liquid glass card.
-    * The corner bands are one GUI unit tall so the curve has no square steps.
+    * clip the aero shine and the panel rows so their corners follow the rounded
+    * liquid glass card. The corner bands are one GUI unit tall so the curve has
+    * no square steps.
     */
-   private static List<float[]> roundedClipBands(
+   public static List<float[]> roundedClipBands(
       float left, float top, float right, float bottom, float radius
    ) {
       List<float[]> bands = new ArrayList<>();

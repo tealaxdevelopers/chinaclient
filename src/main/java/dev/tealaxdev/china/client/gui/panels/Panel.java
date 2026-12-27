@@ -79,7 +79,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             == 0.0F
          ? this.getHeaderHeight()
             + 1
-         : nextYOffset - animatedScrollOffset + this.getGlassCornerPadding();
+         : nextYOffset - animatedScrollOffset;
       if (this.heightLimitDisabled) {
          this.height = this.contentHeight;
       } else {
@@ -87,16 +87,6 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             this.contentHeight, heightLimit
          );
       }
-   }
-
-   /**
-    * Extra space under the last row so content stays clear of the rounded
-    * bottom corners when liquid glass is on.
-    */
-   private int getGlassCornerPadding() {
-      return UIModule.INSTANCE.liquidGlassSetting.getValue()
-         ? Math.round(LiquidGlassRenderer.CORNER_RADIUS)
-         : 0;
    }
 
    private void recoverScrollOffset() {
@@ -400,7 +390,6 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             Math.max(this.getHeaderHeight(), visualHeight)
          )
          : 0.0F;
-      int glassInset = glassCorners ? Math.round(LiquidGlassRenderer.CORNER_RADIUS) : 0;
       float headerVerticalOffset = this.getUiModule().lineSetting.getValue()
          ? 0.0F
          : 0.5F;
@@ -447,25 +436,27 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          );
       Color backgroundColor = GuiStyle.panelBackground();
       boolean scissorPushed = false;
+      int contentTop = this.y + this.getHeaderHeight();
+      float cardBottom = this.y + Math.max(visualHeight, this.getHeaderHeight());
+      int straightBottom = (int)Math.round(cardBottom - cornerRadius);
       if (expansionValue != 0.0F) {
          GuiDrawUtils.flush();
          if (glassCorners) {
             if (hasBodyFill) {
                // Draw the full rounded card shape clipped to the body band, so
                // the body corners are the same curves as the glass.
-               int bodyTop = this.y + this.getHeaderHeight();
                int bodyClipHeight = Math.max(
                   0,
-                  (int)Math.ceil(this.y + Math.max(visualHeight, this.getHeaderHeight())) - bodyTop
+                  (int)Math.ceil(cardBottom) - contentTop
                );
                if (bodyClipHeight > 0) {
-                  ScissorStack.push(this.x, bodyTop, this.getWidth(), bodyClipHeight);
+                  ScissorStack.push(this.x, contentTop, this.getWidth(), bodyClipHeight);
                   GuiDrawUtils.fillRoundedRect(
                      poseStack,
                      this.x,
                      this.y,
                      this.x + this.getWidth(),
-                     this.y + Math.max(visualHeight, this.getHeaderHeight()),
+                     cardBottom,
                      cornerRadius,
                      backgroundColor.hashCode()
                   );
@@ -473,18 +464,15 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
                   ScissorStack.pop();
                }
             }
-            // Keep the rows and their fills above the rounded bottom corners.
-            int contentTop = this.y + this.getHeaderHeight();
-            int contentClipHeight = (int)Math.floor(this.y + visualHeight - glassInset) - contentTop;
-            if (contentClipHeight > 0) {
-               ScissorStack.push(
-                  this.x - 1,
-                  contentTop,
-                  this.getWidth() + 1,
-                  contentClipHeight
-               );
-               scissorPushed = true;
-            }
+            // Rows reach the rounded bottom. Clip the straight part here; the
+            // curved corner bands are drawn after the rows.
+            ScissorStack.push(
+               this.x - 1,
+               contentTop,
+               this.getWidth() + 1,
+               Math.max(0, straightBottom - contentTop)
+            );
+            scissorPushed = true;
          } else {
             ScissorStack.push(
                this.x - 1,
@@ -538,6 +526,12 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          }
       }
 
+      if (glassCorners && scissorPushed && hasBodyFill) {
+         this.renderRoundedCornerRows(
+            poseStack, mouseX, mouseY, contentTop, cardBottom, cornerRadius, straightBottom
+         );
+      }
+
       poseStack.pushPose();
       poseStack.translate(
          0.0F,
@@ -559,7 +553,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             this.scrollOffset < 0, 200L
          );
       float fadeBottom = glassCorners
-         ? this.y + visualHeight - glassInset
+         ? this.y + visualHeight
          : this.y + this.height * expansionValue + 0.5F;
       this.renderScrollFade(
          poseStack,
@@ -656,6 +650,67 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       this.recoverScrollOffset();
       this.updateLayout();
       GuiDrawUtils.flush();
+   }
+
+   /**
+    * Draws the rows again inside the rounded bottom corner bands of the glass
+    * card. The straight part of the rows is already drawn above the corner
+    * curve, so the last row fills the bottom of the panel and its corners are
+    * cut by the same curve as the glass.
+    */
+   private void renderRoundedCornerRows(
+      PoseStack poseStack,
+      double mouseX,
+      double mouseY,
+      int contentTop,
+      float cardBottom,
+      float cornerRadius,
+      int straightBottom
+   ) {
+      float cornerStart = cardBottom - cornerRadius;
+      List<float[]> bands = ClientScreen.roundedClipBands(
+         this.x,
+         this.y,
+         this.x + this.getWidth(),
+         cardBottom,
+         cornerRadius
+      );
+      for (float[] band : bands) {
+         if (band[1] < cornerStart - 0.001F) {
+            continue;
+         }
+         int bandLeft = (int)Math.ceil(band[0]);
+         int bandRight = (int)Math.floor(band[2]);
+         int bandTop = Math.max(
+            Math.max((int)Math.round(band[1]), straightBottom),
+            contentTop
+         );
+         int bandBottom = (int)Math.round(band[3]);
+         if (bandRight <= bandLeft || bandBottom <= bandTop) {
+            continue;
+         }
+         GuiDrawUtils.flush();
+         ScissorStack.push(bandLeft, bandTop, bandRight - bandLeft, bandBottom - bandTop);
+         try {
+            for (GuiElement child : this.children) {
+               if (!this.isChildVisible(child)) {
+                  continue;
+               }
+               int childTop = this.y + child.getYOffset();
+               int childBottom = childTop + child.getHeight();
+               if (childBottom <= bandTop || childTop >= bandBottom) {
+                  continue;
+               }
+               if (child.getYOffset() <= this.height
+                  && child.getYOffset() + child.getHeight() >= 0) {
+                  child.render(poseStack, mouseX, mouseY);
+               }
+            }
+            GuiDrawUtils.flush();
+         } finally {
+            ScissorStack.pop();
+         }
+      }
    }
 
    public boolean isChildVisible(GuiElement child) {
