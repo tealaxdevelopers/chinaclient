@@ -1,6 +1,14 @@
 # Changelog
 
+[Türkçe](CHANGELOG-tr.md) · [Русский](CHANGELOG-ru.md) · [Polish](CHANGELOG-pl.md)
+
 ## Unreleased
+
+### Development note
+- Management has been taken over.
+
+### Fixed
+- Startup crash with VulkanMod on 1.21.11: the liquid glass shader failed to compile because its uniform arrays are not supported by VulkanMod's GLSL parser.
 
 ### PingBypass (client)
 - Added an embedded SSH gate (`PbSshServer`): password or authorized-key login, forward-only to the local proxy listener, optional exec/shell.

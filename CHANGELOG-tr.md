@@ -1,0 +1,31 @@
+# Değişiklik Günlüğü
+
+[English](CHANGELOG.md) · [Русский](CHANGELOG-ru.md) · [Polish](CHANGELOG-pl.md)
+
+## Yayınlanmamış
+
+### Geliştirme notu
+- Yönetim devralındı.
+
+### Düzeltildi
+- 1.21.11'de VulkanMod ile açılışta çökme: VulkanMod'un GLSL ayrıştırıcısı uniform dizilerini desteklemediği için liquid glass shader'ı derlenemiyordu.
+
+### PingBypass (istemci)
+- Gömülü bir SSH kapısı eklendi (`PbSshServer`): parola veya authorized-key ile giriş, yalnızca yerel proxy dinleyicisine yönlendirme, isteğe bağlı exec/shell.
+- SSH ayarları `config/pingbypass.properties` yanında `pb.properties` dosyasından da okunuyor; camelCase takma adlar (`sshServer`, `sshPort`, `sshPassword`, ...) kabul ediliyor.
+- SSH kapısı açıkken proxy dinleyicisi artık otomatik başlıyor ve tünel ipucu kapının kendi portunu yazdırıyor.
+
+## 2.4.5 - 2026-12-22
+
+### Düzeltildi
+- Blur artık tüm ekranı beyaza çevirmiyor.
+  - Blur shader hedefleri artık beyaz yerine şeffaf temizleniyor (`dcf2f98`).
+  - Blur maske sampler'ı texture unit 16'dan GL 3.3 sınırı içindeki 14'e taşındı.
+  - Arta kalan GUI scissor, tam ekran blur aşaması çizilirken kapatılıyor ve sonrasında geri yükleniyor.
+  - Vulkan blur hedefi artık beyaz yerine şeffaf siyaha temizleniyor.
+- 1.21.x'te OpenGL artık production ortamında algılanıyor. Önceden kontrol yalnızca geliştirme ortamındaki sınıf adına bakıyordu, bu yüzden istemci OpenGL üzerinde Vulkan shader yolunu kullanıyordu. Blur pipeline'ı orada başarısız oluyor, ekran önce beyaz sonra siyah oluyordu.
+- Varsayılan render rengi artık her render hedefinde opak (`dcf2f98`).
+- ImmediatelyFast mixin'i takma adla bağlanamadığında artık atlanıyor (`dcf2f98`).
+
+### Sürümler
+- Hedefler: 26.1.2, 26.1, 26.2, 1.21.11, 1.21.8, 1.21.5.

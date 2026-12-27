@@ -661,7 +661,7 @@ public final class VulkanShaderProgram {
    private static final String BLOCK_NAME = "CnParams";
    private static final String ONE_TEXEL = "CnOneTexel";
    private static final Identifier OVERLAY_TEXTURE = Identifier.fromNamespaceAndPath("cnclient-mount", "textures/overlay.png");
-   private static final Pattern UNIFORM_LINE = Pattern.compile("^\\s*uniform\\s+(\\w+)\\s+(\\w+)\\s*;.*$");
+   private static final Pattern UNIFORM_LINE = Pattern.compile("^\\s*uniform\\s+(\\w+)\\s+(\\w+)\\s*(?:\\[\\s*(\\d+)\\s*\\])?\\s*;.*$");
    private static final Pattern BLOCK_START = Pattern.compile("^\\s*(?:layout\\s*\\([^)]*\\)\\s*)?uniform\\s+\\w+\\s*\\{.*$");
    private static final Pattern MEMBER_LINE = Pattern.compile("^\\s*(\\w+)\\s+(\\w+)\\s*;.*$");
    private static int nextId = -2;
@@ -748,6 +748,7 @@ public final class VulkanShaderProgram {
       }
 
       StringBuilder body = new StringBuilder();
+      StringBuilder arrays = new StringBuilder();
       boolean inBlock = false;
       for (String line : text.split("\n", -1)) {
          String trimmed = line.trim();
@@ -769,9 +770,12 @@ public final class VulkanShaderProgram {
          if (uniform.matches()) {
             String type = uniform.group(1);
             String uniformName = uniform.group(2);
+            String length = uniform.group(3);
             if (type.startsWith("sampler")) {
                this.samplers.add(uniformName);
                body.append(line).append('\n');
+            } else if (length != null) {
+               this.addArrayUniform(type, uniformName, Integer.parseInt(length), arrays);
             } else {
                this.addUniform(type, uniformName);
             }
@@ -791,6 +795,12 @@ public final class VulkanShaderProgram {
             code = code.replaceAll("\\b" + uniform[1] + "\\b", "(" + uniform[1] + "_cnb != 0)");
          }
       }
+      if (arrays.length() > 0) {
+         // Arrays are rebuilt as locals of main(), so the accesses in the
+         // shader body stay as they are.
+         int open = code.indexOf('{', code.indexOf("void main"));
+         code = code.substring(0, open + 1) + "\n" + arrays + code.substring(open + 1);
+      }
 
       StringBuilder header = new StringBuilder("#version 330\n");
       header.append("layout(std140) uniform ").append(BLOCK_NAME).append(" {\n");
@@ -799,12 +809,31 @@ public final class VulkanShaderProgram {
          if (uniform[0].equals("bool")) {
             header.append("    int ").append(uniform[1]).append("_cnb;\n");
          } else {
-            header.append("    ").append(uniform[0]).append(' ').append(uniform[1]).append(";\n");
+            header.append("    ").append(uniform[0]).append(' ').append(memberName(uniform[1])).append(";\n");
          }
       }
       header.append("};\n");
       header.append("in vec2 texCoord;\n");
       return header + code;
+   }
+
+   /**
+    * VulkanMod's GLSL parser rejects array uniforms, so every element becomes
+    * its own block member. The value keeps the GL name ({@code name[i]}).
+    */
+   private void addArrayUniform(String type, String uniformName, int length, StringBuilder arrays) {
+      arrays.append("    ").append(type).append(' ').append(uniformName).append('[').append(length).append("] = ")
+         .append(type).append('[').append(length).append("](");
+      for (int i = 0; i < length; i++) {
+         String element = uniformName + "[" + i + "]";
+         this.addUniform(type, element);
+         arrays.append(i == 0 ? "" : ", ").append(memberName(element));
+      }
+      arrays.append(");\n");
+   }
+
+   private static String memberName(String uniformName) {
+      return uniformName.replace("[", "_").replace("]", "");
    }
 
    private void collectMember(String line) {

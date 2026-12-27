@@ -1,5 +1,7 @@
 # Single-Source Multi-Version Build
 
+[Türkçe](README-tr.md) · [Русский](README-ru.md) · [Polish](README-pl.md)
+
 There is exactly one authoritative source tree: `src/`. Both Minecraft 26.1.2
 and Minecraft 1.21.11 compile from it. No historical source tree is restored and
 no module is duplicated per version.
