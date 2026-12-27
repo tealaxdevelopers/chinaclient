@@ -71,7 +71,7 @@ public final class ProtocolCompatibility {
    private static final class LegacyPackets {
       private static void setSneaking(boolean sneaking) {
 //#if MC_26_2
-         UserConnection connection = ViaFabricPlus.getImpl().getPlayNetworkUserConnection();
+         UserConnection connection = ViaFabricPlus.api().userConnection();
 //#else
          UserConnection connection = ProtocolTranslator.getPlayNetworkUserConnection();
 //#endif

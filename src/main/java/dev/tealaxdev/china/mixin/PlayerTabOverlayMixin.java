@@ -138,7 +138,7 @@ public class PlayerTabOverlayMixin {
 //#if MC_1_21_5
    // Intermediary 1.21.5 exposes the name lookup as method_1918(PlayerInfo) -> Component;
    // "getNameForDisplay" is only its dev-mapping name and does not match production.
-   @Inject(method = "method_1918(Lnet/minecraft/client/multiplayer/PlayerInfo;)Lnet/minecraft/network/chat/Component;", at = @At("RETURN"), cancellable = true)
+   @Inject(method = "method_1918(Lnet/minecraft/class_640;)Lnet/minecraft/class_2561;", at = @At("RETURN"), cancellable = true, remap = false)
 //#else
    @Inject(method = "getNameForDisplay", at = @At("RETURN"), cancellable = true)
 //#endif

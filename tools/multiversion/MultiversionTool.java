@@ -1349,7 +1349,7 @@ public final class MultiversionTool {
 
    private static String checkInjector(MinecraftJar jar, MixinGroup group, InjectorTarget injector) {
       boolean resolved = false;
-      boolean all = true;
+      boolean found = false;
       List<String> present = new ArrayList<>();
       for (String internal : group.classNames()) {
          if (!jar.contains(internal)) {
@@ -1357,9 +1357,10 @@ public final class MultiversionTool {
          }
          resolved = true;
          present.add(readableName(internal));
-         all &= jar.hasMethod(internal, injector.name(), injector.arity());
+         // A multi-target mixin hooks whichever target has the method.
+         found |= jar.hasMethod(internal, injector.name(), injector.arity());
       }
-      if (!resolved || all) {
+      if (!resolved || found) {
          return null;
       }
       String parameters = injector.arity() < 0 ? "" : " (" + injector.arity() + " params)";
