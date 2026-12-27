@@ -22,6 +22,7 @@ import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 
 /**
  * Counts outgoing packets by type in one second buckets while the
@@ -69,7 +70,12 @@ public final class PacketRateMonitor {
             history.removeFirst();
          }
       }
-      bucket.counts.merge(String.valueOf(packet.type().id()), 1, Integer::sum);
+      String name = String.valueOf(packet.type().id());
+      // Break, offhand swap and drop share one packet type; the action tells them apart.
+      if (packet instanceof ServerboundPlayerActionPacket action) {
+         name += "[" + action.getAction() + "]";
+      }
+      bucket.counts.merge(name, 1, Integer::sum);
       bucket.total++;
    }
 

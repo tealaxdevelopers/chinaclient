@@ -133,6 +133,10 @@ import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 
 public class AutoCrystalModule extends Module {
+   /** Vanilla waits five ticks between block breaks. */
+   private static final long FIRE_BREAK_DELAY_MILLIS = 250L;
+   private BlockPos lastFirePosition;
+   private long lastFireBreakMillis;
    private static final ExecutorService calculationExecutor;
    private static SpeedMineModule speedMine;
    private static AntiCheatModule antiCheat;
@@ -781,6 +785,14 @@ public class AutoCrystalModule extends Module {
                : fireLevelSnapshot.getBlockState(firePosition);
 //#endif
             if (fireState.getBlock() == Blocks.FIRE) {
+               // The fire stays until the server answers; without a delay every
+               // placement attempt sent START and STOP for it again.
+               long now = System.currentTimeMillis();
+               if (firePosition.equals(this.lastFirePosition) && now - this.lastFireBreakMillis < FIRE_BREAK_DELAY_MILLIS) {
+                  return;
+               }
+               this.lastFirePosition = firePosition;
+               this.lastFireBreakMillis = now;
                var fireStartPacket = new ServerboundPlayerActionPacket(Action.START_DESTROY_BLOCK, base.above(), Direction.DOWN);
                PacketSender.send(fireStartPacket);
                var fireStopPacket = new ServerboundPlayerActionPacket(Action.STOP_DESTROY_BLOCK, base.above(), Direction.DOWN);
