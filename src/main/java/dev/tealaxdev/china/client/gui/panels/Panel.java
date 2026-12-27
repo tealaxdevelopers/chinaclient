@@ -438,7 +438,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       boolean scissorPushed = false;
       int contentTop = this.y + this.getHeaderHeight();
       float cardBottom = this.y + Math.max(visualHeight, this.getHeaderHeight());
-      int straightBottom = (int)Math.round(cardBottom - cornerRadius);
+      float cornerStart = cardBottom - cornerRadius;
       if (expansionValue != 0.0F) {
          GuiDrawUtils.flush();
          if (glassCorners) {
@@ -466,11 +466,11 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             }
             // Rows reach the rounded bottom. Clip the straight part here; the
             // curved corner bands are drawn after the rows.
-            ScissorStack.push(
-               this.x - 1,
+            ScissorStack.pushBand(
+               this.x - 1.0F,
                contentTop,
-               this.getWidth() + 1,
-               Math.max(0, straightBottom - contentTop)
+               this.x + this.getWidth(),
+               cornerStart
             );
             scissorPushed = true;
          } else {
@@ -528,7 +528,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
 
       if (glassCorners && scissorPushed && hasBodyFill) {
          this.renderRoundedCornerRows(
-            poseStack, mouseX, mouseY, contentTop, cardBottom, cornerRadius, straightBottom
+            poseStack, mouseX, mouseY, contentTop, cardBottom, cornerRadius, cornerStart
          );
       }
 
@@ -665,9 +665,8 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       int contentTop,
       float cardBottom,
       float cornerRadius,
-      int straightBottom
+      float cornerStart
    ) {
-      float cornerStart = cardBottom - cornerRadius;
       List<float[]> bands = ClientScreen.roundedClipBands(
          this.x,
          this.y,
@@ -679,18 +678,16 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          if (band[1] < cornerStart - 0.001F) {
             continue;
          }
-         int bandLeft = (int)Math.ceil(band[0]);
-         int bandRight = (int)Math.floor(band[2]);
-         int bandTop = Math.max(
-            Math.max((int)Math.round(band[1]), straightBottom),
+         float bandTop = Math.max(
+            Math.max(band[1], cornerStart),
             contentTop
          );
-         int bandBottom = (int)Math.round(band[3]);
-         if (bandRight <= bandLeft || bandBottom <= bandTop) {
+         float bandBottom = band[3];
+         if (bandBottom <= bandTop) {
             continue;
          }
          GuiDrawUtils.flush();
-         ScissorStack.push(bandLeft, bandTop, bandRight - bandLeft, bandBottom - bandTop);
+         ScissorStack.pushBand(band[0], bandTop, band[2], bandBottom);
          try {
             for (GuiElement child : this.children) {
                if (!this.isChildVisible(child)) {

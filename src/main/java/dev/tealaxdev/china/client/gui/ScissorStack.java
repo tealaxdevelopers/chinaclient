@@ -4,6 +4,7 @@ import dev.tealaxdev.china.client.render.GuiScaleUtils;
 
 import dev.tealaxdev.china.client.ClientAccess;
 
+import com.mojang.blaze3d.platform.Window;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.systems.ScissorState;
 import java.util.ArrayDeque;
@@ -59,6 +60,38 @@ public final class ScissorStack implements ClientAccess {
 //#else
       return RenderSystem.getScissorStateForRenderTypeDraws();
 //#endif
+   }
+
+   /**
+    * Pushes a clip region for one slice of a rounded shape. Vertical edges
+    * snap to the nearest framebuffer pixel, so stacked slices share the same
+    * edge and leave no seams at fractional GUI scales. Horizontal edges snap
+    * inward to the nearest pixel, so the clip stays inside the curve.
+    */
+   public static void pushBand(
+      float left, float top, float right, float bottom
+   ) {
+      Window window = ClientAccess.mc().getWindow();
+      double framebufferScale = window.getGuiScale() * GuiScaleUtils.getScaleMultiplier();
+      int fbLeft = (int)Math.ceil(left * framebufferScale);
+      int fbRight = (int)Math.floor(right * framebufferScale);
+      int fbTopEdge = (int)Math.round(top * framebufferScale);
+      int fbBottomEdge = (int)Math.round(bottom * framebufferScale);
+      int fbWidth = Math.max(0, fbRight - fbLeft);
+      int fbHeight = Math.max(0, fbBottomEdge - fbTopEdge);
+      int fbY = window.getHeight() - fbBottomEdge;
+      enableFramebufferScissor(fbLeft, fbY, fbWidth, fbHeight);
+      regions.addLast(
+         new ScissorStack.ScissorRegion(
+            new Vector4i(
+               (int)Math.floor(left),
+               (int)Math.floor(top),
+               (int)Math.ceil(right - left),
+               (int)Math.ceil(bottom - top)
+            ),
+            new Vector4i(fbLeft, fbY, fbWidth, fbHeight)
+         )
+      );
    }
 
    public static void pushIntersection(
