@@ -8,12 +8,27 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- Minecraft 26.2 açılışta çöküyordu; 14 mixin kancası 26.2 koduna göre güncellendi.
+- 1.21.x: NoBob, lightmap tonu (1.21.8 ve 1.21.5) ve entity gizleme (1.21.8) kancaları oyunla uyuşmuyordu, artık çalışıyor.
+- Menü arka plan bulanıklığı açıkken VulkanMod ile çökme.
+- AutoArmor artık giyili parçayı aynı değerdeki yedekle değiştirmiyor.
+- AutoCrystal ateş söndürürken artık blok kırma paketi yağdırmıyor.
 - 1.21.11'de VulkanMod ile açılışta çökme: VulkanMod'un GLSL ayrıştırıcısı uniform dizilerini desteklemediği için liquid glass shader'ı derlenemiyordu.
 
 ### PingBypass (istemci)
 - Gömülü bir SSH kapısı eklendi (`PbSshServer`): parola veya authorized-key ile giriş, yalnızca yerel proxy dinleyicisine yönlendirme, isteğe bağlı exec/shell.
 - SSH ayarları `config/pingbypass.properties` yanında `pb.properties` dosyasından da okunuyor; camelCase takma adlar (`sshServer`, `sshPort`, `sshPassword`, ...) kabul ediliyor.
 - SSH kapısı açıkken proxy dinleyicisi artık otomatik başlıyor ve tünel ipucu kapının kendi portunu yazdırıyor.
+
+### Eklendi
+- Full Liquid arayüz stili, kendi ekranı olan Games modülü ve AutoMace FakeFirework için tuş ataması.
+- PacketMonitor modülü (Misc): kick sebeplerini anlamak için giden paket hızını kaydeder.
+
+### Derleme
+- Bir mixin injector'ı oyun sürümüyle uyuşmazsa derleme artık başarısız oluyor (`MixinInjectorCheck.java`).
+- `build.sh all` birden fazla sürümü paralel derliyor (sayıyı `CN_JOBS` belirler).
+- Gradle 10 kullanımdan kaldırma uyarıları giderildi.
+- CodeQL taraması eklendi; üretilen `mc-sources/` dökümleri artık depoda izlenmiyor.
 
 ## 2.4.5 - 2026-12-22
 

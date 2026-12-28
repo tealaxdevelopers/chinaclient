@@ -484,7 +484,12 @@ public class AbstractContainerScreenMixin {
 //#else
       // 26.1.2: mouseReleased has 7 slotClicked calls (ordinals 0-6); ordinal 6 is
       // the final PICKUP/QUICK_MOVE call, the one a normal click release reaches.
+//#if MC_26_2
+      // 26.2: four slotClicked calls; ordinal 3 is the final PICKUP/QUICK_MOVE one.
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", ordinal = 3)
+//#else
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/inventory/AbstractContainerScreen;slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", ordinal = 6)
+//#endif
 //#endif
    )
    private void cnclient$swapBundleReleaseButton(Args arguments) {

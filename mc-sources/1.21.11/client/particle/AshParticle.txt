@@ -1,4 +1,0 @@
-Compiled from "AshParticle.java"
-public class net.minecraft.client.particle.AshParticle extends net.minecraft.client.particle.BaseAshSmokeParticle {
-  protected net.minecraft.client.particle.AshParticle(net.minecraft.client.multiplayer.ClientLevel, double, double, double, double, double, double, float, net.minecraft.client.particle.SpriteSet);
-}

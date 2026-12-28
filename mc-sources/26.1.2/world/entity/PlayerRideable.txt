@@ -1,3 +1,0 @@
-Compiled from "PlayerRideable.java"
-public interface net.minecraft.world.entity.PlayerRideable {
-}

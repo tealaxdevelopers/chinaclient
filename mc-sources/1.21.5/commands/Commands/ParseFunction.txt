@@ -1,4 +1,0 @@
-Compiled from "SourceFile"
-public interface net.minecraft.commands.Commands$ParseFunction {
-  public abstract void parse(com.mojang.brigadier.StringReader) throws com.mojang.brigadier.exceptions.CommandSyntaxException;
-}

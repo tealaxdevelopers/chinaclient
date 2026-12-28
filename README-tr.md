@@ -6,7 +6,7 @@ Topluluğumuza katıl! https://discord.gg/rS8XsYKway
 
 **Minecraft 26.1.2**, **Minecraft 1.21.11** ve **Minecraft 1.21.8** için istemci tarafı Fabric modu — yapılandırılabilir oyun modülleri, render sistemleri, HUD widget'ları ve tamamen özelleştirilebilir bir Click GUI.
 
-![China Client önizleme](docs/client-ui.png)
+![China Client önizleme](docs/img.png)
 
 ## Desteklenen sürümler
 
@@ -35,7 +35,7 @@ Topluluğumuza katıl! https://discord.gg/rS8XsYKway
 
 > **Olabilecek problemler:**
 > - **26.1** - 26.1.2 ile aynı kaynak hattından derlenir ama çalışan istemcide test edilmedi; küçük render/davranış farkları olabilir.
-> - **26.2** - yeni render sistemini (`RenderType.prepare()`) hedefler; iki mixin kancası (`ModelFeatureRendererMixin.prepareModel`) bu sürümde henüz yok ve sessizce devre dışı kalır, bu yüzden model-feature görselleri eksik olabilir.
+> - **26.2** - yeni render sistemini (`RenderType.prepare()`) hedefler; mixin kancaları derleme sırasında oyun jar'ına karşı doğrulanır, ancak her özellik çalışan bir istemcide denenmedi.
 > - **1.21.5** - erken geliştirme portu ve **render'lar bozuk** (1.21.6 öncesi render sistemi: anlık GUI, `FogParameters`). Chams/Shader/Glint, sis tabanlı NoRender, Skybox gökyüzü rengi/karanlık disk geçersiz kılmaları, nametag eşya pipeline'ları ve yıldız bloom'u devre dışı veya kısıtlı; açılmayabilir de. Çalışan bir istemci için **26.1.2**, **1.21.11** veya **1.21.8** kullan.
 
 ## Özellikler

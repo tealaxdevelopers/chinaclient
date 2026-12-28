@@ -97,7 +97,11 @@ public class LightTextureMixin {
       at = @At(
          value = "INVOKE",
          target = "Lcom/mojang/blaze3d/buffers/Std140Builder;putVec3(Lorg/joml/Vector3fc;)Lcom/mojang/blaze3d/buffers/Std140Builder;",
+//#if MC_1_21_8
+         ordinal = 0
+//#else
          ordinal = 1
+//#endif
       )
    )
    private void overrideLightmapTint(Args arguments) {

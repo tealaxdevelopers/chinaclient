@@ -18,6 +18,10 @@ nie są przywracane i żaden moduł nie jest powielany dla wersji.
 ./tools/multiversion/build.sh 1.21.5   # wymaga bibliotek, zob. config/1.21.5/libs/README.txt
 ```
 
+`all` buduje kilka wersji jednocześnie (mniej więcej jedna na 4 GB RAM).
+`CN_JOBS=<n>` ustawia liczbę; `CN_JOBS=1` buduje po kolei z wyjściem na żywo.
+Logi poszczególnych wersji trafiają do `work/logs/`.
+
 W Windows użyj Git Bash (instalowany z Git for Windows): `bash tools/multiversion/build.sh all`. Linux, WSL ani drugi komputer nie są potrzebne.
 
 Każde budowanie weryfikuje skompilowane mixiny względem prawdziwego jara
@@ -31,6 +35,10 @@ brakujący shadow lub mixin-interfejs bez accessora wysypuje klienta przy
 (`defaultRequire` wynosi 0). Dlatego są sprawdzane podczas budowania: brakujące
 shadowy i błędne mixiny-interfejsy przerywają budowanie, a brakujące cele
 injectorów są wypisywane jako ostrzeżenia.
+
+Następnie `MixinInjectorCheck.java` sprawdza skompilowane injectory: metoda docelowa,
+instrukcja `@At` i parametry handlera muszą zgadzać się z bytecode tej wersji,
+w przeciwnym razie build się nie powiedzie (hooki z `require = 0` są pomijane).
 
 Wymagany jest Git z obsługą worktree oraz zestaw narzędzi JDK 25 (działają na
 nim Gradle 9 i Loom; samo narzędzie wielowersyjne to czysta Java, więc Node.js

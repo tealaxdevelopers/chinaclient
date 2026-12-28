@@ -548,7 +548,6 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
       return true;
    }
 
-   @Deprecated
    public Module getModule(Class moduleType) {
       Object2ObjectOpenHashMap<Class<?>, Module> cache = this.modulesByClass;
       return cache.get(moduleType);

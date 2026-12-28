@@ -11,8 +11,15 @@ plugins {
 abstract class CnExecOps {
     @Inject
     abstract ExecOperations getOps()
+    @Inject
+    abstract FileSystemOperations getFs()
+    @Inject
+    abstract ArchiveOperations getArchives()
 }
-def cnExecOps = project.objects.newInstance(CnExecOps).ops
+def cnOps = project.objects.newInstance(CnExecOps)
+def cnExecOps = cnOps.ops
+def cnFs = cnOps.fs
+def cnArchives = cnOps.archives
 
 base { archivesName = 'cnclient-fabric' }
 
@@ -48,13 +55,17 @@ def extractBaritoneNested = tasks.register('extractBaritoneNested') {
         def staging = new File(out, 'staging')
         staging.mkdirs()
         configurations.baritoneDistribution.files.each { jar ->
-            ant.unzip(src: jar, dest: staging, overwrite: 'true') {
-                patternset { include(name: 'META-INF/jars/*.jar') }
+            cnFs.copy {
+                from(cnArchives.zipTree(jar))
+                into staging
+                include 'META-INF/jars/*.jar'
             }
         }
         fileTree(dir: staging, include: 'META-INF/jars/*.jar').files.each { nested ->
-            ant.unzip(src: nested, dest: out, overwrite: 'true') {
-                patternset { include(name: '**/*.class') }
+            cnFs.copy {
+                from(cnArchives.zipTree(nested))
+                into out
+                include '**/*.class'
             }
         }
         staging.deleteDir()
@@ -73,12 +84,17 @@ def extractExternalApi = tasks.register('extractExternalApi') {
         out.mkdirs()
         configs.each { config ->
             config.files.each { jar ->
-                ant.unzip(src: jar, dest: out, overwrite: 'true')
+                cnFs.copy {
+                    from(cnArchives.zipTree(jar))
+                    into out
+                }
             }
         }
         fileTree(dir: out, include: 'META-INF/jars/*.jar').files.each { nested ->
-            ant.unzip(src: nested, dest: out, overwrite: 'true') {
-                patternset { include(name: '**/*.class') }
+            cnFs.copy {
+                from(cnArchives.zipTree(nested))
+                into out
+                include '**/*.class'
             }
         }
         fileTree(dir: out).files.findAll { it.path.contains('META-INF') || it.name.endsWith('.jar') }.each {
@@ -145,8 +161,10 @@ loom {
 }
 
 processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand version: project.version }
+    // Read at configuration time: Task.project is gone during execution in Gradle 10.
+    def modVersion = project.version
+    inputs.property 'version', modVersion
+    filesMatching('fabric.mod.json') { expand version: modVersion }
 }
 
 java {
@@ -181,7 +199,7 @@ def preprocessJava = tasks.register('preprocessJava') {
     doLast {
         def outDir = processedJavaDir.get().asFile
         outDir.mkdirs()
-        project.copy {
+        cnFs.copy {
             from(file('src/main/java'))
             into outDir
         }
@@ -231,7 +249,7 @@ tasks.register('preparePrismRun') {
         modsDir.mkdirs()
         modsDir.listFiles()?.findAll { it.isFile() && it.name.endsWith('.jar') }?.each { it.delete() }
 
-        project.copy {
+        cnFs.copy {
             from(new File(prismMinecraftDir, 'mods')) {
                 include '*.jar'
                 exclude 'cnclient*.jar'
@@ -239,7 +257,7 @@ tasks.register('preparePrismRun') {
             }
             into modsDir
         }
-        project.copy {
+        cnFs.copy {
             from(file('libs')) {
                 include 'baritone-api-fabric-1.18.0.jar'
                 include 'ViaFabricPlus-4.5.6.jar'
@@ -250,7 +268,7 @@ tasks.register('preparePrismRun') {
         ['options.txt', 'servers.dat', 'usercache.json', 'realms_persistence.json'].each { name ->
             def source = new File(prismMinecraftDir, name)
             if (source.isFile()) {
-                project.copy { from source; into runDir }
+                cnFs.copy { from source; into runDir }
             }
         }
 
@@ -279,7 +297,7 @@ tasks.register('preparePrismRun') {
             }
             if (result.exitValue != 0) {
                 logger.warn("Could not create junction for ${name}; copying instead.")
-                project.copy { from target; into link }
+                cnFs.copy { from target; into link }
             }
         }
     }

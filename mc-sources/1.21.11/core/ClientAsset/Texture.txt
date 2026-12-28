@@ -1,4 +1,0 @@
-Compiled from "ClientAsset.java"
-public interface net.minecraft.core.ClientAsset$Texture extends net.minecraft.core.ClientAsset {
-  public abstract net.minecraft.resources.Identifier texturePath();
-}

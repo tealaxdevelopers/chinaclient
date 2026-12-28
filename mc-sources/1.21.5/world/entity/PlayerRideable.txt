@@ -1,3 +1,0 @@
-Compiled from "SourceFile"
-public interface net.minecraft.world.entity.PlayerRideable {
-}

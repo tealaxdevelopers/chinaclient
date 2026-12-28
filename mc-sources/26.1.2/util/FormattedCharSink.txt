@@ -1,4 +1,0 @@
-Compiled from "FormattedCharSink.java"
-public interface net.minecraft.util.FormattedCharSink {
-  public abstract boolean accept(int, net.minecraft.network.chat.Style, int);
-}

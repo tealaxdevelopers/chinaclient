@@ -8,12 +8,27 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- Minecraft 26.2 wyłączał się przy starcie; 14 hooków mixin dostosowano do kodu 26.2.
+- 1.21.x: hooki NoBob, odcienia lightmapy (1.21.8 i 1.21.5) i ukrywania encji (1.21.8) nie pasowały do gry, teraz działają.
+- Awaria z VulkanMod przy włączonym rozmyciu tła menu.
+- AutoArmor nie zamienia już założonej części na równie dobrą zapasową.
+- AutoCrystal nie zalewa już serwera pakietami niszczenia bloku podczas gaszenia ognia.
 - Awaria przy starcie z VulkanMod na 1.21.11: shader liquid glass się nie kompilował, ponieważ parser GLSL w VulkanMod nie obsługuje tablic uniform.
 
 ### PingBypass (klient)
 - Dodano wbudowaną bramkę SSH (`PbSshServer`): logowanie hasłem lub kluczem authorized-key, przekierowanie wyłącznie do lokalnego nasłuchu proxy, opcjonalnie exec/shell.
 - Ustawienia SSH są czytane z `pb.properties` oraz z `config/pingbypass.properties`; akceptowane są aliasy camelCase (`sshServer`, `sshPort`, `sshPassword`, ...).
 - Nasłuch proxy uruchamia się teraz automatycznie, gdy bramka SSH jest włączona, a podpowiedź o tunelu wypisuje port samej bramki.
+
+### Dodano
+- Styl interfejsu Full Liquid, moduł Games z własnym ekranem i klawisz dla AutoMace FakeFirework.
+- Moduł PacketMonitor (Misc): zapisuje tempo wychodzących pakietów, aby wyjaśniać kicki.
+
+### Budowanie
+- Build kończy się błędem, gdy injector mixin nie pasuje do wersji gry (`MixinInjectorCheck.java`).
+- `build.sh all` buduje kilka wersji równolegle (liczbę ustawia `CN_JOBS`).
+- Usunięto ostrzeżenia Gradle 10 o przestarzałych wywołaniach.
+- Dodano skanowanie CodeQL; wygenerowane zrzuty `mc-sources/` nie są już śledzone.
 
 ## 2.4.5 - 2026-12-22
 

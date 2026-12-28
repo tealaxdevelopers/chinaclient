@@ -181,6 +181,16 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
          || !sprintModule.keepSetting.getValue();
    }
 
+//#if MC_26_2
+   @WrapWithCondition(method = "causeExtraKnockback", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDDLnet/minecraft/world/damagesource/DamageSource;FZ)V"))
+   private boolean allowSimulatedPlayerKnockback(
+      LivingEntity entity, double strength, double directionX, double directionZ,
+      net.minecraft.world.damagesource.DamageSource source, float damage, boolean blocked
+   ) {
+      return !((Object)this instanceof FakeplayerCommand.SimulatedPlayer)
+         || entity != ClientAccess.mc().player;
+   }
+//#else
 //#if MC_1_21_8
    @WrapWithCondition(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;knockback(DDD)V", ordinal = 0))
 //#else
@@ -192,6 +202,7 @@ public abstract class PlayerMixin extends LivingEntity implements PlayerState {
       return !((Object)this instanceof FakeplayerCommand.SimulatedPlayer)
          || entity != ClientAccess.mc().player;
    }
+//#endif
 
    @Inject(method = "entityInteractionRange", at = @At("HEAD"), cancellable = true)
    private void overrideEntityInteractionRange(CallbackInfoReturnable<Double> callback) {

@@ -1,4 +1,0 @@
-Compiled from "ParticleOptions.java"
-public interface net.minecraft.core.particles.ParticleOptions {
-  public abstract net.minecraft.core.particles.ParticleType<?> getType();
-}

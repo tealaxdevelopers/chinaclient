@@ -20,7 +20,11 @@ public class FramerateLimitTrackerMixin {
    @Shadow
    private int framerateLimit;
 
+//#if MC_26_2
+   @ModifyExpressionValue(method = "getThrottleReason", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;screen()Lnet/minecraft/client/gui/screens/Screen;"))
+//#else
    @ModifyExpressionValue(method = "getThrottleReason", at = @At(value = "FIELD", target = "Lnet/minecraft/client/Minecraft;screen:Lnet/minecraft/client/gui/screens/Screen;"))
+//#endif
    private Screen cnclient$ignoreClientScreenForThrottle(Screen screen) {
       return screen instanceof ClientScreen ? null : screen;
    }

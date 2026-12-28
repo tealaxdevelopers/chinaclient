@@ -48,7 +48,11 @@ public class WeatherEffectRendererMixin {
 //#else
       method = "extractRenderState",
 //#endif
+//#if MC_26_2
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientLevel;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I")
+//#else
       at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getHeight(Lnet/minecraft/world/level/levelgen/Heightmap$Types;II)I")
+//#endif
    )
    private int cnclient$forceWeatherBelowSurface(int originalHeight) {
 //#if MC_1_21_11

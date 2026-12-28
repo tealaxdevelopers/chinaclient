@@ -6,7 +6,7 @@ Dolącz do naszej społeczności! https://discord.gg/rS8XsYKway
 
 Client działający po stronie minecrafta ze wsparciem dla następujących wersjii **Minecraft 26.1.2**, **Minecraft 1.21.11** and **Minecraft 1.21.8** — konfigurowalne moduły, renderowanie, widżety HUD i w pełni konfigurowalne GUI.
 
-![przykład China Client](docs/client-ui.png)
+![przykład China Client](docs/img.png)
 
 ## Wspierane wersje
 
@@ -35,7 +35,7 @@ Client działający po stronie minecrafta ze wsparciem dla następujących wersj
 
 > **Możliwe problemy:**
 > - **26.1** -zbudowane z danych z 26.1.2 ale nie testowane; spodziewaj się nieczęstych problemów z renderowaniem oraz małych róznic w zachowaniu.
-> - **26.2** - targets the new render stack (`RenderType.prepare()`); two mixin hooks (`ModelFeatureRendererMixin.prepareModel`) do not exist there yet and silently no-op, so model-feature visuals may be missing.
+> - **26.2** - targets the new render stack (`RenderType.prepare()`); mixin hooks are verified against the game jar at build time, but not every feature has been tried in a running client.
 > - **1.21.5** - early development port and **renders are broken** (pre-1.21.6 render stack: immediate-mode GUI, `FogParameters`). Chams/Shader/Glint, fog-based NoRender, Skybox sky color/dark-disc overrides, nametag item pipelines and the star bloom are disabled or reduced, and it may fail to launch. Use **26.1.2**, **1.21.11** or **1.21.8** for a working client.
 
 All targets are compiled from **one shared `src/` tree**. Version-specific API differences are isolated as inline guards; nothing is restored from an old source tree. See [tools/multiversion/README.md](tools/multiversion/README.md) and the [version-specific file list](tools/multiversion/VERSION-SPECIFIC.md).

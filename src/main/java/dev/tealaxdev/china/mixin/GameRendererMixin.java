@@ -114,20 +114,21 @@ public abstract class GameRendererMixin {
       return !shader.isToggled() || !shader.handsSetting.getValue();
    }
 
-   // 1.21.5 bobView has no PoseStack.translate: the walk bob is applied as the
-   // Z-axis rotation of f6 (the third Axis.rotationDegrees call, ordinal 2).
-   // Scale that angle by the NoBob multiplier, mirroring the translate hook
-   // used by the other versions.
-   @ModifyArgs(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 2))
-   private void applyNoBobRotation(Args arguments) {
+   // bobView applies the walk bob through PoseStack.translate on every 1.21.x
+   // version and has only two rotationDegrees calls (verified with javap).
+   @WrapWithCondition(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
+   private boolean applyNoBobTranslation(PoseStack poseStack, float x, float y, float z) {
       if (!noBob.isToggled()) {
-         return;
+         return true;
       }
+
       float multiplier = noBob.multiplierSetting.getValue();
       if (multiplier == 0.0F) {
-         return;
+         return true;
       }
-      arguments.set(0, arguments.<Float>get(0) * multiplier);
+
+      poseStack.translate(x * multiplier, y * multiplier, z * multiplier);
+      return false;
    }
 
    @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
@@ -457,20 +458,21 @@ public abstract class GameRendererMixin {
       return !shader.isToggled() || !shader.handsSetting.getValue();
    }
 
-   // 1.21.8 bobView has no PoseStack.translate either: the walk bob is the
-   // Axis.ZP rotation at ordinal 2 (verified against 1.21.8 bytecode).
-   @org.spongepowered.asm.mixin.injection.ModifyArgs(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 2))
-   private void applyNoBobRotation(org.spongepowered.asm.mixin.injection.invoke.arg.Args arguments) {
+   // bobView applies the walk bob through PoseStack.translate on every 1.21.x
+   // version and has only two rotationDegrees calls (verified with javap).
+   @WrapWithCondition(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
+   private boolean applyNoBobTranslation(PoseStack poseStack, float x, float y, float z) {
       if (!noBob.isToggled()) {
-         return;
+         return true;
       }
 
       float multiplier = noBob.multiplierSetting.getValue();
       if (multiplier == 0.0F) {
-         return;
+         return true;
       }
 
-      arguments.set(0, arguments.<Float>get(0) * multiplier);
+      poseStack.translate(x * multiplier, y * multiplier, z * multiplier);
+      return false;
    }
 
    @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
@@ -907,13 +909,7 @@ public abstract class GameRendererMixin {
    }
 
    @Inject(method = "<init>", at = @At("RETURN"))
-   public void initializeShaderRegistry(
-//#if MC_1_21_11
-      Minecraft client, ItemInHandRenderer handRenderer, RenderBuffers renderBuffers, BlockRenderDispatcher blockRenderer, CallbackInfo callback
-//#else
-      Minecraft client, ItemInHandRenderer handRenderer, RenderBuffers renderBuffers, ModelManager modelManager, CallbackInfo callback
-//#endif
-   ) {
+   public void initializeShaderRegistry(CallbackInfo callback) {
       ClientContext.shaderRegistry = new ShaderRegistry();
    }
 
@@ -1019,33 +1015,20 @@ public abstract class GameRendererMixin {
 //#endif
    }
 
-//#if MC_1_21_11
-   // 1.21.11 bobView has no PoseStack.translate: the walk bob is the Axis.ZP
-   // rotation at ordinal 2 (verified against 1.21.11 bytecode). 26.1.2 still
-   // translates, so its hook below is kept as is.
-   @org.spongepowered.asm.mixin.injection.ModifyArgs(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/math/Axis;rotationDegrees(F)Lorg/joml/Quaternionf;", ordinal = 2))
-   private void applyNoBobRotation(org.spongepowered.asm.mixin.injection.invoke.arg.Args arguments) {
-      if (!noBob.isToggled()) {
-         return;
-      }
-
-      float multiplier = noBob.multiplierSetting.getValue();
-      if (multiplier == 0.0F) {
-         return;
-      }
-
-      arguments.set(0, arguments.<Float>get(0) * multiplier);
-   }
-//#else
    @WrapWithCondition(method = "bobView", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(FFF)V"))
    private boolean applyNoBobTranslation(
       PoseStack poseStack, float x, float y, float z
    ) {
-      if (!cnclient$GameRendererMixin$getNoBob().isToggled()) {
+//#if MC_1_21_11
+      NoBobModule module = noBob;
+//#else
+      NoBobModule module = cnclient$GameRendererMixin$getNoBob();
+//#endif
+      if (!module.isToggled()) {
          return true;
       }
 
-      float multiplier = cnclient$GameRendererMixin$getNoBob().multiplierSetting.getValue();
+      float multiplier = module.multiplierSetting.getValue();
       if (multiplier == 0.0F) {
          return true;
       }
@@ -1053,7 +1036,6 @@ public abstract class GameRendererMixin {
       poseStack.translate(x * multiplier, y * multiplier, z * multiplier);
       return false;
    }
-//#endif
 
 //#if MC_1_21_11
    @ModifyReturnValue(method = "getFov", at = @At(value = "RETURN", ordinal = 1))
@@ -1169,7 +1151,11 @@ public abstract class GameRendererMixin {
 //#if MC_1_21_11
    @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderScreenEffect(ZFLnet/minecraft/client/renderer/SubmitNodeCollector;)V"))
 //#else
+//#if MC_26_2
+   @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;submit(ZZFLnet/minecraft/client/renderer/SubmitNodeCollector;Z)V"))
+//#else
    @WrapWithCondition(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ScreenEffectRenderer;renderScreenEffect(ZZFLnet/minecraft/client/renderer/SubmitNodeCollector;Z)V"))
+//#endif
 //#endif
    private boolean shouldRenderScreenEffects(
 //#if MC_1_21_11
@@ -1484,7 +1470,11 @@ public abstract class GameRendererMixin {
     */
    @Inject(
       method = "render",
+//#if MC_26_2
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render()V", shift = Shift.BEFORE)
+//#else
       at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = Shift.BEFORE)
+//#endif
    )
    private void drawPreGuiClientGraphics(
       DeltaTracker deltaTracker, boolean ignoredRenderLevel, CallbackInfo callback

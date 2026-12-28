@@ -197,7 +197,11 @@ public class PlayerTabOverlayMixin {
 //#if MC_1_21_11
    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
 //#else
+//#if MC_26_2
+   @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
+//#else
    @Inject(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;isLocalServer()Z"))
+//#endif
 //#endif
    private void updateTabLayout(
 //#if MC_1_21_11
@@ -389,7 +393,11 @@ public class PlayerTabOverlayMixin {
 //#if MC_1_21_11
    @ModifyExpressionValue(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
 //#else
+//#if MC_26_2
+   @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/ClientPacketListener;onlineMode()Z"))
+//#else
    @ModifyExpressionValue(method = "extractRenderState", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/Connection;isEncrypted()Z"))
+//#endif
 //#endif
    private boolean suppressTabIcons(boolean originalVisible) {
       return originalVisible

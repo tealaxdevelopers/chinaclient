@@ -56,7 +56,7 @@ WT=""
 
 cleanup() {
   if [ -n "$WT" ]; then
-    git -C "$ROOT" worktree remove --force "$WT" 2>/dev/null || true
+    git -C "$ROOT" -c core.longpaths=true worktree remove --force "$WT" 2>/dev/null || true
   fi
   # Drop metadata for worktrees that were removed out from under git.
   git -C "$ROOT" worktree prune 2>/dev/null || true
@@ -160,18 +160,40 @@ read_manifest() {
 # injector targets are verified against it after compilation.
 find_loom_jar() {
   local version="$1" candidate
-  candidate="$GRADLE_USER_HOME/caches/fabric-loom/$version/minecraft-merged.jar"
-  if [ -f "$candidate" ]; then
-    printf '%s' "$candidate"
-    return 0
-  fi
-  for candidate in "$GRADLE_USER_HOME"/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/"$version"-*/minecraft-merged-*.jar; do
+  # The mapped jar must come first: for 1.21.x the jar in the version folder is
+  # still obfuscated, so no target class would be found and nothing checked.
+  for candidate in \
+    "$GRADLE_USER_HOME"/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged/"$version"-*/minecraft-merged-*.jar \
+    "$GRADLE_USER_HOME/caches/fabric-loom/$version/minecraft-merged.jar"; do
     if [ -f "$candidate" ]; then
       printf '%s' "$candidate"
       return 0
     fi
   done
   return 1
+}
+
+# Newest jar of an ASM module that Loom already downloaded.
+find_asm_jar() {
+  find "$GRADLE_USER_HOME/caches/modules-2/files-2.1/org.ow2.asm/$1" -name "$1-[0-9]*.jar" \
+    ! -name '*-sources.jar' | awk -F/ '{print $NF " " $0}' | sort -V | tail -n 1 | cut -d' ' -f2-
+}
+
+# @Inject descriptors and @At targets compile fine against any Minecraft version;
+# check the compiled mixins so a mismatch fails the build, not the client launch.
+check_injectors() {
+  local wt="$1" loom_jar="$2" separator=":" asm asm_tree
+  asm="$(find_asm_jar asm)"
+  asm_tree="$(find_asm_jar asm-tree)"
+  case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+      separator=";"
+      asm="$(cygpath -m "$asm")"
+      asm_tree="$(cygpath -m "$asm_tree")"
+      ;;
+  esac
+  "$JAVA_BIN" -cp "$asm$separator$asm_tree" "$TOOLS/MixinInjectorCheck.java" \
+    "$wt/build/classes/java/main" "$loom_jar" "$wt/src/main/resources/cnclient.mixins.json"
 }
 
 # The access widener must ship in the runtime namespace of its Minecraft
@@ -197,7 +219,7 @@ build_version() {
 
   echo ""
   echo "--- Building Minecraft $version ---"
-  git -C "$ROOT" worktree add --detach "$wt" HEAD >/dev/null
+  git -C "$ROOT" -c core.longpaths=true worktree add --detach "$wt" HEAD >/dev/null
 
   materialize "$wt" "$version"
 
@@ -242,6 +264,7 @@ build_version() {
   if [ -n "$loom_jar" ]; then
     "$JAVA_BIN" "$TOOLS/MultiversionTool.java" verify-mixins \
       "$wt/src/main/java" "$loom_jar" "$wt/src/main/resources/cnclient.mixins.json"
+    check_injectors "$wt" "$loom_jar"
   else
     echo "WARNING: no named Minecraft jar in the Loom cache; skipping mixin member verification" >&2
   fi
@@ -291,33 +314,94 @@ build_version() {
 
   # Remove each worktree immediately: the EXIT trap only sees the last one when
   # build.sh is called with "all", so relying on it alone leaks temp worktrees.
-  if ! git -C "$ROOT" worktree remove --force "$wt"; then
+  if ! git -C "$ROOT" -c core.longpaths=true worktree remove --force "$wt"; then
     echo "WARNING: could not remove temporary worktree $wt" >&2
   fi
   git -C "$ROOT" worktree prune 2>/dev/null || true
   WT=""
 }
 
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.1.2" ]; then
-  build_version "26.1.2"
-fi
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.1" ]; then
-  build_version "26.1"
-fi
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.2" ]; then
-  build_version "26.2"
-fi
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.11" ]; then
-  build_version "1.21.11"
-fi
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.8" ]; then
-  build_version "1.21.8"
-fi
-if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.5" ]; then
+# How many versions to build at once. A build needs roughly 4 GB of RAM; CN_JOBS
+# overrides the guess (CN_JOBS=1 restores the one-by-one build with live output).
+default_jobs() {
+  local mem_kb cpus jobs
+  mem_kb="$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null || true)"
+  if [ -z "$mem_kb" ]; then
+    mem_kb=$(( $(sysctl -n hw.memsize 2>/dev/null || echo 0) / 1024 ))
+  fi
+  cpus="$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 2)"
+  jobs=$(( mem_kb / 4194304 ))
+  if [ "$jobs" -gt $(( cpus / 2 )) ]; then jobs=$(( cpus / 2 )); fi
+  if [ "$jobs" -gt 6 ]; then jobs=6; fi
+  if [ "$jobs" -lt 1 ]; then jobs=1; fi
+  echo "$jobs"
+}
+
+# Each version runs as its own "build.sh <version>" with its own worktree and
+# log; only the Gradle cache (which locks itself) is shared.
+build_parallel() {
+  local jobs="$1" logs="$WORK_DIR/logs" version failed=0
+  shift
+  mkdir -p "$logs"
+  rm -f "$logs"/*.status
+  echo "Building $# versions, $jobs at a time; logs in $logs"
+  for version in "$@"; do
+    while [ "$(jobs -rp | wc -l)" -ge "$jobs" ]; do
+      sleep 2
+    done
+    echo "  started $version"
+    (
+      if bash "${BASH_SOURCE[0]}" "$version" >"$logs/build-$version.log" 2>&1; then
+        echo ok >"$logs/$version.status"
+        echo "  finished $version"
+      else
+        echo "  FAILED $version (see $logs/build-$version.log)"
+      fi
+    ) &
+  done
+  wait
+  for version in "$@"; do
+    if [ ! -f "$logs/$version.status" ]; then
+      echo "" >&2
+      echo "--- last lines of $version ---" >&2
+      tail -n 30 "$logs/build-$version.log" >&2
+      failed=1
+    fi
+  done
+  return "$failed"
+}
+
+JOBS="${CN_JOBS:-$(default_jobs)}"
+if [ "$TARGET" = "all" ] && [ "$JOBS" -gt 1 ]; then
+  VERSIONS=(26.1.2 26.1 26.2 1.21.11 1.21.8)
   if compgen -G "$TOOLS/config/1.21.5/libs/*.jar" >/dev/null; then
-    build_version "1.21.5"
+    VERSIONS+=(1.21.5)
   else
     echo "WARNING: 1.21.5 libs missing in tools/multiversion/config/1.21.5/libs; skipping 1.21.5" >&2
+  fi
+  build_parallel "$JOBS" "${VERSIONS[@]}"
+else
+  if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.1.2" ]; then
+    build_version "26.1.2"
+  fi
+  if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.1" ]; then
+    build_version "26.1"
+  fi
+  if [ "$TARGET" = "all" ] || [ "$TARGET" = "26.2" ]; then
+    build_version "26.2"
+  fi
+  if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.11" ]; then
+    build_version "1.21.11"
+  fi
+  if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.8" ]; then
+    build_version "1.21.8"
+  fi
+  if [ "$TARGET" = "all" ] || [ "$TARGET" = "1.21.5" ]; then
+    if compgen -G "$TOOLS/config/1.21.5/libs/*.jar" >/dev/null; then
+      build_version "1.21.5"
+    else
+      echo "WARNING: 1.21.5 libs missing in tools/multiversion/config/1.21.5/libs; skipping 1.21.5" >&2
+    fi
   fi
 fi
 

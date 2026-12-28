@@ -1,10 +1,3 @@
-backup/
-HeadlessMC/
-PythonMagic-Solver/
-pingbypass-1.20.4/
-pingbypass-1.20.4.zip
-pingbypass-share.rar
-tealax-pingbypass/
 pingbypass-tealax/
 pingbypass-bootstrap/
 *.log
@@ -15,7 +8,6 @@ build/
 work/
 run/
 *.class
-gradle/wrapper/gradle-wrapper.jar.bak
 
 # Local backup copies of superseded dependency jars
 libs/legacy/
@@ -30,34 +22,6 @@ auth.properties
 # Multi-version build artifacts
 release/
 
-# pb-bootstrap runtime and downloaded files
-tools/pb-bootstrap/skymc-files/
-tools/pb-bootstrap/HeadlessMC/
-tools/pb-bootstrap/out/
-tools/pb-bootstrap/headlessmc.jar
-tools/pb-bootstrap/server.jar
-tools/pb-bootstrap/server.zip
-tools/pb-bootstrap/test/
-tools/pb-bootstrap/sftp_upload.py
-tools/pb-bootstrap/deploy/
-
-# Root-level dev-run artifacts (exploded jar output): never source
-/META-INF/
-/assets/
-/com/
-/cnclient.mixins.json
-/cnclient.accesswidener
-/fabric.mod.json
-/AtmosphericFogEnvironmentMixin.java
-/DynamicAtlasAllocatorAccessor.java
-/EntityFluidInteractionMixin.java
-/GuiDeferredDraws.java
-/GuiItemAtlasAccessor.java
-/GuiItemAtlasTexture.java
-/GuiRenderStateAccessor.java
-/GuiRendererAccessor.java
-/MaterialInfoMixin.java
-/RegistryDataCollectorMixin.java
 /tools/agentbus/
 
 # Local reference client clones (downloaded, not source)
@@ -70,3 +34,14 @@ tools/pb-bootstrap/deploy/
 /örnekler/openboze/
 /örnekler/better-shoreline/
 /örnekler/BleachHack/
+
+# Generated Minecraft signature dumps used for local analysis only
+/mc-sources/
+
+# Editor, OS, Python and JVM crash leftovers
+.vscode/
+Thumbs.db
+__pycache__/
+*.pyc
+*.heapdump
+*.hprof

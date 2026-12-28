@@ -18,6 +18,10 @@ no module is duplicated per version.
 ./tools/multiversion/build.sh 1.21.5   # needs libs, see config/1.21.5/libs/README.txt
 ```
 
+`all` builds several versions at once (about one per 4 GB of RAM). Set
+`CN_JOBS=<n>` to choose; `CN_JOBS=1` builds one by one with live output.
+Per-version logs are written to `work/logs/`.
+
 On Windows use Git Bash (installed with Git for Windows): `bash tools/multiversion/build.sh all`. No Linux, WSL or second machine is needed.
 
 Every build verifies the compiled mixins against the real Minecraft jar for
@@ -30,6 +34,10 @@ a missing shadow or a non-accessor interface mixin crashes the client at mixin
 load, a missing injector target just disables the hook (`defaultRequire` is
 0) - so they are checked at build time; missing shadows and invalid interface
 mixins fail the build, missing injector targets are printed as warnings.
+
+`MixinInjectorCheck.java` then checks the compiled injectors themselves: the target
+method, the `@At` instruction and the handler parameters must match that version's
+bytecode, otherwise the build fails (`require = 0` hooks are skipped).
 
 Requires Git with worktree support and a JDK 25 toolchain (Gradle 9 and Loom run on it; the multiversion tool itself is plain Java, so Node.js is not needed). `unzip`
 (to inspect the produced jars), and a JDK 25 toolchain (Gradle 9 and Loom run on

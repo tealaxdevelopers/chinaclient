@@ -40,6 +40,11 @@ public class HudMixin {
    @Final
    private Minecraft minecraft;
 
+   @Inject(method = "extractRenderState", at = @At("HEAD"))
+   private void resetHudRenderColor(CallbackInfo callback) {
+      dev.tealaxdev.china.client.render.RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
+   }
+
    @Inject(method = "extractSelectedItemName", at = @At("HEAD"), cancellable = true)
    private void suppressHeldItemTooltip(GuiGraphicsExtractor graphics, CallbackInfo callback) {
       if (cnclient$HudMixin$getNoRenderModule().isToggled()

@@ -8,12 +8,27 @@
 - Management has been taken over.
 
 ### Fixed
+- Minecraft 26.2 crashed at startup; 14 mixin hooks were updated to the 26.2 code.
+- 1.21.x: NoBob, the lightmap tint (1.21.8 and 1.21.5) and entity hiding (1.21.8) hooks did not match the game and now apply.
+- Crash with VulkanMod when menu background blur was on.
+- AutoArmor no longer swaps an equipped piece for an equally good spare.
+- AutoCrystal no longer spams block break packets while putting out fire.
 - Startup crash with VulkanMod on 1.21.11: the liquid glass shader failed to compile because its uniform arrays are not supported by VulkanMod's GLSL parser.
 
 ### PingBypass (client)
 - Added an embedded SSH gate (`PbSshServer`): password or authorized-key login, forward-only to the local proxy listener, optional exec/shell.
 - SSH settings are read from `pb.properties` as well as `config/pingbypass.properties`; camelCase aliases (`sshServer`, `sshPort`, `sshPassword`, ...) are accepted.
 - The proxy listener now starts automatically when the SSH gate is enabled, and the tunnel hint prints the gate's own port.
+
+### Added
+- Full Liquid UI style, a Games module with its own screen, and a bind for AutoMace FakeFirework.
+- PacketMonitor module (Misc): logs outgoing packet rates to help explain kicks.
+
+### Build
+- The build now fails when a mixin injector does not match the game version (`MixinInjectorCheck.java`).
+- `build.sh all` builds several versions in parallel (`CN_JOBS` sets how many).
+- Removed Gradle 10 deprecation warnings.
+- Added CodeQL scanning; the generated `mc-sources/` dumps are no longer tracked.
 
 ## 2.4.5 - 2026-12-22
 

@@ -310,7 +310,11 @@ public class SkyRendererMixin {
       method = "renderStars",
       at = @At(
          value = "INVOKE",
+//#if MC_26_2
+         target = "Lnet/minecraft/client/renderer/DynamicUniforms;writeTransform(Lorg/joml/Matrix4f;Lorg/joml/Vector4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
+//#else
          target = "Lnet/minecraft/client/renderer/DynamicUniforms;writeTransform(Lorg/joml/Matrix4fc;Lorg/joml/Vector4fc;Lorg/joml/Vector3fc;Lorg/joml/Matrix4fc;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
+//#endif
       )
    )
    public void overrideStarTint(Args arguments) {

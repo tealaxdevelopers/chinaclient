@@ -94,6 +94,9 @@ public class GuiMixin {
    }
 //#endif
 
+//#if MC_26_2
+   // 26.2: this hook lives in HudMixin.
+//#else
 //#if MC_1_21_11
    @Inject(method = "render", at = @At("HEAD"))
 //#else
@@ -108,6 +111,7 @@ public class GuiMixin {
    ) {
       RenderUtils.setRenderColor(1.0F, 1.0F, 1.0F, 1.0F);
    }
+//#endif
 
 //#if MC_26_2
    // 26.2: HUD extraction moved from Gui to Hud; these hooks live in HudMixin.

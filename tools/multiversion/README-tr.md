@@ -18,6 +18,10 @@ sürüm başına kopyalanmaz.
 ./tools/multiversion/build.sh 1.21.5   # kütüphane ister, bkz. config/1.21.5/libs/README.txt
 ```
 
+`all` birden fazla sürümü aynı anda derler (yaklaşık 4 GB RAM başına bir).
+`CN_JOBS=<n>` ile sayıyı seçebilirsin; `CN_JOBS=1` sürümleri canlı çıktıyla tek tek
+derler. Sürüm başına loglar `work/logs/` altına yazılır.
+
 Windows'ta Git Bash kullanın (Git for Windows ile gelir): `bash tools/multiversion/build.sh all`. Linux, WSL veya ikinci bir makine gerekmez.
 
 Her derleme, derlenmiş mixin'leri o sürümün gerçek Minecraft jar'ına karşı
@@ -31,6 +35,10 @@ yüklenirken istemciyi çökertir; eksik bir injector hedefi ise yalnızca hook'
 devre dışı bırakır (`defaultRequire` 0'dır). Bu yüzden derleme sırasında
 denetlenirler: eksik shadow ve geçersiz arayüz mixin'i derlemeyi başarısız
 kılar, eksik injector hedefleri uyarı olarak yazdırılır.
+
+Ardından `MixinInjectorCheck.java` derlenmiş injector'ları denetler: hedef metot,
+`@At` komutu ve handler parametreleri o sürümün bytecode'uyla uyuşmalıdır, aksi
+halde derleme başarısız olur (`require = 0` kancaları atlanır).
 
 Worktree destekli Git ve JDK 25 araç zinciri gerekir (Gradle 9 ve Loom onun
 üzerinde çalışır; çok sürüm aracı düz Java olduğu için Node.js gerekmez).
