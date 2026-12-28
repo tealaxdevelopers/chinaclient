@@ -8,6 +8,7 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 26.x: ClickGUI açmak artık 26.2'yi çökertmiyor (outline target `final` olmuştu); item component'ler açılışta yeniden bağlanıyor (`Missing tag minecraft:is_fire`).
 - 26.2: shader kurulumundaki açılış çökmesi düzeltildi (`GameRenderer`, oyun atamadan önce okunuyordu).
 - 26.x: Exclusive Fullscreen açılışta kapatılıyor; tam ekrana geçince ekran artık saniyelerce kararmıyor.
 - AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose ve UnfocusedFPS yeniden kayıtlı; `32afe403` bunları düşürmüştü.

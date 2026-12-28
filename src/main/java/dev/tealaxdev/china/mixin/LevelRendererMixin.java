@@ -755,6 +755,8 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    @Nullable
    private ClientLevel level;
 //#endif
+   // Final since 26.2; pushFramebuffer swaps it, so Mixin has to strip the flag.
+   @org.spongepowered.asm.mixin.Mutable
    @Shadow
    @Nullable
    private RenderTarget entityOutlineTarget;

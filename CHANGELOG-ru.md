@@ -8,6 +8,7 @@
 - Управление проектом принято.
 
 ### Исправлено
+- 26.x: открытие ClickGUI больше не роняет 26.2 (outline target стал `final`), а компоненты предметов снова привязываются при запуске (`Missing tag minecraft:is_fire`).
 - 26.2: исправлен вылет при запуске во время настройки шейдеров (`GameRenderer` читался до того, как игра его присваивала).
 - 26.x: Exclusive Fullscreen отключается при запуске, поэтому переход в полный экран больше не гасит экран на несколько секунд.
 - AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose и UnfocusedFPS снова зарегистрированы; `32afe403` их удалил.

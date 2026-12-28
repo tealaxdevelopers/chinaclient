@@ -21,8 +21,9 @@ import org.objectweb.asm.tree.TypeInsnNode;
 
 /**
  * Checks the compiled injectors of every registered mixin against the Minecraft
- * jar: target method, {@code @At} instruction and handler signature. javac cannot
- * see any of these, so a mismatch otherwise only shows up as a launch crash.
+ * jar: target method, {@code @At} instruction and handler signature, plus writes
+ * to final fields. javac cannot see any of these, so a mismatch otherwise only
+ * shows up as a crash in the game.
  *
  * <pre>java -cp asm.jar;asm-tree.jar MixinInjectorCheck.java &lt;classes-dir&gt; &lt;minecraft-jar&gt; &lt;mixin-config.json&gt;</pre>
  */
@@ -129,7 +130,81 @@ public final class MixinInjectorCheck {
                }
             }
          }
+         checkFieldWrites(jar, mixin, node);
       }
+   }
+
+   /**
+    * The JVM only lets a constructor write a final field. Mixin strips the flag
+    * for {@code @Mutable} members; without it the write throws IllegalAccessError
+    * the first time it runs.
+    */
+   private static void checkFieldWrites(JarFile jar, ClassNode mixin, ClassNode target) throws IOException {
+      String mixinName = mixin.name.substring(mixin.name.lastIndexOf('/') + 1);
+      for (MethodNode method : mixin.methods) {
+         for (AnnotationNode annotation : annotations(method.visibleAnnotations, method.invisibleAnnotations)) {
+            if (!simpleName(annotation).equals("Accessor") || Type.getArgumentTypes(method.desc).length != 1) {
+               continue;
+            }
+            String name = (String) value(annotation, "value");
+            if (name == null || name.isEmpty()) {
+               name = method.name.substring(method.name.lastIndexOf('$') + 1);
+               name = Character.toLowerCase(name.charAt(3)) + name.substring(4);
+            }
+            if (isFinal(jar, target.name, name) && !isMutable(method.visibleAnnotations, method.invisibleAnnotations)) {
+               errors.add(mixinName + "." + method.name + ": @Accessor setter for final " + target.name + "." + name
+                  + " needs @Mutable");
+            }
+         }
+         if (method.name.equals("<init>") || method.name.equals("<clinit>")) {
+            continue;
+         }
+         for (AbstractInsnNode insn : method.instructions) {
+            if (!(insn instanceof FieldInsnNode write) || (write.getOpcode() != 0xB5 && write.getOpcode() != 0xB3)) {
+               continue;
+            }
+            String owner = write.owner;
+            if (owner.equals(mixin.name)) {
+               boolean frozen = mixin.fields.stream().anyMatch(f -> f.name.equals(write.name)
+                  && annotations(f.visibleAnnotations, f.invisibleAnnotations).stream()
+                     .anyMatch(a -> simpleName(a).equals("Shadow"))
+                  && !isMutable(f.visibleAnnotations, f.invisibleAnnotations));
+               if (!frozen) {
+                  continue;
+               }
+               owner = target.name;
+            }
+            if (isFinal(jar, owner, write.name)) {
+               errors.add(mixinName + "." + method.name + ": writes final " + owner + "." + write.name
+                  + " (needs @Mutable)");
+            }
+         }
+      }
+   }
+
+   private static boolean isMutable(List<AnnotationNode> visible, List<AnnotationNode> invisible) {
+      return annotations(visible, invisible).stream().anyMatch(a -> simpleName(a).equals("Mutable"));
+   }
+
+   /** Looks the field up in {@code owner} and its superclasses inside the Minecraft jar. */
+   private static boolean isFinal(JarFile jar, String owner, String name) throws IOException {
+      while (owner != null) {
+         JarEntry entry = jar.getJarEntry(owner + ".class");
+         if (entry == null) {
+            return false;
+         }
+         ClassNode node;
+         try (InputStream stream = jar.getInputStream(entry)) {
+            node = read(stream.readAllBytes());
+         }
+         for (var field : node.fields) {
+            if (field.name.equals(name)) {
+               return (field.access & 0x10) != 0;
+            }
+         }
+         owner = node.superName;
+      }
+      return false;
    }
 
    private static void checkInjector(ClassNode mixin, MethodNode handler, AnnotationNode injector, ClassNode target) {

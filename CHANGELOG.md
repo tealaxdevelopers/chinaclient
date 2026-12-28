@@ -8,6 +8,7 @@
 - Management has been taken over.
 
 ### Fixed
+- 26.x: opening the ClickGUI no longer crashes 26.2 (the outline target became `final`), and item components bind at startup again (`Missing tag minecraft:is_fire`).
 - 26.2: fixed a startup crash in the shader setup (`GameRenderer` was read before the game had assigned it).
 - 26.x: Exclusive Fullscreen is turned off at startup, so going fullscreen no longer blanks the screen for several seconds.
 - AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose and UnfocusedFPS are registered again; `32afe403` had dropped them.

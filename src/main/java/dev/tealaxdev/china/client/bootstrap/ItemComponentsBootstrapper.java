@@ -12,9 +12,9 @@ import net.minecraft.core.HolderLookup;
 //#else
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.component.DataComponentInitializers;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.data.registries.VanillaRegistries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.tags.TagKey;
 //#endif
@@ -86,8 +86,9 @@ public final class ItemComponentsBootstrapper {
 //#if MC_1_21_11
 //#else
       try {
-         RegistryAccess.Frozen access = RegistryAccess.fromRegistryOfRegistries(BuiltInRegistries.REGISTRY);
-         HolderLookup.Provider provider = createSafeLookupProvider(access);
+         // Components also point into datapack registries (damage_type, ...),
+         // which the built-in registry access does not have.
+         HolderLookup.Provider provider = createSafeLookupProvider(VanillaRegistries.createLookup());
          for (DataComponentInitializers.PendingComponents<?> pending : BuiltInRegistries.DATA_COMPONENT_INITIALIZERS.build(provider)) {
             if (!BuiltInRegistries.ITEM.key().equals(pending.key())) {
                continue;
