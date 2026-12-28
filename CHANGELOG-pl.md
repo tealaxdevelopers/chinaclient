@@ -8,6 +8,9 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- 26.2: gra nie kończy się już błędem StackOverflowError, gdy nasłuch rotacji lub pozycji pobiera środek boksu.
+- 26.2: znów widać graczy i byty rysowane przez Chams przez ściany, modele logout spot i ikony przedmiotów w nametagach (modele vanilla odpadały na odwróconym teście głębi).
+- 26.2: HUD klienta i zdarzenia HUD znów działają.
 - 26.2: ClickGUI był czarny; rysowanie klienta znów jest odkładane do przebiegu GUI, a quady używają zgodnego testu głębi.
 - 26.2: panele ClickGUI wystające poza ekran lub zwinięte nie gubią już rysowania i nie zalewają logu błędami scissor.
 - 26.x: otwarcie ClickGUI nie wywala już 26.2 (outline target stał się `final`), a komponenty przedmiotów znów wiążą się przy starcie (`Missing tag minecraft:is_fire`).

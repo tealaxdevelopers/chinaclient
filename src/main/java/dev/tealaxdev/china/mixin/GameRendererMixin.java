@@ -849,7 +849,11 @@ import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(GameRenderer.class)
+//#if MC_26_2
+public abstract class GameRendererMixin implements dev.tealaxdev.china.client.render.ClientHudHooks {
+//#else
 public abstract class GameRendererMixin {
+//#endif
 //#if MC_1_21_11
    private static ZoomModule zoom = ClientContext.getModule(ZoomModule.class);
    private static NoRenderModule noRenderModule = ClientContext.getModule(NoRenderModule.class);
@@ -1554,6 +1558,28 @@ public abstract class GameRendererMixin {
          // every later GUI draw would inherit the wrong ortho matrix.
          GuiProjectionUtils.restoreProjection();
       }
+   }
+//#endif
+
+//#if MC_26_2
+   @Override
+   public void cnclient$afterVanillaHud(GuiGraphicsExtractor graphics) {
+      this.captureHudGraphics(null, graphics);
+   }
+
+   @Override
+   public void cnclient$beforeScreen(DeltaTracker deltaTracker, GuiGraphicsExtractor graphics) {
+      this.beforeScreenRendering(deltaTracker, false, false, null, graphics);
+   }
+
+   @Override
+   public void cnclient$afterScreen(DeltaTracker deltaTracker) {
+      this.afterScreenRendering(deltaTracker, false, false, null);
+   }
+
+   @Override
+   public void cnclient$endGuiExtraction(DeltaTracker deltaTracker) {
+      this.renderHudWithoutScreen(deltaTracker, false, false, null);
    }
 //#endif
 

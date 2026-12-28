@@ -95,6 +95,52 @@ public class GuiMixin {
 //#endif
 
 //#if MC_26_2
+   // The client HUD hooks that sat in GameRenderer.extractGui before 26.2.
+   @Inject(
+      method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Hud;extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/client/DeltaTracker;)V", shift = Shift.AFTER)
+   )
+   private void cnclient$afterVanillaHud(
+      DeltaTracker deltaTracker, boolean first, boolean second, CallbackInfo callback,
+      @com.llamalad7.mixinextras.sugar.Local net.minecraft.client.gui.GuiGraphicsExtractor graphics
+   ) {
+      ((dev.tealaxdev.china.client.render.ClientHudHooks) ClientAccess.mc().gameRenderer).cnclient$afterVanillaHud(graphics);
+   }
+
+   @Inject(
+      method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V")
+   )
+   private void cnclient$beforeScreen(
+      DeltaTracker deltaTracker, boolean first, boolean second, CallbackInfo callback,
+      @com.llamalad7.mixinextras.sugar.Local net.minecraft.client.gui.GuiGraphicsExtractor graphics
+   ) {
+      ((dev.tealaxdev.china.client.render.ClientHudHooks) ClientAccess.mc().gameRenderer).cnclient$beforeScreen(deltaTracker, graphics);
+   }
+
+   @Inject(
+      method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;extractRenderStateWithTooltipAndSubtitles(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", shift = Shift.AFTER)
+   )
+   private void cnclient$afterScreen(
+      DeltaTracker deltaTracker, boolean first, boolean second, CallbackInfo callback
+   ) {
+      ((dev.tealaxdev.china.client.render.ClientHudHooks) ClientAccess.mc().gameRenderer).cnclient$afterScreen(deltaTracker);
+   }
+
+   @Inject(
+      method = "extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V",
+      at = @At("TAIL")
+   )
+   private void cnclient$endGuiExtraction(
+      DeltaTracker deltaTracker, boolean first, boolean second, CallbackInfo callback
+   ) {
+      ((dev.tealaxdev.china.client.render.ClientHudHooks) ClientAccess.mc().gameRenderer).cnclient$endGuiExtraction(deltaTracker);
+   }
+
+//#endif
+
+//#if MC_26_2
    // 26.2: this hook lives in HudMixin.
 //#else
 //#if MC_1_21_11

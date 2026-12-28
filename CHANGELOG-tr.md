@@ -8,6 +8,9 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 26.2: bir rotation ya da konum dinleyicisi bir kutunun merkezini aldığında oyun artık StackOverflowError ile çökmüyor.
+- 26.2: Chams'ın duvar arkasından çizdiği oyuncu ve entity'ler, logout spot modelleri ve nametag item ikonları yeniden görünüyor (vanilla modeller ters derinlik testinden geçemiyordu).
+- 26.2: client HUD'u ve HUD olayları yeniden çalışıyor.
 - 26.2: ClickGUI simsiyahtı; client çizimleri yeniden GUI geçişine erteleniyor ve dörtgenleri uyumlu derinlik testi kullanıyor.
 - 26.2: ekrandan taşan veya kapalı ClickGUI panelleri artık çizimlerini kaybetmiyor ve logu scissor hatalarıyla doldurmuyor.
 - 26.x: ClickGUI açmak artık 26.2'yi çökertmiyor (outline target `final` olmuştu); item component'ler açılışta yeniden bağlanıyor (`Missing tag minecraft:is_fire`).

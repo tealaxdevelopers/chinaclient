@@ -1087,6 +1087,26 @@ public final class RenderUtils implements ClientAccess {
       RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(target.getDepthTexture(), 1.0);
    }
 
+//#if MC_26_2
+   /**
+    * Runs a draw that uses vanilla pipelines on top of the world.
+    *
+    * <p>26.2 reversed the depth buffer: vanilla pipelines pass on
+    * GREATER_THAN_OR_EQUAL, so against the 1.0 that {@link #clearDepth} writes for
+    * client geometry every fragment is rejected. Clear to 0.0 for the draw and
+    * put 1.0 back for the client draws that follow.
+    */
+   public static void drawWithVanillaDepth(Runnable draw) {
+      RenderTarget target = ClientAccess.mc().getMainRenderTarget();
+      RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(target.getDepthTexture(), 0.0);
+      try {
+         draw.run();
+      } finally {
+         clearDepth(target);
+      }
+   }
+//#endif
+
    protected void drawVerticalLine(
       PoseStack poses, float x, float top, float bottom, Color color
    ) {
@@ -1119,7 +1139,8 @@ public final class RenderUtils implements ClientAccess {
    private void doFlushEntities() {
 //#endif
       //#if MC_26_2
-      ClientAccess.mc().gameRenderer.featureRenderDispatcher().renderAllFeatures(ClientAccess.mc().gameRenderer.handAndScreenSubmitNodeStorage);
+      drawWithVanillaDepth(() -> GuiProjectionUtils.drawWithReversedDepth(
+         () -> ClientAccess.mc().gameRenderer.featureRenderDispatcher().renderAllFeatures(ClientAccess.mc().gameRenderer.handAndScreenSubmitNodeStorage)));
       //#else
       ClientAccess.mc().gameRenderer.getFeatureRenderDispatcher().renderAllFeatures();
       //#endif

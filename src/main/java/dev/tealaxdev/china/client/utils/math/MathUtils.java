@@ -46,7 +46,7 @@ public final class MathUtils implements ClientAccess {
     * @return centre of the box
     */
    public static Vec3 center(AABB box) {
-      return box.getCenter();
+      return new Vec3((box.minX + box.maxX) * 0.5D, (box.minY + box.maxY) * 0.5D, (box.minZ + box.maxZ) * 0.5D);
    }
 
    /**

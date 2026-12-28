@@ -108,6 +108,36 @@ public final class GuiProjectionUtils implements ClientAccess {
 //#endif
    }
 
+//#if MC_26_2
+   /**
+    * Runs a vanilla draw with the GUI ortho's near and far planes swapped, the
+    * direction 26.2's GREATER_THAN_OR_EQUAL depth test expects. Outside a client
+    * GUI projection (world draws) the draw runs unchanged.
+    */
+   public static void drawWithReversedDepth(Runnable draw) {
+      if (PROJECTION_STACK.isEmpty()) {
+         draw.run();
+         return;
+      }
+      setGuiOrtho(11000.0F, 1000.0F);
+      try {
+         draw.run();
+      } finally {
+         setGuiOrtho(1000.0F, 11000.0F);
+      }
+   }
+
+   private static void setGuiOrtho(float near, float far) {
+      Window window = ClientAccess.mc().getWindow();
+      float guiWidth = (float)window.getWidth() / (float)window.getGuiScale();
+      float guiHeight = (float)window.getHeight() / (float)window.getGuiScale();
+      Matrix4f projection = new Matrix4f().setOrtho(0.0F, guiWidth, guiHeight, 0.0F, near, far);
+      RenderSystem.setProjectionMatrix(
+         getGuiProjectionCache().getBuffer(projection), ProjectionType.ORTHOGRAPHIC
+      );
+   }
+//#endif
+
    public static void beginGuiProjection() {
 //#if MC_1_21_11
       if (savedModelView != null) {

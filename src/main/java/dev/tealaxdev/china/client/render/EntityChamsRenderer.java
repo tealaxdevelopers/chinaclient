@@ -429,7 +429,7 @@ public final class EntityChamsRenderer implements ClientAccess {
          //#if MC_26_2
          Color tint = fillColor != null && fillColor.getAlpha() > 0 ? fillColor : outlineColor;
          submitNodes.setColorArgb(tint == null ? 0xFFFFFFFF : tint.hashCode());
-         featureDispatcher.renderAllFeatures(submitNodes);
+         RenderUtils.drawWithVanillaDepth(() -> featureDispatcher.renderAllFeatures(submitNodes));
          submitNodes.getSubmitsPerOrder().clear();
          //#else
          featureDispatcher.renderAllFeatures();

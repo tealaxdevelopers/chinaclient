@@ -8,6 +8,9 @@
 - Management has been taken over.
 
 ### Fixed
+- 26.2: the game no longer crashes with a StackOverflowError when a rotation or position listener takes the centre of a box.
+- 26.2: players and entities drawn by Chams through walls, logout spot models and name tag item icons are visible again (vanilla models were rejected by the reversed depth test).
+- 26.2: the client HUD and HUD events run again.
 - 26.2: the ClickGUI was black; client draws are deferred to the GUI pass again and its quads use a matching depth test.
 - 26.2: ClickGUI panels that hang off the screen or are collapsed no longer drop their meshes and flood the log with scissor errors.
 - 26.x: opening the ClickGUI no longer crashes 26.2 (the outline target became `final`), and item components bind at startup again (`Missing tag minecraft:is_fire`).
