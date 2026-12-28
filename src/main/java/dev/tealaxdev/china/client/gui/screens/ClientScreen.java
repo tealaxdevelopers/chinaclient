@@ -510,9 +510,9 @@ public class ClientScreen extends Screen implements ClientAccess {
       this.panelDragging = false;
       this.getPanels()
          .forEach(panel -> panel.setDragging(false));
-      this.guiScale = UIModule.INSTANCE
-         .scaleSetting
-         .getValue();
+      this.guiScale = GuiStyle.isFuturePlus()
+         ? this.calculateFuturePlusScale()
+         : UIModule.INSTANCE.scaleSetting.getValue();
       this.closing = false;
 
       for (Panel panel : this.panels) {
@@ -525,6 +525,29 @@ public class ClientScreen extends Screen implements ClientAccess {
       } else {
          this.transitionStartedAt = System.currentTimeMillis();
       }
+   }
+
+   /**
+    * Future+ layout: all category panels fill the screen width. The natural
+    * panel layout is the same for every window, so one scale factor fits all
+    * panels side by side, like the Future+ reference ClickGUI.
+    */
+   private float calculateFuturePlusScale() {
+      double panelsWidth = 0.0D;
+      int panelCount = this.panels.size();
+      for (Panel panel : this.panels) {
+         panelsWidth += panel.getWidth();
+      }
+      double naturalWidth = PANEL_START_X
+         + panelsWidth
+         + Math.max(0, panelCount - 1) * PANEL_GAP
+         + 5.0D;
+      double availableWidth = ClientAccess.mc().getWindow().getWidth()
+         / (double)GuiScaleUtils.calculateGuiScale();
+      if (panelCount == 0 || naturalWidth <= 0.0D || availableWidth <= 0.0D) {
+         return 1.0F;
+      }
+      return (float)(availableWidth / naturalWidth);
    }
 
    protected boolean shouldForwardKeyToPanels() {
@@ -678,7 +701,7 @@ public class ClientScreen extends Screen implements ClientAccess {
       hoverY /= scale;
       this.tooltipText = "";
       this.renderBackgroundOverlay(poseStack);
-      if (UI.aeroSetting.getValue() && !GuiStyle.isFullLiquid()) {
+      if (UI.aeroSetting.getValue() && !GuiStyle.isFullLiquid() && !GuiStyle.isFuturePlus()) {
 //#if MC_1_21_11
          this.renderAeroPanels(poseStack);
 //#else
@@ -688,7 +711,7 @@ public class ClientScreen extends Screen implements ClientAccess {
 
       float blurStrength = (GuiStyle.isFullLiquid() ? 2.0F : BLUR.getRadius())
          * this.getTransitionOpacity();
-      boolean liquidGlass = UI.liquidGlassSetting.getValue() || GuiStyle.isFullLiquid();
+      boolean liquidGlass = UI.isLiquidGlassActive();
       if (!this.isClosing()
          && (BLUR.isToggled() || liquidGlass)) {
          GuiDrawUtils.flush();
@@ -1070,7 +1093,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          // With liquid glass the panel is a rounded card. Clip the aero shine
          // to the same rounded shape, in horizontal bands, so its square
          // corners do not show outside the rounded panel.
-         boolean roundedAero = UI.liquidGlassSetting.getValue() || GuiStyle.isFullLiquid();
+         boolean roundedAero = UI.isLiquidGlassActive();
          float visualHeight = panel.getHeaderHeight()
             + (panel.getHeight() - panel.getHeaderHeight()) * expansion;
          List<float[]> clipBands = roundedAero

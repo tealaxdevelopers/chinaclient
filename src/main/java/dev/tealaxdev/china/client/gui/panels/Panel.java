@@ -406,7 +406,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       // same radius for the real panel (header, body, outline) so the solid
       // panel matches the glass shape instead of leaving square corners.
       boolean fullLiquid = GuiStyle.isFullLiquid();
-      boolean glassCorners = UIModule.INSTANCE.liquidGlassSetting.getValue() || fullLiquid;
+      boolean glassCorners = UIModule.INSTANCE.isLiquidGlassActive();
       float visualHeight = this.getHeaderHeight()
          + (this.height - this.getHeaderHeight()) * expansionValue;
       boolean hasBodyFill = expansionValue > 0.0F && !this.children.isEmpty();

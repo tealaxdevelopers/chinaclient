@@ -166,7 +166,7 @@ public final class UIModule extends Module {
    }
 
    public boolean isLiquidGlassActive() {
-      return this.liquidGlassSetting.getValue()
+      return this.liquidGlassSetting.getValue() && !GuiStyle.isFuturePlus()
          || this.styleSetting.getValue() == StyleChoice.FULLLIQUID;
    }
 
@@ -179,7 +179,8 @@ public final class UIModule extends Module {
       this.resetSetting = this.add(new BooleanSetting(("Reset"), true));
       this.styleSetting = this.add(new EnumSetting<>(("Style"), UIModule.StyleChoice.PLAIN));
       this.animSpeedSetting = this.add(new NumberSetting<>("AnimSpeed", 1.0F, 0.5F, 2.5F));
-      this.scaleSetting = this.add(new NumberSetting<>("Scale", 1.0F, 0.1F, 2.0F));
+      this.scaleSetting = this.add(new NumberSetting<>("Scale", 1.0F, 0.1F, 2.0F,
+         ignored -> !GuiStyle.isFuturePlus()));
       this.snowSetting = this.add(new BooleanSetting("Snow", true));
       BooleanSetting descriptionsOption = new BooleanSetting("Descriptions", true);
       descriptionsOption.markVisibilityDependency();
@@ -193,9 +194,9 @@ public final class UIModule extends Module {
       elementsOption.markVisibilityDependency();
       this.elementsSetting = this.add(elementsOption);
       this.aeroSetting = this.add(new BooleanSetting("Aero", true,
-         ignored -> !GuiStyle.isFullLiquid() && this.elementsSetting.isExpanded()));
+         ignored -> !GuiStyle.isFullLiquid() && !GuiStyle.isFuturePlus() && this.elementsSetting.isExpanded()));
       this.liquidGlassSetting = this.add(new BooleanSetting("LiquidGlass", true,
-         ignored -> !GuiStyle.isFullLiquid() && this.elementsSetting.isExpanded()));
+         ignored -> !GuiStyle.isFullLiquid() && !GuiStyle.isFuturePlus() && this.elementsSetting.isExpanded()));
       this.frostedSetting = this.add(new BooleanSetting("Frosted", false,
          ignored -> this.elementsSetting.isExpanded() && this.isLiquidGlassActive()));
       this.elementGradientSetting = this.add(new BooleanSetting("Gradient", true,
