@@ -9,7 +9,7 @@
 
 ### Düzeltildi
 - Minecraft 26.2 açılışta çöküyordu; 14 mixin kancası 26.2 koduna göre güncellendi.
-- 1.21.x: NoBob, lightmap tonu (1.21.8 ve 1.21.5) ve entity gizleme (1.21.8) kancaları oyunla uyuşmuyordu, artık çalışıyor.
+- 1.21.x: NoBob, lightmap tonu (1.21.8) ve entity gizleme (1.21.8) kancaları oyunla uyuşmuyordu, artık çalışıyor.
 - Menü arka plan bulanıklığı açıkken VulkanMod ile çökme.
 - AutoArmor artık giyili parçayı aynı değerdeki yedekle değiştirmiyor.
 - AutoCrystal ateş söndürürken artık blok kırma paketi yağdırmıyor.

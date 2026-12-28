@@ -88,6 +88,9 @@ public class LightTextureMixin {
 //#endif
    }
 
+//#if MC_1_21_5
+   // 1.21.5 sets the lightmap through shader uniforms, not Std140Builder.
+//#else
    @ModifyArgs(
 //#if MC_1_21_11
       method = "updateLightTexture",
@@ -148,6 +151,7 @@ public class LightTextureMixin {
          );
       }
    }
+//#endif
 //#if MC_1_21_11
 
    @ModifyReturnValue(method = "pack", at = @At("RETURN"))

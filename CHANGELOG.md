@@ -9,7 +9,7 @@
 
 ### Fixed
 - Minecraft 26.2 crashed at startup; 14 mixin hooks were updated to the 26.2 code.
-- 1.21.x: NoBob, the lightmap tint (1.21.8 and 1.21.5) and entity hiding (1.21.8) hooks did not match the game and now apply.
+- 1.21.x: NoBob, the lightmap tint (1.21.8) and entity hiding (1.21.8) hooks did not match the game and now apply.
 - Crash with VulkanMod when menu background blur was on.
 - AutoArmor no longer swaps an equipped piece for an equally good spare.
 - AutoCrystal no longer spams block break packets while putting out fire.

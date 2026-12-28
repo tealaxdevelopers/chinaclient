@@ -9,7 +9,7 @@
 
 ### Naprawiono
 - Minecraft 26.2 wyłączał się przy starcie; 14 hooków mixin dostosowano do kodu 26.2.
-- 1.21.x: hooki NoBob, odcienia lightmapy (1.21.8 i 1.21.5) i ukrywania encji (1.21.8) nie pasowały do gry, teraz działają.
+- 1.21.x: hooki NoBob, odcienia lightmapy (1.21.8) i ukrywania encji (1.21.8) nie pasowały do gry, teraz działają.
 - Awaria z VulkanMod przy włączonym rozmyciu tła menu.
 - AutoArmor nie zamienia już założonej części na równie dobrą zapasową.
 - AutoCrystal nie zalewa już serwera pakietami niszczenia bloku podczas gaszenia ognia.
