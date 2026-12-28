@@ -54,8 +54,35 @@ public final class MeshDrawContext {
          mesh.close();
          return;
       }
+      com.mojang.blaze3d.systems.ScissorState scissor = RenderSystem.getScissorStateForRenderTypeDraws();
+      boolean clipped = scissor.enabled();
+      int clipX = scissor.x();
+      int clipY = scissor.y();
+      int clipWidth = scissor.width();
+      int clipHeight = scissor.height();
+      // 26.2 rejects a scissor that is empty or leaves the render area, which
+      // happens with GUI panels that hang off the screen or are fully collapsed.
+      int left = 0;
+      int bottom = 0;
+      int right = 0;
+      int top = 0;
+      if (clipped) {
+         var target = renderType.outputTarget().getRenderTarget();
+         left = Math.max(clipX, 0);
+         bottom = Math.max(clipY, 0);
+         right = Math.min(clipX + clipWidth, target.width);
+         top = Math.min(clipY + clipHeight, target.height);
+         if (right <= left || top <= bottom) {
+            mesh.close();
+            return;
+         }
+      }
       StagedVertexBuffer staged = staged();
       try {
+         if (clipped) {
+            // prepare() snapshots the scissor state, so clamp it first.
+            scissor.enable(left, bottom, right - left, top - bottom);
+         }
          MeshData.DrawState state = mesh.drawState();
          StagedVertexBuffer.Draw draw = staged.appendDraw(state.format(), state.primitiveTopology());
          replay(mesh, state, staged.getVertexBuilder(draw));
@@ -69,6 +96,9 @@ public final class MeshDrawContext {
       } finally {
          mesh.close();
          staged.endDraw();
+         if (clipped) {
+            scissor.enable(clipX, clipY, clipWidth, clipHeight);
+         }
       }
    }
 

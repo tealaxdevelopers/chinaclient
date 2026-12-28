@@ -8,6 +8,7 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- 26.2: panele ClickGUI wystające poza ekran lub zwinięte nie gubią już rysowania i nie zalewają logu błędami scissor.
 - 26.x: otwarcie ClickGUI nie wywala już 26.2 (outline target stał się `final`), a komponenty przedmiotów znów wiążą się przy starcie (`Missing tag minecraft:is_fire`).
 - 26.2: naprawiono błąd przy starcie podczas konfiguracji shaderów (`GameRenderer` był odczytywany, zanim gra go przypisała).
 - 26.x: Exclusive Fullscreen jest wyłączany przy starcie, więc przejście na pełny ekran nie wygasza już ekranu na kilka sekund.
