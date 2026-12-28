@@ -8,6 +8,7 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 26.2: client GUI, HUD ve dünya çizimlerinde kırmızı ile mavi artık yer değiştirmiyor.
 - 26.2: opaklık, fade ve glint rengi ayarları vanilla model çizimlerinde yeniden uygulanıyor.
 - 26.2: skybox shader'ı, gökyüzü sisi ve arka plan rengi, bulut rengi ve yüksekliği, blok çerçevesi değiştirme, freecam culling ve entity öncesi dünya çizim olayı yeniden çalışıyor.
 - 26.2: bir rotation ya da konum dinleyicisi bir kutunun merkezini aldığında oyun artık StackOverflowError ile çökmüyor.

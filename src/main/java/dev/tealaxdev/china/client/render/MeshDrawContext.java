@@ -141,7 +141,14 @@ public final class MeshDrawContext {
                   buffer.getFloat(offset + 4),
                   buffer.getFloat(offset + 8)
                );
-               case "Color" -> out.setColor(buffer.getInt(offset));
+               // Stored as R, G, B, A bytes; setColor(int) expects ARGB, so an int
+               // read would swap red and blue.
+               case "Color" -> out.setColor(
+                  buffer.get(offset) & 0xFF,
+                  buffer.get(offset + 1) & 0xFF,
+                  buffer.get(offset + 2) & 0xFF,
+                  buffer.get(offset + 3) & 0xFF
+               );
                case "UV0" -> out.setUv(
                   buffer.getFloat(offset),
                   buffer.getFloat(offset + 4)
