@@ -4,8 +4,8 @@ import dev.tealaxdev.china.client.settings.NamedEntry;
 
 public enum GameType implements NamedEntry {
    TETRIS("Tetris"),
-   SNAKE("Snake"),
-   MINESWEEPER("Minesweeper");
+   MINESWEEPER("Minesweeper"),
+   SNAKE("Snake");
 
    private final String name;
 

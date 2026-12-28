@@ -1,30 +1,28 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.panels.GamePanel;
 import dev.tealaxdev.china.client.gui.panels.Panel;
-import dev.tealaxdev.china.client.utils.math.FloatBounds;
-import dev.tealaxdev.china.client.render.MeshBuffer;
+import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.render.FontRenderer;
-import dev.tealaxdev.china.client.render.MeshDrawContext;
-import dev.tealaxdev.china.client.render.ClientRenderTypes;
-import dev.tealaxdev.china.client.managers.RenderStateManager;
+import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.settings.options.GameType;
 import dev.tealaxdev.china.client.settings.options.MinesweeperDifficulty;
+import dev.tealaxdev.china.client.utils.math.FloatBounds;
 
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 import java.awt.Color;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.concurrent.ThreadLocalRandom;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
-import org.joml.Matrix4f;
 
 public class MinesweeperGameComponent extends GridGameComponent {
-   private static final Identifier SPRITE_ATLAS;
-   private static final MeshBuffer SPRITE_BUFFER;
+   /** Old cells were 8 px; 20 px makes the game 2.5x bigger. */
+   private static final int CELL_SIZE = 20;
+   private static final float HEADER_TEXT_SCALE = 2.0F;
+   private static final float NUMBER_TEXT_SCALE = 1.75F;
+   private static final float WIN_TEXT_SCALE = 1.75F;
    private final MinesweeperDifficulty difficulty;
    private MinesweeperCell[][] board = new MinesweeperCell[this.gridRows
       - 1][this.gridColumns];
@@ -131,173 +129,256 @@ public class MinesweeperGameComponent extends GridGameComponent {
 
    @Override
    public int getHeight() {
-      return 8 * this.gridRows;
+      return CELL_SIZE * this.gridRows;
+   }
+
+   @Override
+   public int getCellWidth() {
+      return CELL_SIZE;
+   }
+
+   @Override
+   public int getCellHeight() {
+      return CELL_SIZE;
    }
 
    public int getPreferredWidth() {
-      return 8 * this.gridColumns;
+      return CELL_SIZE * this.gridColumns;
    }
 
    private void renderHeader(PoseStack poseStack) {
-      int displayedScore = this.score;
+      boolean fullLiquid = GuiStyle.isFullLiquid();
+      Color textColor = fullLiquid ? FullLiquidStyle.TEXT_TITLE : Color.white;
+      float headerTop = this.getPanel().getY() + this.yOffset;
+      float textY = headerTop
+         + (this.getCellHeight() - FontRenderer.INSTANCE.getHeight() * HEADER_TEXT_SCALE) / 2.0F;
       FontRenderer.INSTANCE
          .drawWithShadow(
             poseStack,
-            String.valueOf(displayedScore),
-            this.getPanel()
-                  .getX()
-               + 1,
-            this.getPanel()
-                     .getY()
-                  + this.yOffset
-               + 1.5F,
-            0.8F,
-            Color.white
+            String.valueOf(this.score),
+            this.getPanel().getX() + 2.0F,
+            textY,
+            HEADER_TEXT_SCALE,
+            textColor
          );
       String remainingMines = String.valueOf(
-         this.difficulty
-               .getMineCount()
-            - this.flagCount
+         this.difficulty.getMineCount() - this.flagCount
       );
-      float textWidth = FontRenderer.INSTANCE
-            .getWidth(remainingMines)
-         * 0.8F;
+      float textWidth = FontRenderer.INSTANCE.getWidth(remainingMines) * HEADER_TEXT_SCALE;
       FontRenderer.INSTANCE
          .drawWithShadow(
             poseStack,
             remainingMines,
-            this.getPanel()
-                     .getX()
-                  + this.getPanel()
-                     .getWidth()
+            this.getPanel().getX()
+               + this.getPanel().getWidth()
                - textWidth
                - this.getCellWidth(),
-            this.getPanel()
-                     .getY()
-                  + this.yOffset
-               + 1.5F,
-            0.8F,
-            Color.white
+            textY,
+            HEADER_TEXT_SCALE,
+            textColor
          );
       String difficultyName = this.difficulty.getName();
-      textWidth = FontRenderer.INSTANCE
-            .getWidth(difficultyName)
-         * 0.8F;
+      textWidth = FontRenderer.INSTANCE.getWidth(difficultyName) * HEADER_TEXT_SCALE;
       FontRenderer.INSTANCE
          .drawWithShadow(
             poseStack,
             difficultyName,
-            this.getPanel()
-                  .getX()
-               + this.getPanel()
-                     .getWidth()
-                  / 2.0F
-               - textWidth
-                  / 2.0F,
-            this.getPanel()
-                     .getY()
-                  + this.yOffset
-               + 1.5F,
-            0.8F,
-            Color.white
+            this.getPanel().getX()
+               + this.getPanel().getWidth() / 2.0F
+               - textWidth / 2.0F,
+            textY,
+            HEADER_TEXT_SCALE,
+            textColor
          );
+      FloatBounds flagBounds = this.getCellBounds(this.gridColumns - 1, 0);
+      float flagSize = Math.min(
+         flagBounds.maxX() - flagBounds.minX(),
+         flagBounds.maxY() - flagBounds.minY()
+      );
+      this.drawFlagIcon(
+         poseStack,
+         flagBounds.minX(),
+         flagBounds.minY(),
+         flagSize,
+         GuiStyle.accentSolid(),
+         fullLiquid
+      );
    }
 
    private void renderBoard(PoseStack poseStack, double mouseX, double mouseY) {
-      RenderStateManager.addStates(
-         RenderStateManager.THROUGH_WALLS
-      );
-      // Always clear the registered state. If the buffer build or draw throws
-      // (window resize / focus change), leaving THROUGH_WALLS registered makes
-      // GlCommandEncoderMixin apply it to every later draw.
-      try {
-         SPRITE_BUFFER.begin(
-            Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR
-         );
-         this.drawCellSprite(
-            poseStack,
-            MinesweeperSprite.FLAG_NO_BG,
-            this.gridColumns
-               - 1,
-            0
-         );
+      boolean fullLiquid = GuiStyle.isFullLiquid();
+      Color accent = GuiStyle.accentSolid();
+      // Normal styles use the current GUI style colors. Full Liquid draws its
+      // own rounded glass cells with custom icons.
+      Color coveredColor = fullLiquid
+         ? NewCellColors.COVERED
+         : ColorUtils.withAlpha(accent, 0.35F);
+      Color hoverColor = fullLiquid
+         ? FullLiquidStyle.lerp(coveredColor, accent, 0.35F)
+         : ColorUtils.withAlpha(accent, 0.65F);
+      Color openColor = fullLiquid ? NewCellColors.OPEN : NewCellColors.OPEN_NORMAL;
+      Color bombColor = fullLiquid ? FullLiquidStyle.TEXT_TITLE : accent;
 
-         for (int column = 0;
-            column
-               < this.gridColumns;
-            column++
-         ) {
-            for (int displayRow = 1;
-               displayRow
-                  < this.gridRows;
-               displayRow++
-            ) {
-               int opacity = this.isCellHovered(column, displayRow, mouseX, mouseY)
-                  ? 210 : 255;
-               if (this.won) {
-                  opacity = 150;
-               }
+      for (int column = 0; column < this.gridColumns; column++) {
+         for (int displayRow = 1; displayRow < this.gridRows; displayRow++) {
+            MinesweeperCell cell = this.board[displayRow - 1][column];
+            FloatBounds bounds = this.getCellBounds(column, displayRow);
+            float left = bounds.minX();
+            float top = bounds.minY();
+            float right = bounds.maxX();
+            float bottom = bounds.maxY();
+            float size = Math.min(right - left, bottom - top);
+            boolean hovered = !this.won
+               && !this.isResetPending()
+               && this.isCellHovered(column, displayRow, mouseX, mouseY);
+            boolean covered = cell.state == MinesweeperCellState.COVERED
+               || cell.state == MinesweeperCellState.FLAGGED;
+            Color background;
+            if (covered) {
+               background = hovered ? hoverColor : coveredColor;
+            } else if (cell.state == MinesweeperCellState.BLOWN) {
+               background = ColorUtils.withAlpha(accent, 0.6F);
+            } else {
+               background = openColor;
+            }
 
-               this.drawCellSprite(
-                  poseStack,
-                  this.board[displayRow - 1][column]
-                     .getSprite(),
-                  column,
-                  displayRow,
-                  opacity
+            if (fullLiquid) {
+               GuiDrawUtils.fillRoundedRect(
+                  poseStack, left + 1.0F, top + 1.0F, right - 1.0F, bottom - 1.0F, 5.0F, background.hashCode()
+               );
+            } else {
+               GuiDrawUtils.fillRect(
+                  poseStack, left + 0.5F, top + 0.5F, right - 0.5F, bottom - 0.5F, background
                );
             }
-         }
 
-         MeshDrawContext.setRenderType(
-            ClientRenderTypes.image(
-               SPRITE_ATLAS, false
-            )
-         );
-         SPRITE_BUFFER.draw();
-      } finally {
-         if (SPRITE_BUFFER.isBuilding()) {
-            // A throwing sprite draw must not leave the shared buffer open:
-            // its abandoned vertices would corrupt the next frame's mesh.
-            SPRITE_BUFFER.abort();
+            if (covered) {
+               if (cell.state == MinesweeperCellState.FLAGGED) {
+                  this.drawFlagIcon(poseStack, left, top, size, accent, fullLiquid);
+               }
+               continue;
+            }
+            if (cell.state == MinesweeperCellState.BLOWN) {
+               this.drawBombIcon(poseStack, left, top, size, FullLiquidStyle.TEXT_TITLE, fullLiquid);
+               continue;
+            }
+            if (cell.content == MinesweeperCellContent.BOMB) {
+               this.drawBombIcon(poseStack, left, top, size, bombColor, fullLiquid);
+            } else if (cell.content != MinesweeperCellContent.NUMBER_0) {
+               this.drawNumber(poseStack, cell.content.ordinal() - 1, left, top, size, accent);
+            }
          }
-         RenderStateManager.reset();
       }
    }
 
+   private void drawNumber(
+      PoseStack poseStack, int number, float left, float top, float size, Color color
+   ) {
+      String text = String.valueOf(number);
+      float textWidth = FontRenderer.INSTANCE.getWidth(text) * NUMBER_TEXT_SCALE;
+      float textHeight = FontRenderer.INSTANCE.getHeight() * NUMBER_TEXT_SCALE;
+      FontRenderer.INSTANCE
+         .drawWithShadow(
+            poseStack,
+            text,
+            left + (size - textWidth) / 2.0F,
+            top + (size - textHeight) / 2.0F,
+            NUMBER_TEXT_SCALE,
+            color
+         );
+   }
+
+   private void drawFlagIcon(
+      PoseStack poseStack, float left, float top, float size, Color color, boolean fullLiquid
+   ) {
+      float centerX = left + size / 2.0F;
+      float poleLeft = centerX - size * 0.05F;
+      float poleRight = centerX + size * 0.05F;
+      float poleTop = top + size * 0.20F;
+      float poleBottom = top + size * 0.78F;
+      float baseLeft = centerX - size * 0.20F;
+      float baseRight = centerX + size * 0.26F;
+      float baseBottom = poleBottom + size * 0.08F;
+      if (fullLiquid) {
+         // Full Liquid: rounded pole, rounded base and a curved flag cloth.
+         GuiDrawUtils.fillRoundedRect(
+            poseStack, poleLeft, poleTop, poleRight, poleBottom, 1.5F, color.hashCode()
+         );
+         GuiDrawUtils.fillRoundedRect(
+            poseStack, baseLeft, poleBottom - 1.0F, baseRight, baseBottom, 1.5F, color.hashCode()
+         );
+      } else {
+         GuiDrawUtils.fillRect(poseStack, poleLeft, poleTop, poleRight, poleBottom, color);
+         GuiDrawUtils.fillRect(poseStack, baseLeft, poleBottom - 1.0F, baseRight, baseBottom, color);
+      }
+      GuiDrawUtils.fillTriangle(
+         poseStack,
+         poleRight, poleTop,
+         poleRight, poleTop + size * 0.30F,
+         centerX + size * 0.30F, poleTop + size * 0.15F,
+         color.hashCode(), color.hashCode(), color.hashCode()
+      );
+   }
+
+   private void drawBombIcon(
+      PoseStack poseStack, float left, float top, float size, Color body, boolean fullLiquid
+   ) {
+      float centerX = left + size / 2.0F;
+      float centerY = top + size * 0.56F;
+      float radius = size * 0.26F;
+      float fuseLeft = centerX + radius * 0.35F;
+      float fuseTop = centerY - radius * 1.55F;
+      float fuseRight = centerX + radius * 0.75F;
+      float fuseBottom = centerY - radius * 0.55F;
+      GuiDrawUtils.fillCircle(poseStack, centerX, centerY, radius, body.hashCode());
+      if (fullLiquid) {
+         // Full Liquid: rounded fuse with a bright spark and a glass highlight.
+         GuiDrawUtils.fillRoundedRect(
+            poseStack, fuseLeft, fuseTop, fuseRight, fuseBottom, 2.0F, body.hashCode()
+         );
+         GuiDrawUtils.fillCircle(
+            poseStack,
+            fuseRight + radius * 0.45F,
+            fuseTop - radius * 0.10F,
+            radius * 0.22F,
+            GuiStyle.accentSolid().hashCode()
+         );
+      } else {
+         GuiDrawUtils.fillRect(poseStack, fuseLeft, fuseTop, fuseRight, fuseBottom, body);
+      }
+      Color highlight = fullLiquid
+         ? NewCellColors.BOMB_HIGHLIGHT
+         : ColorUtils.withAlpha(Color.white, 0.65F);
+      GuiDrawUtils.fillCircle(
+         poseStack,
+         centerX - radius * 0.35F,
+         centerY - radius * 0.35F,
+         radius * 0.26F,
+         highlight.hashCode()
+      );
+   }
+
    private void renderWinOverlay(PoseStack poseStack) {
-      // The component sits below the panel header: without yOffset the win
-      // text was drawn on top of the header instead of over the board.
-      int textY = this.yOffset
-         + this.getHeight()
-            / 2;
+      Color textColor = GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_TITLE : Color.white;
       String[] lines = new String[2];
       lines[0] = "You done it!";
-      int displayedScore = this.score;
-      lines[1] = "Score " + displayedScore;
-
-      for (String line : lines) {
-         float textX = this.getPanel()
-                  .getWidth()
-               / 2.0F
-            - FontRenderer.INSTANCE
-                  .getWidth(line)
-               / 2.0F;
+      lines[1] = "Score " + this.score;
+      float lineHeight = FontRenderer.INSTANCE.getHeight() * WIN_TEXT_SCALE + 2.0F;
+      float startY = this.yOffset
+         + (this.getHeight() - lineHeight * lines.length) / 2.0F;
+      for (int lineIndex = 0; lineIndex < lines.length; lineIndex++) {
+         String line = lines[lineIndex];
+         float textWidth = FontRenderer.INSTANCE.getWidth(line) * WIN_TEXT_SCALE;
          FontRenderer.INSTANCE
             .drawWithShadow(
                poseStack,
                line,
-               this.getPanel()
-                     .getX()
-                  + textX,
-               this.getPanel()
-                     .getY()
-                  + textY,
-               Color.white
+               this.getPanel().getX()
+                  + (this.getPanel().getWidth() - textWidth) / 2.0F,
+               this.getPanel().getY() + startY + lineIndex * lineHeight,
+               WIN_TEXT_SCALE,
+               textColor
             );
-         textY += FontRenderer.INSTANCE
-               .getHeight()
-            + 1;
       }
    }
 
@@ -616,52 +697,6 @@ public class MinesweeperGameComponent extends GridGameComponent {
       return true;
    }
 
-   private void drawCellSprite(
-      PoseStack poseStack, MinesweeperSprite sprite, int column, int displayRow
-   ) {
-      this.drawCellSprite(
-         poseStack,
-         sprite,
-         column,
-         displayRow,255);
-   }
-
-   private void drawCellSprite(
-      PoseStack poseStack, MinesweeperSprite sprite, int column, int displayRow, int opacity
-   ) {
-      FloatBounds bounds = this.getCellBounds(column, displayRow);
-      float left = bounds.minX();
-      float top = bounds.minY();
-      float right = bounds.maxX();
-      float bottom = bounds.maxY();
-      Matrix4f matrix = poseStack.last().pose();
-      int color = ARGB.color(opacity, -1);
-      SPRITE_BUFFER.addVertex(matrix, left, bottom, 0.0F)
-         .setUv(
-            sprite.getMinU(),
-            sprite.getMaxV()
-         )
-         .setColor(color);
-      SPRITE_BUFFER.addVertex(matrix, right, bottom, 0.0F)
-         .setUv(
-            sprite.getMaxU(),
-            sprite.getMaxV()
-         )
-         .setColor(color);
-      SPRITE_BUFFER.addVertex(matrix, right, top, 0.0F)
-         .setUv(
-            sprite.getMaxU(),
-            sprite.getMinV()
-         )
-         .setColor(color);
-      SPRITE_BUFFER.addVertex(matrix, left, top, 0.0F)
-         .setUv(
-            sprite.getMinU(),
-            sprite.getMinV()
-         )
-         .setColor(color);
-   }
-
    private boolean isCellHovered(
       int column, int displayRow, double mouseX, double mouseY
    ) {
@@ -721,9 +756,11 @@ public class MinesweeperGameComponent extends GridGameComponent {
       );
    }
 
-   static {
-      SPRITE_ATLAS = Identifier.fromNamespaceAndPath("cnclient", "textures/game/atlas.png");
-      SPRITE_BUFFER = MeshBuffer.create();
+   /** Cell colors shared by the style renderers. */
+   private static final class NewCellColors {
+      private static final Color COVERED = new Color(16, 18, 22, 150);
+      private static final Color OPEN = new Color(0, 0, 0, 40);
+      private static final Color OPEN_NORMAL = new Color(0, 0, 0, 55);
+      private static final Color BOMB_HIGHLIGHT = new Color(255, 255, 255, 130);
    }
-
 }
