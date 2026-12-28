@@ -908,10 +908,15 @@ public abstract class GameRendererMixin {
       return RenderUtils.isInverseViewBobbing() ? -originalMagnitude : originalMagnitude;
    }
 
+//#if MC_26_2
+   // 26.2: Minecraft.gameRenderer is still null while this constructor runs, and
+   // the shader passes read it. MinecraftMixin creates the registry instead.
+//#else
    @Inject(method = "<init>", at = @At("RETURN"))
    public void initializeShaderRegistry(CallbackInfo callback) {
       ClientContext.shaderRegistry = new ShaderRegistry();
    }
+//#endif
 
    @Inject(method = "bobHurt", at = @At("HEAD"), cancellable = true)
    private void suppressHurtCamera(

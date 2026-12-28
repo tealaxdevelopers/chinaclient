@@ -74,6 +74,10 @@ public class MinecraftMixin {
    }
 
 //#if MC_26_2
+   @Inject(method = "<init>", at = @At("RETURN"))
+   private void cnclient$initializeShaderRegistry(CallbackInfo ci) {
+      dev.tealaxdev.china.client.ClientContext.shaderRegistry = new dev.tealaxdev.china.client.managers.ShaderRegistry();
+   }
 //#else
    @Unique
    private Screen previousScreen;

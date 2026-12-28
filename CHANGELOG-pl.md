@@ -8,6 +8,7 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- 26.2: naprawiono błąd przy starcie podczas konfiguracji shaderów (`GameRenderer` był odczytywany, zanim gra go przypisała).
 - 26.x: Exclusive Fullscreen jest wyłączany przy starcie, więc przejście na pełny ekran nie wygasza już ekranu na kilka sekund.
 - AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose i UnfocusedFPS są znów zarejestrowane; `32afe403` je usunął.
 - 1.21.x: AutoEat GapOverride sam zjada jabłko z drugiej ręki przy progach Health/Hunger, tak jak na 26.x.

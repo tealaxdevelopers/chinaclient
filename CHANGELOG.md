@@ -8,6 +8,7 @@
 - Management has been taken over.
 
 ### Fixed
+- 26.2: fixed a startup crash in the shader setup (`GameRenderer` was read before the game had assigned it).
 - 26.x: Exclusive Fullscreen is turned off at startup, so going fullscreen no longer blanks the screen for several seconds.
 - AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose and UnfocusedFPS are registered again; `32afe403` had dropped them.
 - 1.21.x: AutoEat GapOverride now eats the offhand gapple by itself at the Health/Hunger thresholds, as on 26.x.

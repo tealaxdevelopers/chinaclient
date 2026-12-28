@@ -8,6 +8,7 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 26.2: shader kurulumundaki açılış çökmesi düzeltildi (`GameRenderer`, oyun atamadan önce okunuyordu).
 - 26.x: Exclusive Fullscreen açılışta kapatılıyor; tam ekrana geçince ekran artık saniyelerce kararmıyor.
 - AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose ve UnfocusedFPS yeniden kayıtlı; `32afe403` bunları düşürmüştü.
 - 1.21.x: AutoEat GapOverride artık Health/Hunger eşiğinde sol eldeki gapple'ı 26.x'teki gibi kendisi yiyor.
