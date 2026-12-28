@@ -181,6 +181,7 @@ public final class ModuleRegistry extends Registry<Module> implements ClientAcce
 //#endif
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.FontsModule())) throw new IllegalStateException("Registration rejected FontsModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.GamesModule())) throw new IllegalStateException("Registration rejected GamesModule");
+      if (!this.registerModule(new dev.tealaxdev.china.client.modules.client.MinesweeperModule())) throw new IllegalStateException("Registration rejected MinesweeperModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.render.FreeLookModule())) throw new IllegalStateException("Registration rejected FreeLookModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.FreecamModule())) throw new IllegalStateException("Registration rejected FreecamModule");
       if (!this.registerModule(new dev.tealaxdev.china.client.modules.player.GhostHandModule())) throw new IllegalStateException("Registration rejected GhostHandModule");

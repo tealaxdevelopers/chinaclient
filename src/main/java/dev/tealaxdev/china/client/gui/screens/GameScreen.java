@@ -3,6 +3,8 @@ package dev.tealaxdev.china.client.gui.screens;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.gui.panels.GamePanel;
 import dev.tealaxdev.china.client.modules.client.GamesModule;
+import dev.tealaxdev.china.client.modules.client.MinesweeperModule;
+import dev.tealaxdev.china.client.settings.options.GameType;
 import dev.tealaxdev.china.client.render.GuiScaleUtils;
 
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -23,9 +25,16 @@ public final class GameScreen extends ClientScreen {
    private int lastPanelWidth = -1;
 
    public GameScreen() {
+      this(GameType.TETRIS);
+   }
+
+   public GameScreen(GameType initialGame) {
       this.gamePanel.setInitiallyExpanded();
       this.gamePanel.updateLayout();
       this.getPanels().add(this.gamePanel);
+      if (initialGame != null && initialGame != GameType.TETRIS) {
+         this.gamePanel.switchGame(initialGame);
+      }
    }
 
    @Override
@@ -83,19 +92,28 @@ public final class GameScreen extends ClientScreen {
       if (ClientAccess.mc().screen == this) {
          ClientAccess.mc().setScreen(parent);
       }
-      GamesModule module = GamesModule.INSTANCE;
-      if (module != null && module.isToggled()) {
-         module.disable();
-      }
+      this.disableMenuModules();
    }
 
    @Override
    public void removed() {
       super.removed();
-      GamesModule module = GamesModule.INSTANCE;
-      if (module != null && module.isToggled()) {
+      GamesModule gamesModule = GamesModule.INSTANCE;
+      if ((gamesModule != null && gamesModule.isToggled())
+         || (MinesweeperModule.INSTANCE != null && MinesweeperModule.INSTANCE.isToggled())) {
          this.dismissed = true;
-         module.disable();
+         this.disableMenuModules();
+      }
+   }
+
+   private void disableMenuModules() {
+      GamesModule gamesModule = GamesModule.INSTANCE;
+      if (gamesModule != null && gamesModule.isToggled()) {
+         gamesModule.disable();
+      }
+      MinesweeperModule minesweeperModule = MinesweeperModule.INSTANCE;
+      if (minesweeperModule != null && minesweeperModule.isToggled()) {
+         minesweeperModule.disable();
       }
    }
 }
