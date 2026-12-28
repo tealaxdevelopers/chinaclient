@@ -35,9 +35,29 @@ public class RenderTypeColorMixin {
    public RenderSetup state;
 
 //#if MC_26_2
-   // 26.2's RenderType.prepare() writes the transform through
-   // DynamicUniforms.writeTransform(Matrix4f, Matrix4f) - the colour argument
-   // this hook modifies no longer exists on the render type path.
+   // 26.2's RenderType writes the transform with a fixed white colour
+   // modulator. When a client colour applies, write it through the overload
+   // that still takes one; otherwise vanilla runs untouched.
+   @com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation(
+      method = "writeDynamicTransforms",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/renderer/DynamicUniforms;writeTransform(Lorg/joml/Matrix4f;Lorg/joml/Matrix4f;)Lcom/mojang/blaze3d/buffers/GpuBufferSlice;"
+      )
+   )
+   private com.mojang.blaze3d.buffers.GpuBufferSlice cnclient$writeTintedTransform(
+      net.minecraft.client.renderer.DynamicUniforms uniforms,
+      org.joml.Matrix4f modelView,
+      org.joml.Matrix4f textureMatrix,
+      com.llamalad7.mixinextras.injector.wrapoperation.Operation<com.mojang.blaze3d.buffers.GpuBufferSlice> original
+   ) {
+      Vector4f white = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
+      Vector4f tinted = new Vector4f(this.applyRenderColorModifiers(white));
+      if (tinted.equals(white)) {
+         return original.call(uniforms, modelView, textureMatrix);
+      }
+      return uniforms.writeTransform(modelView, tinted, new org.joml.Vector3f(), textureMatrix);
+   }
 //#else
    @ModifyArg(
       method = "draw",
@@ -47,6 +67,7 @@ public class RenderTypeColorMixin {
       ),
       index = 1
    )
+//#endif
    private Vector4fc applyRenderColorModifiers(Vector4fc originalColor) {
       Vector4f mutableColor = new Vector4f(originalColor);
       if (ClientRenderPipelines.isGlint(this.state.pipeline)
@@ -81,7 +102,6 @@ public class RenderTypeColorMixin {
 
       return mutableColor;
    }
-//#endif
 
 }
 //#endif

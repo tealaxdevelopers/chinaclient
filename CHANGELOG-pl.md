@@ -8,6 +8,7 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- 26.2: ustawienia przezroczystości, zanikania i koloru połysku znów działają na modelach vanilla.
 - 26.2: znów działają shader skyboxa, mgła i kolor tła nieba, kolor i wysokość chmur, zastępowanie obrysu bloku, culling we freecamie i zdarzenie renderowania świata przed bytami.
 - 26.2: gra nie kończy się już błędem StackOverflowError, gdy nasłuch rotacji lub pozycji pobiera środek boksu.
 - 26.2: znów widać graczy i byty rysowane przez Chams przez ściany, modele logout spot i ikony przedmiotów w nametagach (modele vanilla odpadały na odwróconym teście głębi).
