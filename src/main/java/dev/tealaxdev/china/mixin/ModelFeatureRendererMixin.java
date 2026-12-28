@@ -28,11 +28,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
    "net.minecraft.client.renderer.feature.ModelFeatureRenderer"
 })
 public class ModelFeatureRendererMixin {
-   // The owner is explicit because the mixin has two targets: the production
-   // remapper must not resolve the name against ModelFeatureRenderer's inherited
-   // copy of getVertexBuilder and emit a second, conflicting selector.
+   // No owner in the selector: Mixin rejects an owner that is not the target being
+   // applied. Only Group declares this method; 26.2 is unobfuscated, so nothing
+   // is remapped.
    @ModifyReturnValue(
-      method = "Lnet/minecraft/client/renderer/feature/RenderTypeFeatureRenderer$Group;getVertexBuilder(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
+      method = "getVertexBuilder(Lnet/minecraft/client/renderer/rendertype/RenderType;)Lcom/mojang/blaze3d/vertex/VertexConsumer;",
       at = @At("RETURN"),
       require = 0
    )

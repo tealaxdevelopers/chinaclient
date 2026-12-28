@@ -8,6 +8,7 @@
 - Management has been taken over.
 
 ### Fixed
+- Minecraft 26.2 still crashed while initializing, on the chams vertex capture hook.
 - Minecraft 26.2 crashed at startup; 14 mixin hooks were updated to the 26.2 code.
 - 1.21.x: NoBob, the lightmap tint (1.21.8) and entity hiding (1.21.8) hooks did not match the game and now apply.
 - Crash with VulkanMod when menu background blur was on.

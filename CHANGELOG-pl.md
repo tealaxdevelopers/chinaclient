@@ -8,6 +8,7 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- Minecraft 26.2 nadal wyłączał się przy inicjalizacji przez hook przechwytujący wierzchołki chams.
 - Minecraft 26.2 wyłączał się przy starcie; 14 hooków mixin dostosowano do kodu 26.2.
 - 1.21.x: hooki NoBob, odcienia lightmapy (1.21.8) i ukrywania encji (1.21.8) nie pasowały do gry, teraz działają.
 - Awaria z VulkanMod przy włączonym rozmyciu tła menu.

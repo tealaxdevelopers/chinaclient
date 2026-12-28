@@ -133,6 +133,18 @@ public final class MixinInjectorCheck {
    }
 
    private static void checkInjector(ClassNode mixin, MethodNode handler, AnnotationNode injector, ClassNode target) {
+      // Mixin refuses a selector owned by another class while parsing it, so this
+      // crashes even with require = 0.
+      for (Object reference : list(value(injector, "method"))) {
+         String method = (String) reference;
+         int end = method.indexOf(';');
+         if (!Boolean.FALSE.equals(value(injector, "remap")) && method.startsWith("L") && end > 0
+               && end < method.indexOf('(') && !method.substring(1, end).equals(target.name)) {
+            errors.add(mixin.name.substring(mixin.name.lastIndexOf('/') + 1) + "." + handler.name
+               + ": selector names " + method.substring(1, end) + " but the target is " + target.name);
+            return;
+         }
+      }
       Integer require = (Integer) value(injector, "require");
       if (require != null && require == 0) {
          return;

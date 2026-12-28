@@ -8,6 +8,7 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- Minecraft 26.2 başlatılırken chams vertex yakalama kancası yüzünden hâlâ çöküyordu.
 - Minecraft 26.2 açılışta çöküyordu; 14 mixin kancası 26.2 koduna göre güncellendi.
 - 1.21.x: NoBob, lightmap tonu (1.21.8) ve entity gizleme (1.21.8) kancaları oyunla uyuşmuyordu, artık çalışıyor.
 - Menü arka plan bulanıklığı açıkken VulkanMod ile çökme.
