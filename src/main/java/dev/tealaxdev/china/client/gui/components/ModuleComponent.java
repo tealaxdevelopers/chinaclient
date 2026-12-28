@@ -4,7 +4,6 @@ import dev.tealaxdev.china.client.gui.FullLiquidStyle;
 import dev.tealaxdev.china.client.audio.FullLiquidSounds;
 
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
-import dev.tealaxdev.china.client.render.RenderUtils;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
 import dev.tealaxdev.china.client.gui.CloseState;
@@ -737,19 +736,15 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
       Color tint = this.module.isToggled()
          ? this.getUiModule().enabledColorSetting.getValue()
          : this.getUiModule().textColorSetting.getValue();
-      // Row fills and text are buffered until a later GuiDrawUtils.flush();
-      // the texture goes to the vanilla buffer source, so flush both sides
-      // in order or the gear stays invisible / gets covered by the row.
-      GuiDrawUtils.flush();
       poseStack.pushPose();
       poseStack.translate(centerX, centerY, 0.0F);
       poseStack.mulPose(Axis.ZP.rotationDegrees(rotation));
-      GuiDrawUtils.drawTexture(
+      // The vanilla buffer source path (drawTexture + endBatch) does not paint
+      // during the GUI pass, so draw through the mod's own textured mesh path.
+      GuiDrawUtils.drawTextureNow(
          poseStack, FUTURE_GEAR_TEXTURE,
-         -(pixels / 2), -(pixels / 2), 0.0F, 0.0F,
-         pixels, pixels, 128, 128, tint.getRGB()
+         -(pixels / 2), -(pixels / 2), pixels, pixels, tint.getRGB()
       );
-      RenderUtils.getEntityBuffers().endBatch();
       poseStack.popPose();
    }
 

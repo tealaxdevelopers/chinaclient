@@ -26,6 +26,7 @@ import org.joml.Matrix4f;
 public final class GuiDrawUtils implements ClientAccess {
    static final MeshBuffer quadBuffer = MeshBuffer.create();
    static final MeshBuffer lineBuffer = MeshBuffer.create();
+   static final MeshBuffer textureBuffer = MeshBuffer.create();
    // 1.21.11 GUI quads are submitted before the vanilla GuiRenderer pass. The
    // DEBUG_QUADS pipeline used previously keeps LEQUAL depth testing, so any
    // depth value left by the world hides the whole Click GUI/HUD. Vanilla GUI
@@ -93,6 +94,25 @@ public final class GuiDrawUtils implements ClientAccess {
       drawTexture(
          poseStack, texture, x, y, u, v, width, height, width, height, textureWidth, textureHeight, color
       );
+   }
+
+   /**
+    * Draws a full texture quad right away through the mod's own mesh buffer,
+    * the same path the font glyphs use. Pending color fills are flushed first
+    * so the texture stays on top of them.
+    */
+   public static void drawTextureNow(
+      PoseStack poseStack, Identifier texture, int x, int y, int width, int height, int color
+   ) {
+      flush(false);
+      textureBuffer.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+      Matrix4f matrix = poseStack.last().pose();
+      textureBuffer.addVertex(matrix, x, y, 0.0F).setUv(0.0F, 0.0F).setColor(color);
+      textureBuffer.addVertex(matrix, x, y + height, 0.0F).setUv(0.0F, 1.0F).setColor(color);
+      textureBuffer.addVertex(matrix, x + width, y + height, 0.0F).setUv(1.0F, 1.0F).setColor(color);
+      textureBuffer.addVertex(matrix, x + width, y, 0.0F).setUv(1.0F, 0.0F).setColor(color);
+      MeshDrawContext.setRenderType(ClientRenderTypes.image(texture, false));
+      MeshBuffer.draw(textureBuffer);
    }
 
    public static void drawItem(
@@ -748,6 +768,7 @@ import org.joml.Matrix4f;
 public final class GuiDrawUtils implements ClientAccess {
    static final MeshBuffer quadBuffer = MeshBuffer.create();
    static final MeshBuffer lineBuffer = MeshBuffer.create();
+   static final MeshBuffer textureBuffer = MeshBuffer.create();
 //#if MC_1_21_11
    // 1.21.11 GUI quads are submitted before the vanilla GuiRenderer pass. The
    // DEBUG_QUADS pipeline used previously keeps LEQUAL depth testing, so any
@@ -833,6 +854,25 @@ public final class GuiDrawUtils implements ClientAccess {
       drawTexture(
          poseStack, texture, x, y, u, v, width, height, width, height, textureWidth, textureHeight, color
       );
+   }
+
+   /**
+    * Draws a full texture quad right away through the mod's own mesh buffer,
+    * the same path the font glyphs use. Pending color fills are flushed first
+    * so the texture stays on top of them.
+    */
+   public static void drawTextureNow(
+      PoseStack poseStack, Identifier texture, int x, int y, int width, int height, int color
+   ) {
+      flush(false);
+      textureBuffer.begin(Mode.QUADS, DefaultVertexFormat.POSITION_TEX_COLOR);
+      Matrix4f matrix = poseStack.last().pose();
+      textureBuffer.addVertex(matrix, x, y, 0.0F).setUv(0.0F, 0.0F).setColor(color);
+      textureBuffer.addVertex(matrix, x, y + height, 0.0F).setUv(0.0F, 1.0F).setColor(color);
+      textureBuffer.addVertex(matrix, x + width, y + height, 0.0F).setUv(1.0F, 1.0F).setColor(color);
+      textureBuffer.addVertex(matrix, x + width, y, 0.0F).setUv(1.0F, 0.0F).setColor(color);
+      MeshDrawContext.setRenderType(ClientRenderTypes.image(texture, false));
+      MeshBuffer.draw(textureBuffer);
    }
 
    public static void drawItem(
