@@ -1088,6 +1088,9 @@ public final class RenderUtils implements ClientAccess {
    }
 
 //#if MC_26_2
+   /** Set while the level's main pass is running: its depth must not be cleared. */
+   public static boolean keepWorldDepth;
+
    /**
     * Runs a draw that uses vanilla pipelines on top of the world.
     *
@@ -1097,6 +1100,10 @@ public final class RenderUtils implements ClientAccess {
     * put 1.0 back for the client draws that follow.
     */
    public static void drawWithVanillaDepth(Runnable draw) {
+      if (keepWorldDepth) {
+         draw.run();
+         return;
+      }
       RenderTarget target = ClientAccess.mc().getMainRenderTarget();
       RenderSystem.getDevice().createCommandEncoder().clearDepthTexture(target.getDepthTexture(), 0.0);
       try {

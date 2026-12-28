@@ -546,5 +546,22 @@ public abstract class CameraMixin {
       return ClientContext.getModule(ViewModelModule.class);
    }
 //#endif
+
+//#if MC_26_2
+   // 26.2 decides terrain culling in Camera instead of LevelRenderer.update.
+   @com.llamalad7.mixinextras.injector.ModifyExpressionValue(
+      method = "extractRenderState",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/LocalPlayer;isSpectator()Z")
+   )
+   private boolean cnclient$cullingSpectatorOverride(boolean original) {
+      dev.tealaxdev.china.client.modules.player.FreecamModule freecam = dev.tealaxdev.china.client.ClientContext
+         .getModule(dev.tealaxdev.china.client.modules.player.FreecamModule.class);
+      dev.tealaxdev.china.client.modules.render.ViewClipModule viewClip = dev.tealaxdev.china.client.ClientContext
+         .getModule(dev.tealaxdev.china.client.modules.render.ViewClipModule.class);
+      return original
+         || freecam != null && freecam.isToggled()
+         || viewClip != null && viewClip.isToggled() && ((net.minecraft.client.Camera)(Object)this).isDetached();
+   }
+//#endif
 }
 //#endif

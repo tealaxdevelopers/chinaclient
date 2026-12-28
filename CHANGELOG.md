@@ -8,6 +8,7 @@
 - Management has been taken over.
 
 ### Fixed
+- 26.2: skybox shader, sky fog and background colour, cloud colour and height, block outline replacement, freecam culling and the pre-entity world render event work again.
 - 26.2: the game no longer crashes with a StackOverflowError when a rotation or position listener takes the centre of a box.
 - 26.2: players and entities drawn by Chams through walls, logout spot models and name tag item icons are visible again (vanilla models were rejected by the reversed depth test).
 - 26.2: the client HUD and HUD events run again.

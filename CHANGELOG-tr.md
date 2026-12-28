@@ -8,6 +8,7 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 26.2: skybox shader'ı, gökyüzü sisi ve arka plan rengi, bulut rengi ve yüksekliği, blok çerçevesi değiştirme, freecam culling ve entity öncesi dünya çizim olayı yeniden çalışıyor.
 - 26.2: bir rotation ya da konum dinleyicisi bir kutunun merkezini aldığında oyun artık StackOverflowError ile çökmüyor.
 - 26.2: Chams'ın duvar arkasından çizdiği oyuncu ve entity'ler, logout spot modelleri ve nametag item ikonları yeniden görünüyor (vanilla modeller ters derinlik testinden geçemiyordu).
 - 26.2: client HUD'u ve HUD olayları yeniden çalışıyor.

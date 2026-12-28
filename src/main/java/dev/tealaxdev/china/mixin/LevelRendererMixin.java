@@ -935,7 +935,14 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
    }
 
 //#if MC_26_2
-   // 26.2 changed the addMainPass signature this hook anchors on.
+   @Inject(
+      method = "render",
+      at = @At(
+         value = "INVOKE",
+         target = "Lnet/minecraft/client/renderer/LevelRenderer;addMainPass(Lcom/mojang/blaze3d/framegraph/FrameGraphBuilder;Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;Lcom/mojang/blaze3d/buffers/GpuBufferSlice;Lnet/minecraft/client/renderer/state/level/LevelRenderState;Lnet/minecraft/util/profiling/ProfilerFiller;Lnet/minecraft/client/renderer/chunk/ChunkSectionsToRender;)V",
+         shift = Shift.BEFORE
+      )
+   )
 //#else
    @Inject(
       method = "renderLevel",
@@ -1093,6 +1100,54 @@ public abstract class LevelRendererMixin implements LevelRendererFramebufferAcce
       return freecamActive || viewClipActive || originalSpectator;
 //#endif
    }
+
+//#if MC_26_2
+   @Inject(
+      method = "lambda$addMainPass$0",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/feature/FeatureRenderDispatcher$PreparedFrame;executeSolid()V")
+   )
+   private void cnclient$postBeforeBufferSource(CallbackInfo callback) {
+      RenderUtils.keepWorldDepth = true;
+      try {
+         ClientAccess.eventBus.post(
+            WorldRenderEvent.BeforeBufferSource.create(new PoseStack(), RenderUtils.getPartialTick())
+         );
+      } finally {
+         RenderUtils.keepWorldDepth = false;
+      }
+   }
+
+   @Inject(method = "submitBlockOutline", at = @At("HEAD"), cancellable = true)
+   private void cnclient$postBlockOutline(
+      PoseStack poses,
+      net.minecraft.client.renderer.SubmitNodeCollector collector,
+      LevelRenderState renderState,
+      CallbackInfo callback
+   ) {
+      if (!this.shouldRenderBlockOutline(null, null, poses, false, renderState)) {
+         callback.cancel();
+      }
+   }
+
+   @org.spongepowered.asm.mixin.injection.ModifyArg(
+      method = "lambda$render$0",
+      at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearColorAndDepthTextures(Lcom/mojang/blaze3d/textures/GpuTexture;Lorg/joml/Vector4fc;Lcom/mojang/blaze3d/textures/GpuTexture;D)V"),
+      index = 1
+   )
+   private org.joml.Vector4fc cnclient$skyboxClearColor(org.joml.Vector4fc original) {
+      int color = ARGB.colorFromFloat(original.w(), original.x(), original.y(), original.z());
+      int replaced = this.applySkyboxBackgroundColor(color);
+      return replaced == color ? original : ARGB.vector4fFromARGB32(replaced);
+   }
+
+   @ModifyArgs(
+      method = "lambda$addSkyPass$0",
+      at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;setShaderFog(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V")
+   )
+   private void cnclient$skyFogSlice(Args arguments) {
+      applySkyFogSlice(arguments);
+   }
+//#endif
 
 //#if MC_26_2
    @Inject(method = "render", at = @At("HEAD"))

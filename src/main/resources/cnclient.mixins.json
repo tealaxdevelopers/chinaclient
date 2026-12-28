@@ -198,6 +198,7 @@
                    "WeatherEffectRendererMixin",
                    "WindowMixin",
                    "WorldBorderRendererMixin",
+                   "LevelExtractorMixin",
                    "LevelRendererMixin",
                    "AbstractSoundInstanceAccessor",
                    "CommandSuggestionsAccessor",
