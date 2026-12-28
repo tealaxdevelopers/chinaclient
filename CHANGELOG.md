@@ -8,6 +8,10 @@
 - Management has been taken over.
 
 ### Fixed
+- 26.x: Exclusive Fullscreen is turned off at startup, so going fullscreen no longer blanks the screen for several seconds.
+- AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose and UnfocusedFPS are registered again; `32afe403` had dropped them.
+- 1.21.x: AutoEat GapOverride now eats the offhand gapple by itself at the Health/Hunger thresholds, as on 26.x.
+- AutoEat GapOverride now moves a gapple from the inventory into the offhand itself and puts the previous item back afterwards.
 - Minecraft 26.2 still crashed while initializing, on the chams vertex capture hook.
 - Minecraft 26.2 crashed at startup; 14 mixin hooks were updated to the 26.2 code.
 - 1.21.x: NoBob, the lightmap tint (1.21.8) and entity hiding (1.21.8) hooks did not match the game and now apply.

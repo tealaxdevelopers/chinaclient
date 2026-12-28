@@ -8,6 +8,10 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- 26.x: Exclusive Fullscreen jest wyłączany przy starcie, więc przejście na pełny ekran nie wygasza już ekranu na kilka sekund.
+- AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose i UnfocusedFPS są znów zarejestrowane; `32afe403` je usunął.
+- 1.21.x: AutoEat GapOverride sam zjada jabłko z drugiej ręki przy progach Health/Hunger, tak jak na 26.x.
+- AutoEat GapOverride sam przenosi jabłko z ekwipunku do drugiej ręki, a potem odkłada poprzedni przedmiot.
 - Minecraft 26.2 nadal wyłączał się przy inicjalizacji przez hook przechwytujący wierzchołki chams.
 - Minecraft 26.2 wyłączał się przy starcie; 14 hooków mixin dostosowano do kodu 26.2.
 - 1.21.x: hooki NoBob, odcienia lightmapy (1.21.8) i ukrywania encji (1.21.8) nie pasowały do gry, teraz działają.

@@ -23,6 +23,17 @@ public abstract class OptionsMixin {
       return 150;
    }
 
+//#if MC_1_21_11
+//#else
+   // Exclusive fullscreen switches the monitor's video mode, blanking the screen
+   // for seconds. The window reads the option once when it is created, so it has
+   // to be turned off as soon as options.txt is loaded. 1.21.x has no option.
+   @Inject(method = "load", at = @At("TAIL"))
+   private void disableExclusiveFullscreen(CallbackInfo callback) {
+      ((Options) (Object) this).exclusiveFullscreen().set(false);
+   }
+
+//#endif
    @Inject(method = "setCameraType", at = @At("HEAD"), cancellable = true)
    public void skipConfiguredCameraType(CameraType cameraType, CallbackInfo callback) {
       if (cnclient$OptionsMixin$getViewClip().shouldSkipCameraType(cameraType)) {

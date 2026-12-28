@@ -8,6 +8,10 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 26.x: Exclusive Fullscreen açılışta kapatılıyor; tam ekrana geçince ekran artık saniyelerce kararmıyor.
+- AntiElytraTarget, AutoAccept, ClickTP, FastProjectile, NoPush, SecretClose ve UnfocusedFPS yeniden kayıtlı; `32afe403` bunları düşürmüştü.
+- 1.21.x: AutoEat GapOverride artık Health/Hunger eşiğinde sol eldeki gapple'ı 26.x'teki gibi kendisi yiyor.
+- AutoEat GapOverride artık envanterdeki gapple'ı sol ele kendisi alıyor, bitince eski eşyayı geri koyuyor.
 - Minecraft 26.2 başlatılırken chams vertex yakalama kancası yüzünden hâlâ çöküyordu.
 - Minecraft 26.2 açılışta çöküyordu; 14 mixin kancası 26.2 koduna göre güncellendi.
 - 1.21.x: NoBob, lightmap tonu (1.21.8) ve entity gizleme (1.21.8) kancaları oyunla uyuşmuyordu, artık çalışıyor.

@@ -161,6 +161,11 @@ public class OffhandModule extends Module implements LethalDamageTracker.LethalC
    private boolean hasInventoryTotem;
    private final LethalDamageTracker lethalDamageTracker;
 
+   /** Whether this module is currently insisting on a totem in the offhand. */
+   public boolean isHoldingTotemForLethal() {
+      return this.isToggled() && this.lethalDamageTracker.shouldHoldTotem();
+   }
+
    public boolean isGappleBindSafeInBlocks() {
       return isGappleBindSafeInBlocks(this);
    }

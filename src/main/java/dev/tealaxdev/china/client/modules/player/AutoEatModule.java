@@ -5,10 +5,7 @@ import java.util.Set;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.EventHandler;
-//#if MC_1_21_11
-//#else
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
-//#endif
 import dev.tealaxdev.china.client.events.LocalPlayerSendPositionEvent;
 import dev.tealaxdev.china.client.managers.SocialRegistry;
 import dev.tealaxdev.china.client.utils.entity.EntityUtils;
@@ -20,6 +17,7 @@ import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
+import dev.tealaxdev.china.client.modules.combat.OffhandModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
 import dev.tealaxdev.china.client.settings.NamedEntry;
@@ -79,6 +77,9 @@ public class AutoEatModule extends Module {
    // this exact slot, not whatever happens to be selected later.
    private int swappedHotbarSlot = -1;
    private boolean gapOverrideEating;
+   // Menu slot GapOverride pulled the offhand gapple from; it now holds what
+   // the offhand had before (usually a totem).
+   private int gapOffhandSourceSlot = -1;
    private boolean ominousDrinking;
    private boolean wasUsingChorus;
 
@@ -93,6 +94,7 @@ public class AutoEatModule extends Module {
       this.swappedContainerSlot = -1;
       this.swappedHotbarSlot = -1;
       this.gapOverrideEating = false;
+      this.gapOffhandSourceSlot = -1;
       this.ominousDrinking = false;
       this.wasUsingChorus = false;
       this.escapeTimer.clear();
@@ -102,6 +104,9 @@ public class AutoEatModule extends Module {
    private void restoreSwapState() {
       if (this.isWorldUnavailable()) {
          return;
+      }
+      if (ClientAccess.mc().screen == null) {
+         this.restoreOffhandAfterGap(ClientAccess.mc().player);
       }
       if (this.autoSwapSetting.getValue()
          && this.swapBackSetting.getValue()
@@ -162,15 +167,16 @@ public class AutoEatModule extends Module {
       gameMode.handleInventoryMouseClick(containerId, containerSlot, hotbarSlot, ClickType.SWAP, clickPlayer);
 //#else
       gameMode.handleContainerInput(containerId, containerSlot, hotbarSlot, ContainerInput.SWAP, clickPlayer);
+//#endif
    }
 
    @EventHandler
    private void onLocalPlayerPreTickGapOverride(LocalPlayerPreTickEvent event) {
-      if (this.isWorldUnavailable() || !this.gapOverrideSetting.getValue()
-         || ClientAccess.mc().screen != null) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().screen != null) {
          return;
       }
-      if (!this.updateGapOverrideState()) {
+      this.manageOffhandGap();
+      if (!this.gapOverrideSetting.getValue() || !this.updateGapOverrideState()) {
          return;
       }
       LocalPlayer player = ClientAccess.mc().player;
@@ -187,7 +193,57 @@ public class AutoEatModule extends Module {
          ClientAccess.mc().gameMode.useItem(player, InteractionHand.OFF_HAND);
          this.eating = true;
       }
-//#endif
+   }
+
+   private boolean needsGap(LocalPlayer player) {
+      return (this.hungerSetting.getValue() != -1 && player.getFoodData().getFoodLevel() <= this.hungerSetting.getValue())
+         || (this.healthSetting.getValue() > 0 && EntityUtils.getPlayerHealthWithAbsorption() <= this.healthSetting.getValue().floatValue());
+   }
+
+   /** Puts a gapple in the offhand while one is needed, and undoes it afterwards. */
+   private void manageOffhandGap() {
+      LocalPlayer player = ClientAccess.mc().player;
+      if (player == null || ClientAccess.mc().gameMode == null || player.isUsingItem()) {
+         return;
+      }
+      boolean wanted = this.gapOverrideSetting.getValue() && this.needsGap(player);
+      if (this.gapOffhandSourceSlot != -1) {
+         // Also restore when the stack ran out, so the next one is fetched cleanly.
+         if (!wanted || player.getOffhandItem().isEmpty()) {
+            this.restoreOffhandAfterGap(player);
+         } else if (!this.canGapOverrideEat(player.getOffhandItem())) {
+            this.gapOffhandSourceSlot = -1; // something else took the offhand over
+         }
+         return;
+      }
+      if (!wanted || this.canGapOverrideEat(player.getOffhandItem())
+         || player.containerMenu != player.inventoryMenu) {
+         return;
+      }
+      OffhandModule offhand = ClientContext.getModule(OffhandModule.class);
+      if (offhand != null && offhand.isHoldingTotemForLethal()) {
+         return;
+      }
+      int slot = InventoryUtils.findInventorySlot(Items.GOLDEN_APPLE);
+      if (slot == -1) {
+         slot = InventoryUtils.findInventorySlot(Items.ENCHANTED_GOLDEN_APPLE);
+      }
+      if (slot == -1) {
+         return;
+      }
+      this.gapOffhandSourceSlot = InventoryUtils.toMenuSlot(slot);
+      InventoryUtils.swapWithHotbarSlot(this.gapOffhandSourceSlot, 40);
+   }
+
+   private void restoreOffhandAfterGap(LocalPlayer player) {
+      if (this.gapOffhandSourceSlot == -1 || player.containerMenu != player.inventoryMenu) {
+         return;
+      }
+      ItemStack offhandStack = player.getOffhandItem();
+      if (offhandStack.isEmpty() || this.canGapOverrideEat(offhandStack)) {
+         InventoryUtils.swapWithHotbarSlot(this.gapOffhandSourceSlot, 40);
+      }
+      this.gapOffhandSourceSlot = -1;
    }
 
    @EventHandler
@@ -221,11 +277,7 @@ public class AutoEatModule extends Module {
       }
       this.wasUsingChorus = usingChorus;
       Boolean initialAutoSwapEnabled = this.autoSwapSetting.getValue();
-//#if MC_1_21_11
-      if (!initialAutoSwapEnabled && this.eating) {
-//#else
       if (!initialAutoSwapEnabled && this.eating && !this.gapOverrideEating) {
-//#endif
          LocalPlayer heldPlayer = ClientAccess.mc().player;
          if (!this.canEat(heldPlayer.getMainHandItem()) && !this.canEat(heldPlayer.getOffhandItem())) {
             MultiPlayerGameMode invalidStackGameMode = ClientAccess.mc().gameMode;
@@ -430,20 +482,13 @@ public class AutoEatModule extends Module {
       }
 
       LocalPlayer player = ClientAccess.mc().player;
-//#if MC_1_21_11
-//#else
       if (player == null) {
          return false;
       }
 
-//#endif
       boolean usingOffhandFood = player.isUsingItem()
          && player.getUsedItemHand() == InteractionHand.OFF_HAND
-//#if MC_1_21_11
-         && this.canEat(player.getUseItem());
-//#else
          && this.canGapOverrideEat(player.getUseItem());
-//#endif
 
       if (usingOffhandFood) {
          this.gapOverrideEating = true;
@@ -452,8 +497,6 @@ public class AutoEatModule extends Module {
          return true;
       }
 
-//#if MC_1_21_11
-//#else
       if (!this.canGapOverrideEat(player.getOffhandItem())) {
          if (this.gapOverrideEating) {
             this.finishGapOverride();
@@ -461,34 +504,17 @@ public class AutoEatModule extends Module {
          return false;
       }
 
-//#endif
       boolean useDown = KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyUse);
-//#if MC_1_21_11
-      if (!useDown) {
-//#else
-      boolean needsAutoEat = (this.hungerSetting.getValue() != -1 && player.getFoodData().getFoodLevel() <= this.hungerSetting.getValue())
-         || (this.healthSetting.getValue() > 0 && EntityUtils.getPlayerHealthWithAbsorption() <= this.healthSetting.getValue().floatValue());
-
-      if (!useDown && !needsAutoEat) {
-//#endif
+      if (!useDown && !this.needsGap(player)) {
          if (this.gapOverrideEating) {
             this.finishGapOverride();
          }
          return false;
       }
 
-//#if MC_1_21_11
-      // The use key is held: keep the regular AutoEat flow away from hotbar food
-      // so it cannot fight the manual offhand gap.
-//#else
-//#endif
       this.gapOverrideEating = true;
       this.continueUntilFull = false;
-//#if MC_1_21_11
-      this.eating = this.canEat(player.getOffhandItem());
-//#else
       this.eating = true;
-//#endif
       return true;
    }
 
@@ -496,19 +522,11 @@ public class AutoEatModule extends Module {
       LocalPlayer player = ClientAccess.mc().player;
       if (player.isUsingItem()) {
          return player.getUsedItemHand() == InteractionHand.OFF_HAND
-//#if MC_1_21_11
-            && this.canEat(player.getUseItem())
-//#else
             && this.canGapOverrideEat(player.getUseItem())
-//#endif
             ? 40
             : -1;
       }
-//#if MC_1_21_11
-      return this.canEat(player.getOffhandItem()) ? 40 : -1;
-//#else
       return this.canGapOverrideEat(player.getOffhandItem()) ? 40 : -1;
-//#endif
    }
 
    /**
@@ -694,9 +712,6 @@ public class AutoEatModule extends Module {
 
    private boolean shouldStopEating() {
       if (this.gapOverrideEating) {
-//#if MC_1_21_11
-         return false;
-//#else
          if (KeyUtils.isPhysicallyDown(ClientAccess.mc().options.keyUse)) {
             return false;
          }
@@ -716,7 +731,6 @@ public class AutoEatModule extends Module {
             }
          }
          return true;
-//#endif
       }
       if (this.continueUntilFull && this.isUntilFullEnabled()) {
          return false;
