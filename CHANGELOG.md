@@ -8,6 +8,7 @@
 - Management has been taken over.
 
 ### Fixed
+- 26.2: the ClickGUI was black; client draws are deferred to the GUI pass again and its quads use a matching depth test.
 - 26.2: ClickGUI panels that hang off the screen or are collapsed no longer drop their meshes and flood the log with scissor errors.
 - 26.x: opening the ClickGUI no longer crashes 26.2 (the outline target became `final`), and item components bind at startup again (`Missing tag minecraft:is_fire`).
 - 26.2: fixed a startup crash in the shader setup (`GameRenderer` was read before the game had assigned it).

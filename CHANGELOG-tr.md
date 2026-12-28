@@ -8,6 +8,7 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 26.2: ClickGUI simsiyahtı; client çizimleri yeniden GUI geçişine erteleniyor ve dörtgenleri uyumlu derinlik testi kullanıyor.
 - 26.2: ekrandan taşan veya kapalı ClickGUI panelleri artık çizimlerini kaybetmiyor ve logu scissor hatalarıyla doldurmuyor.
 - 26.x: ClickGUI açmak artık 26.2'yi çökertmiyor (outline target `final` olmuştu); item component'ler açılışta yeniden bağlanıyor (`Missing tag minecraft:is_fire`).
 - 26.2: shader kurulumundaki açılış çökmesi düzeltildi (`GameRenderer`, oyun atamadan önce okunuyordu).

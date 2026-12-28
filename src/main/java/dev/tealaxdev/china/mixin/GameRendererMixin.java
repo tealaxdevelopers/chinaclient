@@ -1274,6 +1274,26 @@ public abstract class GameRendererMixin {
    }
 
 //#if MC_26_2
+   // 26.2: GameRenderer.extractGui is gone; screens are extracted by
+   // Gui.extractRenderState. Without this window every client draw ran during
+   // extraction and was wiped by the main target clear (black ClickGUI).
+   @WrapOperation(
+      method = "extract",
+      at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/Gui;extractRenderState(Lnet/minecraft/client/DeltaTracker;ZZ)V")
+   )
+   private void deferClientDrawsDuringGuiExtraction(
+      net.minecraft.client.gui.Gui gui, DeltaTracker deltaTracker, boolean first, boolean second, Operation<Void> original
+   ) {
+      GuiDeferredDraws.deferEnabled = true;
+      try {
+         original.call(gui, deltaTracker, first, second);
+      } finally {
+         GuiDeferredDraws.deferEnabled = false;
+      }
+   }
+//#endif
+
+//#if MC_26_2
 //#else
    @Inject(
 //#if MC_1_21_11

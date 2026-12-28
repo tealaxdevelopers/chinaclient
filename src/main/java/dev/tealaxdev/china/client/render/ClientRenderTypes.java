@@ -318,7 +318,12 @@ public final class ClientRenderTypes {
       )
    );
    private static final RenderType GUI = RenderType.create(
-      "gui", setup(RenderPipelines.DEBUG_QUADS)
+      "gui",
+//#if MC_26_2
+      setup(ClientRenderPipelines.GUI_QUADS)
+//#else
+      setup(RenderPipelines.DEBUG_QUADS)
+//#endif
    );
 //#if MC_1_21_11
 //#else

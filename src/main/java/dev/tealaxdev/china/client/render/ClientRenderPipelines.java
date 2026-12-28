@@ -177,6 +177,15 @@ public final class ClientRenderPipelines {
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
 //#endif
       .build();
+//#if MC_26_2
+   // Vanilla DEBUG_QUADS tests reversed depth on 26.2; the client GUI pass
+   // clears depth to 1.0, so its quads need the LEQUAL state.
+   public static final RenderPipeline GUI_QUADS = RenderPipeline.builder(RenderPipelines.DEBUG_FILLED_SNIPPET)
+      .withLocation("pipeline/cnclient_gui_quads")
+      .withCull(false)
+      .withDepthStencilState(LEQUAL_DEPTH_STENCIL)
+      .build();
+//#endif
    public static final RenderPipeline GUI_LINES = RenderPipeline.builder(
          GUI_LINES_SNIPPET
       )
