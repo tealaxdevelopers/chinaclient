@@ -198,7 +198,10 @@
                    "WeatherEffectRendererMixin",
                    "WindowMixin",
                    "WorldBorderRendererMixin",
+//#if MC_26_2
                    "LevelExtractorMixin",
+//#else
+//#endif
                    "LevelRendererMixin",
                    "AbstractSoundInstanceAccessor",
                    "CommandSuggestionsAccessor",

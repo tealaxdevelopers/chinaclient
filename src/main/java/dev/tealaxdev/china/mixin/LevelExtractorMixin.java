@@ -42,14 +42,6 @@ public class LevelExtractorMixin {
    }
 }
 //#else
+// Only 26.2 has a LevelExtractor; this mixin is not registered elsewhere.
 package dev.tealaxdev.china.mixin;
-
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Pseudo;
-
-// Only 26.2 has a LevelExtractor to hook.
-@Pseudo
-@Mixin(targets = "net.minecraft.client.renderer.extract.LevelExtractor", remap = false)
-public class LevelExtractorMixin {
-}
 //#endif
