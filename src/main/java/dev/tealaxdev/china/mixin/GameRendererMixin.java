@@ -1438,6 +1438,13 @@ public abstract class GameRendererMixin {
    // (which runs AFTER that call) put every queued HUD quad/glyph into a state that
    // was reset on the next frame, so the in-game HUD never reached the screen.
    // Draw BEFORE GuiRenderer.render instead, same stage as vanilla GUI submission.
+//#if MC_26_2
+   @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderBuffers;endFrame()V", shift = Shift.AFTER))
+   private void cnclient$endClientFeatureFrame(CallbackInfo callback) {
+      dev.tealaxdev.china.client.render.ClientFeatureRendering.endFrame();
+   }
+//#endif
+
    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;render(Lcom/mojang/blaze3d/buffers/GpuBufferSlice;)V", shift = Shift.BEFORE))
 //#else
 //#if MC_26_2

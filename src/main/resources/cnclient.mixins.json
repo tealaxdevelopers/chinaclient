@@ -199,6 +199,7 @@
                    "WindowMixin",
                    "WorldBorderRendererMixin",
 //#if MC_26_2
+                   "FeatureRenderDispatcherAccessor",
                    "LevelExtractorMixin",
 //#else
 //#endif

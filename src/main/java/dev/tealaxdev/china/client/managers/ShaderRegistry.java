@@ -303,17 +303,10 @@ public final class ShaderRegistry implements ClientAccess {
 
       FeatureRenderDispatcher dispatcher = getFeatureDispatcher();
       //#if MC_26_2
-      dev.tealaxdev.china.client.render.RenderUtils.drawWithVanillaDepth(
-         () -> dispatcher.renderAllFeatures(getSubmitNodes()));
+      dev.tealaxdev.china.client.render.ClientFeatureRendering.render(dispatcher, getSubmitNodes());
       //#else
       dispatcher.renderAllFeatures();
-      //#endif
-
-      ColorSubmitNodeStorage nodes = getSubmitNodes();
-      //#if MC_26_2
-      nodes.getSubmitsPerOrder().clear();
-      //#else
-      nodes.endFrame();
+      getSubmitNodes().endFrame();
       //#endif
    }
 

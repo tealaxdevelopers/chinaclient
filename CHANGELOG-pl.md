@@ -8,6 +8,7 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- 26.2: Chams (oraz przedmioty przy nickach i kontury shaderów) nie zgłasza już `Cannot append draw after upload` i nie zasypuje logu `PreparedFrame already in use` w każdej klatce.
 - 26.2: czerwony i niebieski nie są już zamienione w rysowaniu GUI, HUD i świata klienta.
 - 26.2: ustawienia przezroczystości, zanikania i koloru połysku znów działają na modelach vanilla.
 - 26.2: znów działają shader skyboxa, mgła i kolor tła nieba, kolor i wysokość chmur, zastępowanie obrysu bloku, culling we freecamie i zdarzenie renderowania świata przed bytami.

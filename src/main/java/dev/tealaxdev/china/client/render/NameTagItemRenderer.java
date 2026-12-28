@@ -70,8 +70,7 @@ public final class NameTagItemRenderer {
 
    public static void flush() {
 //#if MC_26_2
-      RenderUtils.drawWithVanillaDepth(() -> featureDispatcher.renderAllFeatures(submitNodes));
-      submitNodes.getSubmitsPerOrder().clear();
+      ClientFeatureRendering.render(featureDispatcher, submitNodes);
 //#else
       featureDispatcher.renderAllFeatures();
       buffers.endBatch();
