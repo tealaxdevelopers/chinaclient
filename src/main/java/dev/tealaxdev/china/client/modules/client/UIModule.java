@@ -206,7 +206,7 @@ public final class UIModule extends Module {
       Predicate<Object> bindsVisibility = ignored -> this.elementsSetting.isExpanded();
       this.bindsSetting = this.add(new BooleanSetting("Binds", false, bindsVisibility));
       Predicate<Object> gearVisibility = ignored -> this.elementsSetting.isExpanded()
-         && !GuiStyle.isFullLiquid();
+         && !GuiStyle.isFullLiquid() && !GuiStyle.isFuturePlus();
       this.gearSetting = this.add(new BooleanSetting("Gear", true, gearVisibility));
       BooleanSetting soundsOption = new BooleanSetting("Sounds", true, ignored -> !GuiStyle.isFullLiquid());
       soundsOption.markAsGroup();

@@ -35,6 +35,8 @@ import dev.tealaxdev.china.client.settings.RegistrySetSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import net.minecraft.resources.Identifier;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Locale;
@@ -65,6 +67,11 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    private boolean fullLiquidEnabledInit;
    private float fullLiquidHeight;
    private boolean fullLiquidHeightInit;
+   private static final Identifier FUTURE_GEAR_TEXTURE = Identifier.fromNamespaceAndPath("cnclient", "textures/gui_gear.png");
+   private final ClampedInterpolatedFloat gearRotationAnimation = new ClampedInterpolatedFloat(
+      () -> 2.0F * UIModule.INSTANCE.animSpeedSetting.getValue(),
+      true
+   );
 
    @Override
    public void setYOffset(int yOffset) {
@@ -227,6 +234,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
       this.requestedOpen = false;
       this.searchHighlightCycle = 0;
       this.heightAnimation.setValue(this.getBaseHeight());
+      this.gearRotationAnimation.setValue(0.0F);
       for (GuiElement child : this.children) {
          child.resetViewState();
       }
@@ -588,10 +596,13 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
             );
       }
       if (!this.children.isEmpty()
-         && (GuiStyle.isFullLiquid() || this.getUiModule().gearSetting.getValue())) {
+         && (GuiStyle.isFullLiquid() || GuiStyle.isFuturePlus() || this.getUiModule().gearSetting.getValue())) {
+         if (GuiStyle.isFuturePlus()) {
+            this.renderFutureGear(poseStack, baseHeight);
+         }
          String expandIndicator = this.requestedOpen
-            ? (GuiStyle.isFullLiquid() ? "v" : "-")
-            : (GuiStyle.isFullLiquid() ? ">" : "+");
+            ? (GuiStyle.isFullLiquid() ? "v" : GuiStyle.isFuturePlus() ? "" : "-")
+            : (GuiStyle.isFullLiquid() ? ">" : GuiStyle.isFuturePlus() ? "" : "+");
          FontRenderer.INSTANCE
             .drawWithShadow(
                poseStack,
@@ -712,6 +723,30 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
       }
    }
 
+   /** Future+ gear row icon: always shown, rotates 90 degrees right when open. */
+   private void renderFutureGear(PoseStack poseStack, int baseHeight) {
+      float size = Math.min(8.0F, baseHeight - 3.0F);
+      if (size < 4.0F) {
+         return;
+      }
+      int pixels = Math.max(4, Math.round(size));
+      float centerX = this.panel.getX() + this.panel.getWidth() - 5.0F - pixels / 2.0F;
+      float centerY = this.panel.getY() + this.yOffset + baseHeight / 2.0F;
+      float rotation = this.gearRotationAnimation.getValue() * 90.0F;
+      Color tint = this.module.isToggled()
+         ? this.getUiModule().enabledColorSetting.getValue()
+         : this.getUiModule().textColorSetting.getValue();
+      poseStack.pushPose();
+      poseStack.translate(centerX, centerY, 0.0F);
+      poseStack.mulPose(Axis.ZP.rotationDegrees(rotation));
+      GuiDrawUtils.drawTexture(
+         poseStack, FUTURE_GEAR_TEXTURE,
+         -(pixels / 2), -(pixels / 2), 0.0F, 0.0F,
+         pixels, pixels, 128, 128, tint.getRGB()
+      );
+      poseStack.popPose();
+   }
+
    /** water.wtf DropdownGui module row: accent pill, hover veil, text 8px. */
    private void renderFullLiquidRow(PoseStack poseStack, float enabledProgress) {
       float rowX = this.panel.getX();
@@ -826,6 +861,8 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          this.animatedHeight = this.heightAnimation
             .updateAndGet();
       }
+      this.gearRotationAnimation.setTarget(this.requestedOpen);
+      this.gearRotationAnimation.updateAndGet();
       this.copyShortcutHovered = super.isMouseOver(
          mouseX, mouseY
       );
