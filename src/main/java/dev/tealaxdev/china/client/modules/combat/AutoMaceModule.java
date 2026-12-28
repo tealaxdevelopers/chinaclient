@@ -7,6 +7,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.events.AuraAttackEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
+import dev.tealaxdev.china.client.events.InputPressEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
@@ -32,6 +33,7 @@ import dev.tealaxdev.china.client.events.EventStage;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
+import dev.tealaxdev.china.client.modules.Keybind;
 import dev.tealaxdev.china.client.modules.movement.ElytraFlyModule;
 import dev.tealaxdev.china.client.modules.movement.FireworksModule;
 import dev.tealaxdev.china.client.utils.movement.ControlElytraFlyHandler;
@@ -40,6 +42,7 @@ import dev.tealaxdev.china.client.modules.movement.NoSlowModule;
 import dev.tealaxdev.china.client.settings.BooleanSetting;
 import dev.tealaxdev.china.client.settings.ColorSetting;
 import dev.tealaxdev.china.client.settings.EnumSetting;
+import dev.tealaxdev.china.client.settings.KeybindSetting;
 import dev.tealaxdev.china.client.settings.NumberSetting;
 import dev.tealaxdev.china.client.settings.Setting;
 import dev.tealaxdev.china.client.settings.options.EntitySortChoice;
@@ -93,6 +96,7 @@ public final class AutoMaceModule extends Module {
    public final Setting<Boolean> nakedsSetting;
    private final Setting<Boolean> autoBoostSetting;
    private final Setting<Boolean> fakeFireworkSetting;
+   private final Setting<Keybind> fakeFireworkBindSetting;
    private final Setting<Boolean> renderSetting;
    final Setting<Color> colorSetting;
    private final Setting<Boolean> targetsSetting;
@@ -663,6 +667,24 @@ public final class AutoMaceModule extends Module {
       }
    }
 
+   @EventHandler
+   public void onFakeFireworkBind(InputPressEvent event) {
+      if (this.isWorldUnavailable() || ClientAccess.mc().screen != null) {
+         return;
+      }
+      if (!this.fakeFireworkSetting.getValue()) {
+         return;
+      }
+      Keybind binding = this.fakeFireworkBindSetting.getValue();
+      if (binding == null || binding.isUnbound()) {
+         return;
+      }
+      if (binding.mouse() != event.isMouse() || binding.code() != event.getCode()) {
+         return;
+      }
+      this.spawnFakeFirework();
+   }
+
    @EventHandler(priority = 100)
    public void prepareMaceTick(LocalPlayerPreTickEvent event) {
       this.tickFakeFirework();
@@ -873,6 +895,7 @@ public final class AutoMaceModule extends Module {
       this.angleSetting = this.add(new NumberSetting<>("Angle", 75.0F, 45.0F, 90.0F).withUnit("°"));
       this.autoBoostSetting = this.add(new BooleanSetting("AutoBoost", true).markVisibilityDependency());
       this.fakeFireworkSetting = this.add(new BooleanSetting("FakeFirework", false).dependsOn(this.autoBoostSetting));
+      this.fakeFireworkBindSetting = this.add(new KeybindSetting("FakeFirework Bind", Keybind.UNBOUND).dependsOn(this.fakeFireworkSetting));
       this.renderSetting = this.add(new BooleanSetting("Render", false).markVisibilityDependency());
       this.colorSetting = this.add(new ColorSetting("Color", new Color(-4351489, true)).dependsOn(this.renderSetting));
       this.targetsSetting = this.add(new BooleanSetting("Targets", false).markAsGroup().markVisibilityDependency());

@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.ClientAccess;
@@ -130,7 +132,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
    }
 
    private void renderPreviewCheckerboard(PoseStack poses) {
-      int x = (int)this.getPickerX() + this.panel.getWidth() - 11;
+      int x = (int)this.getPickerX() + this.panel.getWidth() - (GuiStyle.isFullLiquid() ? 12 : 11);
       int y = (int)this.getPickerY() + 2;
       int light = 0xFFFFFFFF;
       int dark = 0xFFAAAAAA;
@@ -204,11 +206,11 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
       }
 
       this.renderWithTextScroll(poses, this.setting.getName(), () -> FontRenderer.INSTANCE.drawWithShadow(
-         poses, this.setting.getName(), this.panel.getX() + 4,
+         poses, this.setting.getName(), this.getContentX(),
          this.panel.getY() + this.getTextYOffset() - this.getHoverAnimationValue() + this.yOffset,
-         this.getUiModule().textColorSetting.getValue()
+         (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
       ));
-      float previewX = this.getPickerX() + this.panel.getWidth() - 11;
+      float previewX = this.getPickerX() + this.panel.getWidth() - (GuiStyle.isFullLiquid() ? 12 : 11);
       float previewY = this.getPickerY() + 2;
       if (!this.setting.opaqueColor) {
          this.renderPreviewCheckerboard(poses);
@@ -393,7 +395,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
       public void render(PoseStack poses, double mouseX, double mouseY) {
          super.render(poses, mouseX, mouseY);
          drawCenteredLabel(poses, "Sync", this.panel, this.yOffset, this.getTextYOffset(), this.getHoverAnimationValue(),
-            this.getUiModule().textColorSetting.getValue());
+            (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue()));
       }
    }
 
@@ -485,7 +487,7 @@ public class ColorSettingComponent extends SettingComponent<Color> implements Cl
       public void render(PoseStack poses, double mouseX, double mouseY) {
          super.render(poses, mouseX, mouseY);
          drawCenteredLabel(poses, "Rainbow", this.panel, this.yOffset, this.getTextYOffset(), this.getHoverAnimationValue(),
-            this.getUiModule().textColorSetting.getValue());
+            (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue()));
       }
    }
 

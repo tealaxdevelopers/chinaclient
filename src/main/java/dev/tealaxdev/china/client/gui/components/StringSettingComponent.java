@@ -1,5 +1,8 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.audio.FullLiquidSounds;
+
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.render.FontRenderer;
@@ -188,7 +191,8 @@ public class StringSettingComponent extends SettingComponent<String> {
          ClientScreen.cursor = CursorType.INPUT;
       }
 
-      GuiDrawUtils.fillRect(
+      if (!GuiStyle.isFullLiquid()) {
+         GuiDrawUtils.fillRect(
          poseStack,
          this.panel
                .getX()
@@ -209,6 +213,7 @@ public class StringSettingComponent extends SettingComponent<String> {
             - 0.5F,
          GuiStyle.accentFill()
       );
+      }
       if (this.editingText != null) {
          this.cursorIndex = Mth.clamp(
             this.cursorIndex,
@@ -249,19 +254,13 @@ public class StringSettingComponent extends SettingComponent<String> {
                .drawWithShadow(
                   poseStack,
                   this.editingText,
-                  this.panel
-                        .getX()
-                     + (
-                        4
-                     ),
+                  this.getContentX(),
                   this.panel
                         .getY()
                      + this.getTextYOffset()
                      - this.getHoverAnimationValue()
                      + this.yOffset,
-                  this.getUiModule()
-                     .textColorSetting
-                     .getValue()
+                  (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
                );
          }
 
@@ -270,11 +269,7 @@ public class StringSettingComponent extends SettingComponent<String> {
                .drawWithShadow(
                   poseStack,
                   cursorMarker,
-                  this.panel
-                           .getX()
-                        + (
-                           4
-                        )
+                  this.getContentX()
                      + FontRenderer.INSTANCE
                         .getWidth(
                            this.editingText
@@ -285,9 +280,7 @@ public class StringSettingComponent extends SettingComponent<String> {
                      + this.getTextYOffset()
                      - this.getHoverAnimationValue()
                      + this.yOffset,
-                  this.getUiModule()
-                     .textColorSetting
-                     .getValue()
+                  (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
                );
          }
 
@@ -301,19 +294,13 @@ public class StringSettingComponent extends SettingComponent<String> {
                .drawWithShadow(
                   poseStack,
                   this.getDisplayText(),
-                  this.panel
-                        .getX()
-                     + (
-                        4
-                     ),
+                  this.getContentX(),
                   this.panel
                         .getY()
                      + this.getTextYOffset()
                      - this.getHoverAnimationValue()
                      + this.yOffset,
-                  this.getUiModule()
-                     .textColorSetting
-                     .getValue()
+                  (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
                )
          );
       }
@@ -336,6 +323,9 @@ public class StringSettingComponent extends SettingComponent<String> {
 
       super.mouseClicked(mouseX, mouseY, button);
       if (this.isMouseOver(mouseX, mouseY) && button == 0) {
+         if (GuiStyle.isFullLiquid()) {
+            FullLiquidSounds.play(FullLiquidSounds.Sound.CLICK);
+         }
          this.editing = !this.editing;
          if (this.editing) {
             if (this.getClickGui()

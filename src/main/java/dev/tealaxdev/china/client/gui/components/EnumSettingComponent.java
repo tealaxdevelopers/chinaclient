@@ -1,5 +1,10 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import java.awt.Color;
+
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.audio.FullLiquidSounds;
+
 import dev.tealaxdev.china.client.utils.ClampedInterpolatedFloat;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.utils.ExperimentalFeatures;
@@ -127,6 +132,10 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
       }
 
       super.render(poseStack, mouseX, mouseY);
+      if (GuiStyle.isFullLiquid()) {
+         this.renderFullLiquid(poseStack, mouseX, mouseY);
+         return;
+      }
       this.fillAnimation
          .setTarget(true);
       if (this.expanded) {
@@ -262,6 +271,37 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
       }
    }
 
+   /** water.wtf DropdownGui mode setting: label left, value pill right. */
+   private void renderFullLiquid(PoseStack poseStack, double mouseX, double mouseY) {
+      this.fillAnimation.setTarget(true);
+      float x = this.panel.getX();
+      float y = this.panel.getY() + this.componentYOffset;
+      float right = x + this.panel.getWidth() - 8.0F;
+      String settingName = this.setting.getName();
+      String valueName = EnumJsonConverter.getName(this.setting.getValue());
+      FontRenderer.INSTANCE.drawWithShadow(
+         poseStack, settingName, x + 8.0F,
+         y + this.getTextYOffset() - this.getHoverAnimationValue(), FullLiquidStyle.TEXT_SETTING
+      );
+      float pillWidth = FontRenderer.INSTANCE.getWidth(valueName) + 12.0F;
+      GuiDrawUtils.fillRoundedRect(
+         poseStack, right - pillWidth, y + 3.0F, right, y + FullLiquidStyle.ROW_HEIGHT - 3.0F, 6.0F,
+         FullLiquidStyle.CONTROL_BG.hashCode()
+      );
+      FontRenderer.INSTANCE.drawWithShadow(
+         poseStack, valueName, right - pillWidth + 6.0F,
+         y + this.getTextYOffset() - this.getHoverAnimationValue(), Color.WHITE
+      );
+      int rowYOffset = this.getBaseHeight();
+      for (EnumOptionRow<E> row : this.optionRows) {
+         row.setYOffset(rowYOffset);
+         rowYOffset += this.getBaseHeight();
+      }
+      if (this.expanded) {
+         this.optionRows.forEach(row -> row.render(poseStack, mouseX, mouseY));
+      }
+   }
+
    public boolean isExpanded() {
       return this.expanded;
    }
@@ -336,6 +376,9 @@ public class EnumSettingComponent<E extends Enum<E> & NamedEntry> extends Settin
             this.expanded = !this.expanded;
             this.getPanel()
                .updateLayout();
+         }
+         if (GuiStyle.isFullLiquid()) {
+            FullLiquidSounds.play(FullLiquidSounds.Sound.CLICK);
          }
       }
    }

@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.client.gui;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+
 import dev.tealaxdev.china.client.modules.client.UIModule;
 import dev.tealaxdev.china.client.modules.client.UIModule.StyleChoice;
 import java.awt.Color;
@@ -47,12 +49,19 @@ public final class GuiStyle {
       return style() == StyleChoice.FUTUREPLUS;
    }
 
+   public static boolean isFullLiquid() {
+      return style() == StyleChoice.FULLLIQUID;
+   }
+
    public static boolean isStyled() {
       return isExeter() || isFuturePlus();
    }
 
    /** Solid accent color for headers, indicators and outlines. */
    public static Color accentSolid() {
+      if (isFullLiquid()) {
+         return UIModule.INSTANCE.colorSetting.getValue();
+      }
       if (isExeter()) {
          return EXETER_ACCENT;
       }
@@ -64,6 +73,9 @@ public final class GuiStyle {
 
    /** Translucent accent for setting fills (sliders, toggles, selected rows). */
    public static Color accentFill() {
+      if (isFullLiquid()) {
+         return UIModule.INSTANCE.colorSetting.getValue();
+      }
       if (isExeter()) {
          return EXETER_FILL;
       }
@@ -74,6 +86,9 @@ public final class GuiStyle {
    }
 
    public static Color panelHeader() {
+      if (isFullLiquid()) {
+         return UIModule.INSTANCE.colorSetting.getValue();
+      }
       if (isExeter()) {
          return EXETER_ACCENT;
       }
@@ -84,6 +99,9 @@ public final class GuiStyle {
    }
 
    public static Color panelBackground() {
+      if (isFullLiquid()) {
+         return new Color(0, 0, 0, 0);
+      }
       if (isExeter()) {
          return EXETER_BACKGROUND;
       }
@@ -94,6 +112,9 @@ public final class GuiStyle {
    }
 
    public static Color backdropTint() {
+      if (isFullLiquid()) {
+         return new Color(0, 0, 0, 0);
+      }
       if (isExeter()) {
          return EXETER_BACKDROP;
       }
@@ -104,6 +125,9 @@ public final class GuiStyle {
    }
 
    public static Color backdropGradient() {
+      if (isFullLiquid()) {
+         return new Color(0, 0, 0, 0);
+      }
       if (isExeter() || isFuturePlus()) {
          return new Color(0, 0, 0, 0);
       }

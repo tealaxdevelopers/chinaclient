@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.CloseState;
@@ -26,10 +28,10 @@ public abstract class SettingComponent<T> extends AbstractComponent {
 
    @Override
    public int getHeight() {
-      return !this.setting
-            .isVisible()
-         ? 0
-         : this.getBaseHeight();
+      if (!this.setting.isVisible()) {
+         return 0;
+      }
+      return GuiStyle.isFullLiquid() ? this.getBaseHeight() + FullLiquidStyle.ROW_GAP : this.getBaseHeight();
    }
 
    public boolean isUnavailable() {
@@ -192,6 +194,19 @@ public abstract class SettingComponent<T> extends AbstractComponent {
             rowX + 2.0F,
             rowY + this.getHeight() - 0.5F,
             GuiStyle.FUTURE_ACCENT
+         );
+      }
+      if (GuiStyle.isFullLiquid() && !this.isUnavailable()) {
+         float liquidX = this.panel.getX();
+         float liquidY = this.panel.getY() + this.yOffset;
+         GuiDrawUtils.fillRoundedRect(
+            poseStack,
+            liquidX + 4.0F,
+            liquidY,
+            liquidX + this.panel.getWidth() - 4.0F,
+            liquidY + this.getBaseHeight(),
+            4.0F,
+            FullLiquidStyle.SETTING_BOX.hashCode()
          );
       }
       super.render(poseStack, mouseX, mouseY);

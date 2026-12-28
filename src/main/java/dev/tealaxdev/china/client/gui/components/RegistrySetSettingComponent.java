@@ -1,5 +1,8 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.audio.FullLiquidSounds;
+
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
@@ -27,6 +30,7 @@ public class RegistrySetSettingComponent<E> extends SettingComponent<java.util.S
    public void render(PoseStack poseStack, double mouseX, double mouseY) {
       if (!this.isUnavailable()) {
          super.render(poseStack, mouseX, mouseY);
+         if (!GuiStyle.isFullLiquid()) {
          GuiDrawUtils.fillRect(
             poseStack,
             this.panel
@@ -48,6 +52,7 @@ public class RegistrySetSettingComponent<E> extends SettingComponent<java.util.S
                - 0.5F,
             GuiStyle.accentFill()
          );
+      }
          String settingName = this.setting.getName();
          String selectionCount = "[%d]"
             .formatted((this.setting.getValue()).size());
@@ -62,9 +67,9 @@ public class RegistrySetSettingComponent<E> extends SettingComponent<java.util.S
                settingName,
                this.panel
                      .getX()
-                  + 4,
+                  + (GuiStyle.isFullLiquid() ? 8 : 4),
                textY,
-               this.getUiModule().textColorSetting.getValue()
+               (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
             );
          FontRenderer.INSTANCE
             .drawWithShadow(
@@ -76,9 +81,9 @@ public class RegistrySetSettingComponent<E> extends SettingComponent<java.util.S
                         .getWidth()
                   - FontRenderer.INSTANCE
                      .getWidth(selectionCount)
-                  - 2.5F,
+                  - (GuiStyle.isFullLiquid() ? 8.0F : 2.5F),
                textY,
-               this.getUiModule().textColorSetting.getValue()
+               (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
             );
       }
    }
@@ -88,6 +93,9 @@ public class RegistrySetSettingComponent<E> extends SettingComponent<java.util.S
       if (!this.isUnavailable()) {
          super.mouseClicked(mouseX, mouseY, button);
          if (this.isMouseOver(mouseX, mouseY) && (button == 0 || button == 1)) {
+            if (GuiStyle.isFullLiquid()) {
+               FullLiquidSounds.play(FullLiquidSounds.Sound.CLICK);
+            }
             new RegistrySetScreen<>(
                   ClientAccess.mc().screen,
                   this.registrySetting

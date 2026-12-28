@@ -1,5 +1,9 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import java.awt.Color;
+
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.CloseState;
@@ -30,8 +34,59 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
    private int sliderY;
    private boolean dragging;
    private boolean cursorVisible = false;
+   private float fullLiquidSlider;
+   private boolean fullLiquidSliderInit;
    private float sliderFillWidth;
    private String inputText = "";
+
+   @Override
+   public int getBaseHeight() {
+      return GuiStyle.isFullLiquid() ? FullLiquidStyle.SLIDER_ROW_HEIGHT : super.getBaseHeight();
+   }
+
+   /** water.wtf DropdownGui slider row: label left, value right, 3px track at the bottom. */
+   private void renderFullLiquid(PoseStack poseStack) {
+      String unitText = this.numberSetting.getUnit();
+      String valueText = ((NUMBER_FORMAT.format((this.setting.getValue()).doubleValue())) + "\u0001")
+         .replaceFirst("\u0001", Matcher.quoteReplacement(String.valueOf(unitText)));
+      if (this.setting.shouldDisplayBoundaryLabel()) {
+         valueText = this.setting.getBoundaryLabel();
+      }
+      String shownValue = this.editing ? this.inputText + this.getBlinkingCursor() : valueText;
+      float x = this.panel.getX();
+      float y = this.panel.getY() + this.yOffset;
+      float left = x + 8.0F;
+      float right = x + this.panel.getWidth() - 8.0F;
+      float textY = y + 8.0F - this.getHoverAnimationValue();
+      FontRenderer.INSTANCE.drawWithShadow(
+         poseStack, this.setting.getName(), left, textY, FullLiquidStyle.TEXT_SETTING
+      );
+      FontRenderer.INSTANCE.drawWithShadow(
+         poseStack, shownValue, right - FontRenderer.INSTANCE.getWidth(shownValue), textY, Color.WHITE
+      );
+      float trackWidth = right - left;
+      double minValue = this.numberSetting.getMinimumValue().doubleValue();
+      double maxValue = this.numberSetting.getMaximumValue().doubleValue();
+      float frac = maxValue > minValue
+         ? (float)((this.setting.getValue().doubleValue() - minValue) / (maxValue - minValue))
+         : 0.0F;
+      frac = Mth.clamp(frac, 0.0F, 1.0F);
+      if (!this.fullLiquidSliderInit) {
+         this.fullLiquidSlider = frac;
+         this.fullLiquidSliderInit = true;
+      } else {
+         this.fullLiquidSlider = FullLiquidStyle.approach(this.fullLiquidSlider, frac);
+      }
+      float shown = Mth.clamp(this.fullLiquidSlider, 0.0F, 1.0F);
+      float trackY = y + FullLiquidStyle.SLIDER_ROW_HEIGHT - 7.0F;
+      GuiDrawUtils.fillRoundedRect(
+         poseStack, left, trackY, right, trackY + 3.0F, 1.0F, FullLiquidStyle.TOGGLE_OFF.hashCode()
+      );
+      float fillRight = Math.min(right, left + Math.max(2.0F, trackWidth * shown));
+      GuiDrawUtils.fillRoundedRect(
+         poseStack, left, trackY, fillRight, trackY + 3.0F, 1.0F, GuiStyle.accentSolid().hashCode()
+      );
+   }
 
    private String getBlinkingCursor() {
       if (this.cursorBlinkTimer
@@ -173,6 +228,10 @@ public class NumericSettingComponent<N extends Number> extends SettingComponent<
       if (this.hovered
          && this.editing) {
          ClientScreen.cursor = CursorType.INPUT;
+      }
+      if (GuiStyle.isFullLiquid()) {
+         this.renderFullLiquid(poseStack);
+         return;
       }
 
       GuiDrawUtils.fillRect(

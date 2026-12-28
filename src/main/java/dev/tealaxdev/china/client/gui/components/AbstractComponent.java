@@ -1,10 +1,15 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+
+import dev.tealaxdev.china.client.gui.GuiStyle;
+
 import dev.tealaxdev.china.client.gui.GuiElement;
 import dev.tealaxdev.china.client.gui.components.ComponentFlag;
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.utils.FloatAnimation;
 import dev.tealaxdev.china.client.audio.SoundClip;
+import dev.tealaxdev.china.client.audio.FullLiquidSounds;
 import dev.tealaxdev.china.client.gui.components.ModuleComponent;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
@@ -21,6 +26,7 @@ public abstract class AbstractComponent implements ClientAccess, GuiElement {
    protected int yOffset;
    protected int flags;
    protected boolean hovered = false;
+   private float fullLiquidHover;
 
    @Override
    public int getYOffset() {
@@ -37,6 +43,10 @@ public abstract class AbstractComponent implements ClientAccess, GuiElement {
          || !(component.getModule() instanceof PermanentModule);
    }
 
+   protected float getContentX() {
+      return this.panel.getX() + (GuiStyle.isFullLiquid() ? 8.0F : 4.0F);
+   }
+
    protected int getHorizontalPadding() {
       return this.hasFlag(ComponentFlag.PADDING_SHIFT) ? 2 : 1;
    }
@@ -46,7 +56,7 @@ public abstract class AbstractComponent implements ClientAccess, GuiElement {
    }
 
    protected float getHoverAnimationValue() {
-      return this.hoverAnimation.getValue();
+      return GuiStyle.isFullLiquid() ? this.fullLiquidHover : this.hoverAnimation.getValue();
    }
 
    protected float clampYToPanel(float yCoordinate) {
@@ -78,23 +88,29 @@ public abstract class AbstractComponent implements ClientAccess, GuiElement {
 
    @Override
    public void render(PoseStack stack, double mouseX, double mouseY) {
-      if (this.isMouseOver(mouseX, mouseY)) {
+      boolean mouseOver = this.isMouseOver(mouseX, mouseY);
+      boolean fullLiquid = GuiStyle.isFullLiquid();
+      if (mouseOver) {
          if (!this.hovered
             && this.getUiModule().hoverSetting.getValue()
             && !this.hasFlag(ComponentFlag.SILENT)
             && !this.hasFlag(ComponentFlag.SILENT_HOVER)) {
-            SoundClip hoverSound = ClientContext.soundManager
-               .getSound(
-                  this.getUiModule()
-                     .hoverSoundSetting
-                     .getValue()
-               );
-            if (hoverSound != null) {
-               hoverSound.play(
-                  this.getUiModule()
-                     .hoverVolumeSetting
-                     .getValue()
-               );
+            if (fullLiquid) {
+               FullLiquidSounds.play(FullLiquidSounds.Sound.HOVER);
+            } else {
+               SoundClip hoverSound = ClientContext.soundManager
+                  .getSound(
+                     this.getUiModule()
+                        .hoverSoundSetting
+                        .getValue()
+                  );
+               if (hoverSound != null) {
+                  hoverSound.play(
+                     this.getUiModule()
+                        .hoverVolumeSetting
+                        .getValue()
+                  );
+               }
             }
          }
 
@@ -106,10 +122,14 @@ public abstract class AbstractComponent implements ClientAccess, GuiElement {
          this.hovered = false;
       }
 
-      this.hoverAnimation
-         .setTarget(
-            this.isMouseOver(mouseX, mouseY), 65L
-         );
+      if (fullLiquid) {
+         this.fullLiquidHover = FullLiquidStyle.approach(this.fullLiquidHover, mouseOver ? 1.0F : 0.0F);
+      } else {
+         this.hoverAnimation
+            .setTarget(
+               mouseOver, 65L
+            );
+      }
       GuiElement.super.render(stack, mouseX, mouseY);
    }
 
@@ -140,6 +160,9 @@ public abstract class AbstractComponent implements ClientAccess, GuiElement {
 
    @Override
    public void mouseClicked(double mouseX, double mouseY, int button) {
+      if (GuiStyle.isFullLiquid()) {
+         return;
+      }
       if (this.isMouseOver(mouseX, mouseY)
          && !this.hasFlag(ComponentFlag.SILENT)) {
          if (button == 0 && this.isLeftClickEligible()) {

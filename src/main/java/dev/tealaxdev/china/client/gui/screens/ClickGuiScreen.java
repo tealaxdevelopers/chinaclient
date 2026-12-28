@@ -1,9 +1,12 @@
 package dev.tealaxdev.china.client.gui.screens;
 
+import dev.tealaxdev.china.client.gui.GuiStyle;
+
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.panels.Panel;
-import dev.tealaxdev.china.client.gui.panels.GamePanel;
 import dev.tealaxdev.china.client.gui.panels.ModuleCategoryPanel;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.gui.components.SettingComponent;
@@ -15,7 +18,6 @@ import dev.tealaxdev.china.client.render.ColorUtils;
 import dev.tealaxdev.china.client.gui.GuiElement;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.gui.components.ModuleComponent;
-import dev.tealaxdev.china.client.managers.ConfigurationManager;
 import dev.tealaxdev.china.client.render.GuiScaleUtils;
 import dev.tealaxdev.china.client.modules.HudWidgetModule;
 import dev.tealaxdev.china.client.modules.Keybind;
@@ -26,10 +28,6 @@ import dev.tealaxdev.china.client.modules.client.UIModule;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -51,41 +49,8 @@ import org.lwjgl.glfw.GLFW;
 
 public class ClickGuiScreen extends ClientScreen implements ClientAccess {
 
-   private static final int[] GAME_PANEL_UNLOCK_SEQUENCE = {
-      GLFW.GLFW_KEY_UP, GLFW.GLFW_KEY_UP,
-      GLFW.GLFW_KEY_DOWN, GLFW.GLFW_KEY_DOWN,
-      GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT,
-      GLFW.GLFW_KEY_LEFT, GLFW.GLFW_KEY_RIGHT,
-      GLFW.GLFW_KEY_B, GLFW.GLFW_KEY_A
-   };
-   // KMP failure table: after a mismatch the already matched prefix can still
-   // be the start of the sequence (extra UP presses used to reset the whole
-   // match and make the code impossible to enter until starting over).
-   private static final int[] GAME_PANEL_UNLOCK_FALLBACK = buildUnlockFallback(GAME_PANEL_UNLOCK_SEQUENCE);
-
-   private static int[] buildUnlockFallback(int[] sequence) {
-      int[] fallback = new int[sequence.length];
-      int matched = 0;
-
-      for (int index = 1; index < sequence.length; index++) {
-         while (matched > 0 && sequence[index] != sequence[matched]) {
-            matched = fallback[matched - 1];
-         }
-
-         if (sequence[index] == sequence[matched]) {
-            matched++;
-         }
-
-         fallback[index] = matched;
-      }
-
-      return fallback;
-   }
-
    private static final HUDModule HUD = (HUDModule)ClientContext.getModule(HUDModule.class);
    private SettingComponent<?> editingSetting = null;
-   private int secretSequenceIndex = 0;
-   private boolean gamePanelUnlocked;
    private boolean searchCursorVisible;
    private final FloatAnimation searchFocusAnimation = new FloatAnimation();
    private final ElapsedTimer searchCursorTimer = new ElapsedTimer();
@@ -93,49 +58,6 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    private String searchCompletion;
    private boolean keybindListening;
    public List openModuleComponents = new ArrayList();
-
-   private void handleSecretSequence(int keyCode) {
-      if (this.gamePanelUnlocked) {
-         return;
-      }
-
-      while (this.secretSequenceIndex > 0
-         && GAME_PANEL_UNLOCK_SEQUENCE[this.secretSequenceIndex]
-            != keyCode) {
-         this.secretSequenceIndex = GAME_PANEL_UNLOCK_FALLBACK[this.secretSequenceIndex - 1];
-      }
-
-      if (GAME_PANEL_UNLOCK_SEQUENCE[this.secretSequenceIndex]
-         == keyCode) {
-         this.secretSequenceIndex++;
-      }
-
-      if (this.secretSequenceIndex
-         == GAME_PANEL_UNLOCK_SEQUENCE.length) {
-         // Reset before any IO: if marker creation throws, an index left at
-         // the sequence length would run out of bounds on the next key press.
-         this.secretSequenceIndex = 0;
-         try {
-            Path markerPath = ConfigurationManager.USER_HOME_MARKER_PATH;
-            markerPath.toFile().createNewFile();
-            java.nio.file.attribute.DosFileAttributeView dos = Files.getFileAttributeView(
-               markerPath, java.nio.file.attribute.DosFileAttributeView.class, LinkOption.NOFOLLOW_LINKS
-            );
-            if (dos != null) {
-               try {
-                  dos.setHidden(true);
-               } catch (UnsupportedOperationException unavailable) {
-
-               }
-            }
-         } catch (IOException ignoredIoException) {
-         }
-
-         this.gamePanelUnlocked = true;
-         this.addGamePanel();
-         this.resetPanelPositions();
-      }
-   }
 
    private static boolean isControlDown() {
       long window = ClientAccess.mc().getWindow().handle();
@@ -306,10 +228,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    public ClickGuiScreen() {
-      this.gamePanelUnlocked = ConfigurationManager.USER_HOME_MARKER_PATH
-         .toFile()
-         .exists();
-      int panelX = 10;
+      int panelX = GuiStyle.isFullLiquid() ? FullLiquidStyle.START_X : 10;
 
       for (ModuleCategory category : ModuleCategory.values()) {
          if (category != ModuleCategory.HUD) {
@@ -319,13 +238,10 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
             );
             this.panels.add(categoryPanel);
             panelX += categoryPanel.getWidth()
-               + 3;
+               + (GuiStyle.isFullLiquid() ? FullLiquidStyle.PANEL_GAP : 3);
          }
       }
 
-      if (this.gamePanelUnlocked) {
-         this.addGamePanel();
-      }
    }
 
    @Override
@@ -417,10 +333,14 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          .setTarget(
             this.searchBox.isFocused(), 300L
          );
+      this.pruneOpenModuleComponents();
+      if (GuiStyle.isFullLiquid()) {
+         this.drawFullLiquidSearch(poseStack);
+         return;
+      }
       this.drawSearchDimmer(poseStack);
       int fontHeight = FontRenderer.INSTANCE
          .getHeight();
-      this.pruneOpenModuleComponents();
       if (this.searchBox.isFocused()) {
          FontRenderer fontRenderer = FontRenderer.INSTANCE;
          String searchText = this.searchBox.getValue();
@@ -470,6 +390,115 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
                hintY - 1.0F,
                hintColor
             );
+      }
+   }
+
+   public static final float FULL_LIQUID_SEARCH_WIDTH = 200.0F;
+   public static final float FULL_LIQUID_SEARCH_HEIGHT = 18.0F;
+   // Gap between the search bar and the bottom edge, about one large letter tall.
+   public static final float FULL_LIQUID_SEARCH_BOTTOM_GAP = 9.0F;
+
+   /** Full Liquid search bar rectangle in panel coordinates, centered at the bottom. */
+   public float[] getFullLiquidSearchRect() {
+      if (!GuiStyle.isFullLiquid()) {
+         return null;
+      }
+
+      return new float[] {
+         (GuiScaleUtils.getScaledWidth() - FULL_LIQUID_SEARCH_WIDTH) / 2.0F,
+         GuiScaleUtils.getScaledHeight() - FULL_LIQUID_SEARCH_HEIGHT - FULL_LIQUID_SEARCH_BOTTOM_GAP,
+         FULL_LIQUID_SEARCH_WIDTH,
+         FULL_LIQUID_SEARCH_HEIGHT
+      };
+   }
+
+   private boolean handleFullLiquidSearchClick(double mouseX, double mouseY, int button) {
+      if (!GuiStyle.isFullLiquid() || button != 0 || this.searchBox == null) {
+         return false;
+      }
+
+      double scale = GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
+      double clickX = mouseX / scale;
+      double clickY = mouseY / scale;
+      float[] rect = this.getFullLiquidSearchRect();
+      if (clickX < rect[0] || clickX >= rect[0] + rect[2] || clickY < rect[1] || clickY >= rect[1] + rect[3]) {
+         return false;
+      }
+
+      if (!this.searchBox.getValue().isEmpty() && clickX >= rect[0] + rect[2] - 20.0F) {
+         this.searchBox.setValue("");
+         this.searchBox.setSuggestion("");
+         this.searchCompletion = "";
+         this.setInitialFocus(this.searchBox);
+         return true;
+      }
+
+      this.setInitialFocus(this.searchBox);
+      return true;
+   }
+
+   private static String fitFullLiquidText(String text, float maxWidth) {
+      FontRenderer fontRenderer = FontRenderer.INSTANCE;
+      if (fontRenderer.getWidth(text) <= maxWidth) {
+         return text;
+      }
+
+      String trimmed = text;
+      while (!trimmed.isEmpty() && fontRenderer.getWidth(trimmed + "...") > maxWidth) {
+         trimmed = trimmed.substring(0, trimmed.length() - 1);
+      }
+
+      return trimmed + "...";
+   }
+
+   private void drawFullLiquidSearch(PoseStack poseStack) {
+      float[] rect = this.getFullLiquidSearchRect();
+      float sx = rect[0];
+      float sy = rect[1];
+      float sw = rect[2];
+      float sh = rect[3];
+      boolean focused = this.searchBox.isFocused();
+      float opacity = this.getTransitionOpacity();
+      Color barColor = focused
+         ? new Color(0x1A, 0x1D, 0x24, Math.round(128.0F * opacity))
+         : new Color(0x10, 0x12, 0x16, Math.round(128.0F * opacity));
+      GuiDrawUtils.fillRoundedRect(
+         poseStack, sx, sy, sx + sw, sy + sh, sh / 2.0F, barColor.getRGB()
+      );
+      // Magnifier icon drawn with rounded rects, as in water DropdownGui.drawSearch.
+      float ix = sx + 10.0F;
+      float iy = sy + sh / 2.0F;
+      int iconColor = ColorUtils.toArgb(new Color(0x9A, 0x9E, 0xA8), opacity);
+      int holeColor = ColorUtils.toArgb(new Color(0x10, 0x12, 0x16), opacity);
+      GuiDrawUtils.fillRoundedRect(poseStack, Math.round(ix - 4.0F), Math.round(iy - 4.0F), Math.round(ix - 4.0F) + 7.0F, Math.round(iy - 4.0F) + 7.0F, 4.0F, iconColor);
+      GuiDrawUtils.fillRoundedRect(poseStack, Math.round(ix - 3.0F), Math.round(iy - 3.0F), Math.round(ix - 3.0F) + 5.0F, Math.round(iy - 3.0F) + 5.0F, 3.0F, holeColor);
+      GuiDrawUtils.fillRoundedRect(poseStack, Math.round(ix + 2.0F), Math.round(iy + 2.0F), Math.round(ix + 2.0F) + 2.0F, Math.round(iy + 2.0F) + 2.0F, 1.0F, iconColor);
+      String query = this.searchBox.getValue();
+      boolean empty = query.isEmpty();
+      boolean caret = focused && (System.currentTimeMillis() / 500L) % 2L == 0L;
+      String shown = empty
+         ? (focused ? (caret ? "|" : "") : "Search modules...")
+         : query + (caret ? "|" : "");
+      shown = fitFullLiquidText(shown, sw - 40.0F);
+      FontRenderer fontRenderer = FontRenderer.INSTANCE;
+      Color textColor = empty && !focused
+         ? ColorUtils.withAlpha(new Color(0x7A, 0x7E, 0x88), opacity)
+         : ColorUtils.withAlpha(Color.white, opacity);
+      fontRenderer.drawWithShadow(
+         poseStack,
+         shown,
+         sx + 20.0F,
+         iy - fontRenderer.getHeight() / 2.0F,
+         textColor
+      );
+      if (!empty) {
+         fontRenderer.drawWithShadow(
+            poseStack,
+            "x",
+            sx + sw - 12.0F,
+            iy - fontRenderer.getHeight() / 2.0F,
+            ColorUtils.withAlpha(new Color(0x9A, 0x9E, 0xA8), opacity)
+         );
       }
    }
 
@@ -539,6 +568,25 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    @Override
+   //#if MC_1_21_8
+   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+      if (this.handleFullLiquidSearchClick(mouseX, mouseY, button)) {
+         return true;
+      }
+
+      return super.mouseClicked(mouseX, mouseY, button);
+   }
+   //#else
+   public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+      if (this.handleFullLiquidSearchClick(event.x(), event.y(), event.button())) {
+         return true;
+      }
+
+      return super.mouseClicked(event, doubleClick);
+   }
+   //#endif
+
+   @Override
    protected boolean shouldForwardKeyToPanels() {
       return this.searchBox == null || !this.searchBox.isFocused();
    }
@@ -566,11 +614,6 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          this.closeWithTransition();
          return true;
       } else {
-         if (!searchFocused
-            && this.editingSetting == null
-            && !this.keybindListening) {
-            this.handleSecretSequence(keyCode);
-         }
          this.handleSearchKey(keyCode);
          if (!searchFocused
             && this.editingSetting == null
@@ -602,11 +645,6 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          this.closeWithTransition();
          return true;
       } else {
-         if (!searchFocused
-            && this.editingSetting == null
-            && !this.keybindListening) {
-            this.handleSecretSequence(event.key());
-         }
          this.handleSearchKey(event.key());
          if (!searchFocused
             && this.editingSetting == null
@@ -617,12 +655,6 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
       }
    }
    //#endif
-
-   public void addGamePanel() {
-      GamePanel gamePanel = new GamePanel();
-      this.panels.add(gamePanel);
-      this.resetPanelPositions();
-   }
 
    @Override
 //#if MC_1_21_11
@@ -651,10 +683,6 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          () -> ClientContext.configurationManager
             .save()
       );
-   }
-
-   public boolean isGamePanelUnlocked() {
-      return this.gamePanelUnlocked;
    }
 
 }

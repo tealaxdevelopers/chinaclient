@@ -1,5 +1,12 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.render.GuiDrawUtils;
+
+import dev.tealaxdev.china.client.gui.GuiStyle;
+
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.audio.FullLiquidSounds;
+
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.gui.components.AbstractComponent;
@@ -134,7 +141,20 @@ public class KeybindComponent extends AbstractComponent {
    }
 
    @Override
+   public int getHeight() {
+      return GuiStyle.isFullLiquid() ? this.getBaseHeight() + FullLiquidStyle.ROW_GAP : super.getHeight();
+   }
+
+   @Override
    public void render(PoseStack stack, double mouseX, double mouseY) {
+      if (GuiStyle.isFullLiquid()) {
+         float keyX = this.panel.getX();
+         float keyY = this.panel.getY() + this.yOffset;
+         GuiDrawUtils.fillRoundedRect(
+            stack, keyX + 4.0F, keyY, keyX + this.panel.getWidth() - 4.0F,
+            keyY + FullLiquidStyle.ROW_HEIGHT, 4.0F, FullLiquidStyle.SETTING_BOX.hashCode()
+         );
+      }
       super.render(stack, mouseX, mouseY);
       if (this.hovered) {
          ClientScreen.cursor = CursorType.INPUT;
@@ -174,11 +194,9 @@ public class KeybindComponent extends AbstractComponent {
          .drawWithShadow(
             stack,
             modeLabel + " " + keyLabel,
-            this.panel
-                  .getX()
-               + (4),
+            this.getContentX(),
             textY,
-            this.getUiModule().textColorSetting.getValue()
+            (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
          );
 
       if (this.hasSecondaryWidget()) {
@@ -191,7 +209,7 @@ public class KeybindComponent extends AbstractComponent {
                textY,
                this.listeningSecondary
                   ? this.getUiModule().enabledColorSetting.getValue()
-                  : this.getUiModule().textColorSetting.getValue()
+                  : (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
             );
       }
    }
@@ -207,6 +225,9 @@ public class KeybindComponent extends AbstractComponent {
          || !this.moduleRow
             .isOpen()) {
          return;
+      }
+      if (GuiStyle.isFullLiquid()) {
+         FullLiquidSounds.play(FullLiquidSounds.Sound.CLICK);
       }
 
       if (this.hasSecondaryWidget() && this.isMouseOverPlus(mouseX, mouseY)) {

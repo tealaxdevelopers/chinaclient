@@ -11,6 +11,9 @@ public interface GuiElement {
    }
 
    default int getBaseHeight() {
+      if (GuiStyle.isFullLiquid()) {
+         return FullLiquidStyle.ROW_HEIGHT;
+      }
       return UIModule.INSTANCE.styleSetting.getValue().getHeightPadding()
          + FontRenderer.INSTANCE.getHeight();
    }

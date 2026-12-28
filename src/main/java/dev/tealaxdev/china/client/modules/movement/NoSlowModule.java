@@ -18,8 +18,8 @@ import dev.tealaxdev.china.client.events.LocalPlayerPreTickEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeHandleInventoryMouseClickEvent;
 import dev.tealaxdev.china.client.events.MultiPlayerGameModeUseItemOnEvent;
 import dev.tealaxdev.china.client.gui.panels.Panel;
-import dev.tealaxdev.china.client.gui.panels.GamePanel;
 import dev.tealaxdev.china.client.gui.screens.ClickGuiScreen;
+import dev.tealaxdev.china.client.gui.screens.GameScreen;
 import dev.tealaxdev.china.client.gui.screens.HudEditorScreen;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
@@ -214,16 +214,10 @@ public class NoSlowModule extends Module {
    }
 
     public boolean isGuiMoveAllowed() {
+        if (ClientAccess.mc().screen instanceof GameScreen) {
+            return false;
+        }
         if (ClientAccess.mc().screen instanceof ClickGuiScreen) {
-            Iterator<Panel> iterator = ClientContext.getClickGui().getPanels().iterator();
-            while (iterator.hasNext()) {
-                Panel panel = iterator.next();
-                if (panel instanceof GamePanel) {
-                    if (panel.isFullyExpanded()) {
-                        return false;
-                    }
-                }
-            }
             if (ClientContext.getClickGui().searchBox.isFocused()) {
                 return false;
             }

@@ -1,6 +1,9 @@
 package dev.tealaxdev.china.client.render;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+
 import dev.tealaxdev.china.client.ClientContext;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 
 /**
  * Collects the ClickGUI panel rectangles for the liquid glass pass and runs
@@ -31,7 +34,8 @@ public final class LiquidGlassRenderer {
 
    /** Corner radius in panel coordinates for a panel of the given size. */
    public static float cornerRadius(float width, float height) {
-      return Math.min(CORNER_RADIUS, Math.min(width, height) * 0.5F);
+      float radius = GuiStyle.isFullLiquid() ? FullLiquidStyle.CORNER_RADIUS : CORNER_RADIUS;
+      return Math.min(radius, Math.min(width, height) * 0.5F);
    }
 
    /** Corner radius in physical pixels of the glass render target. */
@@ -108,7 +112,10 @@ public final class LiquidGlassRenderer {
          activeOpacity = capturedOpacity;
          activeFrosted = capturedFrosted;
          activeCornerRadiusPx = capturedCornerRadiusPx;
-         ClientContext.shaderRegistry.render("liquid_glass", () -> {
+         String passId = GuiStyle.isFullLiquid()
+            ? "full_liquid"
+            : "liquid_glass";
+         ClientContext.shaderRegistry.render(passId, () -> {
          });
       };
       //#if MC_1_21_11

@@ -1,5 +1,8 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.audio.FullLiquidSounds;
+
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
@@ -58,6 +61,10 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    private boolean copyShortcutHovered;
    private boolean requestedOpen;
    public float animatedHeight;
+   private float fullLiquidEnabled;
+   private boolean fullLiquidEnabledInit;
+   private float fullLiquidHeight;
+   private boolean fullLiquidHeightInit;
 
    @Override
    public void setYOffset(int yOffset) {
@@ -75,6 +82,18 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    @Override
    public int getHeight() {
       return (int)this.animatedHeight;
+   }
+
+   @Override
+   public int getBaseHeight() {
+      return GuiStyle.isFullLiquid() ? FullLiquidStyle.ROW_HEIGHT + FullLiquidStyle.ROW_GAP : super.getBaseHeight();
+   }
+
+   @Override
+   public float getTextYOffset() {
+      return GuiStyle.isFullLiquid()
+         ? (FullLiquidStyle.ROW_HEIGHT - FontRenderer.INSTANCE.getHeight() + 1) / 2.0F
+         : super.getTextYOffset();
    }
 
    public void setOpen(boolean open) {
@@ -415,6 +434,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          case dev.tealaxdev.china.client.settings.StringSetting value -> new StringSettingComponent(panel, this, value);
          case dev.tealaxdev.china.client.settings.EnumSetting<?> value -> new EnumSettingComponent<>(panel, this, value);
          case dev.tealaxdev.china.client.settings.IdentifierSetting value -> new SoundSettingComponent(panel, this, value);
+         case dev.tealaxdev.china.client.settings.KeybindSetting value -> new KeybindSettingComponent(panel, this, value);
          default -> null;
       };
    }
@@ -422,21 +442,34 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    @Override
    public void render(PoseStack poseStack, double mouseX, double mouseY) {
       super.render(poseStack, mouseX, mouseY);
-      this.enabledAnimation
-         .setTarget(this.module.isToggled());
-      if (this.module instanceof UIModule) {
-         this.enabledAnimation
-            .setValue(true);
-      }
-
       boolean gradientEnabled = this.getUiModule()
          .elementGradientSetting
          .getValue();
-      float enabledProgress = this.enabledAnimation
-         .updateAndGet();
+      float enabledProgress;
+      if (GuiStyle.isFullLiquid()) {
+         float target = this.module.isToggled() || this.module instanceof UIModule ? 1.0F : 0.0F;
+         if (!this.fullLiquidEnabledInit) {
+            this.fullLiquidEnabled = target;
+            this.fullLiquidEnabledInit = true;
+         } else {
+            this.fullLiquidEnabled = FullLiquidStyle.approach(this.fullLiquidEnabled, target);
+         }
+         enabledProgress = this.fullLiquidEnabled;
+      } else {
+         this.enabledAnimation
+            .setTarget(this.module.isToggled());
+         if (this.module instanceof UIModule) {
+            this.enabledAnimation
+               .setValue(true);
+         }
+         enabledProgress = this.enabledAnimation
+            .updateAndGet();
+      }
       float hoverOffset = this.getHoverAnimationValue();
       int baseHeight = this.getBaseHeight();
-      if (GuiStyle.isExeter()) {
+      if (GuiStyle.isFullLiquid()) {
+         this.renderFullLiquidRow(poseStack, enabledProgress);
+      } else if (GuiStyle.isExeter()) {
          this.renderExeterRow(poseStack, enabledProgress);
       } else if (GuiStyle.isFuturePlus()) {
          this.renderFutureRow(poseStack, enabledProgress);
@@ -528,25 +561,37 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          }
       }
 
-      FontRenderer.INSTANCE
-         .drawWithShadow(
+      if (GuiStyle.isFullLiquid()) {
+         FontRenderer.INSTANCE.drawWithShadow(
             poseStack,
             this.module.getName(),
-            this.getModuleNameX(),
-            this.panel
-                  .getY()
-               + this.getTextYOffset()
-               - hoverOffset
-               + this.yOffset,
-            this.module.isToggled()
-               ? this.getUiModule()
-                  .enabledColorSetting
-                  .getValue()
-               : this.getUiModule().textColorSetting.getValue()
+            this.panel.getX() + 9.0F + hoverOffset * 1.5F,
+            this.panel.getY() + this.getTextYOffset() + this.yOffset,
+            FullLiquidStyle.lerp(FullLiquidStyle.TEXT_OFF, FullLiquidStyle.TEXT_ON, Math.min(1.0F, enabledProgress))
          );
-      if (this.getUiModule().gearSetting.getValue()
-         && !this.children.isEmpty()) {
-         String expandIndicator = this.requestedOpen ? "-" : "+";
+      } else {
+         FontRenderer.INSTANCE
+            .drawWithShadow(
+               poseStack,
+               this.module.getName(),
+               this.getModuleNameX(),
+               this.panel
+                     .getY()
+                  + this.getTextYOffset()
+                  - hoverOffset
+                  + this.yOffset,
+               this.module.isToggled()
+                  ? this.getUiModule()
+                     .enabledColorSetting
+                     .getValue()
+                  : this.getUiModule().textColorSetting.getValue()
+            );
+      }
+      if (!this.children.isEmpty()
+         && (GuiStyle.isFullLiquid() || this.getUiModule().gearSetting.getValue())) {
+         String expandIndicator = this.requestedOpen
+            ? (GuiStyle.isFullLiquid() ? "v" : "-")
+            : (GuiStyle.isFullLiquid() ? ">" : "+");
          FontRenderer.INSTANCE
             .drawWithShadow(
                poseStack,
@@ -555,14 +600,16 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
                         .getX()
                      + this.panel
                         .getWidth()
-                     - (4)
+                     - (GuiStyle.isFullLiquid() ? 14 : 4)
                   - FontRenderer.INSTANCE
                      .getWidth(expandIndicator),
                this.panel
                      .getY()
                   + this.getTextYOffset()
                   + this.yOffset,
-               this.getUiModule().textColorSetting.getValue()
+               GuiStyle.isFullLiquid()
+                  ? FullLiquidStyle.TEXT_CHEVRON
+                  : this.getUiModule().textColorSetting.getValue()
             );
       }
 
@@ -582,7 +629,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          statusText.append("[").append(bindingName.toUpperCase(Locale.ROOT)).append("]");
       }
 
-      if (!statusText.getSiblings().isEmpty()) {
+      if (!GuiStyle.isFullLiquid() && !statusText.getSiblings().isEmpty()) {
          float statusScale = FontsModule.INSTANCE.isToggled()
             ? 0.65F
             : 0.5F;
@@ -608,6 +655,24 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
                statusScale,
                this.getUiModule().textColorSetting.getValue()
             );
+      }
+
+      if (GuiStyle.isFullLiquid()
+         && this.getUiModule().bindsSetting.getValue()
+         && this.module.getKeybind().code() != -1) {
+         String bindLabel = this.module.getKeybind().getDisplayName().toUpperCase(Locale.ROOT);
+         float bindWidth = FontRenderer.INSTANCE.getWidth(bindLabel) * 0.65F + 6.0F;
+         float bindX = this.panel.getX() + this.panel.getWidth() - 24.0F - bindWidth;
+         float bindY = this.panel.getY() + this.yOffset + 5.0F;
+         GuiDrawUtils.fillRoundedRect(
+            poseStack, bindX, bindY, bindX + bindWidth, bindY + 10.0F, 3.0F,
+            FullLiquidStyle.BIND_BG.hashCode()
+         );
+         FontRenderer.INSTANCE.drawWithShadow(
+            poseStack, bindLabel, bindX + 3.0F,
+            bindY + (10.0F - FontRenderer.INSTANCE.getHeight() * 0.65F) / 2.0F,
+            0.65F, FullLiquidStyle.BIND_TEXT
+         );
       }
 
       poseStack.pushPose();
@@ -647,6 +712,27 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
       }
    }
 
+   /** water.wtf DropdownGui module row: accent pill, hover veil, text 8px. */
+   private void renderFullLiquidRow(PoseStack poseStack, float enabledProgress) {
+      float rowX = this.panel.getX();
+      float rowY = this.panel.getY() + this.yOffset;
+      float rowWidth = this.panel.getWidth();
+      float on = Math.max(0.0F, Math.min(1.0F, enabledProgress));
+      if (on > 0.01F) {
+         GuiDrawUtils.fillRoundedRect(
+            poseStack, rowX + 3.0F, rowY, rowX + rowWidth - 3.0F, rowY + FullLiquidStyle.ROW_HEIGHT,
+            4.0F, FullLiquidStyle.argb(GuiStyle.accentSolid(), on)
+         );
+      }
+      float hover = this.getHoverAnimationValue();
+      if (hover > 0.01F) {
+         GuiDrawUtils.fillRoundedRect(
+            poseStack, rowX + 3.0F, rowY, rowX + rowWidth - 3.0F, rowY + FullLiquidStyle.ROW_HEIGHT,
+            4.0F, FullLiquidStyle.argb(FullLiquidStyle.ROW_HOVER, hover)
+         );
+      }
+   }
+
    @Override
    public boolean isOpen() {
       return this.requestedOpen;
@@ -667,10 +753,16 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          && this.isLeftClickEligible()) {
          this.module
             .toggle();
+         if (GuiStyle.isFullLiquid()) {
+            FullLiquidSounds.play(this.module.isToggled() ? FullLiquidSounds.Sound.TOGGLE_ON : FullLiquidSounds.Sound.TOGGLE_OFF);
+         }
       }
 
       if (this.isMouseOver(mouseX, mouseY) && button == 1) {
          this.toggleOpen();
+         if (GuiStyle.isFullLiquid()) {
+            FullLiquidSounds.play(FullLiquidSounds.Sound.CLICK);
+         }
       }
 
       // During the closing height animation the rows are still drawn, but
@@ -722,8 +814,18 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
             );
       }
 
-      this.animatedHeight = this.heightAnimation
-         .updateAndGet();
+      int targetHeight = this.calculateTargetHeight();
+      if (GuiStyle.isFullLiquid()) {
+         if (!this.fullLiquidHeightInit) {
+            this.fullLiquidHeight = this.getBaseHeight();
+            this.fullLiquidHeightInit = true;
+         }
+         this.fullLiquidHeight = FullLiquidStyle.approach(this.fullLiquidHeight, targetHeight);
+         this.animatedHeight = this.fullLiquidHeight;
+      } else {
+         this.animatedHeight = this.heightAnimation
+            .updateAndGet();
+      }
       this.copyShortcutHovered = super.isMouseOver(
          mouseX, mouseY
       );

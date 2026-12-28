@@ -1,5 +1,8 @@
 package dev.tealaxdev.china.client.gui.components;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.audio.FullLiquidSounds;
+
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.render.FontRenderer;
@@ -28,6 +31,7 @@ public class SoundSettingComponent extends SettingComponent<NamedIdentifier> {
             ClientScreen.cursor = CursorType.POINTER;
          }
 
+         if (!GuiStyle.isFullLiquid()) {
          GuiDrawUtils.fillRect(
             poseStack,
             this.panel
@@ -49,6 +53,7 @@ public class SoundSettingComponent extends SettingComponent<NamedIdentifier> {
                - 0.5F,
             GuiStyle.accentFill()
          );
+      }
          String settingName = this.setting.getName();
          String soundName = (this.setting.getValue()).getName();
 
@@ -61,17 +66,13 @@ public class SoundSettingComponent extends SettingComponent<NamedIdentifier> {
                .drawWithShadow(
                   poseStack,
                   label,
-                  this.panel
-                        .getX()
-                     + (4),
+                  this.getContentX(),
                   this.panel
                         .getY()
                      + this.getTextYOffset()
                      - this.getHoverAnimationValue()
                      + this.yOffset,
-                  this.getUiModule()
-                     .textColorSetting
-                     .getValue()
+                  (GuiStyle.isFullLiquid() ? FullLiquidStyle.TEXT_SETTING : this.getUiModule().textColorSetting.getValue())
                )
          );
       }
@@ -82,6 +83,9 @@ public class SoundSettingComponent extends SettingComponent<NamedIdentifier> {
       if (!this.isUnavailable()
          && this.isMouseOver(mouseX, mouseY)
          && button == 0) {
+         if (GuiStyle.isFullLiquid()) {
+            FullLiquidSounds.play(FullLiquidSounds.Sound.CLICK);
+         }
          new SoundSelectionScreen(
                this.setting,
                this.getClickGui()

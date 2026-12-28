@@ -9,7 +9,7 @@ import dev.tealaxdev.china.client.events.MinecraftTickEvent;
 import dev.tealaxdev.china.client.events.EventHandler;
 import dev.tealaxdev.china.client.events.LocalPlayerTickEvent;
 import dev.tealaxdev.china.client.events.bus.EventBus;
-import dev.tealaxdev.china.client.gui.panels.Panel;
+import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.screens.ClickGuiScreen;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.managers.TaskScheduler;
@@ -33,7 +33,6 @@ import com.mojang.blaze3d.platform.Window;
 import java.awt.Color;
 import java.io.InputStream;
 import java.time.LocalDate;
-import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -50,7 +49,6 @@ public final class UIModule extends Module {
    public final Setting<Float> animSpeedSetting;
    public final Setting<Float> scaleSetting;
    public final Setting<Boolean> snowSetting;
-   public final Setting<Boolean> gamesSetting;
    public final Setting<Boolean> descriptionsSetting;
    final Setting<LanguageChoice> languageSetting;
    public final Setting<Boolean> settingsSetting;
@@ -167,6 +165,11 @@ public final class UIModule extends Module {
       }
    }
 
+   public boolean isLiquidGlassActive() {
+      return this.liquidGlassSetting.getValue()
+         || this.styleSetting.getValue() == StyleChoice.FULLLIQUID;
+   }
+
    public float getAnimationSpeed() {
       return this.animSpeedSetting.getValue();
    }
@@ -178,7 +181,6 @@ public final class UIModule extends Module {
       this.animSpeedSetting = this.add(new NumberSetting<>("AnimSpeed", 1.0F, 0.5F, 2.5F));
       this.scaleSetting = this.add(new NumberSetting<>("Scale", 1.0F, 0.1F, 2.0F));
       this.snowSetting = this.add(new BooleanSetting("Snow", true));
-      this.gamesSetting = this.add(new BooleanSetting("Games", true));
       BooleanSetting descriptionsOption = new BooleanSetting("Descriptions", true);
       descriptionsOption.markVisibilityDependency();
       this.descriptionsSetting = this.add(descriptionsOption);
@@ -190,21 +192,23 @@ public final class UIModule extends Module {
       elementsOption.markAsGroup();
       elementsOption.markVisibilityDependency();
       this.elementsSetting = this.add(elementsOption);
-      this.aeroSetting = this.add(new BooleanSetting("Aero", true)
-         .dependsOn(this.elementsSetting));
-      this.liquidGlassSetting = this.add(new BooleanSetting("LiquidGlass", true)
-         .dependsOn(this.elementsSetting));
-      this.frostedSetting = this.add(new BooleanSetting("Frosted", false)
-         .dependsOn(this.liquidGlassSetting));
-      this.elementGradientSetting = this.add(new BooleanSetting("Gradient", true)
-         .dependsOn(this.elementsSetting));
-      Predicate<Object> lineVisibility = ignored -> this.elementsSetting.isExpanded();
+      this.aeroSetting = this.add(new BooleanSetting("Aero", true,
+         ignored -> !GuiStyle.isFullLiquid() && this.elementsSetting.isExpanded()));
+      this.liquidGlassSetting = this.add(new BooleanSetting("LiquidGlass", true,
+         ignored -> !GuiStyle.isFullLiquid() && this.elementsSetting.isExpanded()));
+      this.frostedSetting = this.add(new BooleanSetting("Frosted", false,
+         ignored -> this.elementsSetting.isExpanded() && this.isLiquidGlassActive()));
+      this.elementGradientSetting = this.add(new BooleanSetting("Gradient", true,
+         ignored -> !GuiStyle.isFullLiquid() && this.elementsSetting.isExpanded()));
+      Predicate<Object> lineVisibility = ignored -> this.elementsSetting.isExpanded()
+         && !GuiStyle.isFullLiquid();
       this.lineSetting = this.add(new BooleanSetting("Line", true, lineVisibility));
       Predicate<Object> bindsVisibility = ignored -> this.elementsSetting.isExpanded();
       this.bindsSetting = this.add(new BooleanSetting("Binds", false, bindsVisibility));
-      Predicate<Object> gearVisibility = ignored -> this.elementsSetting.isExpanded();
+      Predicate<Object> gearVisibility = ignored -> this.elementsSetting.isExpanded()
+         && !GuiStyle.isFullLiquid();
       this.gearSetting = this.add(new BooleanSetting("Gear", true, gearVisibility));
-      BooleanSetting soundsOption = new BooleanSetting("Sounds", true);
+      BooleanSetting soundsOption = new BooleanSetting("Sounds", true, ignored -> !GuiStyle.isFullLiquid());
       soundsOption.markAsGroup();
       soundsOption.markVisibilityDependency();
       this.soundsSetting = this.add(soundsOption);
@@ -233,7 +237,7 @@ public final class UIModule extends Module {
          .dependsOn(this.soundsSetting, this.rightClickSetting));
       NumberSetting<Float> rightClickVolumeOption = new NumberSetting<>("Volume", 0.5F, 0.0F, 1.0F);
       this.rightClickVolumeSetting = this.add(rightClickVolumeOption.dependsOn(this.soundsSetting, this.rightClickSetting));
-      BooleanSetting textOption = new BooleanSetting("Text", false);
+      BooleanSetting textOption = new BooleanSetting("Text", false, ignored -> !GuiStyle.isFullLiquid());
       textOption.markAsGroup();
       textOption.markVisibilityDependency();
       this.textSetting = this.add(textOption);
@@ -242,21 +246,21 @@ public final class UIModule extends Module {
          .dependsOn(this.textSetting));
       this.enabledColorSetting = this.add(new ColorSetting("EnabledColor", new Color(-1, true))
          .dependsOn(this.textSetting));
-      BooleanSetting colorsOption = new BooleanSetting("Colors", false);
+      BooleanSetting colorsOption = new BooleanSetting("Colors", false, ignored -> !GuiStyle.isFullLiquid());
       colorsOption.markAsGroup();
       colorsOption.markVisibilityDependency();
       this.colorsSetting = this.add(colorsOption);
-      Predicate<Object> colorVisibility = ignored -> this.colorsSetting.isExpanded();
+      Predicate<Object> colorVisibility = ignored -> GuiStyle.isFullLiquid() || this.colorsSetting.isExpanded();
       this.colorSetting = this.add(new ColorSetting("Color", new Color(-2100849420, true), colorVisibility));
-      Predicate<Object> backgroundVisibility = ignored -> this.colorsSetting.isExpanded();
+      Predicate<Object> backgroundVisibility = ignored -> !GuiStyle.isFullLiquid() && this.colorsSetting.isExpanded();
       this.backgroundSetting = this.add(new ColorSetting("Background", new Color(516396276, true), backgroundVisibility));
-      Predicate<Object> buttonVisibility = ignored -> this.colorsSetting.isExpanded();
+      Predicate<Object> buttonVisibility = ignored -> !GuiStyle.isFullLiquid() && this.colorsSetting.isExpanded();
       this.buttonSetting = this.add(new ColorSetting("Button", new Color(1942459636, true), buttonVisibility));
-      Predicate<Object> enabledVisibility = ignored -> this.colorsSetting.isExpanded();
+      Predicate<Object> enabledVisibility = ignored -> !GuiStyle.isFullLiquid() && this.colorsSetting.isExpanded();
       this.enabledSetting = this.add(new ColorSetting("Enabled", new Color(1523029236, true), enabledVisibility));
-      Predicate<Object> tintVisibility = ignored -> this.colorsSetting.isExpanded();
+      Predicate<Object> tintVisibility = ignored -> !GuiStyle.isFullLiquid() && this.colorsSetting.isExpanded();
       this.tintSetting = this.add(new ColorSetting("Tint", new Color(1679822128, true), tintVisibility));
-      Predicate<Object> gradientColorVisibility = ignored -> this.colorsSetting.isExpanded();
+      Predicate<Object> gradientColorVisibility = ignored -> !GuiStyle.isFullLiquid() && this.colorsSetting.isExpanded();
       this.gradientColorSetting = this.add(new ColorSetting("Gradient", new Color(264738036, true), gradientColorVisibility));
       Class<UIModule> eventOwner = UIModule.class;
       EventBus eventBus = ClientAccess.eventBus;
@@ -270,27 +274,6 @@ public final class UIModule extends Module {
       };
       this.modifyKeybind(keybindTransform);
       INSTANCE = this;
-      Setting<Boolean> gamesCallbackSetting = this.gamesSetting;
-      Runnable gamesChangeCallback = () -> {
-         ClickGuiScreen screen = ClientContext.clickGui;
-         if (screen == null) {
-            return;
-         }
-
-         if (screen.isGamePanelUnlocked()) {
-            ArrayList<Panel> gamePanels = screen.getPanels();
-            Predicate<Panel> gamePanelPredicate = panel -> panel.getName().equals("Game");
-            gamePanels.removeIf(gamePanelPredicate);
-            Setting<Boolean> games = this.gamesSetting;
-            if (games.getValue()) {
-               screen.addGamePanel();
-            } else {
-               // Removing the panel leaves a gap where it used to sit.
-               screen.resetPanelPositions();
-            }
-         }
-      };
-      gamesCallbackSetting.setChangeCallback(gamesChangeCallback);
       Setting<Boolean> resetCallbackSetting = this.resetSetting;
       Runnable resetChangeCallback = () -> {
          Setting<Boolean> reset = this.resetSetting;
@@ -373,7 +356,8 @@ public final class UIModule extends Module {
       PLAIN("Plain"),
       SLIM("Slim"),
       EXETER("Exeter"),
-      FUTUREPLUS("Future+");
+      FUTUREPLUS("Future+"),
+      FULLLIQUID("Full Liquid");
 
       private final String displayName;
 
@@ -396,6 +380,9 @@ public final class UIModule extends Module {
       public String[] getAliases() {
          if (this == FUTUREPLUS) {
             return new String[]{"FuturePlus", "Future"};
+         }
+         if (this == FULLLIQUID) {
+            return new String[]{"FullLiquid"};
          }
          return new String[0];
       }

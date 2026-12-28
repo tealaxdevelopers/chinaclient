@@ -1,5 +1,8 @@
 package dev.tealaxdev.china.client.gui.panels;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.audio.FullLiquidSounds;
+
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.ClientContext;
@@ -52,16 +55,19 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    private int scrollOffset;
    private int scrollRecoveryCounter;
 
+   private static final Color FULL_LIQUID_BODY = new Color(16, 18, 22, 89);
    private static final float SCROLL_RECOVERY_FPS_BASE = 200.0F;
    private static final float SCROLL_RECOVERY_SPEED = 20.0F;
    private static final int SLOW_FRAME_RATE = 40;
    private static final int MAX_SCROLL_OVERSHOOT = 40;
 
    public void updateLayout() {
-      int animatedScrollOffset = (int)this.scrollAnimation
-         .getValue();
+      int animatedScrollOffset = GuiStyle.isFullLiquid()
+         ? 0
+         : (int)this.scrollAnimation.getValue();
+      boolean fullLiquidLayout = GuiStyle.isFullLiquid();
       int nextYOffset = this.getHeaderHeight()
-         + 1
+         + (fullLiquidLayout ? 2 : 1)
          + animatedScrollOffset;
 
       for (GuiElement child : this.children) {
@@ -78,9 +84,9 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
                .getValue()
             == 0.0F
          ? this.getHeaderHeight()
-            + 1
-         : nextYOffset - animatedScrollOffset;
-      if (this.heightLimitDisabled) {
+            + (fullLiquidLayout ? 4 : 1)
+         : nextYOffset - animatedScrollOffset + (fullLiquidLayout ? 2 : 0);
+      if (this.heightLimitDisabled || fullLiquidLayout) {
          this.height = this.contentHeight;
       } else {
          this.height = Math.min(
@@ -90,6 +96,10 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    }
 
    private void recoverScrollOffset() {
+      if (GuiStyle.isFullLiquid()) {
+         return;
+      }
+
       if (!this.heightLimitDisabled) {
          int minimumOffset = Math.min(
             -this.contentHeight
@@ -140,6 +150,10 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          guiScale = clientScreen.getGuiScale();
       }
 
+      if (GuiStyle.isFullLiquid()) {
+         int limit = (int)((GuiScaleUtils.getBaseScaledHeight() - 50) / guiScale) - (FullLiquidStyle.START_Y - 5);
+         return Math.max(40, limit);
+      }
       return (int)((GuiScaleUtils.getBaseScaledHeight() - 50) / guiScale);
    }
 
@@ -161,6 +175,9 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    }
 
    public int getWidth() {
+      if (GuiStyle.isFullLiquid()) {
+         return FullLiquidStyle.PANEL_WIDTH;
+      }
       return this.baseWidth
          + (UIModule.INSTANCE
                .styleSetting
@@ -218,7 +235,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          double maxY = Math.max(0.0,
             ClientAccess.mc().getWindow().getGuiScaledHeight()
                   / guiScale
-               - this.getHeight()
+               - (GuiStyle.isFullLiquid() ? this.getHeaderHeight() : this.getHeight())
          );
          this.setX((int)Math.clamp(mouseX - this.dragOffsetX, 0.0, maxX));
          this.setY((int)Math.clamp(mouseY - this.dragOffsetY, 0.0, maxY));
@@ -244,6 +261,9 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    }
 
    public int getHeaderHeight() {
+      if (GuiStyle.isFullLiquid()) {
+         return FullLiquidStyle.HEADER_HEIGHT;
+      }
       return this.getUiModule().styleSetting.getValue()
             == UIModule.StyleChoice.SLIM
          ? (int)(12L)
@@ -260,8 +280,8 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       this.baseWidth = 92;
       this.dragOffsetX = 0;
       this.expanded = true;
-      this.y = 5;
-      this.x = 5;
+      this.y = GuiStyle.isFullLiquid() ? FullLiquidStyle.START_Y : 5;
+      this.x = GuiStyle.isFullLiquid() ? FullLiquidStyle.START_X : 5;
       this.dragging = false;
       this.expansionAnimation.setValue(1.0F);
       this.headerAlphaAnimation
@@ -317,13 +337,16 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    }
 
    private void renderScrollFade(PoseStack poseStack, float fadeAmount, boolean top, float visibleBottom) {
+      if (GuiStyle.isFullLiquid()) {
+         return;
+      }
       float expansionValue = this.getExpansionValue();
       if (expansionValue
          < 1.0F) {
          fadeAmount *= expansionValue;
       }
 
-      Color uiColor = UIModule.INSTANCE.colorSetting.getValue();
+      Color uiColor = GuiStyle.accentSolid();
       int startColor = ColorUtils.toArgb(uiColor, 0);
       int endColor = ColorUtils.toArgb(
          uiColor,
@@ -364,10 +387,12 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       this.expansionAnimation.setTarget(this.expanded ? 1.0F : 0.0F);
       float expansionValue = this.expansionAnimation
          .updateAndGet();
-      this.scrollAnimation
-         .setTarget(
-            this.scrollOffset
-         );
+      if (!GuiStyle.isFullLiquid()) {
+         this.scrollAnimation
+            .setTarget(
+               this.scrollOffset
+            );
+      }
       this.scrollAnimation
          .updateAndGet();
       this.headerAlphaAnimation
@@ -380,7 +405,8 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       // With liquid glass the glass shader cuts rounded corners. Use the
       // same radius for the real panel (header, body, outline) so the solid
       // panel matches the glass shape instead of leaving square corners.
-      boolean glassCorners = UIModule.INSTANCE.liquidGlassSetting.getValue();
+      boolean fullLiquid = GuiStyle.isFullLiquid();
+      boolean glassCorners = UIModule.INSTANCE.liquidGlassSetting.getValue() || fullLiquid;
       float visualHeight = this.getHeaderHeight()
          + (this.height - this.getHeaderHeight()) * expansionValue;
       boolean hasBodyFill = expansionValue > 0.0F && !this.children.isEmpty();
@@ -394,7 +420,19 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          ? 0.0F
          : 0.5F;
       Color headerFill = this.applyHeaderAlpha(headerColor);
-      if (glassCorners) {
+      if (fullLiquid) {
+         // Full Liquid: the water.wtf glass card is the whole background.
+         // Draw only the light dark body wash over the glass shader.
+         GuiDrawUtils.fillRoundedRect(
+            poseStack,
+            this.x,
+            this.y,
+            this.x + this.getWidth(),
+            this.y + Math.max(this.getHeaderHeight(), visualHeight),
+            cornerRadius,
+            FullLiquidStyle.ROW_BODY.hashCode()
+         );
+      } else if (glassCorners) {
          GuiDrawUtils.fillRoundedRect(
             poseStack,
             this.x,
@@ -424,7 +462,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             poseStack,
             this.name,
             this.x
-               + (2),
+               + (fullLiquid ? 8 : 2),
             this.y
                + this.getHeaderHeight()
                   / 2.0F
@@ -442,7 +480,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
       if (expansionValue != 0.0F) {
          GuiDrawUtils.flush();
          if (glassCorners) {
-            if (hasBodyFill) {
+            if (hasBodyFill && !fullLiquid) {
                // Draw the full rounded card shape clipped to the body band, so
                // the body corners are the same curves as the glass.
                int bodyClipHeight = Math.max(
@@ -612,7 +650,7 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
             GuiDrawUtils.fillRect(poseStack, this.x - 1, styleBottom, this.x + this.getWidth() + 1, styleBottom + 1, styleEdge);
          }
       }
-      if (UIModule.INSTANCE.lineSetting.getValue() && !GuiStyle.isStyled()) {
+      if (UIModule.INSTANCE.lineSetting.getValue() && !GuiStyle.isStyled() && !fullLiquid) {
          float outlineHeight = (int)(this.height * expansionValue)
             + 0.5F;
          if (outlineHeight
@@ -741,6 +779,9 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
          this.setExpanded(
             !this.expanded
          );
+         if (GuiStyle.isFullLiquid()) {
+            FullLiquidSounds.play(FullLiquidSounds.Sound.CLICK);
+         }
       }
 
       if (this.expanded) {
@@ -777,6 +818,12 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    public boolean mouseScrolled(double mouseX, double mouseY, double scrollAmount) {
       if (!this.expanded
          || !this.isMouseOver(mouseX, mouseY)) {
+         return false;
+      }
+
+      // Full Liquid (water.wtf DropdownGui): the wheel moves the whole column
+      // in ClientScreen.mouseScrolled, not the rows inside the column.
+      if (GuiStyle.isFullLiquid()) {
          return false;
       }
 

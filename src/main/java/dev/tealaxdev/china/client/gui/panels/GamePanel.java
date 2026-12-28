@@ -46,6 +46,12 @@ public class GamePanel extends Panel {
       );
    }
 
+   /** Opens the panel at full size, used when it is the only panel on GameScreen. */
+   public void setInitiallyExpanded() {
+      this.setExpanded(true);
+      this.expansionAnimation.setValue(1.0F);
+   }
+
    public void switchGame(GameType gameType) {
       GridGameComponent game = switch (gameType) {
          case TETRIS -> new TetrisGameComponent(this, 0);

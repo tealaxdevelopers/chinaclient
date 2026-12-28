@@ -1,5 +1,7 @@
 package dev.tealaxdev.china.client.gui.screens;
 
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.ClientContext;
@@ -434,6 +436,16 @@ public class ClientScreen extends Screen implements ClientAccess {
       mouseX /= scale;
       mouseY /= scale;
       if (verticalAmount != 0.0) {
+         // Full Liquid (water.wtf DropdownGui): the wheel moves every category
+         // column as a whole (p[1] += v * 18), so the header and rows move
+         // together and the rows do not scroll inside the column.
+         if (GuiStyle.isFullLiquid() && this instanceof ClickGuiScreen) {
+            int columnDelta = (int)Math.round(verticalAmount * 18.0D);
+            for (Panel columnPanel : this.panels) {
+               columnPanel.setY(columnPanel.getY() + columnDelta);
+            }
+            return true;
+         }
          // Topmost panel first, and stop at the first one that consumes the
          // wheel: overlapping panels must not all scroll together.
          for (int panelIndex = this.panels.size() - 1; panelIndex >= 0; panelIndex--) {
@@ -666,7 +678,7 @@ public class ClientScreen extends Screen implements ClientAccess {
       hoverY /= scale;
       this.tooltipText = "";
       this.renderBackgroundOverlay(poseStack);
-      if (UI.aeroSetting.getValue()) {
+      if (UI.aeroSetting.getValue() && !GuiStyle.isFullLiquid()) {
 //#if MC_1_21_11
          this.renderAeroPanels(poseStack);
 //#else
@@ -674,9 +686,9 @@ public class ClientScreen extends Screen implements ClientAccess {
 //#endif
       }
 
-      float blurStrength = BLUR.getRadius()
+      float blurStrength = (GuiStyle.isFullLiquid() ? 2.0F : BLUR.getRadius())
          * this.getTransitionOpacity();
-      boolean liquidGlass = UI.liquidGlassSetting.getValue();
+      boolean liquidGlass = UI.liquidGlassSetting.getValue() || GuiStyle.isFullLiquid();
       if (!this.isClosing()
          && (BLUR.isToggled() || liquidGlass)) {
          GuiDrawUtils.flush();
@@ -719,6 +731,21 @@ public class ClientScreen extends Screen implements ClientAccess {
                   }
                }
 
+               if (GuiStyle.isFullLiquid() && this instanceof ClickGuiScreen clickGui) {
+                  float[] searchRect = clickGui.getFullLiquidSearchRect();
+                  if (searchRect != null) {
+                     GuiDrawUtils.fillRoundedRect(
+                        poseStack,
+                        searchRect[0],
+                        searchRect[1],
+                        searchRect[0] + searchRect[2],
+                        searchRect[1] + searchRect[3],
+                        searchRect[3] / 2.0F,
+                        -1
+                     );
+                  }
+               }
+
                GuiDrawUtils.flush();
             },
             blurStrength
@@ -727,7 +754,10 @@ public class ClientScreen extends Screen implements ClientAccess {
             LiquidGlassRenderer.reset();
             LiquidGlassRenderer.setOpacity(this.getTransitionOpacity());
             LiquidGlassRenderer.setFrosted(UI.frostedSetting.getValue());
-            LiquidGlassRenderer.setCornerRadiusPx(LiquidGlassRenderer.CORNER_RADIUS * glassPixelScale);
+            LiquidGlassRenderer.setCornerRadiusPx(
+               (GuiStyle.isFullLiquid() ? FullLiquidStyle.CORNER_RADIUS : LiquidGlassRenderer.CORNER_RADIUS)
+                  * glassPixelScale
+            );
             for (Panel glassPanel : this.getPanels()) {
                float expansion = glassPanel.getExpansionValue();
                float expandedContentHeight = (
@@ -747,6 +777,21 @@ public class ClientScreen extends Screen implements ClientAccess {
                   right / projectionWidth,
                   1.0F - top / projectionHeight
                );
+            }
+            if (GuiStyle.isFullLiquid() && this instanceof ClickGuiScreen clickGui) {
+               float[] searchRect = clickGui.getFullLiquidSearchRect();
+               if (searchRect != null) {
+                  float searchLeft = searchRect[0] * scale;
+                  float searchTop = searchRect[1] * scale;
+                  float searchRight = (searchRect[0] + searchRect[2]) * scale;
+                  float searchBottom = (searchRect[1] + searchRect[3]) * scale;
+                  LiquidGlassRenderer.addPanel(
+                     searchLeft / projectionWidth,
+                     1.0F - searchBottom / projectionHeight,
+                     searchRight / projectionWidth,
+                     1.0F - searchTop / projectionHeight
+                  );
+               }
             }
             if (LiquidGlassRenderer.hasPanels()) {
                LiquidGlassRenderer.render();
@@ -888,10 +933,16 @@ public class ClientScreen extends Screen implements ClientAccess {
       }
 
       ClientAccess.mc().setScreen(this);
+      if (GuiStyle.isFullLiquid() && this instanceof ClickGuiScreen) {
+         dev.tealaxdev.china.client.audio.FullLiquidSounds.play(dev.tealaxdev.china.client.audio.FullLiquidSounds.Sound.OPEN);
+      }
    }
 
    public void closeWithTransition() {
       if (!this.closing) {
+         if (GuiStyle.isFullLiquid() && this instanceof ClickGuiScreen) {
+            dev.tealaxdev.china.client.audio.FullLiquidSounds.play(dev.tealaxdev.china.client.audio.FullLiquidSounds.Sound.CLOSE);
+         }
          this.panelDragging = false;
          this.transitionStartedAt = System.currentTimeMillis();
          if (UIModule.INSTANCE.isToggled()) {
@@ -919,15 +970,19 @@ public class ClientScreen extends Screen implements ClientAccess {
                   : 100
             )
          );
-      int panelX = PANEL_START_X;
+      boolean fullLiquid = GuiStyle.isFullLiquid();
+      int startX = fullLiquid ? FullLiquidStyle.START_X : PANEL_START_X;
+      int startY = fullLiquid ? FullLiquidStyle.START_Y : PANEL_START_Y;
+      int gap = fullLiquid ? FullLiquidStyle.PANEL_GAP : PANEL_GAP;
+      int panelX = startX;
 
       for (Panel panel : this.panels) {
          panel.setX(
             panelX
          );
-         panel.setY(PANEL_START_Y);
+         panel.setY(startY);
          panelX += panel.getWidth()
-            + PANEL_GAP;
+            + gap;
       }
    }
 
@@ -1015,7 +1070,7 @@ public class ClientScreen extends Screen implements ClientAccess {
          // With liquid glass the panel is a rounded card. Clip the aero shine
          // to the same rounded shape, in horizontal bands, so its square
          // corners do not show outside the rounded panel.
-         boolean roundedAero = UI.liquidGlassSetting.getValue();
+         boolean roundedAero = UI.liquidGlassSetting.getValue() || GuiStyle.isFullLiquid();
          float visualHeight = panel.getHeaderHeight()
             + (panel.getHeight() - panel.getHeaderHeight()) * expansion;
          List<float[]> clipBands = roundedAero

@@ -71,7 +71,7 @@ public record Keybind(
          return this.serializedName;
       }
 
-      static Mode fromSerializedName(String value) {
+      public static Mode fromSerializedName(String value) {
          return switch (value.trim().toLowerCase(java.util.Locale.ROOT)) {
             case "hold" -> HOLD;
             case "hold_reverse" -> HOLD_REVERSE;
