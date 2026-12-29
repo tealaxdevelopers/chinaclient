@@ -125,3 +125,11 @@ Both artifacts are written to `release/`:
 - `cnclient-fabric-2.4.5-1.21.11.jar` (1.21.11)
 - `cnclient-fabric-2.4.5-1.21.8.jar` (1.21.8)
 - `cnclient-fabric-2.4.5-1.21.5.jar` (1.21.5)
+
+## Parity report
+
+Lists what works on some versions and is an empty stand-in on others (stub classes and methods, `null` constants, unregistered mixins). Some gaps are deliberate.
+
+```bash
+java tools/multiversion/MultiversionTool.java parity .
+```

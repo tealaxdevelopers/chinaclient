@@ -9,7 +9,10 @@ import dev.tealaxdev.china.client.render.ResizableHudWidgetRenderer;
 import dev.tealaxdev.china.client.modules.HudWidgetModule;
 
 import com.mojang.blaze3d.platform.Lighting;
+//#if MC_1_21_5
+//#else
 import com.mojang.blaze3d.platform.Lighting.Entry;
+//#endif
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.Color;
 import net.minecraft.client.Camera;
@@ -17,7 +20,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
-import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.world.entity.LivingEntity;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -61,11 +63,70 @@ public class PlayerModelModule extends HudWidgetModule {
       }
    }
 
+   // Same preview as the newer versions, drawn through the buffer-source entity
+   // renderer these versions have instead of the submit-node one.
    public static void renderEntityPreview(
       PoseStack poses, float x, float y, float scale, Vector3f modelTranslation, Quaternionf rotation, LivingEntity entity
    ) {
-      // Preview uses EntityRenderer.submit(..., SubmitNodeStorage, CameraRenderState),
-      // which does not exist in 1.21.8.
+      if (entity == null || scale <= 0.0F) {
+         return;
+      }
+      GameRenderer gameRenderer = ClientAccess.mc().gameRenderer;
+      if (gameRenderer == null || gameRenderer.getMainCamera() == null) {
+         return;
+      }
+      var postTarget = PostProcessShaderPass.POST_TARGET;
+      if (postTarget == null || postTarget.width <= 0 || postTarget.height <= 0) {
+         return;
+      }
+      RenderUtils.clearColor(
+         PostProcessShaderPass.POST_TARGET, Color.black
+      );
+      RenderUtils.clearDepth(
+         PostProcessShaderPass.POST_TARGET
+      );
+      EntityRenderDispatcher entityRenderer = Minecraft.getInstance().getEntityRenderDispatcher();
+      try {
+         RenderTargetUtils.overrideRenderTargets(
+            PostProcessShaderPass.POST_TARGET
+         );
+         poses.pushPose();
+         try {
+            poses.translate(x, y, 50.0D);
+            poses.scale(scale, scale, -scale);
+            poses.translate(modelTranslation.x, modelTranslation.y, modelTranslation.z);
+            poses.mulPose(rotation);
+//#if MC_1_21_5
+            Lighting.setupForEntityInInventory();
+//#else
+            gameRenderer.getLighting().setupFor(Entry.ENTITY_IN_UI);
+//#endif
+            entityRenderer.setRenderShadow(false);
+            entityRenderer.render(
+               entity, 0.0, 0.0, 0.0, RenderUtils.getPartialTick(), poses,
+               ClientAccess.mc().renderBuffers().bufferSource(), 15728880
+            );
+            RenderUtils.INSTANCE
+               .flushEntities();
+         } finally {
+            entityRenderer.setRenderShadow(true);
+            poses.popPose();
+         }
+      } finally {
+         RenderTargetUtils.restoreRenderTargets();
+         // Restore flat item lighting even when the preview threw.
+//#if MC_1_21_5
+         Lighting.setupForFlatItems();
+//#else
+         gameRenderer.getLighting().setupFor(Entry.ITEMS_FLAT);
+//#endif
+      }
+      RenderUtils.clearDepth(
+         PostProcessShaderPass.POST_TARGET
+      );
+      RenderUtils.blitToMain(
+         PostProcessShaderPass.POST_TARGET
+      );
    }
 
 }

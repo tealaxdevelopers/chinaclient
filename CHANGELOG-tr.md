@@ -8,6 +8,7 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 1.21.8 ve 1.21.5: PlayerModel HUD'u oyuncuyu yeniden çiziyor (boş bırakılmıştı).
 - 1.21.5: zırh HUD'u, envanter HUD'u, oyuncu modeli, chams ve diğer ayrı hedefe çizilen efektler çiziliyor (blit pipeline'ları yoktu).
 - 1.21.8: zırh HUD'u, envanter HUD'u, oyuncu modeli ve diğer ayrı hedefe çizilen efektler yeniden görünüyor (blit shader'ları derlenmiyordu).
 - 26.2: Chams (ve isim etiketi eşyaları ile shader dış çizgileri) artık `Cannot append draw after upload` hatası verip ardından her karede `PreparedFrame already in use` yağdırmıyor.

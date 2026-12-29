@@ -33,6 +33,7 @@ import java.util.zip.ZipFile;
  * java MultiversionTool.java verify-mixins &lt;java-root&gt; &lt;minecraft-jar&gt; [mixin-config.json]
  * java MultiversionTool.java check-json    &lt;file&gt;...
  * java MultiversionTool.java check-manifest &lt;fabric.mod.json&gt; &lt;minecraft&gt; &lt;java&gt;
+ * java MultiversionTool.java parity        &lt;repo-root&gt;
  * </pre>
  *
  * Guards are sets of versions, not two fixed branches:
@@ -206,13 +207,139 @@ public final class MultiversionTool {
             }
             checkManifest(Path.of(args[1]), args[2], args[3]);
          }
+         case "parity" -> parity(Path.of(args[1]));
          default -> usage();
       }
    }
 
    private static void usage() {
-      System.err.println("usage: java MultiversionTool.java <preprocess <src-root> <version> | validate <java-root> <resources-root> | verify-mixins <java-root> <minecraft-jar> [mixin-config] | check-json <file>... | check-manifest <fabric.mod.json> <minecraft> <java>>");
+      System.err.println("usage: java MultiversionTool.java <preprocess <src-root> <version> | validate <java-root> <resources-root> | verify-mixins <java-root> <minecraft-jar> [mixin-config] | check-json <file>... | check-manifest <fabric.mod.json> <minecraft> <java> | parity <repo-root>>");
       System.exit(2);
+   }
+
+   // --------------------------------------------------------------------- parity
+
+   private static final Pattern METHOD_HEADER = Pattern.compile(
+      "(?m)^[ \\t]*(?:(?:public|private|protected|static|final|synchronized|default)[ \\t]+)+"
+         + "[\\w<>\\[\\],.? ]+[ \\t]+(\\w+)[ \\t]*\\(");
+   private static final Pattern NULL_CONSTANT = Pattern.compile(
+      "static\\s+final\\s+[\\w<>.]+\\s+(\\w+)\\s*=\\s*null\\s*;");
+
+   /**
+    * Lists what works on some versions and is an empty stand-in on others: stub
+    * classes and methods, constants left {@code null}, and mixins with a body
+    * that no config registers. A report, not a failure: some gaps are deliberate.
+    */
+   private static void parity(Path repo) {
+      Path javaRoot = repo.resolve("src/main/java");
+      // finding -> versions that have the stand-in; symbol -> versions that have real code
+      Map<String, Set<String>> stubbed = new java.util.TreeMap<>();
+      Map<String, Set<String>> real = new HashMap<>();
+      try {
+         for (String version : ALL) {
+            Path copy = Files.createTempDirectory("parity-" + version + "-");
+            try {
+               List<Path> sources;
+               try (Stream<Path> files = Files.walk(javaRoot)) {
+                  sources = files.filter(file -> file.toString().endsWith(".java")).toList();
+               }
+               Set<String> mixins = registeredMixins(repo, version);
+               for (Path source : sources) {
+                  String name = javaRoot.relativize(source).toString().replace('\\', '/');
+                  Path target = copy.resolve(name);
+                  Files.createDirectories(target.getParent());
+                  Files.copy(source, target);
+                  processFile(target, version);
+                  String text = stripComments(Files.readString(target));
+                  collectParity(name, text, version, stubbed, real);
+                  if (name.contains("/mixin/") && text.contains("@Mixin") && !isStubClass(text)) {
+                     String simple = name.substring(name.lastIndexOf('/') + 1, name.length() - 5);
+                     String key = name + ": mixin registration";
+                     (mixins.contains(simple) ? real : stubbed)
+                        .computeIfAbsent(key, ignored -> new LinkedHashSet<>()).add(version);
+                  }
+               }
+            } finally {
+               try (Stream<Path> files = Files.walk(copy)) {
+                  files.sorted(java.util.Comparator.reverseOrder()).forEach(file -> file.toFile().delete());
+               }
+            }
+         }
+      } catch (IOException failure) {
+         System.err.println("parity failed: " + failure.getMessage());
+         System.exit(1);
+      }
+      int gaps = 0;
+      for (Map.Entry<String, Set<String>> gap : stubbed.entrySet()) {
+         Set<String> working = real.get(gap.getKey());
+         // Overloads and enum-constant bodies can be both on one version: real code wins.
+         Set<String> missing = new LinkedHashSet<>(gap.getValue());
+         if (working != null) {
+            missing.removeAll(working);
+         }
+         if (working != null && !missing.isEmpty()) {
+            System.out.println(gap.getKey() + " | missing on " + String.join(",", missing)
+               + " | present on " + String.join(",", working));
+            gaps++;
+         }
+      }
+      System.out.println("parity: " + gaps + " gaps");
+   }
+
+   private static Set<String> registeredMixins(Path repo, String version) throws IOException {
+      String resource = "src/main/resources/cnclient.mixins.json";
+      Path overlay = repo.resolve("tools/multiversion/config/" + version + "/resources/" + resource);
+      Path config = Files.isRegularFile(overlay) ? overlay : repo.resolve(resource);
+      Path copy = Files.createTempFile("parity-mixins-", ".json");
+      try {
+         Files.copy(config, copy, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+         processFile(copy, version);
+         Set<String> names = new HashSet<>();
+         Matcher matcher = Pattern.compile("\"([\\w.]+)\"").matcher(Files.readString(copy));
+         while (matcher.find()) {
+            names.add(matcher.group(1).substring(matcher.group(1).lastIndexOf('.') + 1));
+         }
+         return names;
+      } finally {
+         Files.deleteIfExists(copy);
+      }
+   }
+
+   private static boolean isStubClass(String text) {
+      int open = text.indexOf('{');
+      return open >= 0 && matchingBrace(text, open) > open
+         && text.substring(open + 1, matchingBrace(text, open)).isBlank();
+   }
+
+   private static void collectParity(
+      String name, String text, String version, Map<String, Set<String>> stubbed, Map<String, Set<String>> real
+   ) {
+      if (text.indexOf('{') < 0) {
+         return;
+      }
+      (isStubClass(text) ? stubbed : real)
+         .computeIfAbsent(name + ": class", ignored -> new LinkedHashSet<>()).add(version);
+      Matcher constant = NULL_CONSTANT.matcher(text);
+      while (constant.find()) {
+         stubbed.computeIfAbsent(name + ": " + constant.group(1), ignored -> new LinkedHashSet<>()).add(version);
+      }
+      Matcher assigned = Pattern.compile("static\\s+final\\s+[\\w<>.]+\\s+(\\w+)\\s*=\\s*(?!null\\s*;)").matcher(text);
+      while (assigned.find()) {
+         real.computeIfAbsent(name + ": " + assigned.group(1), ignored -> new LinkedHashSet<>()).add(version);
+      }
+      Matcher method = METHOD_HEADER.matcher(text);
+      while (method.find()) {
+         int close = matchingParen(text, method.end() - 1);
+         int open = close < 0 ? -1 : text.indexOf('{', close);
+         int end = open < 0 ? -1 : matchingBrace(text, open);
+         if (end < 0 || text.substring(close, open).contains(";")) {
+            continue;
+         }
+         String key = name + ": " + method.group(1) + "/" + countParameters(text.substring(method.end(), close));
+         String body = text.substring(open + 1, end).trim();
+         (body.matches("(return( (null|false|0))?;)?") ? stubbed : real)
+            .computeIfAbsent(key, ignored -> new LinkedHashSet<>()).add(version);
+      }
    }
 
    // ----------------------------------------------------------------- preprocess
