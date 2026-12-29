@@ -28,6 +28,7 @@ import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.panels.Panel;
 import dev.tealaxdev.china.client.modules.HudWidgetModule;
 import dev.tealaxdev.china.client.modules.Module;
+import dev.tealaxdev.china.client.modules.ModuleCategory;
 import dev.tealaxdev.china.client.modules.PermanentModule;
 import dev.tealaxdev.china.client.modules.client.FontsModule;
 import dev.tealaxdev.china.client.modules.client.UIModule;
@@ -122,6 +123,15 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
 
    public Module getModule() {
       return this.module;
+   }
+
+   private String getDisplayName() {
+      String name = this.module.getName();
+      if (this.module.getCategory() == ModuleCategory.HUD && name.startsWith("Info") && name.length() > 4
+         && Character.isUpperCase(name.charAt(4))) {
+         return name.substring(4);
+      }
+      return name;
    }
 
    @Override
@@ -248,7 +258,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
    private float getModuleNameX() {
       if (GuiStyle.isExeter()) {
          return this.panel.getX()
-            + (this.panel.getWidth() - FontRenderer.INSTANCE.getWidth(this.module.getName())) / 2.0F;
+            + (this.panel.getWidth() - FontRenderer.INSTANCE.getWidth(this.getDisplayName())) / 2.0F;
       }
       return this.panel.getX() + 3.0F;
    }
@@ -572,7 +582,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
       if (GuiStyle.isFullLiquid()) {
          FontRenderer.INSTANCE.drawWithShadow(
             poseStack,
-            this.module.getName(),
+            this.getDisplayName(),
             this.panel.getX() + 9.0F + hoverOffset * 1.5F,
             this.panel.getY() + this.getTextYOffset() + this.yOffset,
             FullLiquidStyle.lerp(FullLiquidStyle.TEXT_OFF, FullLiquidStyle.TEXT_ON, Math.min(1.0F, enabledProgress))
@@ -581,7 +591,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
          FontRenderer.INSTANCE
             .drawWithShadow(
                poseStack,
-               this.module.getName(),
+               this.getDisplayName(),
                this.getModuleNameX(),
                this.panel
                      .getY()
@@ -654,7 +664,7 @@ public class ModuleComponent extends AbstractComponent implements CloseState {
                this.getModuleNameX()
                   + FontRenderer.INSTANCE
                      .getWidth(
-                        this.module.getName()
+                        this.getDisplayName()
                      )
                   + 3.0F,
                this.panel

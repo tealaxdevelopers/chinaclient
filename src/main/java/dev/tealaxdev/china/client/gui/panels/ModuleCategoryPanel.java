@@ -12,15 +12,20 @@ import dev.tealaxdev.china.client.modules.ModuleCategory;
 
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.client.gui.components.EditBox;
 
 public class ModuleCategoryPanel extends Panel implements ClientAccess {
    public ModuleCategory category;
 
    private void populateModules() {
+      this.populateModules(module -> true);
+   }
+
+   private void populateModules(Predicate<Module> filter) {
       List<Module> modules = (List<Module>)ClientContext.moduleRegistry.getRegistry();
       modules.stream()
-         .filter(module -> module.getCategory() == this.category)
+         .filter(module -> module.getCategory() == this.category && filter.test(module))
          .sorted(Comparator.comparing(NamedFeature::getName))
          .forEach(module -> {
             ModuleComponent component = new ModuleComponent(module, this, 0);
@@ -32,6 +37,12 @@ public class ModuleCategoryPanel extends Panel implements ClientAccess {
       super(FontRenderer.capitalize(category.getName()));
       this.category = category;
       this.populateModules();
+   }
+
+   protected ModuleCategoryPanel(String name, ModuleCategory category, Predicate<Module> filter) {
+      super(name);
+      this.category = category;
+      this.populateModules(filter);
    }
 
    @Override

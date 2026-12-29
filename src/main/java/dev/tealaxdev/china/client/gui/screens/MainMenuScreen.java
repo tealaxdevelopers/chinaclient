@@ -64,8 +64,8 @@ public class MainMenuScreen extends ClientScreen {
    private static final int BUTTON_HEIGHT = 18;
    private static final int INSET = 10;
    private static final int GAP = 4;
-   public static final int SWITCH_WIDTH = 22;
-   public static final int SWITCH_HEIGHT = 18;
+   public static final int SWITCH_WIDTH = 14;
+   public static final int SWITCH_HEIGHT = 14;
    private static boolean vanillaMenu;
    private int switchY;
 
@@ -152,13 +152,13 @@ public class MainMenuScreen extends ClientScreen {
       this.addButton(2, 0, 2, Component.translatable("menu.online").getString(), () -> ClientAccess.mc().setScreen(new RealmsMainScreen(this)));
       this.addButton(2, 1, 2, Component.translatable("menu.options").getString(), this::openOptions);
       this.addButton(3, 0, 1, Component.translatable("menu.quit").getString(), () -> ClientAccess.mc().stop());
-      this.switchY = Math.max(4, sh - 34);
+      this.switchY = Math.max(2, sh - SWITCH_HEIGHT - 2);
       if (UIModule.INSTANCE != null && UIModule.INSTANCE.isLiquidGlassActive()) {
          this.addGlassRegion(this.panelX, this.panelY, this.panelW, PANEL_HEIGHT);
          for (MenuButton entry : this.buttons) {
             this.addGlassRegion(entry.x(), entry.y(), entry.w(), entry.h());
          }
-         this.addGlassRegion(6, this.switchY, SWITCH_WIDTH, SWITCH_HEIGHT);
+         this.addGlassRegion(2, this.switchY, SWITCH_WIDTH, SWITCH_HEIGHT);
       }
       this.widget = null;
 //#if MC_26_2
@@ -278,13 +278,13 @@ public class MainMenuScreen extends ClientScreen {
       if (this.avatarW > 0) {
          this.renderAvatar(graphics, poseStack, mouseX, mouseY);
       }
-      drawSwitchButton(poseStack, 6, this.switchY, mouseX, mouseY, liquid);
+      drawSwitchButton(poseStack, 2, this.switchY, mouseX, mouseY, liquid);
       renderWatermarks(poseStack);
       GuiDrawUtils.flush();
    }
 
    private boolean isInSwitch(double mouseX, double mouseY) {
-      return mouseX >= 6.0 && mouseX < 6.0 + SWITCH_WIDTH && mouseY >= this.switchY && mouseY < this.switchY + SWITCH_HEIGHT;
+      return mouseX >= 2.0 && mouseX < 2.0 + SWITCH_WIDTH && mouseY >= this.switchY && mouseY < this.switchY + SWITCH_HEIGHT;
    }
 
    private static void renderWatermarks(PoseStack poseStack) {
@@ -304,7 +304,7 @@ public class MainMenuScreen extends ClientScreen {
       // White Minecraft watermark in the bottom-left corner, like the normal menu.
       String minecraft = "Minecraft " + SharedConstants.getCurrentVersion().name();
       GuiDrawUtils.drawText(
-         poseStack, minecraft, 2, GuiScaleUtils.getScaledHeight() - 10, 0xFFFFFFFF, true
+         poseStack, minecraft, 2 + SWITCH_WIDTH + 4, GuiScaleUtils.getScaledHeight() - 10, 0xFFFFFFFF, true
       );
    }
 
@@ -316,7 +316,7 @@ public class MainMenuScreen extends ClientScreen {
       GuiDrawUtils.drawRoundedRectOutline(
          poseStack, x, y, x + SWITCH_WIDTH, y + SWITCH_HEIGHT, radius, 1.0F, hovered ? 0x99FFFFFF : 0x40FFFFFF
       );
-      drawRefreshIcon(poseStack, x + SWITCH_WIDTH * 0.5F, y + SWITCH_HEIGHT * 0.5F, 4.6F, 0xFFFFFFFF);
+      drawRefreshIcon(poseStack, x + SWITCH_WIDTH * 0.5F, y + SWITCH_HEIGHT * 0.5F, 3.4F, 0xFFFFFFFF);
       GuiDrawUtils.flush();
    }
 
@@ -333,7 +333,7 @@ public class MainMenuScreen extends ClientScreen {
          double angle = Math.toRadians(startDeg + (endDeg - startDeg) * index / segments);
          float x = cx + radius * (float)Math.cos(angle);
          float y = cy + radius * (float)Math.sin(angle);
-         GuiDrawUtils.drawLine(poseStack, previousX, previousY, x, y, 1.35F, color);
+         GuiDrawUtils.drawLine(poseStack, previousX, previousY, x, y, 1.1F, color);
          previousX = x;
          previousY = y;
       }
@@ -342,9 +342,9 @@ public class MainMenuScreen extends ClientScreen {
       float ty = (float)Math.sin(tangent);
       float nx = -ty;
       float ny = tx;
-      float wing = 2.2F;
-      GuiDrawUtils.drawLine(poseStack, previousX, previousY, previousX - tx * wing + nx * wing * 0.8F, previousY - ty * wing + ny * wing * 0.8F, 1.35F, color);
-      GuiDrawUtils.drawLine(poseStack, previousX, previousY, previousX - tx * wing - nx * wing * 0.8F, previousY - ty * wing - ny * wing * 0.8F, 1.35F, color);
+      float wing = 1.8F;
+      GuiDrawUtils.drawLine(poseStack, previousX, previousY, previousX - tx * wing + nx * wing * 0.8F, previousY - ty * wing + ny * wing * 0.8F, 1.1F, color);
+      GuiDrawUtils.drawLine(poseStack, previousX, previousY, previousX - tx * wing - nx * wing * 0.8F, previousY - ty * wing - ny * wing * 0.8F, 1.1F, color);
    }
 
    private String buttonLabel(int index) {

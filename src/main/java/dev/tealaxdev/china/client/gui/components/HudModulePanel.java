@@ -2,7 +2,9 @@ package dev.tealaxdev.china.client.gui.components;
 
 import dev.tealaxdev.china.client.gui.panels.ModuleCategoryPanel;
 import dev.tealaxdev.china.client.gui.GuiElement;
+import dev.tealaxdev.china.client.modules.Module;
 import dev.tealaxdev.china.client.modules.ModuleCategory;
+import java.util.function.Predicate;
 
 public class HudModulePanel extends ModuleCategoryPanel {
 
@@ -22,8 +24,8 @@ public class HudModulePanel extends ModuleCategoryPanel {
       return height;
    }
 
-   public HudModulePanel() {
-      super(ModuleCategory.HUD);
+   public HudModulePanel(String name, Predicate<Module> filter) {
+      super(name, ModuleCategory.HUD, filter);
    }
 
 }

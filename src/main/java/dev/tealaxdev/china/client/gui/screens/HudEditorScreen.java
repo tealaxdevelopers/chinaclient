@@ -27,6 +27,7 @@ import dev.tealaxdev.china.client.render.ResizableHudWidgetRenderer;
 import dev.tealaxdev.china.client.gui.components.SettingComponent;
 import dev.tealaxdev.china.client.gui.components.StringSettingComponent;
 import dev.tealaxdev.china.client.modules.client.HUDModule;
+import dev.tealaxdev.china.client.modules.hud.InfoMetricModule;
 import dev.tealaxdev.china.client.settings.options.HudAnchor;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
@@ -57,7 +58,8 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
    private final ClampedInterpolatedFloat hoverLabelOpacity = new ClampedInterpolatedFloat(
       2.0F, true
    );
-   private final HudModulePanel modulePanel = new HudModulePanel();
+   private final HudModulePanel infoPanel = new HudModulePanel("Info", module -> module instanceof InfoMetricModule);
+   private final HudModulePanel otherPanel = new HudModulePanel("Other", module -> !(module instanceof InfoMetricModule));
    private boolean draggingWidget;
    private boolean centerPanelPending;
    private boolean directionsRefreshPending;
@@ -78,7 +80,9 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
 
    public HudEditorScreen() {
       this.panels
-         .add(this.modulePanel);
+         .add(this.infoPanel);
+      this.panels
+         .add(this.otherPanel);
 
       // anchorGroups is static: a second screen instance (or a re-creation
       // after the singleton is dropped) used to append duplicate groups,
@@ -208,16 +212,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
                   widget.setSelected(true);
                   widget.resetSnapping();
                } else if (button == 1) {
-                  ModuleComponent moduleRow = (ModuleComponent)(this.modulePanel
-                     .getChildren()
-                     .stream()
-                     .map(ModuleComponent.class::cast)
-                     .filter(
-                        (java.util.function.Predicate<dev.tealaxdev.china.client.gui.components.ModuleComponent>)(row -> row.getModule()
-                           == widget.getWidgetModule()
-                     ))
-                     .findFirst()
-                     .orElse(null));
+                  ModuleComponent moduleRow = this.findModuleRow(widget);
                   if (moduleRow != null) {
                      moduleRow.toggleOpen();
                   }
@@ -290,16 +285,7 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
                   widget.setSelected(true);
                   widget.resetSnapping();
                } else if (event.button() == 1) {
-                  ModuleComponent moduleRow = (ModuleComponent)(this.modulePanel
-                     .getChildren()
-                     .stream()
-                     .map(ModuleComponent.class::cast)
-                     .filter(
-                        (java.util.function.Predicate<dev.tealaxdev.china.client.gui.components.ModuleComponent>)(row -> row.getModule()
-                           == widget.getWidgetModule()
-                     ))
-                     .findFirst()
-                     .orElse(null));
+                  ModuleComponent moduleRow = this.findModuleRow(widget);
                   if (moduleRow != null) {
                      moduleRow.toggleOpen();
                   }
@@ -821,33 +807,37 @@ public class HudEditorScreen extends ClientScreen implements ClientAccess {
       return null;
    }
 
+   private ModuleComponent findModuleRow(HudWidgetRenderer widget) {
+      for (Panel panel : this.panels) {
+         for (Object child : panel.getChildren()) {
+            if (child instanceof ModuleComponent row && row.getModule() == widget.getWidgetModule()) {
+               return row;
+            }
+         }
+      }
+      return null;
+   }
+
    private void centerModulePanel() {
-      Panel panel = (Panel)this.panels
-         .getFirst();
-      int panelWidth = panel.getWidth();
-      int panelHeight = panel.getHeight();
-      // The panel renders inside the gui-scale multiplier applied by
-      // ClientScreen; raw window dimensions would misplace it at any scale
+      int gap = 4;
+      int infoWidth = this.infoPanel.getWidth();
+      int otherWidth = this.otherPanel.getWidth();
+      int maxWidth = Math.max(infoWidth, otherWidth);
+      int maxHeight = Math.max(this.infoPanel.getHeight(), this.otherPanel.getHeight());
+      // The panels render inside the gui-scale multiplier applied by
+      // ClientScreen; raw window dimensions would misplace them at any scale
       // other than 1.
       double panelScale = GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
       int screenWidth = (int)(ClientAccess.mc().getWindow().getGuiScaledWidth() / panelScale);
       int screenHeight = (int)(ClientAccess.mc().getWindow().getGuiScaledHeight() / panelScale);
-      int panelX = (int)(
-         screenWidth
-               / 2.0F
-            - panelWidth
-               * 1.5F
-      );
-      int panelY = (int)(
-         (screenHeight - panelHeight)
-            / 2.0F
-      );
-      panel.setX(
-         panelX
-      );
-      panel.setY(
-         panelY
-      );
+      int groupWidth = infoWidth + gap + otherWidth;
+      int groupCenter = (int)(screenWidth / 2.0F - maxWidth * 0.5F);
+      int left = Math.max(4, groupCenter - groupWidth / 2);
+      int panelY = (int)((screenHeight - maxHeight) / 2.0F);
+      this.infoPanel.setX(left);
+      this.infoPanel.setY(panelY);
+      this.otherPanel.setX(left + infoWidth + gap);
+      this.otherPanel.setY(panelY);
    }
 
    public List<HudAnchorGroup> getAnchorGroups() {
