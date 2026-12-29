@@ -11,9 +11,12 @@ import com.mojang.realmsclient.RealmsMainScreen;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.CNClient;
+import dev.tealaxdev.china.client.commands.PanicCommand;
 import dev.tealaxdev.china.client.gui.FullLiquidStyle;
 import dev.tealaxdev.china.client.gui.GuiStyle;
+import dev.tealaxdev.china.client.modules.client.HUDModule;
 import dev.tealaxdev.china.client.modules.client.UIModule;
+import dev.tealaxdev.china.client.modules.hud.WatermarkModule;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.render.GuiScaleUtils;
@@ -27,15 +30,17 @@ import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.User;
 import net.minecraft.client.gui.components.PlayerSkinWidget;
+import net.minecraft.SharedConstants;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen;
 import net.minecraft.client.gui.screens.multiplayer.SafetyScreen;
 import net.minecraft.client.gui.screens.options.OptionsScreen;
 import net.minecraft.client.gui.screens.worldselection.SelectWorldScreen;
+import net.minecraft.client.model.geom.ModelLayers;
 //#if MC_26_2
 import net.minecraft.client.model.Model;
 import net.minecraft.client.model.geom.EntityModelSet;
-import net.minecraft.client.model.geom.ModelLayers;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.Unit;
@@ -59,6 +64,10 @@ public class MainMenuScreen extends ClientScreen {
    private static final int BUTTON_HEIGHT = 18;
    private static final int INSET = 10;
    private static final int GAP = 4;
+   public static final int SWITCH_WIDTH = 22;
+   public static final int SWITCH_HEIGHT = 18;
+   private static boolean vanillaMenu;
+   private int switchY;
 
    private final List<MenuButton> buttons = new ArrayList<>();
    private int panelX;
@@ -74,6 +83,9 @@ public class MainMenuScreen extends ClientScreen {
 //#if MC_26_2
    private AnimatedSkinModel skinModel;
    private boolean skinModelSlim;
+//#else
+   private PlayerModel wideModel;
+   private PlayerModel slimModel;
 //#endif
    private float yaw;
    private float pitch;
@@ -91,6 +103,14 @@ public class MainMenuScreen extends ClientScreen {
    }
 
    public MainMenuScreen() {
+   }
+
+   public static boolean isVanillaMenu() {
+      return vanillaMenu;
+   }
+
+   public static void setVanillaMenu(boolean value) {
+      vanillaMenu = value;
    }
 
    private void addButton(int row, int col, int columns, String label, Runnable action) {
@@ -132,15 +152,20 @@ public class MainMenuScreen extends ClientScreen {
       this.addButton(2, 0, 2, Component.translatable("menu.online").getString(), () -> ClientAccess.mc().setScreen(new RealmsMainScreen(this)));
       this.addButton(2, 1, 2, Component.translatable("menu.options").getString(), this::openOptions);
       this.addButton(3, 0, 1, Component.translatable("menu.quit").getString(), () -> ClientAccess.mc().stop());
+      this.switchY = Math.max(4, sh - 34);
       if (UIModule.INSTANCE != null && UIModule.INSTANCE.isLiquidGlassActive()) {
          this.addGlassRegion(this.panelX, this.panelY, this.panelW, PANEL_HEIGHT);
          for (MenuButton entry : this.buttons) {
             this.addGlassRegion(entry.x(), entry.y(), entry.w(), entry.h());
          }
+         this.addGlassRegion(6, this.switchY, SWITCH_WIDTH, SWITCH_HEIGHT);
       }
       this.widget = null;
 //#if MC_26_2
       this.skinModel = null;
+//#else
+      this.wideModel = null;
+      this.slimModel = null;
 //#endif
       this.yaw = 0.0F;
       this.pitch = 0.0F;
@@ -165,6 +190,11 @@ public class MainMenuScreen extends ClientScreen {
    @Override
    public void onMouseClick(double mouseX, double mouseY, int button) {
       if (button != 0) {
+         return;
+      }
+      if (isInSwitch(mouseX, mouseY)) {
+         vanillaMenu = true;
+         ClientAccess.mc().setScreen(new TitleScreen());
          return;
       }
       for (MenuButton entry : this.buttons) {
@@ -248,7 +278,73 @@ public class MainMenuScreen extends ClientScreen {
       if (this.avatarW > 0) {
          this.renderAvatar(graphics, poseStack, mouseX, mouseY);
       }
+      drawSwitchButton(poseStack, 6, this.switchY, mouseX, mouseY, liquid);
+      renderWatermarks(poseStack);
       GuiDrawUtils.flush();
+   }
+
+   private boolean isInSwitch(double mouseX, double mouseY) {
+      return mouseX >= 6.0 && mouseX < 6.0 + SWITCH_WIDTH && mouseY >= this.switchY && mouseY < this.switchY + SWITCH_HEIGHT;
+   }
+
+   private static void renderWatermarks(PoseStack poseStack) {
+      if (PanicCommand.unloaded) {
+         return;
+      }
+      Minecraft mc = ClientAccess.mc();
+      // Client watermark in the top-left corner, like the in-game HUD.
+      WatermarkModule watermark = ClientContext.getModule(WatermarkModule.class);
+      HUDModule hud = ClientContext.getModule(HUDModule.class);
+      if (watermark != null && hud != null) {
+         int hudColor = hud.fadeSetting.getValue().getColor(hud, 0.0F).getRGB();
+         String clientName = watermark.getClientName();
+         GuiDrawUtils.drawText(poseStack, clientName, 2, 2, hudColor, true);
+         GuiDrawUtils.drawText(poseStack, " " + watermark.getVersionText(), 2 + mc.font.width(clientName), 2, 0xFFFFFFFF, true);
+      }
+      // White Minecraft watermark in the bottom-left corner, like the normal menu.
+      String minecraft = "Minecraft " + SharedConstants.getCurrentVersion().name();
+      GuiDrawUtils.drawText(
+         poseStack, minecraft, 2, GuiScaleUtils.getScaledHeight() - 10, 0xFFFFFFFF, true
+      );
+   }
+
+   public static void drawSwitchButton(PoseStack poseStack, int x, int y, int mouseX, int mouseY, boolean liquid) {
+      boolean hovered = mouseX >= x && mouseX < x + SWITCH_WIDTH && mouseY >= y && mouseY < y + SWITCH_HEIGHT;
+      float radius = liquid ? LiquidGlassRenderer.cornerRadius(SWITCH_WIDTH, SWITCH_HEIGHT) : 4.0F;
+      int fill = hovered ? 0x66FFFFFF : (liquid ? 0x50101216 : 0x481B1828);
+      GuiDrawUtils.fillRoundedRect(poseStack, x, y, x + SWITCH_WIDTH, y + SWITCH_HEIGHT, radius, fill);
+      GuiDrawUtils.drawRoundedRectOutline(
+         poseStack, x, y, x + SWITCH_WIDTH, y + SWITCH_HEIGHT, radius, 1.0F, hovered ? 0x99FFFFFF : 0x40FFFFFF
+      );
+      drawRefreshIcon(poseStack, x + SWITCH_WIDTH * 0.5F, y + SWITCH_HEIGHT * 0.5F, 4.6F, 0xFFFFFFFF);
+      GuiDrawUtils.flush();
+   }
+
+   private static void drawRefreshIcon(PoseStack poseStack, float centerX, float centerY, float radius, int color) {
+      drawArcArrow(poseStack, centerX, centerY, radius, -55.0, 115.0, color);
+      drawArcArrow(poseStack, centerX, centerY, radius, 125.0, 295.0, color);
+   }
+
+   private static void drawArcArrow(PoseStack poseStack, float cx, float cy, float radius, double startDeg, double endDeg, int color) {
+      int segments = 9;
+      float previousX = cx + radius * (float)Math.cos(Math.toRadians(startDeg));
+      float previousY = cy + radius * (float)Math.sin(Math.toRadians(startDeg));
+      for (int index = 1; index <= segments; index++) {
+         double angle = Math.toRadians(startDeg + (endDeg - startDeg) * index / segments);
+         float x = cx + radius * (float)Math.cos(angle);
+         float y = cy + radius * (float)Math.sin(angle);
+         GuiDrawUtils.drawLine(poseStack, previousX, previousY, x, y, 1.35F, color);
+         previousX = x;
+         previousY = y;
+      }
+      double tangent = Math.toRadians(endDeg + 90.0);
+      float tx = (float)Math.cos(tangent);
+      float ty = (float)Math.sin(tangent);
+      float nx = -ty;
+      float ny = tx;
+      float wing = 2.2F;
+      GuiDrawUtils.drawLine(poseStack, previousX, previousY, previousX - tx * wing + nx * wing * 0.8F, previousY - ty * wing + ny * wing * 0.8F, 1.35F, color);
+      GuiDrawUtils.drawLine(poseStack, previousX, previousY, previousX - tx * wing - nx * wing * 0.8F, previousY - ty * wing - ny * wing * 0.8F, 1.35F, color);
    }
 
    private String buttonLabel(int index) {
@@ -270,20 +366,26 @@ public class MainMenuScreen extends ClientScreen {
       long now = System.nanoTime();
       PlayerSkin skin = resolveSkin(mc, now);
       float mul = (float)GuiScaleUtils.calculateScaleMultiplier(this.guiScale);
-      int modelH = Math.min(this.avatarH - 23, Math.round(this.avatarW * 1.85F));
+      int modelH = Math.min(this.avatarH - 10, Math.round(this.avatarW * 2.4F));
       if (modelH < 60) {
          return;
       }
-      int top = Math.round(this.avatarY + (this.avatarH - modelH - 20) / 2.0F);
+      int top = Math.round(this.avatarY + (this.avatarH - modelH - 10) / 2.0F);
+      int widgetTop = top + 10;
       float centerX = this.avatarX + this.avatarW * 0.5F;
       if (skin != null) {
          float dt = this.lastFrame == 0L ? 0.016F : (now - this.lastFrame) / 1_000_000_000.0F;
          this.lastFrame = now;
-         float headY = top + 20 + modelH * 0.15F;
+         float headY = widgetTop + modelH * 0.15F;
          float targetYaw = aim(mouseX - centerX, this.avatarW * 0.65F, 0.72F);
          float targetPitch = aim(mouseY - headY, modelH * 0.55F, 0.38F);
          this.yaw = smooth(this.yaw, targetYaw, dt);
          this.pitch = smooth(this.pitch, targetPitch, dt);
+         int rawX = Math.round(this.avatarX * mul);
+         int rawY = Math.round(widgetTop * mul);
+         int rawW = Math.max(1, Math.round(this.avatarW * mul));
+         int rawH = Math.max(1, Math.round(modelH * mul));
+         float scale = 0.97F * rawH / 2.08F;
 //#if MC_26_2
          boolean slim = skin.model() == PlayerModelType.SLIM;
          if (this.skinModel == null || this.skinModelSlim != slim) {
@@ -292,38 +394,40 @@ public class MainMenuScreen extends ClientScreen {
          }
          this.skinModel.yaw = -this.yaw;
          this.skinModel.pitch = this.pitch;
-         int rawX = Math.round(this.avatarX * mul);
-         int rawY = Math.round((top + 20) * mul);
-         int rawW = Math.max(1, Math.round(this.avatarW * mul));
-         int rawH = Math.max(1, Math.round(modelH * mul));
-         float scale = 0.97F * rawH / 2.125F;
          graphics.skin(
             this.skinModel, skin.body().texturePath(), scale, -5.0F, 30.0F, -1.0625F,
             rawX, rawY, rawX + rawW, rawY + rawH
          );
 //#else
-         int rawW = Math.max(1, Math.round(this.avatarW * mul));
-         int rawH = Math.max(1, Math.round(modelH * mul));
-         if (this.widget == null || this.widgetW != rawW || this.widgetH != rawH) {
-            this.widget = new AccountSkinWidget(rawW, rawH, mc, () -> resolvedSkin);
-            this.widgetW = rawW;
-            this.widgetH = rawH;
+         boolean slim = skin.model() == PlayerModelType.SLIM;
+         if (this.wideModel == null) {
+            this.wideModel = new PlayerModel(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER), false);
+            this.slimModel = new PlayerModel(mc.getEntityModels().bakeLayer(ModelLayers.PLAYER_SLIM), true);
          }
-         this.widget.yaw = -this.yaw;
-         this.widget.pitch = this.pitch;
-         this.widget.setX(Math.round(this.avatarX * mul));
-         this.widget.setY(Math.round((top + 20) * mul));
+         PlayerModel model = slim ? this.slimModel : this.wideModel;
+         model.head.yRot = -this.yaw;
+         model.head.xRot = this.pitch;
+         if (!model.head.hasChild("hat")) {
+            model.hat.yRot = -this.yaw;
+            model.hat.xRot = this.pitch;
+         }
 //#if MC_1_21_11
-         this.widget.render(graphics, Math.round(mouseX * mul), Math.round(mouseY * mul), 0.0F);
+         graphics.submitSkinRenderState(
+            model, skin.body().texturePath(), scale, -5.0F, 30.0F, -1.0625F,
+            rawX, rawY, rawX + rawW, rawY + rawH
+         );
 //#else
-         this.widget.extractRenderState(graphics, Math.round(mouseX * mul), Math.round(mouseY * mul), 0.0F);
+         graphics.skin(
+            model, skin.body().texturePath(), scale, -5.0F, 30.0F, -1.0625F,
+            rawX, rawY, rawX + rawW, rawY + rawH
+         );
 //#endif
 //#endif
       } else {
          String loading = "Loading skin...";
          FontRenderer.INSTANCE.drawWithShadow(
             poseStack, loading, centerX - FontRenderer.INSTANCE.getWidth(loading) / 2.0F,
-            top + 20 + modelH / 2.0F, new Color(200, 195, 210)
+            widgetTop + modelH / 2.0F, new Color(200, 195, 210)
          );
       }
 
@@ -333,7 +437,7 @@ public class MainMenuScreen extends ClientScreen {
       float scale = Math.min(1.0F, (this.avatarW - 10.0F) / Math.max(1.0F, nameWidth));
       int visibleWidth = (int)Math.ceil(nameWidth * scale);
       int bob = Math.round(1.3F * (float)Math.sin((now % 4_000_000_000L) * Math.PI / 2_000_000_000.0));
-      int labelY = top + 3 + bob;
+      int labelY = top + 2 + bob;
       int labelX = Math.round(centerX - visibleWidth * 0.5F);
       int pillH = FontRenderer.INSTANCE.getHeight() + 6;
       GuiDrawUtils.fillRoundedRect(poseStack, labelX - 4, labelY - 3, labelX + visibleWidth + 4, labelY - 3 + pillH, 5.0F, 0x350B0814);
