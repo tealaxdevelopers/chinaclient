@@ -8,6 +8,7 @@
 - Yönetim devralındı.
 
 ### Düzeltildi
+- 1.21.8: zırh HUD'u, envanter HUD'u, oyuncu modeli ve diğer ayrı hedefe çizilen efektler yeniden görünüyor (blit shader'ları derlenmiyordu).
 - 26.2: Chams (ve isim etiketi eşyaları ile shader dış çizgileri) artık `Cannot append draw after upload` hatası verip ardından her karede `PreparedFrame already in use` yağdırmıyor.
 - 26.2: client GUI, HUD ve dünya çizimlerinde kırmızı ile mavi artık yer değiştirmiyor.
 - 26.2: opaklık, fade ve glint rengi ayarları vanilla model çizimlerinde yeniden uygulanıyor.

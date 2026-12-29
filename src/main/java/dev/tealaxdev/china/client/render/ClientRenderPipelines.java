@@ -402,7 +402,12 @@ public final class ClientRenderPipelines {
 
       )
       .withLocation("pipeline/tracy_blit_translucent")
+//#if MC_1_21_8
+      // 1.21.8 has no vertex-id screenquad shader; blit_screen reads a 0..1 quad.
+      .withVertexShader("core/blit_screen")
+//#else
       .withVertexShader("core/screenquad")
+//#endif
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
 //#if MC_1_21_11
@@ -413,13 +418,22 @@ public final class ClientRenderPipelines {
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(TRANSLUCENT_COLOR_TARGET)
 //#endif
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+//#else
       .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
+//#endif
       .build();
    public static final RenderPipeline BLIT_LIGHTNING = RenderPipeline.builder(
 
       )
       .withLocation("pipeline/tracy_blit_lightning")
+//#if MC_1_21_8
+      // 1.21.8 has no vertex-id screenquad shader; blit_screen reads a 0..1 quad.
+      .withVertexShader("core/blit_screen")
+//#else
       .withVertexShader("core/screenquad")
+//#endif
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
 //#if MC_1_21_11
@@ -430,13 +444,22 @@ public final class ClientRenderPipelines {
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(LIGHTNING_COLOR_TARGET)
 //#endif
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+//#else
       .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
+//#endif
       .build();
    public static final RenderPipeline BLIT_PREMULTIPLIED_ALPHA = RenderPipeline.builder(
 
       )
       .withLocation("pipeline/tracy_blit_premultiplied")
+//#if MC_1_21_8
+      // 1.21.8 has no vertex-id screenquad shader; blit_screen reads a 0..1 quad.
+      .withVertexShader("core/blit_screen")
+//#else
       .withVertexShader("core/screenquad")
+//#endif
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
 //#if MC_1_21_11
@@ -447,13 +470,22 @@ public final class ClientRenderPipelines {
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(PREMULTIPLIED_ALPHA_COLOR_TARGET)
 //#endif
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+//#else
       .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
+//#endif
       .build();
    public static final RenderPipeline BLIT_NO_BLEND = RenderPipeline.builder(
 
       )
       .withLocation("pipeline/tracy_blit_no_blend")
+//#if MC_1_21_8
+      // 1.21.8 has no vertex-id screenquad shader; blit_screen reads a 0..1 quad.
+      .withVertexShader("core/blit_screen")
+//#else
       .withVertexShader("core/screenquad")
+//#endif
       .withFragmentShader("core/blit_screen")
       .withSampler("InSampler")
 //#if MC_1_21_11
@@ -464,13 +496,22 @@ public final class ClientRenderPipelines {
       .withDepthStencilState(NO_DEPTH_STENCIL)
       .withColorTargetState(ColorTargetState.DEFAULT)
 //#endif
+//#if MC_1_21_8
+      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+//#else
       .withVertexFormat(DefaultVertexFormat.EMPTY, Mode.TRIANGLES)
+//#endif
       .build();
    public static final RenderPipeline AMBIENCE = RenderPipeline.builder(
 
       )
       .withLocation("pipeline/cnclient_ambience")
+//#if MC_1_21_8
+      // 1.21.8 has no vertex-id screenquad shader; blit_screen reads a 0..1 quad.
+      .withVertexShader("core/blit_screen")
+//#else
       .withVertexShader("core/screenquad")
+//#endif
       .withFragmentShader("core/cnclient_lightmap")
       .withUniform("LightmapInfo", UniformType.UNIFORM_BUFFER)
       .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
@@ -485,7 +526,12 @@ public final class ClientRenderPipelines {
 
       )
       .withLocation("pipeline/cnclient_occlusion")
+//#if MC_1_21_8
+      // 1.21.8 has no vertex-id screenquad shader; blit_screen reads a 0..1 quad.
+      .withVertexShader("core/blit_screen")
+//#else
       .withVertexShader("core/screenquad")
+//#endif
       .withFragmentShader("core/cnclient_occlusion")
       .withUniform("LightmapInfo", UniformType.UNIFORM_BUFFER)
       .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
