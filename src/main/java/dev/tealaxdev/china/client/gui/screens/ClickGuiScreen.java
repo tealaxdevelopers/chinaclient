@@ -371,7 +371,7 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
          float hintY = GuiScaleUtils.getScaledHeight()
             - fontHeight
             - 1;
-         if (this.getParentScreen() instanceof TitleScreen) {
+         if (this.getParentScreen() instanceof TitleScreen || this.getParentScreen() instanceof MainMenuScreen) {
             hintY -= fontHeight + 1;
          }
 

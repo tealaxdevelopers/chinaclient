@@ -140,6 +140,7 @@ public class ClientScreen extends Screen implements ClientAccess {
 
    public boolean hasMenuParent() {
       return this.getParentScreen() instanceof TitleScreen
+         || this.getParentScreen() instanceof MainMenuScreen
          || this.getParentScreen() instanceof DisconnectedScreen
          || this.getParentScreen() instanceof JoinMultiplayerScreen;
    }

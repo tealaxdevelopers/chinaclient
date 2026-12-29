@@ -276,8 +276,12 @@ public class Panel implements RegistryContainer, GuiElement, NamedEntry {
    }
 
    public Panel(String name) {
+      this(name, 92);
+   }
+
+   public Panel(String name, int baseWidth) {
       this.name = name;
-      this.baseWidth = 92;
+      this.baseWidth = baseWidth;
       this.dragOffsetX = 0;
       this.expanded = true;
       this.y = GuiStyle.isFullLiquid() ? FullLiquidStyle.START_Y : 5;

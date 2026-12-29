@@ -193,6 +193,7 @@
                    "EditBoxMixin",
                    "TextureTransformMixin",
                    "TitleScreenMixin",
+                   "PlayerSkinWidgetMixin",
                    "ToastManagerToastInstanceMixin",
                    "TooltipRenderUtilMixin",
                    "WeatherEffectRendererMixin",

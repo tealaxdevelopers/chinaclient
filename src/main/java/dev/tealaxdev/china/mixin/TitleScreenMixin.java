@@ -69,6 +69,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.modules.client.HUDModule;
 import dev.tealaxdev.china.client.commands.PanicCommand;
+import dev.tealaxdev.china.client.gui.screens.MainMenuScreen;
 import dev.tealaxdev.china.client.modules.client.UIModule;
 import dev.tealaxdev.china.client.modules.hud.WatermarkModule;
 import net.minecraft.ChatFormatting;
@@ -102,8 +103,24 @@ public class TitleScreenMixin extends Screen {
    }
 
 //#if MC_1_21_11
+   @Inject(method = "render", at = @At("HEAD"), cancellable = true)
+   private void cnclient$openMainMenu(GuiGraphics graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
+      if (!PanicCommand.unloaded && ClientAccess.mc().screen == (Object)this) {
+         ClientAccess.mc().setScreen(new MainMenuScreen());
+         callback.cancel();
+      }
+   }
+
    @Inject(method = "render", at = @At("TAIL"))
 //#else
+   @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("HEAD"), cancellable = true)
+   private void cnclient$openMainMenu(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick, CallbackInfo callback) {
+      if (!PanicCommand.unloaded && ClientAccess.mc().screen == (Object)this) {
+         ClientAccess.mc().setScreen(new MainMenuScreen());
+         callback.cancel();
+      }
+   }
+
    @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V", at = @At("TAIL"))
 //#endif
    private void renderTitleWatermark(
