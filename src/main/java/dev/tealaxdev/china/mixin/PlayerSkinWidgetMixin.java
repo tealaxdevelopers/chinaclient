@@ -1,3 +1,7 @@
+//#if MC_1_21_8
+// MainMenuScreen is a stub here, so there is no skin widget to pose.
+package dev.tealaxdev.china.mixin;
+//#else
 package dev.tealaxdev.china.mixin;
 
 import dev.tealaxdev.china.client.gui.screens.MainMenuScreen.AccountSkinWidget;
@@ -49,3 +53,4 @@ public abstract class PlayerSkinWidgetMixin {
    }
 //#endif
 }
+//#endif
