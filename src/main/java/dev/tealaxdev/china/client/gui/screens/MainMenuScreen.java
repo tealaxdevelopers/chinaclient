@@ -67,6 +67,7 @@ public class MainMenuScreen extends ClientScreen {
    public static final int SWITCH_WIDTH = 14;
    public static final int SWITCH_HEIGHT = 14;
    private static boolean vanillaMenu;
+   private int switchX;
    private int switchY;
 
    private final List<MenuButton> buttons = new ArrayList<>();
@@ -152,13 +153,13 @@ public class MainMenuScreen extends ClientScreen {
       this.addButton(2, 0, 2, Component.translatable("menu.online").getString(), () -> ClientAccess.mc().setScreen(new RealmsMainScreen(this)));
       this.addButton(2, 1, 2, Component.translatable("menu.options").getString(), this::openOptions);
       this.addButton(3, 0, 1, Component.translatable("menu.quit").getString(), () -> ClientAccess.mc().stop());
+      this.switchX = Math.max(2, sw - SWITCH_WIDTH - 2);
       this.switchY = Math.max(2, sh - SWITCH_HEIGHT - 2);
       if (UIModule.INSTANCE != null && UIModule.INSTANCE.isLiquidGlassActive()) {
          this.addGlassRegion(this.panelX, this.panelY, this.panelW, PANEL_HEIGHT);
          for (MenuButton entry : this.buttons) {
             this.addGlassRegion(entry.x(), entry.y(), entry.w(), entry.h());
          }
-         this.addGlassRegion(2, this.switchY, SWITCH_WIDTH, SWITCH_HEIGHT);
       }
       this.widget = null;
 //#if MC_26_2
@@ -278,13 +279,13 @@ public class MainMenuScreen extends ClientScreen {
       if (this.avatarW > 0) {
          this.renderAvatar(graphics, poseStack, mouseX, mouseY);
       }
-      drawSwitchButton(poseStack, 2, this.switchY, mouseX, mouseY, liquid);
+      drawSwitchButton(poseStack, this.switchX, this.switchY, mouseX, mouseY, liquid);
       renderWatermarks(poseStack);
       GuiDrawUtils.flush();
    }
 
    private boolean isInSwitch(double mouseX, double mouseY) {
-      return mouseX >= 2.0 && mouseX < 2.0 + SWITCH_WIDTH && mouseY >= this.switchY && mouseY < this.switchY + SWITCH_HEIGHT;
+      return mouseX >= this.switchX && mouseX < this.switchX + SWITCH_WIDTH && mouseY >= this.switchY && mouseY < this.switchY + SWITCH_HEIGHT;
    }
 
    private static void renderWatermarks(PoseStack poseStack) {
@@ -304,19 +305,14 @@ public class MainMenuScreen extends ClientScreen {
       // White Minecraft watermark in the bottom-left corner, like the normal menu.
       String minecraft = "Minecraft " + SharedConstants.getCurrentVersion().name();
       GuiDrawUtils.drawText(
-         poseStack, minecraft, 2 + SWITCH_WIDTH + 4, GuiScaleUtils.getScaledHeight() - 10, 0xFFFFFFFF, true
+         poseStack, minecraft, 2, GuiScaleUtils.getScaledHeight() - 10, 0xFFFFFFFF, true
       );
    }
 
    public static void drawSwitchButton(PoseStack poseStack, int x, int y, int mouseX, int mouseY, boolean liquid) {
       boolean hovered = mouseX >= x && mouseX < x + SWITCH_WIDTH && mouseY >= y && mouseY < y + SWITCH_HEIGHT;
-      float radius = liquid ? LiquidGlassRenderer.cornerRadius(SWITCH_WIDTH, SWITCH_HEIGHT) : 4.0F;
-      int fill = hovered ? 0x66FFFFFF : (liquid ? 0x50101216 : 0x481B1828);
-      GuiDrawUtils.fillRoundedRect(poseStack, x, y, x + SWITCH_WIDTH, y + SWITCH_HEIGHT, radius, fill);
-      GuiDrawUtils.drawRoundedRectOutline(
-         poseStack, x, y, x + SWITCH_WIDTH, y + SWITCH_HEIGHT, radius, 1.0F, hovered ? 0x99FFFFFF : 0x40FFFFFF
-      );
-      drawRefreshIcon(poseStack, x + SWITCH_WIDTH * 0.5F, y + SWITCH_HEIGHT * 0.5F, 3.4F, 0xFFFFFFFF);
+      int color = hovered ? 0xFFFFFFFF : 0xD8FFFFFF;
+      drawRefreshIcon(poseStack, x + SWITCH_WIDTH * 0.5F, y + SWITCH_HEIGHT * 0.5F, 3.4F, color);
       GuiDrawUtils.flush();
    }
 

@@ -162,7 +162,8 @@ public class TitleScreenMixin extends Screen {
       }
       if (MainMenuScreen.isVanillaMenu() && !PanicCommand.unloaded) {
          MainMenuScreen.drawSwitchButton(
-            new PoseStack(), 2, this.height - MainMenuScreen.SWITCH_HEIGHT - 2, mouseX, mouseY, false
+            new PoseStack(), this.width - MainMenuScreen.SWITCH_WIDTH - 2,
+            this.height - MainMenuScreen.SWITCH_HEIGHT - 2, mouseX, mouseY, false
          );
       }
    }
@@ -170,7 +171,7 @@ public class TitleScreenMixin extends Screen {
    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
    private void cnclient$menuSwitchClick(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> callback) {
       if (!PanicCommand.unloaded && MainMenuScreen.isVanillaMenu() && event.button() == 0) {
-         int switchX = 2;
+         int switchX = this.width - MainMenuScreen.SWITCH_WIDTH - 2;
          int switchY = this.height - MainMenuScreen.SWITCH_HEIGHT - 2;
          if (event.x() >= switchX && event.x() < switchX + MainMenuScreen.SWITCH_WIDTH
             && event.y() >= switchY && event.y() < switchY + MainMenuScreen.SWITCH_HEIGHT) {
