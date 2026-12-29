@@ -6,6 +6,7 @@ import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.panels.Panel;
+import dev.tealaxdev.china.client.gui.panels.BoxPanel;
 import dev.tealaxdev.china.client.gui.panels.ModuleCategoryPanel;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.utils.InterpolatedFloat;
@@ -452,7 +453,12 @@ public class ClientScreen extends Screen implements ClientAccess {
          if (GuiStyle.isFullLiquid() && this instanceof ClickGuiScreen) {
             int columnDelta = (int)Math.round(verticalAmount * 18.0D);
             for (Panel columnPanel : this.panels) {
-               columnPanel.setY(columnPanel.getY() + columnDelta);
+               if (columnPanel instanceof BoxPanel) {
+                  // The experimental box stays centered; its module grid scrolls.
+                  columnPanel.mouseScrolled(mouseX, mouseY, verticalAmount);
+               } else {
+                  columnPanel.setY(columnPanel.getY() + columnDelta);
+               }
             }
             return true;
          }

@@ -7,6 +7,7 @@ import dev.tealaxdev.china.client.gui.FullLiquidStyle;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.gui.panels.Panel;
+import dev.tealaxdev.china.client.gui.panels.BoxPanel;
 import dev.tealaxdev.china.client.gui.panels.ModuleCategoryPanel;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.gui.components.SettingComponent;
@@ -228,20 +229,55 @@ public class ClickGuiScreen extends ClientScreen implements ClientAccess {
    }
 
    public ClickGuiScreen() {
-      int panelX = GuiStyle.isFullLiquid() ? FullLiquidStyle.START_X : 10;
+      this.rebuildShapePanels();
+      if (UIModule.INSTANCE.shapeSetting.getValue() == UIModule.ShapeChoice.BOX) {
+         BoxPanel boxPanel = (BoxPanel)this.panels.get(0);
+         boxPanel.updateLayout();
+         boxPanel.centerOnScreen();
+      } else {
+         super.resetPanelPositions();
+      }
+   }
 
+   /** Builds the panels for the selected UI shape (normal panels or the experimental box). */
+   private void rebuildShapePanels() {
+      this.panels.clear();
+      if (UIModule.INSTANCE.shapeSetting.getValue() == UIModule.ShapeChoice.BOX) {
+         this.panels.add(new BoxPanel());
+         return;
+      }
+      int panelX = GuiStyle.isFullLiquid() ? FullLiquidStyle.START_X : 10;
       for (ModuleCategory category : ModuleCategory.values()) {
          if (category != ModuleCategory.HUD) {
             ModuleCategoryPanel categoryPanel = new ModuleCategoryPanel(category);
-            categoryPanel.setX(
-               panelX
-            );
+            categoryPanel.setX(panelX);
             this.panels.add(categoryPanel);
             panelX += categoryPanel.getWidth()
                + (GuiStyle.isFullLiquid() ? FullLiquidStyle.PANEL_GAP : 3);
          }
       }
+   }
 
+   @Override
+   public void resetPanelPositions() {
+      boolean boxShape = UIModule.INSTANCE.shapeSetting.getValue() == UIModule.ShapeChoice.BOX;
+      boolean boxPresent = this.panels.size() == 1 && this.panels.get(0) instanceof BoxPanel;
+      if (boxShape) {
+         this.resetSeasonalParticles();
+         if (!boxPresent) {
+            this.rebuildShapePanels();
+            this.panels.forEach(Panel::init);
+         }
+         BoxPanel boxPanel = (BoxPanel)this.panels.get(0);
+         boxPanel.updateLayout();
+         boxPanel.centerOnScreen();
+         return;
+      }
+      if (boxPresent) {
+         this.rebuildShapePanels();
+         this.panels.forEach(Panel::init);
+      }
+      super.resetPanelPositions();
    }
 
    @Override

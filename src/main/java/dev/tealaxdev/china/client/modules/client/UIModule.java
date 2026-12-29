@@ -45,6 +45,7 @@ public final class UIModule extends Module {
    public static UIModule INSTANCE;
    private final AtomicBoolean panelResetPending = new AtomicBoolean(false);
    private final Setting<Boolean> resetSetting;
+   public final Setting<ShapeChoice> shapeSetting;
    public final Setting<StyleChoice> styleSetting;
    public final Setting<Float> animSpeedSetting;
    public final Setting<Float> scaleSetting;
@@ -177,6 +178,7 @@ public final class UIModule extends Module {
    public UIModule() {
       super("UI", "Displays the client's click gui.", ModuleCategory.CLIENT, new String[0]);
       this.resetSetting = this.add(new BooleanSetting(("Reset"), true));
+      this.shapeSetting = this.add(new EnumSetting<>("Shape", UIModule.ShapeChoice.CURRENT));
       this.styleSetting = this.add(new EnumSetting<>(("Style"), UIModule.StyleChoice.PLAIN));
       this.animSpeedSetting = this.add(new NumberSetting<>("AnimSpeed", 1.0F, 0.5F, 2.5F));
       this.scaleSetting = this.add(new NumberSetting<>("Scale", 1.0F, 0.1F, 2.0F,
@@ -292,6 +294,9 @@ public final class UIModule extends Module {
       Setting<StyleChoice> styleCallbackSetting = this.styleSetting;
       Runnable styleChangeCallback = () -> this.panelResetPending.set(true);
       styleCallbackSetting.setChangeCallback(styleChangeCallback);
+      Setting<ShapeChoice> shapeCallbackSetting = this.shapeSetting;
+      Runnable shapeChangeCallback = () -> this.panelResetPending.set(true);
+      shapeCallbackSetting.setChangeCallback(shapeChangeCallback);
       Setting<LanguageChoice> languageCallbackSetting = this.languageSetting;
       Runnable languageChangeCallback = () -> {
          LanguageTable tableCapture = ClientContext.languageTable;
@@ -350,6 +355,36 @@ public final class UIModule extends Module {
       LanguageChoice(String displayName, String languageCode) {
          this.displayName = displayName;
          this.languageCode = languageCode;
+      }
+   }
+
+   /**
+    * ClickGUI layout shape. CURRENT is the normal row of panels. BOX is a very
+    * experimental centered window with categories on the left and modules in
+    * two columns; it works with the normal colors and with the full liquid
+    * glass look.
+    */
+   public enum ShapeChoice implements NamedEntry {
+      CURRENT("Current"),
+      BOX("Box (Experimental)");
+
+      private final String displayName;
+
+      @Override
+      public String[] getAliases() {
+         if (this == BOX) {
+            return new String[]{"Box", "Box (Very Experimental)", "VeryExperimental"};
+         }
+         return new String[]{"Panels", "Normal"};
+      }
+
+      @Override
+      public String getName() {
+         return this.displayName;
+      }
+
+      ShapeChoice(String displayName) {
+         this.displayName = displayName;
       }
    }
 
