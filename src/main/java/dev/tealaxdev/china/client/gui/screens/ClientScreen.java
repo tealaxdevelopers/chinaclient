@@ -72,6 +72,7 @@ public class ClientScreen extends Screen implements ClientAccess {
 
    public static CursorType cursor = CursorType.STANDARD;
    protected final ArrayList<Panel> panels = new ArrayList<>();
+   protected final List<float[]> glassRegions = new ArrayList<>();
    protected final List<SnowflakeParticle> seasonalParticles = new ArrayList<>();
    protected final InterpolatedFloat hoverMouseX = new InterpolatedFloat(
       2.5F,
@@ -93,6 +94,14 @@ public class ClientScreen extends Screen implements ClientAccess {
 
    public Screen getParentScreen() {
       return this.parentScreen;
+   }
+
+   protected void addGlassRegion(float x, float y, float width, float height) {
+      this.glassRegions.add(new float[]{x, y, width, height});
+   }
+
+   protected void clearGlassRegions() {
+      this.glassRegions.clear();
    }
 
    public boolean isClosing() {
@@ -755,6 +764,18 @@ public class ClientScreen extends Screen implements ClientAccess {
                   }
                }
 
+               for (float[] region : this.glassRegions) {
+                  GuiDrawUtils.fillRoundedRect(
+                     poseStack,
+                     region[0],
+                     region[1],
+                     region[0] + region[2],
+                     region[1] + region[3],
+                     LiquidGlassRenderer.cornerRadius(region[2], region[3]),
+                     -1
+                  );
+               }
+
                if (GuiStyle.isFullLiquid() && this instanceof ClickGuiScreen clickGui) {
                   float[] searchRect = clickGui.getFullLiquidSearchRect();
                   if (searchRect != null) {
@@ -795,6 +816,18 @@ public class ClientScreen extends Screen implements ClientAccess {
                float bottom = (glassPanel.getY()
                      + glassPanel.getHeaderHeight()
                      + expandedContentHeight) * scale;
+               LiquidGlassRenderer.addPanel(
+                  left / projectionWidth,
+                  1.0F - bottom / projectionHeight,
+                  right / projectionWidth,
+                  1.0F - top / projectionHeight
+               );
+            }
+            for (float[] region : this.glassRegions) {
+               float left = region[0] * scale;
+               float top = region[1] * scale;
+               float right = (region[0] + region[2]) * scale;
+               float bottom = (region[1] + region[3]) * scale;
                LiquidGlassRenderer.addPanel(
                   left / projectionWidth,
                   1.0F - bottom / projectionHeight,

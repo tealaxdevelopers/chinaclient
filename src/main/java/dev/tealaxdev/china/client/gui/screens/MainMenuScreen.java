@@ -11,11 +11,13 @@ import com.mojang.realmsclient.RealmsMainScreen;
 import dev.tealaxdev.china.client.ClientAccess;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.CNClient;
+import dev.tealaxdev.china.client.gui.FullLiquidStyle;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.modules.client.UIModule;
 import dev.tealaxdev.china.client.render.FontRenderer;
 import dev.tealaxdev.china.client.render.GuiDrawUtils;
 import dev.tealaxdev.china.client.render.GuiScaleUtils;
+import dev.tealaxdev.china.client.render.LiquidGlassRenderer;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.List;
@@ -123,12 +125,19 @@ public class MainMenuScreen extends ClientScreen {
       this.avatarH = Math.min(246, Math.max(PANEL_HEIGHT, sh - 36));
       this.avatarY = Math.max(0, (sh - this.avatarH - 22) / 2);
       this.avatarW = aw;
+      this.clearGlassRegions();
       this.buttons.clear();
       this.addButton(0, 0, 1, Component.translatable("menu.singleplayer").getString(), () -> ClientAccess.mc().setScreen(new SelectWorldScreen(this)));
       this.addButton(1, 0, 1, Component.translatable("menu.multiplayer").getString(), this::openMultiplayer);
       this.addButton(2, 0, 2, Component.translatable("menu.online").getString(), () -> ClientAccess.mc().setScreen(new RealmsMainScreen(this)));
       this.addButton(2, 1, 2, Component.translatable("menu.options").getString(), this::openOptions);
       this.addButton(3, 0, 1, Component.translatable("menu.quit").getString(), () -> ClientAccess.mc().stop());
+      if (UIModule.INSTANCE != null && UIModule.INSTANCE.isLiquidGlassActive()) {
+         this.addGlassRegion(this.panelX, this.panelY, this.panelW, PANEL_HEIGHT);
+         for (MenuButton entry : this.buttons) {
+            this.addGlassRegion(entry.x(), entry.y(), entry.w(), entry.h());
+         }
+      }
       this.widget = null;
 //#if MC_26_2
       this.skinModel = null;
@@ -168,15 +177,26 @@ public class MainMenuScreen extends ClientScreen {
 
    @Override
    public void renderBackgroundOverlay(PoseStack poseStack) {
+      Color accent = GuiStyle.accentSolid();
+      Color top = mixColor(new Color(0x0B, 0x09, 0x12), accent, 0.26F);
       GuiDrawUtils.fillVerticalGradient(
          poseStack, 0.0F, 0.0F, GuiScaleUtils.getScaledWidth(), GuiScaleUtils.getScaledHeight(),
-         0xFF1A1426, 0xFF090710
+         top.hashCode(), 0xFF07060C
       );
       GuiDrawUtils.fillVerticalGradient(
          poseStack, 0.0F, 0.0F, GuiScaleUtils.getScaledWidth(), GuiScaleUtils.getScaledHeight(),
-         0x26080710, 0x36080710
+         0x1A07060C, 0x3007060C
       );
       super.renderBackgroundOverlay(poseStack);
+   }
+
+   private static Color mixColor(Color from, Color to, float amount) {
+      return new Color(
+         Math.round(from.getRed() + (to.getRed() - from.getRed()) * amount),
+         Math.round(from.getGreen() + (to.getGreen() - from.getGreen()) * amount),
+         Math.round(from.getBlue() + (to.getBlue() - from.getBlue()) * amount),
+         255
+      );
    }
 
    @Override
@@ -186,9 +206,12 @@ public class MainMenuScreen extends ClientScreen {
    public void renderContents(GuiGraphicsExtractor graphics, PoseStack poseStack, int mouseX, int mouseY, float partialTick) {
 //#endif
       Color accent = GuiStyle.accentSolid();
+      boolean liquid = UIModule.INSTANCE != null && UIModule.INSTANCE.isLiquidGlassActive();
       // Glass panel with title and version.
-      GuiDrawUtils.fillRoundedRect(poseStack, this.panelX, this.panelY, this.panelX + this.panelW, this.panelY + PANEL_HEIGHT, 6.0F, 0xA80E0C16);
-      GuiDrawUtils.drawRoundedRectOutline(poseStack, this.panelX, this.panelY, this.panelX + this.panelW, this.panelY + PANEL_HEIGHT, 6.0F, 1.0F, 0x40FFFFFF);
+      float panelRadius = liquid ? LiquidGlassRenderer.cornerRadius(this.panelW, PANEL_HEIGHT) : 6.0F;
+      int panelFill = liquid ? FullLiquidStyle.ROW_BODY.hashCode() : 0xA80E0C16;
+      GuiDrawUtils.fillRoundedRect(poseStack, this.panelX, this.panelY, this.panelX + this.panelW, this.panelY + PANEL_HEIGHT, panelRadius, panelFill);
+      GuiDrawUtils.drawRoundedRectOutline(poseStack, this.panelX, this.panelY, this.panelX + this.panelW, this.panelY + PANEL_HEIGHT, panelRadius, 1.0F, liquid ? 0x55FFFFFF : 0x40FFFFFF);
       String title = CNClient.NAME;
       String version = "v" + CNClient.VERSION;
       float titleW = FontRenderer.INSTANCE.getWidth(title);
@@ -204,11 +227,16 @@ public class MainMenuScreen extends ClientScreen {
       for (int index = 0; index < this.buttons.size(); index++) {
          MenuButton entry = this.buttons.get(index);
          boolean hovered = entry.contains(mouseX, mouseY);
-         int fill = hovered
-            ? (accent.getAlpha() < 255 ? accent.hashCode() : 0x66FFFFFF)
-            : 0x481B1828;
-         GuiDrawUtils.fillRoundedRect(poseStack, entry.x(), entry.y(), entry.x() + entry.w(), entry.y() + entry.h(), 4.0F, fill);
-         GuiDrawUtils.drawRoundedRectOutline(poseStack, entry.x(), entry.y(), entry.x() + entry.w(), entry.y() + entry.h(), 4.0F, 1.0F, hovered ? 0x80FFFFFF : 0x30FFFFFF);
+         float buttonRadius = liquid ? LiquidGlassRenderer.cornerRadius(entry.w(), entry.h()) : 4.0F;
+         int hoverFill = new Color(accent.getRed(), accent.getGreen(), accent.getBlue(), liquid ? 90 : 120).hashCode();
+         int fill;
+         if (liquid) {
+            fill = hovered ? hoverFill : 0x50101216;
+         } else {
+            fill = hovered ? hoverFill : 0x481B1828;
+         }
+         GuiDrawUtils.fillRoundedRect(poseStack, entry.x(), entry.y(), entry.x() + entry.w(), entry.y() + entry.h(), buttonRadius, fill);
+         GuiDrawUtils.drawRoundedRectOutline(poseStack, entry.x(), entry.y(), entry.x() + entry.w(), entry.y() + entry.h(), buttonRadius, 1.0F, hovered ? 0x99FFFFFF : (liquid ? 0x40FFFFFF : 0x30FFFFFF));
          String label = this.buttonLabel(index);
          float labelW = FontRenderer.INSTANCE.getWidth(label);
          FontRenderer.INSTANCE.drawWithShadow(
