@@ -306,14 +306,13 @@ public final class RenderUtils implements ClientAccess {
          renderPass.setPipeline(pipeline);
          RenderSystem.bindDefaultUniforms(renderPass);
 //#endif
-//#if MC_1_21_5
-         renderPass.bindSampler("InSampler", target.getColorTextureView());
-         renderPass.draw(0, 3);
-//#else
          var indices = RenderSystem.getSequentialBuffer(com.mojang.blaze3d.vertex.VertexFormat.Mode.QUADS);
          renderPass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
          renderPass.setIndexBuffer(indices.getBuffer(6), indices.type());
          renderPass.bindSampler("InSampler", target.getColorTextureView());
+//#if MC_1_21_5
+         renderPass.drawIndexed(0, 6);
+//#else
          renderPass.drawIndexed(0, 0, 6, 1);
 //#endif
       }

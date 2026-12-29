@@ -8,6 +8,7 @@
 - Management has been taken over.
 
 ### Fixed
+- 1.21.5: the armor HUD, inventory HUD, player model, chams and other off-screen effects are drawn (their blit pipelines were missing).
 - 1.21.8: the armor HUD, inventory HUD, player model and other off-screen effects are visible again (their blit shaders did not compile).
 - 26.2: Chams (and name tag items and shader outlines) no longer fail with `Cannot append draw after upload` and then spam `PreparedFrame already in use` every frame.
 - 26.2: red and blue are no longer swapped in client GUI, HUD and world drawing.

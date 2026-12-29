@@ -8,6 +8,7 @@
 - Zarządzanie projektem zostało przejęte.
 
 ### Naprawiono
+- 1.21.5: rysowane są HUD zbroi i ekwipunku, model gracza, chams i inne efekty poza ekranem (brakowało ich pipeline'ów blit).
 - 1.21.8: HUD zbroi i ekwipunku, model gracza i inne efekty rysowane poza ekranem są znów widoczne (ich shadery blit nie kompilowały się).
 - 26.2: Chams (oraz przedmioty przy nickach i kontury shaderów) nie zgłasza już `Cannot append draw after upload` i nie zasypuje logu `PreparedFrame already in use` w każdej klatce.
 - 26.2: czerwony i niebieski nie są już zamienione w rysowaniu GUI, HUD i świata klienta.

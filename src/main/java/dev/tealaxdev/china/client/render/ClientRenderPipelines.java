@@ -379,12 +379,39 @@ public final class ClientRenderPipelines {
       .withCull(false)
       .build();
 //#if MC_1_21_5
-   // The full-screen blit, lightmap and glint pipelines depend on the 1.21.6+ shader
-   // stack (screenquad, global uniform blocks). They stay null here; every consumer
-   // of them is compiled out or no-ops on 1.21.5.
-   public static final RenderPipeline BLIT_TRANSLUCENT = null;
-   public static final RenderPipeline BLIT_LIGHTNING = null;
-   public static final RenderPipeline BLIT_PREMULTIPLIED_ALPHA = null;
+   // 1.21.5 has no vertex-id screenquad shader, so the blits use blit_screen with
+   // the quad vertex buffer. The no-blend blit, lightmap and glint pipelines stay
+   // null here; their consumers no-op on this version.
+   public static final RenderPipeline BLIT_TRANSLUCENT = RenderPipeline.builder()
+      .withLocation("pipeline/tracy_blit_translucent")
+      .withVertexShader("core/blit_screen")
+      .withFragmentShader("core/blit_screen")
+      .withSampler("InSampler")
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.TRANSLUCENT)
+      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+      .build();
+   public static final RenderPipeline BLIT_LIGHTNING = RenderPipeline.builder()
+      .withLocation("pipeline/tracy_blit_lightning")
+      .withVertexShader("core/blit_screen")
+      .withFragmentShader("core/blit_screen")
+      .withSampler("InSampler")
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(BlendFunction.LIGHTNING)
+      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+      .build();
+   public static final RenderPipeline BLIT_PREMULTIPLIED_ALPHA = RenderPipeline.builder()
+      .withLocation("pipeline/tracy_blit_premultiplied")
+      .withVertexShader("core/blit_screen")
+      .withFragmentShader("core/blit_screen")
+      .withSampler("InSampler")
+      .withDepthWrite(false)
+      .withDepthTestFunction(DepthTestFunction.NO_DEPTH_TEST)
+      .withBlend(new BlendFunction(com.mojang.blaze3d.platform.SourceFactor.ONE, com.mojang.blaze3d.platform.DestFactor.ONE_MINUS_SRC_ALPHA))
+      .withVertexFormat(DefaultVertexFormat.POSITION, Mode.QUADS)
+      .build();
    public static final RenderPipeline BLIT_NO_BLEND = null;
    public static final RenderPipeline AMBIENCE = null;
    public static final RenderPipeline OCCLUSION = null;
