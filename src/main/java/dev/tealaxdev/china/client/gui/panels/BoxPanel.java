@@ -6,8 +6,11 @@ import dev.tealaxdev.china.client.audio.FullLiquidSounds;
 import dev.tealaxdev.china.client.audio.SoundClip;
 import dev.tealaxdev.china.client.gui.CursorType;
 import dev.tealaxdev.china.client.gui.FullLiquidStyle;
+import dev.tealaxdev.china.client.gui.GuiElement;
 import dev.tealaxdev.china.client.gui.GuiStyle;
 import dev.tealaxdev.china.client.gui.ScissorStack;
+import dev.tealaxdev.china.client.gui.components.ModuleComponent;
+import dev.tealaxdev.china.client.gui.components.SettingComponent;
 import dev.tealaxdev.china.client.gui.screens.ClientScreen;
 import dev.tealaxdev.china.client.gui.screens.ClickGuiScreen;
 import dev.tealaxdev.china.client.modules.Module;
@@ -44,7 +47,7 @@ import net.minecraft.util.Mth;
  * card, water.wtf look). Colors and the other UI settings are shared with the
  * normal panels.
  *
- * Module settings cannot be opened inside the box yet.
+ * Right-click a module to open its settings inside the box.
  */
 public class BoxPanel extends Panel {
    private static final int MAX_BOX_WIDTH = 320;
@@ -77,6 +80,11 @@ public class BoxPanel extends Panel {
    private ModuleCategory selectedCategory = ModuleCategory.COMBAT;
    private Module lastHoveredModule;
    private ModuleCategory lastHoveredCategory;
+   private Module settingsModule;
+   private ModuleComponent settingsHolder;
+   private SettingsProxyPanel settingsProxy;
+   private int settingsScroll;
+   private int settingsTop;
 
    public BoxPanel() {
       super("Box");
@@ -104,6 +112,48 @@ public class BoxPanel extends Panel {
       this.scrollOffset = 0;
       this.lastHoveredModule = null;
       this.lastHoveredCategory = null;
+      this.closeSettings();
+   }
+
+   private void openSettings(Module module) {
+      this.closeSettings();
+      this.settingsModule = module;
+      this.settingsProxy = new SettingsProxyPanel(this);
+      this.settingsHolder = new ModuleComponent(module, this.settingsProxy, 0);
+      this.settingsHolder.setOpen(true);
+      this.settingsHolder.init();
+      this.settingsScroll = 0;
+      this.updateLayout();
+   }
+
+   private void closeSettings() {
+      if (this.settingsHolder != null) {
+         for (GuiElement child : this.settingsHolder.children) {
+            if (child instanceof SettingComponent<?> settingComponent && settingComponent.editing) {
+               settingComponent.editing = false;
+            }
+         }
+         if (ClientContext.clickGui != null && ClientContext.clickGui.getEditingSetting() != null) {
+            ClientContext.clickGui.getEditingSetting().editing = false;
+            ClientContext.clickGui.setEditingSetting(null);
+         }
+         this.settingsHolder.resetViewState();
+      }
+      this.settingsModule = null;
+      this.settingsHolder = null;
+      this.settingsProxy = null;
+      this.settingsScroll = 0;
+   }
+
+   private int settingsContentHeight() {
+      if (this.settingsHolder == null) {
+         return 0;
+      }
+      int height = 0;
+      for (GuiElement child : this.settingsHolder.children) {
+         height += child.getHeight();
+      }
+      return height;
    }
 
    /** Places the box in the center of the screen. */
@@ -217,6 +267,18 @@ public class BoxPanel extends Panel {
       int contentHeight = rows * this.rowStep;
       int maxScroll = Math.max(0, contentHeight - this.gridHeight);
       this.scrollOffset = Mth.clamp(this.scrollOffset, 0, maxScroll);
+      this.settingsTop = this.gridY + this.rowHeight;
+      if (this.settingsHolder != null) {
+         int settingsBaseHeight = this.settingsHolder.getBaseHeight();
+         int available = Math.max(0, this.gridBottom - this.settingsTop);
+         int settingsMaxScroll = Math.max(0, this.settingsContentHeight() - available);
+         this.settingsScroll = Mth.clamp(this.settingsScroll, 0, settingsMaxScroll);
+         int cursor = settingsBaseHeight;
+         for (GuiElement child : this.settingsHolder.children) {
+            child.setYOffset(cursor - this.settingsScroll);
+            cursor += child.getHeight();
+         }
+      }
    }
 
    private void playHoverSound() {
@@ -378,7 +440,11 @@ public class BoxPanel extends Panel {
          ScissorStack.pushBand(this.sideLeft, this.sideTop, this.x + this.boxWidth - PADDING, this.sideBottom);
          try {
             this.renderSidebar(poseStack, mouseX, mouseY, accent, fullLiquid);
-            this.renderModules(poseStack, mouseX, mouseY, fullLiquid);
+            if (this.settingsModule != null) {
+               this.renderSettings(poseStack, mouseX, mouseY, fullLiquid);
+            } else {
+               this.renderModules(poseStack, mouseX, mouseY, fullLiquid);
+            }
          } finally {
             GuiDrawUtils.flush();
             ScissorStack.pop();
@@ -704,6 +770,111 @@ public class BoxPanel extends Panel {
       }
    }
 
+   private void renderSettings(PoseStack poseStack, double mouseX, double mouseY, boolean fullLiquid) {
+      if (this.settingsHolder == null) {
+         return;
+      }
+      UIModule ui = this.getUiModule();
+      int baseHeight = this.getBaseHeight();
+      boolean titleHovered = mouseX >= this.gridX
+         && mouseX <= this.gridRight
+         && mouseY >= this.gridY
+         && mouseY <= this.gridY + this.rowHeight;
+      if (titleHovered) {
+         ClientScreen.cursor = CursorType.POINTER;
+         if (ClientContext.clickGui != null) {
+            ClientContext.clickGui.markHovered();
+         }
+         if (fullLiquid) {
+            GuiDrawUtils.fillRoundedRect(
+               poseStack,
+               this.gridX + 1.0F,
+               this.gridY,
+               this.gridRight - 1.0F,
+               this.gridY + FullLiquidStyle.ROW_HEIGHT,
+               4.0F,
+               FullLiquidStyle.ROW_HOVER.hashCode()
+            );
+         } else {
+            GuiDrawUtils.fillRect(
+               poseStack,
+               this.gridX + 1.0F,
+               this.gridY + 0.5F,
+               this.gridRight - 1.0F,
+               this.gridY + this.rowHeight - 0.5F,
+               new Color(255, 255, 255, 28)
+            );
+         }
+      }
+      String title = this.settingsModule.getName();
+      String back = "< Back";
+      FontRenderer.INSTANCE.drawWithShadow(
+         poseStack,
+         title,
+         this.gridX + (fullLiquid ? 5.0F : 3.0F),
+         this.gridY + textRowOffset(this.rowHeight, baseHeight),
+         fullLiquid ? FullLiquidStyle.TEXT_ON : ui.enabledColorSetting.getValue()
+      );
+      FontRenderer.INSTANCE.drawWithShadow(
+         poseStack,
+         back,
+         this.gridRight - FontRenderer.INSTANCE.getWidth(back) - (fullLiquid ? 5.0F : 3.0F),
+         this.gridY + textRowOffset(this.rowHeight, baseHeight),
+         fullLiquid ? FullLiquidStyle.TEXT_CHEVRON : ui.textColorSetting.getValue()
+      );
+      int settingsBottom = this.gridBottom;
+      if (settingsBottom <= this.settingsTop) {
+         return;
+      }
+      this.settingsHolder.update(mouseX, mouseY);
+      GuiDrawUtils.flush();
+      ScissorStack.pushBand(this.gridX, this.settingsTop, this.gridRight, settingsBottom);
+      try {
+         for (GuiElement child : this.settingsHolder.children) {
+            child.render(poseStack, mouseX, mouseY);
+         }
+      } finally {
+         GuiDrawUtils.flush();
+         ScissorStack.pop();
+      }
+   }
+
+   private final class SettingsProxyPanel extends Panel {
+      private final BoxPanel box;
+
+      SettingsProxyPanel(BoxPanel box) {
+         super("Settings");
+         this.box = box;
+      }
+
+      @Override
+      public int getX() {
+         return this.box.gridX;
+      }
+
+      @Override
+      public int getY() {
+         int baseHeight = this.box.settingsHolder == null ? this.box.rowHeight : this.box.settingsHolder.getBaseHeight();
+         return this.box.gridY + this.box.rowHeight - baseHeight;
+      }
+
+      @Override
+      public int getWidth() {
+         return Math.max(20, this.box.gridRight - this.box.gridX);
+      }
+
+      @Override
+      public int getHeight() {
+         int baseHeight = this.box.settingsHolder == null ? this.box.rowHeight : this.box.settingsHolder.getBaseHeight();
+         return Math.max(baseHeight, this.box.gridBottom - (this.box.gridY + this.box.rowHeight) + baseHeight);
+      }
+
+      @Override
+      public int getHeaderHeight() {
+         return this.box.settingsHolder == null ? this.box.rowHeight : this.box.settingsHolder.getBaseHeight();
+      }
+   }
+
    private ModuleCategory categoryAt(double mouseX, double mouseY) {
       if (mouseX < this.sideLeft || mouseX > this.sideRight) {
          return null;
@@ -770,6 +941,19 @@ public class BoxPanel extends Panel {
       if (mouseX < this.gridX || mouseY < this.gridY || mouseY > this.gridBottom) {
          return false;
       }
+      if (this.settingsModule != null) {
+         int available = Math.max(0, this.gridBottom - this.settingsTop);
+         int settingsMaxScroll = Math.max(0, this.settingsContentHeight() - available);
+         if (settingsMaxScroll <= 0) {
+            return false;
+         }
+         this.settingsScroll = Mth.clamp(
+            this.settingsScroll - (int)Math.round(scrollAmount * 20.0D),
+            0,
+            settingsMaxScroll
+         );
+         return true;
+      }
       int rows = (this.getVisibleModules().size() + 1) / 2;
       int contentHeight = rows * this.rowStep;
       int maxScroll = Math.max(0, contentHeight - this.gridHeight);
@@ -807,13 +991,35 @@ public class BoxPanel extends Panel {
       }
       ModuleCategory category = this.categoryAt(mouseX, mouseY);
       if (category != null) {
+         this.closeSettings();
          this.selectedCategory = category;
          this.scrollOffset = 0;
          this.playClickSound();
          return;
       }
+      if (this.settingsModule != null) {
+         if (mouseX >= this.gridX && mouseX <= this.gridRight
+            && mouseY >= this.gridY && mouseY <= this.gridY + this.rowHeight) {
+            this.closeSettings();
+            this.playClickSound();
+            return;
+         }
+         if (mouseX >= this.gridX && mouseX <= this.gridRight
+            && mouseY >= this.settingsTop && mouseY <= this.gridBottom) {
+            this.settingsHolder.mouseClicked(mouseX, mouseY, button);
+         }
+         return;
+      }
       Module module = this.moduleAt(mouseX, mouseY);
-      if (module != null && !(module instanceof PermanentModule)) {
+      if (module == null) {
+         return;
+      }
+      if (button == 1) {
+         this.openSettings(module);
+         this.playClickSound();
+         return;
+      }
+      if (button == 0 && !(module instanceof PermanentModule)) {
          module.toggle();
          if (GuiStyle.isFullLiquid()) {
             FullLiquidSounds.play(
@@ -822,6 +1028,27 @@ public class BoxPanel extends Panel {
          } else {
             this.playClickSound();
          }
+      }
+   }
+
+   @Override
+   public void mouseReleased(double mouseX, double mouseY, int button) {
+      if (this.settingsHolder != null) {
+         this.settingsHolder.mouseReleased(mouseX, mouseY, button);
+      }
+   }
+
+   @Override
+   public void keyPressed(int keyCode) {
+      if (this.expanded && this.settingsHolder != null) {
+         this.settingsHolder.keyPressed(keyCode);
+      }
+   }
+
+   @Override
+   public void charTyped(char character) {
+      if (this.expanded && this.settingsHolder != null) {
+         this.settingsHolder.charTyped(character);
       }
    }
 }
