@@ -38,6 +38,9 @@ release/
 # Generated Minecraft signature dumps used for local analysis only
 /mc-sources/
 
+# Local CrystalPvP bot workspace (phobot-derived, never committed)
+/cnbot/
+
 # Editor, OS, Python and JVM crash leftovers
 .vscode/
 Thumbs.db

@@ -12,6 +12,9 @@ Usage:
     cc.token = ""                   # same as AiBridge "Token" setting (optional)
 
     print(cc.state())
+    print(cc.world())               # nearby players, holes, counts, baritone
+    cc.path_to(100, 64, 200)        # baritone goto (needs baritone mod)
+    cc.cancel_path()
     cc.rotate(yaw=90, pitch=0)
     cc.move(forward=1, sprint=True)
     cc.stop()
@@ -265,6 +268,26 @@ class AiBridge:
         return self.send_packet(
             "move", x=x, y=y, z=z, yaw=yaw, pitch=pitch, onGround=on_ground
         )
+
+    # ------------------------------------------------------------------
+    # World snapshot and pathfinding
+    # ------------------------------------------------------------------
+
+    def world(self):
+        """Nearby players, holes, item counts and baritone status."""
+        return self.get("/world")
+
+    def path_status(self):
+        """Baritone status: available, pathing, paused and goal."""
+        return self.get("/path")
+
+    def path_to(self, x, y, z):
+        """Ask baritone to walk to the block position (x, y, z)."""
+        return self.post("/path", {"x": x, "y": y, "z": z})
+
+    def cancel_path(self):
+        """Stop the current baritone path."""
+        return self.post("/path", {"cancel": True})
 
     def reconnect(self):
         """Ask the client to reconnect to the server."""

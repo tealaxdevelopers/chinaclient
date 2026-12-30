@@ -17,6 +17,7 @@ import dev.tealaxdev.china.client.events.MinecraftDisconnectEvent;
 import dev.tealaxdev.china.client.events.MinecraftTickEvent;
 import dev.tealaxdev.china.client.events.PacketEvent;
 import dev.tealaxdev.china.client.events.ScreenChangeEvent;
+import dev.tealaxdev.china.client.integrations.baritone.BaritoneBridge;
 import dev.tealaxdev.china.client.managers.InputOverrideManager;
 import dev.tealaxdev.china.client.managers.ModuleRegistry;
 import dev.tealaxdev.china.client.modules.Module;
@@ -30,6 +31,7 @@ import dev.tealaxdev.china.client.settings.StringSetting;
 import dev.tealaxdev.china.client.utils.chat.ChatUtils;
 import dev.tealaxdev.china.client.utils.inventory.InventoryUtils;
 import dev.tealaxdev.china.client.utils.network.PacketSender;
+import dev.tealaxdev.china.client.utils.world.HoleInfo;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -65,6 +67,9 @@ import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.network.protocol.game.ServerboundPlayerActionPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.AABB;
 
 /**
  * Keeps a small local HTTP server open while enabled. An AI agent can read the
@@ -106,11 +111,23 @@ public class AiBridgeModule extends Module {
    private volatile boolean sprinting;
    private volatile boolean sneaking;
    private volatile float health;
+   private volatile float absorption;
+   private volatile boolean horizontalCollision;
    private volatile int food;
    private volatile int heldSlot;
    private volatile String serverAddress = "";
    private volatile long disconnectedAt;
    private volatile boolean reconnecting;
+
+   private volatile Map<String, Object> world = Map.of();
+   private int worldSnapshotTick;
+   private volatile boolean baritoneAvailable;
+   private volatile boolean baritonePathing;
+   private volatile boolean baritonePaused;
+   private volatile boolean baritoneHasGoal;
+   private volatile double baritoneGoalX;
+   private volatile double baritoneGoalY;
+   private volatile double baritoneGoalZ;
 
    private volatile boolean moveActive;
    private volatile float moveForward;
@@ -171,6 +188,7 @@ public class AiBridgeModule extends Module {
       synchronized (this.packetRules) {
          this.packetRules.clear();
       }
+      this.world = Map.of();
    }
 
    /** Rebinds the HTTP server when the port changes while the module is on. */
@@ -397,6 +415,7 @@ public class AiBridgeModule extends Module {
       if (mc == null) {
          return;
       }
+      this.updateBaritoneState();
       this.connected = mc.getConnection() != null;
       Screen activeScreen = this.currentScreen;
       this.screen = activeScreen == null ? "" : activeScreen.getClass().getSimpleName();
@@ -418,8 +437,15 @@ public class AiBridgeModule extends Module {
          this.sprinting = player.isSprinting();
          this.sneaking = player.isShiftKeyDown();
          this.health = player.getHealth();
+         this.absorption = player.getAbsorptionAmount();
+         this.horizontalCollision = player.horizontalCollision;
          this.food = player.getFoodData().getFoodLevel();
          this.heldSlot = player.getInventory().getSelectedSlot();
+      }
+      if (player != null && mc.level != null) {
+         this.updateWorldSnapshot(mc, player);
+      } else {
+         this.world = Map.of();
       }
       if (this.connected) {
          this.disconnectedAt = 0L;
@@ -444,6 +470,183 @@ public class AiBridgeModule extends Module {
          return;
       }
       this.tryReconnect();
+   }
+
+   /** Reads the baritone bridge state on the game thread so HTTP reads stay lock-free. */
+   private void updateBaritoneState() {
+      BaritoneBridge bridge = ClientContext.baritoneBridge;
+      if (bridge == null) {
+         this.baritoneAvailable = false;
+         this.baritonePathing = false;
+         this.baritonePaused = false;
+         this.baritoneHasGoal = false;
+         return;
+      }
+      try {
+         this.baritoneAvailable = bridge.isAvailable();
+         this.baritonePathing = this.baritoneAvailable && bridge.isPathingOrCalculating();
+         this.baritonePaused = this.baritoneAvailable && bridge.isPauseRequested();
+         BlockPos goal = this.baritoneAvailable ? bridge.getGoalPosition() : null;
+         if (goal != null) {
+            this.baritoneGoalX = goal.getX() + 0.5D;
+            this.baritoneGoalY = goal.getY();
+            this.baritoneGoalZ = goal.getZ() + 0.5D;
+            this.baritoneHasGoal = true;
+         } else {
+            this.baritoneHasGoal = false;
+         }
+      } catch (Throwable failure) {
+         this.baritoneAvailable = false;
+         this.baritonePathing = false;
+         this.baritonePaused = false;
+         this.baritoneHasGoal = false;
+      }
+   }
+
+   /**
+    * Builds an immutable world snapshot on the game thread. The bot polls it from
+    * HTTP; every other tick (10 Hz) is plenty and keeps allocation low.
+    */
+   private void updateWorldSnapshot(Minecraft mc, LocalPlayer player) {
+      this.worldSnapshotTick++;
+      if ((this.worldSnapshotTick & 1) != 0) {
+         return;
+      }
+      Map<String, Object> snapshot = new LinkedHashMap<>();
+      snapshot.put("time", System.currentTimeMillis());
+
+      List<Map<String, Object>> players = new ArrayList<>();
+      for (Player other : mc.level.players()) {
+         if (other == player) {
+            continue;
+         }
+         Map<String, Object> entry = new LinkedHashMap<>();
+         entry.put("id", other.getId());
+         entry.put("name", other.getScoreboardName());
+         entry.put("x", other.getX());
+         entry.put("y", other.getY());
+         entry.put("z", other.getZ());
+         entry.put("eyeY", other.getEyeY());
+         entry.put("yaw", other.getYRot());
+         entry.put("pitch", other.getXRot());
+         entry.put("health", other.getHealth());
+         entry.put("absorption", other.getAbsorptionAmount());
+         entry.put("distanceSq", player.distanceToSqr(other));
+         entry.put("onGround", other.onGround());
+         entry.put("sneaking", other.isShiftKeyDown());
+         entry.put("invisible", other.isInvisible());
+         entry.put("spectator", other.isSpectator());
+         entry.put("dead", other.isDeadOrDying());
+         players.add(entry);
+      }
+      snapshot.put("players", players);
+
+      List<Map<String, Object>> holes = new ArrayList<>();
+      boolean inHole = false;
+      if (ClientContext.holeManager != null) {
+         inHole = ClientContext.holeManager.isInHole();
+         for (HoleInfo hole : ClientContext.holeManager.getHoles()) {
+            AABB box = hole.bounds();
+            double centerX = (box.minX + box.maxX) * 0.5D;
+            double centerZ = (box.minZ + box.maxZ) * 0.5D;
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("x", hole.pos().getX());
+            entry.put("y", hole.pos().getY());
+            entry.put("z", hole.pos().getZ());
+            entry.put("minX", box.minX);
+            entry.put("minY", box.minY);
+            entry.put("minZ", box.minZ);
+            entry.put("maxX", box.maxX);
+            entry.put("maxY", box.maxY);
+            entry.put("maxZ", box.maxZ);
+            entry.put("centerX", centerX);
+            entry.put("centerY", box.minY);
+            entry.put("centerZ", centerZ);
+            entry.put("safe", hole.safety() == HoleInfo.Safety.SAFE);
+            entry.put("trapped", hole.trapped());
+            entry.put("distanceSq", player.distanceToSqr(centerX, box.minY, centerZ));
+            holes.add(entry);
+         }
+      }
+      snapshot.put("holes", holes);
+      snapshot.put("inHole", inHole);
+
+      Map<String, Object> counts = new LinkedHashMap<>();
+      counts.put("obsidian", InventoryUtils.countItems(stack -> stack.is(Items.OBSIDIAN)));
+      counts.put("ender_chest", InventoryUtils.countItems(stack -> stack.is(Items.ENDER_CHEST)));
+      counts.put("end_crystal", InventoryUtils.countItems(stack -> stack.is(Items.END_CRYSTAL)));
+      counts.put("totem", InventoryUtils.countItems(stack -> stack.is(Items.TOTEM_OF_UNDYING)));
+      counts.put("golden_apple", InventoryUtils.countItems(stack -> stack.is(Items.GOLDEN_APPLE)));
+      counts.put("enchanted_golden_apple", InventoryUtils.countItems(stack -> stack.is(Items.ENCHANTED_GOLDEN_APPLE)));
+      counts.put("chorus_fruit", InventoryUtils.countItems(stack -> stack.is(Items.CHORUS_FRUIT)));
+      counts.put("experience_bottle", InventoryUtils.countItems(stack -> stack.is(Items.EXPERIENCE_BOTTLE)));
+      snapshot.put("counts", counts);
+      snapshot.put("baritone", this.baritoneStatusMap());
+      this.world = snapshot;
+   }
+
+   private Map<String, Object> baritoneStatusMap() {
+      Map<String, Object> status = new LinkedHashMap<>();
+      status.put("available", this.baritoneAvailable);
+      status.put("pathing", this.baritonePathing);
+      status.put("paused", this.baritonePaused);
+      if (this.baritoneHasGoal) {
+         status.put("goalX", this.baritoneGoalX);
+         status.put("goalY", this.baritoneGoalY);
+         status.put("goalZ", this.baritoneGoalZ);
+      }
+      return status;
+   }
+
+   private void handlePathPost(HttpExchange exchange) throws IOException {
+      JsonObject body = this.readJson(exchange);
+      if (body == null) {
+         this.respond(exchange, 400, Map.of("ok", false, "error", "body must be a JSON object"));
+         return;
+      }
+      Boolean cancel = fieldBoolean(body, "cancel");
+      if (cancel == null) {
+         cancel = fieldBoolean(body, "stop");
+      }
+      if (Boolean.TRUE.equals(cancel)) {
+         mcExecute(() -> {
+            BaritoneBridge bridge = ClientContext.baritoneBridge;
+            if (bridge != null && bridge.isAvailable()) {
+               bridge.cancelPathing();
+            }
+         });
+         this.respond(exchange, 200, Map.of("ok", true, "queued", true, "cancel", true));
+         return;
+      }
+      Double x = fieldDouble(body, "x");
+      Double y = fieldDouble(body, "y");
+      Double z = fieldDouble(body, "z");
+      if (x == null || y == null || z == null) {
+         this.respond(exchange, 400, Map.of("ok", false, "error", "need x, y, z or cancel"));
+         return;
+      }
+      if (!Double.isFinite(x) || !Double.isFinite(y) || !Double.isFinite(z)
+         || Math.abs(x) > 3.0E7D || Math.abs(z) > 3.0E7D || Math.abs(y) > 2.0E7D) {
+         this.respond(exchange, 400, Map.of("ok", false, "error", "coordinates out of range"));
+         return;
+      }
+      int blockX = (int)Math.floor(x);
+      int blockY = (int)Math.floor(y);
+      int blockZ = (int)Math.floor(z);
+      mcExecute(() -> {
+         BaritoneBridge bridge = ClientContext.baritoneBridge;
+         if (bridge != null && bridge.isAvailable()) {
+            bridge.pathTo(new BlockPos(blockX, blockY, blockZ));
+         }
+      });
+      Map<String, Object> result = new LinkedHashMap<>();
+      result.put("ok", true);
+      result.put("queued", true);
+      result.put("available", this.baritoneAvailable);
+      result.put("x", blockX);
+      result.put("y", blockY);
+      result.put("z", blockZ);
+      this.respond(exchange, 200, result);
    }
 
    /** Must run on the game thread. */
@@ -489,6 +692,18 @@ public class AiBridgeModule extends Module {
          String method = exchange.getRequestMethod();
          if ("GET".equalsIgnoreCase(method) && "/state".equals(path)) {
             this.respond(exchange, 200, this.stateMap());
+            return;
+         }
+         if ("GET".equalsIgnoreCase(method) && "/world".equals(path)) {
+            this.respond(exchange, 200, this.world);
+            return;
+         }
+         if ("GET".equalsIgnoreCase(method) && "/path".equals(path)) {
+            this.respond(exchange, 200, this.baritoneStatusMap());
+            return;
+         }
+         if ("POST".equalsIgnoreCase(method) && "/path".equals(path)) {
+            this.handlePathPost(exchange);
             return;
          }
          if ("GET".equalsIgnoreCase(method) && "/packets".equals(path)) {
@@ -583,6 +798,9 @@ public class AiBridgeModule extends Module {
             body.put("name", "AiBridge");
             body.put("endpoints", List.of(
                "GET /state",
+               "GET /world",
+               "GET /path",
+               "POST /path",
                "GET /packets?limit=50",
                "GET /packets/rules",
                "POST /packets/rules",
@@ -1330,6 +1548,8 @@ public class AiBridgeModule extends Module {
       body.put("sprinting", this.sprinting);
       body.put("sneaking", this.sneaking);
       body.put("health", this.health);
+      body.put("absorption", this.absorption);
+      body.put("horizontalCollision", this.horizontalCollision);
       body.put("food", this.food);
       body.put("heldSlot", this.heldSlot);
       body.put("moving", this.moveActive);
