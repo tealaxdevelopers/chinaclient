@@ -1,5 +1,6 @@
 package dev.tealaxdev.china.client.gui.panels;
 
+import dev.tealaxdev.china.client.CNClient;
 import dev.tealaxdev.china.client.ClientContext;
 import dev.tealaxdev.china.client.NamedFeature;
 import dev.tealaxdev.china.client.audio.FullLiquidSounds;
@@ -87,7 +88,7 @@ public class BoxPanel extends Panel {
    private int settingsTop;
 
    public BoxPanel() {
-      super("Box");
+      super(CNClient.NAME);
    }
 
    @Override
