@@ -986,19 +986,21 @@ public class BoxPanel extends Panel {
          return;
       }
       this.updateLayout();
-      if (button != 0) {
+      if (button != 0 && button != 1) {
          return;
       }
       ModuleCategory category = this.categoryAt(mouseX, mouseY);
       if (category != null) {
-         this.closeSettings();
-         this.selectedCategory = category;
-         this.scrollOffset = 0;
-         this.playClickSound();
+         if (button == 0) {
+            this.closeSettings();
+            this.selectedCategory = category;
+            this.scrollOffset = 0;
+            this.playClickSound();
+         }
          return;
       }
       if (this.settingsModule != null) {
-         if (mouseX >= this.gridX && mouseX <= this.gridRight
+         if (button == 0 && mouseX >= this.gridX && mouseX <= this.gridRight
             && mouseY >= this.gridY && mouseY <= this.gridY + this.rowHeight) {
             this.closeSettings();
             this.playClickSound();
